@@ -16,6 +16,10 @@ Older entries below were migrated 1:1 from `README.md`.
 - **Team optimization**: small differences show with four decimals instead of 0.00 %.
 - **Team gear**: Best gear and Possibly best gear plan with every item in the harem, including what girls outside the team wear; Unequip All beforehand is no longer needed. The plan names the girl an item comes from, and only what the team gets is taken off her. Among equal items a free one comes first.
 
+#### Internal
+
+- Build tooling: eslint and jest use cross-spawn 7.1.2, which closes a Windows command-injection advisory.
+
 ### v8.28.0 - Labyrinth path
 
 - **Labyrinth**: new setting "Path" plans the whole floor from the hero to the boss instead of choosing the next hex only: Treasures first, Most red, Avoid red, XP or Kisses. "Step by step" keeps the previous choice and is the default.
