@@ -2,9 +2,11 @@
 // gear": which item each team girl should wear in each of her six slots.
 //
 // The whole team is planned at once, slot by slot. For one slot the pool is
-// every item in the inventory plus what the team girls wear there; items
-// other girls wear are not in play (a player who wants them pressed Unequip
-// All first). Two rules decide, in this order:
+// every item in the inventory plus what any girl wears there -- the team girls
+// and every other girl of the harem. An item a girl outside the team wears
+// is taken off her only when the plan gives it to the team (TeamGear.execute),
+// so the rest of the harem keeps its gear, which Unequip All would take off
+// every girl. Two rules decide, in this order:
 //
 //   1. The stats go down the team in order. The girl in position 1 gets an
 //      item of the highest stat sum in the pool, position 2 the next, and so
@@ -77,9 +79,9 @@ export interface TeamGearGirl extends EquipmentWearer {
 export type GearSource =
     /** In the inventory, under this id_girl_armor. */
     | { kind: 'inventory'; id: number }
-    /** Worn by a team girl in this slot. Its inventory id only exists once
-     *  she has let go of it -- by putting on her own new item, or by taking
-     *  it off. */
+    /** Worn by a girl -- of the team or outside it -- in this slot. Its
+     *  inventory id only exists once she has let go of it -- by putting on
+     *  her own new item, or by taking it off. */
     | { kind: 'worn'; fromGirl: number; slot: number; idEquipped: number };
 
 export interface SlotPlan {
@@ -141,11 +143,15 @@ interface PoolEntry {
  * `girls` in team order, leader first, with what they wear now. `inventory`
  * is every item not worn by anyone, all six slots.
  */
-export function planTeamGear(girls: TeamGearGirl[], inventory: GirlGearItem[], mode: TeamGearMode): GirlPlan[] {
+export function planTeamGear(girls: TeamGearGirl[], inventory: GirlGearItem[], mode: TeamGearMode,
+    others: TeamGearGirl[] = []): GirlPlan[] {
     const plans: GirlPlan[] = girls.map((g, position) => ({ position, id_girl: g.id_girl, name: g.name, slots: [] }));
+    const inTeam = new Set(girls.map(g => g.id_girl));
+    const outside = others.filter(o => !inTeam.has(o.id_girl));
     for (const slot of GIRL_GEAR_SLOTS) {
         const worn = girls.map(g => (g.armor ?? []).find(a => Number(a.slot_index) === slot) ?? null);
-        const chosen = planSlot(slot, girls, worn, inventory, mode);
+        const wornOutside = outside.map(o => (o.armor ?? []).find(a => Number(a.slot_index) === slot) ?? null);
+        const chosen = planSlot(slot, girls, worn, inventory, mode, outside, wornOutside);
         girls.forEach((girl, i) => {
             const current = worn[i];
             const pick = chosen[i];
@@ -173,6 +179,8 @@ function planSlot(
     worn: (GirlGearItem | null)[],
     inventory: GirlGearItem[],
     mode: TeamGearMode,
+    outside: TeamGearGirl[],
+    wornOutside: (GirlGearItem | null)[],
 ): (PoolEntry | null)[] {
     const pool: PoolEntry[] = [];
     const sumOf = (item: GirlGearItem) => {
@@ -183,18 +191,21 @@ function planSlot(
         if (Number(item.slot_index) !== slot) continue;
         pool.push({ item, source: { kind: 'inventory', id: Number(item.id_girl_armor) }, sum: sumOf(item), order: 0 });
     }
-    worn.forEach((item, i) => {
+    const addWorn = (item: GirlGearItem | null, fromGirl: number) => {
         if (!item) return;
         pool.push({
             item, sum: sumOf(item), order: 0,
-            source: { kind: 'worn', fromGirl: girls[i].id_girl, slot, idEquipped: Number(item.id_girl_armor_equipped) },
+            source: { kind: 'worn', fromGirl, slot, idEquipped: Number(item.id_girl_armor_equipped) },
         });
-    });
+    };
+    worn.forEach((item, i) => addWorn(item, girls[i].id_girl));
+    wornOutside.forEach((item, i) => addWorn(item, outside[i].id_girl));
     // Rule 1: the i-th girl gets the i-th highest stat sum. Stable order for
     // the ties so the plan does not depend on the order the game sent.
     pool.sort((a, b) => b.sum - a.sum || sourceKey(a.source) - sourceKey(b.source));
     pool.forEach((p, i) => { p.order = i; });
 
+    const outsideIds = new Set(outside.map(o => o.id_girl));
     const result: (PoolEntry | null)[] = girls.map(() => null);
     const served = Math.min(girls.length, pool.length);
     let i = 0;
@@ -205,7 +216,7 @@ function planSlot(
         while (j < served && pool[j].sum === sum) j++;
         const tierGirls = Array.from({ length: j - i }, (_, k) => i + k);
         const tierItems = pool.filter(p => p.sum === sum);
-        const picks = assignTier(tierGirls, tierItems, (g, p) => weight(girls[g], g, p, mode));
+        const picks = assignTier(tierGirls, tierItems, (g, p) => weight(girls[g], g, p, mode, outsideIds));
         tierGirls.forEach((g, k) => { result[g] = tierItems[picks[k]]; });
         i = j;
     }
@@ -221,15 +232,20 @@ function sourceKey(s: GearSource): number {
  * largest sum. The parts, from most to least important: resonance matches
  * (up to 3 per girl, 21 per team); the same matches weighted by position
  * with base 4 -- more than a later girl can make up, so the earlier girls
- * win a tie; the real level; keeping the own item. Each part's team total
- * stays below the step of the part above it, so they never mix.
+ * win a tie; the real level; keeping the own item; an item that is free or
+ * the team's before one a girl outside the team wears, so she keeps hers
+ * when an equal one is to be had. Each part's team total stays below the
+ * step of the part above it, so they never mix: position at most 16,383 per
+ * team (x 1e4 < 1e9), level at most 10 per girl (x 100, 7,000 < 1e4), keeps
+ * 8 per girl and free 1 per girl (63 < 100, 7 < 8).
  */
-function weight(girl: TeamGearGirl, position: number, p: PoolEntry, mode: TeamGearMode): number {
+function weight(girl: TeamGearGirl, position: number, p: PoolEntry, mode: TeamGearMode, outsideIds: Set<number>): number {
     const res = scoreItem(rankedItem(p.item, mode), girl).resonanceMatches;
     const byPosition = res * Math.pow(4, Math.max(0, 6 - position));
     const level = Number(p.item.level) || 0;
     const keeps = p.source.kind === 'worn' && p.source.fromGirl === girl.id_girl ? 1 : 0;
-    return res * 1e9 + byPosition * 1e4 + level * 10 + keeps;
+    const free = p.source.kind === 'worn' && outsideIds.has(p.source.fromGirl) ? 0 : 1;
+    return res * 1e9 + byPosition * 1e4 + level * 100 + keeps * 8 + free;
 }
 
 /**

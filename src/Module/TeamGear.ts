@@ -8,6 +8,10 @@
 // ({items, items_count}). The list does not depend on id_girl -- two girls
 // got the same items in the same order -- so it is read once per slot.
 //
+// The plan draws on the inventory and on what every girl wears, the team's
+// and the rest of the harem's (TeamGearService); an item a girl outside the
+// team wears is taken off her only when the team gets it.
+//
 // Equipping is girl_equipment_equip, one call per changed slot. Every call
 // hands out new ids: the item put on gets a new id_girl_armor_equipped, the
 // one taken off a new id_girl_armor (measured). An item that moves from one
@@ -70,9 +74,10 @@ export class TeamGear {
 
     /**
      * Read the inventory, plan, and show the plan with an Equip button.
-     * `girls` in team order, leader first, with what they wear now.
+     * `girls` in team order, leader first, with what they wear now;
+     * `others` the rest of the harem with what they wear.
      */
-    static async preview(mode: TeamGearMode, girls: TeamGearGirl[]): Promise<void> {
+    static async preview(mode: TeamGearMode, girls: TeamGearGirl[], others: TeamGearGirl[] = []): Promise<void> {
         if (TeamGear.busy) return;
         const title = TeamGear.title(mode);
         if (girls.length === 0) {
@@ -94,17 +99,18 @@ export class TeamGear {
             return;
         }
 
-        const plan = planTeamGear(girls, inventory, mode);
+        const plan = planTeamGear(girls, inventory, mode, others);
         const changes = countChanges(plan);
-        logHHAuto(`Team gear [${mode}]: ${inventory.length} item(s) in the inventory, ${changes} change(s)`
-            + ` for ${girls.length} girl(s).`);
+        const wornOutside = others.reduce((n, o) => n + (o.armor?.length ?? 0), 0);
+        logHHAuto(`Team gear [${mode}]: ${inventory.length} item(s) in the inventory, ${wornOutside} worn by girls outside the team,`
+            + ` ${changes} change(s) for ${girls.length} girl(s).`);
         for (const g of plan) {
             for (const s of g.slots.filter(x => x.change)) {
                 logHHAuto(`  ${g.position + 1}. ${g.name}, slot ${s.slot}: ${TeamGear.describe(s.current)}`
                     + ` -> ${TeamGear.describe(s.chosen)}`);
             }
         }
-        TeamGear.showPlan(mode, plan, changes);
+        TeamGear.showPlan(mode, plan, changes, new Map(others.map(o => [o.id_girl, o.name] as [number, string])));
     }
 
     /** Every item not worn by anyone, all six slots. Null when an answer
@@ -133,9 +139,10 @@ export class TeamGear {
         return [...byId.values()];
     }
 
-    private static showPlan(mode: TeamGearMode, plan: GirlPlan[], changes: number): void {
+    private static showPlan(mode: TeamGearMode, plan: GirlPlan[], changes: number, outsideNames: Map<number, string>): void {
         const t = (key: string) => TeamGear.text(key);
-        const names = new Map(plan.map(g => [g.id_girl, `${g.position + 1}. ${g.name}`] as [number, string]));
+        const names = new Map(outsideNames);
+        for (const g of plan) names.set(g.id_girl, `${g.position + 1}. ${g.name}`);
         const rows = plan.map(g => {
             const head = `<tr class="tgGirl"><td colspan="5">${g.position + 1}. ${esc(g.name)}</td></tr>`;
             return head + g.slots.map(s => TeamGear.slotRow(s, names)).join('');
@@ -156,7 +163,7 @@ export class TeamGear {
         $('#HHTeamGearApply').on('click', function () {
             if (TeamGear.busy) return;
             $(this).addClass('tgDisabled');
-            void TeamGear.execute(plan, changes);
+            void TeamGear.execute(plan, changes, names);
         });
     }
 
@@ -187,7 +194,7 @@ export class TeamGear {
      * (measured). Stops at the first call the game refuses; what was changed
      * until then stays changed.
      */
-    private static async execute(plan: GirlPlan[], changes: number): Promise<void> {
+    private static async execute(plan: GirlPlan[], changes: number, names: Map<number, string>): Promise<void> {
         if (!getHHAjax()) {
             $('#HHTeamGearStatus').text(getTextForUI('HHGearAjaxMissing', 'elementText'));
             return;
@@ -197,7 +204,7 @@ export class TeamGear {
         let takenOff = 0;
         let stopped: string | null = null;
         const key = (girl: number, slot: number) => `${girl}:${slot}`;
-        const nameOf = new Map(plan.map(g => [g.id_girl, g.name] as [number, string]));
+        const nameOf = names;
         const status = (text: string) => $('#HHTeamGearStatus').text(text);
         const idOf = (off: GirlGearItem | GirlGearItem[] | null | undefined) => {
             const item = Array.isArray(off) ? off[0] : off;
@@ -213,6 +220,11 @@ export class TeamGear {
                     for (const s of g.slots) {
                         if (s.current?.id_girl_armor_equipped !== undefined) {
                             stillWorn.set(key(g.id_girl, s.slot), Number(s.current.id_girl_armor_equipped));
+                        }
+                        // An item a girl outside the team wears: taken off
+                        // her like a team girl's when nothing else can go on.
+                        if (s.change && s.source?.kind === 'worn' && !stillWorn.has(key(s.source.fromGirl, s.slot))) {
+                            stillWorn.set(key(s.source.fromGirl, s.slot), s.source.idEquipped);
                         }
                     }
                 }

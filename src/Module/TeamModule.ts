@@ -30,7 +30,7 @@ import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { startWorkPause } from '../Service/WorkPause';
 import { EquipmentGear } from './EquipmentGear';
 import { TeamGear } from './TeamGear';
-import type { TeamGearGirl } from '../Service/TeamGearService';
+import type { GirlGearItem, TeamGearGirl } from '../Service/TeamGearService';
 import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamScoringService';
 import { TraitMappings } from '../Service/TraitMappings';
 import { fillHHPopUp } from "../Utils/HHPopup";
@@ -610,8 +610,8 @@ export class TeamModule {
             prepareCalc: () => TeamModule.buildPrepareCalcPopUp(),
             levelUpTeam: () => TeamModule.levelUpTeam(),
             stuffTeam: () => TeamModule.buildStuffTeamSelectPopUp(),
-            bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear()); },
-            possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear()); },
+            bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
+            possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
             levelUpGear: () => EquipmentGear.previewGirlUpgrade(TeamModule.getHexagonGirlsWithGear()),
             readGearInventory: () => {
                 // The list does not depend on the girl asked for (TeamGear.ts).
@@ -640,6 +640,19 @@ export class TeamModule {
                 armor: Array.isArray(g?.armor) ? g.armor : [],
             };
         });
+    }
+
+    /** Every girl outside the hexagons who wears gear, with what she wears. */
+    static getOtherGirlsWithGear(): TeamGearGirl[] {
+        const available = getHHVars('availableGirls', false);
+        if (!Array.isArray(available)) return [];
+        const inTeam = new Set(TeamModule.getEditTeamGirlIds());
+        return available
+            .filter((a: { id_girl?: unknown; armor?: unknown }) => !inTeam.has(Number(a.id_girl)) && Array.isArray(a.armor) && a.armor.length > 0)
+            .map((g: { id_girl?: unknown; name?: unknown; class?: unknown; element?: unknown; figure?: unknown; armor: GirlGearItem[] }) => ({
+                id_girl: Number(g.id_girl), name: String(g.name ?? g.id_girl),
+                class: g.class, element: g.element, figure: g.figure, armor: g.armor,
+            }) as TeamGearGirl);
     }
 
     static assignTopTeam() {

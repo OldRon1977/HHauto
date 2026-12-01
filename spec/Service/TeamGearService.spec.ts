@@ -144,3 +144,41 @@ describe('planTeamGear, rule 2: the best distribution within a tier', () => {
         expect(planTeamGear([girl(1)], [legendary, low], 'possible')[0].slots[1].chosen).toBe(low);
     });
 });
+
+describe('planTeamGear: what girls outside the team wear', () => {
+    it('gives the team a stronger item a girl outside the team wears, as worn by her', () => {
+        const strong = worn(4, 'mythic', 10, 250);
+        const plan = planTeamGear([girl(1)], [item(4, 'legendary', 10, 200)], 'best', [girl(50, [strong])]);
+        expect(plan[0].slots[3]).toMatchObject({
+            change: true, chosen: strong,
+            source: { kind: 'worn', fromGirl: 50, slot: 4, idEquipped: Number(strong.id_girl_armor_equipped) },
+        });
+    });
+
+    it('takes a free item before an equal one a girl outside the team wears', () => {
+        const hers = worn(2, 'mythic', 10, 250);
+        const free = item(2, 'mythic', 10, 250);
+        const plan = planTeamGear([girl(1)], [free], 'best', [girl(50, [hers])]);
+        expect(plan[0].slots[1]).toMatchObject({ chosen: free, source: { kind: 'inventory' } });
+    });
+
+    it('keeps the own item before an equal one a girl outside the team wears', () => {
+        const own = worn(3, 'mythic', 10, 250);
+        const plan = planTeamGear([girl(1, [own])], [], 'best', [girl(50, [worn(3, 'mythic', 10, 250)])]);
+        expect(plan[0].slots[2].change).toBe(false);
+    });
+
+    it('still prefers more resonance over a free item', () => {
+        const fits = worn(5, 'mythic', 10, 250, { resonance_bonuses: { class: { identifier: '1' } } });
+        const free = item(5, 'mythic', 10, 250);
+        const plan = planTeamGear([girl(1)], [free], 'best', [girl(50, [fits])]);
+        expect(plan[0].slots[4].chosen).toBe(fits);
+    });
+
+    it('does not count a team girl twice when she is also passed as outside', () => {
+        const own = worn(1, 'mythic', 10, 250);
+        const g = girl(1, [own]);
+        const plan = planTeamGear([g], [], 'best', [g]);
+        expect(plan[0].slots[0].change).toBe(false);
+    });
+});
