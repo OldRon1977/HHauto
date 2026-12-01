@@ -905,6 +905,8 @@ HHAuto_ToolTips.en['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name}
 HHAuto_ToolTips.en['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- stats {stats} &middot; elements {elements} &middot; Tier 3 {tier3}", tooltip: "" };
 HHAuto_ToolTips.en['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} expected points", tooltip: "" };
 HHAuto_ToolTips.en['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 is left out: it takes only girls of the leader's rarity and Tier-5 skill.", tooltip: "" };
+HHAuto_ToolTips.en['teamSelReplaces'] = { version: "8.29.0", elementText: "in place of {girl}: {total} -- stats {stats} &middot; elements {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.en['teamSelReplacesEqual'] = { version: "8.29.0", elementText: "in place of {girl}: as strong (same stats, element and Tier 3)", tooltip: "" };
 HHAuto_ToolTips.en['workPause'] = { version: "8.18.0", elementText: "{what}: automation paused ({minutes} min left without activity)", tooltip: "" };
 HHAuto_ToolTips.en['workPauseResume'] = { version: "8.17.0", elementText: "Resume automation", tooltip: "" };
 HHAuto_ToolTips.en['seasonTarget'] = { version: "8.19.0", elementText: "Season target", tooltip: "Fight in the season until a number of wins or fights is reached, whatever the season settings say." };
@@ -1519,6 +1521,8 @@ HHAuto_ToolTips.fr['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name}
 HHAuto_ToolTips.fr['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl} : {total} -- stats {stats} &middot; éléments {elements} &middot; Tier 3 {tier3}", tooltip: "" };
 HHAuto_ToolTips.fr['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} points attendus", tooltip: "" };
 HHAuto_ToolTips.fr['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 non testée : elle n'accepte que des filles de la rareté et du skill Tier 5 de la meneuse.", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelReplaces'] = { version: "8.29.0", elementText: "à la place de {girl} : {total} -- stats {stats} &middot; éléments {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelReplacesEqual'] = { version: "8.29.0", elementText: "à la place de {girl} : aussi forte (mêmes stats, élément et Tier 3)", tooltip: "" };
 HHAuto_ToolTips.fr['workPause'] = { version: "8.18.0", elementText: "{what} : automatisation en pause (encore {minutes} min sans activité)", tooltip: "" };
 HHAuto_ToolTips.fr['workPauseResume'] = { version: "8.17.0", elementText: "Reprendre l'automatisation", tooltip: "" };
 HHAuto_ToolTips.fr['seasonTarget'] = { version: "8.19.0", elementText: "Objectif saison", tooltip: "Combattre en saison jusqu'à atteindre un nombre de victoires ou de combats, quels que soient les réglages de saison." };
@@ -2134,6 +2138,8 @@ HHAuto_ToolTips.de['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name}
 HHAuto_ToolTips.de['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- Werte {stats} &middot; Elemente {elements} &middot; Tier 3 {tier3}", tooltip: "" };
 HHAuto_ToolTips.de['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} erwartete Punkte", tooltip: "" };
 HHAuto_ToolTips.de['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 fehlt: Dort stehen nur Mädchen mit der Seltenheit und dem Tier-5-Skill der Anführerin.", tooltip: "" };
+HHAuto_ToolTips.de['teamSelReplaces'] = { version: "8.29.0", elementText: "anstelle von {girl}: {total} -- Werte {stats} &middot; Elemente {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.de['teamSelReplacesEqual'] = { version: "8.29.0", elementText: "anstelle von {girl}: gleich stark (gleiche Werte, gleiches Element, gleicher Tier 3)", tooltip: "" };
 HHAuto_ToolTips.de['workPause'] = { version: "8.18.0", elementText: "{what}: Automatik pausiert (noch {minutes} min ohne Bedienung)", tooltip: "" };
 HHAuto_ToolTips.de['workPauseResume'] = { version: "8.17.0", elementText: "Automatik fortsetzen", tooltip: "" };
 HHAuto_ToolTips.de['seasonTarget'] = { version: "8.19.0", elementText: "Season-Ziel", tooltip: "In der Season kämpfen, bis eine Zahl an Siegen oder Kämpfen erreicht ist, unabhängig von den Season-Einstellungen." };
@@ -2748,6 +2754,8 @@ HHAuto_ToolTips.es['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name}
 HHAuto_ToolTips.es['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- stats {stats} &middot; elementos {elements} &middot; Tier 3 {tier3}", tooltip: "" };
 HHAuto_ToolTips.es['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} puntos esperados", tooltip: "" };
 HHAuto_ToolTips.es['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Posición 1 omitida: solo admite chicas de la rareza y el skill Tier 5 de la líder.", tooltip: "" };
+HHAuto_ToolTips.es['teamSelReplaces'] = { version: "8.29.0", elementText: "en lugar de {girl}: {total} -- stats {stats} &middot; elementos {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.es['teamSelReplacesEqual'] = { version: "8.29.0", elementText: "en lugar de {girl}: igual de fuerte (mismas stats, elemento y Tier 3)", tooltip: "" };
 HHAuto_ToolTips.es['workPause'] = { version: "8.18.0", elementText: "{what}: automatización en pausa (quedan {minutes} min sin actividad)", tooltip: "" };
 HHAuto_ToolTips.es['workPauseResume'] = { version: "8.17.0", elementText: "Reanudar la automatización", tooltip: "" };
 HHAuto_ToolTips.es['seasonTarget'] = { version: "8.19.0", elementText: "Objetivo de temporada", tooltip: "Combatir en la temporada hasta alcanzar un número de victorias o de combates, sin importar los ajustes de temporada." };
@@ -27202,6 +27210,17 @@ var TeamSelectionService_awaiter = (undefined && undefined.__awaiter) || functio
 
 /** Girls per team. */
 const TeamSelectionService_TEAM_SIZE = 7;
+/**
+ * Relative difference below which two scores -- or two girls' stat sums --
+ * count as equal. Reading a girl's stats back from her caracs leaves float
+ * noise: measured on a live account, two girls the game shows with the same
+ * stats (24,828) differed by 0.006 (2.4e-7), and their teams by 5.4e-8 in
+ * effective power. One stat point is about 4e-5 of a girl's sum and 5e-6 of
+ * a team's, so a real difference stays above this bound. With the former
+ * 1e-9 the noise counted as better: the popup proposed one of the two girls
+ * over the other, and the gear tie-break did not see them as equal.
+ */
+const SAME_SCORE = 1e-6;
 /** Swap partners tried per position around the stat-sum pick. */
 const SWAP_ALTERNATIVES = 15;
 /** A league opponent can be fought this many times per league week. */
@@ -27298,7 +27317,7 @@ class TeamSelectionService {
                         const team = [...current];
                         team[pos] = id;
                         const s = score(team);
-                        if (s > bestScore * (1 + 1e-9)) {
+                        if (s > bestScore * (1 + SAME_SCORE)) {
                             bestScore = s;
                             bestIds = team;
                         }
@@ -27558,6 +27577,35 @@ class TeamSelectionService {
             elements: rel(eff(Object.assign(Object.assign({}, from), { counts: to.counts }))),
             tier3: rel(eff(Object.assign(Object.assign({}, from), { tier3: to.tier3 }))),
         };
+    }
+    /**
+     * Pairs each girl of `proposal` the `hexagons` do not hold with a hexagon
+     * girl she pushes out, so that the gains `gainOf(in, out)` are largest
+     * together (every pairing is tried; at most 7! = 5,040). Empty when the
+     * two teams differ in size.
+     */
+    static pairReplacements(proposal, hexagons, gainOf) {
+        const added = proposal.filter(id => !hexagons.includes(id));
+        const removed = hexagons.filter(id => !proposal.includes(id));
+        if (added.length === 0 || added.length !== removed.length)
+            return [];
+        const gains = added.map(a => removed.map(r => gainOf(a, r)));
+        let bestOrder = removed.map((_, i) => i);
+        let bestSum = -Infinity;
+        const permute = (order, rest) => {
+            if (rest.length === 0) {
+                const sum = order.reduce((acc, ri, ai) => acc + gains[ai][ri].total, 0);
+                if (sum > bestSum) {
+                    bestSum = sum;
+                    bestOrder = order;
+                }
+                return;
+            }
+            for (let k = 0; k < rest.length; k++)
+                permute([...order, rest[k]], [...rest.slice(0, k), ...rest.slice(k + 1)]);
+        };
+        permute([], removed.map((_, i) => i));
+        return added.map((inId, ai) => ({ inId, outId: removed[bestOrder[ai]], gain: gains[ai][bestOrder[ai]] }));
     }
     /** Sum of carac1..3 over the girls. */
     static caracSum(girls) {
@@ -34810,7 +34858,7 @@ class TeamGearTieBreakService {
         };
     }
     static sameInputs(a, b) {
-        return Math.abs(a.sum - b.sum) <= 1e-9 * Math.max(1, Math.abs(a.sum))
+        return Math.abs(a.sum - b.sum) <= SAME_SCORE * Math.max(1, Math.abs(a.sum))
             && a.counts === b.counts
             && Math.abs(a.tier3 - b.tier3) <= 1e-12;
     }
@@ -34832,7 +34880,7 @@ class TeamGearTieBreakService {
             .filter(y => !ids.includes(y.id_girl)
             && y.element === x.element
             && y.rarity === x.rarity
-            && Math.abs(TeamScoringService.caracsSum(y) - xSum) <= 1e-9 * Math.max(1, xSum))
+            && Math.abs(TeamScoringService.caracsSum(y) - xSum) <= SAME_SCORE * Math.max(1, xSum))
             .filter(y => {
             const yb = baseById.get(y.id_girl);
             return !!yb && TeamScoringService.getTraitValue(yb) === xTrait
@@ -34996,7 +35044,8 @@ class TeamGearTieBreakService {
 // shows the change in effective power, split into stats, elements and Tier 3
 // (TeamSelectionService.breakdown); the league rubrics add the change in
 // expected points. The hexagons, when they hold another team, get the same
-// split against the proposal. The split works on the effective power in every
+// split against the proposal, and every proposed girl they do not hold
+// shows the hexagon girl she replaces and what she brings over her. The split works on the effective power in every
 // rubric: the fight simulation does not split by cause.
 //
 // The actions that live in TeamModule are handed in, so this file does not
@@ -35596,7 +35645,7 @@ class TeamSelectionPopup {
             const currentScore = current.length === 7 ? yield score(current) : null;
             let tieLine = '';
             if (r.scoring === 'effective' && best) {
-                const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.abs(b);
+                const same = (a, b) => Math.abs(a - b) <= SAME_SCORE * Math.abs(b);
                 // Hexagons as strong as the pick are one of the equal teams: they
                 // are the start and the bar. A swap is proposed only for more
                 // resonance than they get, and on a tie they stay -- otherwise the
@@ -35642,11 +35691,13 @@ class TeamSelectionPopup {
             // The hexagons against the proposal, split by cause: the question a
             // player with a hand-built team asks first.
             let hexLine = '';
+            let reasons = new Map();
             if (current.length === 7 && TeamSelectionService.teamKey(current) !== TeamSelectionService.teamKey(best.ids)) {
                 const b = breakdown(inputsOf(best.ids), inputsOf(current));
                 hexLine = `<div class="tsSub">${TeamSelectionPopup.breakdownText('teamSelHexBreakdown', b)}</div>`;
+                reasons = TeamSelectionPopup.replacementReasons(best.ids, current, pool.evaluated, inputsOf, breakdown);
             }
-            TeamSelectionPopup.out(r.id, TeamSelectionPopup.describe(r, best, pool.evaluated, currentScore, teams.length, info, tieLine, hexLine));
+            TeamSelectionPopup.out(r.id, TeamSelectionPopup.describe(r, best, pool.evaluated, currentScore, teams.length, info, tieLine, hexLine, reasons));
             TeamSelectionPopup.bindWhyNot(r);
             if (r.canApply)
                 $('#hhTsApply' + r.id).removeClass('tsDisabled');
@@ -35685,7 +35736,7 @@ class TeamSelectionPopup {
             .replace('{swaps}', swaps)}</div>`;
     }
     // ---- Output ----------------------------------------------------------
-    static describe(r, res, girls, current, candidates, info, tieLine = '', hexLine = '') {
+    static describe(r, res, girls, current, candidates, info, tieLine = '', hexLine = '', reasons = new Map()) {
         const hex = new Set(TeamSelectionPopup.actions.getHexagonIds());
         const traitLabels = {
             eyes: getTextForUI('teamSelTraitEyes', 'elementText'),
@@ -35695,7 +35746,9 @@ class TeamSelectionPopup {
             const label = `${i === 0 ? '&#9733; ' : ''}${g.name} <span class="tsSub">(${g.element}, ${g.rarity})</span>`;
             const traits = TraitMappings.traitLine(g, traitLabels);
             const traitLine = traits ? `<br/><span class="tsSub tsTraits">${traits}</span>` : '';
-            return (hex.has(g.id_girl) ? label : `<b class="tsGood">${label}</b>`) + traitLine;
+            const reason = reasons.get(g.id_girl);
+            const reasonLine = reason ? `<br/><span class="tsSub tsTraits">${reason}</span>` : '';
+            return (hex.has(g.id_girl) ? label : `<b class="tsGood">${label}</b>`) + traitLine + reasonLine;
         }).join('<br/>');
         const caracs = `${getTextForUI('teamSelDamage', 'elementText')} ${Math.round(res.caracs.damage).toLocaleString()} &middot; `
             + `${getTextForUI('teamSelEgo', 'elementText')} ${Math.round(res.caracs.ego).toLocaleString()} &middot; `
@@ -35711,11 +35764,14 @@ class TeamSelectionPopup {
             tieLine = '';
         let delta = '';
         if (current && current.score > 0) {
-            const pct = (res.score / current.score - 1) * 100;
+            const gain = res.score / current.score - 1;
             // As strong as the hexagons but other girls: only the gear
             // tie-break makes that, and then applying it is worth something.
-            delta = pct > 0.005
-                ? ` <span class="tsGood">(+${pct.toFixed(2)} % ${getTextForUI('teamSelVsCurrent', 'elementText')})</span>`
+            // The bar is the one of the reasons under the girls (SAME_SCORE),
+            // so the headline never says "no better" above a girl shown as
+            // stronger.
+            delta = gain > SAME_SCORE
+                ? ` <span class="tsGood">(${TeamSelectionPopup.pct(gain)} ${getTextForUI('teamSelVsCurrent', 'elementText')})</span>`
                 : tieLine && otherGirls
                     ? ` <span class="tsGood">(${getTextForUI('teamSelSameMoreResonance', 'elementText')})</span>`
                     : ` <span class="tsSub">(${getTextForUI('teamSelIsCurrent', 'elementText')})</span>`;
@@ -35730,7 +35786,37 @@ class TeamSelectionPopup {
     }
     // ---- Why not ...? ----------------------------------------------------
     static pct(x) {
-        return `${x >= 0 ? '+' : ''}${(x * 100).toFixed(2)} %`;
+        // Within SAME_SCORE the sign is float noise, not a direction
+        // ("-0.00 %" read as "worse"). Above it a real difference shows, with
+        // four decimals while two would round it to 0.00 -- measured, a
+        // proposed girl 0.004 % stronger read "0.00 %", as if for no reason.
+        if (Math.abs(x) <= SAME_SCORE)
+            return '0.00 %';
+        const digits = Math.abs(x) < 0.0001 ? 4 : 2;
+        return `${x >= 0 ? '+' : ''}${(x * 100).toFixed(digits)} %`;
+    }
+    /**
+     * Why each proposed girl the hexagons do not hold is in: the hexagon girl
+     * she replaces, and what the proposal loses when that girl stands in her
+     * place again, split by cause. Measured in the proposal rather than from
+     * the hexagons: a girl who pays off only together with the other new
+     * ones read negative as a single swap from the hexagons. The new girls
+     * are paired with the girls they push out so that the gains are largest
+     * together (TeamSelectionService.pairReplacements). A girl of the same
+     * strength says so -- she is the gear tie-break's.
+     */
+    static replacementReasons(proposal, hexagons, girls, inputsOf, breakdown) {
+        const out = new Map();
+        const proposed = inputsOf(proposal);
+        const gainOf = (inId, outId) => breakdown(inputsOf(proposal.map(id => (id === inId ? outId : id))), proposed);
+        const nameOf = (id) => { var _a, _b; return (_b = (_a = girls.find(g => g.id_girl === id)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : String(id); };
+        for (const p of TeamSelectionService.pairReplacements(proposal, hexagons, gainOf)) {
+            const girl = nameOf(p.outId);
+            out.set(p.inId, Math.abs(p.gain.total) <= SAME_SCORE
+                ? getTextForUI('teamSelReplacesEqual', 'elementText').replace('{girl}', girl)
+                : TeamSelectionPopup.breakdownText('teamSelReplaces', p.gain).replace('{girl}', girl));
+        }
+        return out;
     }
     static breakdownText(key, b) {
         return getTextForUI(key, 'elementText')

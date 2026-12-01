@@ -34,7 +34,7 @@
 
 import { GirlGearItem, TeamGearGirl, TeamGearMode, planTeamGear } from './TeamGearService';
 import { GirlData, TeamScoringService } from './TeamScoringService';
-import { TeamSelectionService } from './TeamSelectionService';
+import { SAME_SCORE, TeamSelectionService } from './TeamSelectionService';
 import { SkillHorizon, SkillModelService } from './SkillModelService';
 
 /** The girls of one rubric, as TeamSelectionPopup scores them. */
@@ -95,7 +95,7 @@ export class TeamGearTieBreakService {
     }
 
     static sameInputs(a: ModelInputs, b: ModelInputs): boolean {
-        return Math.abs(a.sum - b.sum) <= 1e-9 * Math.max(1, Math.abs(a.sum))
+        return Math.abs(a.sum - b.sum) <= SAME_SCORE * Math.max(1, Math.abs(a.sum))
             && a.counts === b.counts
             && Math.abs(a.tier3 - b.tier3) <= 1e-12;
     }
@@ -117,7 +117,7 @@ export class TeamGearTieBreakService {
             .filter(y => !ids.includes(y.id_girl)
                 && y.element === x.element
                 && y.rarity === x.rarity
-                && Math.abs(TeamScoringService.caracsSum(y) - xSum) <= 1e-9 * Math.max(1, xSum))
+                && Math.abs(TeamScoringService.caracsSum(y) - xSum) <= SAME_SCORE * Math.max(1, xSum))
             .filter(y => {
                 const yb = baseById.get(y.id_girl);
                 return !!yb && TeamScoringService.getTraitValue(yb) === xTrait

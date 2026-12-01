@@ -54,6 +54,18 @@ import { ElementType, GirlData, TeamScoringService } from './TeamScoringService'
 /** Girls per team. */
 const TEAM_SIZE = 7;
 
+/**
+ * Relative difference below which two scores -- or two girls' stat sums --
+ * count as equal. Reading a girl's stats back from her caracs leaves float
+ * noise: measured on a live account, two girls the game shows with the same
+ * stats (24,828) differed by 0.006 (2.4e-7), and their teams by 5.4e-8 in
+ * effective power. One stat point is about 4e-5 of a girl's sum and 5e-6 of
+ * a team's, so a real difference stays above this bound. With the former
+ * 1e-9 the noise counted as better: the popup proposed one of the two girls
+ * over the other, and the gear tie-break did not see them as equal.
+ */
+export const SAME_SCORE = 1e-6;
+
 /** Swap partners tried per position around the stat-sum pick. */
 export const SWAP_ALTERNATIVES = 15;
 
@@ -230,7 +242,7 @@ export class TeamSelectionService {
                     const team = [...current];
                     team[pos] = id;
                     const s = score(team);
-                    if (s > bestScore * (1 + 1e-9)) { bestScore = s; bestIds = team; }
+                    if (s > bestScore * (1 + SAME_SCORE)) { bestScore = s; bestIds = team; }
                     if (Date.now() - sliceStart >= sliceMs) {
                         await TeamSelectionService.yieldToPage();
                         sliceStart = Date.now();
@@ -497,6 +509,32 @@ export class TeamSelectionService {
             elements: rel(eff({ ...from, counts: to.counts })),
             tier3: rel(eff({ ...from, tier3: to.tier3 })),
         };
+    }
+
+    /**
+     * Pairs each girl of `proposal` the `hexagons` do not hold with a hexagon
+     * girl she pushes out, so that the gains `gainOf(in, out)` are largest
+     * together (every pairing is tried; at most 7! = 5,040). Empty when the
+     * two teams differ in size.
+     */
+    static pairReplacements(proposal: number[], hexagons: number[], gainOf: (inId: number, outId: number) => PowerBreakdown)
+        : { inId: number; outId: number; gain: PowerBreakdown }[] {
+        const added = proposal.filter(id => !hexagons.includes(id));
+        const removed = hexagons.filter(id => !proposal.includes(id));
+        if (added.length === 0 || added.length !== removed.length) return [];
+        const gains = added.map(a => removed.map(r => gainOf(a, r)));
+        let bestOrder: number[] = removed.map((_, i) => i);
+        let bestSum = -Infinity;
+        const permute = (order: number[], rest: number[]): void => {
+            if (rest.length === 0) {
+                const sum = order.reduce((acc, ri, ai) => acc + gains[ai][ri].total, 0);
+                if (sum > bestSum) { bestSum = sum; bestOrder = order; }
+                return;
+            }
+            for (let k = 0; k < rest.length; k++) permute([...order, rest[k]], [...rest.slice(0, k), ...rest.slice(k + 1)]);
+        };
+        permute([], removed.map((_, i) => i));
+        return added.map((inId, ai) => ({ inId, outId: removed[bestOrder[ai]], gain: gains[ai][bestOrder[ai]] }));
     }
 
     /** Sum of carac1..3 over the girls. */

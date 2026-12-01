@@ -109,6 +109,26 @@ describe('TeamSelectionService.breakdown', () => {
     });
 });
 
+describe('TeamSelectionService.pairReplacements', () => {
+    const g = (total: number) => ({ total, stats: total, elements: 0, tier3: 0 });
+
+    it('pairs the new girls with the pushed-out ones for the largest total gain', () => {
+        // 8 gains most in place of 2 alone, but 9 needs 2 even more.
+        const table: Record<string, number> = { '8>2': 0.05, '8>3': 0.04, '9>2': 0.10, '9>3': 0.01 };
+        const pairs = TeamSelectionService.pairReplacements([1, 8, 9, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7], (a, b) => g(table[`${a}>${b}`]));
+        expect(pairs.map(p => [p.inId, p.outId])).toEqual([[8, 3], [9, 2]]);
+        expect(pairs[1].gain.total).toBe(0.10);
+    });
+
+    it('is empty for the same team', () => {
+        expect(TeamSelectionService.pairReplacements([1, 2, 3], [3, 2, 1], () => g(1))).toEqual([]);
+    });
+
+    it('is empty when the hexagons are not a full team', () => {
+        expect(TeamSelectionService.pairReplacements([1, 2, 3, 4, 5, 6, 7], [1, 2, 3], () => g(1))).toEqual([]);
+    });
+});
+
 describe('TeamSelectionService.openFights', () => {
     it('counts the null entries of match_history, three per opponent', () => {
         expect(TeamSelectionService.openFights([null, null, null])).toBe(3);
@@ -249,5 +269,22 @@ describe('TeamSelectionService.improveBySwaps', () => {
     it('never puts a non-leader in position 1', async () => {
         const out = await TeamSelectionService.improveBySwaps([1, 2, 3, 4, 5, 6, 7], pool, [1], value);
         expect(out.ids[0]).toBe(1);
+    });
+
+    it('does not swap for float noise: two girls the game shows alike stay put', async () => {
+        // Measured on a live account: identical girls 5.4e-8 apart in effective power.
+        const base = 3.2597553e11;
+        const noisy = (ids: number[]) => base * (ids.includes(9) ? 1 + 5.4e-8 : 1);
+        const start = [1, 2, 3, 4, 5, 6, 7];
+        const out = await TeamSelectionService.improveBySwaps(start, [...start, 9], [1], noisy);
+        expect(out.ids).toEqual(start);
+        expect(out.rounds).toBe(0);
+    });
+
+    it('still swaps for one stat point (about 5e-6 of a team)', async () => {
+        const base = 3.2597553e11;
+        const better = (ids: number[]) => base * (ids.includes(9) ? 1 + 5e-6 : 1);
+        const out = await TeamSelectionService.improveBySwaps([1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7, 9], [1], better);
+        expect(out.ids).toContain(9);
     });
 });
