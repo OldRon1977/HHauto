@@ -104,6 +104,27 @@ export interface TeamStatModel {
     chance: [number, number];
 }
 
+/** What the team model reads of a team: the stat sum, the elements, the Tier-3 bonus. */
+export interface TeamInputs {
+    sum: number;
+    counts: ElementCounts;
+    tier3: number;
+}
+
+/**
+ * How far a team's effective power lies from another's, as fractions
+ * (-0.0137 = 1.37 % less), split by the model input that causes it: each part
+ * changes that one input and keeps the other two. The effective power is a
+ * product of the three, so the parts multiply to the total within rounding
+ * (1 + total ~ (1 + stats) x (1 + elements) x (1 + tier3)).
+ */
+export interface PowerBreakdown {
+    total: number;
+    stats: number;
+    elements: number;
+    tier3: number;
+}
+
 /** One team the game calculated, reduced to what the model is fitted on. */
 export interface CalibrationSample {
     /** Sum of carac1..3 over the seven girls, as the game holds them today. */
@@ -453,6 +474,29 @@ export class TeamSelectionService {
         const stat = (k: keyof TeamCaracs) =>
             (model[k][0] + model[k][1] * sum) * (1 + TeamEvaluationService.getSynergy(counts, STAT_SYNERGY[k], harem));
         return { ego: stat('ego'), damage: stat('damage') * (1 + tier3), defense: stat('defense'), chance: stat('chance') };
+    }
+
+    /** Effective power of a team from its model inputs. */
+    static effectiveFromInputs(model: TeamStatModel, inputs: TeamInputs, harem: Record<ElementType, number>): number {
+        const caracs = TeamSelectionService.modelCaracs(model, inputs.sum, inputs.counts, inputs.tier3, harem);
+        return TeamEvaluationService.computeEffectivePower(caracs, inputs.counts, harem);
+    }
+
+    /**
+     * `to` measured against `from` (see PowerBreakdown). Answers "why not this
+     * girl" and "why not my team": the model input that loses the power is
+     * named, rather than only the total.
+     */
+    static breakdown(model: TeamStatModel, harem: Record<ElementType, number>, from: TeamInputs, to: TeamInputs): PowerBreakdown {
+        const eff = (inputs: TeamInputs) => TeamSelectionService.effectiveFromInputs(model, inputs, harem);
+        const base = eff(from);
+        const rel = (value: number) => base > 0 ? value / base - 1 : 0;
+        return {
+            total: rel(eff(to)),
+            stats: rel(eff({ ...from, sum: to.sum })),
+            elements: rel(eff({ ...from, counts: to.counts })),
+            tier3: rel(eff({ ...from, tier3: to.tier3 })),
+        };
     }
 
     /** Sum of carac1..3 over the girls. */
