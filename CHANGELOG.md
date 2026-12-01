@@ -7,10 +7,11 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
-### v8.29.0 - Team optimization: why not ...?
+### v8.29.0 - Team optimization: why not ...?, gear from the whole harem
 
 - **Team optimization**: when the hexagons hold another team, every rubric splits the gap between them and the proposal into stats, elements and Tier 3.
 - **Team optimization**: "Why not?" under every result shows what a chosen girl changes on each position of the proposed team, split the same way; the league rubrics add the change in expected points.
+- **Team gear**: Best gear and Possibly best gear also plan with the items girls outside the team wear; the plan names the girl, and only what the team gets is taken off her. Among equal items a free one comes first.
 
 ### v8.28.0 - Labyrinth path
 

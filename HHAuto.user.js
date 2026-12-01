@@ -620,15 +620,15 @@ HHAuto_ToolTips.en['HHGirlGearColGirl'] = { version: "8.16.0", elementText: "gir
 HHAuto_ToolTips.en['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Material: every item except mythics, picked by the game's Auto Select, lowest value first. Before each level the price is checked against the money to keep.", tooltip: "" };
 HHAuto_ToolTips.en['HHGirlGearStart'] = { version: "8.16.0", elementText: "Level up", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGear'] = { version: "8.16.0", elementText: "Team gear", tooltip: "" };
-HHAuto_ToolTips.en['HHTeamGearBest'] = { version: "8.16.0", elementText: "Best gear", tooltip: "Plans the gear of the girls in the hexagons as a whole team, from the inventory and what the team girls wear: the strongest items go down the team in order (L10 mythics to the first girls), and among equal items the team gets the most resonance. Shows the plan; nothing is equipped before you press Equip." };
+HHAuto_ToolTips.en['HHTeamGearBest'] = { version: "8.29.0", elementText: "Best gear", tooltip: "Plans the gear of the girls in the hexagons as a whole team, from the inventory and what every girl wears: the strongest items go down the team in order (L10 mythics to the first girls), and among equal items the team gets the most resonance. Shows the plan; nothing is equipped before you press Equip." };
 HHAuto_ToolTips.en['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Possibly best gear", tooltip: "Like Best gear, but mythics count with their stats at level 10, where Level-up gear takes them. Every other rarity counts as it is." };
 HHAuto_ToolTips.en['HHTeamGearApply'] = { version: "8.16.0", elementText: "Equip", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearReading'] = { version: "8.16.0", elementText: "Reading the girl equipment inventory...", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearReadFailed'] = { version: "8.16.0", elementText: "The inventory could not be read. Nothing was changed.", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearNoGirls'] = { version: "8.16.0", elementText: "No girls found in the hexagons.", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearNoChange'] = { version: "8.16.0", elementText: "Nothing to change: every girl already wears the best item available to her.", tooltip: "" };
-HHAuto_ToolTips.en['HHTeamGearIntroBest'] = { version: "8.16.0", elementText: "The whole team is planned at once, slot by slot, from the inventory and what the team girls wear, ranked by the current stats. The strongest items go down the team in order, the leader first; among equal items the team gets the distribution with the most resonance. Items can move between team girls. Items worn by girls outside the team stay where they are; press Unequip All first to use them.", tooltip: "" };
-HHAuto_ToolTips.en['HHTeamGearIntroPossible'] = { version: "8.16.0", elementText: "The whole team is planned at once, slot by slot, from the inventory and what the team girls wear. Mythics count with their stats at level 10, everything else as it is. The strongest items go down the team in order, the leader first; among equal items the team gets the distribution with the most resonance, then the higher real level. Items can move between team girls. Items worn by girls outside the team stay where they are; press Unequip All first to use them.", tooltip: "" };
+HHAuto_ToolTips.en['HHTeamGearIntroBest'] = { version: "8.29.0", elementText: "The whole team is planned at once, slot by slot, from the inventory and what every girl wears, ranked by the current stats. The strongest items go down the team in order, the leader first; among equal items the team gets the distribution with the most resonance. Items can move between team girls. Items can also come from girls outside the team: the plan names the girl, and only what the team gets is taken off her.", tooltip: "" };
+HHAuto_ToolTips.en['HHTeamGearIntroPossible'] = { version: "8.29.0", elementText: "The whole team is planned at once, slot by slot, from the inventory and what every girl wears. Mythics count with their stats at level 10, everything else as it is. The strongest items go down the team in order, the leader first; among equal items the team gets the distribution with the most resonance, then the higher real level. Items can move between team girls. Items can also come from girls outside the team: the plan names the girl, and only what the team gets is taken off her.", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearColNow'] = { version: "8.16.0", elementText: "now", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearColNew'] = { version: "8.16.0", elementText: "new", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearColScore'] = { version: "8.16.0", elementText: "stats · resonance", tooltip: "" };
@@ -1257,15 +1257,15 @@ HHAuto_ToolTips.fr['HHGirlGearColGirl'] = { version: "8.16.0", elementText: "fil
 HHAuto_ToolTips.fr['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Matériau : tous les objets sauf les mythiques, choisis par l'Auto Select du jeu, valeur la plus basse d'abord. Avant chaque niveau, le prix est comparé à l'argent à garder.", tooltip: "" };
 HHAuto_ToolTips.fr['HHGirlGearStart'] = { version: "8.16.0", elementText: "Monter", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGear'] = { version: "8.16.0", elementText: "Équipement de l'équipe", tooltip: "" };
-HHAuto_ToolTips.fr['HHTeamGearBest'] = { version: "8.16.0", elementText: "Meilleur équipement", tooltip: "Planifie l'équipement des filles des hexagones pour toute l'équipe, à partir de l'inventaire et de ce que portent les filles de l'équipe : les objets les plus forts suivent l'ordre de l'équipe (les mythiques niveau 10 aux premières filles), et entre objets égaux l'équipe reçoit le plus de résonance. Affiche le plan ; rien n'est équipé avant « Équiper »." };
+HHAuto_ToolTips.fr['HHTeamGearBest'] = { version: "8.29.0", elementText: "Meilleur équipement", tooltip: "Planifie l'équipement des filles des hexagones pour toute l'équipe, à partir de l'inventaire et de ce que portent toutes les filles : les objets les plus forts suivent l'ordre de l'équipe (les mythiques niveau 10 aux premières filles), et entre objets égaux l'équipe reçoit le plus de résonance. Affiche le plan ; rien n'est équipé avant « Équiper »." };
 HHAuto_ToolTips.fr['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Meilleur équipement possible", tooltip: "Comme « Meilleur équipement », mais les mythiques comptent avec leurs stats au niveau 10, où « Monter l'équipement » les amène. Les autres raretés comptent telles quelles." };
 HHAuto_ToolTips.fr['HHTeamGearApply'] = { version: "8.16.0", elementText: "Équiper", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearReading'] = { version: "8.16.0", elementText: "Lecture de l'inventaire d'équipement des filles...", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearReadFailed'] = { version: "8.16.0", elementText: "L'inventaire n'a pas pu être lu. Rien n'a été modifié.", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearNoGirls'] = { version: "8.16.0", elementText: "Aucune fille trouvée dans les hexagones.", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearNoChange'] = { version: "8.16.0", elementText: "Rien à changer : chaque fille porte déjà le meilleur objet disponible pour elle.", tooltip: "" };
-HHAuto_ToolTips.fr['HHTeamGearIntroBest'] = { version: "8.16.0", elementText: "Toute l'équipe est planifiée d'un coup, emplacement par emplacement, à partir de l'inventaire et de ce que portent les filles de l'équipe, selon les stats actuelles. Les objets les plus forts suivent l'ordre de l'équipe, la meneuse d'abord ; entre objets égaux l'équipe reçoit la répartition avec le plus de résonance. Les objets peuvent passer d'une fille de l'équipe à une autre. Ce que portent les filles hors de l'équipe reste en place ; appuyez d'abord sur « Tout déséquiper » pour l'utiliser.", tooltip: "" };
-HHAuto_ToolTips.fr['HHTeamGearIntroPossible'] = { version: "8.16.0", elementText: "Toute l'équipe est planifiée d'un coup, emplacement par emplacement, à partir de l'inventaire et de ce que portent les filles de l'équipe. Les mythiques comptent avec leurs stats au niveau 10, le reste tel quel. Les objets les plus forts suivent l'ordre de l'équipe, la meneuse d'abord ; entre objets égaux l'équipe reçoit la répartition avec le plus de résonance, puis le niveau réel le plus haut. Les objets peuvent passer d'une fille de l'équipe à une autre. Ce que portent les filles hors de l'équipe reste en place ; appuyez d'abord sur « Tout déséquiper » pour l'utiliser.", tooltip: "" };
+HHAuto_ToolTips.fr['HHTeamGearIntroBest'] = { version: "8.29.0", elementText: "Toute l'équipe est planifiée d'un coup, emplacement par emplacement, à partir de l'inventaire et de ce que portent toutes les filles, selon les stats actuelles. Les objets les plus forts suivent l'ordre de l'équipe, la meneuse d'abord ; entre objets égaux l'équipe reçoit la répartition avec le plus de résonance. Les objets peuvent passer d'une fille de l'équipe à une autre. Des objets peuvent aussi venir de filles hors de l'équipe : le plan nomme la fille, et on ne lui retire que ce que reçoit l'équipe.", tooltip: "" };
+HHAuto_ToolTips.fr['HHTeamGearIntroPossible'] = { version: "8.29.0", elementText: "Toute l'équipe est planifiée d'un coup, emplacement par emplacement, à partir de l'inventaire et de ce que portent toutes les filles. Les mythiques comptent avec leurs stats au niveau 10, le reste tel quel. Les objets les plus forts suivent l'ordre de l'équipe, la meneuse d'abord ; entre objets égaux l'équipe reçoit la répartition avec le plus de résonance, puis le niveau réel le plus haut. Les objets peuvent passer d'une fille de l'équipe à une autre. Des objets peuvent aussi venir de filles hors de l'équipe : le plan nomme la fille, et on ne lui retire que ce que reçoit l'équipe.", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearColNow'] = { version: "8.16.0", elementText: "actuel", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearColNew'] = { version: "8.16.0", elementText: "nouveau", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearColScore'] = { version: "8.16.0", elementText: "stats · résonance", tooltip: "" };
@@ -1850,15 +1850,15 @@ HHAuto_ToolTips.de['HHGirlGearColGirl'] = { version: "8.16.0", elementText: "Mä
 HHAuto_ToolTips.de['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Material: alles außer Mythics, ausgewählt vom Auto Select des Spiels, geringster Wert zuerst. Vor jedem Level wird der Preis gegen den Geldrückhalt geprüft.", tooltip: "" };
 HHAuto_ToolTips.de['HHGirlGearStart'] = { version: "8.16.0", elementText: "Leveln", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGear'] = { version: "8.16.0", elementText: "Team-Ausrüstung", tooltip: "" };
-HHAuto_ToolTips.de['HHTeamGearBest'] = { version: "8.16.0", elementText: "Beste Ausrüstung", tooltip: "Plant die Ausrüstung der Mädels in den Hexagons als ganzes Team, aus dem Inventar und dem, was die Team-Mädels tragen: Die stärksten Teile gehen in Teamreihenfolge (L10-Mythics an die ersten Mädels), und unter gleichen Teilen bekommt das Team die meiste Resonanz. Zeigt den Plan; angelegt wird erst mit „Anlegen“." };
+HHAuto_ToolTips.de['HHTeamGearBest'] = { version: "8.29.0", elementText: "Beste Ausrüstung", tooltip: "Plant die Ausrüstung der Mädels in den Hexagons als ganzes Team, aus dem Inventar und dem, was alle Mädels tragen: Die stärksten Teile gehen in Teamreihenfolge (L10-Mythics an die ersten Mädels), und unter gleichen Teilen bekommt das Team die meiste Resonanz. Zeigt den Plan; angelegt wird erst mit „Anlegen“." };
 HHAuto_ToolTips.de['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Mögliche beste Ausrüstung", tooltip: "Wie „Beste Ausrüstung“, aber Mythics zählen mit ihren Werten auf Level 10, wohin „Ausrüstung leveln“ sie bringt. Alle anderen Seltenheiten zählen, wie sie sind." };
 HHAuto_ToolTips.de['HHTeamGearApply'] = { version: "8.16.0", elementText: "Anlegen", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearReading'] = { version: "8.16.0", elementText: "Lese das Inventar der Mädchen-Ausrüstung ...", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearReadFailed'] = { version: "8.16.0", elementText: "Das Inventar ließ sich nicht lesen. Nichts wurde geändert.", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearNoGirls'] = { version: "8.16.0", elementText: "Keine Mädels in den Hexagons gefunden.", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearNoChange'] = { version: "8.16.0", elementText: "Nichts zu ändern: Jedes Mädel trägt schon das beste Teil, das ihr zur Verfügung steht.", tooltip: "" };
-HHAuto_ToolTips.de['HHTeamGearIntroBest'] = { version: "8.16.0", elementText: "Das ganze Team wird auf einmal geplant, Platz für Platz, aus dem Inventar und dem, was die Team-Mädels tragen, bewertet nach den aktuellen Werten. Die stärksten Teile gehen in Teamreihenfolge, die Anführerin zuerst; unter gleichen Teilen bekommt das Team die Verteilung mit der meisten Resonanz. Teile können zwischen Team-Mädels wandern. Was Mädels außerhalb des Teams tragen, bleibt, wo es ist; dafür vorher „Alles ablegen“ drücken.", tooltip: "" };
-HHAuto_ToolTips.de['HHTeamGearIntroPossible'] = { version: "8.16.0", elementText: "Das ganze Team wird auf einmal geplant, Platz für Platz, aus dem Inventar und dem, was die Team-Mädels tragen. Mythics zählen mit ihren Werten auf Level 10, alles andere, wie es ist. Die stärksten Teile gehen in Teamreihenfolge, die Anführerin zuerst; unter gleichen Teilen bekommt das Team die Verteilung mit der meisten Resonanz, dann das höhere echte Level. Teile können zwischen Team-Mädels wandern. Was Mädels außerhalb des Teams tragen, bleibt, wo es ist; dafür vorher „Alles ablegen“ drücken.", tooltip: "" };
+HHAuto_ToolTips.de['HHTeamGearIntroBest'] = { version: "8.29.0", elementText: "Das ganze Team wird auf einmal geplant, Platz für Platz, aus dem Inventar und dem, was alle Mädels tragen, bewertet nach den aktuellen Werten. Die stärksten Teile gehen in Teamreihenfolge, die Anführerin zuerst; unter gleichen Teilen bekommt das Team die Verteilung mit der meisten Resonanz. Teile können zwischen Team-Mädels wandern. Teile können auch von Mädels außerhalb des Teams kommen: Der Plan nennt das Mädel, und ihr wird nur abgenommen, was das Team bekommt.", tooltip: "" };
+HHAuto_ToolTips.de['HHTeamGearIntroPossible'] = { version: "8.29.0", elementText: "Das ganze Team wird auf einmal geplant, Platz für Platz, aus dem Inventar und dem, was alle Mädels tragen. Mythics zählen mit ihren Werten auf Level 10, alles andere, wie es ist. Die stärksten Teile gehen in Teamreihenfolge, die Anführerin zuerst; unter gleichen Teilen bekommt das Team die Verteilung mit der meisten Resonanz, dann das höhere echte Level. Teile können zwischen Team-Mädels wandern. Teile können auch von Mädels außerhalb des Teams kommen: Der Plan nennt das Mädel, und ihr wird nur abgenommen, was das Team bekommt.", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearColNow'] = { version: "8.16.0", elementText: "jetzt", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearColNew'] = { version: "8.16.0", elementText: "neu", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearColScore'] = { version: "8.16.0", elementText: "Werte · Resonanz", tooltip: "" };
@@ -2362,15 +2362,15 @@ HHAuto_ToolTips.es['HHGirlGearColGirl'] = { version: "8.16.0", elementText: "chi
 HHAuto_ToolTips.es['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Material: todo objeto salvo los míticos, elegido por el Auto Select del juego, el de menor valor primero. Antes de cada nivel se compara el precio con el dinero a conservar.", tooltip: "" };
 HHAuto_ToolTips.es['HHGirlGearStart'] = { version: "8.16.0", elementText: "Subir", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGear'] = { version: "8.16.0", elementText: "Equipo de las chicas", tooltip: "" };
-HHAuto_ToolTips.es['HHTeamGearBest'] = { version: "8.16.0", elementText: "Mejor equipo", tooltip: "Planifica el equipo de las chicas de los hexágonos para todo el equipo, a partir del inventario y de lo que llevan las chicas del equipo: los objetos más fuertes siguen el orden del equipo (los míticos de nivel 10 para las primeras chicas), y entre objetos iguales el equipo recibe la mayor resonancia. Muestra el plan; no se equipa nada antes de pulsar «Equipar»." };
+HHAuto_ToolTips.es['HHTeamGearBest'] = { version: "8.29.0", elementText: "Mejor equipo", tooltip: "Planifica el equipo de las chicas de los hexágonos para todo el equipo, a partir del inventario y de lo que llevan todas las chicas: los objetos más fuertes siguen el orden del equipo (los míticos de nivel 10 para las primeras chicas), y entre objetos iguales el equipo recibe la mayor resonancia. Muestra el plan; no se equipa nada antes de pulsar «Equipar»." };
 HHAuto_ToolTips.es['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Mejor equipo posible", tooltip: "Como «Mejor equipo», pero los míticos cuentan con sus estadísticas a nivel 10, adonde los lleva «Subir equipo». Las demás rarezas cuentan tal como están." };
 HHAuto_ToolTips.es['HHTeamGearApply'] = { version: "8.16.0", elementText: "Equipar", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearReading'] = { version: "8.16.0", elementText: "Leyendo el inventario de equipo de las chicas...", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearReadFailed'] = { version: "8.16.0", elementText: "No se pudo leer el inventario. No se cambió nada.", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearNoGirls'] = { version: "8.16.0", elementText: "No se encontraron chicas en los hexágonos.", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearNoChange'] = { version: "8.16.0", elementText: "Nada que cambiar: cada chica ya lleva el mejor objeto disponible para ella.", tooltip: "" };
-HHAuto_ToolTips.es['HHTeamGearIntroBest'] = { version: "8.16.0", elementText: "Todo el equipo se planifica de una vez, ranura por ranura, a partir del inventario y de lo que llevan las chicas del equipo, según las estadísticas actuales. Los objetos más fuertes siguen el orden del equipo, la líder primero; entre objetos iguales el equipo recibe el reparto con más resonancia. Los objetos pueden pasar de una chica del equipo a otra. Lo que llevan las chicas fuera del equipo se queda donde está; pulsa antes «Desequipar todo» para usarlo.", tooltip: "" };
-HHAuto_ToolTips.es['HHTeamGearIntroPossible'] = { version: "8.16.0", elementText: "Todo el equipo se planifica de una vez, ranura por ranura, a partir del inventario y de lo que llevan las chicas del equipo. Los míticos cuentan con sus estadísticas a nivel 10, lo demás tal como está. Los objetos más fuertes siguen el orden del equipo, la líder primero; entre objetos iguales el equipo recibe el reparto con más resonancia y luego el nivel real más alto. Los objetos pueden pasar de una chica del equipo a otra. Lo que llevan las chicas fuera del equipo se queda donde está; pulsa antes «Desequipar todo» para usarlo.", tooltip: "" };
+HHAuto_ToolTips.es['HHTeamGearIntroBest'] = { version: "8.29.0", elementText: "Todo el equipo se planifica de una vez, ranura por ranura, a partir del inventario y de lo que llevan todas las chicas, según las estadísticas actuales. Los objetos más fuertes siguen el orden del equipo, la líder primero; entre objetos iguales el equipo recibe el reparto con más resonancia. Los objetos pueden pasar de una chica del equipo a otra. Los objetos también pueden venir de chicas fuera del equipo: el plan nombra a la chica y solo se le quita lo que recibe el equipo.", tooltip: "" };
+HHAuto_ToolTips.es['HHTeamGearIntroPossible'] = { version: "8.29.0", elementText: "Todo el equipo se planifica de una vez, ranura por ranura, a partir del inventario y de lo que llevan todas las chicas. Los míticos cuentan con sus estadísticas a nivel 10, lo demás tal como está. Los objetos más fuertes siguen el orden del equipo, la líder primero; entre objetos iguales el equipo recibe el reparto con más resonancia y luego el nivel real más alto. Los objetos pueden pasar de una chica del equipo a otra. Los objetos también pueden venir de chicas fuera del equipo: el plan nombra a la chica y solo se le quita lo que recibe el equipo.", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearColNow'] = { version: "8.16.0", elementText: "actual", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearColNew'] = { version: "8.16.0", elementText: "nuevo", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearColScore'] = { version: "8.16.0", elementText: "estadísticas · resonancia", tooltip: "" };
@@ -34538,9 +34538,11 @@ class TraitMappings {
 // gear": which item each team girl should wear in each of her six slots.
 //
 // The whole team is planned at once, slot by slot. For one slot the pool is
-// every item in the inventory plus what the team girls wear there; items
-// other girls wear are not in play (a player who wants them pressed Unequip
-// All first). Two rules decide, in this order:
+// every item in the inventory plus what any girl wears there -- the team girls
+// and every other girl of the harem. An item a girl outside the team wears
+// is taken off her only when the plan gives it to the team (TeamGear.execute),
+// so the rest of the harem keeps its gear, which Unequip All would take off
+// every girl. Two rules decide, in this order:
 //
 //   1. The stats go down the team in order. The girl in position 1 gets an
 //      item of the highest stat sum in the pool, position 2 the next, and so
@@ -34607,11 +34609,14 @@ function rankedItem(item, mode) {
  * `girls` in team order, leader first, with what they wear now. `inventory`
  * is every item not worn by anyone, all six slots.
  */
-function planTeamGear(girls, inventory, mode) {
+function planTeamGear(girls, inventory, mode, others = []) {
     const plans = girls.map((g, position) => ({ position, id_girl: g.id_girl, name: g.name, slots: [] }));
+    const inTeam = new Set(girls.map(g => g.id_girl));
+    const outside = others.filter(o => !inTeam.has(o.id_girl));
     for (const slot of GIRL_GEAR_SLOTS) {
         const worn = girls.map(g => { var _a, _b; return (_b = ((_a = g.armor) !== null && _a !== void 0 ? _a : []).find(a => Number(a.slot_index) === slot)) !== null && _b !== void 0 ? _b : null; });
-        const chosen = planSlot(slot, girls, worn, inventory, mode);
+        const wornOutside = outside.map(o => { var _a, _b; return (_b = ((_a = o.armor) !== null && _a !== void 0 ? _a : []).find(a => Number(a.slot_index) === slot)) !== null && _b !== void 0 ? _b : null; });
+        const chosen = planSlot(slot, girls, worn, inventory, mode, outside, wornOutside);
         girls.forEach((girl, i) => {
             const current = worn[i];
             const pick = chosen[i];
@@ -34632,7 +34637,7 @@ function planTeamGear(girls, inventory, mode) {
 }
 /** The item each girl gets in one slot, by the two rules in the file
  *  header; null where the pool has run out. */
-function planSlot(slot, girls, worn, inventory, mode) {
+function planSlot(slot, girls, worn, inventory, mode, outside, wornOutside) {
     const pool = [];
     const sumOf = (item) => {
         var _a;
@@ -34644,18 +34649,21 @@ function planSlot(slot, girls, worn, inventory, mode) {
             continue;
         pool.push({ item, source: { kind: 'inventory', id: Number(item.id_girl_armor) }, sum: sumOf(item), order: 0 });
     }
-    worn.forEach((item, i) => {
+    const addWorn = (item, fromGirl) => {
         if (!item)
             return;
         pool.push({
             item, sum: sumOf(item), order: 0,
-            source: { kind: 'worn', fromGirl: girls[i].id_girl, slot, idEquipped: Number(item.id_girl_armor_equipped) },
+            source: { kind: 'worn', fromGirl, slot, idEquipped: Number(item.id_girl_armor_equipped) },
         });
-    });
+    };
+    worn.forEach((item, i) => addWorn(item, girls[i].id_girl));
+    wornOutside.forEach((item, i) => addWorn(item, outside[i].id_girl));
     // Rule 1: the i-th girl gets the i-th highest stat sum. Stable order for
     // the ties so the plan does not depend on the order the game sent.
     pool.sort((a, b) => b.sum - a.sum || sourceKey(a.source) - sourceKey(b.source));
     pool.forEach((p, i) => { p.order = i; });
+    const outsideIds = new Set(outside.map(o => o.id_girl));
     const result = girls.map(() => null);
     const served = Math.min(girls.length, pool.length);
     let i = 0;
@@ -34667,7 +34675,7 @@ function planSlot(slot, girls, worn, inventory, mode) {
             j++;
         const tierGirls = Array.from({ length: j - i }, (_, k) => i + k);
         const tierItems = pool.filter(p => p.sum === sum);
-        const picks = assignTier(tierGirls, tierItems, (g, p) => weight(girls[g], g, p, mode));
+        const picks = assignTier(tierGirls, tierItems, (g, p) => weight(girls[g], g, p, mode, outsideIds));
         tierGirls.forEach((g, k) => { result[g] = tierItems[picks[k]]; });
         i = j;
     }
@@ -34681,15 +34689,20 @@ function sourceKey(s) {
  * largest sum. The parts, from most to least important: resonance matches
  * (up to 3 per girl, 21 per team); the same matches weighted by position
  * with base 4 -- more than a later girl can make up, so the earlier girls
- * win a tie; the real level; keeping the own item. Each part's team total
- * stays below the step of the part above it, so they never mix.
+ * win a tie; the real level; keeping the own item; an item that is free or
+ * the team's before one a girl outside the team wears, so she keeps hers
+ * when an equal one is to be had. Each part's team total stays below the
+ * step of the part above it, so they never mix: position at most 16,383 per
+ * team (x 1e4 < 1e9), level at most 10 per girl (x 100, 7,000 < 1e4), keeps
+ * 8 per girl and free 1 per girl (63 < 100, 7 < 8).
  */
-function weight(girl, position, p, mode) {
+function weight(girl, position, p, mode, outsideIds) {
     const res = scoreItem(rankedItem(p.item, mode), girl).resonanceMatches;
     const byPosition = res * Math.pow(4, Math.max(0, 6 - position));
     const level = Number(p.item.level) || 0;
     const keeps = p.source.kind === 'worn' && p.source.fromGirl === girl.id_girl ? 1 : 0;
-    return res * 1e9 + byPosition * 1e4 + level * 10 + keeps;
+    const free = p.source.kind === 'worn' && outsideIds.has(p.source.fromGirl) ? 0 : 1;
+    return res * 1e9 + byPosition * 1e4 + level * 100 + keeps * 8 + free;
 }
 /**
  * Best assignment of `girls` (at most 7) to distinct `items` by `w`, as a
@@ -35865,6 +35878,10 @@ TeamSelectionPopup.stylesAdded = false;
 // ({items, items_count}). The list does not depend on id_girl -- two girls
 // got the same items in the same order -- so it is read once per slot.
 //
+// The plan draws on the inventory and on what every girl wears, the team's
+// and the rest of the harem's (TeamGearService); an item a girl outside the
+// team wears is taken off her only when the team gets it.
+//
 // Equipping is girl_equipment_equip, one call per changed slot. Every call
 // hands out new ids: the item put on gets a new id_girl_armor_equipped, the
 // one taken off a new id_girl_armor (measured). An item that moves from one
@@ -35907,10 +35924,11 @@ const TeamGear_SLOT_KEYS = {
 class TeamGear {
     /**
      * Read the inventory, plan, and show the plan with an Equip button.
-     * `girls` in team order, leader first, with what they wear now.
+     * `girls` in team order, leader first, with what they wear now;
+     * `others` the rest of the harem with what they wear.
      */
-    static preview(mode, girls) {
-        return TeamGear_awaiter(this, void 0, void 0, function* () {
+    static preview(mode_1, girls_1) {
+        return TeamGear_awaiter(this, arguments, void 0, function* (mode, girls, others = []) {
             if (TeamGear.busy)
                 return;
             const title = TeamGear.title(mode);
@@ -35934,17 +35952,18 @@ class TeamGear {
                 TeamGear.show(title, `<p>${TeamGear.text('HHTeamGearReadFailed')}</p>`);
                 return;
             }
-            const plan = planTeamGear(girls, inventory, mode);
+            const plan = planTeamGear(girls, inventory, mode, others);
             const changes = countChanges(plan);
-            logHHAuto(`Team gear [${mode}]: ${inventory.length} item(s) in the inventory, ${changes} change(s)`
-                + ` for ${girls.length} girl(s).`);
+            const wornOutside = others.reduce((n, o) => { var _a, _b; return n + ((_b = (_a = o.armor) === null || _a === void 0 ? void 0 : _a.length) !== null && _b !== void 0 ? _b : 0); }, 0);
+            logHHAuto(`Team gear [${mode}]: ${inventory.length} item(s) in the inventory, ${wornOutside} worn by girls outside the team,`
+                + ` ${changes} change(s) for ${girls.length} girl(s).`);
             for (const g of plan) {
                 for (const s of g.slots.filter(x => x.change)) {
                     logHHAuto(`  ${g.position + 1}. ${g.name}, slot ${s.slot}: ${TeamGear.describe(s.current)}`
                         + ` -> ${TeamGear.describe(s.chosen)}`);
                 }
             }
-            TeamGear.showPlan(mode, plan, changes);
+            TeamGear.showPlan(mode, plan, changes, new Map(others.map(o => [o.id_girl, o.name])));
         });
     }
     /** Every item not worn by anyone, all six slots. Null when an answer
@@ -35976,9 +35995,11 @@ class TeamGear {
             return [...byId.values()];
         });
     }
-    static showPlan(mode, plan, changes) {
+    static showPlan(mode, plan, changes, outsideNames) {
         const t = (key) => TeamGear.text(key);
-        const names = new Map(plan.map(g => [g.id_girl, `${g.position + 1}. ${g.name}`]));
+        const names = new Map(outsideNames);
+        for (const g of plan)
+            names.set(g.id_girl, `${g.position + 1}. ${g.name}`);
         const rows = plan.map(g => {
             const head = `<tr class="tgGirl"><td colspan="5">${g.position + 1}. ${TeamGear_esc(g.name)}</td></tr>`;
             return head + g.slots.map(s => TeamGear.slotRow(s, names)).join('');
@@ -36000,7 +36021,7 @@ class TeamGear {
             if (TeamGear.busy)
                 return;
             $(this).addClass('tgDisabled');
-            void TeamGear.execute(plan, changes);
+            void TeamGear.execute(plan, changes, names);
         });
     }
     static slotRow(s, names) {
@@ -36030,7 +36051,7 @@ class TeamGear {
      * (measured). Stops at the first call the game refuses; what was changed
      * until then stays changed.
      */
-    static execute(plan, changes) {
+    static execute(plan, changes, names) {
         return TeamGear_awaiter(this, void 0, void 0, function* () {
             if (!getHHAjax()) {
                 $('#HHTeamGearStatus').text(getTextForUI('HHGearAjaxMissing', 'elementText'));
@@ -36041,7 +36062,7 @@ class TeamGear {
             let takenOff = 0;
             let stopped = null;
             const key = (girl, slot) => `${girl}:${slot}`;
-            const nameOf = new Map(plan.map(g => [g.id_girl, g.name]));
+            const nameOf = names;
             const status = (text) => $('#HHTeamGearStatus').text(text);
             const idOf = (off) => {
                 const item = Array.isArray(off) ? off[0] : off;
@@ -36049,7 +36070,7 @@ class TeamGear {
             };
             try {
                 yield TeamGear.withLoopHeld(() => TeamGear_awaiter(this, void 0, void 0, function* () {
-                    var _a, _b;
+                    var _a, _b, _c;
                     // What each girl still wears from before the run, and the
                     // inventory id of what she has let go of.
                     const stillWorn = new Map();
@@ -36058,6 +36079,11 @@ class TeamGear {
                         for (const s of g.slots) {
                             if (((_a = s.current) === null || _a === void 0 ? void 0 : _a.id_girl_armor_equipped) !== undefined) {
                                 stillWorn.set(key(g.id_girl, s.slot), Number(s.current.id_girl_armor_equipped));
+                            }
+                            // An item a girl outside the team wears: taken off
+                            // her like a team girl's when nothing else can go on.
+                            if (s.change && ((_b = s.source) === null || _b === void 0 ? void 0 : _b.kind) === 'worn' && !stillWorn.has(key(s.source.fromGirl, s.slot))) {
+                                stillWorn.set(key(s.source.fromGirl, s.slot), s.source.idEquipped);
                             }
                         }
                     }
@@ -36120,7 +36146,7 @@ class TeamGear {
                         released.set(owner, offId);
                         stillWorn.delete(owner);
                         takenOff++;
-                        logHHAuto(`Team gear: took slot ${src.slot} off ${(_b = nameOf.get(src.fromGirl)) !== null && _b !== void 0 ? _b : src.fromGirl} to hand it on.`);
+                        logHHAuto(`Team gear: took slot ${src.slot} off ${(_c = nameOf.get(src.fromGirl)) !== null && _c !== void 0 ? _c : src.fromGirl} to hand it on.`);
                         yield TimeHelper.sleep(randomInterval(500, 900));
                     }
                 }));
@@ -36804,8 +36830,8 @@ class TeamModule {
             prepareCalc: () => TeamModule.buildPrepareCalcPopUp(),
             levelUpTeam: () => TeamModule.levelUpTeam(),
             stuffTeam: () => TeamModule.buildStuffTeamSelectPopUp(),
-            bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear()); },
-            possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear()); },
+            bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
+            possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
             levelUpGear: () => EquipmentGear.previewGirlUpgrade(TeamModule.getHexagonGirlsWithGear()),
             readGearInventory: () => {
                 // The list does not depend on the girl asked for (TeamGear.ts).
@@ -36833,6 +36859,22 @@ class TeamModule {
                 class: g === null || g === void 0 ? void 0 : g.class, element: g === null || g === void 0 ? void 0 : g.element, figure: g === null || g === void 0 ? void 0 : g.figure,
                 armor: Array.isArray(g === null || g === void 0 ? void 0 : g.armor) ? g.armor : [],
             };
+        });
+    }
+    /** Every girl outside the hexagons who wears gear, with what she wears. */
+    static getOtherGirlsWithGear() {
+        const available = getHHVars('availableGirls', false);
+        if (!Array.isArray(available))
+            return [];
+        const inTeam = new Set(TeamModule.getEditTeamGirlIds());
+        return available
+            .filter((a) => !inTeam.has(Number(a.id_girl)) && Array.isArray(a.armor) && a.armor.length > 0)
+            .map((g) => {
+            var _a;
+            return ({
+                id_girl: Number(g.id_girl), name: String((_a = g.name) !== null && _a !== void 0 ? _a : g.id_girl),
+                class: g.class, element: g.element, figure: g.figure, armor: g.armor,
+            });
         });
     }
     static assignTopTeam() {
