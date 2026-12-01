@@ -70,6 +70,45 @@ describe('TeamSelectionService.buildElementMixes', () => {
     });
 });
 
+describe('TeamSelectionService.breakdown', () => {
+    const model = { ego: [50000, 4], damage: [10000, 0.9], defense: [3000, 0.25], chance: [100000, 0] } as
+        { ego: [number, number]; damage: [number, number]; defense: [number, number]; chance: [number, number] };
+    const harem = noHarem();
+    const base = { sum: 200000, counts: { light: 2, nature: 3, water: 2 }, tier3: 0.43 };
+
+    it('is zero in every part for the same team', () => {
+        const b = TeamSelectionService.breakdown(model, harem, base, base);
+        expect(b).toEqual({ total: 0, stats: 0, elements: 0, tier3: 0 });
+    });
+
+    it('puts a change of the stat sum alone into the stats part', () => {
+        const b = TeamSelectionService.breakdown(model, harem, base, { ...base, sum: 210000 });
+        expect(b.stats).toBeGreaterThan(0);
+        expect(b.total).toBeCloseTo(b.stats, 12);
+        expect(b.elements).toBe(0);
+        expect(b.tier3).toBe(0);
+    });
+
+    it('names the element part when a water girl gives way to a light one', () => {
+        const b = TeamSelectionService.breakdown(model, harem, base, { ...base, counts: { light: 3, nature: 3, water: 1 } });
+        expect(b.elements).toBeLessThan(0);
+        expect(b.total).toBeCloseTo(b.elements, 12);
+    });
+
+    it('has parts that multiply to the total: the effective power is a product of the three inputs', () => {
+        const to = { sum: 207000, counts: { light: 4, nature: 3 }, tier3: 0.434 };
+        const b = TeamSelectionService.breakdown(model, harem, base, to);
+        expect(1 + b.total).toBeCloseTo((1 + b.stats) * (1 + b.elements) * (1 + b.tier3), 12);
+    });
+
+    it('agrees with effectiveFromInputs', () => {
+        const to = { sum: 190000, counts: { fire: 4, darkness: 3 }, tier3: 0.3 };
+        const b = TeamSelectionService.breakdown(model, harem, base, to);
+        const ratio = TeamSelectionService.effectiveFromInputs(model, to, harem) / TeamSelectionService.effectiveFromInputs(model, base, harem);
+        expect(b.total).toBeCloseTo(ratio - 1, 12);
+    });
+});
+
 describe('TeamSelectionService.openFights', () => {
     it('counts the null entries of match_history, three per opponent', () => {
         expect(TeamSelectionService.openFights([null, null, null])).toBe(3);

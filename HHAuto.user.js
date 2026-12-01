@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.28.0
+// @version      8.29.0
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -894,6 +894,17 @@ HHAuto_ToolTips.en['teamSelNextStats'] = { version: "8.14.0", elementText: "Next
 HHAuto_ToolTips.en['teamSelNextStatsPossible'] = { version: "8.14.0", elementText: "Next week's possibly best - by stats and blessings", tooltip: "" };
 HHAuto_ToolTips.en['teamSelSlowHint'] = { version: "8.17.0", elementText: "This might take a while to calculate. The automation waits meanwhile.", tooltip: "" };
 HHAuto_ToolTips.en['teamSelSlowInfo'] = { version: "8.17.0", elementText: "While you work on the team -- Calculate, Apply, Team gear, Level-up gear, Stuff Team -- the automation pauses, across every reload. A notice at the top of the page shows it, with a Resume automation button. It resumes by itself when you leave the team page, or after 15 minutes without anything happening on it.", tooltip: "" };
+HHAuto_ToolTips.en['teamSelHexBreakdown'] = { version: "8.29.0", elementText: "Hexagons compared with this team (effective power): {total} -- stats {stats} &middot; elements {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyPlaceholder'] = { version: "8.29.0", elementText: "Why not another girl? Type her name", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyButton'] = { version: "8.29.0", elementText: "Why not?", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyUnknown'] = { version: "8.29.0", elementText: "No girl named {name}.", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyRarity'] = { version: "8.29.0", elementText: "{name} is not weighed: only mythics and legendaries with 5 grades are.", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyInTeam'] = { version: "8.29.0", elementText: "{name} is already in this team.", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhySimulating'] = { version: "8.29.0", elementText: "Simulating the league fights ...", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name} ({element}, {rarity}, stats {stats}) in place of:", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- stats {stats} &middot; elements {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} expected points", tooltip: "" };
+HHAuto_ToolTips.en['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 is left out: it takes only girls of the leader's rarity and Tier-5 skill.", tooltip: "" };
 HHAuto_ToolTips.en['workPause'] = { version: "8.18.0", elementText: "{what}: automation paused ({minutes} min left without activity)", tooltip: "" };
 HHAuto_ToolTips.en['workPauseResume'] = { version: "8.17.0", elementText: "Resume automation", tooltip: "" };
 HHAuto_ToolTips.en['seasonTarget'] = { version: "8.19.0", elementText: "Season target", tooltip: "Fight in the season until a number of wins or fights is reached, whatever the season settings say." };
@@ -1497,6 +1508,17 @@ HHAuto_ToolTips.fr['teamSelNextStats'] = { version: "8.14.0", elementText: "Sema
 HHAuto_ToolTips.fr['teamSelNextStatsPossible'] = { version: "8.14.0", elementText: "Meilleure possible semaine prochaine - selon stats et bénédictions", tooltip: "" };
 HHAuto_ToolTips.fr['teamSelSlowHint'] = { version: "8.17.0", elementText: "Le calcul peut prendre un moment. L'automatisation attend pendant ce temps.", tooltip: "" };
 HHAuto_ToolTips.fr['teamSelSlowInfo'] = { version: "8.17.0", elementText: "Tant que vous travaillez sur l'équipe -- Calculer, Appliquer, Équipement de l'équipe, Monter l'équipement, Équiper l'équipe -- l'automatisation fait une pause, à travers chaque rechargement. Un avis en haut de la page l'indique, avec le bouton « Reprendre l'automatisation ». Elle reprend d'elle-même quand vous quittez la page de l'équipe, ou après 15 minutes sans activité sur celle-ci.", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelHexBreakdown'] = { version: "8.29.0", elementText: "Hexagones par rapport à cette équipe (puissance effective) : {total} -- stats {stats} &middot; éléments {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyPlaceholder'] = { version: "8.29.0", elementText: "Pourquoi pas une autre fille ? Tapez son nom", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyButton'] = { version: "8.29.0", elementText: "Pourquoi pas ?", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyUnknown'] = { version: "8.29.0", elementText: "Aucune fille nommée {name}.", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyRarity'] = { version: "8.29.0", elementText: "{name} n'est pas évaluée : seulement les mythiques et les légendaires à 5 grades.", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyInTeam'] = { version: "8.29.0", elementText: "{name} est déjà dans cette équipe.", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhySimulating'] = { version: "8.29.0", elementText: "Simulation des combats de ligue ...", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name} ({element}, {rarity}, stats {stats}) à la place de :", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl} : {total} -- stats {stats} &middot; éléments {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} points attendus", tooltip: "" };
+HHAuto_ToolTips.fr['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 non testée : elle n'accepte que des filles de la rareté et du skill Tier 5 de la meneuse.", tooltip: "" };
 HHAuto_ToolTips.fr['workPause'] = { version: "8.18.0", elementText: "{what} : automatisation en pause (encore {minutes} min sans activité)", tooltip: "" };
 HHAuto_ToolTips.fr['workPauseResume'] = { version: "8.17.0", elementText: "Reprendre l'automatisation", tooltip: "" };
 HHAuto_ToolTips.fr['seasonTarget'] = { version: "8.19.0", elementText: "Objectif saison", tooltip: "Combattre en saison jusqu'à atteindre un nombre de victoires ou de combats, quels que soient les réglages de saison." };
@@ -2101,6 +2123,17 @@ HHAuto_ToolTips.de['teamSelNextStats'] = { version: "8.14.0", elementText: "Näc
 HHAuto_ToolTips.de['teamSelNextStatsPossible'] = { version: "8.14.0", elementText: "Mögliches Bestes nächste Woche - nach Werten und Blessings", tooltip: "" };
 HHAuto_ToolTips.de['teamSelSlowHint'] = { version: "8.17.0", elementText: "Die Berechnung kann eine Weile dauern. Die Automatik wartet so lange.", tooltip: "" };
 HHAuto_ToolTips.de['teamSelSlowInfo'] = { version: "8.17.0", elementText: "Solange du am Team arbeitest -- Berechnen, Übernehmen, Team-Ausrüstung, Ausrüstung leveln, Team bestücken -- pausiert die Automatik, auch über jedes Neuladen hinweg. Ein Hinweis oben auf der Seite zeigt das, mit dem Knopf „Automatik fortsetzen“. Sie läuft von selbst weiter, wenn du die Team-Seite verlässt oder dort 15 Minuten lang nichts passiert.", tooltip: "" };
+HHAuto_ToolTips.de['teamSelHexBreakdown'] = { version: "8.29.0", elementText: "Sechsecke gegenüber diesem Team (effektive Stärke): {total} -- Werte {stats} &middot; Elemente {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyPlaceholder'] = { version: "8.29.0", elementText: "Warum nicht ein anderes Mädchen? Namen eingeben", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyButton'] = { version: "8.29.0", elementText: "Warum nicht?", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyUnknown'] = { version: "8.29.0", elementText: "Kein Mädchen namens {name}.", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyRarity'] = { version: "8.29.0", elementText: "{name} wird nicht bewertet: nur Mythics und Legendaries mit 5 Grades.", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyInTeam'] = { version: "8.29.0", elementText: "{name} ist schon in diesem Team.", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhySimulating'] = { version: "8.29.0", elementText: "Simuliere die Ligakämpfe ...", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name} ({element}, {rarity}, Werte {stats}) anstelle von:", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- Werte {stats} &middot; Elemente {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} erwartete Punkte", tooltip: "" };
+HHAuto_ToolTips.de['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Position 1 fehlt: Dort stehen nur Mädchen mit der Seltenheit und dem Tier-5-Skill der Anführerin.", tooltip: "" };
 HHAuto_ToolTips.de['workPause'] = { version: "8.18.0", elementText: "{what}: Automatik pausiert (noch {minutes} min ohne Bedienung)", tooltip: "" };
 HHAuto_ToolTips.de['workPauseResume'] = { version: "8.17.0", elementText: "Automatik fortsetzen", tooltip: "" };
 HHAuto_ToolTips.de['seasonTarget'] = { version: "8.19.0", elementText: "Season-Ziel", tooltip: "In der Season kämpfen, bis eine Zahl an Siegen oder Kämpfen erreicht ist, unabhängig von den Season-Einstellungen." };
@@ -2704,6 +2737,17 @@ HHAuto_ToolTips.es['teamSelNextStats'] = { version: "8.14.0", elementText: "Pró
 HHAuto_ToolTips.es['teamSelNextStatsPossible'] = { version: "8.14.0", elementText: "Mejor posible la próxima semana - según estadísticas y bendiciones", tooltip: "" };
 HHAuto_ToolTips.es['teamSelSlowHint'] = { version: "8.17.0", elementText: "El cálculo puede tardar un rato. La automatización espera mientras tanto.", tooltip: "" };
 HHAuto_ToolTips.es['teamSelSlowInfo'] = { version: "8.17.0", elementText: "Mientras trabajas en el equipo -- Calcular, Aplicar, Equipo de las chicas, Subir equipo, Preparar equipo -- la automatización se pausa, también a través de cada recarga. Un aviso arriba en la página lo indica, con el botón «Reanudar la automatización». Se reanuda sola cuando sales de la página del equipo o tras 15 minutos sin actividad en ella.", tooltip: "" };
+HHAuto_ToolTips.es['teamSelHexBreakdown'] = { version: "8.29.0", elementText: "Hexágonos frente a este equipo (potencia efectiva): {total} -- stats {stats} &middot; elementos {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyPlaceholder'] = { version: "8.29.0", elementText: "¿Por qué no otra chica? Escribe su nombre", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyButton'] = { version: "8.29.0", elementText: "¿Por qué no?", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyUnknown'] = { version: "8.29.0", elementText: "Ninguna chica llamada {name}.", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyRarity'] = { version: "8.29.0", elementText: "{name} no se evalúa: solo míticas y legendarias con 5 grados.", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyInTeam'] = { version: "8.29.0", elementText: "{name} ya está en este equipo.", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhySimulating'] = { version: "8.29.0", elementText: "Simulando los combates de liga ...", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyHead'] = { version: "8.29.0", elementText: "{name} ({element}, {rarity}, stats {stats}) en lugar de:", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyRow'] = { version: "8.29.0", elementText: "{girl}: {total} -- stats {stats} &middot; elementos {elements} &middot; Tier 3 {tier3}", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyPoints'] = { version: "8.29.0", elementText: "{points} puntos esperados", tooltip: "" };
+HHAuto_ToolTips.es['teamSelWhyNoLeader'] = { version: "8.29.0", elementText: "Posición 1 omitida: solo admite chicas de la rareza y el skill Tier 5 de la líder.", tooltip: "" };
 HHAuto_ToolTips.es['workPause'] = { version: "8.18.0", elementText: "{what}: automatización en pausa (quedan {minutes} min sin actividad)", tooltip: "" };
 HHAuto_ToolTips.es['workPauseResume'] = { version: "8.17.0", elementText: "Reanudar la automatización", tooltip: "" };
 HHAuto_ToolTips.es['seasonTarget'] = { version: "8.19.0", elementText: "Objetivo de temporada", tooltip: "Combatir en la temporada hasta alcanzar un número de victorias o de combates, sin importar los ajustes de temporada." };
@@ -27494,6 +27538,27 @@ class TeamSelectionService {
         const stat = (k) => (model[k][0] + model[k][1] * sum) * (1 + TeamEvaluationService.getSynergy(counts, STAT_SYNERGY[k], harem));
         return { ego: stat('ego'), damage: stat('damage') * (1 + tier3), defense: stat('defense'), chance: stat('chance') };
     }
+    /** Effective power of a team from its model inputs. */
+    static effectiveFromInputs(model, inputs, harem) {
+        const caracs = TeamSelectionService.modelCaracs(model, inputs.sum, inputs.counts, inputs.tier3, harem);
+        return TeamEvaluationService.computeEffectivePower(caracs, inputs.counts, harem);
+    }
+    /**
+     * `to` measured against `from` (see PowerBreakdown). Answers "why not this
+     * girl" and "why not my team": the model input that loses the power is
+     * named, rather than only the total.
+     */
+    static breakdown(model, harem, from, to) {
+        const eff = (inputs) => TeamSelectionService.effectiveFromInputs(model, inputs, harem);
+        const base = eff(from);
+        const rel = (value) => base > 0 ? value / base - 1 : 0;
+        return {
+            total: rel(eff(to)),
+            stats: rel(eff(Object.assign(Object.assign({}, from), { sum: to.sum }))),
+            elements: rel(eff(Object.assign(Object.assign({}, from), { counts: to.counts }))),
+            tier3: rel(eff(Object.assign(Object.assign({}, from), { tier3: to.tier3 }))),
+        };
+    }
     /** Sum of carac1..3 over the girls. */
     static caracSum(girls) {
         return girls.reduce((sum, g) => sum + TeamScoringService.caracsSum(g), 0);
@@ -34913,6 +34978,14 @@ class TeamGearTieBreakService {
 // get, so an applied proposal is not swapped again. The girl inventory for it
 // is read once per page.
 //
+// "Why not ...?" answers the question players ask of every proposal: under a
+// result, a girl's name puts her on each position of the proposed team and
+// shows the change in effective power, split into stats, elements and Tier 3
+// (TeamSelectionService.breakdown); the league rubrics add the change in
+// expected points. The hexagons, when they hold another team, get the same
+// split against the proposal. The split works on the effective power in every
+// rubric: the fight simulation does not split by cause.
+//
 // The actions that live in TeamModule are handed in, so this file does not
 // import TeamModule (which opens it).
 //
@@ -35009,7 +35082,11 @@ class TeamSelectionPopup {
             + '#hhTeamSel .myButton.tsDisabled{opacity:0.45;pointer-events:none;}'
             + '#hhTeamSel .tsInfo{display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;border-radius:50%;'
             + 'background:#476e9e;color:#fff;text-align:center;font-weight:bold;font-style:italic;cursor:pointer;user-select:none;}'
-            + '#hhTeamSel .tsInfoText{border-left:2px solid #476e9e;padding-left:6px;margin-top:2px;}');
+            + '#hhTeamSel .tsInfoText{border-left:2px solid #476e9e;padding-left:6px;margin-top:2px;}'
+            + '#hhTeamSel .tsWhy{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;}'
+            + '#hhTeamSel .tsWhy input{flex:1;min-width:12em;font-size:calc(12px + 1pt);padding:2px 4px;}'
+            + '#hhTeamSel .tsWhy .myButton{padding:3px 10px;font-size:calc(12px + 1pt);}'
+            + '#hhTeamSel .tsWhyOut{font-size:calc(12px + 1pt);line-height:1.45;margin-top:4px;}');
     }
     static rubricHtml(r) {
         return `<div class="tsRubric">
@@ -35457,6 +35534,15 @@ class TeamSelectionPopup {
                 const tier3 = SkillModelService.tier3Bonus(base, g => SkillModelService.targetPoints(g, 3, horizon));
                 return TeamSelectionService.modelCaracs(model, TeamSelectionService.caracSum(evaluated), TeamSelectionService.countElements(evaluated), tier3, harem);
             };
+            const inputsOf = (ids) => {
+                const evaluated = pick(evaluatedById, ids);
+                const base = pick(baseById, ids);
+                return {
+                    sum: TeamSelectionService.caracSum(evaluated),
+                    counts: TeamSelectionService.countElements(evaluated),
+                    tier3: SkillModelService.tier3Bonus(base, g => SkillModelService.targetPoints(g, 3, horizon)),
+                };
+            };
             const score = (ids) => TeamSelectionPopup_awaiter(this, void 0, void 0, function* () {
                 const caracs = statsOf(ids);
                 const teamGirls = TeamSelectionPopup.girlsById(pool.evaluated, ids);
@@ -35526,7 +35612,29 @@ class TeamSelectionPopup {
                 }
             }
             TeamSelectionPopup.results[r.id] = best;
-            TeamSelectionPopup.out(r.id, TeamSelectionPopup.describe(r, best, pool.evaluated, currentScore, teams.length, info, tieLine));
+            const breakdown = (from, to) => TeamSelectionService.breakdown(model, harem, from, to);
+            const eligible = TeamScoringService.filterEligible(pool.evaluated);
+            const head = pool.evaluated.find(g => g.id_girl === best.ids[0]);
+            const tier5 = head ? TeamScoringService.getTier5Skill(head.element).priority : null;
+            TeamSelectionPopup.whyNot[r.id] = {
+                best: best,
+                girls: pool.evaluated,
+                eligible: new Set(eligible.map(g => g.id_girl)),
+                leaders: new Set(eligible.filter(g => head && g.rarity === head.rarity
+                    && TeamScoringService.getTier5Skill(g.element).priority === tier5).map(g => g.id_girl)),
+                inputsOf,
+                score,
+                breakdown,
+            };
+            // The hexagons against the proposal, split by cause: the question a
+            // player with a hand-built team asks first.
+            let hexLine = '';
+            if (current.length === 7 && TeamSelectionService.teamKey(current) !== TeamSelectionService.teamKey(best.ids)) {
+                const b = breakdown(inputsOf(best.ids), inputsOf(current));
+                hexLine = `<div class="tsSub">${TeamSelectionPopup.breakdownText('teamSelHexBreakdown', b)}</div>`;
+            }
+            TeamSelectionPopup.out(r.id, TeamSelectionPopup.describe(r, best, pool.evaluated, currentScore, teams.length, info, tieLine, hexLine));
+            TeamSelectionPopup.bindWhyNot(r);
             if (r.canApply)
                 $('#hhTsApply' + r.id).removeClass('tsDisabled');
             logHHAuto(`Team selection ${r.id}: ${teams.length} candidates, best ${best.ids.join(',')} score ${best.score}`);
@@ -35564,7 +35672,7 @@ class TeamSelectionPopup {
             .replace('{swaps}', swaps)}</div>`;
     }
     // ---- Output ----------------------------------------------------------
-    static describe(r, res, girls, current, candidates, info, tieLine = '') {
+    static describe(r, res, girls, current, candidates, info, tieLine = '', hexLine = '') {
         const hex = new Set(TeamSelectionPopup.actions.getHexagonIds());
         const traitLabels = {
             eyes: getTextForUI('teamSelTraitEyes', 'elementText'),
@@ -35604,7 +35712,114 @@ class TeamSelectionPopup {
         // week and full development also change their blessings or level.
         const model = r.week === 'next' || r.possible ? ` ${getTextForUI('teamSelModelNote', 'elementText')}` : '';
         const note = `<div class="tsSub">${getTextForUI('teamSelSkillNote', 'elementText')}${model}</div>`;
-        return `${infoLine}<div>${headline}${delta}</div><div class="tsSub">${caracs} &middot; ${candidates} ${getTextForUI('teamSelCandidates', 'elementText')}</div>${note}${tieLine}<div>${names}</div>`;
+        return `${infoLine}<div>${headline}${delta}</div>${hexLine}<div class="tsSub">${caracs} &middot; ${candidates} ${getTextForUI('teamSelCandidates', 'elementText')}</div>${note}${tieLine}<div>${names}</div>`
+            + TeamSelectionPopup.whyNotHtml(r.id);
+    }
+    // ---- Why not ...? ----------------------------------------------------
+    static pct(x) {
+        return `${x >= 0 ? '+' : ''}${(x * 100).toFixed(2)} %`;
+    }
+    static breakdownText(key, b) {
+        return getTextForUI(key, 'elementText')
+            .replace('{total}', TeamSelectionPopup.pct(b.total))
+            .replace('{stats}', TeamSelectionPopup.pct(b.stats))
+            .replace('{elements}', TeamSelectionPopup.pct(b.elements))
+            .replace('{tier3}', TeamSelectionPopup.pct(b.tier3));
+    }
+    static escape(text) {
+        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    /** Name field, its suggestions (the girls the rubric weighs) and the answer. */
+    static whyNotHtml(id) {
+        const ctx = TeamSelectionPopup.whyNot[id];
+        if (!ctx)
+            return '';
+        const names = [...new Set(ctx.girls.filter(g => ctx.eligible.has(g.id_girl) && !ctx.best.ids.includes(g.id_girl)).map(g => g.name))]
+            .sort((a, b) => a.localeCompare(b));
+        return `<div class="tsWhy">
+                <input type="text" id="hhTsWhyIn${id}" list="hhTsWhyList${id}" placeholder="${TeamSelectionPopup.escape(getTextForUI('teamSelWhyPlaceholder', 'elementText'))}">
+                <datalist id="hhTsWhyList${id}">${names.map(n => `<option value="${TeamSelectionPopup.escape(n)}"></option>`).join('')}</datalist>
+                <label class="myButton" id="hhTsWhyGo${id}">${getTextForUI('teamSelWhyButton', 'elementText')}</label>
+            </div>
+            <div class="tsWhyOut" id="hhTsWhyOut${id}"></div>`;
+    }
+    static bindWhyNot(r) {
+        const go = () => { void TeamSelectionPopup.explainWhyNot(r); };
+        $('#hhTsWhyGo' + r.id).on('click', go);
+        $('#hhTsWhyIn' + r.id).on('keydown', (e) => { if (e.key === 'Enter')
+            go(); });
+    }
+    static findGirl(girls, name) {
+        var _a;
+        const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const wanted = norm(name);
+        return (_a = girls.find(g => g.name === name.trim())) !== null && _a !== void 0 ? _a : girls.find(g => norm(g.name) === wanted);
+    }
+    /**
+     * The asked girl on every position of the rubric's team: the change in
+     * effective power and its causes (TeamSelectionService.breakdown), and in
+     * the league rubrics the change in expected points as well.
+     */
+    static explainWhyNot(r) {
+        return TeamSelectionPopup_awaiter(this, void 0, void 0, function* () {
+            var _a;
+            const ctx = TeamSelectionPopup.whyNot[r.id];
+            if (!ctx || TeamSelectionPopup.busy)
+                return;
+            const outId = '#hhTsWhyOut' + r.id;
+            const name = String((_a = $('#hhTsWhyIn' + r.id).val()) !== null && _a !== void 0 ? _a : '').trim();
+            if (!name)
+                return;
+            const girl = TeamSelectionPopup.findGirl(ctx.girls, name);
+            const show = (html) => $(outId).html(html);
+            if (!girl) {
+                show(`<span class="tsWarn">${getTextForUI('teamSelWhyUnknown', 'elementText').replace('{name}', TeamSelectionPopup.escape(name))}</span>`);
+                return;
+            }
+            if (!ctx.eligible.has(girl.id_girl)) {
+                show(`<span class="tsWarn">${getTextForUI('teamSelWhyRarity', 'elementText').replace('{name}', girl.name)}</span>`);
+                return;
+            }
+            if (ctx.best.ids.includes(girl.id_girl)) {
+                show(getTextForUI('teamSelWhyInTeam', 'elementText').replace('{name}', girl.name));
+                return;
+            }
+            const league = r.scoring === 'opponents';
+            if (league)
+                show(getTextForUI('teamSelWhySimulating', 'elementText'));
+            TeamSelectionPopup.busy = true;
+            try {
+                const from = ctx.inputsOf(ctx.best.ids);
+                const nameOf = (id) => { var _a, _b; return (_b = (_a = ctx.girls.find(g => g.id_girl === id)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : String(id); };
+                const rows = [];
+                for (let pos = 0; pos < ctx.best.ids.length; pos++) {
+                    if (pos === 0 && !ctx.leaders.has(girl.id_girl))
+                        continue;
+                    const team = [...ctx.best.ids];
+                    team[pos] = girl.id_girl;
+                    const b = ctx.breakdown(from, ctx.inputsOf(team));
+                    const points = league ? (yield ctx.score(team)).score - ctx.best.score : null;
+                    rows.push({ pos, b, points });
+                }
+                const rank = (x) => { var _a; return (_a = x.points) !== null && _a !== void 0 ? _a : x.b.total; };
+                const top = rows.reduce((a, b) => (rank(b) > rank(a) ? b : a), rows[0]);
+                const head = getTextForUI('teamSelWhyHead', 'elementText')
+                    .replace('{name}', girl.name).replace('{element}', girl.element).replace('{rarity}', girl.rarity)
+                    .replace('{stats}', Math.round(TeamScoringService.caracsSum(girl)).toLocaleString());
+                const lines = rows.map(x => {
+                    const text = TeamSelectionPopup.breakdownText('teamSelWhyRow', x.b).replace('{girl}', nameOf(ctx.best.ids[x.pos]));
+                    const points = x.points === null ? '' : ' &middot; ' + getTextForUI('teamSelWhyPoints', 'elementText')
+                        .replace('{points}', `${x.points >= 0 ? '+' : ''}${x.points.toFixed(1)}`);
+                    const line = text + points;
+                    return x === top ? `<b>${line}</b>` : line;
+                });
+                const leaderNote = ctx.leaders.has(girl.id_girl) ? '' : `<div class="tsSub">${getTextForUI('teamSelWhyNoLeader', 'elementText')}</div>`;
+                show(`<div>${head}</div>${lines.join('<br/>')}${leaderNote}`);
+            }
+            finally {
+                TeamSelectionPopup.busy = false;
+            }
+        });
     }
     // ---- Apply -----------------------------------------------------------
     static apply(r) {
@@ -35634,6 +35849,7 @@ TeamSelectionPopup.definitions = null;
 /** The free girl items, read once per page for the gear tie-break. */
 TeamSelectionPopup.inventory = null;
 TeamSelectionPopup.results = {};
+TeamSelectionPopup.whyNot = {};
 TeamSelectionPopup.busy = false;
 // ---- Rendering -------------------------------------------------------
 TeamSelectionPopup.stylesAdded = false;

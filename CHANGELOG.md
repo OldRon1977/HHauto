@@ -7,6 +7,11 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.29.0 - Team optimization: why not ...?
+
+- **Team optimization**: when the hexagons hold another team, every rubric splits the gap between them and the proposal into stats, elements and Tier 3.
+- **Team optimization**: "Why not?" under every result shows what a chosen girl changes on each position of the proposed team, split the same way; the league rubrics add the change in expected points.
+
 ### v8.28.0 - Labyrinth path
 
 - **Labyrinth**: new setting "Path" plans the whole floor from the hero to the boss instead of choosing the next hex only: Treasures first, Most red, Avoid red, XP or Kisses. "Step by step" keeps the previous choice and is the default.
