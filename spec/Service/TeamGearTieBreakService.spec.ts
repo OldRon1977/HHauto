@@ -57,6 +57,15 @@ describe('TeamGearTieBreakService.improve', () => {
             TeamGearTieBreakService.modelInputs(pool, ids, 'now'))).toBe(true);
     });
 
+    it('takes a girl whose stat sum differs only by float noise as an equal', () => {
+        // Measured: two girls shown at 24,828 read back 0.006 apart (2.4e-7).
+        const noise = 3000 * 2.4e-7 / 3;
+        const caracs = { carac1: 1000 + noise, carac2: 1000 + noise, carac3: 1000 + noise };
+        const partner = girl(101, 9, { eyeColor: 'E7', ...caracs, caracs });
+        const res = run([partner], inventory(9));
+        expect(res.swaps).toEqual([{ position: 6, from: 7, to: 101 }]);
+    });
+
     it('does not swap for a girl with one stat point more', () => {
         const res = run([girl(101, 9, { eyeColor: 'E7', carac1: 1001, caracs: { carac1: 1001, carac2: 1000, carac3: 1000 } })], inventory(9));
         expect(res.swaps).toEqual([]);

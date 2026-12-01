@@ -11,6 +11,8 @@ Older entries below were migrated 1:1 from `README.md`.
 
 - **Team optimization**: when the hexagons hold another team, every rubric splits the gap between them and the proposal into stats, elements and Tier 3.
 - **Team optimization**: "Why not?" under every result shows what a chosen girl changes on each position of the proposed team, split the same way; the league rubrics add the change in expected points.
+- **Team optimization**: every proposed girl the hexagons do not hold shows the girl she replaces and what she brings, split the same way.
+- **Team optimization**: girls the team calculation cannot tell apart no longer replace one another; the hexagons stay.
 - **Team gear**: Best gear and Possibly best gear also plan with the items girls outside the team wear; the plan names the girl, and only what the team gets is taken off her. Among equal items a free one comes first.
 
 ### v8.28.0 - Labyrinth path
