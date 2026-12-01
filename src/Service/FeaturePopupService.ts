@@ -41,12 +41,12 @@ const FEATURE_POPUP_CLOSE_LABEL: string = "OK";
 // ===, so a mismatch means the popup silently never appears, and adding a
 // paragraph without moving this number changes nothing on screen. If the
 // release number changes, change it here and in the title too.
-const FEATURE_POPUP_VERSION: string = "8.28.0";
+const FEATURE_POPUP_VERSION: string = "8.29.0";
 
 /**
  * Title shown in the popup header.
  */
-const FEATURE_POPUP_TITLE = "HHAuto v8.28.0";
+const FEATURE_POPUP_TITLE = "HHAuto v8.29.0";
 
 /**
  * HTML content for the feature popup.
@@ -55,24 +55,19 @@ const FEATURE_POPUP_TITLE = "HHAuto v8.28.0";
 const FEATURE_POPUP_CONTENT = `
   <div style="padding:10px; max-width:520px; color:#333;">
 
-    <p style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#c60;">Labyrinth: plan the whole floor</p>
-    <p style="margin:0 0 10px 0;">In the <b>Labyrinth</b> tab, a new <b>Path</b> setting sits below the difficulty. Choose what the floor should give you, and the script plans the way from your hero to the boss instead of looking at the next hex only.</p>
-
-    <p style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#090;">The strategies</p>
+    <p style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#c60;">Team optimization: why this girl?</p>
+    <p style="margin:0 0 10px 0;">The <b>Team optimization</b> popup now explains its proposals.</p>
     <ul style="margin:0 0 10px 18px; padding:0;">
-      <li style="margin-bottom:6px;"><b>Treasures first</b> &mdash; every treasure the floor allows, then the hardest opponents.</li>
-      <li style="margin-bottom:6px;"><b>Most red</b> &mdash; as many hard opponents as possible.</li>
-      <li style="margin-bottom:6px;"><b>Avoid red</b> &mdash; around hard opponents, picking up treasures and shrines on the way.</li>
-      <li style="margin-bottom:6px;"><b>XP</b> / <b>Kisses</b> &mdash; opponents weighed by that reward.</li>
-      <li><b>Step by step</b> &mdash; the previous behaviour, and the default.</li>
+      <li style="margin-bottom:6px;"><b>Why she is in</b> &mdash; under every proposed girl that is not in your hexagons: the girl she replaces and what she brings, split into stats, elements and Tier 3.</li>
+      <li style="margin-bottom:6px;"><b>Your team against the proposal</b> &mdash; when your hexagons hold another team, the gap between them is split the same way.</li>
+      <li style="margin-bottom:6px;"><b>Why not?</b> &mdash; type any girl's name under a result to compare her directly: what she would change on each position of the proposed team. In the league rubrics you also see the change in expected points.</li>
+      <li>Girls the calculation cannot tell apart no longer replace one another.</li>
     </ul>
 
-    <p style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#090;">How it works</p>
+    <p style="font-size:15px; font-weight:bold; margin-bottom:6px; color:#090;">Team gear: the whole harem</p>
     <ul style="margin:0 0 10px 18px; padding:0;">
-      <li style="margin-bottom:6px;">After every step the script plans again from where the hero stands. The planned way is drawn in green on the board.</li>
-      <li style="margin-bottom:6px;">Opponent power is shown for the next step only, so the plan weighs the hex types; between two equal next steps it takes the weaker opponent.</li>
-      <li style="margin-bottom:6px;">It works the same on every floor; only the number of floors depends on the difficulty.</li>
-      <li>The <b>Hard mode</b> switch is gone. If it was on, <b>Path</b> is now <b>Most red</b>.</li>
+      <li style="margin-bottom:6px;"><b>Best gear</b> and <b>Possibly best gear</b> now plan with every item you own, including what girls outside the team wear. <b>Unequip All</b> beforehand is no longer needed.</li>
+      <li>The plan names the girl an item comes from. Only what the team gets is taken off her; the rest of the harem keeps its gear.</li>
     </ul>
 
     <p style="margin-bottom:0; font-size:11px; color:#888;">Full details in the <a href="https://github.com/OldRon1977/HHauto/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p>
