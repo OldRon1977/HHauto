@@ -7,6 +7,10 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.29.1 - Pornstar Harem troll Isabella Pacino
+
+- **Troll battle (Pornstar Harem)**: Isabella Pacino (world 29) is in the troll list; "Latest" and first/last troll with girls know her.
+
 ### v8.29.0 - Team optimization explains its picks, gear from the whole harem
 
 - **Team optimization**: every proposed girl the hexagons do not hold shows the girl she replaces and what she brings, split into stats, elements and Tier 3.
