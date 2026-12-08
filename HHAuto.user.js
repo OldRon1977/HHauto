@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.29.0
+// @version      8.29.1
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -12281,7 +12281,8 @@ class PornstarHarem {
             'EMPTY',
             'Monica Mattos',
             'Caty Campbell',
-            'Marie McCray'];
+            'Marie McCray',
+            'Isabella Pacino'];
         switch (languageCode) {
             case "fr":
                 trollList[1] = 'Directrice Asa Akira';
@@ -12311,13 +12312,14 @@ class PornstarHarem {
             [['409433993', '438706084', '673600948'], [0], [0]],
             [['248370930', '257485641', '381828319'], [0], [0]],
             [['409136518', '330443174', '958834753'], [0], [0]], // Marie McCray (world 28)
+            [['884634139', '236708223', '460654593'], [0], [0]], // Isabella Pacino (world 29)
         ];
     }
     static updateFeatures(envVariables) {
         envVariables.isEnabledSpreadsheets = false;
     }
 }
-PornstarHarem.trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 26: 17, 27: 18, 28: 19 }; // under 10 id as usual
+PornstarHarem.trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 26: 17, 27: 18, 28: 19, 29: 20 }; // under 10 id as usual
 
 ;// ./src/config/game/TransPornstarHaremVars.ts
 // Game-variant configuration for Trans Pornstar Harem.
