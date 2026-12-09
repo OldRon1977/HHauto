@@ -9,6 +9,12 @@ function partialEnergy(amount: number, max: number): KKEnergy {
     return { amount: amount, max_regen_amount: max } as KKEnergy;
 }
 
+// The JSDOM instance spec/jsdom-environment.js exposes. window.location is
+// non-configurable in jsdom, so the URL changes only through reconfigure().
+function jsdomInstance(): { reconfigure(settings: { url?: string }): void } {
+    return (globalThis as unknown as { jsdom: { reconfigure(settings: { url?: string }): void } }).jsdom;
+}
+
 export class MockHelper{
 
     static mockDomain(domain: string = 'www.hentaiheroes.com', page: string = '', search:string = '') {
@@ -18,44 +24,24 @@ export class MockHelper{
         if (page != '' && page.indexOf('/') < 0) {
             page = '/' + page;
         } 
-        // configurable: true allows the same test (or a follow-up beforeEach)
-        // to redefine window.location without TypeError, and lets restoreLocation
-        // put the original descriptor back in place.
-        Object.defineProperty(window, 'location', {
-            configurable: true,
-            get() {
-                return { 
-                    hostname: domain,
-                    href: 'https://' + domain + page + search,
-                    origin: 'https://' + domain,
-                    pathname: page,
-                    search: search
-                };
-            },
-        });
+        jsdomInstance().reconfigure({ url: 'https://' + domain + page + search });
     }
 
     /**
-     * Snapshot the current window.location descriptor so a test can restore it
-     * after a mockDomain() call. Use in pairs:
+     * Snapshot the current URL so a test can restore it after a mockDomain()
+     * call. Use in pairs:
      *
      *   const restore = MockHelper.snapshotLocation();
      *   MockHelper.mockDomain(...);
      *   // ... test body ...
      *   restore();
      *
-     * Returns a thunk that puts the original descriptor back. If no descriptor
-     * was present (jsdom default), the thunk deletes the override so the next
-     * test starts from a clean slate.
+     * Returns a thunk that moves the page back to the snapshotted URL.
      */
     static snapshotLocation(): () => void {
-        const original = Object.getOwnPropertyDescriptor(window, 'location');
+        const original = window.location.href;
         return () => {
-            if (original) {
-                Object.defineProperty(window, 'location', original);
-            } else {
-                delete (window as any).location;
-            }
+            jsdomInstance().reconfigure({ url: original });
         };
     }
 

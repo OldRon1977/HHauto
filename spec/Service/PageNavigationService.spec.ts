@@ -47,10 +47,13 @@ jest.mock("../../src/Helper/ConfigHelper", () => ({
 
 describe("PageNavigationService", function () {
 
-    let originalLocation: PropertyDescriptor | undefined;
+    // window.location is non-configurable in jsdom; the page moves to another
+    // URL through the JSDOM instance spec/jsdom-environment.js exposes.
+    const jsdom = (globalThis as unknown as { jsdom: { reconfigure(settings: { url?: string }): void } }).jsdom;
+    let originalHref: string;
 
     beforeAll(() => {
-        originalLocation = Object.getOwnPropertyDescriptor(window, "location");
+        originalHref = window.location.href;
     });
 
     beforeEach(() => {
@@ -59,16 +62,15 @@ describe("PageNavigationService", function () {
 
     afterEach(() => {
         unsafeWindow.hh_nutaku = undefined;
-        if (originalLocation) {
-            Object.defineProperty(window, "location", originalLocation);
-        }
+        jsdom.reconfigure({ url: originalHref });
     });
 
-    function mockLocation(props: Partial<Location>): void {
-        Object.defineProperty(window, "location", {
-            configurable: true,
-            value: { ...originalLocation?.value, ...props },
-        });
+    function mockLocation(props: Partial<Pick<Location, "origin" | "pathname" | "search">>): void {
+        const current = new URL(window.location.href);
+        const origin = props.origin ?? current.origin;
+        const pathname = props.pathname ?? current.pathname;
+        const search = props.search ?? current.search;
+        jsdom.reconfigure({ url: origin + pathname + search });
     }
 
     describe("addNutakuSession", function () {
