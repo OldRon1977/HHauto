@@ -74,6 +74,7 @@ jest.mock('../../src/Helper/HHHelper', () => ({
 
 jest.mock('../../src/Helper/TimerHelper', () => ({
   checkTimer: jest.fn().mockReturnValue(false),
+  checkTimerMustExist: jest.fn().mockReturnValue(false),
   setTimer: jest.fn(),
   getTimer: jest.fn().mockReturnValue(-1),
   getSecondsLeft: jest.fn().mockReturnValue(-1),
@@ -107,6 +108,7 @@ jest.mock('../../src/config/StorageKeys', () => ({
     autoMission: 'Setting_autoMission',
     autoTrollBattle: 'Setting_autoTrollBattle',
     bossBangEvent: 'Setting_bossBangEvent',
+    plusEventMythic: 'Setting_plusEventMythic',
     bossBangMinTeam: 'Setting_bossBangMinTeam',
   },
   TK: {
@@ -466,6 +468,38 @@ describe('Pipeline.config', () => {
       };
       getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
       expect(getStaleEventIDs(1000)).toEqual([]);
+    });
+
+    describe('mythic wave due (#1962)', () => {
+      const { checkTimerMustExist } = jest.requireMock('../../src/Helper/TimerHelper');
+      const store = (plusEventMythic: string, mythic: object) => getStoredValueMock.mockImplementation((key: string) => {
+        if (key.endsWith('Setting_plusEventMythic')) return plusEventMythic;
+        if (key.endsWith('Temp_eventsList')) return JSON.stringify({
+          event_306: { id: 'event_306', isCompleted: false, next_refresh: 2000 },
+          mythic_event_307: { id: 'mythic_event_307', isMythic: true, isCompleted: false, next_refresh: 2000, ...mythic },
+        });
+        return undefined;
+      });
+      beforeEach(() => checkTimerMustExist.mockImplementation((name: string) => name === 'eventMythicNextWave'));
+      afterEach(() => checkTimerMustExist.mockReset().mockReturnValue(false));
+
+      it('returns the mythic event although its next_refresh is ahead, and no other', () => {
+        store('true', {});
+        expect(getStaleEventIDs(1000)).toEqual(['mythic_event_307']);
+      });
+
+      it('waits while the wave timer runs', () => {
+        checkTimerMustExist.mockReturnValue(false);
+        store('true', {});
+        expect(getStaleEventIDs(1000)).toEqual([]);
+      });
+
+      it('leaves a completed event and a switched-off +Mythic alone', () => {
+        store('true', { isCompleted: true });
+        expect(getStaleEventIDs(1000)).toEqual([]);
+        store('false', {});
+        expect(getStaleEventIDs(1000)).toEqual([]);
+      });
     });
 
     it('skips completed events even if next_refresh is stale', () => {

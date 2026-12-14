@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.29.1
+// @version      8.29.2
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -14866,11 +14866,19 @@ class EventGirl {
 
 
 
+// Shortest delay until the next look at the page. An open event page can show a
+// timer of 0 without showing the new wave yet; taking that 0 over would
+// parse the same page again on every tick instead of leaving it.
+const MIN_WAVE_RECHECK_SECONDS = 60;
 class MythicEvent {
     static parse(hhEvent, eventList, hhEventData, eventsGirlz, _eventChamps) {
         const eventID = hhEvent.eventId;
         const Priority = (getStoredValue(HHStoredVarPrefixKey + SK.eventTrollOrder) || '').split(";");
         const refreshTimer = randomInterval(3600, 4000);
+        // An expired wave timer is what sends handleEventParsing here
+        // (getStaleEventIDs). It ends with this visit, whatever the page
+        // shows; the page sets the next one below.
+        clearTimer('eventMythicNextWave');
         const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
         if (timeLeft !== undefined && timeLeft.length) {
             setTimer('eventMythicGoing', Number(convertTimeToInt(timeLeft)));
@@ -14899,11 +14907,8 @@ class MythicEvent {
                 const wantsSkins = getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === "true";
                 if (isStillWorthFighting(girlData.shards, wantsSkins, girlData)) {
                     eventList[eventID]["isCompleted"] = false;
-                    if (nextWave === -1) {
-                        clearTimer('eventMythicNextWave');
-                    }
-                    else {
-                        setTimer('eventMythicNextWave', nextWave);
+                    if (nextWave !== -1) {
+                        setTimer('eventMythicNextWave', Math.max(nextWave, MIN_WAVE_RECHECK_SECONDS));
                     }
                     const eventGirl = new EventGirl(girlData, eventID, eventList[eventID]["seconds_before_end"], true);
                     if (remShards !== 0) {
@@ -14915,13 +14920,8 @@ class MythicEvent {
                     else {
                         if (nextWave === -1) {
                             eventList[eventID]["isCompleted"] = true;
-                            clearTimer('eventMythicNextWave');
                         }
                     }
-                }
-                else {
-                    // No more needed if girl is owned
-                    clearTimer('eventMythicNextWave');
                 }
             }
         }
@@ -19978,7 +19978,7 @@ class Troll {
                     result.toBuy = p.x20BuyAmount;
                 }
                 else if (p.logging) {
-                    logHHAuto(`Unable to recharge up to ${p.x20BuyAmount} for ${p.pricePerFight * p.x20BuyAmount} kobans : current energy : ${p.currentFight}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
+                    logHHAuto(`Unable to recharge up to ${p.x20BuyAmount} for ${p.pricePerFight * p.x20BuyAmount} kobans : current energy : ${p.currentFight}, kobans : ${HeroHelper.getKoban()}, Kobans Bank : ${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
                 }
             }
         }
@@ -44391,8 +44391,14 @@ const handleEventParsing = {
 };
 /**
  * Return the IDs of all unfinished events whose `next_refresh` is missing,
- * non-finite, or already in the past. Exported for direct unit testing in
- * Pipeline.config.spec.ts.
+ * non-finite, or already in the past, plus a mythic event whose next wave is
+ * due: the girl is back on her troll then, and next_refresh can still be an
+ * hour away. Exported for direct unit testing in Pipeline.config.spec.ts.
+ *
+ * Only the mythic wave timer counts here. MythicEvent.parse clears it on every
+ * visit, so it cannot call for a second one. The collect and shop timers that
+ * EventModule.checkEvent also looks at stay expired while their setting is
+ * off, and would reload the event page on every tick.
  *
  * On an unexpected storage shape this returns a single sentinel ID, so the
  * caller still triggers a parse cycle.
@@ -44411,10 +44417,14 @@ function getStaleEventIDs(now = Date.now()) {
         const storedList = getStoredValue(HHStoredVarPrefixKey + TK.eventsList);
         const eventList = storedList ? JSON.parse(storedList) : {};
         pruneExpiredEvents(eventList, now);
+        const mythicWaveDue = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true'
+            && checkTimerMustExist('eventMythicNextWave');
         return Object.keys(eventList).filter(id => {
             const ev = eventList[id];
             if (!ev || ev.isCompleted)
                 return false;
+            if (ev.isMythic && mythicWaveDue)
+                return true;
             const nextRefresh = Number(ev.next_refresh);
             return !Number.isFinite(nextRefresh) || nextRefresh <= now;
         });
@@ -45003,7 +45013,17 @@ function decideTrollFight(ctx) {
                 : (energyAboveThreshold || Troll.canBuyFightForRaid(loveRaid, false).canBuy)));
     const waitForEnergy = !shouldFight && ctx.currentPower === 0
         && wouldFightWithPower(eventGirl, eventMythicGirl, raidStarsRaid, loveRaid);
-    return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun };
+    const logRefusedPurchase = () => {
+        if (eventMythicGirl.girl_id)
+            Troll.canBuyFight(eventMythicGirl);
+        if (eventGirl.girl_id)
+            Troll.canBuyFight(eventGirl);
+        if (raidStarsRaid === null || raidStarsRaid === void 0 ? void 0 : raidStarsRaid.id_girl)
+            Troll.canBuyFightForRaid(raidStarsRaid);
+        if ((loveRaid === null || loveRaid === void 0 ? void 0 : loveRaid.id_girl) && loveRaid.id_girl !== (raidStarsRaid === null || raidStarsRaid === void 0 ? void 0 : raidStarsRaid.id_girl))
+            Troll.canBuyFightForRaid(loveRaid);
+    };
+    return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun, logRefusedPurchase };
 }
 /**
  * The idle half of handleTrollBattle: record the wait-marker and end a
@@ -45014,8 +45034,10 @@ function applyIdleTrollMarkers(decision) {
     const marker = decision.waitForEnergy ? 'true' : 'false';
     if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) !== marker) {
         setStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy, marker);
-        if (decision.waitForEnergy)
+        if (decision.waitForEnergy) {
             logHHAuto('Troll fight pending: waiting for energy refill.');
+            decision.logRefusedPurchase();
+        }
     }
     if (getStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun) === 'true') {
         setStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun, 'false');

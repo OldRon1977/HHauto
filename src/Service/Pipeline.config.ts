@@ -38,7 +38,7 @@ import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../Helper/StorageHelper";
-import { checkTimer, setTimer, getTimer, getSecondsLeft } from "../Helper/TimerHelper";
+import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../Helper/TimerHelper";
 import { getLimitTimeBeforeEnd, randomInterval } from "../Helper/TimeHelper";
 import { AdsService } from "./AdsService";
 import { ParanoiaService } from "./ParanoiaService";
@@ -279,8 +279,14 @@ const handleEventParsing: HandlerConfig = {
 
 /**
  * Return the IDs of all unfinished events whose `next_refresh` is missing,
- * non-finite, or already in the past. Exported for direct unit testing in
- * Pipeline.config.spec.ts.
+ * non-finite, or already in the past, plus a mythic event whose next wave is
+ * due: the girl is back on her troll then, and next_refresh can still be an
+ * hour away. Exported for direct unit testing in Pipeline.config.spec.ts.
+ *
+ * Only the mythic wave timer counts here. MythicEvent.parse clears it on every
+ * visit, so it cannot call for a second one. The collect and shop timers that
+ * EventModule.checkEvent also looks at stay expired while their setting is
+ * off, and would reload the event page on every tick.
  *
  * On an unexpected storage shape this returns a single sentinel ID, so the
  * caller still triggers a parse cycle.
@@ -299,9 +305,12 @@ export function getStaleEventIDs(now: number = Date.now()): string[] {
     const storedList = getStoredValue(HHStoredVarPrefixKey + TK.eventsList);
     const eventList = storedList ? JSON.parse(storedList) : {};
     pruneExpiredEvents(eventList, now);
+    const mythicWaveDue = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true'
+      && checkTimerMustExist('eventMythicNextWave');
     return Object.keys(eventList).filter(id => {
       const ev = eventList[id];
       if (!ev || ev.isCompleted) return false;
+      if (ev.isMythic && mythicWaveDue) return true;
       const nextRefresh = Number(ev.next_refresh);
       return !Number.isFinite(nextRefresh) || nextRefresh <= now;
     });
@@ -859,6 +868,8 @@ interface TrollDecision {
   threshold: number;
   runThreshold: number;
   humanLikeRun: boolean;
+  /** Says in the log why fights are not bought, where buying them is on. */
+  logRefusedPurchase: () => void;
 }
 
 function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
@@ -911,7 +922,13 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
 
   const waitForEnergy = !shouldFight && ctx.currentPower === 0
     && wouldFightWithPower(eventGirl, eventMythicGirl, raidStarsRaid, loveRaid);
-  return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun };
+  const logRefusedPurchase = () => {
+    if (eventMythicGirl.girl_id) Troll.canBuyFight(eventMythicGirl);
+    if (eventGirl.girl_id) Troll.canBuyFight(eventGirl);
+    if (raidStarsRaid?.id_girl) Troll.canBuyFightForRaid(raidStarsRaid);
+    if (loveRaid?.id_girl && loveRaid.id_girl !== raidStarsRaid?.id_girl) Troll.canBuyFightForRaid(loveRaid);
+  };
+  return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun, logRefusedPurchase };
 }
 
 /**
@@ -923,7 +940,10 @@ function applyIdleTrollMarkers(decision: TrollDecision): void {
   const marker = decision.waitForEnergy ? 'true' : 'false';
   if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) !== marker) {
     setStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy, marker);
-    if (decision.waitForEnergy) logHHAuto('Troll fight pending: waiting for energy refill.');
+    if (decision.waitForEnergy) {
+      logHHAuto('Troll fight pending: waiting for energy refill.');
+      decision.logRefusedPurchase();
+    }
   }
   if (getStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun) === 'true') {
     setStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun, 'false');

@@ -110,6 +110,7 @@ jest.mock("../../src/config/StorageKeys", () => ({
 import { pipeline, _resetTrollIdleCacheForTests } from "../../src/Service/Pipeline.config";
 import { getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
 import { EventModule } from "../../src/Module/Events/EventModule";
+import { Troll } from "../../src/Module/Troll";
 import { AutoLoopContext } from "../../src/Service/AutoLoopContext";
 
 // handleTrollBattle lives in Pipeline.config.ts, so the spec exercises its
@@ -219,6 +220,21 @@ describe("handleTrollBattle precondition: an idle block does not start", () => {
         settings({ "Temp_autoLoop": "true", "Setting_autoTrollBattle": "true", "Temp_battlePowerRequired": "0" });
         expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
         expect(setStoredValueMock).toHaveBeenCalledWith("HHAuto_Temp_trollWaitForEnergy", "true");
+    });
+
+    it("asks once, with logging, why no fight was bought when the energy runs out (#1962)", () => {
+        const girl = { girl_id: 1, is_mythic: true };
+        (EventModule.getEventMythicGirl as jest.Mock).mockReturnValue(girl);
+        const loggedCalls = () => (Troll.canBuyFight as jest.Mock).mock.calls.filter(([, logging]) => logging !== false);
+        settings({ "Temp_autoLoop": "true", "Setting_plusEventMythic": "true" });
+        expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
+        expect(loggedCalls()).toEqual([[girl]]);
+
+        settings({ "Temp_autoLoop": "true", "Setting_plusEventMythic": "true", "Temp_trollWaitForEnergy": "true" });
+        _resetTrollIdleCacheForTests();
+        expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
+        expect(loggedCalls()).toHaveLength(1);
+        (EventModule.getEventMythicGirl as jest.Mock).mockReturnValue({});
     });
 
     it("ends a human-like run when it goes idle", () => {
