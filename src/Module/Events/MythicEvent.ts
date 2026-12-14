@@ -18,11 +18,21 @@ import { EventGirl } from "../../model/EventGirl";
 import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
 import { KKEventGirl } from "../../model/KK/KKEventGirl";
 
+// Shortest delay until the next look at the page. An open event page can show a
+// timer of 0 without showing the new wave yet; taking that 0 over would
+// parse the same page again on every tick instead of leaving it.
+const MIN_WAVE_RECHECK_SECONDS = 60;
+
 export class MythicEvent {
     static parse(hhEvent: HHEvent, eventList: HHEventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], _eventChamps: EventGirl[]) {
         const eventID = hhEvent.eventId;
         const Priority: string[] = (getStoredValue(HHStoredVarPrefixKey + SK.eventTrollOrder) || '').split(";");
         const refreshTimer = randomInterval(3600, 4000);
+
+        // An expired wave timer is what sends handleEventParsing here
+        // (getStaleEventIDs). It ends with this visit, whatever the page
+        // shows; the page sets the next one below.
+        clearTimer('eventMythicNextWave');
 
         const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
         if (timeLeft !== undefined && timeLeft.length) {
@@ -50,11 +60,8 @@ export class MythicEvent {
                 const wantsSkins = getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === "true";
                 if (isStillWorthFighting(girlData.shards, wantsSkins, girlData as unknown as GirlWithSkins)) {
                     eventList[eventID]["isCompleted"] = false;
-                    if (nextWave === -1) {
-                        clearTimer('eventMythicNextWave');
-                    }
-                    else {
-                        setTimer('eventMythicNextWave', nextWave);
+                    if (nextWave !== -1) {
+                        setTimer('eventMythicNextWave', Math.max(nextWave, MIN_WAVE_RECHECK_SECONDS));
                     }
                     const eventGirl = new EventGirl(girlData, eventID, eventList[eventID]["seconds_before_end"] as number, true);
                     if (remShards !== 0) {
@@ -67,12 +74,8 @@ export class MythicEvent {
                     else {
                         if (nextWave === -1) {
                             eventList[eventID]["isCompleted"] = true;
-                            clearTimer('eventMythicNextWave');
                         }
                     }
-                } else {
-                    // No more needed if girl is owned
-                    clearTimer('eventMythicNextWave');
                 }
             }
         }
