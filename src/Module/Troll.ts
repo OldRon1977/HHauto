@@ -218,20 +218,22 @@ export class Troll {
 
     /*
      * Whether a side troll outside the reached ones is open is not in
-     * Hero.infos.questing, which only describes the current adventure. The
-     * game's pre-battle page answers it: an open troll's page carries
+     * Hero.infos.questing, which only describes the current adventure; nor is
+     * the last main troll while the player is on a side adventure. The
+     * game's pre-battle page answers both: an open troll's page carries
      * `var opponent_fighter` and shared.Hero, a closed one is the 2 KB
      * "Troll not available yet!" page without either (both measured). The
      * page is fetched, never navigated to. A "no" is asked again after
      * SIDE_TROLL_RECHECK_MS, since playing the side adventure opens the troll;
-     * a fetch without an answer after SIDE_TROLL_RETRY_MS.
+     * a fetch without an answer after SIDE_TROLL_RETRY_MS. The answers are
+     * kept per troll in TK.sideTrollsOpen, for main trolls as well.
      */
     static readonly SIDE_TROLL_RECHECK_MS = 3600 * 1000;
     static readonly SIDE_TROLL_RETRY_MS = 60 * 1000;
-    static sideTrollProbe: Promise<void> | null = null;
+    static trollProbe: Promise<void> | null = null;
 
     /** What the pre-battle page said about this side troll, or undefined while it is to be asked. */
-    static getProbedSideTroll(trollId: number): boolean | undefined {
+    static getProbedTroll(trollId: number): boolean | undefined {
         const seen = getStoredJSON<Record<string, { open: boolean, at: number }>>(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
         const entry = seen[trollId];
         if (!entry || entry.at > Date.now()) return entry ? false : undefined;
@@ -239,15 +241,15 @@ export class Troll {
         return entry.open;
     }
 
-    static probeSideTroll(trollId: number): void {
-        if (Troll.sideTrollProbe || typeof fetch !== 'function') return;
+    static probeTroll(trollId: number): void {
+        if (Troll.trollProbe || typeof fetch !== 'function') return;
         const remember = (open: boolean, at: number) => {
             const seen = getStoredJSON<Record<string, { open: boolean, at: number }>>(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
             seen[trollId] = { open, at };
             setStoredValue(HHStoredVarPrefixKey + TK.sideTrollsOpen, JSON.stringify(seen));
         };
-        logHHAuto(`Asking the game whether side troll ${trollId} (${Troll.getTrollName(trollId)}) can be fought.`);
-        Troll.sideTrollProbe = fetch(`/troll-pre-battle.html?id_opponent=${trollId}`, { credentials: 'same-origin' })
+        logHHAuto(`Asking the game whether troll ${trollId} (${Troll.getTrollName(trollId)}) can be fought.`);
+        Troll.trollProbe = fetch(`/troll-pre-battle.html?id_opponent=${trollId}`, { credentials: 'same-origin' })
             .then((response) => response.ok ? response.text() : '')
             .catch(() => '')
             .then((html) => {
@@ -257,10 +259,10 @@ export class Troll {
                     return;
                 }
                 const open = /var\s+opponent_fighter\s*=/.test(html);
-                logHHAuto(`Side troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
+                logHHAuto(`Troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
                 remember(open, Date.now());
             })
-            .finally(() => { Troll.sideTrollProbe = null; });
+            .finally(() => { Troll.trollProbe = null; });
     }
 
     /**
@@ -277,15 +279,56 @@ export class Troll {
         if (trollId <= 0) return false;
         if (Troll.isSideTroll(trollId)) {
             if (Troll.getReachedSideTrolls().includes(trollId)) return true;
-            const probed = Troll.getProbedSideTroll(trollId);
-            if (probed === undefined) Troll.probeSideTroll(trollId);
+            const probed = Troll.getProbedTroll(trollId);
+            if (probed === undefined) Troll.probeTroll(trollId);
             return probed === true;
         }
-        if (!Troll.isMainAdventure()) {
-            const mainWorld = Number(getStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID)) || 0;
-            if (mainWorld > 0) return trollId <= Troll.getMainTrollIdForWorld(mainWorld);
-        }
+        if (!Troll.isMainAdventure()) return trollId <= Troll.getMainTrollIdOnSideAdventure();
         return trollId <= lastTrollIdAvailable;
+    }
+
+    /**
+     * The main world stored the last time the script ran on the main
+     * adventure, or 0 without one. The key was renamed when the side
+     * adventures of Pornstar, Gay and Trans Pornstar Harem were listed: before, the
+     * script took them for the main adventure and stored their world as the
+     * main one (issue #1964).
+     */
+    static getStoredMainWorld(): number {
+        return Number(getStoredValue(HHStoredVarPrefixKey + TK.MainWorld)) || 0;
+    }
+
+    /**
+     * The last main troll the player has opened, while on a side adventure.
+     * The stored main world says it. Without one the game is asked: main
+     * trolls open in order (measured on the test account: 1 to 4 open, 5 to 7
+     * not), so a binary search over their pre-battle pages finds the last open
+     * one, one page per call. Until it has, the answer is the highest troll
+     * known to be open, 0 at first, which fights nothing rather than a troll
+     * the game refuses.
+     */
+    static getMainTrollIdOnSideAdventure(): number {
+        const mainWorld = Troll.getStoredMainWorld();
+        if (mainWorld > 0) return Troll.getMainTrollIdForWorld(mainWorld);
+        const trollz = ConfigHelper.getHHScriptVars("trollzList");
+        const mainTrolls: number[] = [];
+        for (let trollId = 1; trollId < trollz.length; trollId++) {
+            // Empty or 'EMPTY': a slot without a troll (side trolls on hentaiheroes, 10 and 16 on Pornstar Harem).
+            if (trollz[trollId] && trollz[trollId] !== 'EMPTY' && !Troll.isSideTroll(trollId)) mainTrolls.push(trollId);
+        }
+        let open = -1;
+        let closed = mainTrolls.length;
+        while (closed - open > 1) {
+            const middle = (open + closed) >> 1;
+            const answer = Troll.getProbedTroll(mainTrolls[middle]);
+            if (answer === undefined) {
+                Troll.probeTroll(mainTrolls[middle]);
+                break;
+            }
+            if (answer) open = middle;
+            else closed = middle;
+        }
+        return open >= 0 ? mainTrolls[open] : 0;
     }
 
     /** The last main troll a main-adventure world unlocks. */
@@ -320,7 +363,13 @@ export class Troll {
             if (logging) logHHAuto(`Troll ID mapping (${trollIdMapping[id_world]}) found for world ${id_world}`);
             return trollIdMapping[id_world];
         }
-        return id_world - 1;
+        // A world of a side adventure without a troll of its own: world 20
+        // on hentaiheroes, every side world on Pornstar, Gay and Trans Pornstar
+        // Harem. id_world - 1 named a troll of another world there, on Gay
+        // Pornstar Harem one that does not exist, and the fallback fought troll 1.
+        const mainTroll = Troll.getMainTrollIdOnSideAdventure();
+        if (logging) logHHAuto(`No troll in side world ${id_world}, last main troll: ${mainTroll}`);
+        return mainTroll;
     }
 
     static getTrollIdFromEvent(eventGirl:EventGirl){
@@ -492,7 +541,7 @@ export class Troll {
             if (!Troll.isTrollAvailable(TTF, lastTrollIdAvailable)) {
                 // Still being asked: wait for the answer instead of fighting
                 // the fallback troll in the meantime.
-                if (Troll.getProbedSideTroll(TTF) === undefined) return -1;
+                if (Troll.getProbedTroll(TTF) === undefined) return -1;
                 if (logging) logHHAuto(`Troll ${TTF} (${sideTrollz[Number(TTF)]}) is not open yet.`);
                 TTF = 0;
             }

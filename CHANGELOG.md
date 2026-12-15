@@ -7,6 +7,14 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.30.0 - Missing trolls, side adventures on the Pornstar Harem games
+
+- **Troll battle (Hentai Heroes)**: Assaka Middle Management, the troll of the side adventure FutaPunk (world 28), is in the troll list with her girls.
+- **Troll battle (Gay Pornstar Harem)**: Alex Chandler (world 18) is in the troll list; the worlds of trolls 4 to 8 and the girls of trolls 2 to 8 are corrected.
+- **Troll battle (Pornstar Harem)**: in world 24 "Latest" is The Hooded Heroine instead of troll 1.
+- **Troll battle (Trans Pornstar Harem)**: the girls of Officer Jolie, Ariel in Wonderland and Rex & Kate are known; one girl of CEO Ramona is corrected.
+- **Troll battle**: the side adventures of Pornstar, Gay and Trans Pornstar Harem are recognised. Inside one, "Latest" is the last main troll; without a stored main world the script asks the game which main trolls are open.
+
 ### v8.29.2 - Mythic waves start on time
 
 - **Mythic event**: when the timer of the next wave runs out, the event page is read again at once and the fights start; before, this waited for the hourly refresh of the event.

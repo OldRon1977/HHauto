@@ -2702,7 +2702,7 @@ HHStoredVars[HHStoredVarPrefixKey + TK.TrollInvalid] =
     storage:"sessionStorage",
     HHType:"Temp"
 };
-HHStoredVars[HHStoredVarPrefixKey + TK.MainAdventureWorldID] =
+HHStoredVars[HHStoredVarPrefixKey + TK.MainWorld] =
     {
     default:"0",
     storage:"localStorage",

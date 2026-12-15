@@ -356,8 +356,12 @@ function start() {
     
     const isMainAdventure = Troll.isMainAdventure();
     const id_world = getHHVars('Hero.infos.questing.id_world');
-    if (isMainAdventure) setStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID, id_world);
+    if (isMainAdventure) setStoredValue(HHStoredVarPrefixKey + TK.MainWorld, id_world);
     else setStoredValue(HHStoredVarPrefixKey + TK.SideAdventureWorldID, id_world);
+    // The key before TK.MainWorld. On Pornstar, Gay and Trans Pornstar Harem it may hold
+    // a side world (issue #1964), so it is dropped, not carried over. A
+    // one-time cleanup: remove this line once the release has gone out.
+    localStorage.removeItem(HHStoredVarPrefixKey + 'Temp_MainAdventureWorldID');
 
     if (getStoredValue(HHStoredVarPrefixKey + SK.leagueListDisplayPowerCalc) !== "true" && getStoredValue(HHStoredVarPrefixKey + SK.autoLeaguesSortIndex) !== LeagueHelper.SORT_POWERCALC)
     {
@@ -511,9 +515,14 @@ function start() {
         lastTrollIdAvailable = Troll.getLastTrollIdAvailable();
     } else {
         // The main trolls follow the main world; the side trolls get their own
-        // section of the menu.
-        const mainWorld = Number(getStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID)) || 0;
-        lastTrollIdAvailable = mainWorld > 0 ? Troll.getMainTrollIdForWorld(mainWorld) : Troll.getLastTrollIdAvailable();
+        // section of the menu. Without a stored main world every main troll is
+        // listed: the game is only being asked which are open, and a menu
+        // without the saved choice would lose it. A troll that is not open is
+        // not fought (Troll.isTrollAvailable).
+        const mainWorld = Troll.getStoredMainWorld();
+        lastTrollIdAvailable = mainWorld > 0
+            ? Troll.getMainTrollIdForWorld(mainWorld)
+            : ConfigHelper.getHHScriptVars("trollzList").length - 1;
     }
     hhAutoMenu.fillTrollSelectMenu(lastTrollIdAvailable);
     hhAutoMenu.fillLoveRaidSelectMenu();

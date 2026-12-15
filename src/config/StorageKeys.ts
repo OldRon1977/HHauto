@@ -356,7 +356,7 @@ export const TK = {
 
     // Quest
     questRequirement: "Temp_questRequirement",
-    MainAdventureWorldID: "Temp_MainAdventureWorldID",
+    MainWorld: "Temp_MainWorld",
     SideAdventureWorldID: "Temp_SideAdventureWorldID",
 
     // Battle
