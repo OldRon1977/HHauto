@@ -533,6 +533,7 @@ for (const key in PornstarHarem.getEnv()) {
     const element = (PornstarHarem.getEnv() as any)[key].name;
     HHEnvVariables[element].trollzList = PornstarHarem.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollIdMapping = PornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = PornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
     HHEnvVariables[element].trollGirlsID = PornstarHarem.getTrollGirlsId();
 };
@@ -543,6 +544,7 @@ for (const key in TransPornstarHarem.getEnv()) {
     TransPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = TransPornstarHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = TransPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = TransPornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
 };
 
@@ -552,5 +554,6 @@ for (const key in GayPornstarHarem.getEnv()) {
     GayPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = GayPornstarHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = GayPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = GayPornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
 };

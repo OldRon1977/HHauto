@@ -538,7 +538,7 @@ shown in the info panel as "Auto-Mystery").
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `questRequirement` | `Temp_questRequirement` | `sessionStorage` | `Temp` | the quest requirements |
-| `MainAdventureWorldID` | `Temp_MainAdventureWorldID` | `localStorage` | `Temp` | the main world ID |
+| `MainWorld` | `Temp_MainWorld` | `localStorage` | `Temp` | the main world ID, stored on the main adventure |
 | `SideAdventureWorldID` | `Temp_SideAdventureWorldID` | `localStorage` | `Temp` | the side world ID |
 
 ### Battle

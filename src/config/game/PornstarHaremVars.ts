@@ -3,7 +3,16 @@
 // and quest data specific to the Pornstar Harem game variant.
 
 export class PornstarHarem {
-    static trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 26: 17, 27: 18, 28: 19, 29: 20 }; // under 10 id as usual
+    // Under 10 id_world - 1 as usual. The worlds come from the world of each
+    // troll's girls on its pre-battle page; world 24 has no troll of its own.
+    // There are no trolls 10 and 16.
+    static trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 24: 15, 26: 17, 27: 18, 28: 19, 29: 20 };
+    // One list per side adventure (adventures_data on /adventures.html, read
+    // on the French site): Porn World, iStripper, Babestation, Jacquie &
+    // Michel, Asiatiques Attrayantes, Spizoo, Old Nanny, Adult Time, Crossover
+    // de folie. None has a troll or
+    // choices, so choices_adventure is 0 there as on the main adventure.
+    static sideAdventureWorlds = [[11], [12], [13], [15], [17], [19], [21], [22], [25]];
     static getEnv() {
         return {
             "www.pornstarharem.com": { name: "PH_prod", id: "hh_star", baseImgPath: "https://th.hh-content.com" },

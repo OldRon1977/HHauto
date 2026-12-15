@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.29.2
+// @version      8.30.0
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -361,7 +361,7 @@ HHAuto_ToolTips.en['autoTrollBattle'] = { version: "8.10.42", elementText: "Enab
 HHAuto_ToolTips.en['autoTrollSelector'] = { version: "5.6.24", elementText: "Troll selector", tooltip: "Select troll to be fought." };
 HHAuto_ToolTips.en['autoTrollThreshold'] = { version: "5.6.24", elementText: "Threshold", tooltip: "(Integer 0 to 19)<br>Minimum troll fight to keep" };
 HHAuto_ToolTips.en['autoTrollRunThreshold'] = { version: "6.8.0", elementText: "Run Threshold", tooltip: "Minimum troll fights before script start spending<br> 0 to spend as soon as energy above threshold" };
-HHAuto_ToolTips.en['eventTrollOrder'] = { version: "8.26.0", elementText: "Event Troll Order", tooltip: "<span class=\"tipHint\">Values separated by ; &mdash; the order is respected.</span><p>The order in which event trolls are automatically battled.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li></ul><p>Numbers 20 and 21 are trolls of the side adventure Bunny Who?; 23 is fought in Monster Dames &amp; Castles, 25 in MILF Mafia.</p>" };
+HHAuto_ToolTips.en['eventTrollOrder'] = { version: "8.30.0", elementText: "Event Troll Order", tooltip: "<span class=\"tipHint\">Values separated by ; &mdash; the order is respected.</span><p>The order in which event trolls are automatically battled.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li><li><code>26</code> Assaka Middle Management</li></ul><p>Numbers 20 and 21 are trolls of the side adventure Bunny Who?; 23 is fought in Monster Dames &amp; Castles, 25 in MILF Mafia, 26 in FutaPunk.</p>" };
 HHAuto_ToolTips.en['autoBuyTrollNumber'] = { version: "6.1.0", elementText: "Troll auto buy", tooltip: "Number of combat points to be bought during an event" };
 HHAuto_ToolTips.en['autoBuyMythicTrollNumber'] = { version: "6.1.0", elementText: "Mythic auto buy", tooltip: "Number of combat points to be bought during a mythics event" };
 HHAuto_ToolTips.en['firstTrollWithGirls'] = { version: "5.32.0", elementText: "First troll with girl" };
@@ -963,7 +963,7 @@ HHAuto_ToolTips.fr['compactMissions'] = { version: "5.24.0", elementText: "Compa
 HHAuto_ToolTips.fr['autoTrollBattle'] = { version: "8.10.42", elementText: "Activé", tooltip: "Si activé : combat automatiquement le troll standard." };
 HHAuto_ToolTips.fr['autoTrollSelector'] = { version: "5.6.24", elementText: "Sélection troll", tooltip: "Sélection du troll à combattre" };
 HHAuto_ToolTips.fr['autoTrollThreshold'] = { version: "5.6.24", elementText: "Réserve", tooltip: "Points de combat de trolls (poings) minimum à conserver" };
-HHAuto_ToolTips.fr['eventTrollOrder'] = { version: "8.26.0", elementText: "Ordre des trolls d'événement", tooltip: "<span class=\"tipHint\">Valeurs séparées par ; &mdash; l'ordre est respecté.</span><p>L'ordre dans lequel les trolls d'événement sont automatiquement combattus.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Police de Chatte Ville</li></ul><p>Les numéros 20 et 21 sont des trolls de l'aventure secondaire Bunny qui ? ; 23 se combat dans Monstresses et châteaux, 25 dans La mafia des milfs.</p>" };
+HHAuto_ToolTips.fr['eventTrollOrder'] = { version: "8.30.0", elementText: "Ordre des trolls d'événement", tooltip: "<span class=\"tipHint\">Valeurs séparées par ; &mdash; l'ordre est respecté.</span><p>L'ordre dans lequel les trolls d'événement sont automatiquement combattus.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Police de Chatte Ville</li><li><code>26</code> Assaka Middle Management</li></ul><p>Les numéros 20 et 21 sont des trolls de l'aventure secondaire Bunny qui ? ; 23 se combat dans Monstresses et châteaux, 25 dans La mafia des milfs, 26 dans FutaPunk.</p>" };
 HHAuto_ToolTips.fr['firstTrollWithGirls'] = { version: "5.32.0", elementText: "Premier troll avec une fille" };
 HHAuto_ToolTips.fr['lastTrollWithGirls'] = { version: "5.32.0", elementText: "Dernier troll avec une fille" };
 HHAuto_ToolTips.fr['plusEvent'] = { version: "8.10.42", elementText: "Activé", tooltip: "Combat les trolls d'événement normaux indépendamment d'Auto Troll.<br>Respecte le seuil d'énergie." };
@@ -1575,7 +1575,7 @@ HHAuto_ToolTips.de['autoMissionCollect'] = { version: "5.6.24", elementText: "Ei
 HHAuto_ToolTips.de['autoTrollBattle'] = { version: "8.10.42", elementText: "Aktiviert", tooltip: "Wenn aktiv: Macht automatisch Kämpfe gegen den Standard-Troll" };
 HHAuto_ToolTips.de['autoTrollSelector'] = { version: "8.10.0", elementText: "Troll-Auswahl", tooltip: "Wähle den Troll, gegen den gekämpft werden soll." };
 HHAuto_ToolTips.de['autoTrollThreshold'] = { version: "5.6.24", elementText: "Schwellwert", tooltip: "Minimum an Trollpunkten die aufgehoben werden" };
-HHAuto_ToolTips.de['eventTrollOrder'] = { version: "8.26.0", elementText: "Reihenfolge der Event-Trolle", tooltip: "<span class=\"tipHint\">Werte durch ; getrennt &mdash; die Reihenfolge wird eingehalten.</span><p>Die Reihenfolge, in der Event-Trolle automatisch bekämpft werden.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li></ul><p>Die Nummern 20 und 21 sind Trolle des Nebenabenteuers Bunny Who?; 23 wird in Monster Dames &amp; Castles bekämpft, 25 in MILF Mafia.</p>" };
+HHAuto_ToolTips.de['eventTrollOrder'] = { version: "8.30.0", elementText: "Reihenfolge der Event-Trolle", tooltip: "<span class=\"tipHint\">Werte durch ; getrennt &mdash; die Reihenfolge wird eingehalten.</span><p>Die Reihenfolge, in der Event-Trolle automatisch bekämpft werden.</p><ul class=\"tipCodes\"><li><code>1</code> Dark Lord</li><li><code>2</code> Ninja Spy</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> Jackson's Crew</li><li><code>12</code> Pandora witch</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> WereBunny Police</li><li><code>16</code> Auga</li><li><code>17</code> Gross</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitor</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li><li><code>26</code> Assaka Middle Management</li></ul><p>Die Nummern 20 und 21 sind Trolle des Nebenabenteuers Bunny Who?; 23 wird in Monster Dames &amp; Castles bekämpft, 25 in MILF Mafia, 26 in FutaPunk.</p>" };
 HHAuto_ToolTips.de['plusEvent'] = { version: "8.10.42", elementText: "Aktiviert", tooltip: "Kämpft gegen normale Event-Trolle unabhängig von Auto-Troll.<br>Die Energie-Schwelle wird beachtet." };
 HHAuto_ToolTips.de['plusEventMythic'] = { version: "8.10.42", elementText: "Aktiviert", tooltip: "Kämpft gegen Mythic-Event-Trolle unabhängig von Auto-Troll.<br>Übergeht die Energie-Schwelle. Hat Vorrang vor normalen Events." };
 HHAuto_ToolTips.de['raidStarsSelector'] = { version: "8.10.0", elementText: "+Liebesüberfall-Sterne", tooltip: "<p>Kämpfe Liebesüberfälle nach Mädchen-Grad. Unabhängig von <b>+Liebesüberfall</b> und <b>Auto Troll</b>.</p><ul><li>Wählt automatisch den als nächstes endenden Liebesüberfall mit passendem Grad (ignoriert das Auswahl-Dropdown).</li><li>Passende Liebesüberfälle werden von <b>+Liebesüberfall-Sterne</b> beansprucht; übrige gehen an <b>+Liebesüberfall</b>, falls aktiv.</li><li>Die Energie-Schwelle steuert der Schalter <b>Reserve umgehen</b>.</li></ul>" };
@@ -2192,7 +2192,7 @@ HHAuto_ToolTips.es['autoMissionCollect'] = { version: "5.6.24", elementText: "Re
 HHAuto_ToolTips.es['autoTrollBattle'] = { version: "8.10.42", elementText: "Activado", tooltip: "Si habilitado: Combate automáticamente el villano estándar seleccionado" };
 HHAuto_ToolTips.es['autoTrollSelector'] = { version: "5.6.24", elementText: "Selector villano", tooltip: "Selecciona villano para luchar." };
 HHAuto_ToolTips.es['autoTrollThreshold'] = { version: "5.6.24", elementText: "Límite", tooltip: "(Entero 0 a 19)<br>Mínimo combates a guardar" };
-HHAuto_ToolTips.es['eventTrollOrder'] = { version: "8.26.0", elementText: "Orden de villanos de evento", tooltip: "<span class=\"tipHint\">Valores separados por ; &mdash; se respeta el orden.</span><p>Orden en el que se combate automáticamente contra los villanos de evento.</p><ul class=\"tipCodes\"><li><code>1</code> Señor Oscuro</li><li><code>2</code> Ninja espía</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> La tripulación de Jackson</li><li><code>12</code> Pandora Bruja</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> Policía hombres-conejo</li><li><code>16</code> Auga</li><li><code>17</code> Bruto</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitador</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li></ul><p>Los números 20 y 21 son villanos de la aventura secundaria Bunny Who?; contra el 23 se combate en Monster Dames &amp; Castles, contra el 25 en MILF Mafia.</p>" };
+HHAuto_ToolTips.es['eventTrollOrder'] = { version: "8.30.0", elementText: "Orden de villanos de evento", tooltip: "<span class=\"tipHint\">Valores separados por ; &mdash; se respeta el orden.</span><p>Orden en el que se combate automáticamente contra los villanos de evento.</p><ul class=\"tipCodes\"><li><code>1</code> Señor Oscuro</li><li><code>2</code> Ninja espía</li><li><code>3</code> Gruntt</li><li><code>4</code> Edwarda</li><li><code>5</code> Donatien</li><li><code>6</code> Silvanus</li><li><code>7</code> Bremen</li><li><code>8</code> Finalmecia</li><li><code>9</code> Roko Sensei</li><li><code>10</code> Karole</li><li><code>11</code> La tripulación de Jackson</li><li><code>12</code> Pandora Bruja</li><li><code>13</code> Nike</li><li><code>14</code> Sake</li><li><code>15</code> Policía hombres-conejo</li><li><code>16</code> Auga</li><li><code>17</code> Bruto</li><li><code>18</code> Harriet</li><li><code>19</code> Darth Excitador</li><li><code>22</code> Daddy</li><li><code>23</code> Stheno</li><li><code>25</code> Cunt City Police</li><li><code>26</code> Assaka Middle Management</li></ul><p>Los números 20 y 21 son villanos de la aventura secundaria Bunny Who?; contra el 23 se combate en Monster Dames &amp; Castles, contra el 25 en MILF Mafia, contra el 26 en FutaPunk.</p>" };
 HHAuto_ToolTips.es['plusEvent'] = { version: "8.10.42", elementText: "Activado", tooltip: "Combate contra los villanos de evento normales con independencia de Auto villano.<br>Respeta el umbral de energía." };
 HHAuto_ToolTips.es['plusEventMythic'] = { version: "8.10.42", elementText: "Activado", tooltip: "Combate contra los villanos de evento míticos con independencia de Auto villano.<br>Ignora el umbral de energía. Tiene prioridad sobre los eventos normales." };
 HHAuto_ToolTips.es['autoSeason'] = { version: "8.10.42", elementText: "Activado", tooltip: "Si habilitado: Combate en emporadas de manera automática (Oponente elegido según Calculadora de energía)" };
@@ -3339,7 +3339,7 @@ const TK = {
     autoTrollBattleSaveQuest: "Temp_autoTrollBattleSaveQuest",
     // Quest
     questRequirement: "Temp_questRequirement",
-    MainAdventureWorldID: "Temp_MainAdventureWorldID",
+    MainWorld: "Temp_MainWorld",
     SideAdventureWorldID: "Temp_SideAdventureWorldID",
     // Battle
     battlePowerRequired: "Temp_battlePowerRequired",
@@ -6394,7 +6394,7 @@ HHStoredVars[HHStoredVarPrefixKey + TK.TrollInvalid] =
         storage: "sessionStorage",
         HHType: "Temp"
     };
-HHStoredVars[HHStoredVarPrefixKey + TK.MainAdventureWorldID] =
+HHStoredVars[HHStoredVarPrefixKey + TK.MainWorld] =
     {
         default: "0",
         storage: "localStorage",
@@ -12059,28 +12059,34 @@ class GayPornstarHarem {
             'Sean Duran & Bryce Evans',
             'Trojan Pierce Paris',
             'Ryan Rose',
-            'Pol Prince'];
+            'Pol Prince',
+            'Alex Chandler'];
     }
     static getTrollGirlsId() {
         return [
             [['780402171', '374763633', '485499759'], [0], [0]],
-            [[0], [0], [0]],
-            [[0], [0], [0]],
-            [[0], [0], [0]],
             [['290465722', '524315573', '970767946'], [0], [0]],
             [['127881092', '680366759', '836998610'], [0], [0]],
-            [['182117271', '350309796', '361432643', '390918673', '426008459', '446246345', '590934200', '599355011', '712652761', '848616605', '921769175'], [0], [0]],
-            [['284712878', '913932535', '352737504 '], [0], [0]],
+            [['182117271', '446246345', '712652761'], [0], [0]],
+            [['284712878', '913932535', '352737504'], [0], [0]],
             [['268000414', '809099695'], [0], [0]],
             [['578185725', '582322108', '695550243'], [0], [0]],
             [['316283043', '856464976', '619419056'], [0], [0]],
+            [['989673496', '252475963', '476863611', '745221800'], [0], [0]], // Alex Chandler (world 18)
         ];
     }
     static updateFeatures(_envVariables) {
     }
 }
 GayPornstarHarem.spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // Cuervos & Sandor
-GayPornstarHarem.trollIdMapping = { 6: 2, 7: 3, 8: 4, 9: 5, 10: 6, 11: 7, 12: 8 };
+// The world of each troll, read from the world of its girls on the
+// pre-battle pages. Worlds 3, 4, 5, 8, 9, 12, 14 and 15 belong to side
+// adventures (adventures_data on /adventures.html), which have no troll.
+GayPornstarHarem.trollIdMapping = { 2: 1, 6: 2, 7: 3, 10: 4, 11: 5, 13: 6, 16: 7, 17: 8, 18: 9 };
+// One list per side adventure: Falcon, French Twinks, Carnal+, Peter Fever,
+// Adult Time, Hot House, Next Door Studios, Active Duty. All have no
+// choices, so choices_adventure is 0 there as on the main adventure.
+GayPornstarHarem.sideAdventureWorlds = [[3], [4], [5], [8], [9], [12], [14], [15]];
 
 ;// ./src/config/game/HentaiHeroesVars.ts
 // Game-variant configuration for Hentai Heroes (the primary/default variant).
@@ -12161,7 +12167,8 @@ class HentaiHeroes {
             20: "Arthur",
             21: "Venam Kharney",
             23: "Stheno",
-            25: "Cunt City Police"
+            25: "Cunt City Police",
+            26: "Assaka Middle Management"
         };
         if (languageCode === "fr")
             trollList[25] = "Police de Chatte Ville";
@@ -12194,6 +12201,7 @@ class HentaiHeroes {
             [[0], [0], [0]], // slot 22: side troll Stheno (see sideTrollGirlsID)
             [[0], [0], [0]], // slot 23: there is no troll 24
             [[0], [0], [0]], // slot 24: side troll Cunt City Police (see sideTrollGirlsID)
+            [[0], [0], [0]], // slot 25: side troll Assaka Middle Management (see sideTrollGirlsID)
         ];
     }
     static getSideTrollGirlsId() {
@@ -12201,7 +12209,8 @@ class HentaiHeroes {
             20: [['666677364', '831625343', '848780132', '851831359'], [0], [0]],
             21: [['124967437', '755350195', '855205805'], [0], [0]],
             23: [['626645441', '855933632', '999370388'], [0], [0]],
-            25: [['317951069', '373117755', '954915814'], [0], [0]]
+            25: [['317951069', '373117755', '954915814'], [0], [0]],
+            26: [['285145595', '790751044', '971979863'], [0], [0]]
         };
     }
     static updateFeatures(_envVariables) {
@@ -12209,13 +12218,14 @@ class HentaiHeroes {
 }
 HentaiHeroes.spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // zoopokemon
 HentaiHeroes.trollIdMapping = { 21: 19, 24: 22 };
-HentaiHeroes.sideTrollIdMapping = { 22: 20, 23: 21, 25: 23, 27: 25 };
+HentaiHeroes.sideTrollIdMapping = { 22: 20, 23: 21, 25: 23, 27: 25, 28: 26 };
 // The worlds of each side adventure, one list per adventure: "Bunny Who?"
-// (world 20 has no troll), "Monster Dames & Castles" and "MILF Mafia".
-// The last two have no choices, so their Hero.infos.questing.choices_adventure
-// is 0 like the main adventure's; only the world tells them apart. World 26
-// belongs to no adventure, and troll 24 does not exist.
-HentaiHeroes.sideAdventureWorlds = [[20, 22, 23], [25], [27]];
+// (world 20 has no troll), "Monster Dames & Castles", "MILF Mafia" and
+// "FutaPunk". The last three have no choices, so their
+// Hero.infos.questing.choices_adventure is 0 like the main adventure's;
+// only the world tells them apart. World 26 belongs to no adventure, and
+// troll 24 does not exist.
+HentaiHeroes.sideAdventureWorlds = [[20, 22, 23], [25], [27], [28]];
 
 ;// ./src/config/game/MangaRpgVars.ts
 // Game-variant configuration for Manga RPG.
@@ -12319,7 +12329,16 @@ class PornstarHarem {
         envVariables.isEnabledSpreadsheets = false;
     }
 }
-PornstarHarem.trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 26: 17, 27: 18, 28: 19, 29: 20 }; // under 10 id as usual
+// Under 10 id_world - 1 as usual. The worlds come from the world of each
+// troll's girls on its pre-battle page; world 24 has no troll of its own.
+// There are no trolls 10 and 16.
+PornstarHarem.trollIdMapping = { 10: 9, 14: 11, 16: 12, 18: 13, 20: 14, 23: 15, 24: 15, 26: 17, 27: 18, 28: 19, 29: 20 };
+// One list per side adventure (adventures_data on /adventures.html, read
+// on the French site): Porn World, iStripper, Babestation, Jacquie &
+// Michel, Asiatiques Attrayantes, Spizoo, Old Nanny, Adult Time, Crossover
+// de folie. None has a troll or
+// choices, so choices_adventure is 0 there as on the main adventure.
+PornstarHarem.sideAdventureWorlds = [[11], [12], [13], [15], [17], [19], [21], [22], [25]];
 
 ;// ./src/config/game/TransPornstarHaremVars.ts
 // Game-variant configuration for Trans Pornstar Harem.
@@ -12354,11 +12373,11 @@ class TransPornstarHarem {
             [['473470854', '708191289', '945710078'], [0], [0]],
             [['104549634', '521022556', '526732951'], [0], [0]],
             [['317800067', '542090972', '920682672'], [0], [0]],
-            [['558585439', '577205682', '741311311'], [0], [0]],
+            [['552252588', '577205682', '741311311'], [0], [0]],
             [['692804877', '984917842', '581358076'], ['397703278', '704166982', '483645616'], ['349968569', '970429531', '954328841']],
-            [[0], [0], [0]],
-            [[0], [0], [0]],
-            [[0], [0], [0]],
+            [['544798094', '642536124', '905871499'], [0], [0]],
+            [['696761717', '792492906', '985172897'], [0], [0]],
+            [['143297211', '422420628', '623747740', '879372264'], [0], [0]], // Rex & Kate (world 15)
         ];
     }
     static updateFeatures(envVariables) {
@@ -12366,6 +12385,10 @@ class TransPornstarHarem {
     }
 }
 TransPornstarHarem.trollIdMapping = { 2: 1, 3: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 11: 8, 13: 9, 14: 10, 15: 11 };
+// One list per side adventure: Grooby, Hello Ladyboy, Adult Time. They
+// have no troll and no choices, so choices_adventure is 0 there as on the
+// main adventure.
+TransPornstarHarem.sideAdventureWorlds = [[4], [10], [12]];
 
 ;// ./src/config/HHEnvVariables.ts
 // Per-environment (game variant) configuration for HHAuto.
@@ -12818,6 +12841,7 @@ for (const key in PornstarHarem.getEnv()) {
     const element = PornstarHarem.getEnv()[key].name;
     HHEnvVariables[element].trollzList = PornstarHarem.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollIdMapping = PornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = PornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
     HHEnvVariables[element].trollGirlsID = PornstarHarem.getTrollGirlsId();
 }
@@ -12828,6 +12852,7 @@ for (const key in TransPornstarHarem.getEnv()) {
     TransPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = TransPornstarHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = TransPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = TransPornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
 }
 ;
@@ -12837,6 +12862,7 @@ for (const key in GayPornstarHarem.getEnv()) {
     GayPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = GayPornstarHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = GayPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = GayPornstarHarem.sideAdventureWorlds;
     HHEnvVariables[element].boosterId_MB1 = 2619;
 }
 ;
@@ -19213,7 +19239,7 @@ class Troll {
             .map((w) => Number(mapping[w]));
     }
     /** What the pre-battle page said about this side troll, or undefined while it is to be asked. */
-    static getProbedSideTroll(trollId) {
+    static getProbedTroll(trollId) {
         const seen = getStoredJSON(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
         const entry = seen[trollId];
         if (!entry || entry.at > Date.now())
@@ -19222,16 +19248,16 @@ class Troll {
             return undefined;
         return entry.open;
     }
-    static probeSideTroll(trollId) {
-        if (Troll.sideTrollProbe || typeof fetch !== 'function')
+    static probeTroll(trollId) {
+        if (Troll.trollProbe || typeof fetch !== 'function')
             return;
         const remember = (open, at) => {
             const seen = getStoredJSON(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
             seen[trollId] = { open, at };
             setStoredValue(HHStoredVarPrefixKey + TK.sideTrollsOpen, JSON.stringify(seen));
         };
-        logHHAuto(`Asking the game whether side troll ${trollId} (${Troll.getTrollName(trollId)}) can be fought.`);
-        Troll.sideTrollProbe = fetch(`/troll-pre-battle.html?id_opponent=${trollId}`, { credentials: 'same-origin' })
+        logHHAuto(`Asking the game whether troll ${trollId} (${Troll.getTrollName(trollId)}) can be fought.`);
+        Troll.trollProbe = fetch(`/troll-pre-battle.html?id_opponent=${trollId}`, { credentials: 'same-origin' })
             .then((response) => response.ok ? response.text() : '')
             .catch(() => '')
             .then((html) => {
@@ -19241,10 +19267,10 @@ class Troll {
                 return;
             }
             const open = /var\s+opponent_fighter\s*=/.test(html);
-            logHHAuto(`Side troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
+            logHHAuto(`Troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
             remember(open, Date.now());
         })
-            .finally(() => { Troll.sideTrollProbe = null; });
+            .finally(() => { Troll.trollProbe = null; });
     }
     /**
      * The main trolls do not follow the adventure the player is on: troll 22
@@ -19262,17 +19288,60 @@ class Troll {
         if (Troll.isSideTroll(trollId)) {
             if (Troll.getReachedSideTrolls().includes(trollId))
                 return true;
-            const probed = Troll.getProbedSideTroll(trollId);
+            const probed = Troll.getProbedTroll(trollId);
             if (probed === undefined)
-                Troll.probeSideTroll(trollId);
+                Troll.probeTroll(trollId);
             return probed === true;
         }
-        if (!Troll.isMainAdventure()) {
-            const mainWorld = Number(getStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID)) || 0;
-            if (mainWorld > 0)
-                return trollId <= Troll.getMainTrollIdForWorld(mainWorld);
-        }
+        if (!Troll.isMainAdventure())
+            return trollId <= Troll.getMainTrollIdOnSideAdventure();
         return trollId <= lastTrollIdAvailable;
+    }
+    /**
+     * The main world stored the last time the script ran on the main
+     * adventure, or 0 without one. The key was renamed when the side
+     * adventures of Pornstar, Gay and Trans Pornstar Harem were listed: before, the
+     * script took them for the main adventure and stored their world as the
+     * main one (issue #1964).
+     */
+    static getStoredMainWorld() {
+        return Number(getStoredValue(HHStoredVarPrefixKey + TK.MainWorld)) || 0;
+    }
+    /**
+     * The last main troll the player has opened, while on a side adventure.
+     * The stored main world says it. Without one the game is asked: main
+     * trolls open in order (measured on the test account: 1 to 4 open, 5 to 7
+     * not), so a binary search over their pre-battle pages finds the last open
+     * one, one page per call. Until it has, the answer is the highest troll
+     * known to be open, 0 at first, which fights nothing rather than a troll
+     * the game refuses.
+     */
+    static getMainTrollIdOnSideAdventure() {
+        const mainWorld = Troll.getStoredMainWorld();
+        if (mainWorld > 0)
+            return Troll.getMainTrollIdForWorld(mainWorld);
+        const trollz = ConfigHelper.getHHScriptVars("trollzList");
+        const mainTrolls = [];
+        for (let trollId = 1; trollId < trollz.length; trollId++) {
+            // Empty or 'EMPTY': a slot without a troll (side trolls on hentaiheroes, 10 and 16 on Pornstar Harem).
+            if (trollz[trollId] && trollz[trollId] !== 'EMPTY' && !Troll.isSideTroll(trollId))
+                mainTrolls.push(trollId);
+        }
+        let open = -1;
+        let closed = mainTrolls.length;
+        while (closed - open > 1) {
+            const middle = (open + closed) >> 1;
+            const answer = Troll.getProbedTroll(mainTrolls[middle]);
+            if (answer === undefined) {
+                Troll.probeTroll(mainTrolls[middle]);
+                break;
+            }
+            if (answer)
+                open = middle;
+            else
+                closed = middle;
+        }
+        return open >= 0 ? mainTrolls[open] : 0;
     }
     /** The last main troll a main-adventure world unlocks. */
     static getMainTrollIdForWorld(id_world, logging = false) {
@@ -19310,7 +19379,14 @@ class Troll {
                 logHHAuto(`Troll ID mapping (${trollIdMapping[id_world]}) found for world ${id_world}`);
             return trollIdMapping[id_world];
         }
-        return id_world - 1;
+        // A world of a side adventure without a troll of its own: world 20
+        // on hentaiheroes, every side world on Pornstar, Gay and Trans Pornstar
+        // Harem. id_world - 1 named a troll of another world there, on Gay
+        // Pornstar Harem one that does not exist, and the fallback fought troll 1.
+        const mainTroll = Troll.getMainTrollIdOnSideAdventure();
+        if (logging)
+            logHHAuto(`No troll in side world ${id_world}, last main troll: ${mainTroll}`);
+        return mainTroll;
     }
     static getTrollIdFromEvent(eventGirl) {
         if (eventGirl && EventModule.isEventActive(eventGirl.event_id)) {
@@ -19499,7 +19575,7 @@ class Troll {
             if (!Troll.isTrollAvailable(TTF, lastTrollIdAvailable)) {
                 // Still being asked: wait for the answer instead of fighting
                 // the fallback troll in the meantime.
-                if (Troll.getProbedSideTroll(TTF) === undefined)
+                if (Troll.getProbedTroll(TTF) === undefined)
                     return -1;
                 if (logging)
                     logHHAuto(`Troll ${TTF} (${sideTrollz[Number(TTF)]}) is not open yet.`);
@@ -20056,17 +20132,19 @@ Troll.WAIFU_LIST_RETRY_TIMER = 'nextTrollWaifuListAttempt';
 Troll.WAIFU_LIST_RETRY_SECS = 600;
 /*
  * Whether a side troll outside the reached ones is open is not in
- * Hero.infos.questing, which only describes the current adventure. The
- * game's pre-battle page answers it: an open troll's page carries
+ * Hero.infos.questing, which only describes the current adventure; nor is
+ * the last main troll while the player is on a side adventure. The
+ * game's pre-battle page answers both: an open troll's page carries
  * `var opponent_fighter` and shared.Hero, a closed one is the 2 KB
  * "Troll not available yet!" page without either (both measured). The
  * page is fetched, never navigated to. A "no" is asked again after
  * SIDE_TROLL_RECHECK_MS, since playing the side adventure opens the troll;
- * a fetch without an answer after SIDE_TROLL_RETRY_MS.
+ * a fetch without an answer after SIDE_TROLL_RETRY_MS. The answers are
+ * kept per troll in TK.sideTrollsOpen, for main trolls as well.
  */
 Troll.SIDE_TROLL_RECHECK_MS = 3600 * 1000;
 Troll.SIDE_TROLL_RETRY_MS = 60 * 1000;
-Troll.sideTrollProbe = null;
+Troll.trollProbe = null;
 
 ;// ./src/Helper/menu/MenuOrder.ts
 // MenuOrder.ts
@@ -42037,9 +42115,13 @@ function start() {
     const isMainAdventure = Troll.isMainAdventure();
     const id_world = getHHVars('Hero.infos.questing.id_world');
     if (isMainAdventure)
-        setStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID, id_world);
+        setStoredValue(HHStoredVarPrefixKey + TK.MainWorld, id_world);
     else
         setStoredValue(HHStoredVarPrefixKey + TK.SideAdventureWorldID, id_world);
+    // The key before TK.MainWorld. On Pornstar, Gay and Trans Pornstar Harem it may hold
+    // a side world (issue #1964), so it is dropped, not carried over. A
+    // one-time cleanup: remove this line once the release has gone out.
+    localStorage.removeItem(HHStoredVarPrefixKey + 'Temp_MainAdventureWorldID');
     if (getStoredValue(HHStoredVarPrefixKey + SK.leagueListDisplayPowerCalc) !== "true" && getStoredValue(HHStoredVarPrefixKey + SK.autoLeaguesSortIndex) !== LeagueHelper.SORT_POWERCALC) {
         // remove big var not removed from previous version
         deleteStoredValue(HHStoredVarPrefixKey + TK.LeagueOpponentList);
@@ -42164,9 +42246,14 @@ function start() {
     }
     else {
         // The main trolls follow the main world; the side trolls get their own
-        // section of the menu.
-        const mainWorld = Number(getStoredValue(HHStoredVarPrefixKey + TK.MainAdventureWorldID)) || 0;
-        lastTrollIdAvailable = mainWorld > 0 ? Troll.getMainTrollIdForWorld(mainWorld) : Troll.getLastTrollIdAvailable();
+        // section of the menu. Without a stored main world every main troll is
+        // listed: the game is only being asked which are open, and a menu
+        // without the saved choice would lose it. A troll that is not open is
+        // not fought (Troll.isTrollAvailable).
+        const mainWorld = Troll.getStoredMainWorld();
+        lastTrollIdAvailable = mainWorld > 0
+            ? Troll.getMainTrollIdForWorld(mainWorld)
+            : ConfigHelper.getHHScriptVars("trollzList").length - 1;
     }
     hhAutoMenu.fillTrollSelectMenu(lastTrollIdAvailable);
     hhAutoMenu.fillLoveRaidSelectMenu();
