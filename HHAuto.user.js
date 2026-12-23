@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.30.0
+// @version      8.30.1
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -508,7 +508,7 @@ HHAuto_ToolTips.en['timerLeftTime'] = { version: "5.6.24", elementText: "", tool
 HHAuto_ToolTips.en['timerResetNoTimer'] = { version: "5.6.24", elementText: "No selected timer", tooltip: "" };
 HHAuto_ToolTips.en['menuSell'] = { version: "5.6.24", elementText: "Sell", tooltip: "Allow to sell items." };
 HHAuto_ToolTips.en['menuSellText'] = { version: "8.27.0", elementText: "This will sell the number of items asked starting in display order (first all non legendary then legendary)<br> It will sell all Common, Rare, Epic stuff and keep : <br> - 1 set of rainbow legendary (choosen on highest player class stat)<br> - 1 set of legendary mono player class (choosen on highest stats)<br> - 1 set of legendary harmony (choosen on highest stats)<br> - 1 set of legendary endurance (choosen on highest stats)<br> - All mythics<br>You can lock/Unlock batch by clicking on the corresponding cell/row/column (notlocked/total), red means all locked, orange some locked.<br>Locks, the amount to load and the amount to sell are remembered for the next visit; locks also apply to items loaded later.", tooltip: "" };
-HHAuto_ToolTips.en['menuSellMaxItems'] = { version: "8.27.0", elementText: "Max amount of inventory to load (all for no limit)", tooltip: "How many items are loaded before the table is shown. <code>all</code> loads the whole inventory. Remembered for the next visit." };
+HHAuto_ToolTips.en['menuSellMaxItems'] = { version: "8.30.1", elementText: "Max amount of inventory to load (all for no limit)", tooltip: "How many items are loaded before the table is shown. <code>all</code> loads the whole inventory. Mythic items are always loaded and do not count. Remembered for the next visit." };
 HHAuto_ToolTips.en['menuSellLoad'] = { version: "8.27.0", elementText: "Load", tooltip: "Loads the inventory up to the amount on the left." };
 HHAuto_ToolTips.en['menuSellNumber'] = { version: "5.6.24", elementText: "", tooltip: "Enter the number of items you want to sell : " };
 HHAuto_ToolTips.en['menuSellButton'] = { version: "5.6.24", elementText: "Sell", tooltip: "Launch selling funtion." };
@@ -1176,7 +1176,7 @@ HHAuto_ToolTips.fr['timerLeftTime'] = { version: "5.6.24", elementText: "", tool
 HHAuto_ToolTips.fr['timerResetNoTimer'] = { version: "5.6.24", elementText: "Aucun minuteur sélectionné", tooltip: "" };
 HHAuto_ToolTips.fr['menuSell'] = { version: "5.6.24", elementText: "Vendre", tooltip: "Permet de vendre des objets." };
 HHAuto_ToolTips.fr['menuSellText'] = { version: "8.27.0", elementText: "Ceci vendra le nombre d'objets demandé en suivant l'ordre d'affichage (d'abord tout le non-légendaire, puis le légendaire).<br> Tout le commun, rare et épique sera vendu, et seront conservés : <br> - 1 set légendaire arc-en-ciel (choisi sur la meilleure statistique de votre classe)<br> - 1 set légendaire mono de votre classe (choisi sur les meilleures statistiques)<br> - 1 set légendaire harmonie (choisi sur les meilleures statistiques)<br> - 1 set légendaire endurance (choisi sur les meilleures statistiques)<br> - Tous les mythiques<br>Vous pouvez verrouiller ou déverrouiller par lot en cliquant sur la cellule, la ligne ou la colonne correspondante (non verrouillés/total) ; rouge signifie tout verrouillé, orange une partie.<br>Les verrous, la quantité à charger et le nombre d'objets à vendre sont mémorisés pour la prochaine visite ; les verrous s'appliquent aussi aux objets chargés ensuite.", tooltip: "" };
-HHAuto_ToolTips.fr['menuSellMaxItems'] = { version: "8.27.0", elementText: "Quantité maximale d'inventaire à charger (all pour aucune limite)", tooltip: "Nombre d'objets chargés avant l'affichage du tableau. <code>all</code> charge tout l'inventaire. Mémorisé pour la prochaine visite." };
+HHAuto_ToolTips.fr['menuSellMaxItems'] = { version: "8.30.1", elementText: "Quantité maximale d'inventaire à charger (all pour aucune limite)", tooltip: "Nombre d'objets chargés avant l'affichage du tableau. <code>all</code> charge tout l'inventaire. Les objets mythiques sont toujours chargés et ne comptent pas. Mémorisé pour la prochaine visite." };
 HHAuto_ToolTips.fr['menuSellLoad'] = { version: "8.27.0", elementText: "Charger", tooltip: "Charge l'inventaire jusqu'à la quantité indiquée à gauche." };
 HHAuto_ToolTips.fr['menuSellNumber'] = { version: "5.6.24", elementText: "", tooltip: "Saisissez le nombre d'objets que vous voulez vendre : " };
 HHAuto_ToolTips.fr['menuSellButton'] = { version: "5.6.24", elementText: "Vendre", tooltip: "Lance la fonction de vente." };
@@ -1745,7 +1745,7 @@ HHAuto_ToolTips.de['timerLeftTime'] = { version: "5.6.24", elementText: "", tool
 HHAuto_ToolTips.de['timerResetNoTimer'] = { version: "5.6.24", elementText: "Kein Timer gewählt", tooltip: "" };
 HHAuto_ToolTips.de['menuSell'] = { version: "5.6.24", elementText: "Verkaufen", tooltip: "Erlaubt das Verkaufen von Gegenständen." };
 HHAuto_ToolTips.de['menuSellText'] = { version: "8.27.0", elementText: "Verkauft die angegebene Anzahl Gegenstände in der angezeigten Reihenfolge (erst alles Nicht-Legendäre, dann Legendäres).<br> Verkauft werden alle gewöhnlichen, seltenen und epischen Gegenstände. Behalten werden:<br> - 1 Satz Regenbogen-Legendär (nach dem höchsten Klassenwert gewählt)<br> - 1 Satz Legendär einer einzelnen Spielerklasse (nach den höchsten Werten gewählt)<br> - 1 Satz Legendär Harmonie (nach den höchsten Werten gewählt)<br> - 1 Satz Legendär Ausdauer (nach den höchsten Werten gewählt)<br> - alle mythischen Gegenstände<br>Mit einem Klick auf Zelle, Zeile oder Spalte (nicht gesperrt/gesamt) sperrst und entsperrst du ganze Gruppen. Rot heißt alles gesperrt, Orange teilweise gesperrt.<br>Sperren, Lademenge und Verkaufsanzahl werden für den nächsten Besuch gespeichert; die Sperren gelten auch für später geladene Gegenstände.", tooltip: "" };
-HHAuto_ToolTips.de['menuSellMaxItems'] = { version: "8.27.0", elementText: "Höchstens so viele Gegenstände laden (all = ohne Grenze)", tooltip: "Wie viele Gegenstände geladen werden, bevor die Tabelle erscheint. <code>all</code> lädt das ganze Inventar. Wird für den nächsten Besuch gespeichert." };
+HHAuto_ToolTips.de['menuSellMaxItems'] = { version: "8.30.1", elementText: "Höchstens so viele Gegenstände laden (all = ohne Grenze)", tooltip: "Wie viele Gegenstände geladen werden, bevor die Tabelle erscheint. <code>all</code> lädt das ganze Inventar. Mythische Gegenstände sind immer geladen und zählen nicht mit. Wird für den nächsten Besuch gespeichert." };
 HHAuto_ToolTips.de['menuSellLoad'] = { version: "8.27.0", elementText: "Laden", tooltip: "Lädt das Inventar bis zur links eingetragenen Menge." };
 HHAuto_ToolTips.de['menuSellNumber'] = { version: "5.6.24", elementText: "", tooltip: "Gib die Anzahl der Gegenstände ein, die verkauft werden sollen: " };
 HHAuto_ToolTips.de['menuSellButton'] = { version: "5.6.24", elementText: "Verkaufen", tooltip: "Startet den Verkauf." };
@@ -2308,7 +2308,7 @@ HHAuto_ToolTips.es['showClubButtonInPoa'] = { version: "8.10.42", elementText: "
 HHAuto_ToolTips.es['autoClubForceStart'] = { version: "5.6.24", elementText: "Forzar inicio", tooltip: "Si habilitado: combatirá contra el campeón del club aunque no se haya empezado." };
 HHAuto_ToolTips.es['menuSell'] = { version: "5.6.24", elementText: "Vender", tooltip: "Permite vender objetos." };
 HHAuto_ToolTips.es['menuSellText'] = { version: "8.27.0", elementText: "Esto venderá el número de objetos indicado siguiendo el orden de presentación (primero todo lo no legendario y después lo legendario).<br> Venderá todo lo común, raro y épico, y conservará: <br> - 1 conjunto legendario arcoíris (elegido por la estadística más alta de tu clase)<br> - 1 conjunto legendario mono de tu clase (elegido por las estadísticas más altas)<br> - 1 conjunto legendario de armonía (elegido por las estadísticas más altas)<br> - 1 conjunto legendario de resistencia (elegido por las estadísticas más altas)<br> - Todos los míticos<br>Puedes bloquear o desbloquear en bloque pulsando la celda, fila o columna correspondiente (no bloqueados/total); rojo significa todos bloqueados, naranja algunos bloqueados.<br>Los bloqueos, la cantidad a cargar y el número de objetos a vender se recuerdan para la próxima visita; los bloqueos también se aplican a los objetos cargados después.", tooltip: "" };
-HHAuto_ToolTips.es['menuSellMaxItems'] = { version: "8.27.0", elementText: "Cantidad máxima de inventario a cargar (all para sin límite)", tooltip: "Cuántos objetos se cargan antes de mostrar la tabla. <code>all</code> carga todo el inventario. Se recuerda para la próxima visita." };
+HHAuto_ToolTips.es['menuSellMaxItems'] = { version: "8.30.1", elementText: "Cantidad máxima de inventario a cargar (all para sin límite)", tooltip: "Cuántos objetos se cargan antes de mostrar la tabla. <code>all</code> carga todo el inventario. Los objetos míticos siempre están cargados y no cuentan. Se recuerda para la próxima visita." };
 HHAuto_ToolTips.es['menuSellLoad'] = { version: "8.27.0", elementText: "Cargar", tooltip: "Carga el inventario hasta la cantidad indicada a la izquierda." };
 HHAuto_ToolTips.es['menuSellNumber'] = { version: "5.6.24", elementText: "", tooltip: "Introduce el número de objetos que quieres vender: " };
 HHAuto_ToolTips.es['menuSellButton'] = { version: "5.6.24", elementText: "Vender", tooltip: "Inicia la función de venta." };
@@ -32495,8 +32495,65 @@ class Shop {
         filter += '"]';
         return filter;
     }
+    /**
+     * Items the amount to load is compared with. The market sends every
+     * mythic item with the page (hundreds on an old account) and pages only
+     * the others, 100 at a time; mythics are never sold here, so counting
+     * them would end the loading before it starts. Locked items count: the
+     * amount is the size of the inventory to load, not what is left to sell.
+     */
+    static countLoadedItems() {
+        return $('#player-inventory.armor .slot:not(.empty):not(.mythic)').length;
+    }
+    /**
+     * Whether the market loads the next page when its list is scrolled down.
+     * The game's shop.js registers that handler after it has built its bulk
+     * sell buttons, and throws there when the button text is missing in the
+     * player's language (Hentai Heroes in French): the page then has no
+     * handler at all. True when it cannot be told, so that no page is
+     * requested twice.
+     */
+    static marketLoadsOnScroll() {
+        var _a, _b, _c;
+        const list = document.querySelector('#player-inventory.armor');
+        const gameJQuery = unsafeWindow.jQuery;
+        if (!list || typeof (gameJQuery === null || gameJQuery === void 0 ? void 0 : gameJQuery._data) !== 'function')
+            return true;
+        return ((_c = (_b = (_a = gameJQuery._data(list, 'events')) === null || _a === void 0 ? void 0 : _a.scroll) === null || _b === void 0 ? void 0 : _b.length) !== null && _c !== void 0 ? _c : 0) > 0;
+    }
+    /** The id the next inventory page is asked with: the last item of the current one. */
+    static lastArmorId(items) {
+        const last = Array.isArray(items) ? items[items.length - 1] : undefined;
+        return (last === null || last === void 0 ? void 0 : last.id_member_armor) ? String(last.id_member_armor) : null;
+    }
+    /**
+     * Load one inventory page the way the game's own scroll handler does:
+     * same request, same slot markup, both lists of the page.
+     */
+    static requestArmorPage(cursor, onPage) {
+        const ajax = getHHAjax();
+        const gameShop = unsafeWindow.shop;
+        if (!ajax || !(gameShop === null || gameShop === void 0 ? void 0 : gameShop.MarketSlots)) {
+            logHHAuto('The market offers no way to load the next items.');
+            return;
+        }
+        const slots = new gameShop.MarketSlots();
+        ajax({ action: 'market_get_armor', id_member_armor: cursor }, (data) => {
+            var _a, _b;
+            const next = Shop.lastArmorId(data === null || data === void 0 ? void 0 : data.items);
+            if (next === null)
+                return;
+            const items = data.items;
+            const html = items.map(item => slots.buildItemHtml(item)).join('');
+            const lists = $('#player-inventory-armor, #player-inventory.armor');
+            lists.find('.empty').remove();
+            lists.append(html);
+            (_b = (_a = unsafeWindow.player_inventory) === null || _a === void 0 ? void 0 : _a.armor) === null || _b === void 0 ? void 0 : _b.push(...items);
+            onPage(next);
+        });
+    }
     static moduleShopActions() {
-        var _a, _b, _c, _d, _e, _f;
+        var _a, _b, _c, _d, _e, _f, _g;
         const itemsQuery = '#player-inventory.armor .slot:not(.empty):not([menuSellLocked]):not(.mythic)';
         const armorSlots = '#player-inventory.armor .slot:not(.empty)';
         const loadPrefs = () => readSellMenuPrefs(getStoredJSON(HHStoredVarPrefixKey + TK.menuSellPrefs, {}));
@@ -32723,9 +32780,11 @@ class Shop {
         let loadStalled = false;
         let loadRun = 0;
         let fetchStarted = false;
+        // Only used when the market does not load on scroll itself.
+        let armorCursor = Shop.lastArmorId((_a = unsafeWindow.player_inventory) === null || _a === void 0 ? void 0 : _a.armor);
         //ugly hack
-        const loadingAnimationStart = (_c = (_b = (_a = unsafeWindow.shared) === null || _a === void 0 ? void 0 : _a.animations) === null || _b === void 0 ? void 0 : _b.loadingAnimation) === null || _c === void 0 ? void 0 : _c.start;
-        const loadingAnimationStop = (_f = (_e = (_d = unsafeWindow.shared) === null || _d === void 0 ? void 0 : _d.animations) === null || _e === void 0 ? void 0 : _e.loadingAnimation) === null || _f === void 0 ? void 0 : _f.stop;
+        const loadingAnimationStart = (_d = (_c = (_b = unsafeWindow.shared) === null || _b === void 0 ? void 0 : _b.animations) === null || _c === void 0 ? void 0 : _c.loadingAnimation) === null || _d === void 0 ? void 0 : _d.start;
+        const loadingAnimationStop = (_g = (_f = (_e = unsafeWindow.shared) === null || _e === void 0 ? void 0 : _e.animations) === null || _f === void 0 ? void 0 : _f.loadingAnimation) === null || _g === void 0 ? void 0 : _g.stop;
         function appendMenuSell() {
             const menuID = "SellDialog";
             if (getShopType() !== "armor") {
@@ -32934,10 +32993,7 @@ class Shop {
         }
         function fetchAllArmorItems() {
             try {
-                // The amount to load counts every item on the page, locked ones
-                // included: it is the size of the inventory to load, not the
-                // number of items left to sell.
-                const oldCount = $(armorSlots).length;
+                const oldCount = Shop.countLoadedItems();
                 $("#menuSellCurrentCount").html($(itemsQuery).length + '');
                 if (allLoaded) {
                     logHHAuto(`No more items to load, currently: ${oldCount}/${menuSellMaxItems}`);
@@ -32987,7 +33043,11 @@ class Shop {
                 // when scrollTop does change, the browser sends it, and sending it
                 // as well would load the same page twice.
                 const bottom = scroll.scrollHeight - scroll.offsetHeight;
-                if (Math.round(scroll.scrollTop) === Math.round(bottom)) {
+                if (!Shop.marketLoadsOnScroll()) {
+                    if (armorCursor !== null)
+                        Shop.requestArmorPage(armorCursor, next => { armorCursor = next; });
+                }
+                else if (Math.round(scroll.scrollTop) === Math.round(bottom)) {
                     $(scroll).trigger('scroll');
                 }
                 else {
