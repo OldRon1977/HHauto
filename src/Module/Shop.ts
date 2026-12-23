@@ -18,7 +18,7 @@ import { convertTimeToInt, randomInterval } from "../Helper/TimeHelper";
 import { checkTimer, setTimer } from "../Helper/TimerHelper";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../Utils/LogUtils";
-import { isJSON, safeJsonParse } from "../Utils/Utils";
+import { getHHAjax, isJSON, safeJsonParse } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK, TK } from "../config/StorageKeys";
@@ -200,6 +200,68 @@ export class Shop {
         }
         filter+='"]';
         return filter;
+    }
+
+    /**
+     * Items the amount to load is compared with. The market sends every
+     * mythic item with the page (hundreds on an old account) and pages only
+     * the others, 100 at a time; mythics are never sold here, so counting
+     * them would end the loading before it starts. Locked items count: the
+     * amount is the size of the inventory to load, not what is left to sell.
+     */
+    static countLoadedItems(): number
+    {
+        return $('#player-inventory.armor .slot:not(.empty):not(.mythic)').length;
+    }
+
+    /**
+     * Whether the market loads the next page when its list is scrolled down.
+     * The game's shop.js registers that handler after it has built its bulk
+     * sell buttons, and throws there when the button text is missing in the
+     * player's language (Hentai Heroes in French): the page then has no
+     * handler at all. True when it cannot be told, so that no page is
+     * requested twice.
+     */
+    static marketLoadsOnScroll(): boolean
+    {
+        const list = document.querySelector('#player-inventory.armor');
+        const gameJQuery = (unsafeWindow as unknown as { jQuery?: { _data?: (el: Element, name: string) => { scroll?: unknown[] } | undefined } }).jQuery;
+        if (!list || typeof gameJQuery?._data !== 'function') return true;
+        return (gameJQuery._data(list, 'events')?.scroll?.length ?? 0) > 0;
+    }
+
+    /** The id the next inventory page is asked with: the last item of the current one. */
+    static lastArmorId(items: unknown): string | null
+    {
+        const last = Array.isArray(items) ? items[items.length - 1] as { id_member_armor?: string | number } | undefined : undefined;
+        return last?.id_member_armor ? String(last.id_member_armor) : null;
+    }
+
+    /**
+     * Load one inventory page the way the game's own scroll handler does:
+     * same request, same slot markup, both lists of the page.
+     */
+    static requestArmorPage(cursor: string, onPage: (nextCursor: string) => void): void
+    {
+        const ajax = getHHAjax();
+        const gameShop = (unsafeWindow as unknown as { shop?: { MarketSlots?: new () => { buildItemHtml(item: unknown): string } } }).shop;
+        if (!ajax || !gameShop?.MarketSlots)
+        {
+            logHHAuto('The market offers no way to load the next items.');
+            return;
+        }
+        const slots = new gameShop.MarketSlots();
+        ajax({ action: 'market_get_armor', id_member_armor: cursor }, (data: { items?: unknown[] }) => {
+            const next = Shop.lastArmorId(data?.items);
+            if (next === null) return;
+            const items = data.items as unknown[];
+            const html = items.map(item => slots.buildItemHtml(item)).join('');
+            const lists = $('#player-inventory-armor, #player-inventory.armor');
+            lists.find('.empty').remove();
+            lists.append(html);
+            unsafeWindow.player_inventory?.armor?.push(...items);
+            onPage(next);
+        });
     }
 
     static moduleShopActions()
@@ -472,6 +534,8 @@ export class Shop {
         let loadStalled = false;
         let loadRun = 0;
         let fetchStarted = false;
+        // Only used when the market does not load on scroll itself.
+        let armorCursor = Shop.lastArmorId(unsafeWindow.player_inventory?.armor);
         //ugly hack
         const loadingAnimationStart = unsafeWindow.shared?.animations?.loadingAnimation?.start;
         const loadingAnimationStop = unsafeWindow.shared?.animations?.loadingAnimation?.stop;
@@ -707,10 +771,7 @@ export class Shop {
         function fetchAllArmorItems()
         {
           try {
-            // The amount to load counts every item on the page, locked ones
-            // included: it is the size of the inventory to load, not the
-            // number of items left to sell.
-            const oldCount = $(armorSlots).length;
+            const oldCount = Shop.countLoadedItems();
             $("#menuSellCurrentCount").html($(itemsQuery).length +'');
             if (allLoaded) {
                 logHHAuto(`No more items to load, currently: ${oldCount}/${menuSellMaxItems}`);
@@ -762,7 +823,11 @@ export class Shop {
             // when scrollTop does change, the browser sends it, and sending it
             // as well would load the same page twice.
             const bottom = scroll.scrollHeight-scroll.offsetHeight;
-            if (Math.round(scroll.scrollTop) === Math.round(bottom))
+            if (!Shop.marketLoadsOnScroll())
+            {
+                if (armorCursor !== null) Shop.requestArmorPage(armorCursor, next => { armorCursor = next; });
+            }
+            else if (Math.round(scroll.scrollTop) === Math.round(bottom))
             {
                 $(scroll).trigger('scroll');
             }

@@ -7,6 +7,11 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.30.1 - Sell dialog loads the inventory again
+
+- **Sell dialog**: mythic items no longer count towards the amount of inventory to load.
+- **Sell dialog**: the inventory also loads when the market itself does not load further items on scrolling (Hentai Heroes in French).
+
 ### v8.30.0 - Missing trolls, side adventures on the Pornstar Harem games
 
 - **Troll battle (Hentai Heroes)**: Assaka Middle Management, the troll of the side adventure FutaPunk (world 28), is in the troll list with her girls.
