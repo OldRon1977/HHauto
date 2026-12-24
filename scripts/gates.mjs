@@ -21,6 +21,7 @@ const gates = {
     typecheck: 'npm run -s typecheck',
     lint: 'npm run -s lint:ci',
     cycles: 'npm run -s deps:circular:check',
+    layers: 'npm run -s check:layers',
     'toplevel-key': 'npm run -s deps:toplevel-key',
     'gm-grants': 'npm run -s check:gm-grants',
     docs: 'npm run -s check:docs',
