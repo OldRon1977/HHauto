@@ -188,8 +188,8 @@ describe('TB-A regression -- HH hairColor=FF0 +40% week (bless-aware cluster)', 
     // two slots. After the fix the builder must surface an all-blond
     // candidate (7/7 hairColor=FF0).
     const cases = [
-        { file: 'hh-bless-cluster-frank.json', label: 'Frank' },
-        { file: 'hh-bless-cluster-julien.json', label: 'Julien' },
+        { file: 'bless-cluster-a.json', label: 'Pool A' },
+        { file: 'bless-cluster-b.json', label: 'Pool B' },
     ];
 
     for (const c of cases) {

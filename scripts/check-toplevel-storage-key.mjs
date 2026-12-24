@@ -16,7 +16,7 @@
  *
  *   function key() { return HHStoredVarPrefixKey + TK.something; }
  *
- * Background: lesson zirkulaerer-import-tdz-crash (boot-TDZ on Frank-account,
+ * Background: lesson zirkulaerer-import-tdz-crash (boot-TDZ on one account,
  * v7.35.50) and the v7.36.9 boot-TDZ fix (BlockRunStore/BlockDisabledState).
  *
  * Usage:

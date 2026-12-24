@@ -28,6 +28,13 @@
 //   node scripts/check-player-data.mjs            # alle getrackten Dateien
 //   node scripts/check-player-data.mjs --staged   # nur der Commit-Inhalt (Hook)
 //   node scripts/check-player-data.mjs --message <datei>   # Commit-Nachricht
+//   node scripts/check-player-data.mjs --push     # jeder neue Commit (pre-push, liest stdin)
+//
+// Dazu zwei Prüfungen, die ohne Kennungsliste greifen:
+//   - JSON: ein Block, der eine Person beschreibt (hero, player, opponent ...),
+//     trägt nur Platzhalter in id und name.
+//   - Pfade: nur Orte und Dateitypen aus ALLOWED_PATHS dürfen ins Repo. HAR,
+//     Logs, Dumps und Bilder außerhalb von screenshots/ gehören nie hinein.
 //
 // Eigene Kennungen zusätzlich als Wert prüfen (alles optional):
 //   HHAUTO_PRIVATE_IDS="123456 7890"        # direkt, getrennt durch , ; oder Leerraum
@@ -41,6 +48,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
 const staged = process.argv.includes('--staged');
+const push = process.argv.includes('--push');
 // Die Nachricht ist der zweite Weg nach draußen: sie steht im Repo, in der
 // Release-Übersicht und in jedem Klon, und keine Datei-Prüfung sieht sie.
 const messageFile = process.argv.includes('--message')
@@ -135,7 +143,7 @@ const { values: privateIds, source: privateIdSource } = privateValues();
  */
 const privatePatterns = privateIds.map((v) => {
     const quoted = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return /^\d+$/.test(v) ? new RegExp(`\\b${quoted}\\b`, 'g') : new RegExp(quoted, 'g');
+    return /^\d+$/.test(v) ? new RegExp(`\\b${quoted}\\b`, 'g') : new RegExp(quoted, 'gi');
 });
 
 // Binärdateien und alles, was ohnehin nur generiert ist, bleiben draußen;
@@ -151,11 +159,87 @@ function git(args) {
     });
 }
 
+// Erlaubnisliste statt Sperrliste: ein unbekannter Ort fällt auf, bevor jemand
+// daran denken muss, ihn zu verbieten.
+const ALLOWED_PATHS = [
+    /^(src|spec)\/.+\.ts$/,
+    /^spec\/fixtures\/.+\.(json|html|md)$/,
+    /^spec\/.+\.js$/,
+    /^docs\/.+\.(md|json)$/,
+    /^scripts\/.+\.(mjs|js|json|md)$/,
+    /^build\/.+$/,
+    /^bonus-scripts\/[^/]+\.(user\.js|md)$/,
+    /^screenshots\/(README\.md|debug-menu\.png|menu-button\.png|menu-open\.png)$/,
+    /^\.github\/.+\.yml$/,
+    /^\.githooks\/[^/]+$/,
+    /^(\.gitignore|CHANGELOG\.md|README\.md|LICENSE|HHAuto\.user\.js|package(-lock)?\.json|knip\.json|tsconfig(\.jest)?\.json|(eslint|jest|webpack)\.config\.(mjs|ts|js))$/,
+];
+
+// Blöcke im Spiel-JSON, die eine Person beschreiben.
+const PERSON_KEYS = /^(hero|player|opponent|member|user|fighter|heroes_fighter|opponent_fighter)$/i;
+
+function scanJson(label, text) {
+    let root;
+    try { root = JSON.parse(text); } catch { return; }
+    const walk = (node, key, where) => {
+        if (Array.isArray(node)) { node.forEach((n, i) => walk(n, key, `${where}[${i}]`)); return; }
+        if (!node || typeof node !== 'object') return;
+        if (PERSON_KEYS.test(key)) {
+            if (/^\d+$/.test(String(node.id ?? '')) && !idIsPlaceholder(Number(node.id))) {
+                findings.push([label, where, 'id ist keine Platzhalter-Kennung (erlaubt: 1 oder 1000-1999)']);
+            }
+            if (typeof node.name === 'string' && node.name && !nickIsPlaceholder(node.name)) {
+                findings.push([label, where, 'name ist kein Platzhalter (erlaubt: Player_N)']);
+            }
+        }
+        for (const k of Object.keys(node)) walk(node[k], k, where ? `${where}.${k}` : k);
+    };
+    walk(root, '', '');
+}
+
+function scanFile(file, text, label = file) {
+    if (!ALLOWED_PATHS.some((p) => p.test(file))) {
+        findings.push([label, 0, 'Ort oder Dateityp steht nicht in ALLOWED_PATHS']);
+    }
+    if (privatePatterns.some((p) => new RegExp(p.source, 'i').test(file))) {
+        findings.push(['(Dateiname)', 0, 'ein Dateiname enthält eine privat hinterlegte Kennung']);
+        return;
+    }
+    if (SKIP.test(file) || text === null || text.includes('\0')) return;
+    scan(label, text, file.endsWith('.md'));
+    if (file.endsWith('.json')) scanJson(label, text);
+}
+
+/**
+ * Jeder Commit, den dieser Push neu nach GitHub bringt: Dateien, Nachricht,
+ * Branchname. Ein Fund, den ein späterer Commit wieder entfernt, zählt mit --
+ * in der Historie bleibt er öffentlich.
+ */
+function scanPush() {
+    const only = process.env.HHAUTO_PUSH_ONLY;
+    for (const line of readFileSync(0, 'utf8').split('\n').filter(Boolean)) {
+        const [, localSha, remoteRef] = line.split(' ');
+        if (only && remoteRef !== `refs/heads/${only}`) {
+            findings.push(['Push', 0, `nur der Branch ${only} ist hier erlaubt`]);
+        }
+        scan('Branchname', remoteRef, true);
+        if (/^0+$/.test(localSha)) continue;
+        for (const sha of git(['rev-list', localSha, '--not', '--remotes=origin']).split('\n').filter(Boolean)) {
+            const at = sha.slice(0, 8);
+            scan(`Nachricht von ${at}`, git(['log', '-1', '--format=%B', sha]), true);
+            const names = git(['diff-tree', '--root', '-r', '-m', '--no-commit-id', '--name-only', '-z', '--diff-filter=ACMRT', sha]);
+            for (const file of new Set(names.split('\0').filter(Boolean))) {
+                scanFile(file, git(['show', `${sha}:${file}`]), `${at}:${file}`);
+            }
+        }
+    }
+}
+
 function fileList() {
     const out = staged
-        ? git(['diff', '--cached', '--name-only', '--diff-filter=ACMR'])
-        : git(['ls-files']);
-    return out.split('\n').filter((f) => f && !SKIP.test(f));
+        ? git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMRT'])
+        : git(['ls-files', '-z']);
+    return out.split('\0').filter(Boolean);
 }
 
 function contentOf(path) {
@@ -183,12 +267,12 @@ function scan(label, text, prose) {
     }
     for (const m of text.matchAll(nickPattern)) {
         if (!nickIsPlaceholder(m[1])) {
-            findings.push([label, lineOf(text, m.index), `nickname "${m[1]}" ist kein Platzhalter (erlaubt: Player_N)`]);
+            findings.push([label, lineOf(text, m.index), 'nickname ist kein Platzhalter (erlaubt: Player_N)']);
         }
     }
     if (prose) {
         for (const m of text.matchAll(prosePattern)) {
-            findings.push([label, lineOf(text, m.index), `nennt eine Kontonummer ("${m[0].trim()}")`]);
+            findings.push([label, lineOf(text, m.index), 'nennt eine Kontonummer']);
         }
     }
     // Der Wert selbst, egal in welcher Form er dasteht. Die Meldung nennt die
@@ -204,10 +288,10 @@ function scan(label, text, prose) {
 
 if (messageFile) {
     scan('Commit-Nachricht', readFileSync(messageFile, 'utf8'), true);
+} else if (push) {
+    scanPush();
 } else for (const file of fileList()) {
-    const text = contentOf(file);
-    if (text === null || text.includes('\0')) continue;
-    scan(file, text, file.endsWith('.md'));
+    scanFile(file, contentOf(file));
 }
 
 if (findings.length > 0) {
@@ -220,7 +304,7 @@ if (findings.length > 0) {
     process.exit(1);
 }
 
-const scope = messageFile ? 'in der Commit-Nachricht' : staged ? 'im Commit' : 'in den getrackten Dateien';
+const scope = push ? 'in den neuen Commits' : messageFile ? 'in der Commit-Nachricht' : staged ? 'im Commit' : 'in den getrackten Dateien';
 // Ob die Wertprüfung lief, gehört in die Ausgabe: ein grünes Tor, das nur die
 // Form geprüft hat, sagt weniger als eines, das auch die Werte kannte.
 const valueNote = privateIds.length > 0

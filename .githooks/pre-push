@@ -1,0 +1,4 @@
+#!/bin/sh
+# Letzte Sperre vor GitHub: prüft jeden Commit, den der Push neu veröffentlicht,
+# auch solche, die mit --no-verify am Commit-Hook vorbeigingen.
+node scripts/check-player-data.mjs --push || exit 1
