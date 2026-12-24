@@ -32,6 +32,7 @@ import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepSe
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
+import { readArmorInventory, readItemToUpgrade, readTeams } from "../game/pageData";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
@@ -124,8 +125,8 @@ const HERO_UPGRADE: UpgradeProfile = {
     url: id => upgradePageUrl({ id_member_armor: id }),
     // A worn item reports its id under id_member_armor_equipped, and the
     // game sends it back as a string.
-    idOnPage: () => Number(unsafeWindow.item_to_upgrade?.id_member_armor_equipped
-        ?? unsafeWindow.item_to_upgrade?.id_member_armor),
+    idOnPage: () => Number(readItemToUpgrade()?.id_member_armor_equipped
+        ?? readItemToUpgrade()?.id_member_armor),
 };
 
 const GIRL_UPGRADE: UpgradeProfile = {
@@ -133,7 +134,7 @@ const GIRL_UPGRADE: UpgradeProfile = {
     maxLevel: GIRL_GEAR_MAX_LEVEL,
     path: GIRL_UPGRADE_PATH,
     url: girlUpgradePageUrl,
-    idOnPage: () => Number(unsafeWindow.item_to_upgrade?.id_girl_armor_equipped),
+    idOnPage: () => Number(readItemToUpgrade()?.id_girl_armor_equipped),
 };
 
 /** Stuff Team's default, so the two team buttons start from the same floor. */
@@ -443,7 +444,7 @@ export class EquipmentGear {
     /** Prefers the team the game marks as fielded; falls back to the first
      *  team that actually holds girls. */
     private static readThemeFromTeamsData(): GearTheme | null {
-        const teams = unsafeWindow.teams_data;
+        const teams = readTeams();
         if (!teams || typeof teams !== 'object') return null;
         const entries = Object.values(teams) as any[];
         const fielded = entries.find(t => Array.isArray(t?.selected_for_battle_type)
@@ -504,7 +505,7 @@ export class EquipmentGear {
             return lastSeenId;
         };
 
-        const firstPage = unsafeWindow.player_inventory?.armor;
+        const firstPage = readArmorInventory();
         if (!Array.isArray(firstPage)) {
             logHHAuto('Gear: player_inventory.armor is not an array on this page, aborting.');
             return null;
@@ -1313,7 +1314,7 @@ export class EquipmentGear {
 
             const req = parseRequirement(document.body.innerText, profile.maxLevel);
             logHHAuto(`Gear: upgrading ${head.name} (slot ${head.slot}), level`
-                + ` ${unsafeWindow.item_to_upgrade?.level}. Game asks ${req.toNextLevel ?? '?'}`
+                + ` ${readItemToUpgrade()?.level}. Game asks ${req.toNextLevel ?? '?'}`
                 + ` material for the next level, ${req.toMaxLevel ?? '?'} to reach the cap.`);
 
             // `item_to_upgrade.level` is a snapshot from page load and does
@@ -1321,7 +1322,7 @@ export class EquipmentGear {
             // after nineteen successful level-ups. Counting from the load
             // value is the only reliable level here. Over-counting a failed
             // call only makes this stop early, which is the safe direction.
-            const startLevel = Number(unsafeWindow.item_to_upgrade?.level) || 0;
+            const startLevel = Number(readItemToUpgrade()?.level) || 0;
             const rest = queue.slice(1);
 
             // The money floor of Level-up gear. The money is read once and

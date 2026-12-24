@@ -1,6 +1,14 @@
 import {
     readArenaHero,
     readArenaOpponents,
+    readArmorInventory,
+    readGameTables,
+    readGemsAmount,
+    readGirlIdOnPage,
+    readGirlOnPage,
+    readItemToUpgrade,
+    readMegaEventTheme,
+    readTeams,
     readContestsTimer,
     readCurrentEvent,
     readDailyGoals,
@@ -34,6 +42,13 @@ describe("pageData", () => {
         ["contests_timer", readContestsTimer, { duration: 9 }, {}],
         ["daily_goals_list", readDailyGoals, [{}], []],
         ["girl_squad", readGirlSquad, [{ remaining_ego_percent: 50 }], []],
+        ["GT", readGameTables, { colors: { FF0: "Blond" } }, {}],
+        ["teams_data", readTeams, { "1": { girls_ids: [1] } }, {}],
+        ["item_to_upgrade", readItemToUpgrade, { level: 3 }, {}],
+        ["girl", readGirlOnPage, { level: 5 }, {}],
+        ["id_girl", readGirlIdOnPage, "7", 8],
+        ["player_gems_amount", readGemsAmount, { fire: { amount: 2 } }, {}],
+        ["mega_event_theme", readMegaEventTheme, "summer", "winter"],
     ];
 
     const seasonalGlobals = [
@@ -46,6 +61,24 @@ describe("pageData", () => {
     afterEach(() => {
         for (const [name] of readers) delete page[name];
         for (const name of seasonalGlobals) delete page[name];
+        delete page.player_inventory;
+    });
+
+    it("gives no armor inventory without player_inventory", () => {
+        expect(readArmorInventory()).toBeUndefined();
+    });
+
+    it("gives no armor inventory without its armor list", () => {
+        page.player_inventory = {};
+
+        expect(readArmorInventory()).toBeUndefined();
+    });
+
+    it("hands back the armor list itself", () => {
+        const armor = [{ id_member_armor: 1 }];
+        page.player_inventory = { armor };
+
+        expect(readArmorInventory()).toBe(armor);
     });
 
     it.each(readers)("hands back %s unchanged", (name, read, value) => {

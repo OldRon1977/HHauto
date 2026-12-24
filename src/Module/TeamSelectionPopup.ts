@@ -84,7 +84,9 @@
 import { getHHVars } from '../game/gameVars';
 import { HeroHelper } from '../game/HeroHelper';
 import { getTextForUI } from '../Helper/LanguageHelper';
-import { BlessingForecast, BlessingsResponse, ForecastCondition, GameTables, RawGirl } from '../Service/BlessingForecast';
+import { readGameTables } from '../game/pageData';
+import type { GameTables } from '../game/types/GameTables';
+import { BlessingForecast, BlessingsResponse, ForecastCondition, RawGirl } from '../Service/BlessingForecast';
 import { BaseStatsService, Definition } from '../Service/BaseStatsService';
 import { BlessingService } from '../Service/BlessingService';
 import { SkillHorizon, SkillModelService } from '../Service/SkillModelService';
@@ -526,7 +528,7 @@ export class TeamSelectionPopup {
             ajax({ action: 'get_girls_blessings' }, (data: BlessingsResponse) => { if (!settled) { settled = true; resolve(data); } });
         });
         if (!response || !response.success) return getTextForUI('teamSelNoBlessings', 'elementText');
-        const gt: GameTables = (unsafeWindow as unknown as { GT?: GameTables }).GT || {};
+        const gt: GameTables = readGameTables() || {};
         const { conditions, unresolved } = BlessingForecast.upcomingLeagueConditions(response, gt);
         const startsIn = Number(response.upcoming?.[0]?.starts_in) || 0;
         const list = conditions.map(c => `${c.text} +${c.percent} %`).join(', ') || '--';

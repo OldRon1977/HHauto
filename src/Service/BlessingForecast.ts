@@ -21,6 +21,7 @@
 // Used by: TeamSelectionPopup.ts
 
 import { BlessingService } from './BlessingService';
+import type { GameTables } from '../game/types/GameTables';
 
 export type ForecastKind = 'eyeColor' | 'hairColor' | 'zodiac' | 'position' | 'rarity' | 'element' | 'role';
 
@@ -56,14 +57,6 @@ export interface RawGirl {
 export interface BlessingsResponse {
     success?: boolean;
     upcoming?: { description?: string; starts_in?: number }[];
-}
-
-/** The parts of window.GT the matching reads. */
-export interface GameTables {
-    colors?: Record<string, string>;
-    zodiac?: Record<string, string>;
-    figures?: string[];
-    design?: Record<string, string>;
 }
 
 const RARITIES = ['starting', 'common', 'rare', 'epic', 'legendary', 'mythic'];

@@ -32,6 +32,7 @@ import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
+import { readMegaEventTheme } from "../game/pageData";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "./RewardPopup";
 import { waitForGameAnswer } from "../game/ajaxTracker";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -262,7 +263,7 @@ export class RewardHelper {
             case 'mythic':
             case 'equipment':          return '<span class="mythic_equipment_icn"></span>';
             case 'rejuvenation_stone': return '<span class="rejuvenation_stone_icn"></span>';
-            case 'progressions':       return `<span class="progressions_icn ${unsafeWindow.mega_event_theme ?? ''}"></span>`;
+            case 'progressions':       return `<span class="progressions_icn ${readMegaEventTheme() ?? ''}"></span>`;
             case 'lively_scene':       return '<span class="play_button_icn"></span>';
             case 'gift':               return img('design/ic_gift.png');
             case 'potion':             return img('pictures/items/XP1.png');

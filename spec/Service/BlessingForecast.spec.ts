@@ -1,4 +1,5 @@
-import { BlessingForecast, GameTables } from '../../src/Service/BlessingForecast';
+import type { GameTables } from '../../src/game/types/GameTables';
+import { BlessingForecast } from '../../src/Service/BlessingForecast';
 
 // Excerpts of window.GT as the game served them on 2026-09-19 (game content,
 // no player data), in English and German.

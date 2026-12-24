@@ -21,6 +21,9 @@ import { checkTimer, setTimer } from "../core/timers/timers";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
+import { captureLoadingAnimation } from "../game/loadingAnimation";
+import { appendToArmorInventory, countGameHandlers, createMarketSlots } from "../game/market";
+import { readArmorInventory } from "../game/pageData";
 import { isJSON } from "../Utils/Utils";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -229,9 +232,9 @@ export class Shop {
     static marketLoadsOnScroll(): boolean
     {
         const list = document.querySelector('#player-inventory.armor');
-        const gameJQuery = (unsafeWindow as unknown as { jQuery?: { _data?: (el: Element, name: string) => { scroll?: unknown[] } | undefined } }).jQuery;
-        if (!list || typeof gameJQuery?._data !== 'function') return true;
-        return (gameJQuery._data(list, 'events')?.scroll?.length ?? 0) > 0;
+        if (!list) return true;
+        const handlers = countGameHandlers(list, 'scroll');
+        return handlers === null || handlers > 0;
     }
 
     /** The id the next inventory page is asked with: the last item of the current one. */
@@ -248,13 +251,12 @@ export class Shop {
     static requestArmorPage(cursor: string, onPage: (nextCursor: string) => void): void
     {
         const ajax = getHHAjax();
-        const gameShop = (unsafeWindow as unknown as { shop?: { MarketSlots?: new () => { buildItemHtml(item: unknown): string } } }).shop;
-        if (!ajax || !gameShop?.MarketSlots)
+        const slots = ajax ? createMarketSlots() : null;
+        if (!ajax || !slots)
         {
             logHHAuto('The market offers no way to load the next items.');
             return;
         }
-        const slots = new gameShop.MarketSlots();
         ajax({ action: 'market_get_armor', id_member_armor: cursor }, (data: { items?: unknown[] }) => {
             const next = Shop.lastArmorId(data?.items);
             if (next === null) return;
@@ -263,7 +265,7 @@ export class Shop {
             const lists = $('#player-inventory-armor, #player-inventory.armor');
             lists.find('.empty').remove();
             lists.append(html);
-            unsafeWindow.player_inventory?.armor?.push(...items);
+            appendToArmorInventory(items);
             onPage(next);
         });
     }
@@ -539,10 +541,9 @@ export class Shop {
         let loadRun = 0;
         let fetchStarted = false;
         // Only used when the market does not load on scroll itself.
-        let armorCursor = Shop.lastArmorId(unsafeWindow.player_inventory?.armor);
+        let armorCursor = Shop.lastArmorId(readArmorInventory());
         //ugly hack
-        const loadingAnimationStart = unsafeWindow.shared?.animations?.loadingAnimation?.start;
-        const loadingAnimationStop = unsafeWindow.shared?.animations?.loadingAnimation?.stop;
+        const loadingAnimation = captureLoadingAnimation();
         function appendMenuSell()
         {
             const menuID = "SellDialog"
@@ -719,8 +720,7 @@ export class Shop {
                 loadStalled = false;
                 loadRun++;
                 fetchStarted = true;
-                unsafeWindow.shared!.animations!.loadingAnimation!.start = function () { };
-                unsafeWindow.shared!.animations!.loadingAnimation!.stop = function () { };
+                loadingAnimation.mute();
                 fetchAllArmorItems();
             }
     
@@ -789,8 +789,7 @@ export class Shop {
             if (menuSellStop || allLoaded || loadStalled || oldCount >= menuSellMaxItems || !SellDialog.open)
             {
                 $("#menuSellStop").css("display","none");
-                unsafeWindow.shared!.animations!.loadingAnimation!.start = loadingAnimationStart as () => void;
-                unsafeWindow.shared!.animations!.loadingAnimation!.stop = loadingAnimationStop as () => void;
+                loadingAnimation.restore();
                 fetchStarted = false;
                 scroll.scrollTop = 0;
                 if (allLoaded)
@@ -852,8 +851,7 @@ export class Shop {
             }, 8000);
           } catch (err) {
                 logHHAuto('Error during armor item fetch, restoring animations: ' + err);
-                unsafeWindow.shared!.animations!.loadingAnimation!.start = loadingAnimationStart as () => void;
-                unsafeWindow.shared!.animations!.loadingAnimation!.stop = loadingAnimationStop as () => void;
+                loadingAnimation.restore();
                 fetchStarted = false;
                 $("#menuSellStop").css("display","none");
           }

@@ -8,6 +8,7 @@
 // Globals the script only passes through or truth-tests stay `unknown` --
 // widen to a real interface when a new property access appears.
 
+import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";
 import type { KKDailyGoal } from "./types/KKDailyGoal";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
@@ -31,6 +32,10 @@ declare global {
         event_data?: HHEventData;
         current_event?: HHEventData;
         girl?: KKHaremGirl;
+        // The game's display names for its codes, in the page language.
+        GT?: GameTables;
+        // The market page's slot builder.
+        shop?: { MarketSlots?: new () => { buildItemHtml(item: unknown): string } };
         harem: unknown;
         has_contests_datas?: unknown;
         // Raw season-arena fighter payload; only forwarded into

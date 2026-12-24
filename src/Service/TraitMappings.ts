@@ -15,6 +15,8 @@
 // Used by: TeamModule.ts, TeamSelectionPopup.ts (the traits under each girl
 // of a proposed team)
 
+import { readGameTables } from '../game/pageData';
+
 // Hardcoded English fallback. Mirrors the Tom-208 userscript (gist
 // a5c7065866fe1de5032aabbbd1ed9eff) which itself is reverse-engineered
 // from window.GT.colors.
@@ -61,28 +63,17 @@ export class TraitMappings {
      * Returns null if the structure is not available (e.g. spec tests).
      */
     private static getRuntimeColorMap(): Record<string, string> | null {
-        try {
-            const w: any = typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : null);
-            if (!w) return null;
-            const map = w.GT?.colors;
-            return (map && typeof map === 'object') ? map : null;
-        } catch {
-            return null;
-        }
+        const map = readGameTables()?.colors;
+        return (map && typeof map === 'object') ? map : null;
     }
 
     /**
      * Look up the runtime figure map from window.GT.figures.
      */
     private static getRuntimeFigureMap(): Record<string, string> | null {
-        try {
-            const w: any = typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : null);
-            if (!w) return null;
-            const map = w.GT?.figures;
-            return (map && typeof map === 'object') ? map : null;
-        } catch {
-            return null;
-        }
+        const map = readGameTables()?.figures;
+        // Indexed by the position number as a string.
+        return (map && typeof map === 'object') ? map as unknown as Record<string, string> : null;
     }
 
     /**

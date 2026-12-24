@@ -20,6 +20,7 @@ import { getHHVars } from "../game/gameVars";
 import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
+import { readTeams } from "../game/pageData";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
@@ -443,7 +444,7 @@ export class TeamModule {
             logHHAuto('Error: can\'t get selected team index, cancel action');
             return [];
         }
-        const girlIds = [...unsafeWindow.teams_data[selectedTeam!].girls_ids];
+        const girlIds = [...readTeams()![selectedTeam!].girls_ids];
         // `!= 7` read every team that is not full as unreadable. Measured
         // 2026-09-09 on a live account: a three-girl team carries
         // girls_ids [1, 4, 7] and three entries in girls, no nulls, next to
@@ -471,7 +472,7 @@ export class TeamModule {
             logHHAuto('Error: can\'t get selected team index, cancel action');
             return [];
         }
-        const girls = [...unsafeWindow.teams_data[selectedTeam!].girls];
+        const girls = [...readTeams()![selectedTeam!].girls];
         // Same as getSelectedGirlsId: the team's occupancy, not a fixed seven.
         if (girls.length === 0) {
             logHHAuto('Error: selected team has no girls, cancel action');

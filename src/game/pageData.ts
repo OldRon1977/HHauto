@@ -4,14 +4,17 @@
 //
 // Every reader hands back the raw value unchanged, undefined included: such a
 // global exists only on some pages. It is read when the reader is called, not
-// when this file is loaded. Values reached by a dotted name are read by
-// gameVars.ts. The types are declared in gameWindow.ts.
+// when this file is loaded. Values looked up by a dotted name string are read
+// by gameVars.ts. The types are declared in gameWindow.ts.
 //
 // Used by: the modules that read a page's own data (season, events, penta
-//   drill, league, troll, contest, daily goals, labyrinth)
+//   drill, league, troll, contest, daily goals, labyrinth, game tables,
+//   teams, gear and market, girl page)
 
+import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";
 import type { KKDailyGoal } from "./types/KKDailyGoal";
+import type { KKHaremGirl } from "./types/KKHaremGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
 
 // Season and its arena
@@ -104,4 +107,46 @@ export function readDailyGoals(): KKDailyGoal[] | undefined {
 
 export function readGirlSquad(): NonNullable<Window['girl_squad']> | undefined {
     return unsafeWindow.girl_squad;
+}
+
+// Lookup tables of the game's display names
+
+export function readGameTables(): GameTables | undefined {
+    return unsafeWindow.GT;
+}
+
+// Teams
+
+export function readTeams(): Window['teams_data'] | undefined {
+    return unsafeWindow.teams_data;
+}
+
+// Gear and market
+
+export function readArmorInventory(): unknown[] | undefined {
+    return unsafeWindow.player_inventory?.armor;
+}
+
+export function readItemToUpgrade(): Window['item_to_upgrade'] {
+    return unsafeWindow.item_to_upgrade;
+}
+
+// Girl page
+
+export function readGirlOnPage(): KKHaremGirl | undefined {
+    return unsafeWindow.girl;
+}
+
+export function readGirlIdOnPage(): number | string | undefined {
+    return unsafeWindow.id_girl;
+}
+
+export function readGemsAmount(): Window['player_gems_amount'] {
+    return unsafeWindow.player_gems_amount;
+}
+
+// Theme of the mega event
+
+export function readMegaEventTheme(): string | undefined {
+    return unsafeWindow.mega_event_theme;
 }

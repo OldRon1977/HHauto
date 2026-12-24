@@ -21,6 +21,7 @@ import { randomInterval } from "../../core/random";
 import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
+import { readGemsAmount, readGirlIdOnPage, readGirlOnPage } from "../../game/pageData";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
@@ -68,7 +69,7 @@ export class HaremGirl {
 
     static getCurrentGirl(): KKHaremGirl {
         // Only called on harem pages where the game defines window.girl.
-        return unsafeWindow.girl!;
+        return readGirlOnPage()!;
     }
 
     static getMaxOutButton(haremItem:string){
@@ -275,7 +276,7 @@ export class HaremGirl {
     
     /** Clicks #awaken when it is there and the gems suffice. */
     static startAwakening(girl: KKHaremGirl): boolean {
-        const numberOfGem = unsafeWindow.player_gems_amount?.[girl.element]?.amount ?? 0;
+        const numberOfGem = readGemsAmount()?.[girl.element]?.amount ?? 0;
         const canXpGirl = numberOfGem >= girl.awakening_costs;
         const awakButton = $('#awaken:not([disabled])');
         if(awakButton.length > 0 && canXpGirl) {
@@ -370,8 +371,8 @@ export class HaremGirl {
                 if (getStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions) === HaremGirl.LEVEL_UP_TYPE) {
                     // Level-up team: this grade waits, her levels and the
                     // other girls do not.
-                    HaremGirl.blockLevelUpGrades(Number(unsafeWindow.id_girl));
-                    gotoPage('/girl/' + unsafeWindow.id_girl, { resource: HaremGirl.EXPERIENCE_TYPE }, randomInterval(1500, 2500));
+                    HaremGirl.blockLevelUpGrades(Number(readGirlIdOnPage()));
+                    gotoPage('/girl/' + readGirlIdOnPage(), { resource: HaremGirl.EXPERIENCE_TYPE }, randomInterval(1500, 2500));
                     return true;
                 }
                 Harem.clearHaremToolVariables();
@@ -381,7 +382,7 @@ export class HaremGirl {
             const haremGirlPayLast = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlPayLast) === 'true';
             if (haremGirlPayLast) {
                 // back
-                gotoPage('/girl/' + unsafeWindow.id_girl, { resource: 'affection' }, randomInterval(1500, 2500));
+                gotoPage('/girl/' + readGirlIdOnPage(), { resource: 'affection' }, randomInterval(1500, 2500));
                 return true;
             } else {
                 logHHAuto("ERROR No pay button found stopping.");
@@ -637,7 +638,7 @@ export class HaremGirl {
     static canAwakeGirl(): boolean {
         try {
             const girl = HaremGirl.getCurrentGirl();
-            const numberOfGem = unsafeWindow.player_gems_amount?.[girl.element]?.amount ?? 0;
+            const numberOfGem = readGemsAmount()?.[girl.element]?.amount ?? 0;
             return numberOfGem >= girl.awakening_costs;
         } catch {
             logHHAuto("ERROR can't compute canAwakeGirl");
@@ -650,7 +651,7 @@ export class HaremGirl {
         try {
             const canAwakeGirl = HaremGirl.canAwakeGirl();
             const girl: KKHaremGirl = HaremGirl.getCurrentGirl();
-            const numberOfGem = unsafeWindow.player_gems_amount?.[girl.element]?.amount ?? 0;
+            const numberOfGem = readGemsAmount()?.[girl.element]?.amount ?? 0;
             logHHAuto("Current level : " + girl.level + ', max level without gems : ' + girl.level_cap);
             logHHAuto("Number of gem needed in next awakening : " + girl.awakening_costs +" / Gem in stock : " + numberOfGem);
             logHHAuto("Girl grade : " + girl.graded + '/' + girl.nb_grades);
