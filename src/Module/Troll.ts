@@ -20,7 +20,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/s
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { nowMs } from "../core/clock";
 import { queryStringGetParam } from "../game/UrlHelper";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import {
     waitForAjaxIdle,
     acquirePostMutex,

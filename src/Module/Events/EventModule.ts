@@ -5,7 +5,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storag
 import { checkTimerMustExist, clearTimer, getTimer, setTimer } from "../../core/timers/timers";
 import { getTimeLeft } from "../../Helper/TimeHelper";
 import { queryStringGetParam } from "../../game/UrlHelper";
-import { gotoPage } from "../../Service/PageNavigationService";
+import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../../config/Images";

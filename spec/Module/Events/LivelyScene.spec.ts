@@ -47,7 +47,7 @@ import { HHEventData } from "../../../src/game/types/HHEventData";
 import { KKPuzzlePieces } from "../../../src/game/types/KKPuzzlePieces";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
-jest.mock("../../../src/Service/PageNavigationService", () => ({
+jest.mock("../../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

@@ -14,7 +14,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { setTimer, checkTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

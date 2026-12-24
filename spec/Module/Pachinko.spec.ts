@@ -8,14 +8,14 @@ import { TimeHelper } from '../../src/Helper/TimeHelper';
 import { getStoredValue, setStoredValue } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { TK } from '../../src/config/StorageKeys';
-import { gotoPage, safeReload } from '../../src/Service/PageNavigationService';
+import { gotoPage, safeReload } from '../../src/game/PageNavigationService';
 import { fillHHPopUp } from '../../src/Utils/HHPopup';
 import { setMenuPorts } from '../../src/Helper/menu/MenuPorts';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import { buildTestPorts } from '../Helper/menu/menuTestPorts';
 
 // Mock navigation so off-page handling does not touch window.location.
-jest.mock('../../src/Service/PageNavigationService', () => ({
+jest.mock('../../src/game/PageNavigationService', () => ({
   gotoPage: jest.fn().mockReturnValue(true),
   safeReload: jest.fn(),
   safeNavigateHref: jest.fn(),

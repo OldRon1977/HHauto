@@ -16,7 +16,7 @@ import { randomInterval } from "../core/random";
 import { AJAX_IDLE_TIMEOUT_MS } from "../game/ajaxTracker";
 import { setTimer } from "../core/timers/timers";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

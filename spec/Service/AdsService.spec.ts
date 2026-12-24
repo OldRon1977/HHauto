@@ -11,11 +11,11 @@ import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 import { setStoredValue } from "../../src/core/storage/storage";
 import { clearTimer, checkTimer } from "../../src/core/timers/timers";
-import { safeReload } from "../../src/Service/PageNavigationService";
+import { safeReload } from "../../src/game/PageNavigationService";
 
 // The page must be reloaded after a claimed reward (the game only renders the
 // next ad after a reload); mock navigation so tests never touch location.
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     safeReload: jest.fn(),
     gotoPage: jest.fn(),
     safeNavigateHref: jest.fn(),

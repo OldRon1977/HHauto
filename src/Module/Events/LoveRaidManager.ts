@@ -18,7 +18,7 @@ import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer, clearTimer } from "../../core/timers/timers";
 import { getTimeLeft } from "../../Helper/TimeHelper";
 import { pInfoRow } from "../../Utils/PInfoRow";
-import { gotoPage } from "../../Service/PageNavigationService";
+import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

@@ -4,7 +4,7 @@ import {
 import { HeroActions } from '../../src/Helper/HeroActions'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
-import { safeReload } from '../../src/Service/PageNavigationService';
+import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { EventGirl } from '../../src/model/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';
@@ -12,8 +12,8 @@ import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 
 // Booster reloads the page after a mythic conflict whose popup would not
 // close in place; mock navigation so tests never touch window.location.
-jest.mock('../../src/Service/PageNavigationService', () => ({
-    ...jest.requireActual('../../src/Service/PageNavigationService'),
+jest.mock('../../src/game/PageNavigationService', () => ({
+    ...jest.requireActual('../../src/game/PageNavigationService'),
     gotoPage: jest.fn(),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

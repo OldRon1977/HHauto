@@ -15,10 +15,10 @@ import { RewardHelper } from "../../src/Helper/RewardHelper";
 import { TimeHelper } from "../../src/Helper/TimeHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
-import { safeReload } from "../../src/Service/PageNavigationService";
+import { safeReload } from "../../src/game/PageNavigationService";
 import { kickAutoLoop } from "../../src/Service/AutoLoopKick";
 
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

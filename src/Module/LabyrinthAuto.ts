@@ -24,7 +24,7 @@ import { setTimer } from "../core/timers/timers";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { getPage } from "../game/PageHelper";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../game/ajaxTracker";
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import {
     logHHAuto
 } from "../core/log/log";

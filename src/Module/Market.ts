@@ -12,7 +12,7 @@ import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/s
 import { parseBuyList } from "./Market.pure";
 import { randomInterval } from "../core/random";
 import { clearTimer } from "../core/timers/timers";
-import { addNutakuSession } from '../Service/PageNavigationService';
+import { addNutakuSession } from '../game/PageNavigationService';
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
 import { isJSON } from "../Utils/Utils";

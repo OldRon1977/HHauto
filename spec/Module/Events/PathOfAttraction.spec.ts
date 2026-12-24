@@ -33,7 +33,7 @@ import { getStoredValue, setStoredValue } from "../../../src/core/storage/storag
 import { HHEventList } from "../../../src/model/HHEvent";
 import { HHEventData } from "../../../src/game/types/HHEventData";
 
-jest.mock("../../../src/Service/PageNavigationService", () => ({
+jest.mock("../../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

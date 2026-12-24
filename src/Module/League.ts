@@ -27,7 +27,7 @@ import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { decideShouldFight, ShouldFightState, leaguePromotionCutoff } from './League.pure';
 import { kickAutoLoop } from "../Service/AutoLoopKick";
-import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigationService";
+import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";

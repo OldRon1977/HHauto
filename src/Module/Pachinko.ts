@@ -17,7 +17,7 @@ import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { isDisplayedHHPopUp, fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../core/json";

@@ -18,7 +18,7 @@ import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/s
 import { convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../core/timers/timers";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
 import { isJSON } from "../Utils/Utils";

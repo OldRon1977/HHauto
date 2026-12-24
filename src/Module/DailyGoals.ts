@@ -13,7 +13,7 @@ import { getStoredJSON, getStoredArray, getStoredValue, setStoredValue } from ".
 import { convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../core/timers/timers";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

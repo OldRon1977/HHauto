@@ -2,7 +2,7 @@ import { getSecondsLeft, setTimer } from "../../../src/core/timers/timers";
 import { Booster } from '../../../src/Module/Booster';
 import { Season } from '../../../src/Module/Events/Season';
 import { ParanoiaService } from "../../../src/Service/ParanoiaService";
-import * as PageNavigationService from "../../../src/Service/PageNavigationService";
+import * as PageNavigationService from "../../../src/game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
 import { BDSMSimu } from '../../../src/model/BDSMSimu';

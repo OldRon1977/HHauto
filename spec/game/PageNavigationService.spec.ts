@@ -5,7 +5,7 @@ import {
     safeReload,
     safeNavigateHref,
     _resetPageNavigationServiceForTests,
-} from "../../src/Service/PageNavigationService";
+} from "../../src/game/PageNavigationService";
 
 jest.mock("../../src/game/PageHelper", () => ({
     getPage: jest.fn(() => "/test"),

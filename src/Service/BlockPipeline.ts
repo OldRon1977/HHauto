@@ -15,7 +15,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
 import { BlockScheduler, DisabledEntry, SchedulerPorts } from "./BlockScheduler";
 import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, BlockStepResult, OrderConstraint } from "./BlockTypes";
-import { gotoPage } from "./PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { resolveOrder } from "./OrderResolver";
 import { loadBlockRun, saveBlockRun, clearBlockRun } from "./BlockRunStore";
 import { logEvent, writeLogContext, isDiagnose, PipeFields } from "./PipeLogger";

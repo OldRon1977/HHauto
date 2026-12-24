@@ -20,7 +20,7 @@ import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { waitForGameAnswer } from "../../game/ajaxTracker";
-import { gotoPage } from "../../Service/PageNavigationService";
+import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

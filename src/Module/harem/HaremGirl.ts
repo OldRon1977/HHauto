@@ -20,7 +20,7 @@ import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
-import { gotoPage, safeReload } from "../../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../../game/PageNavigationService";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

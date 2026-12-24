@@ -27,7 +27,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from "../model/EventGirl";
 import { getBurst } from "./AutoLoop";
-import { gotoPage } from "./PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 
 export class ParanoiaService {
     static MAX_LOOP = 10;

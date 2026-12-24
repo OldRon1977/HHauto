@@ -3,9 +3,9 @@ import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
 import { getStoredJSON, setStoredValue } from '../../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { TK } from '../../../src/config/StorageKeys';
-import { gotoPage } from '../../../src/Service/PageNavigationService';
+import { gotoPage } from '../../../src/game/PageNavigationService';
 
-jest.mock('../../../src/Service/PageNavigationService', () => ({
+jest.mock('../../../src/game/PageNavigationService', () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

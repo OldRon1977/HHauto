@@ -111,11 +111,11 @@ export default [
       'no-restricted-syntax': ['error',
         {
           selector: "CallExpression[callee.object.name='location'][callee.property.name='reload']",
-          message: 'Direct location.reload() outside PageNavigationService is forbidden. Use safeReload() from "../Service/PageNavigationService" instead (issue #1598 race protection).',
+          message: 'Direct location.reload() outside PageNavigationService is forbidden. Use safeReload() from "../game/PageNavigationService" instead (issue #1598 race protection).',
         },
         {
           selector: "AssignmentExpression[left.object.name='location'][left.property.name='href']",
-          message: 'Direct location.href = ... outside PageNavigationService is forbidden. Use safeNavigateHref() from "../Service/PageNavigationService" instead (issue #1598 race protection).',
+          message: 'Direct location.href = ... outside PageNavigationService is forbidden. Use safeNavigateHref() from "../game/PageNavigationService" instead (issue #1598 race protection).',
         },
       ],
       'no-restricted-imports': ['error', {
@@ -158,7 +158,7 @@ export default [
     // Override: PageNavigationService is the canonical place that
     // calls location.reload() and assigns location.href. The
     // no-restricted-syntax guard above must not apply here.
-    files: ['src/Service/PageNavigationService.ts'],
+    files: ['src/game/PageNavigationService.ts'],
     rules: {
       'no-restricted-syntax': 'off',
     },

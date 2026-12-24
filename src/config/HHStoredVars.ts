@@ -13,6 +13,8 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 // unlike the PlaceOfPower edge the note below describes.
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
+// Declares Temp_autoLoop, which many files still use by its key alone.
+import "../core/scheduler/autoLoopSwitch";
 import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
@@ -52,11 +54,6 @@ const boosterStatusType = jsonType((value): value is { normal: unknown[], mythic
     isRecord(value) && Array.isArray(value.normal) && Array.isArray(value.mythic));
 const haremSizeType = jsonType((value): value is { count: number, count_date: number } =>
     isRecord(value) && typeof value.count === "number" && typeof value.count_date === "number");
-const lastPageCalledType = jsonType((value): value is { page: string, dateTime: number } =>
-    isRecord(value) && typeof value.page === "string" && typeof value.dateTime === "number");
-const navTargetType = jsonType((value): value is { page: string, tab: string | null, at: number } =>
-    isRecord(value) && typeof value.page === "string" && (value.tab === null || typeof value.tab === "string")
-    && typeof value.at === "number");
 // A Map, as ParanoiaService's replacer writes it.
 const paranoiaSpendingsType = jsonType((value): value is { dataType: "Map", value: unknown[] } =>
     isRecord(value) && value.dataType === "Map" && Array.isArray(value.value));
@@ -589,7 +586,6 @@ defineState({
 defineState({ key: SK.autoDailyGoalsCollectablesList, kind: "setting", type: collectablesType, default: [] });
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
-defineState({ key: TK.autoLoop, kind: "session", type: booleanType, default: true });
 defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
 defineState({ key: TK.dailyGoalsList, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
@@ -687,7 +683,6 @@ defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
 defineState({ key: TK.eventsList, kind: "cache", type: objectType });
 defineState({ key: TK.eventsGone, kind: "session", type: numberRecordType });
-defineState({ key: TK.lastNavTarget, kind: "session", type: navTargetType });
 defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
 defineState({ key: TK.smStaleGridReload, kind: "session", type: numberType });
 defineState({ key: TK.boosterStatus, kind: "cache", type: boosterStatusType });
@@ -706,7 +701,6 @@ defineState({
     key: TK.HaremSize, kind: "cache", type: haremSizeType, storage: "localStorage",
     isValid: /{"count":(\d)+,"count_date":(\d)+}/,
 });
-defineState({ key: TK.LastPageCalled, kind: "session", type: lastPageCalledType });
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });

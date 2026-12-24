@@ -2,7 +2,7 @@ import { SeasonalEvent } from '../../../src/Module/Events/Seasonal';
 import { ConfigHelper } from '../../../src/game/ConfigHelper';
 import { TimeHelper } from '../../../src/Helper/TimeHelper';
 import { logHHAuto } from '../../../src/core/log/log';
-import { gotoPage } from '../../../src/Service/PageNavigationService';
+import { gotoPage } from '../../../src/game/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft } from '../../../src/core/timers/timers';
 import * as AjaxTracker from '../../../src/game/ajaxTracker';
@@ -11,7 +11,7 @@ import { SK } from '../../../src/config/StorageKeys';
 
 // PageNavigationService is mocked so the navigation branch does not touch
 // window.location (see Shop.spec.ts for the same pattern).
-jest.mock("../../../src/Service/PageNavigationService", () => ({
+jest.mock("../../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

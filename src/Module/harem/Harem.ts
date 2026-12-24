@@ -18,7 +18,7 @@ import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { addNutakuSession, gotoPage } from "../../Service/PageNavigationService";
+import { addNutakuSession, gotoPage } from "../../game/PageNavigationService";
 import { fillHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";

@@ -14,7 +14,7 @@ import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { queryStringGetParam } from "../game/UrlHelper";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

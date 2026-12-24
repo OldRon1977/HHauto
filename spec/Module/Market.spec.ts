@@ -8,7 +8,7 @@ import { logHHAuto } from "../../src/core/log/log";
 // PageNavigationService is mocked so the referer juggling in doShopping does
 // not touch window.location. All four commonly-used exports are stubbed
 // because transitive importers reference them at call time (see Shop.spec).
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

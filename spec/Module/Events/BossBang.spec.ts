@@ -1,5 +1,5 @@
 import { BossBang } from '../../../src/Module/Events/BossBang';
-import * as PageNavigationService from '../../../src/Service/PageNavigationService';
+import * as PageNavigationService from '../../../src/game/PageNavigationService';
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";

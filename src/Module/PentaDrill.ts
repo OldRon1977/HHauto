@@ -19,7 +19,7 @@ import { randomInterval } from "../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { debugDate } from "../core/timers/duration";
 import { pInfoRow } from "../Utils/PInfoRow";
-import { addNutakuSession, gotoPage, safeNavigateHref } from "../Service/PageNavigationService";
+import { addNutakuSession, gotoPage, safeNavigateHref } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

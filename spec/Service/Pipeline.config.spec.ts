@@ -130,7 +130,7 @@ jest.mock('../../src/core/log/log', () => ({
   logHHAuto: jest.fn(),
 }));
 
-jest.mock('../../src/Service/PageNavigationService', () => ({
+jest.mock('../../src/game/PageNavigationService', () => ({
   gotoPage: jest.fn().mockReturnValue(true),
   safeReload: jest.fn(),
 }));
@@ -836,7 +836,7 @@ describe('Pipeline.config', () => {
       // the handler does nothing and the bot is stranded on /quest.html,
       // ticking empty every ~2s while other modules never run. The idle
       // guard must route back home.
-      const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
+      const gotoPageMock = jest.requireMock('../../src/game/PageNavigationService').gotoPage as jest.Mock;
       const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
@@ -866,7 +866,7 @@ describe('Pipeline.config', () => {
     });
 
     it('does NOT route home when not on the quest page (questRequirement none)', async () => {
-      const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
+      const gotoPageMock = jest.requireMock('../../src/game/PageNavigationService').gotoPage as jest.Mock;
       const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
@@ -890,7 +890,7 @@ describe('Pipeline.config', () => {
       // Energy-wait interim guard: questRequirement '*23' with current energy
       // below the needed amount must route home instead of stranding the bot
       // on /quest.html (where handleQuest would tick empty every ~2s).
-      const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
+      const gotoPageMock = jest.requireMock('../../src/game/PageNavigationService').gotoPage as jest.Mock;
       const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
@@ -915,7 +915,7 @@ describe('Pipeline.config', () => {
     });
 
     it('does NOT route home for the energy-wait state when off the quest page (questRequirement *23)', async () => {
-      const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
+      const gotoPageMock = jest.requireMock('../../src/game/PageNavigationService').gotoPage as jest.Mock;
       const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
@@ -943,7 +943,7 @@ describe('Pipeline.config', () => {
     // refused click through is the reading this branch would trust again, so
     // it has to wait the back-off out before looking at the money at all.
     describe("the '$' branch after the game refused a step for money", () => {
-      const gotoPageMock = () => jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
+      const gotoPageMock = () => jest.requireMock('../../src/game/PageNavigationService').gotoPage as jest.Mock;
       const configMock = () => (jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock }).getHHScriptVars;
       const questMock = () => jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = () => jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;

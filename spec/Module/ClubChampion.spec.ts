@@ -1,8 +1,8 @@
 import { getSecondsLeft, setTimer } from '../../src/core/timers/timers';
 import * as AjaxTracker from '../../src/game/ajaxTracker';
 
-jest.mock('../../src/Service/PageNavigationService', () => ({
-    ...jest.requireActual('../../src/Service/PageNavigationService'),
+jest.mock('../../src/game/PageNavigationService', () => ({
+    ...jest.requireActual('../../src/game/PageNavigationService'),
     gotoPage: jest.fn(),
 }));
 import {

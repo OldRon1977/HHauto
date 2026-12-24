@@ -19,7 +19,7 @@
 //
 // Used by: Event modules (progress tracking), PlaceOfPower, Season,
 //          Troll module (post-fight navigation)
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { logHHAuto } from "../core/log/log";
 import { parsePrice } from "./PriceHelper";

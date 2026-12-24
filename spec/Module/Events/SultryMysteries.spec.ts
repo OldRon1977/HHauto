@@ -4,10 +4,10 @@ import { getTimer, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { TK } from "../../../src/config/StorageKeys";
 import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
-import { gotoPage, safeReload } from "../../../src/Service/PageNavigationService";
+import { gotoPage, safeReload } from "../../../src/game/PageNavigationService";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
-jest.mock("../../../src/Service/PageNavigationService", () => ({
+jest.mock("../../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

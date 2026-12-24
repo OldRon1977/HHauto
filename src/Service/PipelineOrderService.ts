@@ -19,7 +19,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
 import { resolveOrder, validateOrder } from "./OrderResolver";
-import { safeReload } from "./PageNavigationService";
+import { safeReload } from "../game/PageNavigationService";
 import { BlockOrder, BlockRegistry } from "./BlockTypes";
 
 // Registry provider injected at boot (index.ts) instead of a static import of

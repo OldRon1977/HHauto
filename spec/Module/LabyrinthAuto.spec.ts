@@ -3,7 +3,7 @@ import { RewardHelper } from "../../src/Helper/RewardHelper";
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { Labyrinth } from "../../src/Module/Labyrinth";
 import { getSecondsLeft } from "../../src/core/timers/timers";
-import * as PageNavigationService from "../../src/Service/PageNavigationService";
+import * as PageNavigationService from "../../src/game/PageNavigationService";
 import * as PageHelper from "../../src/game/PageHelper";
 import { ConfigHelper } from "../../src/game/ConfigHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";

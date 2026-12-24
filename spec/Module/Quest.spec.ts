@@ -7,7 +7,7 @@ import * as PageHelper from '../../src/game/PageHelper';
 import type { KKHero } from '../../src/game/types/KKHero';
 import { getStoredValue } from '../../src/core/storage/storage';
 import { checkTimer, getSecondsLeft, setTimers } from '../../src/core/timers/timers';
-import * as PageNavigation from '../../src/Service/PageNavigationService';
+import * as PageNavigation from '../../src/game/PageNavigationService';
 
 // The level-up popup measured on a live account, 2026-09-09. It carries no
 // `close` element -- hidden ones included -- so the selector the script used

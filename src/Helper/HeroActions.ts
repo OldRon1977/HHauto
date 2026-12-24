@@ -10,7 +10,7 @@
 // Service/AutoLoop routed this file through 154 import cycles (ARCH-001).
 //
 // Used by: StartService.ts (stats), Booster.ts (boosters)
-import { addNutakuSession } from "../Service/PageNavigationService";
+import { addNutakuSession } from "../game/PageNavigationService";
 import { kickAutoLoop } from "../Service/AutoLoopKick";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";

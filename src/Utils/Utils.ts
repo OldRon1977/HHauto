@@ -2,7 +2,7 @@
 // Provides callItOnce (ensures a function executes only once), the settings
 // file import, and other shared convenience methods.
 import { getStorageItem } from "../core/storage/storage";
-import { safeReload } from "../Service/PageNavigationService";
+import { safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 
 export function callItOnce(fn: () => any) {

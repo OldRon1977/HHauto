@@ -13,7 +13,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { checkTimerMustExist, setTimer } from "../core/timers/timers";
 import { pInfoRow } from "../Utils/PInfoRow";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";

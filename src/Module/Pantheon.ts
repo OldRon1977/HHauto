@@ -17,7 +17,7 @@ import { checkTimer, setTimer } from "../core/timers/timers";
 import { getTimeLeft } from "../Helper/TimeHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";

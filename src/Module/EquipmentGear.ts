@@ -35,7 +35,7 @@ import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigationService";
+import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
 import { endWorkPause, isWorkPauseActive, startWorkPause, workPauseReturnToZone } from "../Service/WorkPause";
 import {
     ArmorItem,

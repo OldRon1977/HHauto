@@ -17,7 +17,7 @@ import { myfileLoad_onReaderLoad } from "../../src/Utils/Utils";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     safeReload: jest.fn(),
     gotoPage: jest.fn(),
     safeNavigateHref: jest.fn(),

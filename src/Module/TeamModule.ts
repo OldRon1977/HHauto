@@ -22,7 +22,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { addNutakuSession, gotoPage, safeReload } from '../Service/PageNavigationService';
+import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
 import { themeFromElementCounts } from '../Service/EquipmentOptimizerService';
 import { TeamBuilderService, ScoringMode, TeamResult } from '../Service/TeamBuilderService';
 import { TeamEvaluationService } from '../Service/TeamEvaluationService';

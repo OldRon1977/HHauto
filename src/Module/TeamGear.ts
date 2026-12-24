@@ -29,7 +29,7 @@ import { randomInterval } from '../core/random';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
 import { kickAutoLoop } from '../Service/AutoLoopKick';
-import { safeReload } from '../Service/PageNavigationService';
+import { safeReload } from '../game/PageNavigationService';
 import {
     GIRL_GEAR_SLOTS,
     GearSource,

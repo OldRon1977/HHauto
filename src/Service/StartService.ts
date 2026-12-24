@@ -23,7 +23,7 @@
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { safeReload } from "./PageNavigationService";
+import { safeReload } from "../game/PageNavigationService";
 import { doStatUpgrades } from "../Helper/HeroActions";
 import { getHHVars } from "../game/gameVars";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues } from "../Helper/HHMenuHelper";

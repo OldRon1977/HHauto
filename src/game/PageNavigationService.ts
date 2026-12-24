@@ -18,16 +18,39 @@
 // or when waitForAjaxIdle times out and the navigation is aborted.
 //
 // Used by: Every module that needs to navigate to a page.
-import { ConfigHelper } from "../game/ConfigHelper";
-import { getPage } from "../game/PageHelper";
-import { setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
-import { randomInterval } from "../core/random";
-import { queryStringGetParam, url_add_param } from "../game/UrlHelper";
 import { logHHAuto } from "../core/log/log";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { TK } from "../config/StorageKeys";
-import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from '../game/ajaxTracker';
+import { randomInterval } from "../core/random";
+import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
+import { defineState } from "../core/state/defineState";
+import { jsonType } from "../core/state/stateTypes";
+import { ConfigHelper } from "./ConfigHelper";
+import { getPage } from "./PageHelper";
+import { queryStringGetParam, url_add_param } from "./UrlHelper";
+import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from "./ajaxTracker";
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The path gotoPage last went to. Shop, Pipeline.config and StartService use it by its key. */
+const lastPageCalled = defineState({
+    key: "Temp_LastPageCalled",
+    kind: "session",
+    type: jsonType((value): value is { page: string, dateTime: number } =>
+        isRecord(value) && typeof value.page === "string" && typeof value.dateTime === "number"),
+});
+
+/** What a navigation leaves behind: the page id, the tab argument, the time. */
+export interface NavTarget { page: string; tab: string | null; at: number; }
+
+/** The target of the last navigation, see recordNavTarget. */
+export const lastNavTarget = defineState({
+    key: "Temp_lastNavTarget",
+    kind: "session",
+    type: jsonType((value): value is NavTarget =>
+        isRecord(value) && typeof value.page === "string" && (value.tab === null || typeof value.tab === "string")
+        && typeof value.at === "number"),
+});
 
 // Module-level mutex: true while a navigation has been scheduled but the
 // browser hasn't fully transitioned yet. Reset implicitly on page reload
@@ -135,7 +158,7 @@ function scheduleAfterIdle(
         waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS).then((idle) => {
             if (!idle) {
                 logHHAuto(`${logContext}: AJAX still busy after ${AJAX_IDLE_TIMEOUT_MS}ms, deferring`);
-                setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
+                autoLoopEnabled.write(true);
                 navInFlight = false;
                 return;
             }
@@ -198,7 +221,7 @@ export function gotoPage(
         return false;
     }
 
-    setLastPageCalled(togoto);
+    lastPageCalled.write({ page: togoto, dateTime: nowMs() });
     if (typeof inArgs === 'object' && Object.keys(inArgs).length > 0) {
         for (const arg of Object.keys(inArgs)) {
             togoto = url_add_param(togoto, arg, inArgs[arg]);
@@ -207,7 +230,7 @@ export function gotoPage(
 
     togoto = addNutakuSession(togoto);
 
-    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
+    autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
     logHHAuto(`GotoPage : ${togoto} in ${delay}ms.`);
     const targetUrl: string = togoto;
@@ -238,7 +261,7 @@ export function safeReload(delay: number = -1): boolean {
         return false;
     }
     delay = resolveDelay(delay);
-    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
+    autoLoopEnabled.write(false);
     logHHAuto(`safeReload: scheduled in ${delay}ms`);
     scheduleAfterIdle(delay, 'safeReload', () => {
         recordNavTarget(window.location.pathname + window.location.search);
@@ -259,7 +282,7 @@ export function safeNavigateHref(url: string, delay: number = -1): boolean {
         return false;
     }
     delay = resolveDelay(delay);
-    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
+    autoLoopEnabled.write(false);
     logHHAuto(`safeNavigateHref: ${url} in ${delay}ms`);
     scheduleAfterIdle(delay, 'safeNavigateHref', () => {
         recordNavTarget(url);
@@ -297,27 +320,19 @@ export function addNutakuSession(
 
 /**
  * Leave behind where this navigation was sent, so the next page load can tell
- * whether the game served it (#1925, EventRegistry.wasSentAway, which also
- * holds the shape). Written by every navigation, so an old target never
- * outlives the next one.
+ * whether the game served it (#1925, EventRegistry.wasSentAway). Written by
+ * every navigation, so an old target never outlives the next one.
  */
 function recordNavTarget(url: string): void {
     try {
         const parsed = new URL(url, window.location.origin);
         const isEvent = parsed.pathname === ConfigHelper.getHHScriptVars("pagesURLEvent");
-        setStoredValue(HHStoredVarPrefixKey + TK.lastNavTarget, JSON.stringify({
+        lastNavTarget.write({
             page: isEvent ? ConfigHelper.getHHScriptVars("pagesIDEvent") : parsed.pathname,
             tab: isEvent ? queryStringGetParam(parsed.search, 'tab') || null : null,
             at: nowMs(),
-        }));
+        });
     } catch { /* a navigation is never held up by its bookkeeping */ }
-}
-
-function setLastPageCalled(inPage: string): void {
-    setStoredValue(
-        HHStoredVarPrefixKey + TK.LastPageCalled,
-        JSON.stringify({ page: inPage, dateTime: nowMs() }),
-    );
 }
 
 /**

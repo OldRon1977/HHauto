@@ -16,7 +16,7 @@ import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import {
     waitForAjaxIdle,
     acquirePostMutex,

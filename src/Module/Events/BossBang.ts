@@ -38,7 +38,7 @@ import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";
-import { addNutakuSession, gotoPage, safeNavigateHref } from "../../Service/PageNavigationService";
+import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import {
     waitForAjaxIdle,
     acquirePostMutex,

@@ -48,7 +48,7 @@ import { TK } from "../config/StorageKeys";
 import { autoLoopHolder } from "./AutoLoopHold";
 import { kickAutoLoop } from "./AutoLoopKick";
 import { GIRL_UPGRADE_PATH, UPGRADE_PATH } from "./EquipmentUpgradeService";
-import { gotoPage } from "./PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { WORK_PAUSE_IDLE_MS, WorkPauseState, WorkZone, decideWorkPause } from "./WorkPause.pure";
 
 /** Built at call time: a top-level read of HHStoredVarPrefixKey can hit the

@@ -4,13 +4,13 @@ import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { getStoredValue, getStoredJSON } from "../../src/core/storage/storage";
 import { getSecondsLeft } from "../../src/core/timers/timers";
-import { gotoPage } from "../../src/Service/PageNavigationService";
+import { gotoPage } from "../../src/game/PageNavigationService";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // PageNavigationService is mocked so updateShop's navigation branches do not
 // touch window.location. All four commonly-used exports are stubbed because
 // transitive importers (HeroActions, Booster) reference them at call time.
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

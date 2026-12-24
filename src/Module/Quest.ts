@@ -17,7 +17,7 @@ import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { kickAutoLoop } from "../Service/AutoLoopKick";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

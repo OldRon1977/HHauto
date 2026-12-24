@@ -17,7 +17,7 @@ import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
-import { gotoPage } from "../../Service/PageNavigationService";
+import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

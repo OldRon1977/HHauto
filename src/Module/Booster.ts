@@ -5,7 +5,7 @@ import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../Service/PageNavigationService";
+import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

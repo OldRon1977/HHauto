@@ -31,7 +31,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
-import { safeReload } from "./PageNavigationService";
+import { safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";

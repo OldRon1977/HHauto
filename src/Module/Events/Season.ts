@@ -25,7 +25,7 @@ import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../Utils/PInfoRow";
-import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../Service/PageNavigationService";
+import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../game/PageNavigationService";
 import { ParanoiaService } from "../../Service/ParanoiaService";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";

@@ -16,7 +16,7 @@ import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
 import { toHHMMSS } from "../core/timers/duration";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import {
     AJAX_IDLE_SETTLE_MS,
     AJAX_IDLE_TIMEOUT_MS,

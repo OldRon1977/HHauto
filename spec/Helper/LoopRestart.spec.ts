@@ -9,7 +9,7 @@ import { TimeHelper } from "../../src/Helper/TimeHelper";
 import { kickAutoLoop } from "../../src/Service/AutoLoopKick";
 import { HHStoredVarPrefixKey, TK } from "../../src/config/StorageKeys";
 
-jest.mock("../../src/Service/PageNavigationService", () => ({
+jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

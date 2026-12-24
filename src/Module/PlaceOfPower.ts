@@ -24,7 +24,7 @@ import {
     AJAX_IDLE_SETTLE_MS,
 } from "../game/ajaxTracker";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
-import { gotoPage } from "../Service/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

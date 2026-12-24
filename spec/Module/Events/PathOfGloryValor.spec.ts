@@ -9,7 +9,7 @@ import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
 import * as AjaxTracker from "../../../src/game/ajaxTracker";
 
-jest.mock("../../../src/Service/PageNavigationService", () => ({
+jest.mock("../../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),
     safeNavigateHref: jest.fn(),

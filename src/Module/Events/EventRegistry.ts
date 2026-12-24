@@ -13,6 +13,8 @@ import { deleteStoredValue, getStoredJSON, setStoredValue } from "../../core/sto
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
+import { lastNavTarget } from "../../game/PageNavigationService";
+import type { NavTarget } from "../../game/PageNavigationService";
 
 /**
  * Mark one event as due for a re-read (#1843).
@@ -58,13 +60,6 @@ export function markEventStale(eventId: string): void {
 // whatever the redirect seemed to say. The stored end time stays as the
 // fallback for every other page.
 // ---------------------------------------------------------------------------
-
-/**
- * What a navigation leaves behind: the page id, the tab argument, the time.
- * PageNavigationService writes it (recordNavTarget) -- with its own import of
- * the storage helper, because importing this file there closes a cycle.
- */
-export interface NavTarget { page: string; tab: string | null; at: number; }
 
 /**
  * Refused ids kept at most. No time limit: a refusal holds until the home page
@@ -120,12 +115,11 @@ export function expiredIds(eventList: Record<string, { seconds_before_end?: unkn
 }
 
 export function readNavTarget(): NavTarget | null {
-    const t = getStoredJSON<NavTarget | null>(HHStoredVarPrefixKey + TK.lastNavTarget, null);
-    return t && typeof t.at === 'number' ? t : null;
+    return lastNavTarget.read() ?? null;
 }
 
 export function clearNavTarget(): void {
-    deleteStoredValue(HHStoredVarPrefixKey + TK.lastNavTarget);
+    lastNavTarget.clear();
 }
 
 export function markEventGone(eventId: string, now: number = nowMs()): void {
