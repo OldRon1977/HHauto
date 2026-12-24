@@ -1,4 +1,4 @@
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";

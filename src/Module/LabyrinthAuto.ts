@@ -14,7 +14,7 @@
 //
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";

@@ -1,8 +1,8 @@
 // LanguageHelper.ts
 //
 // Handles UI text localization for the HHAuto menu and tooltips.
-// Detects the game's current language from the <html lang> attribute
-// and resolves translated strings from the i18n dictionaries.
+// Resolves translated strings from the i18n dictionaries, in the language
+// game/language.ts reads from the page.
 //
 // Fallback strategy: If a translation is missing or outdated (version
 // older than the English entry), English text is used. This ensures
@@ -16,6 +16,7 @@
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
+import { getLanguageCode } from "../game/language";
 import { HHAuto_ToolTips } from "../i18n/empty";
 // Side-effect imports populate HHAuto_ToolTips with translations.
 // The loading order below is what fills the table; keep it.
@@ -24,39 +25,6 @@ import "../i18n/en";
 import "../i18n/fr";
 import "../i18n/de";
 import "../i18n/es";
-
-export function getLanguageCode()
-{
-    let HHAuto_Lang = 'en';
-    try
-    {
-        if ($('html')[0].lang === 'en') {
-            HHAuto_Lang = 'en';
-        }
-        else if ($('html')[0].lang === 'fr') {
-            HHAuto_Lang = 'fr';
-        }
-        else if ($('html')[0].lang === 'es_ES') {
-            HHAuto_Lang = 'es';
-        }
-        else if ($('html')[0].lang === 'de_DE') {
-            HHAuto_Lang = 'de';
-        }
-        else if ($('html')[0].lang === 'it_IT') {
-            HHAuto_Lang = 'it';
-        }
-        else if ($('html')[0].lang === 'ja_JP') {
-            HHAuto_Lang = 'ja';
-        }
-        else if ($('html')[0].lang === 'ru_RU') {
-            HHAuto_Lang = 'ru';
-        }
-    }
-    catch
-    {
-    }
-    return HHAuto_Lang;
-}
 
 /**
  * Compares two version strings numerically.

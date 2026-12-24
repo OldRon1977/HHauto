@@ -9,7 +9,7 @@
 // Used by: EventModule.ts (called when Path of Attraction event is active)
 //
 import { getGoToClubChampionButton } from "../../Helper/ButtonHelper";
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";

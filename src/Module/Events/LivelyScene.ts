@@ -8,7 +8,7 @@
 // Used by: EventModule.ts (parse), AutoLoopPageHandlers.ts (run, on every
 //          event-page load)
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";

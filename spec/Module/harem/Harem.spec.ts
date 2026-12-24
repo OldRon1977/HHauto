@@ -1,5 +1,5 @@
 import { Harem } from '../../../src/Module/harem/Harem';
-import { ConfigHelper } from '../../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../../src/game/ConfigHelper';
 import * as PageHelper from '../../../src/Helper/PageHelper';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { TK } from '../../../src/config/StorageKeys';
@@ -9,7 +9,6 @@ import { getStoredJSON } from '../../../src/core/storage/storage';
  * Harem.spec.ts -- first spec file for src/Module/harem/Harem.ts.
  *
  * Focus is the genuinely unit-testable surface:
- *   - getGirlUpgradeCost: pure cost-matrix calculation, no DOM/storage/window.
  *   - getGirlCount / getFilteredGirlList: the null-guard paths -- girlsListSec
  *     from getHHVars can be null.
  *
@@ -22,29 +21,6 @@ import { getStoredJSON } from '../../../src/core/storage/storage';
  * is therefore the "no game data loaded" scenario the guards must survive.
  */
 describe("Harem", function () {
-    describe("getGirlUpgradeCost", function () {
-        // Values verified empirically against the cost-matrix formula
-        // (cost11=36000, rarityFactors, gradeFactors).
-        it("computes the base starting-rarity cost", function () {
-            expect(Harem.getGirlUpgradeCost("starting", 0)).toBe(36000);
-            expect(Harem.getGirlUpgradeCost("starting", 1)).toBe(90000);
-        });
-
-        it("scales the grade-0 cost by the rarity factor", function () {
-            // common grade 0 = starting grade 0 (36000) * rarityFactor 2
-            expect(Harem.getGirlUpgradeCost("common", 0)).toBe(72000);
-            // mythic grade 0 = 36000 * 50
-            expect(Harem.getGirlUpgradeCost("mythic", 0)).toBe(1800000);
-            expect(Harem.getGirlUpgradeCost("legendary", 0)).toBe(720000);
-        });
-
-        it("applies the grade factors cumulatively", function () {
-            expect(Harem.getGirlUpgradeCost("mythic", 1)).toBe(4500000);
-            expect(Harem.getGirlUpgradeCost("mythic", 5)).toBe(90000000);
-            expect(Harem.getGirlUpgradeCost("epic", 2)).toBe(3150000);
-        });
-    });
-
     /**
      * Measured on a live account 2026-09-09, 9 girls owned:
      *

@@ -11,7 +11,7 @@
 //
 import { BDSMHelper, calculateBattleProbabilities } from "../Helper/BDSMHelper";
 import { getGoToChangeTeamButton } from "../Helper/ButtonHelper";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHero, HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
@@ -33,6 +33,7 @@ import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
+import { POWER_CALC_IMAGES } from "../config/Images";
 import { SK, TK } from "../config/StorageKeys";
 import { BDSMSimu } from "../model/BDSMSimu";
 import { KKLeagueOpponent } from "../model/KK/KKLeagueOpponent";
@@ -169,7 +170,7 @@ export class LeagueHelper {
         const pointText = `${percentage}% (${points})` +
         `<span style="margin:0;display:none;" id="HHPowerCalcScore">${percentage}</span>
         <span style="margin:0;display:none;" id="HHPowerCalcPoints">${points}</span>`;
-        opponentGoButton.html(`<div class="matchRatingNew ${simu.scoreClass}"><img class="powerLevelScouter" src=${ConfigHelper.getHHScriptVars("powerCalcImages")[simu.scoreClass]}>${pointText}</div>`);
+        opponentGoButton.html(`<div class="matchRatingNew ${simu.scoreClass}"><img class="powerLevelScouter" src=${POWER_CALC_IMAGES[simu.scoreClass]}>${pointText}</div>`);
     }
 
     static getEnergy() {

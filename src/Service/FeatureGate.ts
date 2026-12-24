@@ -19,7 +19,7 @@
 //   PathOfAttraction.ts
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { Harem } from "../Module/harem/Harem";

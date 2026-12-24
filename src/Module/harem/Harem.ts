@@ -9,7 +9,7 @@
 // Used by: Service/FeatureGate.ts (the girl count behind every ten-girl
 //   gate), Module/TeamModule.ts, Module/Troll.ts, Service/Pipeline.config.ts and others
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../Helper/HeroHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
@@ -61,34 +61,6 @@ export class Harem {
         }
     }
 
-    static getGirlMapSorted(inSortType = "DateAcquired",inSortReversed = true )
-    {
-        let girlsMap = getHHVars("shared.GirlSalaryManager.girlsMap");
-        if (girlsMap !== null)
-        {
-
-            girlsMap = Object.values(girlsMap);
-            if (girlsMap.length > 0)
-            {
-                if (ConfigHelper.getHHScriptVars("haremSortingFunctions").hasOwnProperty(inSortType))
-                {
-                    girlsMap.sort(ConfigHelper.getHHScriptVars("haremSortingFunctions")[inSortType]);
-                }
-                else
-                {
-                    logHHAuto("Unknown sorting function, returning Girls Map sorted by date acquired.");
-                    girlsMap.sort(ConfigHelper.getHHScriptVars("haremSortingFunctions").DateAcquired);
-                }
-            }
-            if (inSortReversed)
-            {
-                girlsMap.reverse();
-            }
-        }
-        return girlsMap;
-    }
-
-    
     static getGirlsList(): GirlDictionary {
         let girlsDataList: Map<string, any> | any = Harem.getHaremGirlsFromOcdIfExist();
         if (girlsDataList == null && getPage() === ConfigHelper.getHHScriptVars("pagesIDEditTeam")) {
@@ -679,38 +651,5 @@ export class Harem {
             setStoredValue(HHStoredVarPrefixKey + TK.HaremSize, JSON.stringify({ count: count, count_date: nowMs()}));
             logHHAuto("Harem size updated to : " + count);
         }
-    }
-
-    static getGirlUpgradeCost(inRarity: string, inTargetGrade: number)
-    {
-        const rarity = ["starting", "common", "rare", "epic", "legendary", "mythic"];
-        const rarityFactors = [1, 2, 6, 14, 20, 50];
-        const gradeFactors = [1, 2.5, 2.5, 2, 2, 2];
-        const cost11 = 36000;
-        const calculatedCosts: Record<string, any> = {};
-        for (let i = 0;i <rarity.length; i++)
-        {
-            const currentRarityCosts: Record<number, any> = {};
-            for (let j = 0;j < 6;j++)
-            {
-                let currentCost;
-                if (i === 0 && j === 0)
-                {
-                    currentCost = cost11;
-                }
-                else if ( j === 0 )
-                {
-                    currentCost = calculatedCosts[rarity[0]][0]*rarityFactors[i];
-                }
-                else
-                {
-                    currentCost = currentRarityCosts[j-1]*gradeFactors[j];
-                }
-
-                currentRarityCosts[j] = currentCost;
-            }
-            calculatedCosts[rarity[i]] = currentRarityCosts;
-        }
-        return calculatedCosts[inRarity][inTargetGrade];
     }
 }

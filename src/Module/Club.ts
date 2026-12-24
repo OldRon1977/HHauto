@@ -6,10 +6,10 @@
 //
 // Used by: Service/AutoLoopPageHandlers.ts, Service/StartService.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { logHHAuto } from "../core/log/log";
-import { HHEnvVariables } from "../config/HHEnvVariables";
+import { HHEnvVariables } from "../game/HHEnvVariables";
 
 export class Club {
     static run(){

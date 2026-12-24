@@ -1,5 +1,5 @@
 import { SultryMysteries } from '../../../src/Module/Events/SultryMysteries';
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { getTimer, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { TK } from "../../../src/config/StorageKeys";

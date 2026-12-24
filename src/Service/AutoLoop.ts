@@ -21,7 +21,7 @@
 //
 // Used by: StartService (initial call), self (recursive setTimeout)
 import { nowMs } from "../core/clock";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";

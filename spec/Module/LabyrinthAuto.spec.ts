@@ -5,7 +5,7 @@ import { Labyrinth } from "../../src/Module/Labyrinth";
 import { getSecondsLeft } from "../../src/core/timers/timers";
 import * as PageNavigationService from "../../src/Service/PageNavigationService";
 import * as PageHelper from "../../src/Helper/PageHelper";
-import { ConfigHelper } from "../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../src/game/ConfigHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 

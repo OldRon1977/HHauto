@@ -38,7 +38,7 @@
 //   TeamSelectionPopup.ts, TeamGear.ts, EquipmentGear.ts
 
 import { nowMs } from "../core/clock";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";

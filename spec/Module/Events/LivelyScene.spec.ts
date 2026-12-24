@@ -36,7 +36,7 @@
  * the piece is still made and is what the claim path needs to find.
  */
 import { LivelyScene } from "../../../src/Module/Events/LivelyScene";
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { TimeHelper } from "../../../src/Helper/TimeHelper";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { Timers } from "../../../src/core/timers/timers";

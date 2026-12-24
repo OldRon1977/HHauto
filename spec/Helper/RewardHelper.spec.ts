@@ -1,7 +1,7 @@
 import {
     RewardHelper
 } from '../../src/Helper/RewardHelper';
-import { ConfigHelper } from '../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../src/game/ConfigHelper';
 
 type SlotSample = { type: string, html: string };
 

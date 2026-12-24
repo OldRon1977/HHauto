@@ -20,7 +20,7 @@ import { HHStoredVars } from "../config/HHStoredVars";
 // The prefix from the leaf module: GENERIC_COLLECT_LISTS below is built while
 // this file loads, which may be in the middle of loading HHStoredVars.
 import { HHStoredVarPrefixKey, SK, TK } from "../config/StorageKeys";
-import { ConfigHelper } from "./ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 // Import from the leaf module directly (not the HHMenuHelper facade) so this
 // helper does not join HHMenuHelper's import cycles (ARCH-001).
 import { getMenuValues } from "./menu/MenuSettings";

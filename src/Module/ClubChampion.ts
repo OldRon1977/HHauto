@@ -7,7 +7,7 @@
 // Depends on: Champion.ts (shared champion handling), Quest.ts (energy)
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getPage } from "../Helper/PageHelper";

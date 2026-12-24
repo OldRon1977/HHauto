@@ -9,7 +9,7 @@
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { POWER_CALC_IMAGES } from "../config/Images";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";

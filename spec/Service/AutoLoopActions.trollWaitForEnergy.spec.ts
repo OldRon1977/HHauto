@@ -23,7 +23,7 @@ jest.mock("../../src/Helper/HHHelper", () => ({
     getHHVars: jest.fn(),
 }));
 
-jest.mock("../../src/Helper/ConfigHelper", () => ({
+jest.mock("../../src/game/ConfigHelper", () => ({
     ConfigHelper: { getHHScriptVars: jest.fn().mockReturnValue(undefined) },
 }));
 

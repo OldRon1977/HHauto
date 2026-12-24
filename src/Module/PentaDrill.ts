@@ -8,7 +8,7 @@
 //
 // Used by: Module/GenericBattle.ts, Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts and others
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
@@ -23,6 +23,7 @@ import { addNutakuSession, gotoPage, safeNavigateHref } from "../Service/PageNav
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
+import { POWER_CALC_IMAGES } from "../config/Images";
 import { SK, TK } from "../config/StorageKeys";
 import { KKPentaDrillOpponents } from "../model/KK/KKPentaDrillOpponents";
 import { Booster } from "./Booster";
@@ -115,7 +116,7 @@ export class PentaDrill {
             const opponentBlock = opponentButton.parent().parent();
             PentaDrill.stylesBattle();
 
-            opponentBlock.append(`<img id="powerLevelScouterChosen" src=${ConfigHelper.getHHScriptVars("powerCalcImages").chosen}>`);
+            opponentBlock.append(`<img id="powerLevelScouterChosen" src=${POWER_CALC_IMAGES.chosen}>`);
             return lowestPowerOpponent;
         }
         catch(err)

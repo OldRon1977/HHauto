@@ -35,7 +35,7 @@ const PAGE_VAR_LOOKUP: Record<string, string | undefined> = {
     pagesURLEvent: "/event.html",
 };
 
-jest.mock("../../src/Helper/ConfigHelper", () => ({
+jest.mock("../../src/game/ConfigHelper", () => ({
     ConfigHelper: {
         getHHScriptVars: jest.fn((id: string) => {
             if (id in PAGE_VAR_LOOKUP) {

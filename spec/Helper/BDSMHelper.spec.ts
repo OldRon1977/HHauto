@@ -28,7 +28,7 @@ jest.mock('../../src/core/storage/storage', () => ({
     setStoredValue: jest.fn(),
 }));
 
-jest.mock('../../src/Helper/ConfigHelper', () => ({
+jest.mock('../../src/game/ConfigHelper', () => ({
     ConfigHelper: {
         getHHScriptVars: jest.fn(),
     },

@@ -9,7 +9,7 @@
 // Depends on: League.ts, Season.ts, Pantheon.ts, PentaDrill.ts (energy type checks)
 // Used by: Service/StartService.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { logHHAuto } from "../core/log/log";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { Season } from "./Events/Season";

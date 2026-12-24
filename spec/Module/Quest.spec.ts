@@ -1,5 +1,5 @@
 import { QuestHelper } from '../../src/Module/Quest';
-import { ConfigHelper } from '../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { MockHelper } from '../testHelpers/MockHelpers';

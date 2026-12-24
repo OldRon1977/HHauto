@@ -1,5 +1,5 @@
 import { Shop } from "../../src/Module/Shop";
-import { ConfigHelper } from "../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../src/game/ConfigHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { getStoredValue, getStoredJSON } from "../../src/core/storage/storage";

@@ -23,7 +23,7 @@ import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { logHHAuto } from "../core/log/log";
 import { parsePrice } from "./PriceHelper";
-import { ConfigHelper } from "./ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 import { NumberHelper } from "./NumberHelper";
 import { getStoredJSON, setStoredValue } from "../core/storage/storage";

@@ -1,5 +1,5 @@
 import { Bundles } from '../../src/Module/Bundles';
-import { ConfigHelper } from '../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import * as PageHelper from '../../src/Helper/PageHelper';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';

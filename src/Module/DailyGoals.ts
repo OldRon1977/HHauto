@@ -6,7 +6,7 @@
 //
 // Used by: Module/GenericBattle.ts, Module/Pantheon.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";

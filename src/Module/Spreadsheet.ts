@@ -7,7 +7,7 @@
 //
 // Used by: Service/AutoLoopPageHandlers.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { onAjaxResponse } from "../game/ajax";

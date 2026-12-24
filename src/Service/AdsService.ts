@@ -26,7 +26,7 @@
 //
 // Used by: StartService (on page load), Pipeline.config (handleKobanAds)
 
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

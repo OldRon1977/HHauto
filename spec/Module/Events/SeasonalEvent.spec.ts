@@ -1,5 +1,5 @@
 import { SeasonalEvent } from '../../../src/Module/Events/Seasonal';
-import { ConfigHelper } from '../../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../../src/game/ConfigHelper';
 import { TimeHelper } from '../../../src/Helper/TimeHelper';
 import { logHHAuto } from '../../../src/core/log/log';
 import { gotoPage } from '../../../src/Service/PageNavigationService';

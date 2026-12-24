@@ -33,7 +33,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { LoveRaid } from '../model/LoveRaid';
-import { ConfigHelper } from "./ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 import { getPage } from './PageHelper';
 import { getStoredValue } from "../core/storage/storage";

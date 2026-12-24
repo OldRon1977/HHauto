@@ -1,5 +1,5 @@
 import { logHHAuto } from "../core/log/log";
-import { ConfigHelper } from "./ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 
 function prefixIfNeeded(infoSearched:string){
     if (!!unsafeWindow.shared && infoSearched.indexOf('Hero.')==0) {

@@ -15,7 +15,7 @@
 //
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
 import { nowMs } from "../core/clock";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../Helper/PageHelper";

@@ -11,7 +11,7 @@
 // which waits for the game's hero data with a bounded retry and reload and
 // then sets up the menu, timers and auto-loop.
 
-import { hardened_start, setDefaults } from "./Service/StartService";
+import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
 import { autoLoop, setBlockTick, setSeasonTarget } from "./Service/AutoLoop";
 import { SeasonTargetRun } from "./Module/Events/SeasonTargetRun";
 import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipeline";
@@ -21,7 +21,7 @@ import { setHeroAutoLoopKick } from "./Helper/HeroHelper";
 import { setAutoLoopKick } from "./Service/AutoLoopKick";
 import { setSetDefaultsRef } from "./Helper/StorageHelper";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
-import { ConfigHelper } from "./Helper/ConfigHelper";
+import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
 import { getTextForUI } from "./Helper/LanguageHelper";
 import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
@@ -141,6 +141,8 @@ setAutoLoopKick(autoLoop);
 // And for StorageHelper's settings-reset path (ARCH-001: the static
 // StorageHelper -> StartService import sat in 127 baseline cycles).
 setSetDefaultsRef(setDefaults);
+// game/ is below the popup and does not import it.
+setOnUnknownHost(showUnknownGamePopup);
 
 // Inject the block-scheduler tick into AutoLoop from the boot path (instead of
 // a static AutoLoop->BlockPipeline import) to avoid an import cycle, in which

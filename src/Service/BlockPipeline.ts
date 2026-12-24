@@ -7,7 +7,7 @@
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
 import { nowMs } from "../core/clock";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

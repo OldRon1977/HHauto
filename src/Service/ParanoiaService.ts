@@ -9,7 +9,7 @@
 // paranoia to avoid missing time-limited waves.
 //
 // Used by: AutoLoop (checked every iteration when paranoia is on)
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";

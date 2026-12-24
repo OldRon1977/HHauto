@@ -35,7 +35,7 @@ import { Pantheon } from "../Module/Pantheon";
 import { PathOfValue } from "../Module/Events/PathOfValue";
 import { PathOfGlory } from "../Module/Events/PathOfGlory";
 import { BossBang } from "../Module/Events/BossBang";
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";

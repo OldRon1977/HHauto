@@ -10,7 +10,7 @@
 //          Troll.ts and GenericBattle.ts (raid fights), InfoService, Booster,
 //          RewardHelper, Season, HHMenuHelper
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";

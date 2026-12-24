@@ -9,7 +9,7 @@
 //          (the collect blocks), InfoService.ts (isActiveEvent for the timer
 //          row)
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";

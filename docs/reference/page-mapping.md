@@ -21,9 +21,9 @@ complete labyrinth chain and all five `do_battles_*` variants.
 
 ### Files
 
-- src/config/HHEnvVariables.ts -- page ID and URL definitions as properties on HHEnvVariables["global"]
+- src/game/HHEnvVariables.ts -- page ID and URL definitions as properties on HHEnvVariables["global"]
 - src/Helper/PageHelper.ts -- page detection (getPage())
-- src/config/game/*.ts -- game variant configs (feature flags, not page IDs)
+- src/game/variants/*.ts -- game variant configs (feature flags, not page IDs)
 
 The page IDs are not export const values; they are written onto the singleton
 HHEnvVariables["global"] at runtime:
@@ -83,13 +83,13 @@ the query string -- see activities sub-tabs below.
 
 ## Page IDs
 
-The list is in `src/config/HHEnvVariables.ts` -- three lines per page
+The list is in `src/game/HHEnvVariables.ts` -- three lines per page
 (`pagesIDx`, `pagesURLx`, `pagesKnownList.push`). A copy here has proven to be
 a source of drift: it stood two entries behind the code without anyone
 noticing. To look it up:
 
 ```bash
-grep -n "pagesID[A-Za-z]* = \|pagesURL[A-Za-z]* = " src/config/HHEnvVariables.ts
+grep -n "pagesID[A-Za-z]* = \|pagesURL[A-Za-z]* = " src/game/HHEnvVariables.ts
 ```
 
 What the code does not say, and what therefore stands here: the sub-tabs, the
@@ -135,11 +135,11 @@ as locked (thrown back).
 ## Game variants
 
 All supported games share the same page IDs. Variant-specific configs in
-src/config/game/*.ts change only feature flags such as isEnabledSpreadsheets or
+src/game/variants/*.ts change only feature flags such as isEnabledSpreadsheets or
 isEnabledSeason, not the page structure.
 
 Which domains exist and which `gameID` each has is in `getEnv()` of the
-respective file in `src/config/game/` (www, nutaku and further subdomains);
+respective file in `src/game/variants/` (www, nutaku and further subdomains);
 HornyHeroes (`hh_sexy`) is entered directly in `HHEnvVariables.ts`. Only
 `www.hentaiheroes.com` (`hh_hentai`) has been checked live.
 

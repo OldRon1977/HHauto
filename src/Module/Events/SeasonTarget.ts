@@ -36,7 +36,7 @@
 // Used by: SeasonTargetRun.ts, AutoLoopPageHandlers.ts (the button and the
 //   result notice), InfoService.ts (the progress row), index.ts
 
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../core/storage/storage";

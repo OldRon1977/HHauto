@@ -11,7 +11,7 @@
 // Used by: Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
 import { BDSMHelper, calculateBattleProbabilities } from "../../Helper/BDSMHelper";
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHero, HeroHelper } from "../../Helper/HeroHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
@@ -31,6 +31,7 @@ import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
 import { safeJsonParse } from "../../core/json";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
+import { POWER_CALC_IMAGES } from "../../config/Images";
 import { SK, TK } from "../../config/StorageKeys";
 import { SeasonOpponent } from "../../model/SeasonOpponent";
 import { Booster } from "../Booster";
@@ -185,7 +186,6 @@ export class Season {
             {
                 doDisplay=true;
             }
-            const powerCalcImages = ConfigHelper.getHHScriptVars("powerCalcImages");
 
             for (let index=0;index<3;index++)
             {
@@ -210,7 +210,7 @@ export class Season {
 
                 if (doDisplay)
                 {
-                    seasonButton.prepend(`<div class="matchRatingNew ${simu.scoreClass}"><img id="powerLevelScouter" src=${powerCalcImages[simu.scoreClass]}>${NumberHelper.nRounding(100*simu.win, 2, -1)}%</div>`);
+                    seasonButton.prepend(`<div class="matchRatingNew ${simu.scoreClass}"><img id="powerLevelScouter" src=${POWER_CALC_IMAGES[simu.scoreClass]}>${NumberHelper.nRounding(100*simu.win, 2, -1)}%</div>`);
                 }
                 await TimeHelper.sleep(randomInterval(10, 30)); // avoid blocking UI thread and let it update with new elements
             }
@@ -237,7 +237,7 @@ export class Season {
                 try {
                     const opponentBlock = $('.season_arena_opponent_container[data-opponent=' + chosenID + ']');
                     $('.matchRatingNew #powerLevelScouterNonChosen', opponentBlock).remove();
-                    $('div.matchRatingNew', opponentBlock).append(`<img id="powerLevelScouterChosen" src=${ConfigHelper.getHHScriptVars("powerCalcImages").chosen}>`);
+                    $('div.matchRatingNew', opponentBlock).append(`<img id="powerLevelScouterChosen" src=${POWER_CALC_IMAGES.chosen}>`);
                 }catch{
                     logHHAuto('Error when dispaly chosen opponent');
                 }

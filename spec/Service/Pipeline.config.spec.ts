@@ -80,7 +80,7 @@ jest.mock('../../src/core/timers/timers', () => ({
   getSecondsLeft: jest.fn().mockReturnValue(-1),
 }));
 
-jest.mock('../../src/Helper/ConfigHelper', () => ({
+jest.mock('../../src/game/ConfigHelper', () => ({
   ConfigHelper: {
     getHHScriptVars: jest.fn().mockReturnValue(true),
   },
@@ -263,7 +263,7 @@ describe('Pipeline.config', () => {
   describe('handleShop (3.2.G.a)', () => {
     const handler = pipeline.find(h => h.name === 'handleShop')!;
     const Shop = jest.requireMock('../../src/Module/Shop').Shop as { isTimeToCheckShop: jest.Mock; updateShop: jest.Mock };
-    const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
     const HHHelperMock = jest.requireMock('../../src/Helper/HHHelper') as { getHHVars: jest.Mock };
 
@@ -645,7 +645,7 @@ describe('Pipeline.config', () => {
   // for a week on an account that had already earned them.
   describe('handleHaremSize refresh cadence', () => {
     const handler = pipeline.find(h => h.name === 'handleHaremSize')!;
-    const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const HOUR = 60 * 60;
     const WEEK = 7 * 24 * HOUR;
 
@@ -837,7 +837,7 @@ describe('Pipeline.config', () => {
       // ticking empty every ~2s while other modules never run. The idle
       // guard must route back home.
       const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
-      const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+      const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
@@ -867,7 +867,7 @@ describe('Pipeline.config', () => {
 
     it('does NOT route home when not on the quest page (questRequirement none)', async () => {
       const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
-      const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+      const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
       gotoPageMock.mockClear();
@@ -891,7 +891,7 @@ describe('Pipeline.config', () => {
       // below the needed amount must route home instead of stranding the bot
       // on /quest.html (where handleQuest would tick empty every ~2s).
       const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
-      const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+      const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
@@ -916,7 +916,7 @@ describe('Pipeline.config', () => {
 
     it('does NOT route home for the energy-wait state when off the quest page (questRequirement *23)', async () => {
       const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
-      const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+      const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
@@ -944,7 +944,7 @@ describe('Pipeline.config', () => {
     // it has to wait the back-off out before looking at the money at all.
     describe("the '$' branch after the game refused a step for money", () => {
       const gotoPageMock = () => jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
-      const configMock = () => (jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock }).getHHScriptVars;
+      const configMock = () => (jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock }).getHHScriptVars;
       const questMock = () => jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = () => jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const getHHVarsMock = () => jest.requireMock('../../src/Helper/HHHelper').getHHVars as jest.Mock;
@@ -1009,7 +1009,7 @@ describe('Pipeline.config', () => {
       // true, blocking every handler after handleQuest (Pantheon/PentaDrill/
       // Labyrinth) -> their pInfo timers never set ("No timer"). busy must now
       // reflect run()'s actual navigation result.
-      const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+      const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const ParanoiaServiceMock = jest.requireMock('../../src/Service/ParanoiaService').ParanoiaService as { checkParanoiaSpendings: jest.Mock };
@@ -1057,7 +1057,7 @@ describe('Pipeline.config', () => {
     const trollHandler = pipeline.find(h => h.name === 'handleTrollBattle')!;
     const genericHandler = pipeline.find(h => h.name === 'handleGenericBattle')!;
     const TrollMock = jest.requireMock('../../src/Module/Troll').Troll as Record<string, jest.Mock>;
-    const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
     beforeEach(() => {
@@ -1125,7 +1125,7 @@ describe('Pipeline.config', () => {
 
   describe('handleMissions quest-page yield (issue: quest restart loop)', () => {
     const missionsHandler = pipeline.find(h => h.name === 'handleMissions')!;
-    const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
     const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
@@ -1192,7 +1192,7 @@ describe('Pipeline.config', () => {
     const leagueHandler = pipeline.find(h => h.name === 'handleLeague')!;
     const TimerMock = jest.requireMock('../../src/core/timers/timers') as Record<string, jest.Mock>;
     const LeagueMock = jest.requireMock('../../src/Module/League').LeagueHelper as Record<string, jest.Mock>;
-    const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
 
     afterEach(() => {
       jest.restoreAllMocks();
@@ -1433,7 +1433,7 @@ describe('handleQuest precondition: a waiting quest does not start the block', (
   const getStored = getStoredValue as jest.Mock;
   const setStored = setStoredValue as jest.Mock;
   const QuestMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
-  const ConfigMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+  const ConfigMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
   const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
   const store = (values: Record<string, string | undefined>) => getStored.mockImplementation((key: string) => {
     const k = key.replace('HHAuto_', '');
@@ -1498,7 +1498,7 @@ describe('handleBossBangFight (issue #1488)', () => {
   const { BossBang } = require('../../src/Module/Events/BossBang') as typeof import('../../src/Module/Events/BossBang');
   const handler = pipeline.find(h => h.name === 'handleBossBangFight')!;
   const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
-  const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
+  const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
   const EventModuleMock = jest.requireMock('../../src/Module/Events/EventModule') as { EventModule: { getEventIDsByType: jest.Mock } };
   const pages: Record<string, string> = { pagesIDEvent: 'event', pagesIDBossBang: 'boss-bang-battle', pagesIDAddBossBangTeam: 'add-boss-bang-team' };
 

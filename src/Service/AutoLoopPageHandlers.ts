@@ -14,7 +14,7 @@
 // Used by: AutoLoop.autoLoop() (called after action handlers)
 
 import { AutoLoopContext } from './AutoLoopContext';
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { checkTimer, getTimer } from "../core/timers/timers";

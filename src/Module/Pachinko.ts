@@ -7,7 +7,7 @@
 //
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts, index.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";

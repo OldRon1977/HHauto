@@ -1,4 +1,4 @@
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
@@ -8,6 +8,7 @@ import { queryStringGetParam } from "../../Helper/UrlHelper";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
+import { POWER_CALC_IMAGES } from "../../config/Images";
 import { SK, TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
 import { EventGirl } from "../../model/EventGirl";
@@ -172,7 +173,7 @@ export class EventModule {
                 if($(`#contains_all #homepage .event-widget a:not([href="#"])`).length > 0) {
                     const img = $(`<div class="tooltipHH" style="display: inline-block;">`
                                     +`<span class="tooltipHHtext">${getTextForUI('eventCompleted',"tooltip")}</span>`
-                                    +`<img src=${ConfigHelper.getHHScriptVars("powerCalcImages")['plus']} class="eventCompleted" title="${getTextForUI('eventCompleted',"tooltip")}" />`
+                                    +`<img src=${POWER_CALC_IMAGES.plus} class="eventCompleted" title="${getTextForUI('eventCompleted',"tooltip")}" />`
                                 +`</div>`);
 
                     const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
@@ -188,7 +189,7 @@ export class EventModule {
                 }
                 if(!oneEventCompleted) {
                     const eventTimer = $(`#contains_all #homepage`);
-                    eventTimer.append($(`<img src=${ConfigHelper.getHHScriptVars("powerCalcImages")['minus']} class="eventCompleted" style="display:none" />`));
+                    eventTimer.append($(`<img src=${POWER_CALC_IMAGES.minus} class="eventCompleted" style="display:none" />`));
                 }
             }
         } catch { /* ignore errors */ }

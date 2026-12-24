@@ -4,7 +4,7 @@ import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { Harem } from "../../src/Module/harem/Harem";
 import { FeatureGate } from "../../src/Service/FeatureGate";
-import { ConfigHelper } from "../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../src/game/ConfigHelper";
 import * as PageHelper from "../../src/Helper/PageHelper";
 import { MockHelper } from "../testHelpers/MockHelpers";
 

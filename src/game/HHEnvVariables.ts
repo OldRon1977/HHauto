@@ -2,17 +2,15 @@
 // Detects the current game domain and loads the matching set of page IDs, URLs,
 // CSS selectors, feature flags, and troll/quest data for that variant.
 
-import { POWER_CALC_IMAGES } from "./Images";
-import { getLanguageCode } from "../Helper/LanguageHelper";
-import { Harem } from "../Module/harem/Harem";
-import { AmourAgent } from "./game/AmourAgentVars";
-import { ComixHarem } from "./game/ComixHaremVars";
-import { GayHarem } from "./game/GayHaremVars";
-import { GayPornstarHarem } from "./game/GayPornstarHaremVars";
-import { HentaiHeroes } from "./game/HentaiHeroesVars";
-import { MangaRpg } from "./game/MangaRpgVars";
-import { PornstarHarem } from "./game/PornstarHaremVars";
-import { TransPornstarHarem } from "./game/TransPornstarHaremVars";
+import { getLanguageCode } from "./language";
+import { AmourAgent } from "./variants/AmourAgentVars";
+import { ComixHarem } from "./variants/ComixHaremVars";
+import { GayHarem } from "./variants/GayHaremVars";
+import { GayPornstarHarem } from "./variants/GayPornstarHaremVars";
+import { HentaiHeroes } from "./variants/HentaiHeroesVars";
+import { MangaRpg } from "./variants/MangaRpgVars";
+import { PornstarHarem } from "./variants/PornstarHaremVars";
+import { TransPornstarHarem } from "./variants/TransPornstarHaremVars";
 
 const supportedGames = [
     HentaiHeroes,
@@ -81,8 +79,6 @@ HHEnvVariables["global"].LEVEL_MIN_PANTHEON = 15;
 HHEnvVariables["global"].LEVEL_MIN_EVENT_SM = 15;
 HHEnvVariables["global"].LEVEL_MIN_EVENT_DP = 40;
 HHEnvVariables["global"].boosterId_MB1 = 632;
-
-HHEnvVariables["global"].powerCalcImages = POWER_CALC_IMAGES;
 
 HHEnvVariables["global"].possibleRewardsList = {'energy_kiss' : "Kisses",
                                                 'energy_quest' : "Quest energy",
@@ -159,65 +155,6 @@ switch (getLanguageCode())
     default:
 
         break;
-}
-
-function compareOwnFirst(a: any, b: any, final_comparaison: any)
-{
-    if (a.is_owned && !b.is_owned) {
-        return -1
-    } else if (!a.is_owned && b.is_owned) {
-        return 1
-    }
-    return final_comparaison
-}
-
-HHEnvVariables["global"].haremSortingFunctions = {};
-HHEnvVariables["global"].haremSortingFunctions.date_recruited =
-HHEnvVariables["global"].haremSortingFunctions.DateAcquired = function (a: any, b: any)
-{
-    if (a.gData.is_owned && b.gData.is_owned) {
-        var dateA = new Date(a.gData.date_added).getTime();
-        var dateB = new Date(b.gData.date_added).getTime();
-        return dateA - dateB
-    } else if (a.gData.is_owned && !b.gData.is_owned)
-        return -1;
-    else if (!a.gData.is_owned && b.gData.is_owned)
-        return 1;
-    else
-        return b.shards - a.shards
-};
-HHEnvVariables["global"].haremSortingFunctions.Name = function sortByName(a: any, b: any): any
-{
-    var nameA = a.gData.name.toUpperCase();
-    var nameB = b.gData.name.toUpperCase();
-    if (a.gData.is_owned == b.gData.is_owned) {
-        if (nameA < nameB)
-            return -1;
-        if (nameA > nameB)
-            return 1;
-        return 0
-    } else if (a.gData.is_owned && !b.gData.is_owned)
-        return -1;
-    else if (!a.gData.is_owned && b.gData.is_owned)
-        return 1
-};
-HHEnvVariables["global"].haremSortingFunctions.Grade = function sortByGrade(a: any, b: any)
-{
-    return compareOwnFirst(a.gData, b.gData, b.gData.graded - a.gData.graded)
-};
-HHEnvVariables["global"].haremSortingFunctions.Level = function sortByLevel(a: any, b: any)
-{
-    return compareOwnFirst(a.gData, b.gData, b.gData.level - a.gData.level)
-};
-HHEnvVariables["global"].haremSortingFunctions.Power = function sortByPower(a: any, b: any)
-{
-    return compareOwnFirst(a.gData, b.gData, b.gData.caracs.carac1 + b.gData.caracs.carac2 + b.gData.caracs.carac3 - a.gData.caracs.carac1 - a.gData.caracs.carac2 - a.gData.caracs.carac3)
-}
-HHEnvVariables["global"].haremSortingFunctions.upgrade_cost = function sortByUpgradeCost(a: any, b: any)
-{
-    const aCost = (Number(a.gData.nb_grades) === Number(a.gData.graded) || !a.gData.is_owned ) ? 0 : Harem.getGirlUpgradeCost(a.gData.rarity, a.gData.graded + 1);
-    const bCost = (Number(b.gData.nb_grades) === Number(b.gData.graded) || !b.gData.is_owned ) ? 0 : Harem.getGirlUpgradeCost(b.gData.rarity, b.gData.graded + 1);
-    return compareOwnFirst(a.gData, b.gData, bCost - aCost )
 }
 
 HHEnvVariables["global"].pagesKnownList = [];

@@ -1,4 +1,4 @@
-import { ConfigHelper } from '../../src/Helper/ConfigHelper';
+import { ConfigHelper, setOnUnknownHost } from '../../src/game/ConfigHelper';
 import { MockHelper } from '../testHelpers/MockHelpers';
 
 /**
@@ -8,7 +8,7 @@ import { MockHelper } from '../testHelpers/MockHelpers';
  *
  * The per-domain smoke table and the getHHScriptVars value assertions were
  * removed in the spec triage (2026-08): they queried the registry in
- * src/config/game/*Vars.ts backwards and asserted the same literals it
+ * src/game/variants/*Vars.ts backwards and asserted the same literals it
  * defines, so a stale entry (boosterId_MB1, a renamed host)
  * stayed green by construction. Those values are only provable against the
  * running game and belong in the live check.
@@ -52,6 +52,23 @@ describe("ConfigHelper", function() {
         MockHelper.mockDomain('localhost');
         expect(ConfigHelper.getEnvironnement()).toBe("global");
         expect(ConfigHelper.isPshEnvironnement()).toBeFalsy();
+    });
+
+    it("reports an unknown host on every lookup, a known one never", function() {
+        const reported: string[] = [];
+        setOnUnknownHost((hostname) => reported.push(hostname));
+        try {
+            MockHelper.mockDomain('www.hentaiheroes.com');
+            ConfigHelper.getHHScriptVars("pagesIDHome");
+            expect(reported).toEqual([]);
+
+            MockHelper.mockDomain('localhost');
+            expect(ConfigHelper.getHHScriptVars("pagesIDHome")).toBe("home");
+            ConfigHelper.getEnvironnement();
+            expect(reported).toEqual(['localhost', 'localhost']);
+        } finally {
+            setOnUnknownHost(() => {});
+        }
     });
   });
 });

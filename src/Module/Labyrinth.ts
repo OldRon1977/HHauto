@@ -9,7 +9,7 @@
 // Depends on: RelicManager.ts (relic selection), Labyrinth.pure.ts (paths, planned path and choice)
 // Used by: Module/LabyrinthAuto.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts, Service/Pipeline.config.ts
 //
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSelect } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
@@ -22,6 +22,7 @@ import { pInfoRow } from "../Utils/PInfoRow";
 import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
+import { POWER_CALC_IMAGES } from "../config/Images";
 import { SK, TK } from "../config/StorageKeys";
 import {
     buildPathsFromMatrix,
@@ -278,7 +279,7 @@ export class Labyrinth {
                     logHHAuto("relic", relic);
 
                     GM_addStyle('.relicChosen {width: 25px; top: 0px; position: absolute; left: 197px;}');
-                    relic.slot.append(`<img class="relicChosen" src=${ConfigHelper.getHHScriptVars("powerCalcImages").chosen}>`);
+                    relic.slot.append(`<img class="relicChosen" src=${POWER_CALC_IMAGES.chosen}>`);
                 }
             }
 
@@ -454,7 +455,7 @@ export class Labyrinth {
     }
 
     static appendChoosenTag(option: any){
-        option.button.append(`<img class="labChosen" src=${ConfigHelper.getHHScriptVars("powerCalcImages").chosen}>`);
+        option.button.append(`<img class="labChosen" src=${POWER_CALC_IMAGES.chosen}>`);
     }
 
     static parseHex(hexIndex: number, hex: any): LabyrinthOpponent

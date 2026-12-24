@@ -9,7 +9,7 @@
 // Depends on: SultryMysteries.pure.ts (remaining time, grid order), PageNavigationService
 // Used by: EventModule.ts (called when Sultry Mysteries event is active)
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../../core/storage/storage";

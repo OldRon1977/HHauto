@@ -19,7 +19,7 @@
  */
 import { PathOfAttraction } from "../../../src/Module/Events/PathOfAttraction";
 import { Harem } from "../../../src/Module/harem/Harem";
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { TimeHelper } from "../../../src/Helper/TimeHelper";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { setTimer, Timers, getSecondsLeft } from "../../../src/core/timers/timers";

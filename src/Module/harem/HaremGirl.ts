@@ -9,7 +9,7 @@
 // Used by: Harem.ts (girl list operations), TeamModule.ts and
 //          AutoLoopPageHandlers.ts
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../Helper/HeroHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
@@ -898,9 +898,8 @@ export class HaremGirl {
                     // Back to edit-team, where the work on the team goes on:
                     // the work pause (Service/WorkPause.ts) takes the run there
                     // on its next tick. Written here rather than through its
-                    // workPauseReturnToZone(), because importing WorkPause from
-                    // this file closes three new import cycles through
-                    // HHEnvVariables -> Harem (measured with deps:circular:check).
+                    // workPauseReturnToZone(), so that this file does not
+                    // import the pipeline's Service/WorkPause.
                     logHHAuto("No more girls, back to the team page");
                     const pause = getStoredJSON<object>(HHStoredVarPrefixKey + TK.workPause, {});
                     setStoredValue(HHStoredVarPrefixKey + TK.workPause,

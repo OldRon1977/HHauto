@@ -3,7 +3,7 @@ import { AutoLoopContext } from "../../src/Service/AutoLoopContext";
 import { Season } from "../../src/Module/Events/Season";
 import { EventModule } from "../../src/Module/Events/EventModule";
 import { PathOfAttraction } from "../../src/Module/Events/PathOfAttraction";
-import { ConfigHelper } from "../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../src/game/ConfigHelper";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // Regression guard for issue #1722.

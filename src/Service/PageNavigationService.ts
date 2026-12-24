@@ -18,7 +18,7 @@
 // or when waitForAjaxIdle times out and the navigation is aborted.
 //
 // Used by: Every module that needs to navigate to a page.
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";

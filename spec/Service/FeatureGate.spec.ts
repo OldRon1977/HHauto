@@ -1,7 +1,7 @@
 import { FeatureGate, FeatureName } from "../../src/Service/FeatureGate";
 import { Harem } from "../../src/Module/harem/Harem";
 import { HeroHelper } from "../../src/Helper/HeroHelper";
-import { ConfigHelper } from "../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../src/game/ConfigHelper";
 import * as HHHelper from "../../src/Helper/HHHelper";
 import * as Log from "../../src/core/log/log";
 import { MockHelper } from "../testHelpers/MockHelpers";

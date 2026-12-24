@@ -27,7 +27,7 @@
 // Used by: Service/AutoLoopPageHandlers.ts (market page, girl page, and the
 // two upgrade pages), Module/TeamModule.ts (Level-up gear)
 
-import { ConfigHelper } from "../Helper/ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepService";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";

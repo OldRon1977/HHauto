@@ -31,7 +31,7 @@
 // Used by: EventModule.ts (parse, when the Boss Bang tab is open),
 //          Pipeline.config.ts (the parse and fight blocks)
 //
-import { ConfigHelper } from "../../Helper/ConfigHelper";
+import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../Helper/TimeHelper";

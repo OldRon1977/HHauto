@@ -3,7 +3,7 @@ import { PathOfValue } from "../../../src/Module/Events/PathOfValue";
 import { Season } from "../../../src/Module/Events/Season";
 import { SeasonalEvent } from "../../../src/Module/Events/Seasonal";
 import { PentaDrill } from "../../../src/Module/PentaDrill";
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK } from "../../../src/config/StorageKeys";

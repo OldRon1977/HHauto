@@ -2,7 +2,7 @@ import {
   Pachinko,
   setPachinkoAutoLoopKick
 } from '../../src/Module/Pachinko';
-import { ConfigHelper } from '../../src/Helper/ConfigHelper';
+import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { RewardHelper } from '../../src/Helper/RewardHelper';
 import { TimeHelper } from '../../src/Helper/TimeHelper';
 import { getStoredValue, setStoredValue } from '../../src/core/storage/storage';

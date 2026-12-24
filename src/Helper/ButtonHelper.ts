@@ -5,7 +5,7 @@
  * page. These are used by automation modules that need to add navigation
  * shortcuts (e.g., "Change team" or "Go to Club Champion") to the DOM.
  */
-import { ConfigHelper } from "./ConfigHelper";
+import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 
 /**

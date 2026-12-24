@@ -1,6 +1,6 @@
 import { PathOfGlory } from "../../../src/Module/Events/PathOfGlory";
 import { PathOfValue } from "../../../src/Module/Events/PathOfValue";
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK } from "../../../src/config/StorageKeys";

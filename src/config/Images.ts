@@ -19,7 +19,8 @@
 // whichever size it is given (measured with both). close, minus and the menu
 // icon were 32x32 already and are the original bytes.
 //
-// Used by: config/HHEnvVariables.ts, Helper/HHMenuHelper.ts, Module/Shop.ts
+// Used by: Helper/HHMenuHelper.ts, Module/Shop.ts, League.ts, PentaDrill.ts,
+//          Labyrinth.ts, Events/Season.ts, Events/EventModule.ts
 
 /** The markers the power calc puts next to an opponent, keyed by scoreClass,
  *  plus "chosen" for the opponent the script will fight. */

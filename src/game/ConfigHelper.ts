@@ -1,6 +1,19 @@
-import { fillHHPopUp } from "../Utils/HHPopup";
+// ConfigHelper.ts
+//
+// Which game the page belongs to, and the value a game variable has there:
+// the one of the variant if it sets one, else the global one.
+//
+// Used by: nearly every module, for page IDs, selectors and feature flags
+
 import { logHHAuto } from "../core/log/log";
-import { HHEnvVariables, HHKnownEnvironnements } from "../config/HHEnvVariables";
+import { HHEnvVariables, HHKnownEnvironnements } from "./HHEnvVariables";
+
+let onUnknownHost: (hostname: string) => void = () => {};
+
+/** What to do on every lookup from a host that is no known game; src/index.ts shows a popup. */
+export function setOnUnknownHost(callback: (hostname: string) => void): void {
+    onUnknownHost = callback;
+}
 
 export class ConfigHelper {
 
@@ -13,7 +26,7 @@ export class ConfigHelper {
         }
         else
         {
-            fillHHPopUp("unknownURL","Game URL unknown",'<p>This HH URL is unknown to the script.<br>To add it please open an issue in <a href="https://github.com/OldRon1977/HHauto/issues" target="_blank">Github</a> with following informations : <br>Hostname : '+window.location.hostname+'<br>gameID : '+$('body[page][id]').attr('id')+'<br>You can also use this direct link : <a  target="_blank" href="https://github.com/OldRon1977/HHauto/issues/new?template=enhancement_request.md&title=Support%20for%20'+window.location.hostname+'&body=Please%20add%20new%20URL%20with%20these%20infos%20%3A%20%0A-%20hostname%20%3A%20'+window.location.hostname+'%0A-%20gameID%20%3A%20'+$('body[page][id]').attr('id')+'%0AThanks">Github issue</a></p>');
+            onUnknownHost(window.location.hostname);
         }
         return environnement;
     }
