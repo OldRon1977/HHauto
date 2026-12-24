@@ -1,4 +1,4 @@
-import { getTimer, setTimer, setTimers } from "../../../src/Helper/TimerHelper";
+import { getTimer, setTimer, setTimers } from "../../../src/core/timers/timers";
 import { EventModule } from '../../../src/Module/Events/EventModule';
 import { PathOfAttraction } from '../../../src/Module/Events/PathOfAttraction';
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";

@@ -22,7 +22,7 @@ import { Harem } from "../../../src/Module/harem/Harem";
 import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
 import { TimeHelper } from "../../../src/Helper/TimeHelper";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
-import { setTimer, Timers, getSecondsLeft } from "../../../src/Helper/TimerHelper";
+import { setTimer, Timers, getSecondsLeft } from "../../../src/core/timers/timers";
 import * as Log from "../../../src/core/log/log";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";

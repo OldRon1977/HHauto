@@ -35,6 +35,7 @@ read from the code.
 - `src/config/HHStoredVars.ts` -- the entries with defaults, validation and UI metadata; hands out the registry under the name `HHStoredVars`
 - `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it
 - `src/core/storage/storageSize.ts` -- how full the two web storages are
+- `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
 - `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
 
 ### The prefix system

@@ -17,7 +17,7 @@ jest.mock("../../src/core/storage/storage", () => ({
     configureStorage: jest.fn(),
 }));
 
-jest.mock("../../src/Helper/TimerHelper", () => ({
+jest.mock("../../src/core/timers/timers", () => ({
     setTimer: jest.fn(),
     getTimer: jest.fn(() => 0),
 }));

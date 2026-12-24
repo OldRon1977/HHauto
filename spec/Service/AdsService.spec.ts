@@ -10,7 +10,7 @@ import {
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 import { setStoredValue } from "../../src/core/storage/storage";
-import { clearTimer, checkTimer } from "../../src/Helper/TimerHelper";
+import { clearTimer, checkTimer } from "../../src/core/timers/timers";
 import { safeReload } from "../../src/Service/PageNavigationService";
 
 // The page must be reloaded after a claimed reward (the game only renders the

@@ -1,16 +1,17 @@
 // TimeHelper.ts
 //
-// Time-related utilities: converting between human-readable durations
-// ("2d 05:30:00"), seconds, and the game's localized timer strings
-// (e.g. "2j 5h 30m" in French). Also provides contest-safe-time
-// logic that prevents spending energy too close to a contest end.
+// Time-related utilities: converting the game's localized timer strings
+// (e.g. "2j 5h 30m" in French) to seconds, waiting, and the
+// contest-safe-time logic that prevents spending energy too close to a
+// contest end, with the text a timer shows while it waits for a contest.
+// The timers themselves and the plain conversions are in core/timers.
 //
 // The game renders timers with locale-specific unit labels (h/m/s in
 // English, j/h/m/s in French, etc.). convertTimeToInt() uses the
 // i18n timer definitions to parse these back into seconds regardless
 // of locale.
 //
-// Used by: TimerHelper (set/check cooldowns), AutoLoop (scheduling),
+// Used by: AutoLoop (scheduling),
 //          InfoService (display remaining times), HaremGirl (waiting for
 //          the game's popups, opening its tabs)
 
@@ -21,7 +22,8 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { hhTimerLocale, timerDefinitions } from "../i18n/empty";
 import { getStoredValue } from "../core/storage/storage";
-import { getSecondsLeft } from './TimerHelper';
+import { toHHMMSS } from "../core/timers/duration";
+import { getSecondsLeft, getTimer } from "../core/timers/timers";
 
 export class TimeHelper {
 
@@ -40,29 +42,6 @@ export class TimeHelper {
         const safeTime = TimeHelper.getContestSafeTime();
         return getStoredValue(HHStoredVarPrefixKey + SK.waitforContest) !== "true" || !((getSecondsLeft('contestRemainingTime')-safeTime) < 0 && getSecondsLeft('nextContestTime') > 0);
     }
-
-    static toHHMMSS(secs: any): string  {
-        var sec_num = parseInt(secs, 10);
-        var days = Math.floor(sec_num / 86400);
-        var hours = Math.floor(sec_num / 3600) % 24;
-        var minutes = Math.floor(sec_num / 60) % 60;
-        var seconds = sec_num % 60;
-        var n=0;
-        return [days,hours,minutes,seconds]
-            .map(v => v < 10 ? "0" + v : v)
-            .filter((v,_i) => {if (v !== "00"){n++; return true;} return n > 0})
-            .join(":");
-    }
-
-    static debugDate(sec_num: number): string
-    {
-        const days = Math.floor(sec_num / 86400);
-        const hours = Math.floor(sec_num / 3600) % 24;
-        const minutes = Math.floor(sec_num / 60) % 60;
-        const seconds = sec_num % 60;
-        return JSON.stringify({days:days,hours:hours,minutes:minutes,seconds:seconds});
-    }
-
 
     /**
      * Pauses execution for a specified duration.
@@ -124,6 +103,30 @@ export async function openTab(
         return false;
     }
     return true;
+}
+
+/** What the player reads for a timer: the time left, or why there is none. */
+export function getTimeLeft(name: string)
+{
+    const timerWaitingCompet = ['nextPachinkoTime','nextPachinko2Time','nextPachinkoEquipTime','nextSeasonTime','nextLeaguesTime','nextChampionTime','nextClubChampionTime','nextLabyrinthTime','nextPentaDrillTime','nextPantheonTime'];
+    if (getTimer(name) === -1)
+    {
+        if (!TimeHelper.canCollectCompetitionActive() && timerWaitingCompet.indexOf(name) >= 0)
+        {
+            return "Wait for contest";
+        }
+        return "No timer";
+    }
+    var diff=getSecondsLeft(name);
+    if (diff<=0)
+    {
+        if (!TimeHelper.canCollectCompetitionActive() && timerWaitingCompet.indexOf(name) >= 0)
+        {
+            return "Wait for contest";
+        }
+        return "Time's up!";
+    }
+    return toHHMMSS(diff);
 }
 
 export function convertTimeToInt(remainingTimer: string, failSafe=true): number {

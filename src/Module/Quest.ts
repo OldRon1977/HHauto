@@ -15,7 +15,7 @@ import { getPage } from "../Helper/PageHelper";
 import { parsePrice } from "../Helper/PriceHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../Helper/TimerHelper";
+import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { kickAutoLoop } from "../Service/AutoLoopKick";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";

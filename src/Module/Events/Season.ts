@@ -19,10 +19,11 @@ import { NumberHelper } from "../../Helper/NumberHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay, getTimeLeft } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, getSecondsLeft, getTimeLeft, setTimer } from "../../Helper/TimerHelper";
+import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
+import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../Utils/PInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../Service/PageNavigationService";
 import { ParanoiaService } from "../../Service/ParanoiaService";
@@ -613,7 +614,7 @@ export class Season {
         {
             Season.getRemainingTime();
             const seasonEnd = getSecondsLeft("SeasonRemainingTime");
-            logHHAuto("Season end in " + TimeHelper.debugDate(seasonEnd));
+            logHHAuto("Season end in " + debugDate(seasonEnd));
 
             // With a known remaining time inside the final window the sweep runs
             // on every visit; the collect-all timer only schedules the script's own

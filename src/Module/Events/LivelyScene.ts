@@ -16,7 +16,7 @@ import { getStoredValue, getStoredArray, setStoredValue } from "../../core/stora
 import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { setTimer, checkTimer } from "../../Helper/TimerHelper";
+import { setTimer, checkTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

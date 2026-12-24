@@ -26,7 +26,7 @@ import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";
-import { checkTimer, clearTimer } from "../Helper/TimerHelper";
+import { checkTimer, clearTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
 import { Contest } from "../Module/Contest";
 import { EventModule } from "../Module/Events/EventModule";

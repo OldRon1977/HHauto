@@ -31,7 +31,7 @@ jest.mock("../../src/Helper/TimeHelper", () => ({
     getLimitTimeBeforeEnd: jest.fn().mockReturnValue(0),
 }));
 
-jest.mock("../../src/Helper/TimerHelper", () => ({
+jest.mock("../../src/core/timers/timers", () => ({
     checkTimer: jest.fn().mockReturnValue(false),
     checkTimerMustExist: jest.fn().mockReturnValue(false),
     getSecondsLeft: jest.fn().mockReturnValue(0),

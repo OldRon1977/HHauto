@@ -18,7 +18,7 @@ import { getStoredValue, getStoredArray, setStoredValue } from "../../core/stora
 import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
+import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { waitForGameAnswer } from "../../Service/AjaxTracker";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";

@@ -12,7 +12,7 @@ import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { clearTimer, setTimer } from "../../Helper/TimerHelper";
+import { clearTimer, setTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";

@@ -13,10 +13,11 @@ import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
+import { convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
+import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
+import { debugDate } from "../../core/timers/duration";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
@@ -64,7 +65,7 @@ export class PathOfValue {
         {
             PathOfValue.getRemainingTime();
             const povEnd = getSecondsLeft("PoVRemainingTime");
-            logHHAuto("PoV end in " + TimeHelper.debugDate(povEnd));
+            logHHAuto("PoV end in " + debugDate(povEnd));
 
             // `povEnd > 0` is the guard from #1846: getSecondsLeft returns 0
             // both for "no such timer" and for "already expired", so without

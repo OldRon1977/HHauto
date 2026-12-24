@@ -10,7 +10,7 @@
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { setTimer } from "../../Helper/TimerHelper";
+import { setTimer } from "../../core/timers/timers";
 import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
 import { KKEventGirl } from "../../model/KK/KKEventGirl";
 

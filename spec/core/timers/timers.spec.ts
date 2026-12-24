@@ -6,49 +6,20 @@ import {
     getTimer,
     getSecondsLeft,
     setTimers,
-    getTimeLeft,
+    restoreTimers,
     Timers,
-} from '../../src/Helper/TimerHelper';
+} from '../../../src/core/timers/timers';
 
-jest.mock('../../src/core/storage/storage', () => ({
-    setStoredValue: jest.fn(),
-}));
+const STORAGE_KEY = 'HHAuto_Temp_Timers';
 
-jest.mock('../../src/core/log/log', () => ({
-    logHHAuto: jest.fn(),
-}));
-
-jest.mock('../../src/config/HHStoredVars', () => ({
-    HHStoredVarPrefixKey: 'HHAuto_',
-}));
-
-jest.mock('../../src/config/StorageKeys', () => ({
-    TK: { Timers: 'Temp_Timers' },
-}));
-
-jest.mock('../../src/Helper/TimeHelper', () => ({
-    TimeHelper: {
-        toHHMMSS: jest.fn((seconds: number) => {
-            const h = Math.floor(seconds / 3600);
-            const m = Math.floor((seconds % 3600) / 60);
-            const s = seconds % 60;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        }),
-        canCollectCompetitionActive: jest.fn(() => true),
-    },
-}));
-
-import { setStoredValue } from '../../src/core/storage/storage';
-import { TimeHelper } from '../../src/Helper/TimeHelper';
-
-describe('TimerHelper', () => {
+describe('timers', () => {
 
     beforeEach(() => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date('2025-06-15T12:00:00.000Z'));
-        // Reset the Timers object before each test
+        // Reset the Timers object and the stored copy before each test
         setTimers({});
-        jest.clearAllMocks();
+        sessionStorage.clear();
     });
 
     afterEach(() => {
@@ -73,6 +44,14 @@ describe('TimerHelper', () => {
             const second = getTimer('dup');
 
             expect(second).toBeGreaterThan(first);
+        });
+
+        it('should write the timers to sessionStorage', () => {
+            setTimer('testTimer', 60);
+            expect(sessionStorage.getItem(STORAGE_KEY)).toBe('{"testTimer":1749988860000}');
+
+            clearTimer('testTimer');
+            expect(sessionStorage.getItem(STORAGE_KEY)).toBe('{}');
         });
     });
 
@@ -184,65 +163,30 @@ describe('TimerHelper', () => {
         });
     });
 
-    describe('getTimeLeft', () => {
-        it('should return "No timer" when timer does not exist and competition is active', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(true);
-            expect(getTimeLeft('someTimer')).toBe('No timer');
+    describe('restoreTimers', () => {
+        it('should take over the stored timers', () => {
+            sessionStorage.setItem(STORAGE_KEY, '{"stored":1749988860000}');
+            restoreTimers();
+            expect(Timers).toEqual({ stored: 1749988860000 });
         });
 
-        it('should return "Time\'s up!" when timer has expired and competition is active', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(true);
-            setTimer('done', 5);
-            jest.advanceTimersByTime(10000);
-            expect(getTimeLeft('done')).toBe("Time's up!");
+        it('should keep the present timers when nothing is stored', () => {
+            setTimers({ present: 1749988860000 });
+            restoreTimers();
+            expect(Timers).toEqual({ present: 1749988860000 });
         });
 
-        it('should return "Wait for contest" for competition timer when competition is not active and timer is missing', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(false);
-            const competTimerNames = [
-                'nextPachinkoTime',
-                'nextPachinko2Time',
-                'nextPachinkoEquipTime',
-                'nextSeasonTime',
-                'nextLeaguesTime',
-                'nextChampionTime',
-                'nextClubChampionTime',
-                'nextLabyrinthTime',
-                'nextPentaDrillTime',
-                'nextPantheonTime',
-            ];
-
-            competTimerNames.forEach(name => {
-                expect(getTimeLeft(name)).toBe('Wait for contest');
-            });
+        it('should leave the timers empty when the stored text is broken', () => {
+            sessionStorage.setItem(STORAGE_KEY, '{');
+            restoreTimers();
+            expect(Timers).toEqual({});
         });
 
-        it('should return "Wait for contest" for competition timer when competition is not active and timer expired', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(false);
-            setTimer('nextLeaguesTime', 5);
-            jest.advanceTimersByTime(10000);
-            expect(getTimeLeft('nextLeaguesTime')).toBe('Wait for contest');
-        });
-
-        it('should return "No timer" for non-competition timer when competition is not active and timer is missing', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(false);
-            expect(getTimeLeft('someRandomTimer')).toBe('No timer');
-        });
-
-        it('should return "Time\'s up!" for non-competition timer when competition is not active and timer expired', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(false);
-            setTimer('nonCompetTimer', 5);
-            jest.advanceTimersByTime(10000);
-            expect(getTimeLeft('nonCompetTimer')).toBe("Time's up!");
-        });
-
-        it('should return formatted time for competition timer that has not expired yet, even if competition is inactive', () => {
-            (TimeHelper.canCollectCompetitionActive as jest.Mock).mockReturnValue(false);
-            setTimer('nextLeaguesTime', 300);
-            jest.advanceTimersByTime(100000);
-            const result = getTimeLeft('nextLeaguesTime');
-            // 200 seconds left, so toHHMMSS should be called
-            expect(TimeHelper.toHHMMSS).toHaveBeenCalledWith(200);
+        it('should keep the other timers next to a null entry', () => {
+            sessionStorage.setItem(STORAGE_KEY, '{"notANumber":null,"stored":1749988860000}');
+            restoreTimers();
+            expect(getTimer('stored')).toBe(1749988860000);
+            expect(getTimer('notANumber')).toBe(-1);
         });
     });
 });

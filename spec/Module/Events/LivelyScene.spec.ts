@@ -39,7 +39,7 @@ import { LivelyScene } from "../../../src/Module/Events/LivelyScene";
 import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
 import { TimeHelper } from "../../../src/Helper/TimeHelper";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
-import { Timers } from "../../../src/Helper/TimerHelper";
+import { Timers } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
 import { HHEvent, HHEventData, HHEventList } from "../../../src/model/HHEvent";

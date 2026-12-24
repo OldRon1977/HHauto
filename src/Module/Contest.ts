@@ -10,8 +10,8 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
-import { checkTimerMustExist, getTimeLeft, setTimer } from "../Helper/TimerHelper";
+import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
+import { checkTimerMustExist, setTimer } from "../core/timers/timers";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";

@@ -17,7 +17,7 @@ import { getStoredValue, getStoredArray, setStoredValue } from "../../core/stora
 import { getLimitTimeBeforeEnd, convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, setTimer } from "../../Helper/TimerHelper";
+import { checkTimer, setTimer } from "../../core/timers/timers";
 import { resumeAutoLoop } from "../../Service/AutoLoopResume";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";

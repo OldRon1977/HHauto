@@ -14,7 +14,8 @@ import { getPage } from "../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
-import { getSecondsLeft, setTimer } from "../Helper/TimerHelper";
+import { getSecondsLeft, setTimer } from "../core/timers/timers";
+import { toHHMMSS } from "../core/timers/duration";
 import { gotoPage } from "../Service/PageNavigationService";
 import {
     AJAX_IDLE_SETTLE_MS,
@@ -45,12 +46,12 @@ export class ClubChampion {
             if ($(restTeamFilter).length > 0)
             {
                 SecsToNextTimer = Number(convertTimeToInt($(restTeamFilter).text()));
-                logHHAuto("Team is resting for : "+TimeHelper.toHHMMSS(SecsToNextTimer));
+                logHHAuto("Team is resting for : "+toHHMMSS(SecsToNextTimer));
             }
             else if ($(restChampionFilter).length > 0)
             {
                 SecsToNextTimer = Number(convertTimeToInt($(restChampionFilter).text()));
-                logHHAuto("Champion is resting for : " + TimeHelper.toHHMMSS(SecsToNextTimer));
+                logHHAuto("Champion is resting for : " + toHHMMSS(SecsToNextTimer));
                 if(ClubChampion.hasGirlReward()) {
                     SecsToNextTimer = randomInterval(30 * 60, 35 * 60);
                     logHHAuto("Champion has girl reward");

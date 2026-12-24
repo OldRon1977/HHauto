@@ -1,4 +1,4 @@
-import { getSecondsLeft, setTimer, clearTimer } from '../../src/Helper/TimerHelper';
+import { getSecondsLeft, setTimer, clearTimer } from '../../src/core/timers/timers';
 import { Troll } from '../../src/Module/Troll';
 import { Harem } from '../../src/Module/harem/Harem';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
@@ -583,7 +583,7 @@ describe("Troll module", function () {
         it("holds the way back to the waifu page after it gave no list", function () {
             // Measured 2026-09-11: waifu (no list) -> handleGoHome -> home ->
             // "Need girls list" -> waifu, every ~14 s.
-            const { clearTimer } = require("../../src/Helper/TimerHelper");
+            const { clearTimer } = require("../../src/core/timers/timers");
             localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '98');
             jest.spyOn(Troll, 'getTrollWithGirls').mockReturnValue([]);

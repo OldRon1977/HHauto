@@ -4,7 +4,7 @@ import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { checkTimer, clearTimer, setTimer } from "../Helper/TimerHelper";
+import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../Utils/Utils";

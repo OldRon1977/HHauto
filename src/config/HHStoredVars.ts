@@ -13,7 +13,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 // unlike the PlaceOfPower edge the note below describes.
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
-import { clearTimer } from "../Helper/TimerHelper";
+import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
@@ -68,7 +68,8 @@ const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: 
     isRecord(value) && typeof value.blockId === "string" && typeof value.lastRunAt === "number");
 
 // The registry itself, under the name the readers know. It already holds
-// settPerTab, which has to come first (core/state/stateRegistry.ts).
+// settPerTab, which has to come first (core/state/stateRegistry.ts), and the
+// timers (core/timers/timers.ts).
 export const HHStoredVars: Record<string, any> = stateRegistry;
 
 configureStorage({
@@ -684,7 +685,6 @@ defineState({ key: TK.PopTargeted, kind: "session", type: numberType });
 defineState({ key: TK.PopToStart, kind: "session", type: listOfUnknownType });
 defineState({ key: TK.PopUnableToStart, kind: "session", type: listType });
 defineState({ key: TK.storeContents, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.Timers, kind: "session", type: numberRecordType });
 defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });

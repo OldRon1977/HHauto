@@ -1,4 +1,4 @@
-import { getSecondsLeft, setTimer } from "../../../src/Helper/TimerHelper";
+import { getSecondsLeft, setTimer } from "../../../src/core/timers/timers";
 import { Booster } from '../../../src/Module/Booster';
 import { Season } from '../../../src/Module/Events/Season';
 import { ParanoiaService } from "../../../src/Service/ParanoiaService";

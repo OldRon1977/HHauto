@@ -17,7 +17,7 @@ import { AutoLoopContext } from './AutoLoopContext';
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { checkTimer, getTimer } from "../Helper/TimerHelper";
+import { checkTimer, getTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';

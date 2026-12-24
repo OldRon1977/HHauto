@@ -32,7 +32,8 @@ import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getPage, haltScript } from "../Helper/PageHelper";
 import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { getTimeLeft, setTimer, setTimers, Timers } from "../Helper/TimerHelper";
+import { getTimeLeft } from "../Helper/TimeHelper";
+import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { Booster } from "../Module/Booster";
 import { Club } from "../Module/Club";
 import { Contest } from "../Module/Contest";
@@ -378,10 +379,7 @@ function start() {
     $('#starter_offer').hide();
     $('#starter_offer_background').hide();
 
-    if (getStoredValue(HHStoredVarPrefixKey+TK.Timers))
-    {
-        setTimers(getStoredJSON(HHStoredVarPrefixKey+TK.Timers, {}));
-    }
+    restoreTimers();
 
     // Migrate +Raid Stars stored value to string-based selection (runs every load).
     // Handles: old boolean ("true"/"false"), old selectedIndex ("1"/"2"/"4"),

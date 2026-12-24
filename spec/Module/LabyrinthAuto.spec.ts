@@ -2,7 +2,7 @@ import { LabyrinthAuto } from "../../src/Module/LabyrinthAuto";
 import { RewardHelper } from "../../src/Helper/RewardHelper";
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { Labyrinth } from "../../src/Module/Labyrinth";
-import { getSecondsLeft } from "../../src/Helper/TimerHelper";
+import { getSecondsLeft } from "../../src/core/timers/timers";
 import * as PageNavigationService from "../../src/Service/PageNavigationService";
 import * as PageHelper from "../../src/Helper/PageHelper";
 import { ConfigHelper } from "../../src/Helper/ConfigHelper";

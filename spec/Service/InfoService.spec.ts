@@ -1,6 +1,6 @@
 import { isBossBangRunning, updateData } from '../../src/Service/InfoService';
 import { getTextForUI } from '../../src/Helper/LanguageHelper';
-import { setTimer } from '../../src/Helper/TimerHelper';
+import { setTimer } from '../../src/core/timers/timers';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { MockHelper } from '../testHelpers/MockHelpers';

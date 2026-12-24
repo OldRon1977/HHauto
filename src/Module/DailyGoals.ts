@@ -12,7 +12,7 @@ import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
-import { checkTimer, setTimer } from "../Helper/TimerHelper";
+import { checkTimer, setTimer } from "../core/timers/timers";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

@@ -12,7 +12,7 @@
 // and "Long Integer" (menu).
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
-import { setTimers } from "../../src/Helper/TimerHelper";
+import { setTimers } from "../../src/core/timers/timers";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 interface Entry {

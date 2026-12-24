@@ -11,7 +11,7 @@ import { HeroHelper, getHero } from "../Helper/HeroHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { parseBuyList } from "./Market.pure";
 import { randomInterval } from "../core/random";
-import { clearTimer } from "../Helper/TimerHelper";
+import { clearTimer } from "../core/timers/timers";
 import { addNutakuSession } from '../Service/PageNavigationService';
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax, isJSON } from "../Utils/Utils";

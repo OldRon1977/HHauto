@@ -38,7 +38,7 @@ import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
-import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../Helper/TimerHelper";
+import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

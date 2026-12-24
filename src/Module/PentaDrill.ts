@@ -14,9 +14,10 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
-import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay, getTimeLeft } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
-import { checkTimer, getSecondsLeft, getTimeLeft, setTimer } from "../Helper/TimerHelper";
+import { checkTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
+import { debugDate } from "../core/timers/duration";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../Service/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
@@ -227,7 +228,7 @@ export class PentaDrill {
         {
             PentaDrill.getRemainingTime();
             const PentaDrillEnd = getSecondsLeft("pentaDrillRemainingTime");
-            logHHAuto("PentaDrill end in " + TimeHelper.debugDate(PentaDrillEnd));
+            logHHAuto("PentaDrill end in " + debugDate(PentaDrillEnd));
 
             // With a known remaining time inside the final window the sweep runs
             // on every visit; the collect-all timer only schedules the script's own

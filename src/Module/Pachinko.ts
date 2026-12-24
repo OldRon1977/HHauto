@@ -16,7 +16,7 @@ import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { setTimer } from "../Helper/TimerHelper";
+import { setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { isDisplayedHHPopUp, fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";

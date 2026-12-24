@@ -51,8 +51,8 @@ jest.mock('../../src/Module/Quest', () => ({
     // Due as long as the pause timer has run out: the tests here drive the
     // pauses through the checkTimer mock. Quest.spec covers what else ends
     // a pause.
-    isMainQuestDue: jest.fn(() => jest.requireMock('../../src/Helper/TimerHelper').checkTimer('nextMainQuestAttempt')),
-    isSideQuestDue: jest.fn(() => jest.requireMock('../../src/Helper/TimerHelper').checkTimer('nextSideQuestAttempt')),
+    isMainQuestDue: jest.fn(() => jest.requireMock('../../src/core/timers/timers').checkTimer('nextMainQuestAttempt')),
+    isSideQuestDue: jest.fn(() => jest.requireMock('../../src/core/timers/timers').checkTimer('nextSideQuestAttempt')),
   },
 }));
 
@@ -72,7 +72,7 @@ jest.mock('../../src/Helper/HHHelper', () => ({
   getHHVars: jest.fn().mockReturnValue(100),
 }));
 
-jest.mock('../../src/Helper/TimerHelper', () => ({
+jest.mock('../../src/core/timers/timers', () => ({
   checkTimer: jest.fn().mockReturnValue(false),
   checkTimerMustExist: jest.fn().mockReturnValue(false),
   setTimer: jest.fn(),
@@ -264,7 +264,7 @@ describe('Pipeline.config', () => {
     const handler = pipeline.find(h => h.name === 'handleShop')!;
     const Shop = jest.requireMock('../../src/Module/Shop').Shop as { isTimeToCheckShop: jest.Mock; updateShop: jest.Mock };
     const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-    const TimerHelperMock = jest.requireMock('../../src/Helper/TimerHelper') as { checkTimer: jest.Mock };
+    const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
     const HHHelperMock = jest.requireMock('../../src/Helper/HHHelper') as { getHHVars: jest.Mock };
 
     afterEach(() => {
@@ -272,7 +272,7 @@ describe('Pipeline.config', () => {
       Shop.isTimeToCheckShop.mockReturnValue(false);
       Shop.updateShop.mockReturnValue(false);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       HHHelperMock.getHHVars.mockReturnValue(100);
     });
 
@@ -320,7 +320,7 @@ describe('Pipeline.config', () => {
       // The inner trigger (timer or level change) must be true as well,
       // otherwise the scheduler spams "Starting chain 'handleShop'" every 5s
       // without doing real work.
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       HHHelperMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -337,7 +337,7 @@ describe('Pipeline.config', () => {
       // real shop accesses. The inner trigger belongs in the precondition.
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       HHHelperMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -350,7 +350,7 @@ describe('Pipeline.config', () => {
     it('precondition true when nextShopTime elapsed', () => {
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       HHHelperMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -363,7 +363,7 @@ describe('Pipeline.config', () => {
     it('precondition true when hero level above cached level (level-up trigger)', () => {
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       HHHelperMock.getHHVars.mockReturnValue(102);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -387,22 +387,22 @@ describe('Pipeline.config', () => {
   describe('handleAutoEquipBoosters (3.2.G.a)', () => {
     const handler = pipeline.find(h => h.name === 'handleAutoEquipBoosters')!;
     const Booster = jest.requireMock('../../src/Module/Booster').Booster as { autoEquipBoosters: jest.Mock };
-    const TimerHelperMock = jest.requireMock('../../src/Helper/TimerHelper') as { checkTimer: jest.Mock };
+    const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
 
     afterEach(() => {
       getStoredValueMock.mockReset();
       Booster.autoEquipBoosters.mockResolvedValue(false);
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
     });
 
     it('precondition false when autoEquipBoosters opt-in is off', () => {
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
       expect(handler.precondition(makeCtx())).toBe(false);
     });
 
     it('precondition false when nextAutoEquipBoosterTime is not yet elapsed', () => {
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -412,7 +412,7 @@ describe('Pipeline.config', () => {
     });
 
     it('precondition true when all gates pass', () => {
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -422,7 +422,7 @@ describe('Pipeline.config', () => {
     });
 
     it('precondition is NOT gated on lastActionPerformed', () => {
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
         if (k.endsWith('Temp_autoLoop')) return 'true';
@@ -471,7 +471,7 @@ describe('Pipeline.config', () => {
     });
 
     describe('mythic wave due (#1962)', () => {
-      const { checkTimerMustExist } = jest.requireMock('../../src/Helper/TimerHelper');
+      const { checkTimerMustExist } = jest.requireMock('../../src/core/timers/timers');
       const store = (plusEventMythic: string, mythic: object) => getStoredValueMock.mockImplementation((key: string) => {
         if (key.endsWith('Setting_plusEventMythic')) return plusEventMythic;
         if (key.endsWith('Temp_eventsList')) return JSON.stringify({
@@ -839,7 +839,7 @@ describe('Pipeline.config', () => {
       const gotoPageMock = jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
       const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
-      const checkTimerMock = jest.requireMock('../../src/Helper/TimerHelper').checkTimer as jest.Mock;
+      const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
       gotoPageMock.mockClear();
@@ -946,7 +946,7 @@ describe('Pipeline.config', () => {
       const gotoPageMock = () => jest.requireMock('../../src/Service/PageNavigationService').gotoPage as jest.Mock;
       const configMock = () => (jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock }).getHHScriptVars;
       const questMock = () => jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
-      const checkTimerMock = () => jest.requireMock('../../src/Helper/TimerHelper').checkTimer as jest.Mock;
+      const checkTimerMock = () => jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const getHHVarsMock = () => jest.requireMock('../../src/Helper/HHHelper').getHHVars as jest.Mock;
 
       function setup(opts: { backoffOver: boolean; money: number; page: string }): AutoLoopContext {
@@ -1011,7 +1011,7 @@ describe('Pipeline.config', () => {
       // reflect run()'s actual navigation result.
       const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
-      const checkTimerMock = jest.requireMock('../../src/Helper/TimerHelper').checkTimer as jest.Mock;
+      const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
       const ParanoiaServiceMock = jest.requireMock('../../src/Service/ParanoiaService').ParanoiaService as { checkParanoiaSpendings: jest.Mock };
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
@@ -1128,7 +1128,7 @@ describe('Pipeline.config', () => {
     const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
-    const checkTimerMock = jest.requireMock('../../src/Helper/TimerHelper').checkTimer as jest.Mock;
+    const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
 
     beforeEach(() => {
       getStoredValueMock.mockReset();
@@ -1190,7 +1190,7 @@ describe('Pipeline.config', () => {
     // keeps the slot (gate-hold-return, persisted across reloads).
     const seasonHandler = pipeline.find(h => h.name === 'handleSeason')!;
     const leagueHandler = pipeline.find(h => h.name === 'handleLeague')!;
-    const TimerMock = jest.requireMock('../../src/Helper/TimerHelper') as Record<string, jest.Mock>;
+    const TimerMock = jest.requireMock('../../src/core/timers/timers') as Record<string, jest.Mock>;
     const LeagueMock = jest.requireMock('../../src/Module/League').LeagueHelper as Record<string, jest.Mock>;
     const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
 
@@ -1345,7 +1345,7 @@ describe('Pipeline.config', () => {
    */
   describe('handleSultryMysteries', () => {
     const handler = pipeline.find(h => h.name === 'handleSultryMysteries')!;
-    const TimerHelperMock = jest.requireMock('../../src/Helper/TimerHelper') as { checkTimer: jest.Mock };
+    const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
     const EventModuleMock = jest.requireMock('../../src/Module/Events/EventModule') as { EventModule: { getEventIDsByType: jest.Mock } };
     const SMMock = jest.requireMock('../../src/Module/Events/SultryMysteries') as {
       SultryMysteries: { isAutoOpenEnabled: jest.Mock; autoOpenGrid: jest.Mock; autoOpenRunning: boolean };
@@ -1353,7 +1353,7 @@ describe('Pipeline.config', () => {
 
     beforeEach(() => {
       getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      TimerHelperMock.checkTimer.mockReturnValue(true);
+      TimersMock.checkTimer.mockReturnValue(true);
       EventModuleMock.EventModule.getEventIDsByType.mockReturnValue(['sm_event_47']);
       SMMock.SultryMysteries.isAutoOpenEnabled.mockReturnValue(true);
       SMMock.SultryMysteries.autoOpenGrid.mockReturnValue(true);
@@ -1362,7 +1362,7 @@ describe('Pipeline.config', () => {
 
     afterEach(() => {
       getStoredValueMock.mockReset();
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       EventModuleMock.EventModule.getEventIDsByType.mockReturnValue([]);
       SMMock.SultryMysteries.isAutoOpenEnabled.mockReturnValue(false);
       SMMock.SultryMysteries.autoOpenGrid.mockReset().mockReturnValue(false);
@@ -1388,7 +1388,7 @@ describe('Pipeline.config', () => {
     });
 
     it('precondition false while the key-check timer is still running', () => {
-      TimerHelperMock.checkTimer.mockReturnValue(false);
+      TimersMock.checkTimer.mockReturnValue(false);
       expect(handler.precondition(makeCtx())).toBe(false);
     });
 
@@ -1434,7 +1434,7 @@ describe('handleQuest precondition: a waiting quest does not start the block', (
   const setStored = setStoredValue as jest.Mock;
   const QuestMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
   const ConfigMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-  const checkTimerMock = jest.requireMock('../../src/Helper/TimerHelper').checkTimer as jest.Mock;
+  const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
   const store = (values: Record<string, string | undefined>) => getStored.mockImplementation((key: string) => {
     const k = key.replace('HHAuto_', '');
     return k in values ? values[k] : undefined;
@@ -1497,7 +1497,7 @@ describe('handleQuest precondition: a waiting quest does not start the block', (
 describe('handleBossBangFight (issue #1488)', () => {
   const { BossBang } = require('../../src/Module/Events/BossBang') as typeof import('../../src/Module/Events/BossBang');
   const handler = pipeline.find(h => h.name === 'handleBossBangFight')!;
-  const TimerHelperMock = jest.requireMock('../../src/Helper/TimerHelper') as { checkTimer: jest.Mock };
+  const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
   const ConfigHelperMock = jest.requireMock('../../src/Helper/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
   const EventModuleMock = jest.requireMock('../../src/Module/Events/EventModule') as { EventModule: { getEventIDsByType: jest.Mock } };
   const pages: Record<string, string> = { pagesIDEvent: 'event', pagesIDBossBang: 'boss-bang-battle', pagesIDAddBossBangTeam: 'add-boss-bang-team' };
@@ -1505,7 +1505,7 @@ describe('handleBossBangFight (issue #1488)', () => {
   beforeEach(() => {
     getStoredValueMock.mockImplementation((k: string) =>
       k.endsWith('Temp_autoLoop') || k.endsWith('Setting_bossBangEvent') ? 'true' : undefined);
-    TimerHelperMock.checkTimer.mockReturnValue(true);
+    TimersMock.checkTimer.mockReturnValue(true);
     ConfigHelperMock.getHHScriptVars.mockImplementation((k: string) => pages[k] ?? true);
     jest.spyOn(BossBang, 'isOnEventTab').mockReturnValue(false);
   });
@@ -1513,7 +1513,7 @@ describe('handleBossBangFight (issue #1488)', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     getStoredValueMock.mockReset();
-    TimerHelperMock.checkTimer.mockReturnValue(false);
+    TimersMock.checkTimer.mockReturnValue(false);
     ConfigHelperMock.getHHScriptVars.mockReset().mockReturnValue(true);
     EventModuleMock.EventModule.getEventIDsByType.mockReturnValue([]);
   });

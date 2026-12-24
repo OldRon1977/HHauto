@@ -14,7 +14,7 @@ import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AJAX_IDLE_TIMEOUT_MS } from "../Service/AjaxTracker";
-import { setTimer } from "../Helper/TimerHelper";
+import { setTimer } from "../core/timers/timers";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";

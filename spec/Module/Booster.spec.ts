@@ -3,7 +3,7 @@ import {
 } from '../../src/Module/Booster'
 import { HeroHelper } from '../../src/Helper/HeroHelper'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
-import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/Helper/TimerHelper';
+import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
 import { safeReload } from '../../src/Service/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { EventGirl } from '../../src/model/EventGirl';

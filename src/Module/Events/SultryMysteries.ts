@@ -16,7 +16,7 @@ import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } fro
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, setTimer } from "../../Helper/TimerHelper";
+import { checkTimer, setTimer } from "../../core/timers/timers";
 import { gotoPage, safeReload } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";

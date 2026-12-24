@@ -6,7 +6,7 @@ import { MockHelper } from '../testHelpers/MockHelpers';
 import * as PageHelper from '../../src/Helper/PageHelper';
 import type { KKHero } from '../../src/model/KK/KKHero';
 import { getStoredValue } from '../../src/core/storage/storage';
-import { checkTimer, getSecondsLeft, setTimers } from '../../src/Helper/TimerHelper';
+import { checkTimer, getSecondsLeft, setTimers } from '../../src/core/timers/timers';
 import * as PageNavigation from '../../src/Service/PageNavigationService';
 
 // The level-up popup measured on a live account, 2026-09-09. It carries no

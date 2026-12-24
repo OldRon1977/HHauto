@@ -17,7 +17,8 @@ import { getStoredValue, getStoredArray, setStoredValue } from "../../core/stora
 import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
+import { getSecondsLeft, setTimer } from "../../core/timers/timers";
+import { debugDate } from "../../core/timers/duration";
 import { resumeAutoLoop } from "../../Service/AutoLoopResume";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
@@ -116,7 +117,7 @@ export class PathOfAttraction {
 
         PathOfAttraction.getRemainingTime();
         const poAEnd = getSecondsLeft("PoARemainingTime");
-        logHHAuto("PoA end in " + TimeHelper.debugDate(poAEnd));
+        logHHAuto("PoA end in " + debugDate(poAEnd));
 
         let refreshTimerPoa = ConfigHelper.getHHScriptVars('maxCollectionDelay');
         // No `poAEnd > 0` guard here, unlike run(): this only shortens the
@@ -141,10 +142,10 @@ export class PathOfAttraction {
         const endIsKnown = poAEnd > 0;
         const secondsBeforeEnd = endIsKnown ? poAEnd : PathOfAttraction.unknownRemainingTimeSecs;
         if (!endIsKnown) {
-            logHHAuto("PoA end unknown, booking " + TimeHelper.debugDate(secondsBeforeEnd) + " until the timer can be read.");
+            logHHAuto("PoA end unknown, booking " + debugDate(secondsBeforeEnd) + " until the timer can be read.");
             refreshTimerPoa = Math.min(refreshTimerPoa, Math.max(Math.floor(secondsBeforeEnd / 2), 60));
         }
-        logHHAuto("PoA next refres in " + TimeHelper.debugDate(refreshTimerPoa));
+        logHHAuto("PoA next refres in " + debugDate(refreshTimerPoa));
 
         eventList[eventID] = {};
         eventList[eventID]["id"] = eventID;

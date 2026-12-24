@@ -14,7 +14,7 @@ import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { clearTimer, setTimer } from "../Helper/TimerHelper";
+import { clearTimer, setTimer } from "../core/timers/timers";
 import {
     waitForAjaxIdle,
     acquirePostMutex,

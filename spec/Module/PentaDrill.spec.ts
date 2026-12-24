@@ -1,4 +1,4 @@
-import { setTimer } from "../../src/Helper/TimerHelper";
+import { setTimer } from "../../src/core/timers/timers";
 import { Booster } from '../../src/Module/Booster';
 import { PentaDrill } from '../../src/Module/PentaDrill';
 import { ParanoiaService } from "../../src/Service/ParanoiaService";

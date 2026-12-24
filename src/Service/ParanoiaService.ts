@@ -14,7 +14,7 @@ import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { getSecondsLeft, getTimer, setTimer } from "../Helper/TimerHelper";
+import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
 import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";

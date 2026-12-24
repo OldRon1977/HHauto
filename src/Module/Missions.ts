@@ -13,7 +13,7 @@ import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
-import { setTimer, checkTimer } from "../Helper/TimerHelper";
+import { setTimer, checkTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

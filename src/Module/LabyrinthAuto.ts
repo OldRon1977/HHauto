@@ -20,7 +20,7 @@ import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from
 import { TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { setTimer } from "../Helper/TimerHelper";
+import { setTimer } from "../core/timers/timers";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { getPage } from "../Helper/PageHelper";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../Service/AjaxTracker";

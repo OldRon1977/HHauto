@@ -2,8 +2,8 @@ import { STATE_KEY_PREFIX } from "../core/state/stateRegistry";
 
 /**
  * Prefix every HHauto key carries. It is available here, outside every import
- * cycle, and not only in HHStoredVars: that file pulls in LanguageHelper,
- * StorageHelper and TimerHelper, so importing it just to read a string drags a
+ * cycle, and not only in HHStoredVars: that file pulls in LanguageHelper
+ * and StorageHelper, so importing it just to read a string drags a
  * module into their import cycles -- and a cycle can hand a module a binding
  * that is not initialised yet, which crashes at load time.
  * HHStoredVars re-exports it, so existing imports keep working.

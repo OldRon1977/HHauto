@@ -6,7 +6,7 @@
  * again on every tick.
  */
 import { MythicEvent } from "../../../src/Module/Events/MythicEvent";
-import { checkTimerMustExist, getSecondsLeft, getTimer, setTimer } from "../../../src/Helper/TimerHelper";
+import { checkTimerMustExist, getSecondsLeft, getTimer, setTimer } from "../../../src/core/timers/timers";
 import { EventGirl } from "../../../src/model/EventGirl";
 import { HHEvent, HHEventData, HHEventList } from "../../../src/model/HHEvent";
 import { MockHelper } from "../../testHelpers/MockHelpers";
