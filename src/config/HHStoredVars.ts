@@ -2,8 +2,10 @@
 // Defines each variable's storage type (setting vs. temp), default value,
 // validation regex, UI label, and type. Used by the settings menu and storage layer.
 //
-// Settings are declared with defineState (core/state/defineState.ts). The TK.
-// entries are written by hand, the older form of the same thing.
+// Every value is declared with defineState (core/state/defineState.ts). The
+// JSON checks describe the stored shape as far as this file may know it: it
+// imports no Module or Service types, so game data and module objects are only
+// checked for being a list or an object.
 // spec/config/stateRegistry.spec.ts holds every entry in place.
 import { getTextForUI } from "../Helper/LanguageHelper";
 // A dependency-free leaf, so this stays within ADR-008 rule 2 ("extract shared
@@ -14,7 +16,7 @@ import { deleteStoredValue, getAndStoreCollectPreferences } from "../Helper/Stor
 import { clearTimer } from "../Helper/TimerHelper";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, jsonType, listType, numberType, oneOfType, textType } from "../core/state/stateTypes";
+import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../core/state/stateTypes";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
 // Local copy of PlaceOfPower.cleanTempPopToStart: deletes the temporary POP
@@ -27,13 +29,42 @@ function cleanTempPopToStart() {
     deleteStoredValue(HHStoredVarPrefixKey + TK.PopToStart);
 }
 
-// The reward kinds the player ticked in a collectables popup.
-const collectablesType = jsonType((value): value is string[] =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+const objectType = jsonType(isRecord);
+const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
+const stringListType = jsonType((value): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === "string"));
+const stringRecordType = jsonType((value): value is Record<string, string> =>
+    isRecord(value) && Object.values(value).every((item) => typeof item === "string"));
+const numberRecordType = jsonType((value): value is Record<string, number> =>
+    isRecord(value) && Object.values(value).every((item) => typeof item === "number"));
+// The reward kinds the player ticked in a collectables popup.
+const collectablesType = stringListType;
 // The player's own defaults: stored text by full key.
-const userDefaultsType = jsonType((value): value is Record<string, string> =>
-    typeof value === "object" && value !== null && !Array.isArray(value)
-    && Object.values(value).every((item) => typeof item === "string"));
+const userDefaultsType = stringRecordType;
+
+// The girls of each troll still to be won. A slot no run has filled is null.
+const trollCountsType = jsonType((value): value is (number | null)[] =>
+    Array.isArray(value) && value.every((item) => item === null || typeof item === "number"));
+const boosterStatusType = jsonType((value): value is { normal: unknown[], mythic: unknown[] } =>
+    isRecord(value) && Array.isArray(value.normal) && Array.isArray(value.mythic));
+const haremSizeType = jsonType((value): value is { count: number, count_date: number } =>
+    isRecord(value) && typeof value.count === "number" && typeof value.count_date === "number");
+const lastPageCalledType = jsonType((value): value is { page: string, dateTime: number } =>
+    isRecord(value) && typeof value.page === "string" && typeof value.dateTime === "number");
+const navTargetType = jsonType((value): value is { page: string, tab: string | null, at: number } =>
+    isRecord(value) && typeof value.page === "string" && (value.tab === null || typeof value.tab === "string")
+    && typeof value.at === "number");
+// A Map, as ParanoiaService's replacer writes it.
+const paranoiaSpendingsType = jsonType((value): value is { dataType: "Map", value: unknown[] } =>
+    isRecord(value) && value.dataType === "Map" && Array.isArray(value.value));
+const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
+    isRecord(value) && typeof value.reloadedAt === "number");
+const questEndType = jsonType((value): value is { id_quest: number, current_url: string } =>
+    isRecord(value) && typeof value.id_quest === "number" && typeof value.current_url === "string");
+const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: number } =>
+    isRecord(value) && typeof value.blockId === "string" && typeof value.lastRunAt === "number");
 
 // The registry itself, under the name the readers know. It already holds
 // settPerTab, which has to come first (core/state/stateRegistry.ts).
@@ -322,17 +353,7 @@ defineState({
 defineState({ key: SK.minShardsX10, kind: "setting", type: numberType, default: 10, isValid: /^(\d)+$/, menu: {} });
 defineState({ key: SK.minShardsX50, kind: "setting", type: numberType, default: 50, menu: {} });
 defineState({ key: SK.sandalwoodMinShardsThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-HHStoredVars[HHStoredVarPrefixKey + TK.sandalwoodMaxUsages] =
-    {
-    default:"11",
-    storage:"sessionStorage",
-    HHType:"Temp",
-    valueType:"Small Integer",
-    getMenu:false,
-    setMenu:false,
-    menuType:"value",
-    kobanUsing:false
-};
+defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
 // booster" popup, keyed by identifier with the equipped-mythic signature at
 // refusal time. Survives page navigations (the userscript restarts on every
@@ -346,11 +367,7 @@ HHStoredVars[HHStoredVarPrefixKey + TK.sandalwoodMaxUsages] =
 // re-discovering the same clashes in every new session. The entry prunes
 // itself once the booster it clashed with is no longer equipped, so a stale
 // one cannot outlive its reason.
-HHStoredVars[HHStoredVarPrefixKey + TK.mythicEquipConflicts] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.mythicEquipConflicts, kind: "persistent", type: stringRecordType });
 defineState({ key: SK.updateMarket, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({
     key: SK.paranoia, kind: "setting", type: booleanType, default: true,
@@ -562,674 +579,197 @@ defineState({
 });
 defineState({ key: SK.autoDailyGoalsCollectablesList, kind: "setting", type: collectablesType, default: [] });
 // Temp vars
-HHStoredVars[HHStoredVarPrefixKey + TK.scriptversion] =
-{
-    default: "0",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.autoLoop] =
-    {
-    default:"true",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.battlePowerRequired] =
-    {
-    default:"0",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.dailyGoalsList] =
-{
-    storage: "sessionStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.lastActionPerformed] =
-    {
-    default:"none",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.questRequirement] =
-    {
-    default:"none",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.autoLoopTimeMili] =
-    {
-    default:"1000",
-    storage:"Storage()",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.freshStart] =
-    {
-    default:"no",
-    storage:"Storage()",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.Logging] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.Debug] =
-    {
-    default: "false",
-    storage: "sessionStorage",
-    valueType: "Boolean",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.burst] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.charLevel] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
+defineState({ key: TK.autoLoop, kind: "session", type: booleanType, default: true });
+defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
+defineState({ key: TK.dailyGoalsList, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
+defineState({ key: TK.questRequirement, kind: "session", type: textType, default: "none" });
+defineState({ key: TK.autoLoopTimeMili, kind: "session", type: numberType, default: 1000, storage: "Storage()" });
+defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
+// The log of an older version, one object of lines (LogStore.importLegacyLog).
+defineState({ key: TK.Logging, kind: "session", type: objectType });
+defineState({ key: TK.Debug, kind: "session", type: booleanType, default: false });
+defineState({ key: TK.autoTrollBattleSaveQuest, kind: "session", type: booleanType });
+defineState({ key: TK.burst, kind: "session", type: booleanType });
+defineState({ key: TK.charLevel, kind: "cache", type: numberType });
 // localStorage, not sessionStorage: the highest level seen has to survive a
 // new tab. Stored with the hero id, so it only counts for that account; for
 // one account it only grows.
-HHStoredVars[HHStoredVarPrefixKey + TK.heroMaxLevel] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.filteredGirlsList] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremGirlActions] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremGirlMode] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremMoneyOnStart] =
-{
-    default: "0",
-    storage: "sessionStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremGirlPayLast] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremGirlEnd] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremGirlLimit] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremTeam] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremTeamScrolls] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haremTeamSettings] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.blessingsCache] =
-    {
-    default:"",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.heroMaxLevel, kind: "persistent", type: textType });
+defineState({ key: TK.filteredGirlsList, kind: "session", type: stringListType });
+defineState({ key: TK.haremGirlActions, kind: "session", type: textType });
+defineState({ key: TK.haremGirlMode, kind: "session", type: textType });
+defineState({ key: TK.haremMoneyOnStart, kind: "session", type: numberType, default: 0 });
+defineState({ key: TK.haremGirlPayLast, kind: "session", type: booleanType });
+defineState({ key: TK.haremGirlEnd, kind: "session", type: booleanType });
+defineState({ key: TK.haremGirlLimit, kind: "session", type: numberType });
+defineState({ key: TK.haremTeam, kind: "session", type: objectType });
+defineState({ key: TK.haremTeamScrolls, kind: "cache", type: objectType });
+defineState({ key: TK.haremTeamSettings, kind: "session", type: objectType });
+defineState({
+    key: TK.blessingsCache, kind: "cache", type: nullableType(objectType), default: null, storage: "localStorage",
+});
 // The girls' definition caracs from the harem list. localStorage: they never
 // change for a girl, and reading them costs one request per 24 girls.
-HHStoredVars[HHStoredVarPrefixKey + TK.girlDefinitions] =
-    {
-    default:"",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({
+    key: TK.girlDefinitions, kind: "cache", type: nullableType(objectType), default: null, storage: "localStorage",
+});
 // Collapsed state of the team-selection summary on the edit-team page.
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.
-HHStoredVars[HHStoredVarPrefixKey + TK.teamInfoCollapsed] =
-    {
-    default:"false",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
 // Written by TeamModule when a team is fielded, read by EquipmentGear on the
 // market page. localStorage, not session: team and market are separate visits
 // and the theme has to survive the trip.
-HHStoredVars[HHStoredVarPrefixKey + TK.teamTheme] =
-    {
-    default:"",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.teamTheme, kind: "persistent", type: textType, default: "" });
 // Set before HH Gear reloads the market; the reloaded page opens My Hero on
 // Boosters, so the gear module clicks the armor tab once and clears it.
-HHStoredVars[HHStoredVarPrefixKey + TK.gearReopenArmorTab] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.gearSwapLog] =
-    {
-    default:"[]",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.gearReopenArmorTab, kind: "session", type: booleanType });
+defineState({ key: TK.gearSwapLog, kind: "persistent", type: listOfUnknownType, default: [] });
 // Empty unless the player pressed "Upgrade Gear": the automation on the
 // upgrade page does nothing at all while this is empty.
-HHStoredVars[HHStoredVarPrefixKey + TK.gearUpgradeQueue] =
-    {
-    default:"[]",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.gearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
 // The same for "Level-up gear" on the team page; its own key so the market
 // and the girl page, which hand the two runs on, never take the other's.
-HHStoredVars[HHStoredVarPrefixKey + TK.girlGearUpgradeQueue] =
-    {
-    default:"[]",
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.girlGearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
 // The pieces "Mark Keepers" decided to keep, as level-independent identity
 // keys (see EquipmentKeepService.keepKey). localStorage and HHType Setting for
 // the same reason as pipelineOrder: it is a user decision, so it has to
 // survive "clear temp storage" and belongs in the settings export. It is what
 // lets the marks reappear on the upgrade page, which is a different page and
 // where the material is actually picked.
-HHStoredVars[HHStoredVarPrefixKey + TK.gearKeepKeys] =
-    {
-    default:"[]",
-    storage:"localStorage",
-    HHType:"Setting"
-};
+defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, default: [], storage: "localStorage" });
 // What the sell dialog on the market remembers for the next visit: the
 // amount to load, the amount to sell and the locks (Shop.pure.ts,
 // SellMenuPrefs). A user decision like gearKeepKeys, hence localStorage and
 // HHType Setting: it survives "clear temp storage" and is in the export.
-HHStoredVars[HHStoredVarPrefixKey + TK.menuSellPrefs] =
-    {
-    default:"{}",
-    storage:"localStorage",
-    HHType:"Setting"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.loveRaids] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.eventsGirlz] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.eventGirl] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.eventMythicGirl] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.autoChampsEventGirls] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.raidGirls] =
-{
-    storage: "sessionStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.champBuildTeam] =
-{
-    storage: "sessionStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.clubChampLimitReached] =
-{
-    default: "false",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.trollWithGirls] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haveAff] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haveExp] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.haveBooster] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.hideBeatenOppo] =
-{
-    default:"0",
-    storage:"Storage()",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.LeagueOpponentList] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
+defineState({ key: TK.loveRaids, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.eventsGirlz, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.eventGirl, kind: "cache", type: objectType });
+defineState({ key: TK.eventMythicGirl, kind: "cache", type: objectType });
+defineState({ key: TK.autoChampsEventGirls, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.champBuildTeam, kind: "session", type: textType });
+defineState({ key: TK.clubChampLimitReached, kind: "session", type: booleanType, default: false });
+defineState({ key: TK.trollWithGirls, kind: "cache", type: trollCountsType });
+defineState({ key: TK.haveAff, kind: "cache", type: numberType });
+defineState({ key: TK.haveExp, kind: "cache", type: numberType });
+defineState({ key: TK.haveBooster, kind: "cache", type: numberRecordType });
+defineState({ key: TK.hideBeatenOppo, kind: "session", type: numberType, default: 0, storage: "Storage()" });
+defineState({ key: TK.LeagueOpponentList, kind: "cache", type: objectType });
 // localStorage: written on the league page, read on the edit-team page -- two
 // separate visits, possibly in two tabs.
-HHStoredVars[HHStoredVarPrefixKey + TK.leagueOpponentSnapshot] =
-    {
-    default:"",
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.paranoiaLeagueBlocked] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.paranoiaQuestBlocked] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.paranoiaSpendings] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.pinfo] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({
+    key: TK.leagueOpponentSnapshot, kind: "cache", type: nullableType(objectType), default: null,
+    storage: "localStorage",
+});
+defineState({ key: TK.paranoiaLeagueBlocked, kind: "session", type: booleanType });
+defineState({ key: TK.paranoiaQuestBlocked, kind: "session", type: booleanType });
+defineState({ key: TK.paranoiaSpendings, kind: "session", type: paranoiaSpendingsType });
+defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.
-HHStoredVars[HHStoredVarPrefixKey + TK.menuTab] =
-    {
-    default:"global",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PopTargeted] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PopToStart] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PopUnableToStart] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.storeContents] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.Timers] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.NextSwitch] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.Totalpops] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.currentlyAvailablePops] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.CheckSpentPoints] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.eventsList] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.eventsGone] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.lastNavTarget] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.bossBangTeamBuild] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.smStaleGridReload] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.boosterStatus] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.boosterStatusLastUpdate] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.boosterIdMap] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.sandalwoodFailure] =
-{
-    default:"0",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.LeagueHumanLikeRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.TrollHumanLikeRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.TrollInvalid] =
-    {
-    default:"false",
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.MainWorld] =
-    {
-    default:"0",
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.SideAdventureWorldID] =
-    {
-    default:"0",
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PantheonHumanLikeRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.SeasonHumanLikeRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PentaDrillHumanLikeRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.HaremSize] =
-    {
-    storage:"localStorage",
-    HHType:"Temp",
-    isValid:/{"count":(\d)+,"count_date":(\d)+}/
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.LastPageCalled] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PoAEndDate] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PoVEndDate] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.PoGEndDate] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
+defineState({ key: TK.PopTargeted, kind: "session", type: numberType });
+defineState({ key: TK.PopToStart, kind: "session", type: listOfUnknownType });
+defineState({ key: TK.PopUnableToStart, kind: "session", type: listType });
+defineState({ key: TK.storeContents, kind: "cache", type: listOfUnknownType });
+defineState({ key: TK.Timers, kind: "session", type: numberRecordType });
+defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
+defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
+defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
+defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
+defineState({ key: TK.eventsList, kind: "cache", type: objectType });
+defineState({ key: TK.eventsGone, kind: "session", type: numberRecordType });
+defineState({ key: TK.lastNavTarget, kind: "session", type: navTargetType });
+defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
+defineState({ key: TK.smStaleGridReload, kind: "session", type: numberType });
+defineState({ key: TK.boosterStatus, kind: "cache", type: boosterStatusType });
+defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
+defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
+defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });
+defineState({ key: TK.LeagueHumanLikeRun, kind: "session", type: booleanType });
+defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
+defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
+defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });
+defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
+defineState({ key: TK.PantheonHumanLikeRun, kind: "session", type: booleanType });
+defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
+defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
+defineState({
+    key: TK.HaremSize, kind: "cache", type: haremSizeType, storage: "localStorage",
+    isValid: /{"count":(\d)+,"count_date":(\d)+}/,
+});
+defineState({ key: TK.LastPageCalled, kind: "session", type: lastPageCalledType });
+defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
+defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
+defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 // The manual collect-all of Path of Attraction and Lively Scene goes on
 // after each claim's reload. These two live in localStorage, so a sweep
 // started in one tab also carries on in another and after a browser restart;
 // they are set to "false" when the sweep ends, not deleted.
-HHStoredVars[HHStoredVarPrefixKey + TK.poaManualCollectAll] =
-{
-    default: "false",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.lseManualCollectAll] =
-{
-    default: "false",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.unknownPagesList] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.trollPoints] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.poaManualCollectAll, kind: "persistent", type: booleanType, default: false });
+defineState({ key: TK.lseManualCollectAll, kind: "persistent", type: booleanType, default: false });
+defineState({ key: TK.unknownPagesList, kind: "session", type: stringRecordType });
+defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
-HHStoredVars[HHStoredVarPrefixKey + TK.surveyShown] =
-    {
-    default: "0",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.surveyDismissCount] =
-    {
-    default: "0",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.surveyLastHash] =
-    {
-    storage: "localStorage",
-    HHType: "Temp"
-};
+defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });
+defineState({ key: TK.surveyDismissCount, kind: "persistent", type: numberType, default: 0 });
+defineState({ key: TK.surveyLastHash, kind: "persistent", type: textType });
 // Feature Popup (What's New)
-HHStoredVars[HHStoredVarPrefixKey + TK.featurePopupShown] =
-    {
-    default: "0",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.featurePopupDismissCount] =
-    {
-    default: "0",
-    storage: "localStorage",
-    HHType: "Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.mouseLastActivity] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.featurePopupShown, kind: "persistent", type: textType, default: "0" });
+defineState({ key: TK.featurePopupDismissCount, kind: "persistent", type: numberType, default: 0 });
+defineState({ key: TK.mouseLastActivity, kind: "session", type: numberType });
 // The work pause of the team popup and the HH Gear menu (WorkPause.ts).
 // sessionStorage: it has to survive the reloads of Apply, Team gear and the
 // gear equip, and belongs to the tab the player works in.
-HHStoredVars[HHStoredVarPrefixKey + TK.workPause] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.workPause, kind: "session", type: objectType });
 // The season target (SeasonTarget.ts). sessionStorage: it has to survive the
 // page loads of every fight, and belongs to the tab it was started in.
-HHStoredVars[HHStoredVarPrefixKey + TK.seasonTarget] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.seasonTarget, kind: "session", type: objectType });
 // Draws in a row against one labyrinth opponent (LabyrinthAuto.ts).
 // sessionStorage, beside the timer it sets (HHAuto_Temp_Timers).
-HHStoredVars[HHStoredVarPrefixKey + TK.labyrinthDraws] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.labyrinthDraws, kind: "session", type: objectType });
 // When the labyrinth team editor was reloaded for a disabled Validate
 // (LabyrinthAuto.ts). sessionStorage: it has to survive that reload.
-HHStoredVars[HHStoredVarPrefixKey + TK.labyrinthEditorStuck] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.labyrinthEditorStuck, kind: "session", type: editorStuckType });
 // The quest id and URL the game reported when the main quests ran out
 // (Quest.ts). sessionStorage, beside the pause timer it belongs to.
-HHStoredVars[HHStoredVarPrefixKey + TK.questEndSeen] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.questEndSeen, kind: "session", type: questEndType });
 // The quest a newly released world starts with, found on its world page
 // (Quest.ts); used until the game's own id_quest catches up.
-HHStoredVars[HHStoredVarPrefixKey + TK.questNextWorld] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.questNextWorld, kind: "cache", type: numberType });
 // Per side troll: whether its pre-battle page offered a fight, and when it
 // was asked (Troll.ts).
-HHStoredVars[HHStoredVarPrefixKey + TK.sideTrollsOpen] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.sideTrollsOpen, kind: "cache", type: objectType });
 
-HHStoredVars[HHStoredVarPrefixKey + TK.pipelineLastRunAt] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.trollWaitForEnergy] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
+defineState({ key: TK.trollWaitForEnergy, kind: "session", type: booleanType });
 
 // Pipeline-block architecture
-HHStoredVars[HHStoredVarPrefixKey + TK.activeBlockRun] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.blockCooldownUntil] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.blockFocus] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.activeBlockRun, kind: "session", type: objectType });
+defineState({ key: TK.blockCooldownUntil, kind: "session", type: numberRecordType });
+defineState({ key: TK.blockFocus, kind: "session", type: nullableType(blockFocusType) });
 // Forbidden backoff (#1598). Registered so the debug export carries them --
 // extractHHVars walks HHStoredVars, not the storage, so an unregistered key is
 // invisible there no matter which prefix it uses.
-HHStoredVars[HHStoredVarPrefixKey + TK.forbiddenCount] =
-    {
-    storage:"sessionStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.forbiddenCount, kind: "session", type: numberType });
 // localStorage on purpose: the streak itself is per session, but "when did this
 // last happen" is the part worth having after a tab restart. Behaviour is
 // unchanged -- nextStreakCount restarts at 1 whenever the count is missing,
 // which it always is after a restart.
-HHStoredVars[HHStoredVarPrefixKey + TK.forbiddenLastAt] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.blockAutoDisabled] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.blockFailureCount] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
+defineState({ key: TK.forbiddenLastAt, kind: "persistent", type: numberType });
+defineState({ key: TK.blockAutoDisabled, kind: "persistent", type: objectType });
+defineState({ key: TK.blockFailureCount, kind: "persistent", type: numberRecordType });
 // User-defined order of the settings areas, written by the Menu Order popup.
 // Same storage/type choice as pipelineOrder below, for the same two reasons.
-HHStoredVars[HHStoredVarPrefixKey + TK.menuOrder] =
-    {
-    storage:"localStorage",
-    HHType:"Setting"   // user choice: survive "delete temp vars", be exported
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.pipelineOrder] =
-    {
-    storage:"localStorage",
-    HHType:"Setting"   // user choice: survive "delete temp vars" (was "Temp")
-};
-HHStoredVars[HHStoredVarPrefixKey + TK.pipelineLogContext] =
-    {
-    storage:"localStorage",
-    HHType:"Temp"
-};
+// "setting": user choice, survives "delete temp vars" and is exported.
+defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });
+// "setting": user choice, survives "delete temp vars".
+defineState({ key: TK.pipelineOrder, kind: "setting", type: stringListType, storage: "localStorage" });
+defineState({ key: TK.pipelineLogContext, kind: "persistent", type: objectType });
 defineState({
     key: SK.pipelineDiagnose, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
 });

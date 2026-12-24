@@ -3,7 +3,7 @@
 // have in their storage.
 import { defineState } from "../../../src/core/state/defineState";
 import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRegistry";
-import { booleanType, jsonType, listType, numberType, oneOfType, textType } from "../../../src/core/state/stateTypes";
+import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../../../src/core/state/stateTypes";
 import { SK } from "../../../src/config/StorageKeys";
 import { setStoredValue } from "../../../src/Helper/StorageHelper";
 
@@ -124,6 +124,28 @@ describe("defineState", () => {
             const rewards = defineState({ key: uniqueKey(), kind: "setting", type: jsonType(isStringList), default: [] });
             localStorage.setItem(rewards.key, text);
             expect(rewards.read()).toEqual([]);
+        });
+
+        it("reads and stores \"\" as null through nullableType", () => {
+            const list = defineState({
+                key: uniqueKey(), kind: "persistent", type: nullableType(jsonType(isStringList)), default: null,
+            });
+            expect(stateRegistry[list.key].default).toBe("");
+            localStorage.setItem(list.key, "");
+            expect(list.read()).toBeNull();
+            localStorage.setItem(list.key, '["xp"]');
+            expect(list.read()).toEqual(["xp"]);
+            localStorage.setItem(list.key, "[broken");
+            expect(list.read()).toBeNull();
+            list.write(null);
+            expect(localStorage.getItem(list.key)).toBe("");
+        });
+
+        it("tells a stored null from a missing value when there is no default", () => {
+            const focus = defineState({ key: uniqueKey(), kind: "session", type: nullableType(textType) });
+            expect(focus.read()).toBeUndefined();
+            focus.write(null);
+            expect(focus.read()).toBeNull();
         });
 
         it("does not hand out the default itself", () => {

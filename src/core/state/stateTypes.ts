@@ -52,6 +52,19 @@ export function oneOfType<const T extends string>(...words: T[]): StateType<T> {
 }
 
 /**
+ * For a value whose stored text "" means "nothing there": "" reads as null and
+ * null is stored as "". Any other text goes to the inner type. With
+ * `default: null` the registered default is "".
+ */
+export function nullableType<T>(type: StateType<T>): StateType<T | null> {
+    return {
+        parse: (text) => text === "" ? null : type.parse(text),
+        format: (value) => value === null ? "" : type.format(value),
+        valueType: type.valueType,
+    };
+}
+
+/**
  * Anything JSON can hold. hasShape is required: JSON.parse accepts "null" and
  * "5" as well, and a type annotation does not stop them (#1846).
  */

@@ -127,7 +127,11 @@ export function defineState<T>(declaration: StateDeclaration<T>): State<T | unde
         key,
         // The default is parsed anew each time, so a caller that changes the
         // list it got does not change the default.
-        read: () => parse(getStore().read(key)) ?? parse(defaultText),
+        // Not "??": null is a value of its own (nullableType).
+        read: () => {
+            const value = parse(getStore().read(key));
+            return value === undefined ? parse(defaultText) : value;
+        },
         write: (value) => {
             if (value === undefined) getStore().remove(key);
             else getStore().write(key, type.format(value));
