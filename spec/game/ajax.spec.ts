@@ -1,9 +1,9 @@
 /**
- * onAjaxResponse and callGame, and the two timed calls built on callGame: the answer on success,
- * null on the error callback, on a throw and after their timeout -- 20 s for
- * TeamGear, 15 s for the team measurement.
+ * onAjaxResponse, callGame and watchForRefusal, and the two timed calls built
+ * on callGame: the answer on success, null on the error callback, on a throw
+ * and after their timeout -- 20 s for TeamGear, 15 s for the team measurement.
  */
-import { callGame, onAjaxResponse } from "../../src/game/ajax";
+import { callGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
 import { TeamGear } from "../../src/Module/TeamGear";
 import { TeamEvaluationService } from "../../src/Service/TeamEvaluationService";
 
@@ -40,6 +40,55 @@ describe("callGame", () => {
         const onThrow = jest.fn();
         await expect(callGame({ action: 'x' }, 1000, onThrow)).resolves.toBeNull();
         expect(onThrow).toHaveBeenCalledWith(boom);
+    });
+});
+
+describe("watchForRefusal", () => {
+    const showErrorPopup = (): void => document.body.insertAdjacentHTML('beforeend',
+        '<div class="popup_wrapper"><div id="simple_text_popup" class="popup"></div></div>');
+
+    beforeEach(() => { jest.useFakeTimers(); });
+    afterEach(() => {
+        jest.useRealTimers();
+        document.body.innerHTML = '';
+    });
+
+    it("reports a new error popup at the next check, once", () => {
+        const onRefused = jest.fn();
+        watchForRefusal(onRefused);
+        jest.advanceTimersByTime(200);
+        showErrorPopup();
+        jest.advanceTimersByTime(199);
+        expect(onRefused).toHaveBeenCalledTimes(0);
+        jest.advanceTimersByTime(1);
+        expect(onRefused).toHaveBeenCalledTimes(1);
+
+        jest.advanceTimersByTime(5000);
+        expect(onRefused).toHaveBeenCalledTimes(1);
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("does not take a popup that was already there for the refusal, but a second one", () => {
+        showErrorPopup();
+        const onRefused = jest.fn();
+        const stop = watchForRefusal(onRefused);
+        jest.advanceTimersByTime(5000);
+        expect(onRefused).toHaveBeenCalledTimes(0);
+
+        showErrorPopup();
+        jest.advanceTimersByTime(200);
+        expect(onRefused).toHaveBeenCalledTimes(1);
+        stop();
+    });
+
+    it("reports nothing after it was stopped", () => {
+        const onRefused = jest.fn();
+        const stop = watchForRefusal(onRefused);
+        stop();
+        showErrorPopup();
+        jest.advanceTimersByTime(5000);
+        expect(onRefused).toHaveBeenCalledTimes(0);
+        expect(jest.getTimerCount()).toBe(0);
     });
 });
 

@@ -13,7 +13,7 @@
 import { addNutakuSession } from "../game/PageNavigationService";
 import { kickAutoLoop } from "../Service/AutoLoopKick";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../game/ajax";
+import { getHHAjax, watchForRefusal } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from '../game/ConfigHelper';
@@ -172,10 +172,12 @@ export class HeroActions {
             // Guard: ensure we resolve exactly once, even if both AJAX callback and timeout fire.
             let settled = false;
             let timeoutId: ReturnType<typeof setTimeout> | null = null;
+            let stopRefusalWatch: (() => void) | null = null;
             const settle = (value: boolean) => {
                 if (settled) return;
                 settled = true;
                 if (timeoutId !== null) clearTimeout(timeoutId);
+                if (stopRefusalWatch !== null) stopRefusalWatch();
                 setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
                 kickAutoLoop(randomInterval(500,800));
                 resolve(value);
@@ -194,25 +196,15 @@ export class HeroActions {
                 settle(false);
             }, 15000);
 
-            // A refused equip never reaches the callbacks below: the game's
-            // hh_ajax hands success:false to its own error handler, which only
-            // shows #simple_text_popup (measured, and read in the game's
-            // shared.js). Waiting for the callback meant waiting out the 15 s
-            // timeout with the refusal already on screen. A new error popup is
-            // the refusal, so it settles the equip at once.
-            const errorPopupsBefore = document.querySelectorAll('#simple_text_popup').length;
-            const watchRefusal = () => {
-                if (settled) return;
-                if (document.querySelectorAll('#simple_text_popup').length > errorPopupsBefore) {
-                    logHHAuto('equipBooster: the game refused the equip (error popup), resolving with false');
-                    deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                    if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
-                    settle(false);
-                    return;
-                }
-                setTimeout(watchRefusal, 200);
-            };
-            setTimeout(watchRefusal, 200);
+            // A refused equip never reaches the callbacks below. Without the
+            // watch it would wait out the 15 s timeout with the refusal
+            // already on screen.
+            stopRefusalWatch = watchForRefusal(() => {
+                logHHAuto('equipBooster: the game refused the equip (error popup), resolving with false');
+                deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
+                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
+                settle(false);
+            });
 
             getHHAjax()!(params, function(data: any) {
                 logHHAuto(`equipBooster: AJAX success callback, data.success=${data.success}, full response=${JSON.stringify(data)}`);

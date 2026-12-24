@@ -19,8 +19,8 @@ export function getHHAjax() {
  * calls the success callback only when the answer carries success: true,
  * never calls the error callback, and shows its own error popup on a
  * refusal. So a refused call ends here through the timeout. Detecting the
- * popup instead (HeroActions.equipBooster does) or a timeout for the calls
- * that have none would change what those callers do; see
+ * popup instead (watchForRefusal below) or a timeout for the calls that have
+ * none would change what those callers do; see
  * docs/reference/mechanics-catalogue.md, section 3.
  */
 export function callGame<T>(params: Record<string, unknown>, timeoutMs: number, onThrow?: (err: unknown) => void): Promise<T | null> {
@@ -37,6 +37,34 @@ export function callGame<T>(params: Record<string, unknown>, timeoutMs: number, 
             settle(null);
         }
     });
+}
+
+const REFUSAL_CHECK_MS = 200;
+const countErrorPopups = (): number => document.querySelectorAll('#simple_text_popup').length;
+
+/**
+ * Watches for the game refusing a call. A refused call reaches neither
+ * callback: the game's hh_ajax hands success: false to its own error handler,
+ * which only shows #simple_text_popup (measured on a refused booster equip,
+ * and read in the game's shared.js). One more of these popups than at the
+ * start is the refusal.
+ *
+ * Start it before sending, so that a popup already on screen is not taken for
+ * the answer. Calls `onRefused` at most once; the returned function ends the
+ * watch and has to be called when the answer or a timeout came first, because
+ * the watch has no end of its own.
+ *
+ * The popup does not say which call it belongs to: with two calls in flight,
+ * both watches report it.
+ */
+export function watchForRefusal(onRefused: () => void): () => void {
+    const popupsBefore = countErrorPopups();
+    const timer = setInterval(() => {
+        if (countErrorPopups() <= popupsBefore) return;
+        clearInterval(timer);
+        onRefused();
+    }, REFUSAL_CHECK_MS);
+    return () => clearInterval(timer);
 }
 
 /** Calls back for every answered request whose data matches `pattern`; refused ones are dropped. */
