@@ -76,7 +76,9 @@ export default [
         caughtErrorsIgnorePattern: '^_',
       }],
       'no-undef': 'error',
-      'no-redeclare': 'error',
+      // The TypeScript version of the rule: the core one takes the overloads
+      // of a function for a second declaration.
+      '@typescript-eslint/no-redeclare': 'error',
       'no-dupe-keys': 'error',
       'no-dupe-args': 'error',
       'no-unreachable': 'error',

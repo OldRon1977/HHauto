@@ -273,9 +273,7 @@ export function safeNavigateHref(url: string, delay: number = -1): boolean {
 // caller passes an array and the previous Array branch wrote to a
 // numeric-indexed slot which never round-tripped through URL building.
 export function addNutakuSession(togoto: string): string;
-// eslint-disable-next-line no-redeclare
 export function addNutakuSession(togoto: Record<string, unknown>): Record<string, unknown>;
-// eslint-disable-next-line no-redeclare
 export function addNutakuSession(
     togoto: string | Record<string, unknown>,
 ): string | Record<string, unknown> {

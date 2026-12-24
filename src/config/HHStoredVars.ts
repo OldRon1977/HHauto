@@ -1,6 +1,10 @@
 // Registry of all stored variables (settings and temporary state) for HHAuto.
 // Defines each variable's storage type (setting vs. temp), default value,
 // validation regex, UI label, and type. Used by the settings menu and storage layer.
+//
+// New values are declared with defineState (core/state/defineState.ts). The
+// hand-written entries below are the older form of the same thing.
+// spec/config/stateRegistry.spec.ts holds every entry in place.
 import { getTextForUI } from "../Helper/LanguageHelper";
 // A dependency-free leaf, so this stays within ADR-008 rule 2 ("extract shared
 // constants into dependency-free leaf modules") and adds no import cycle --
@@ -8,6 +12,9 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { deleteStoredValue, getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import { clearTimer } from "../Helper/TimerHelper";
+import { defineState } from "../core/state/defineState";
+import { stateRegistry } from "../core/state/stateRegistry";
+import { booleanType, numberType } from "../core/state/stateTypes";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
 // Local copy of PlaceOfPower.cleanTempPopToStart: deletes the temporary POP
@@ -20,24 +27,13 @@ function cleanTempPopToStart() {
     deleteStoredValue(HHStoredVarPrefixKey + TK.PopToStart);
 }
 
-export const HHStoredVars: Record<string, any> = {};
+// The registry itself, under the name the readers know. It already holds
+// settPerTab, which has to come first (core/state/stateRegistry.ts).
+export const HHStoredVars: Record<string, any> = stateRegistry;
 //Settings Vars
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
-//Do not move, has to be first one
-HHStoredVars[HHStoredVarPrefixKey + SK.settPerTab] =
-    {
-    default:"false",
-    storage:"localStorage",
-    HHType:"Setting",
-    valueType:"Boolean",
-    getMenu:true,
-    setMenu:true,
-    menuType:"checked",
-    kobanUsing:false
-};
-// Rest of settings vars
 HHStoredVars[HHStoredVarPrefixKey + SK.autoAff] =
     {
     default:"500000000",
@@ -283,31 +279,11 @@ HHStoredVars[HHStoredVarPrefixKey + SK.autoClubForceStart] =
         clearTimer('nextClubChampionTime');
     }
 };
-HHStoredVars[HHStoredVarPrefixKey + SK.autoContest] =
-    {
-    default:"false",
-    storage:"Storage()",
-    HHType:"Setting",
-    valueType:"Boolean",
-    getMenu:true,
-    setMenu:true,
-    menuType:"checked",
-    kobanUsing: false,
-    newValueFunction: function () {
-        clearTimer('nextContestCollectTime');
-    }
-};
-HHStoredVars[HHStoredVarPrefixKey + SK.compactEndedContests] =
-    {
-    default:"false",
-    storage:"Storage()",
-    HHType:"Setting",
-    valueType:"Boolean",
-    getMenu:true,
-    setMenu:true,
-    menuType:"checked",
-    kobanUsing:false
-};
+defineState({
+    key: SK.autoContest, kind: "setting", type: booleanType, default: false,
+    menu: { onNewValue: () => clearTimer('nextContestCollectTime') },
+});
+defineState({ key: SK.compactEndedContests, kind: "setting", type: booleanType, default: false, menu: {} });
 HHStoredVars[HHStoredVarPrefixKey + SK.autoExp] =
     {
     default:"500000000",
@@ -1131,31 +1107,16 @@ HHStoredVars[HHStoredVarPrefixKey + SK.autoFreeBundlesCollectablesList] =
     HHType:"Setting",
     valueType:"Array"
 };
-HHStoredVars[HHStoredVarPrefixKey + SK.waitforContest] =
-    {
-    default:"true",
-    storage:"Storage()",
-    HHType:"Setting",
-    valueType:"Boolean",
-    getMenu:true,
-    setMenu:true,
-    menuType:"checked",
-    kobanUsing: false,
-    newValueFunction: function () {
-        clearTimer('contestRemainingTime');
-        clearTimer('nextContestTime');
-    }
-};
-HHStoredVars[HHStoredVarPrefixKey + SK.safeSecondsForContest] =
-{
-    default:"120",
-    storage:"Storage()",
-    HHType:"Setting",
-    valueType:"Small Integer",
-    getMenu:true,
-    setMenu:true,
-    menuType:"value"
-};
+defineState({
+    key: SK.waitforContest, kind: "setting", type: booleanType, default: true,
+    menu: {
+        onNewValue: () => {
+            clearTimer('contestRemainingTime');
+            clearTimer('nextContestTime');
+        },
+    },
+});
+defineState({ key: SK.safeSecondsForContest, kind: "setting", type: numberType, default: 120, menu: {} });
 HHStoredVars[HHStoredVarPrefixKey + SK.mousePause] =
     {
     default:"false",

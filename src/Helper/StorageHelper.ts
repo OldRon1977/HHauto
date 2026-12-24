@@ -8,10 +8,9 @@
 // IMPORTANT: getStoredValue / setStoredValue / deleteStoredValue ONLY
 // work for keys that are registered in HHStoredVars. Unregistered keys
 // are silently dropped on write and return undefined on read — no error,
-// no log, just a no-op. When adding a new SK/TK entry in StorageKeys.ts,
-// you MUST also register it in HHStoredVars.ts (with its storage type
-// "localStorage" | "sessionStorage" | "Storage()" and HHType
-// "Setting" | "Temp"), otherwise nothing will be persisted.
+// no log, just a no-op. A new SK/TK entry in StorageKeys.ts MUST also be
+// declared with defineState (core/state/defineState.ts), otherwise nothing
+// will be persisted.
 //
 // Key design decisions:
 //   - Settings use localStorage (survive tab close); temp vars use
@@ -48,6 +47,11 @@ import { ConfigHelper } from "./ConfigHelper";
 // helper does not join HHMenuHelper's import cycles (ARCH-001).
 import { getMenuValues } from "./menu/MenuSettings";
 import { getTextForUI } from "./LanguageHelper";
+import { setStateStore } from "../core/state/defineState";
+
+// The handles defineState returns read and write through the functions below,
+// so they follow the same rules as every string-keyed access.
+setStateStore({ read: getStoredValue, write: setStoredValue, remove: deleteStoredValue });
 
 // setDefaults reference, injected from the boot path (src/index.ts) instead
 // of a static Helper -> Service/StartService import: that edge sat in 127 of

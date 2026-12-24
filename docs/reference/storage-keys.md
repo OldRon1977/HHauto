@@ -30,7 +30,9 @@ read from the code.
 ### Files
 
 - `src/config/StorageKeys.ts` -- the SK and TK constants (the definitions)
-- `src/config/HHStoredVars.ts` -- the registry with defaults, validation and UI metadata
+- `src/core/state/stateRegistry.ts` -- the registry object and the prefix
+- `src/core/state/defineState.ts` -- declares a value: registers it and returns a typed handle (`read`, `write`, `clear`)
+- `src/config/HHStoredVars.ts` -- the entries with defaults, validation and UI metadata; hands out the registry under the name `HHStoredVars`
 - `src/Helper/StorageHelper.ts` -- the storage abstraction layer
 
 ### The prefix system
@@ -96,10 +98,14 @@ a new array setting: use `getStoredArray`, not `getStoredJSON<T[]>(key, [])`.
 
 ### Registration is mandatory
 
-A constant in `StorageKeys.ts` (SK or TK) alone is **not enough**. The matching
-entry in `HHStoredVars.ts` with `storage`, `HHType`, `default` and so on is
-required. A missing registration is silently ignored at runtime -- reading
-returns `undefined`, writing is dropped.
+A constant in `StorageKeys.ts` (SK or TK) alone is **not enough**. The value
+has to be declared with `defineState`; the hand-written entries in
+`HHStoredVars.ts` are the older form of the same thing. A missing registration
+is silently ignored at runtime -- reading returns `undefined`, writing is
+dropped.
+
+`spec/config/stateRegistry.spec.ts` holds a table of every entry. A new, changed
+or removed value changes one line there, and nothing else may.
 
 The `kobanUsing: true` flag on a setting additionally ties it to the global
 switch `SK.spendKobans0`: when the master switch is off, `getStoredValue`

@@ -1,0 +1,51 @@
+// stateRegistry.ts
+//
+// The one list of every value the script stores. Reading, writing, the
+// settings menu, the defaults, the export and "delete all" walk this list; a
+// key that is not in it is ignored on write and undefined on read.
+//
+// Values get in through defineState (defineState.ts). Entries that are still
+// written by hand stand in config/HHStoredVars.ts, which hands out this same
+// object under its old name.
+//
+// This file imports nothing. Modules declare their values while they load, so
+// the list has to exist before any of them, import cycles included.
+
+/** Every stored key starts with this, to stay apart from the game's own keys. */
+export const STATE_KEY_PREFIX: string = "HHAuto_";
+
+/** "Storage()" follows settPerTab: sessionStorage when it is on, else localStorage. */
+export type StateStorage = "localStorage" | "sessionStorage" | "Storage()";
+
+/** One stored value, in the form the menu binding and the storage layer read. */
+export interface StateEntry {
+    storage: StateStorage;
+    /** "Setting" is exported and survives "delete temp vars", "Temp" does not. */
+    HHType: "Setting" | "Temp";
+    default?: string;
+    isValid?: RegExp;
+    valueType?: string;
+    getMenu?: boolean;
+    setMenu?: boolean;
+    menuType?: string;
+    customMenuID?: string;
+    kobanUsing?: boolean;
+    newValueFunction?: () => void;
+    events?: Record<string, (this: HTMLInputElement) => void>;
+}
+
+// settPerTab stands here and not beside the other settings because it has to be
+// the first entry: it decides which storage every "Storage()" key after it
+// uses, and which module declares its values first depends on the import order.
+export const stateRegistry: Record<string, StateEntry> = {
+    [STATE_KEY_PREFIX + "Setting_settPerTab"]: {
+        default: "false",
+        storage: "localStorage",
+        HHType: "Setting",
+        valueType: "Boolean",
+        getMenu: true,
+        setMenu: true,
+        menuType: "checked",
+        kobanUsing: false,
+    },
+};

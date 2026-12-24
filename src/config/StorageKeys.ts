@@ -1,12 +1,14 @@
+import { STATE_KEY_PREFIX } from "../core/state/stateRegistry";
+
 /**
- * Prefix every HHauto key carries. It lives here, in the leaf module, and not
- * in HHStoredVars: that file pulls in LanguageHelper, StorageHelper and
- * TimerHelper, so importing it just to read a string drags a module into
- * their import cycles -- and a cycle can hand a module a binding that is not
- * initialised yet, which crashes at load time.
+ * Prefix every HHauto key carries. It is available here, outside every import
+ * cycle, and not only in HHStoredVars: that file pulls in LanguageHelper,
+ * StorageHelper and TimerHelper, so importing it just to read a string drags a
+ * module into their import cycles -- and a cycle can hand a module a binding
+ * that is not initialised yet, which crashes at load time.
  * HHStoredVars re-exports it, so existing imports keep working.
  */
-export const HHStoredVarPrefixKey: string = "HHAuto_"; // default HHAuto_
+export const HHStoredVarPrefixKey: string = STATE_KEY_PREFIX;
 
 /**
  * Centralized storage key constants.
@@ -19,12 +21,10 @@ export const HHStoredVarPrefixKey: string = "HHAuto_"; // default HHAuto_
  *
  * IMPORTANT: Adding an entry here is NOT enough to make the key work at
  * runtime. StorageHelper.getStoredValue / setStoredValue / deleteStoredValue
- * silently ignore any key that isn't registered in HHStoredVars.ts. When
- * you add a new SK / TK entry below, you MUST also add a matching
- * registration in config/HHStoredVars.ts with the correct storage type
- * ("localStorage" | "sessionStorage" | "Storage()") and HHType
- * ("Setting" | "Temp"), otherwise reads return undefined and writes are
- * dropped without any warning.
+ * silently ignore any key that isn't registered. When you add a new SK / TK
+ * entry below, you MUST also declare the value with defineState
+ * (core/state/defineState.ts), otherwise reads return undefined and writes
+ * are dropped without any warning.
  */
 
 // ── Setting_ keys (user settings) ─────────────────────────────────
