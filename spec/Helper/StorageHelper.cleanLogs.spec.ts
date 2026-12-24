@@ -10,8 +10,8 @@
  * The first call now sacrifices the oldest chunks only; the retry is the one
  * that clears everything.
  */
-import { cleanLogsInStorage } from '../../src/Utils/LogUtils';
-import { appendLog, clearLog, flushLog, readLogText } from '../../src/Utils/LogStore';
+import { cleanLogsInStorage } from '../../src/Helper/StorageHelper';
+import { appendLog, clearLog, flushLog, readLogText } from '../../src/core/log/logStore';
 
 /** Enough lines to fill several chunks, so there is something older to drop. */
 function fillRing(): void {

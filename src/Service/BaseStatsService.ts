@@ -26,7 +26,7 @@
 import { getStoredJSON, setStoredValue } from '../Helper/StorageHelper';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
-import { logHHAuto } from '../Utils/LogUtils';
+import { logHHAuto } from '../core/log/log';
 import { callGame } from '../Utils/Utils';
 import { BlessingService } from './BlessingService';
 import { SkillModelService } from './SkillModelService';

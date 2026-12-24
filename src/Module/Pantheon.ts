@@ -18,7 +18,7 @@ import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { gotoPage } from "../Service/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

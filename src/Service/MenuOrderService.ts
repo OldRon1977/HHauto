@@ -21,7 +21,7 @@ import { setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { isDefaultMenuOrder, resolveMenuOrder } from "../Helper/menu/MenuOrder";
 import { applyMenuOrder, menuAreaIds, visibleMenuAreas } from "../Helper/menu/MenuTabs";
 

@@ -104,7 +104,7 @@ import { nowMs } from '../core/clock';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { fillHHPopUp } from '../Utils/HHPopup';
-import { logHHAuto } from '../Utils/LogUtils';
+import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from '../Utils/Utils';
 
 export interface TeamSelectionActions {

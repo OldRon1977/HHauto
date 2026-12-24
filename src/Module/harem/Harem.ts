@@ -20,7 +20,7 @@ import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { addNutakuSession, gotoPage } from "../../Service/PageNavigationService";
 import { fillHHPopUp } from "../../Utils/HHPopup";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

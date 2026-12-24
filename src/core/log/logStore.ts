@@ -36,8 +36,8 @@
  * module. Keeping it out of that cycle is the point.
  */
 
-import { HHStoredVarPrefixKey, TK } from "../config/StorageKeys";
-import { nowMs } from "../core/clock";
+import { nowMs } from "../clock";
+import { STATE_KEY_PREFIX } from "../state/stateRegistry";
 
 /** Chunks in the ring. The ring shrinks by itself when the browser refuses. */
 const MAX_CHUNKS = 64;
@@ -53,10 +53,10 @@ const FLUSH_MS = 1_000;
  */
 const RECOVERY_DROP_CHUNKS = 2;
 
-// Both computed at call time, never at module scope: a top-level read of
-// the prefix crashes on a circular import.
-const idxKey = () => HHStoredVarPrefixKey + "Temp_LogIdx";
-const chunkKey = (i: number) => HHStoredVarPrefixKey + "Temp_Log" + i;
+const idxKey = () => STATE_KEY_PREFIX + "Temp_LogIdx";
+const chunkKey = (i: number) => STATE_KEY_PREFIX + "Temp_Log" + i;
+/** The one-object log of an older version (see importLegacyLog). */
+const legacyLogKey = () => STATE_KEY_PREFIX + "Temp_Logging";
 
 interface RingIndex {
     /** Chunk currently being appended to. */
@@ -303,7 +303,7 @@ export function clearLog(): void {
     const idx = readIndex();
     for (const i of idx.used) sessionStorage.removeItem(chunkKey(i));
     sessionStorage.removeItem(idxKey());
-    sessionStorage.removeItem(HHStoredVarPrefixKey + TK.Logging);
+    sessionStorage.removeItem(legacyLogKey());
 }
 
 /**
@@ -313,7 +313,7 @@ export function clearLog(): void {
  * would lose exactly the history the user was collecting.
  */
 export function importLegacyLog(): void {
-    const legacyKey = HHStoredVarPrefixKey + TK.Logging;
+    const legacyKey = legacyLogKey();
     const raw = sessionStorage.getItem(legacyKey);
     if (!raw || !raw.startsWith("{")) return;
     const old = parseOr<Record<string, string>>(raw, {});

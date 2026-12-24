@@ -51,7 +51,7 @@ import { EventGirl } from "../model/EventGirl";
 import { LoveRaid } from "../model/LoveRaid";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { AutoLoopContext } from "./AutoLoopContext";
 import { ModuleHandlerDescriptor } from "../model/IModule";
 import { shouldRunStandardHandler } from "./AutoLoop.pure";

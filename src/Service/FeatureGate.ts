@@ -23,7 +23,7 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { Harem } from "../Module/harem/Harem";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { AccountState, GateRequirement, GateVerdict, decideUnlocked } from "./FeatureGate.pure";
 
 export type FeatureName =

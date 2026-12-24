@@ -3,7 +3,7 @@
 // AJAX response interception helpers, and other shared convenience methods.
 import { getStorageItem } from "../Helper/StorageHelper";
 import { safeReload } from "../Service/PageNavigationService";
-import { logHHAuto } from "./LogUtils";
+import { logHHAuto } from "../core/log/log";
 
 export function callItOnce(fn: () => any) {
     var called = false;

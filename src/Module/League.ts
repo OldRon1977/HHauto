@@ -29,7 +29,7 @@ import { decideShouldFight, ShouldFightState, leaguePromotionCutoff } from './Le
 import { kickAutoLoop } from "../Service/AutoLoopKick";
 import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { getHHAjax } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

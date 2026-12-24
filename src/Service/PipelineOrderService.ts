@@ -17,7 +17,7 @@ import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { getStoredJSON, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { resolveOrder, validateOrder } from "./OrderResolver";
 import { safeReload } from "./PageNavigationService";
 import { BlockOrder, BlockRegistry } from "./BlockTypes";

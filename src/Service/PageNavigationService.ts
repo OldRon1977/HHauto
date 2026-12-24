@@ -24,7 +24,7 @@ import { setStoredValue } from "../Helper/StorageHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { queryStringGetParam, url_add_param } from "../Helper/UrlHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from './AjaxTracker';

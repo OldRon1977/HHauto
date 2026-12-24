@@ -1,6 +1,6 @@
 import { BDSMPlayer } from "../model/BDSMPlayer";
 import { BDSMSimu } from "../model/BDSMSimu";
-import { logHHAuto } from '../Utils/LogUtils';
+import { logHHAuto } from '../core/log/log';
 
 export class BDSMHelper {
 

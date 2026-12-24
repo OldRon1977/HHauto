@@ -3,7 +3,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/Helper/
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 import { loadFixture } from "../testHelpers/Fixtures";
-import { logHHAuto } from "../../src/Utils/LogUtils";
+import { logHHAuto } from "../../src/core/log/log";
 
 // PageNavigationService is mocked so the referer juggling in doShopping does
 // not touch window.location. All four commonly-used exports are stubbed
@@ -15,9 +15,9 @@ jest.mock("../../src/Service/PageNavigationService", () => ({
     addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-// LogUtils is mocked so the "no store contents cached yet" / "could not
+// The log is mocked so the "no store contents cached yet" / "could not
 // parse" distinction can be asserted without scraping the real log store.
-jest.mock("../../src/Utils/LogUtils", () => ({
+jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
 }));
 

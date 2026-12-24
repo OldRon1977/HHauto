@@ -22,7 +22,7 @@ import { Pantheon } from "../Module/Pantheon";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from "../model/EventGirl";

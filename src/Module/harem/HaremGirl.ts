@@ -22,7 +22,7 @@ import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../Service/AjaxTracker";
 import { gotoPage, safeReload } from "../../Service/PageNavigationService";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../../config/InputPattern";
 import { SK, TK } from "../../config/StorageKeys";

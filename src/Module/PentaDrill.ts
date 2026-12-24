@@ -20,7 +20,7 @@ import { checkTimer, getSecondsLeft, getTimeLeft, setTimer } from "../Helper/Tim
 import { pInfoRow } from "../Utils/PInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../Service/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { KKPentaDrillOpponents } from "../model/KK/KKPentaDrillOpponents";

@@ -1,7 +1,7 @@
 import { SeasonalEvent } from '../../../src/Module/Events/Seasonal';
 import { ConfigHelper } from '../../../src/Helper/ConfigHelper';
 import { TimeHelper } from '../../../src/Helper/TimeHelper';
-import { logHHAuto } from '../../../src/Utils/LogUtils';
+import { logHHAuto } from '../../../src/core/log/log';
 import { gotoPage } from '../../../src/Service/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft } from '../../../src/Helper/TimerHelper';
@@ -18,7 +18,7 @@ jest.mock("../../../src/Service/PageNavigationService", () => ({
     addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-jest.mock("../../../src/Utils/LogUtils", () => ({
+jest.mock("../../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
 }));
 

@@ -16,7 +16,7 @@
 // When activated for a new version, dismiss counters reset automatically.
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 

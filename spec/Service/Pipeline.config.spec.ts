@@ -126,7 +126,7 @@ jest.mock('../../src/config/StorageKeys', () => ({
   },
 }));
 
-jest.mock('../../src/Utils/LogUtils', () => ({
+jest.mock('../../src/core/log/log', () => ({
   logHHAuto: jest.fn(),
 }));
 

@@ -29,7 +29,7 @@ import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
 import { LEAGUE_SORT } from '../Module/LeagueSortModes';
 import { Troll } from '../Module/Troll';
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { LoveRaid } from '../model/LoveRaid';

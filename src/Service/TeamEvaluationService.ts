@@ -40,7 +40,7 @@
 // the caracs_sum winner.
 
 import { getHHVars } from '../Helper/HHHelper';
-import { logHHAuto } from '../Utils/LogUtils';
+import { logHHAuto } from '../core/log/log';
 import { callGame, getHHAjax } from '../Utils/Utils';
 import { ElementType } from './TeamScoringService';
 

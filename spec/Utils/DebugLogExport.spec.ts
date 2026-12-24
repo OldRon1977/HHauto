@@ -1,4 +1,4 @@
-import { describeTimeZone } from "../../src/Utils/LogUtils";
+import { describeTimeZone } from "../../src/Utils/DebugLogExport";
 
 describe("describeTimeZone", () => {
     it("names the offset from UTC with sign, hours and minutes", () => {

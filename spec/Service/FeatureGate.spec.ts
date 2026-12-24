@@ -3,7 +3,7 @@ import { Harem } from "../../src/Module/harem/Harem";
 import { HeroHelper } from "../../src/Helper/HeroHelper";
 import { ConfigHelper } from "../../src/Helper/ConfigHelper";
 import * as HHHelper from "../../src/Helper/HHHelper";
-import * as LogUtils from "../../src/Utils/LogUtils";
+import * as Log from "../../src/core/log/log";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 /**
@@ -123,7 +123,7 @@ describe("FeatureGate -- what it says about a locked feature", () => {
         MockHelper.mockDomain('www.hentaiheroes.com', '/home.html');
         FeatureGate.forgetReportedState();
         logged = [];
-        jest.spyOn(LogUtils, 'logHHAuto').mockImplementation((...args: unknown[]) => {
+        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
             logged.push(String(args[0]));
         });
     });

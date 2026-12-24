@@ -16,7 +16,7 @@
 //    StartService when the next page renders the "Forbidden" body.
 
 import { nowMs } from "../core/clock";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 
 export const FORBIDDEN_BASE_SECONDS = 60;

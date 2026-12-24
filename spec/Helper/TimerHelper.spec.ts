@@ -14,7 +14,7 @@ jest.mock('../../src/Helper/StorageHelper', () => ({
     setStoredValue: jest.fn(),
 }));
 
-jest.mock('../../src/Utils/LogUtils', () => ({
+jest.mock('../../src/core/log/log', () => ({
     logHHAuto: jest.fn(),
 }));
 

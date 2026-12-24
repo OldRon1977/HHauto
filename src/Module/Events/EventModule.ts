@@ -5,7 +5,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../../Helper/Stor
 import { checkTimerMustExist, clearTimer, getTimeLeft, getTimer, setTimer } from "../../Helper/TimerHelper";
 import { queryStringGetParam } from "../../Helper/UrlHelper";
 import { gotoPage } from "../../Service/PageNavigationService";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";

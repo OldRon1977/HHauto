@@ -8,7 +8,7 @@
 //
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHEnvVariables } from "../config/HHEnvVariables";
 
 export class Club {

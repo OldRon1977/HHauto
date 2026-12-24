@@ -14,7 +14,7 @@ import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { checkTimerMustExist, getTimeLeft, setTimer } from "../Helper/TimerHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { gotoPage } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 

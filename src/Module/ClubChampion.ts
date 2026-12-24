@@ -21,7 +21,7 @@ import {
     AJAX_IDLE_TIMEOUT_MS,
     waitForAjaxIdle,
 } from "../Service/AjaxTracker";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { Champion } from "./Champion";

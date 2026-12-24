@@ -21,7 +21,7 @@ import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
 import { waitForGameAnswer } from "../../Service/AjaxTracker";
 import { gotoPage } from "../../Service/PageNavigationService";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { PassHelper } from "../../Helper/PassHelper";

@@ -9,7 +9,7 @@ import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/Helper/PageHelper";
-import * as LogUtils from "../../../src/Utils/LogUtils";
+import * as Log from "../../../src/core/log/log";
 
 jest.mock("../../../src/Service/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
@@ -121,7 +121,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
         jest.spyOn(ConfigHelper, 'getHHScriptVars').mockImplementation((id: string, logNotFound?: boolean) =>
             id === 'selectorClaimAllRewards' ? '#claim-all' : realVars(id, logNotFound));
         logged = [];
-        jest.spyOn(LogUtils, 'logHHAuto').mockImplementation((...args: unknown[]) => {
+        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
             logged.push(String(args[0]));
         });
         localStorage.clear();

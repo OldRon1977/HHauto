@@ -25,8 +25,8 @@
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { logHHAuto, setBeforeLogHook } from "../Utils/LogUtils";
-import { flushLog } from "../Utils/LogStore";
+import { logHHAuto, setBeforeLogHook } from "../core/log/log";
+import { flushLog } from "../core/log/logStore";
 
 export interface PipeFields {
   ev: string;

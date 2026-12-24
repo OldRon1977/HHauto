@@ -14,7 +14,7 @@ import { convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../Helper/TimerHelper";
 import { gotoPage } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { KKDailyGoal } from "../model/KK/kkDailyGoal";

@@ -17,7 +17,7 @@ import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper } from "../../Helpe
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { setTimer, checkTimer } from "../../Helper/TimerHelper";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { queryStringGetParam } from "../../Helper/UrlHelper";

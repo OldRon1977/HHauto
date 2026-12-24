@@ -1,7 +1,7 @@
 import { getStoredValue } from "../../Helper/StorageHelper";
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 
 export class HaremFilter {

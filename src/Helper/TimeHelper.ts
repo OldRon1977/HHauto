@@ -16,7 +16,7 @@
 
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { hhTimerLocale, timerDefinitions } from "../i18n/empty";
@@ -109,9 +109,6 @@ export class TimeHelper {
  * and the wait is for the rendered data, not for a pause. What follows once
  * the data is there stays with the caller. Places that open tabs differently,
  * and why: docs/reference/mechanics-catalogue.md, section 4.
- *
- * It lives here, beside waitFor, because a file of its own would sit on the
- * import cycle through LogUtils as a new node (deps:circular:check).
  */
 export async function openTab(
     label: string,

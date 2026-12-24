@@ -34,7 +34,7 @@ import type { GirlGearItem, TeamGearGirl } from '../Service/TeamGearService';
 import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamScoringService';
 import { TraitMappings } from '../Service/TraitMappings';
 import { fillHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { callGame, getHHAjax } from "../Utils/Utils";
 import { RESET_COST_PER_POINT, SkillModelService } from '../Service/SkillModelService';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';

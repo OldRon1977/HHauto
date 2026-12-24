@@ -27,7 +27,7 @@ import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../Service/AjaxTracker"
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import {
     logHHAuto
-} from "../Utils/LogUtils";
+} from "../core/log/log";
 import { Labyrinth } from "./Labyrinth";
 import { LABY_DIFFICULTY } from "./LabyrinthDifficulty";
 import {

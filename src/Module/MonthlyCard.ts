@@ -10,7 +10,7 @@
 // Used by: Service/StartService.ts
 //
 import { ConfigHelper } from "../Helper/ConfigHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { Season } from "./Events/Season";
 import { LeagueHelper } from "./League";

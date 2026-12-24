@@ -16,7 +16,7 @@
 //
 // Used by: Every module (via AutoLoop), StartService (timer restoration)
 import { nowMs } from "../core/clock";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { setStoredValue } from "./StorageHelper";

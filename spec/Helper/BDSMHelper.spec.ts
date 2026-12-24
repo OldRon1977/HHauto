@@ -9,7 +9,7 @@ import { BDSMPlayer } from '../../src/model/BDSMPlayer';
 import { loadFixture } from '../testHelpers/Fixtures';
 import { skilledGirls, themedTeam } from '../testHelpers/TeamData';
 
-jest.mock('../../src/Utils/LogUtils', () => ({
+jest.mock('../../src/core/log/log', () => ({
     logHHAuto: jest.fn(),
 }));
 

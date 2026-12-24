@@ -1,5 +1,5 @@
 import { fillHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHEnvVariables, HHKnownEnvironnements } from "../config/HHEnvVariables";
 
 export class ConfigHelper {

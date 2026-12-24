@@ -42,7 +42,7 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../Helper/StorageHelper";
 import { kickAutoLoop } from "../../Service/AutoLoopKick";
 import { fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { pInfoRow } from "../../Utils/PInfoRow";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

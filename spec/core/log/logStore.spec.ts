@@ -1,5 +1,5 @@
-import { appendLog, clearLog, dropOldestChunks, flushLog, importLegacyLog, readLogAsObject, readLogText } from '../../src/Utils/LogStore';
-import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
+import { appendLog, clearLog, dropOldestChunks, flushLog, importLegacyLog, readLogAsObject, readLogText } from '../../../src/core/log/logStore';
+import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 
 describe('LogStore', () => {
     beforeEach(() => {

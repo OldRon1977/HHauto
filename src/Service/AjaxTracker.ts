@@ -41,7 +41,7 @@
 //   (install), and the POST paths of PlaceOfPower, BossBang, Champion,
 //   ClubChampion and Troll.
 import { nowMs } from "../core/clock";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 
 // Shared timing budget for every caller that waits on the game's AJAX before
 // navigating. Keeping the constants here is what stops PageNavigationService

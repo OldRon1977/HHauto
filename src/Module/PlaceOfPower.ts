@@ -25,7 +25,7 @@ import {
 } from "../Service/AjaxTracker";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { gotoPage } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

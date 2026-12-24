@@ -8,8 +8,8 @@ import {
 import { getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
-import { clearLog, readLogAsObject } from '../../src/Utils/LogStore';
-import { logHHAuto } from '../../src/Utils/LogUtils';
+import { clearLog, readLogAsObject } from '../../src/core/log/logStore';
+import { logHHAuto } from '../../src/core/log/log';
 
 function loggedLines(): string[] {
     // The log lives in the ring buffer since 8.10.47; readLogAsObject is the

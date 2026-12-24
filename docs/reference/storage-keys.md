@@ -780,7 +780,7 @@ The debug log no longer lives as one JSON object under `Temp_Logging` but as a
 ring of text blocks. These keys are **deliberately not** registered in
 `HHStoredVars`: they are not state of the script but the logger's own storage,
 and the registry path (`setStoredValue`) clears exactly this log on a quota
-error -- a loop `LogStore` avoids by writing to `sessionStorage` directly.
+error -- a loop `core/log/logStore.ts` avoids by writing to `sessionStorage` directly.
 
 | Key | Storage | Content |
 |---|---|---|

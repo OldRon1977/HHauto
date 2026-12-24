@@ -1,8 +1,8 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
 import { RewardHelper } from '../../src/Helper/RewardHelper';
-import { logHHAuto } from '../../src/Utils/LogUtils';
+import { logHHAuto } from '../../src/core/log/log';
 
-jest.mock("../../src/Utils/LogUtils", () => ({
+jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
 }));
 

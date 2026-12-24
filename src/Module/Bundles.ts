@@ -17,7 +17,7 @@ import { AJAX_IDLE_TIMEOUT_MS } from "../Service/AjaxTracker";
 import { setTimer } from "../Helper/TimerHelper";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { gotoPage } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { classifyExpiryTime, decideExpiryTime, extractTimerText, minScrapedSeconds } from './Bundles.pure';

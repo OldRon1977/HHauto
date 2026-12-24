@@ -23,7 +23,7 @@ import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
 import { TimeHelper } from "../../../src/Helper/TimeHelper";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { setTimer, Timers, getSecondsLeft } from "../../../src/Helper/TimerHelper";
-import * as LogUtils from "../../../src/Utils/LogUtils";
+import * as Log from "../../../src/core/log/log";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
@@ -343,7 +343,7 @@ describe("PathOfAttraction.getRemainingTime", function () {
 
     beforeEach(() => {
         logged = [];
-        jest.spyOn(LogUtils, 'logHHAuto').mockImplementation((...args: unknown[]) => {
+        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
             logged.push(String(args[0]));
         });
         localStorage.clear();

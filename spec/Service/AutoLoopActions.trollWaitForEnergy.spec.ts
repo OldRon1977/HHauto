@@ -77,7 +77,7 @@ jest.mock("../../src/Service/ParanoiaService", () => ({
     ParanoiaService: { checkParanoiaSpendings: jest.fn().mockReturnValue(0) },
 }));
 
-jest.mock("../../src/Utils/LogUtils", () => ({
+jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
 }));
 

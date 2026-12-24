@@ -22,7 +22,7 @@
 import { nowMs } from "../core/clock";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 

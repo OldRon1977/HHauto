@@ -15,7 +15,7 @@
 // Used by: Nearly every Helper and Module that renders UI text.
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHAuto_ToolTips } from "../i18n/empty";
 // Side-effect imports populate HHAuto_ToolTips with translations.
 // The loading order below is what fills the table; keep it.

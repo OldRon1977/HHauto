@@ -21,7 +21,7 @@
 //          Troll module (post-fight navigation)
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { parsePrice } from "./PriceHelper";
 import { ConfigHelper } from "./ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";

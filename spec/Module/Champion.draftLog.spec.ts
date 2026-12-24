@@ -1,4 +1,4 @@
-import * as LogUtils from '../../src/Utils/LogUtils';
+import * as Log from '../../src/core/log/log';
 import { Champion } from '../../src/Module/Champion';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import { setMenuPorts } from '../../src/Helper/menu/MenuPorts';
@@ -43,7 +43,7 @@ describe('Champion draft log line', () => {
     });
 
     it('writes one line with every girl and her state', async () => {
-        const log = jest.spyOn(LogUtils, 'logHHAuto');
+        const log = jest.spyOn(Log, 'logHHAuto');
         Champion.moduleSimChampions();
         $('#updateChampTeamButton').trigger('click');
         jest.advanceTimersByTime(2000);

@@ -8,7 +8,7 @@
 //
 import { nowMs } from "../core/clock";
 import { setStoredValue, getStoredJSON } from "../Helper/StorageHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";

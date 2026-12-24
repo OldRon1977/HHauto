@@ -16,7 +16,7 @@
 // Used by: AutoLoop (page routing), StartService (initial setup),
 //          PageNavigationService (navigation targets),
 //          PlaceOfPower (uses getPopFallbackIndex to detect locked POPs)
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "./ConfigHelper";

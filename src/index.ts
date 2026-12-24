@@ -26,7 +26,7 @@ import { getTextForUI } from "./Helper/LanguageHelper";
 import { getStorageItem, getStoredValue, setStoredValue } from "./Helper/StorageHelper";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
 import { isDisplayedHHPopUp } from "./Utils/HHPopup";
-import { logHHAuto } from "./Utils/LogUtils";
+import { logHHAuto } from "./core/log/log";
 import { KKLoveRaid } from "./model/KK/KKLoveRaid";
 import { KKPentaDrillOpponents } from "./model/KK/KKPentaDrillOpponents";
 import { KKHero } from "./model/KK/KKHero";

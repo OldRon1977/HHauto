@@ -42,7 +42,7 @@ import {
     planTeamGear,
 } from '../Service/TeamGearService';
 import { fillHHPopUp } from '../Utils/HHPopup';
-import { logHHAuto } from '../Utils/LogUtils';
+import { logHHAuto } from '../core/log/log';
 import { callGame, getHHAjax } from '../Utils/Utils';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';

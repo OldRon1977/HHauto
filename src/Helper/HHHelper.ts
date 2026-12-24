@@ -1,4 +1,4 @@
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
 
 function prefixIfNeeded(infoSearched:string){

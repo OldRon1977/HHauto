@@ -17,9 +17,9 @@
 // takes any `.blue_button_L`, not only a button. Moving them here would
 // change what they click.
 //
-// Depends on: LogUtils
+// Depends on: core/log/log
 // Used by: RewardHelper.ts
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 
 export function closeRewardPopupIfAny(logging = true, popupId = ''): boolean {
     const rewardQuery = `div#${popupId != '' ? popupId : 'rewards_popup'} button.blue_button_L:not([disabled]):visible`;

@@ -36,7 +36,7 @@ import { Pantheon } from "../Module/Pantheon";
 import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
 import { checkAndClosePopup } from "../Utils/HHPopup";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

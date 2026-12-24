@@ -13,7 +13,7 @@
 // Used by: index and StartService (boot), the fight and shop modules
 //          (hero stats, class, level), TeamModule, ParanoiaService.
 import { addNutakuSession } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

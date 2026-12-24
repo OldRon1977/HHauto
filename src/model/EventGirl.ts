@@ -3,7 +3,7 @@
 // association, shard count, event timing, and mythic status.
 
 import { queryStringGetParam } from "../Helper/UrlHelper";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { KKEventGirl } from "./KK/KKEventGirl";
 
 export class EventGirl {

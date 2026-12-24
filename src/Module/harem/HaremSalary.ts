@@ -13,7 +13,7 @@ import { getStoredValue } from "../../Helper/StorageHelper";
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../Helper/TimerHelper";
-import { logHHAuto } from "../../Utils/LogUtils";
+import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
 

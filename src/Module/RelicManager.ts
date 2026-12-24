@@ -16,7 +16,7 @@ import { TimeHelper } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import {
     logHHAuto
-} from "../Utils/LogUtils";
+} from "../core/log/log";
 import { safeJsonParse } from "../Utils/Utils";
 
 export class LabyrinthRelic {

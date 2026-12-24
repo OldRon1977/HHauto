@@ -38,9 +38,9 @@
 // Used by: Every module and helper in the project.
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
-import { cleanLogsInStorage, logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../Utils/Utils";
-import { readLogAsObject } from "../Utils/LogStore";
+import { clearLog, dropOldestChunks, readLogAsObject } from "../core/log/logStore";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "./ConfigHelper";
@@ -141,6 +141,45 @@ export function deleteStoredValue(inVarName: string)
     {
         getStorageItem((HHStoredVars as any)[inVarName].storage).removeItem(inVarName);
     }
+}
+
+/**
+ * Make room after a storage write was refused.
+ *
+ * `full` is the caller's second attempt. The first one only sacrifices the
+ * oldest chunks of the log ring: the failing write is a few hundred bytes,
+ * two chunks are 256 KB, and the log is what a bug report is written from.
+ * Measured on a real session -- one quota error on an unrelated key at 09:34
+ * left a log that began at 09:34, five hours short of the run it documented.
+ * Only when that frees nothing, or when the retry fails as well, does the
+ * whole ring go. The league opponent cache, usually the largest temp value
+ * after the log, goes every time.
+ *
+ * Called from setStoredValue's quota-error path, so this function MUST NOT
+ * write to storage itself -- only delete. A write here would hit the same
+ * full storage, throw again and recurse through setStoredValue's catch. The
+ * console gets a one-line breadcrumb instead.
+ */
+export function cleanLogsInStorage(full = false) {
+    const sizeBefore = getLocalStorageSize();
+    let what: string;
+    if (full) {
+        clearLog();
+        what = 'the whole log ring';
+    } else {
+        const dropped = dropOldestChunks();
+        if (dropped > 0) {
+            what = `the ${dropped} oldest log chunk(s)`;
+        } else {
+            // Only the chunk being written to is left, so there is nothing
+            // older to give: the partial path would free nothing and the
+            // caller's retry would fail for the same reason.
+            clearLog();
+            what = 'the whole log ring (nothing older to drop)';
+        }
+    }
+    deleteStoredValue(HHStoredVarPrefixKey + TK.LeagueOpponentList);
+    console.log(`HHAuto: cleanLogsInStorage cleared ${what} and TK.LeagueOpponentList; storage size before clean ${sizeBefore}`);
 }
 
 export function setStoredValue(inVarName: string, inValue: any, retry: boolean=false)
@@ -346,7 +385,7 @@ export function debugDeleteAllVars()
     // Value would honour is in scope, anything else is intentionally
     // out of scope (e.g. game-side localStorage entries the script
     // does not own). TK.Logging is skipped so the debug-delete button leaves a
-    // usable log behind. The log itself lives in the LogStore ring, whose chunk
+    // usable log behind. The log itself lives in the logStore ring, whose chunk
     // keys are deliberately not in the registry, so this loop cannot reach them
     // either; the skip only spares that one key.
     const loggingKey = HHStoredVarPrefixKey + TK.Logging;

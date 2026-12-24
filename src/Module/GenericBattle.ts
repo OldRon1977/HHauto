@@ -15,7 +15,7 @@ import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { randomInterval } from "../core/random";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { gotoPage } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from "../model/EventGirl";

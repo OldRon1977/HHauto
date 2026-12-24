@@ -33,7 +33,7 @@ import { LeagueHelper } from "../Module/League";
 import { Pantheon } from "../Module/Pantheon";
 import { PentaDrill } from "../Module/PentaDrill";
 import { Troll } from "../Module/Troll";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

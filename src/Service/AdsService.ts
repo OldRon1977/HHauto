@@ -32,7 +32,7 @@ import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { setTimer } from "../Helper/TimerHelper";
 import { safeReload } from "./PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 

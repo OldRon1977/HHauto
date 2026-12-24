@@ -6,7 +6,7 @@ import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, setTimer } from "../Helper/TimerHelper";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
-import { logHHAuto } from "../Utils/LogUtils";
+import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";

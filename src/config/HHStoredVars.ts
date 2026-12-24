@@ -587,7 +587,7 @@ defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, defa
 defineState({ key: TK.questRequirement, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.autoLoopTimeMili, kind: "session", type: numberType, default: 1000, storage: "Storage()" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
-// The log of an older version, one object of lines (LogStore.importLegacyLog).
+// The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
 defineState({ key: TK.Debug, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.autoTrollBattleSaveQuest, kind: "session", type: booleanType });
