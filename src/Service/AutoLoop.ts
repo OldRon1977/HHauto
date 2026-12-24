@@ -42,7 +42,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { updateData } from "./InfoService";
 import { isUserPauseActive } from "./MouseService";
-import { isPostInFlight } from './AjaxTracker';
+import { isPostInFlight } from '../game/ajaxTracker';
 import { ParanoiaService } from "./ParanoiaService";
 import { setDefaults } from "./StartService";
 import { AutoLoopContext } from './AutoLoopContext';

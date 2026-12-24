@@ -22,7 +22,7 @@ jest.mock("../../src/core/timers/timers", () => ({
     getTimer: jest.fn(() => 0),
 }));
 
-jest.mock("../../src/Service/AjaxTracker", () => ({
+jest.mock("../../src/game/ajaxTracker", () => ({
     waitForAjaxIdle: jest.fn(() => Promise.resolve(true)),
     AJAX_IDLE_TIMEOUT_MS: 5000,
     AJAX_IDLE_SETTLE_MS: 100,

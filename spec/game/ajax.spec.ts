@@ -1,8 +1,9 @@
 /**
- * Holds what the two timed hh_ajax wrappers do today: the answer on success,
+ * onAjaxResponse and callGame, and the two timed calls built on callGame: the answer on success,
  * null on the error callback, on a throw and after their timeout -- 20 s for
  * TeamGear, 15 s for the team measurement.
  */
+import { callGame, onAjaxResponse } from "../../src/game/ajax";
 import { TeamGear } from "../../src/Module/TeamGear";
 import { TeamEvaluationService } from "../../src/Service/TeamEvaluationService";
 
@@ -10,6 +11,37 @@ type Ajax = (params: Record<string, unknown>, ok: (data: unknown) => void, err?:
 const general = (unsafeWindow.shared as unknown as { general: { hh_ajax?: Ajax } }).general;
 const teamGearCall = (params: Record<string, unknown>): Promise<unknown> =>
     (TeamGear as unknown as { call: (p: Record<string, unknown>) => Promise<unknown> }).call(params);
+
+describe("onAjaxResponse", () => {
+    const answer = (data: string, responseText: string): void => {
+        $(document).trigger('ajaxComplete', [{ responseText }, { data }]);
+    };
+    afterEach(() => { $(document).off('ajaxComplete'); });
+
+    it("hands over a successful answer whose request matches, and drops the others", () => {
+        const seen: unknown[] = [];
+        onAjaxResponse(/action=wanted/, (response) => { seen.push(response); });
+
+        answer('action=other', '{"success":true,"n":1}');
+        answer('action=wanted', '{"success":false,"n":2}');
+        answer('action=wanted', '');
+        answer('action=wanted', '{"success":true,"n":3}');
+
+        expect(seen).toEqual([{ success: true, n: 3 }]);
+    });
+});
+
+describe("callGame", () => {
+    afterEach(() => { delete general.hh_ajax; });
+
+    it("shows the error of a throw to onThrow and resolves with null", async () => {
+        const boom = new Error('boom');
+        general.hh_ajax = () => { throw boom; };
+        const onThrow = jest.fn();
+        await expect(callGame({ action: 'x' }, 1000, onThrow)).resolves.toBeNull();
+        expect(onThrow).toHaveBeenCalledWith(boom);
+    });
+});
 
 describe("timed game calls", () => {
     afterEach(() => {

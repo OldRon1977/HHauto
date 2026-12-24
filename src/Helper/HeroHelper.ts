@@ -14,7 +14,7 @@
 //          (hero stats, class, level), TeamModule, ParanoiaService.
 import { addNutakuSession } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../Utils/Utils";
+import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { KKHero } from "../model/KK/KKHero";

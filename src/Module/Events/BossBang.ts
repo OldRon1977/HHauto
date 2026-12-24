@@ -46,7 +46,7 @@ import {
     awaitServerSettleAfterPost,
     AJAX_IDLE_TIMEOUT_MS,
     AJAX_IDLE_SETTLE_MS,
-} from "../../Service/AjaxTracker";
+} from "../../game/ajaxTracker";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

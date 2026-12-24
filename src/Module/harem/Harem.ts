@@ -21,7 +21,7 @@ import { randomInterval } from "../../core/random";
 import { addNutakuSession, gotoPage } from "../../Service/PageNavigationService";
 import { fillHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
-import { getHHAjax } from "../../Utils/Utils";
+import { getHHAjax } from "../../game/ajax";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { KKHaremGirl } from "../../model/KK/KKHaremGirl";

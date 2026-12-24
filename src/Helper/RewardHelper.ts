@@ -33,7 +33,7 @@ import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "./UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "./RewardPopup";
-import { waitForGameAnswer } from "../Service/AjaxTracker";
+import { waitForGameAnswer } from "../game/ajaxTracker";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';

@@ -7,7 +7,7 @@ import { SK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/Helper/PageHelper";
 import * as Log from "../../../src/core/log/log";
-import * as AjaxTracker from "../../../src/Service/AjaxTracker";
+import * as AjaxTracker from "../../../src/game/ajaxTracker";
 
 jest.mock("../../../src/Service/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),

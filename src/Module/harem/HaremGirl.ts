@@ -19,7 +19,7 @@ import { openTab, TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { Harem } from "./Harem";
-import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../Service/AjaxTracker";
+import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage, safeReload } from "../../Service/PageNavigationService";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";

@@ -63,7 +63,7 @@ import {
     bindMouseEvents
 } from "./MouseService";
 import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
-import { installAjaxTracker, setOnAjaxForbidden } from './AjaxTracker';
+import { installAjaxTracker, setOnAjaxForbidden } from '../game/ajaxTracker';
 import {
     nextForbiddenDelaySeconds,
     nextStreakCount,

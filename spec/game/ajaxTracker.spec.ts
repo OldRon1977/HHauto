@@ -11,7 +11,7 @@ import {
     POST_SETTLE_MIN_MS,
     POST_SETTLE_FACTOR,
     _resetAjaxTrackerForTests,
-} from "../../src/Service/AjaxTracker";
+} from "../../src/game/ajaxTracker";
 import {
     recordForbidden,
     FORBIDDEN_COUNT_KEY,

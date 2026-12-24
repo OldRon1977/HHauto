@@ -10,7 +10,7 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
-import { onAjaxResponse } from "../Utils/Utils";
+import { onAjaxResponse } from "../game/ajax";
 
 export class Spreadsheet {
     static LINK_CLASS = 'hhauto-spreadsheet-link';

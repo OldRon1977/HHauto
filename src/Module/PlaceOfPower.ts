@@ -22,7 +22,7 @@ import {
     awaitServerSettleAfterPost,
     AJAX_IDLE_TIMEOUT_MS,
     AJAX_IDLE_SETTLE_MS,
-} from "../Service/AjaxTracker";
+} from "../game/ajaxTracker";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";

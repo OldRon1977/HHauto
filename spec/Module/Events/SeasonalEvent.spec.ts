@@ -5,7 +5,7 @@ import { logHHAuto } from '../../../src/core/log/log';
 import { gotoPage } from '../../../src/Service/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft } from '../../../src/core/timers/timers';
-import * as AjaxTracker from '../../../src/Service/AjaxTracker';
+import * as AjaxTracker from '../../../src/game/ajaxTracker';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { SK } from '../../../src/config/StorageKeys';
 

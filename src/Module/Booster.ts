@@ -7,7 +7,7 @@ import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
-import { onAjaxResponse } from "../Utils/Utils";
+import { onAjaxResponse } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';

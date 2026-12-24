@@ -2,7 +2,7 @@ import {
     installAjaxTracker,
     waitForGameAnswer,
     _resetAjaxTrackerForTests,
-} from "../../src/Service/AjaxTracker";
+} from "../../src/game/ajaxTracker";
 import { HaremGirl } from "../../src/Module/harem/HaremGirl";
 
 type XhrCtor = new (completeAfterMs?: number) => { open(m: string, u: string): void; send(): void };

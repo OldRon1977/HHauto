@@ -13,7 +13,7 @@ import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { AJAX_IDLE_TIMEOUT_MS } from "../Service/AjaxTracker";
+import { AJAX_IDLE_TIMEOUT_MS } from "../game/ajaxTracker";
 import { setTimer } from "../core/timers/timers";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
 import { gotoPage } from "../Service/PageNavigationService";

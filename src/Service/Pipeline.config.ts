@@ -46,7 +46,7 @@ import { AdsService } from "./AdsService";
 import { ParanoiaService } from "./ParanoiaService";
 import { gotoPage } from "./PageNavigationService";
 import { safeReload } from "./PageNavigationService";
-import { getHHAjax } from "../Utils/Utils";
+import { getHHAjax } from "../game/ajax";
 import { EventGirl } from "../model/EventGirl";
 import { LoveRaid } from "../model/LoveRaid";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

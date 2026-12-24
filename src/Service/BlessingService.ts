@@ -9,7 +9,7 @@
 import { nowMs } from "../core/clock";
 import { setStoredValue, getStoredJSON } from "../core/storage/storage";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../Utils/Utils";
+import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 

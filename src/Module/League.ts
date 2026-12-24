@@ -31,7 +31,7 @@ import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigatio
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
-import { getHHAjax } from "../Utils/Utils";
+import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { BDSMSimu } from "../model/BDSMSimu";

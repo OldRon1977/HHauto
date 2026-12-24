@@ -1,4 +1,4 @@
-// AjaxTracker.ts
+// ajaxTracker.ts
 //
 // XHR tracker plus a global mutex for state-changing /ajax.php POSTs.
 // Installed once at script start.
@@ -71,9 +71,9 @@ export const POST_SETTLE_MIN_MS = 2000;
 export const POST_SETTLE_FACTOR = 4;
 
 // Optional callback invoked when /ajax.php returns HTTP 403. Decoupled
-// via setter to avoid a circular import between AjaxTracker and
-// ForbiddenBackoff (ForbiddenBackoff -> HHStoredVars -> StorageHelper ->
-// HHPopup -> Utils -> PageNavigationService -> AjaxTracker). StartService wires
+// via setter: game/ does not import the backoff above it, and that import
+// would close a cycle (ForbiddenBackoff -> HHStoredVars -> StorageHelper ->
+// HHPopup -> Utils -> PageNavigationService -> ajaxTracker). StartService wires
 // recordForbidden in here right after installAjaxTracker() so the
 // dependency edge runs in the right direction.
 let onAjaxForbidden: (() => void) | null = null;

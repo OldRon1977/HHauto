@@ -23,7 +23,7 @@ import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { getPage } from "../Helper/PageHelper";
-import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../Service/AjaxTracker";
+import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../game/ajaxTracker";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import {
     logHHAuto

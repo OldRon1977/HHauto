@@ -19,7 +19,7 @@ import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } 
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
-import { waitForGameAnswer } from "../../Service/AjaxTracker";
+import { waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

@@ -28,7 +28,7 @@ import { pInfoRow } from "../../Utils/PInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../Service/PageNavigationService";
 import { ParanoiaService } from "../../Service/ParanoiaService";
 import { logHHAuto } from "../../core/log/log";
-import { getHHAjax } from "../../Utils/Utils";
+import { getHHAjax } from "../../game/ajax";
 import { safeJsonParse } from "../../core/json";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";

@@ -75,7 +75,8 @@ const ALLOWED_IN = {
   location: ["game"],
   // ui/ looks up the elements of the script's own menu and popups.
   domQuery: ["game", "ui"],
-  waiting: ["core", "mechanics"],
+  // game/ waits for its own requests and before a navigation, nothing else.
+  waiting: ["core", "game", "mechanics"],
   clock: ["core"],
 };
 

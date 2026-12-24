@@ -105,7 +105,7 @@ import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { fillHHPopUp } from '../Utils/HHPopup';
 import { logHHAuto } from '../core/log/log';
-import { getHHAjax } from '../Utils/Utils';
+import { getHHAjax } from '../game/ajax';
 
 export interface TeamSelectionActions {
     /** availableGirls entry -> GirlData (TeamModule.mapAvailableGirl). */

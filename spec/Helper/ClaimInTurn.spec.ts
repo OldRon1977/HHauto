@@ -1,5 +1,5 @@
 import { RewardHelper } from "../../src/Helper/RewardHelper";
-import * as AjaxTracker from "../../src/Service/AjaxTracker";
+import * as AjaxTracker from "../../src/game/ajaxTracker";
 
 jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),

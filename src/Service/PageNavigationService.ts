@@ -27,7 +27,7 @@ import { queryStringGetParam, url_add_param } from "../Helper/UrlHelper";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from './AjaxTracker';
+import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from '../game/ajaxTracker';
 
 // Module-level mutex: true while a navigation has been scheduled but the
 // browser hasn't fully transitioned yet. Reset implicitly on page reload
@@ -324,7 +324,7 @@ function setLastPageCalled(inPage: string): void {
  * Test-only hook. Resets the module-level mutex and throttle state so
  * each spec can exercise `gotoPage` / `safeReload` / `safeNavigateHref`
  * in isolation without `jest.resetModules()` overhead. Naming follows
- * the convention of `_resetAjaxTrackerForTests` in `AjaxTracker.ts`.
+ * the convention of `_resetAjaxTrackerForTests` in `ajaxTracker.ts`.
  */
 export function _resetPageNavigationServiceForTests(): void {
     navInFlight = false;

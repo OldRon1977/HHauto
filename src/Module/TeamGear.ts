@@ -43,7 +43,7 @@ import {
 } from '../Service/TeamGearService';
 import { fillHHPopUp } from '../Utils/HHPopup';
 import { logHHAuto } from '../core/log/log';
-import { callGame, getHHAjax } from '../Utils/Utils';
+import { callGame, getHHAjax } from '../game/ajax';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 

@@ -14,7 +14,8 @@ import { randomInterval } from "../core/random";
 import { clearTimer } from "../core/timers/timers";
 import { addNutakuSession } from '../Service/PageNavigationService';
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax, isJSON } from "../Utils/Utils";
+import { getHHAjax } from "../game/ajax";
+import { isJSON } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 

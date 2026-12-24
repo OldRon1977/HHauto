@@ -35,7 +35,7 @@ import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamS
 import { TraitMappings } from '../Service/TraitMappings';
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { callGame, getHHAjax } from "../Utils/Utils";
+import { callGame, getHHAjax } from "../game/ajax";
 import { RESET_COST_PER_POINT, SkillModelService } from '../Service/SkillModelService';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

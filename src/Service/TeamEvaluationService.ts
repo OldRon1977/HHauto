@@ -41,7 +41,7 @@
 
 import { getHHVars } from '../Helper/HHHelper';
 import { logHHAuto } from '../core/log/log';
-import { callGame, getHHAjax } from '../Utils/Utils';
+import { callGame, getHHAjax } from '../game/ajax';
 import { ElementType } from './TeamScoringService';
 
 /** Team-side synergy bonus per girl of that element (game payload). */

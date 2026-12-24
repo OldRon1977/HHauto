@@ -1,5 +1,5 @@
 import { getSecondsLeft, setTimer } from '../../src/core/timers/timers';
-import * as AjaxTracker from '../../src/Service/AjaxTracker';
+import * as AjaxTracker from '../../src/game/ajaxTracker';
 
 jest.mock('../../src/Service/PageNavigationService', () => ({
     ...jest.requireActual('../../src/Service/PageNavigationService'),
