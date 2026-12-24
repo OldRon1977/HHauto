@@ -10,7 +10,7 @@
 import { HeroHelper, getHero } from "../Helper/HeroHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
 import { parseBuyList } from "./Market.pure";
-import { randomInterval } from "../Helper/TimeHelper";
+import { randomInterval } from "../core/random";
 import { clearTimer } from "../Helper/TimerHelper";
 import { addNutakuSession } from '../Service/PageNavigationService';
 import { logHHAuto } from "../Utils/LogUtils";

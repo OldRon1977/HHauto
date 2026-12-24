@@ -17,7 +17,9 @@ import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { setTimer } from "../Helper/TimerHelper";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { getPage } from "../Helper/PageHelper";
@@ -293,7 +295,7 @@ export class LabyrinthAuto {
             validate.trigger('click');
             return true;
         }
-        const now = Date.now();
+        const now = nowMs();
         if (LabyrinthAuto.validateBlockedSince === 0) LabyrinthAuto.validateBlockedSince = now;
         if (now - LabyrinthAuto.validateBlockedSince < LabyrinthAuto.VALIDATE_GRACE_MS) return true;
 
@@ -357,7 +359,7 @@ export class LabyrinthAuto {
         if (draws >= LABY_DRAW_LIMIT) {
             logHHAuto(`Labyrinth: ${draws} fights in a row against ${next.target} changed nothing (draw), pausing ${LABY_DRAW_PAUSE_SECONDS / 60} minutes.`);
             setTimer('nextLabyrinthTime', LABY_DRAW_PAUSE_SECONDS);
-            Labyrinth.saveDrawState({ ...EMPTY_LABY_DRAW_STATE, pausedUntil: Date.now() + LABY_DRAW_PAUSE_SECONDS * 1000 });
+            Labyrinth.saveDrawState({ ...EMPTY_LABY_DRAW_STATE, pausedUntil: nowMs() + LABY_DRAW_PAUSE_SECONDS * 1000 });
             return true;
         }
         if (draws > 0) logHHAuto(`Labyrinth: draw ${draws}/${LABY_DRAW_LIMIT} against ${next.target}.`);

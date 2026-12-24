@@ -12,7 +12,7 @@ import { getHHVars } from "../Helper/HHHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { randomInterval } from "../core/random";
 import { checkTimer, getTimeLeft, setTimer } from "../Helper/TimerHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../Helper/UrlHelper";

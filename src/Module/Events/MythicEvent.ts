@@ -9,7 +9,9 @@
 //
 import { getStoredValue } from "../../Helper/StorageHelper";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
-import { convertTimeToInt, randomInterval } from "../../Helper/TimeHelper";
+import { convertTimeToInt } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { clearTimer, setTimer } from "../../Helper/TimerHelper";
 import { logHHAuto } from "../../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
@@ -42,8 +44,8 @@ export class MythicEvent {
         eventList[eventID]["id"] = eventID;
         eventList[eventID]["type"] = hhEvent.eventType;
         eventList[eventID]["isMythic"] = true;
-        eventList[eventID]["seconds_before_end"] = new Date().getTime() + Number(convertTimeToInt(timeLeft)) * 1000;
-        eventList[eventID]["next_refresh"] = new Date().getTime() + refreshTimer * 1000;
+        eventList[eventID]["seconds_before_end"] = nowMs() + Number(convertTimeToInt(timeLeft)) * 1000;
+        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
         eventList[eventID]["isCompleted"] = true;
         const allEventGirlz = hhEventData ? hhEventData.girls as any[] : [];
         for (let currIndex = 0; currIndex < allEventGirlz.length; currIndex++) {

@@ -6,6 +6,7 @@
 //
 // Used by: AutoLoopPageHandlers.ts (Home page), TeamBuilderService.ts, TeamSelectionPopup.ts
 //
+import { nowMs } from "../core/clock";
 import { setStoredValue, getStoredJSON } from "../Helper/StorageHelper";
 import { logHHAuto } from "../Utils/LogUtils";
 import { getHHAjax } from "../Utils/Utils";
@@ -41,7 +42,7 @@ export class BlessingService {
 
     static loadIfExpired(): void {
         const cached = BlessingService.getCached();
-        if (cached && (Date.now() - cached.timestamp) < CACHE_DURATION_MS) {
+        if (cached && (nowMs() - cached.timestamp) < CACHE_DURATION_MS) {
             return;
         }
         BlessingService.fetchAndCache();
@@ -65,7 +66,7 @@ export class BlessingService {
             logHHAuto('BlessingService: raw (500 chars): ' + JSON.stringify(response).substring(0, 500));
 
             const blessingData: BlessingData = {
-                timestamp: Date.now(),
+                timestamp: nowMs(),
                 raw: response,
                 blessedTraits: BlessingService.parseTraits(response),
                 blessedValues: BlessingService.parseBlessedValues(response),
@@ -87,7 +88,7 @@ export class BlessingService {
 
     static isCacheValid(): boolean {
         const cached = BlessingService.getCached();
-        return cached !== null && (Date.now() - cached.timestamp) < CACHE_DURATION_MS;
+        return cached !== null && (nowMs() - cached.timestamp) < CACHE_DURATION_MS;
     }
 
     /**

@@ -21,7 +21,8 @@ import { KKHero } from "../model/KK/KKHero";
 import { ConfigHelper } from './ConfigHelper';
 import { getHHVars } from "./HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "./StorageHelper";
-import { randomInterval } from "./TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 
 // AutoLoop retry kick, injected from the boot path (src/index.ts) instead of
 // a static Helper -> Service/AutoLoop import: that edge routed HeroHelper
@@ -98,7 +99,7 @@ export function doStatUpgrades()
             }
             if ((stats[carac-1]+mult)<=Limit && (money-price)>M && (carac==HeroHelper.getClass() || price<mp/2 || (MainStat+mult)>Limit))
             {
-                const nowTs = Date.now();
+                const nowTs = nowMs();
                 if (lastStatAttempt
                     && (nowTs - lastStatAttempt.ts) < 3000
                     && lastStatAttempt.carac === carac

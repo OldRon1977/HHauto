@@ -1,5 +1,6 @@
 import { getStoredValue } from "../../Helper/StorageHelper";
-import { TimeHelper, randomInterval } from "../../Helper/TimeHelper";
+import { TimeHelper } from "../../Helper/TimeHelper";
+import { randomInterval } from "../../core/random";
 import { logHHAuto } from "../../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 

@@ -37,6 +37,7 @@
 // Used by: AutoLoop.ts (asks it every tick), TeamModule.ts,
 //   TeamSelectionPopup.ts, TeamGear.ts, EquipmentGear.ts
 
+import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
@@ -127,7 +128,7 @@ function runActive(page: string): boolean {
 /** Begin the pause for a zone, or keep the one already running there and
  *  count this as work. Work in the other zone replaces it. */
 export function startWorkPause(zone: WorkZone): void {
-    const now = Date.now();
+    const now = nowMs();
     const state = readState();
     const same = state !== null && state.zone === zone;
     const zoneUrl = isZonePage(zone, getPage()) ? window.location.pathname + window.location.search
@@ -146,7 +147,7 @@ export function startWorkPause(zone: WorkZone): void {
  * the line is what tells the cause in the browser where it happens.
  */
 export function touchWorkPause(source = 'work'): void {
-    const now = Date.now();
+    const now = nowMs();
     if (now - lastTouch < TOUCH_THROTTLE_MS) return;
     const state = readState();
     if (state === null) return;
@@ -163,7 +164,7 @@ export function touchWorkPause(source = 'work'): void {
 export function workPauseReturnToZone(): void {
     const state = readState();
     if (state === null) return;
-    writeState({ ...state, lastActivity: Date.now(), returnToZone: true });
+    writeState({ ...state, lastActivity: nowMs(), returnToZone: true });
 }
 
 /** Whether a pause is stored -- a run asks before it decides where to end. */
@@ -193,7 +194,7 @@ export function workPauseHolds(page: string): boolean {
         $('#hhWorkPause').remove();
         return false;
     }
-    const now = Date.now();
+    const now = nowMs();
     const onZonePage = isZonePage(state.zone, page);
     const active = runActive(page);
     const decision = decideWorkPause({ state, now, onZonePage, runActive: active, idleMs: WORK_PAUSE_IDLE_MS });

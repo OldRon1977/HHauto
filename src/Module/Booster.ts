@@ -2,7 +2,8 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, setTimer } from "../Helper/TimerHelper";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { logHHAuto } from "../Utils/LogUtils";
@@ -127,7 +128,7 @@ export class Booster {
                             // to discover the slots are already filled. The AJAX
                             // payload contains the same equipped_booster data the
                             // market scrape would have read, so the stamp is honest.
-                            setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(Date.now()));
+                            setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
                         }
                         return
                     }
@@ -342,7 +343,7 @@ export class Booster {
         }
 
         setStoredValue(HHStoredVarPrefixKey+TK.boosterStatus, JSON.stringify(boosterStatus));
-        setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(Date.now()));
+        setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
     }
 
     /** TTL for boosterStatus freshness in milliseconds (10 minutes). */
@@ -358,7 +359,7 @@ export class Booster {
         if (!lastUpdateRaw) return false;
         const lastUpdate = parseInt(lastUpdateRaw, 10);
         if (isNaN(lastUpdate)) return false;
-        return (Date.now() - lastUpdate) < Booster.BOOSTER_STATUS_TTL_MS;
+        return (nowMs() - lastUpdate) < Booster.BOOSTER_STATUS_TTL_MS;
     }
 
     /**
@@ -491,7 +492,7 @@ export class Booster {
      * If no activeBoosters are passed, reads from storage.
      */
     static getLongestBoosterRemainingSeconds(activeBoosters?: any[]): number {
-        const now = Math.floor(Date.now() / 1000);
+        const now = Math.floor(nowMs() / 1000);
         if (!activeBoosters) {
             const boosterStatus = Booster.getBoosterFromStorage();
             activeBoosters = boosterStatus.normal.filter((b: any) => b.endAt > now);
@@ -948,7 +949,7 @@ export class Booster {
      * reloaded at the end of the pass to clear it.
      */
     static async dismissMythicConflictPopup(): Promise<boolean> {
-        const deadline = Date.now() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
+        const deadline = nowMs() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
         for (;;) {
             const textEl = Array.from(document.querySelectorAll<HTMLElement>("div.text"))
                 .find((el) => Booster.MYTHIC_CONFLICT_TEXT.test(el.textContent || ""));
@@ -956,7 +957,7 @@ export class Booster {
                 await Booster.closeConflictPopup(textEl);
                 return true;
             }
-            if (Date.now() >= deadline) return false;
+            if (nowMs() >= deadline) return false;
             await new Promise((resolve) => setTimeout(resolve, 400));
         }
     }
@@ -966,8 +967,8 @@ export class Booster {
             ?? textEl.closest<HTMLElement>('[class*="popup"], [id*="popup"], #sliding-popups > *')
             ?? textEl.parentElement;
         const gone = async () => {
-            const until = Date.now() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
-            while (Date.now() < until) {
+            const until = nowMs() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
+            while (nowMs() < until) {
                 if (!textEl.isConnected) return true;
                 await new Promise((resolve) => setTimeout(resolve, 100));
             }
@@ -1119,7 +1120,7 @@ export class Booster {
                 // success:false. Without this the next autoEquipBoosters
                 // tick still treats the status as stale and navigates to
                 // the shop just to confirm what we already wrote here.
-                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(Date.now()));
+                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
                 logHHAuto('Marked ' + booster.name + ' as equipped in storage (server says already equipped)');
             }
         } else {
@@ -1131,7 +1132,7 @@ export class Booster {
                     endAt: serverNow + 8 * 3600 // Assume 8 hours remaining, refreshed on next market visit
                 });
                 setStoredValue(HHStoredVarPrefixKey+TK.boosterStatus, JSON.stringify(boosterStatus));
-                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(Date.now()));
+                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
                 logHHAuto('Marked ' + booster.name + ' as equipped in storage (server says already equipped)');
             }
         }

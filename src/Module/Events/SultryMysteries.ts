@@ -13,7 +13,9 @@ import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval } from "../../Helper/TimeHelper";
+import { convertTimeToInt } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../Helper/TimerHelper";
 import { gotoPage, safeReload } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../Utils/LogUtils";
@@ -75,8 +77,8 @@ export class SultryMysteries {
         eventList[eventID] = {};
         eventList[eventID]["id"] = eventID;
         eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = new Date().getTime() + secondsLeft * 1000;
-        eventList[eventID]["next_refresh"] = new Date().getTime() + refreshTimer * 1000;
+        eventList[eventID]["seconds_before_end"] = nowMs() + secondsLeft * 1000;
+        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
         eventList[eventID]["isCompleted"] = false;
 
         // The grid automation is a pipeline block of its own
@@ -93,7 +95,7 @@ export class SultryMysteries {
             setTimeout(function () { // Wait tab switch and timer init
                 const shopTimeLeft = $('#contains_all #events #shop_tab_container .shop-section .shop-timer span[rel="expires"]').text();
                 setTimer('eventSultryMysteryShopRefresh', Number(convertTimeToInt(shopTimeLeft)) + randomInterval(60, 180));
-                eventList[eventID]["next_shop_refresh"] = new Date().getTime() + Number(shopTimeLeft) * 1000;
+                eventList[eventID]["next_shop_refresh"] = nowMs() + Number(shopTimeLeft) * 1000;
 
                 setTimeout(function () { gridButton.trigger('click'); }, randomInterval(800, 1200));
             }, randomInterval(300, 500));
@@ -294,9 +296,9 @@ export class SultryMysteries {
                     // can't open this square"). One reload reads the board anew;
                     // only a second refusal right after it pauses the grid.
                     const lastReload = Number(getStoredValue(HHStoredVarPrefixKey + TK.smStaleGridReload));
-                    if (!(Date.now() - lastReload < SM_STALE_GRID_RELOAD_WINDOW_MS)) {
+                    if (!(nowMs() - lastReload < SM_STALE_GRID_RELOAD_WINDOW_MS)) {
                         logHHAuto(`Sultry Mysteries: square ${idSquare} did not open, reloading the grid.`);
-                        setStoredValue(HHStoredVarPrefixKey + TK.smStaleGridReload, String(Date.now()));
+                        setStoredValue(HHStoredVarPrefixKey + TK.smStaleGridReload, String(nowMs()));
                         safeReload();
                         return;
                     }

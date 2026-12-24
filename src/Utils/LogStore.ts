@@ -37,6 +37,7 @@
  */
 
 import { HHStoredVarPrefixKey, TK } from "../config/StorageKeys";
+import { nowMs } from "../core/clock";
 
 /** Chunks in the ring. The ring shrinks by itself when the browser refuses. */
 const MAX_CHUNKS = 64;
@@ -323,7 +324,7 @@ export function importLegacyLog(): void {
     // lines get synthetic stamps that keep their order and stay distinct,
     // ending just before now.
     const entries = Object.entries(old);
-    const base = Date.now() - entries.length;
+    const base = nowMs() - entries.length;
     entries.forEach(([key, text], i) => {
         const caller = key.slice(key.lastIndexOf(":") + 1);
         appendLog(base + i, caller || "imported", String(text));

@@ -15,6 +15,7 @@
 //     (used when absence means "not yet initialized", not "ready")
 //
 // Used by: Every module (via AutoLoop), StartService (timer restoration)
+import { nowMs } from "../core/clock";
 import { logHHAuto } from "../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
@@ -29,10 +30,10 @@ export function setTimers(timer: any) {
 
 export function setTimer(name: string, seconds: number)
 {
-    var ND=new Date().getTime() + seconds * 1000;
+    var ND=nowMs() + seconds * 1000;
     Timers[name]=ND;
     setStoredValue(HHStoredVarPrefixKey+TK.Timers, JSON.stringify(Timers));
-    logHHAuto(name+" set to "+TimeHelper.toHHMMSS(ND/1000-new Date().getTimezoneOffset()*60)+' ('+ TimeHelper.toHHMMSS(seconds)+')');
+    logHHAuto(name+" set to "+TimeHelper.toHHMMSS(ND/1000-new Date(nowMs()).getTimezoneOffset()*60)+' ('+ TimeHelper.toHHMMSS(seconds)+')');
 }
 
 
@@ -44,7 +45,7 @@ export function clearTimer(name: string)
 
 export function checkTimer(name: string)
 {
-    if (!Timers[name] || Timers[name]<new Date())
+    if (!Timers[name] || Timers[name]<nowMs())
     {
         return true;
     }
@@ -53,7 +54,7 @@ export function checkTimer(name: string)
 
 export function checkTimerMustExist(name: string)
 {
-    if (Timers[name] && Timers[name]<new Date())
+    if (Timers[name] && Timers[name]<nowMs())
     {
         return true;
     }
@@ -75,7 +76,7 @@ export function getSecondsLeft(name: string)
     {
         return 0;
     }
-    var result = Math.ceil(Timers[name]/1000)-Math.ceil(new Date().getTime()/1000);
+    var result = Math.ceil(Timers[name]/1000)-Math.ceil(nowMs()/1000);
     if (result >0)
     {
         return result;

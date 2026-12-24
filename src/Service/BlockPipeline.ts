@@ -6,6 +6,7 @@
 // used unchanged, so lastActionPerformed continuation keeps working.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
+import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
@@ -147,7 +148,7 @@ function saveMap(key: string, v: Record<string, unknown>): void {
 }
 
 const blockPorts: SchedulerPorts = {
-  now: () => Date.now(),
+  now: () => nowMs(),
   getCurrentPage: () => getPage(),
   isMasterOff: () => getStoredValue(HHStoredVarPrefixKey + SK.master) !== "true",
   isAutoLoopOff: () => getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== "true",

@@ -34,7 +34,9 @@
 import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval } from "../../Helper/TimeHelper";
+import { convertTimeToInt } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { setTimer } from "../../Helper/TimerHelper";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../Service/PageNavigationService";
 import {
@@ -136,8 +138,8 @@ export class BossBang {
         eventList[eventID] = {};
         eventList[eventID]["id"] = eventID;
         eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = new Date().getTime() + Number(convertTimeToInt(timeLeft)) * 1000;
-        eventList[eventID]["next_refresh"] = new Date().getTime() + refreshTimer * 1000;
+        eventList[eventID]["seconds_before_end"] = nowMs() + Number(convertTimeToInt(timeLeft)) * 1000;
+        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
         // Finished means nothing is left to do here this event: the chests
         // are claimed and no team can fight, or the account cannot take part.
         eventList[eventID]["isCompleted"] = step === 'done' || step === 'blocked';
@@ -168,7 +170,7 @@ export class BossBang {
      */
     static isBuildingTeam(): boolean {
         const since = Number(getStoredValue(HHStoredVarPrefixKey + TK.bossBangTeamBuild));
-        return Number.isFinite(since) && since > 0 && Date.now() - since < TEAM_BUILD_MAX_MS;
+        return Number.isFinite(since) && since > 0 && nowMs() - since < TEAM_BUILD_MAX_MS;
     }
 
     /** The Boss Bang event to work on: the open tab, else the first one known. */
@@ -241,11 +243,11 @@ export class BossBang {
             return true;
         }
         logHHAuto("Boss bang: claiming chest " + (button.attr('tier') ?? '?') + ".");
-        const start = Date.now();
+        const start = nowMs();
         button.trigger('click');
         const idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
         releasePostMutex();
-        if (idle) await awaitServerSettleAfterPost(Date.now() - start);
+        if (idle) await awaitServerSettleAfterPost(nowMs() - start);
         return true;
     }
 
@@ -254,7 +256,7 @@ export class BossBang {
         const href = link.attr('href');
         if (!href) return false;
         logHHAuto("Boss bang: building team " + ($(`${BossBang.EVENT_SELECTOR} .boss-bang-team-first-girl`).length + 1) + ".");
-        setStoredValue(HHStoredVarPrefixKey + TK.bossBangTeamBuild, String(Date.now()));
+        setStoredValue(HHStoredVarPrefixKey + TK.bossBangTeamBuild, String(nowMs()));
         safeNavigateHref(addNutakuSession(href) as string);
         return true;
     }
@@ -294,11 +296,11 @@ export class BossBang {
             }
             logHHAuto("Boss bang: confirming the team.");
             deleteStoredValue(HHStoredVarPrefixKey + TK.bossBangTeamBuild);
-            const start = Date.now();
+            const start = nowMs();
             confirm.trigger('click');
             const idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
             releasePostMutex();
-            if (idle) await awaitServerSettleAfterPost(Date.now() - start);
+            if (idle) await awaitServerSettleAfterPost(nowMs() - start);
             return true;
         }
         const placed = $('.team-hexagon .team-member-container[data-girl-id]').length;
@@ -340,11 +342,11 @@ export class BossBang {
                 return true;
             }
             logHHAuto(rewardsButton.length > 0 ? "Boss bang: fight over, OK." : "Boss bang: skipping the fight.");
-            const start = Date.now();
+            const start = nowMs();
             button.first().trigger('click');
             const idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
             releasePostMutex();
-            if (idle) await awaitServerSettleAfterPost(Date.now() - start);
+            if (idle) await awaitServerSettleAfterPost(nowMs() - start);
             return true;
         }
         if (performance.now() > BATTLE_PAGE_STUCK_MS) {

@@ -12,7 +12,9 @@ import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { getSecondsLeft, setTimer } from "../Helper/TimerHelper";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import {
@@ -251,10 +253,10 @@ export class Champion {
                     logHHAuto('Champion: another POST in flight, skipping new-draft click this iteration');
                     return;
                 }
-                const newDraftStart = Date.now();
+                const newDraftStart = nowMs();
                 $(newDraftButtonQuery).trigger('click');
                 const newDraftIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                const newDraftDuration = Date.now() - newDraftStart;
+                const newDraftDuration = nowMs() - newDraftStart;
                 releasePostMutex();
                 if (newDraftIdle) await awaitServerSettleAfterPost(newDraftDuration);
                 else logHHAuto('Champion: new-draft AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
@@ -268,10 +270,10 @@ export class Champion {
                 $('#updateChampTeamButton').removeAttr('disabled').text( getTextForUI("updateChampTeamButton","elementText") +' x'+maxLoops);
                 if ($(confirmDraftButtonQuery).length > 0) {
                     if (acquirePostMutex('champion:confirmDraft')) {
-                        const confirmStart = Date.now();
+                        const confirmStart = nowMs();
                         $(confirmDraftButtonQuery).trigger('click');
                         const confirmIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                        const confirmDuration = Date.now() - confirmStart;
+                        const confirmDuration = nowMs() - confirmStart;
                         releasePostMutex();
                         if (confirmIdle) await awaitServerSettleAfterPost(confirmDuration);
                         else logHHAuto('Champion: confirm AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
@@ -370,7 +372,7 @@ export class Champion {
                 logHHAuto('Champion: another POST in flight, deferring reorder request');
                 return false;
             }
-            const reorderStart = Date.now();
+            const reorderStart = nowMs();
             const result: any = await new Promise((resolve) => {
                 const params = {
                     action: "champion_team_reorder",
@@ -388,7 +390,7 @@ export class Champion {
                     resolve(false);
                 });
             });
-            const reorderDuration = Date.now() - reorderStart;
+            const reorderDuration = nowMs() - reorderStart;
             releasePostMutex();
             await awaitServerSettleAfterPost(reorderDuration);
             return result;
@@ -509,10 +511,10 @@ export class Champion {
                         return true;
                     }
                     logHHAuto("Using ticket");
-                    const ticketStart = Date.now();
+                    const ticketStart = nowMs();
                     $('button[rel=perform].blue_button_L').trigger('click');
                     const ticketIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                    const ticketDuration = Date.now() - ticketStart;
+                    const ticketDuration = nowMs() - ticketStart;
                     releasePostMutex();
                     if (ticketIdle) await awaitServerSettleAfterPost(ticketDuration);
                     else logHHAuto('Champion: ticket AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');

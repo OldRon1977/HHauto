@@ -19,7 +19,9 @@ import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { checkTimer, getTimeLeft, setTimer } from "../Helper/TimerHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../Helper/UrlHelper";
@@ -334,7 +336,7 @@ export class LeagueHelper {
                         // nothing stored). The expiry is stamped here, at write time
                         // -- stamped when the list was loaded, it could run out
                         // before the list was ever written.
-                        opponentsPowerList.expirationDate = Date.now() + expirationSecs * 1000;
+                        opponentsPowerList.expirationDate = nowMs() + expirationSecs * 1000;
                         setStoredValue(HHStoredVarPrefixKey+TK.LeagueOpponentList, JSON.stringify(opponentsPowerList));
                     }
 
@@ -513,10 +515,10 @@ export class LeagueHelper {
     static _getTempLeagueOpponentList() {
         const maxLeagueListDurationSecs = ConfigHelper.getHHScriptVars("LeagueListExpirationSecs");
         const opponentsPowerList = getStoredJSON<any>(HHStoredVarPrefixKey+TK.LeagueOpponentList, {expirationDate:0,opponentsList:[]});
-        if (Object.keys(opponentsPowerList.opponentsList).length === 0 ||  opponentsPowerList.expirationDate < new Date())
+        if (Object.keys(opponentsPowerList.opponentsList).length === 0 ||  opponentsPowerList.expirationDate < nowMs())
         {
             deleteStoredValue(HHStoredVarPrefixKey+TK.LeagueOpponentList);
-            opponentsPowerList.expirationDate = new Date().getTime() + maxLeagueListDurationSecs * 1000;
+            opponentsPowerList.expirationDate = nowMs() + maxLeagueListDurationSecs * 1000;
         } else {
             logHHAuto('Found valid opponent list in storage, reuse it');
         }

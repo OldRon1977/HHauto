@@ -12,7 +12,8 @@ import { TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../Helper/StorageHelper";
-import { randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { TimeHelper } from "../Helper/TimeHelper";
+import { randomInterval } from "../core/random";
 import {
     logHHAuto
 } from "../Utils/LogUtils";

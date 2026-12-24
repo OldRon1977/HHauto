@@ -19,6 +19,7 @@
 // Anti-spam: a hash of the settings data is stored after each
 // successful send. Duplicate submissions are silently skipped
 // (the "Thank you" popup still appears to avoid revealing the check).
+import { nowMs } from "../core/clock";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../Utils/LogUtils";
@@ -86,7 +87,7 @@ export class SurveyService {
         lines.push(`HHAuto Settings Survey`);
         lines.push(`Version: ${version}`);
         lines.push(`Site: ${site}`);
-        lines.push(`Date: ${new Date().toISOString().split('T')[0]}`);
+        lines.push(`Date: ${new Date(nowMs()).toISOString().split('T')[0]}`);
         lines.push(`---`);
 
         // Iterate all SK keys (user settings only)

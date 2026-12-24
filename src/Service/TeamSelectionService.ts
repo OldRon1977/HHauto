@@ -47,6 +47,7 @@
 // Depends on: BDSMHelper.ts (league fight simulation), TeamEvaluationService.ts (synergies)
 // Used by: TeamSelectionPopup.ts
 
+import { nowMs } from '../core/clock';
 import { BDSMHelper, calculateBattleProbabilities } from '../Helper/BDSMHelper';
 import { TeamCaracs, TeamEvaluationService, ElementCounts } from './TeamEvaluationService';
 import { ElementType, GirlData, TeamScoringService } from './TeamScoringService';
@@ -231,7 +232,7 @@ export class TeamSelectionService {
         let current = [...start];
         let currentScore = score(current);
         let rounds = 0;
-        let sliceStart = Date.now();
+        let sliceStart = nowMs();
         for (; rounds < maxRounds; rounds++) {
             let bestIds: number[] | null = null;
             let bestScore = currentScore;
@@ -243,9 +244,9 @@ export class TeamSelectionService {
                     team[pos] = id;
                     const s = score(team);
                     if (s > bestScore * (1 + SAME_SCORE)) { bestScore = s; bestIds = team; }
-                    if (Date.now() - sliceStart >= sliceMs) {
+                    if (nowMs() - sliceStart >= sliceMs) {
                         await TeamSelectionService.yieldToPage();
-                        sliceStart = Date.now();
+                        sliceStart = nowMs();
                     }
                 }
             }
@@ -394,7 +395,7 @@ export class TeamSelectionService {
         let points = 0;
         let wins = 0;
         let fights = 0;
-        let sliceStart = Date.now();
+        let sliceStart = nowMs();
         for (const opponent of opponents) {
             const weight = Math.max(0, Math.min(FIGHTS_PER_OPPONENT, opponent.openFights));
             if (weight === 0) continue;
@@ -402,9 +403,9 @@ export class TeamSelectionService {
             points += weight * result.points;
             wins += weight * result.win;
             fights += weight;
-            if (Date.now() - sliceStart >= sliceMs) {
+            if (nowMs() - sliceStart >= sliceMs) {
                 await TeamSelectionService.yieldToPage();
-                sliceStart = Date.now();
+                sliceStart = nowMs();
             }
         }
         return { points, winChance: fights > 0 ? wins / fights : 0, fights };

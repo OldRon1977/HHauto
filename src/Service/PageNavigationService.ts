@@ -21,7 +21,8 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { queryStringGetParam, url_add_param } from "../Helper/UrlHelper";
 import { logHHAuto } from "../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -144,7 +145,7 @@ function scheduleAfterIdle(
 }
 
 function logBlockedNavigation(prefix: string, detail: string): void {
-    const now = Date.now();
+    const now = nowMs();
     if (now - lastNavBlockedLogAt > NAV_BLOCKED_LOG_INTERVAL_MS) {
         lastNavBlockedLogAt = now;
         logHHAuto(`${prefix}: navigation already in flight, ignoring ${detail}`);
@@ -307,7 +308,7 @@ function recordNavTarget(url: string): void {
         setStoredValue(HHStoredVarPrefixKey + TK.lastNavTarget, JSON.stringify({
             page: isEvent ? ConfigHelper.getHHScriptVars("pagesIDEvent") : parsed.pathname,
             tab: isEvent ? queryStringGetParam(parsed.search, 'tab') || null : null,
-            at: Date.now(),
+            at: nowMs(),
         }));
     } catch { /* a navigation is never held up by its bookkeeping */ }
 }
@@ -315,7 +316,7 @@ function recordNavTarget(url: string): void {
 function setLastPageCalled(inPage: string): void {
     setStoredValue(
         HHStoredVarPrefixKey + TK.LastPageCalled,
-        JSON.stringify({ page: inPage, dateTime: new Date().getTime() }),
+        JSON.stringify({ page: inPage, dateTime: nowMs() }),
     );
 }
 

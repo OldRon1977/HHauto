@@ -13,7 +13,9 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { setTimer } from "../Helper/TimerHelper";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import { isDisplayedHHPopUp, fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
@@ -572,7 +574,7 @@ export class Pachinko {
     static async closePachinkoRewardPopup(maxWaitMs: number = 3000): Promise<void> {
         const popupButtonsVisible = () =>
             $('#rewards_popup button.blue_button_L:visible, #rewards_popup button.purple_button_L:visible').length > 0;
-        const deadline = Date.now() + maxWaitMs;
+        const deadline = nowMs() + maxWaitMs;
         while (true) {
             if (RewardHelper.closeRewardPopupIfAny(false)) {
                 // A reward (or the girl redirect) was handled. A girl popup can
@@ -584,7 +586,7 @@ export class Pachinko {
             // Nothing was closeable this tick. Either there is no popup (the common
             // case, proceed immediately) or a won-girl popup is still animating in
             // and its purple Claim button is not :visible yet (the race).
-            if (!popupButtonsVisible() || Date.now() >= deadline) {
+            if (!popupButtonsVisible() || nowMs() >= deadline) {
                 return;
             }
             await TimeHelper.sleep(randomInterval(150, 300));

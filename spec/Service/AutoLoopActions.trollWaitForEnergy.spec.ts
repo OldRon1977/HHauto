@@ -29,7 +29,6 @@ jest.mock("../../src/Helper/ConfigHelper", () => ({
 
 jest.mock("../../src/Helper/TimeHelper", () => ({
     getLimitTimeBeforeEnd: jest.fn().mockReturnValue(0),
-    randomInterval: jest.fn().mockReturnValue(60),
 }));
 
 jest.mock("../../src/Helper/TimerHelper", () => ({

@@ -14,7 +14,9 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../Helper/StorageHelper";
-import { getLimitTimeBeforeEnd, randomInterval, convertTimeToInt } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, convertTimeToInt } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../Helper/TimerHelper";
 import { resumeAutoLoop } from "../../Service/AutoLoopResume";
 import { logHHAuto } from "../../Utils/LogUtils";
@@ -47,8 +49,8 @@ export class DoublePenetration {
         eventList[eventID] = {};
         eventList[eventID]["id"] = eventID;
         eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = new Date().getTime() + dpRemainingTime * 1000;
-        eventList[eventID]["next_refresh"] = new Date().getTime() + refreshTimer * 1000;
+        eventList[eventID]["seconds_before_end"] = nowMs() + dpRemainingTime * 1000;
+        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
         eventList[eventID]["isCompleted"] = false;
 
         if (getStoredValue(HHStoredVarPrefixKey + SK.autodpEventCollect) === "true" || dpRemainingTime < getLimitTimeBeforeEnd() && getStoredValue(HHStoredVarPrefixKey + SK.autodpEventCollectAll) === "true") {

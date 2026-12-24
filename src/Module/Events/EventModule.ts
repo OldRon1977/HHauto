@@ -8,6 +8,7 @@ import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
+import { nowMs } from "../../core/clock";
 import { EventGirl } from "../../model/EventGirl";
 import { HHEvent, HHEventData } from "../../model/HHEvent";
 import { KKEventGirl } from "../../model/KK/KKEventGirl";
@@ -41,15 +42,15 @@ export class EventModule {
         for (const prop of Object.keys(eventList))
         {
             // seconds_before_end is stored as a millisecond epoch (see the
-            // sub-event modules: new Date().getTime() + X*1000), despite the
-            // "seconds" name. Coerce explicitly and compare against Date.now()
+            // sub-event modules: nowMs() + X*1000), despite the
+            // "seconds" name. Coerce explicitly and compare against nowMs()
             // instead of relying on number<Date valueOf() coercion, which a
             // refactor or an undefined field can silently break. A non-finite
             // value is treated as "not yet expired" here (left in place),
             // matching pruneExpiredEvents -- parseEventPage cleans those up.
             const secondsBeforeEnd = Number(eventList[prop]["seconds_before_end"]);
             if (
-                (Number.isFinite(secondsBeforeEnd) && secondsBeforeEnd < Date.now())
+                (Number.isFinite(secondsBeforeEnd) && secondsBeforeEnd < nowMs())
                 ||
                 (eventList[prop]["type"] === 'mythic' && getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) !=="true")
                 ||
@@ -369,7 +370,7 @@ export class EventModule {
                     const evList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
                     const ev = (evList as Record<string, any>)[inTab];
                     const end = Number(ev?.seconds_before_end);
-                    if (Number.isFinite(end) && end <= Date.now()) {
+                    if (Number.isFinite(end) && end <= nowMs()) {
                         logHHAuto(`Skipping navigation to expired event ${inTab}, dropping stale registry entry.`);
                         EventModule.clearEventData(inTab);
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
@@ -479,7 +480,7 @@ export class EventModule {
     static getEventIDsByType(inType:string):string[] {
         const eventIDs:string[] = [];
         const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
-        const now = Date.now();
+        const now = nowMs();
         const expired = new Set(expiredIds(eventList, now));
         for (const eventID of Object.keys(eventList))
         {
@@ -515,7 +516,7 @@ export class EventModule {
             // Called once, as the script starts on the new page: if a sandbox
             // hides timeOrigin, now is still after the navigation was sent.
             const origin = Number(globalThis.performance?.timeOrigin);
-            loadStart = Number.isFinite(origin) && origin > 0 ? origin : Date.now();
+            loadStart = Number.isFinite(origin) && origin > 0 ? origin : nowMs();
         }
         const target = readNavTarget();
         if (!target) return;
@@ -541,7 +542,7 @@ export class EventModule {
     static reconcileRegistry(): void {
         const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
         const ids = Object.keys(eventList);
-        const expired = expiredIds(eventList, Date.now());
+        const expired = expiredIds(eventList, nowMs());
         for (const id of expired) EventModule.dropEvent(id, "its end time has passed");
 
         if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDHome")) return;
@@ -603,10 +604,10 @@ export class EventModule {
         const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
         if (eventList.hasOwnProperty(inEventID) && !eventList[inEventID]["isCompleted"]) {
             // seconds_before_end is a millisecond epoch (see clearEventData):
-            // compare explicitly against Date.now(). A non-finite value means
+            // compare explicitly against nowMs(). A non-finite value means
             // the entry has no known end and is not considered active.
             const secondsBeforeEnd = Number(eventList[inEventID]["seconds_before_end"]);
-            return Number.isFinite(secondsBeforeEnd) && secondsBeforeEnd > Date.now();
+            return Number.isFinite(secondsBeforeEnd) && secondsBeforeEnd > nowMs();
         }
         return false;
     }
@@ -632,7 +633,7 @@ export class EventModule {
             else
             {
             return (
-                    eventList[inEventID]["next_refresh"]<new Date()
+                    eventList[inEventID]["next_refresh"]<nowMs()
                     ||
                     (hhEvent.isPlusEventMythic && checkTimerMustExist('eventMythicNextWave'))
                     ||
@@ -729,9 +730,9 @@ export class EventModule {
      * initialise it from a stored end-date.
      *
      * UNIT CONTRACT: timerEndDateName MUST reference a storage key holding a
-     * SECONDS epoch (Math.ceil(Date.now()/1000) + remainingSeconds), because
+     * SECONDS epoch (Math.ceil(nowMs()/1000) + remainingSeconds), because
      * the init path computes the remaining time as
-     * `getStoredValue(timerEndDateName) - Date.now()/1000`. Callers that store
+     * `getStoredValue(timerEndDateName) - nowMs()/1000`. Callers that store
      * a millisecond epoch there would arm a wildly wrong timer. Season's
      * SeasonEndDate is written this way (see Season.getRemainingTime).
      *
@@ -782,7 +783,7 @@ export class EventModule {
         {
             if (getStoredValue(timerEndDateName) !== undefined)
             {
-                setTimer(timerName,getStoredValue(timerEndDateName)-(Math.ceil(new Date().getTime())/1000));
+                setTimer(timerName,getStoredValue(timerEndDateName)-(Math.ceil(nowMs())/1000));
             }
         }
     }

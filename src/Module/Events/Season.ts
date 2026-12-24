@@ -19,7 +19,9 @@ import { NumberHelper } from "../../Helper/NumberHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../Helper/StorageHelper";
-import { getLimitTimeBeforeEnd, randomInterval, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, getTimeLeft, setTimer } from "../../Helper/TimerHelper";
 import { pInfoRow } from "../../Utils/PInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../Service/PageNavigationService";
@@ -48,7 +50,7 @@ export class Season {
             setTimer("SeasonRemainingTime",seasonTimer);
             // SeasonEndDate is a SECONDS epoch. EventModule.displayGenericRemainingTime
             // relies on this unit (see its UNIT CONTRACT JSDoc) -- do not switch to ms.
-            setStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate,Math.ceil(new Date().getTime()/1000)+seasonTimer);
+            setStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate,Math.ceil(nowMs()/1000)+seasonTimer);
         }
     }
     static displayRemainingTime()

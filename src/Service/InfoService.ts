@@ -14,6 +14,7 @@
 // only while that event runs.
 //
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
+import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
@@ -97,7 +98,7 @@ export function createPInfo():JQuery<HTMLElement> {
 export function isBossBangRunning(): boolean {
     const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
     return Object.values(eventList).some(event => event?.type === 'bossBang' && !event.isCompleted
-        && !(Number(event.seconds_before_end) < Date.now()));
+        && !(Number(event.seconds_before_end) < nowMs()));
 }
 // PoV / PoG: their end is known once their page was read; an unknown end
 // counts as running.

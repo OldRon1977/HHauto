@@ -12,6 +12,7 @@
  * for sharing in bug reports.
  */
 
+import { nowMs } from "../core/clock";
 import { deleteStoredValue, extractHHVars, getLocalStorageSize, getStorageBreakdown } from "../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
@@ -91,7 +92,7 @@ export function logHHAuto(...args: any[])
 
     const callerName = match[1];
 
-    const currDate = new Date();
+    const currDate = new Date(nowMs());
     // The console keeps the readable stamp; storage gets the compact one.
     const prefix = currDate.toLocaleString()+"."+String(currDate.getMilliseconds()).padStart(3, "0")+":"+callerName;
     var text:any;
@@ -152,14 +153,14 @@ export function saveHHDebugLog()
 {
     var dataToSave: Record<string, any> = {}
 
-    var name='HH_DebugLog_'+Date.now()+'.log';
+    var name='HH_DebugLog_'+nowMs()+'.log';
     dataToSave['HHAuto_browserVersion']=getBrowserData(window.navigator || navigator);
     dataToSave['HHAuto_scriptHandler']=GM_info.scriptHandler+' '+GM_info.version;
     dataToSave['HHAuto_version']=GM_info.script.version;
     dataToSave['HHAuto_HHSite']=window.location.origin;
     // The log's dates are the player's local time without a zone; this says
     // which one, so a line can be matched against server times and UTC.
-    dataToSave['HHAuto_timeZone']=describeTimeZone(new Date());
+    dataToSave['HHAuto_timeZone']=describeTimeZone(new Date(nowMs()));
     dataToSave['HHAuto_storageSize'] = getLocalStorageSize();
     // The line above sums both storages over every key, the game's included,
     // under a name that reads like this script's own footprint. The breakdown

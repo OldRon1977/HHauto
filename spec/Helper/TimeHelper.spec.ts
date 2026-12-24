@@ -1,4 +1,4 @@
-import { TimeHelper, convertTimeToInt, randomInterval } from "../../src/Helper/TimeHelper";
+import { TimeHelper, convertTimeToInt } from "../../src/Helper/TimeHelper";
 
 
 describe("Time Helper", function () {
@@ -18,17 +18,6 @@ describe("Time Helper", function () {
         it("default", function () {
             expect(TimeHelper.debugDate(151220)).toBe('{\"days\":1,\"hours\":18,\"minutes\":0,\"seconds\":20}');
             expect(TimeHelper.debugDate(583260)).toBe('{\"days\":6,\"hours\":18,\"minutes\":1,\"seconds\":0}');
-        });
-    });
-
-    describe("randomInterval", function () {
-        it("Some", function () {
-            let newTime = randomInterval(10, 20);
-            expect(newTime).toBeGreaterThanOrEqual(10)
-            expect(newTime).toBeLessThanOrEqual(20);
-            newTime = randomInterval(60, 120);
-            expect(newTime).toBeGreaterThanOrEqual(60);
-            expect(newTime).toBeLessThanOrEqual(120);
         });
     });
 

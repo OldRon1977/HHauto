@@ -9,7 +9,8 @@
 import { getHero, HeroHelper } from "../../Helper/HeroHelper";
 import { getHHVars, setHHVars } from "../../Helper/HHHelper";
 import { getStoredValue, setStoredValue } from "../../Helper/StorageHelper";
-import { randomInterval } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { queryStringGetParam } from "../../Helper/UrlHelper";
 import { AutoLoopContext } from "../../Service/AutoLoopContext";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../Service/PageNavigationService";
@@ -125,8 +126,8 @@ export class SeasonTargetRun {
             return false;
         }
         if (kiss.kind === 'buy') {
-            if (Date.now() - lastBuyAt >= BUY_SETTLE_MS) {
-                lastBuyAt = Date.now();
+            if (nowMs() - lastBuyAt >= BUY_SETTLE_MS) {
+                lastBuyAt = nowMs();
                 SeasonTargetRun.buyKiss(price);
             }
             ctx.busy = true;
@@ -153,7 +154,7 @@ export class SeasonTargetRun {
             SeasonTarget.end('unreadable');
             return false;
         }
-        writeState({ ...state, pending: { opponentId: String(chosen), mojoBefore: mojo, kissBefore: Season.getEnergy(), at: Date.now() } });
+        writeState({ ...state, pending: { opponentId: String(chosen), mojoBefore: mojo, kissBefore: Season.getEnergy(), at: nowMs() } });
         logHHAuto(`Season target: fighting ${$('.personal_info div.player-name', opponentBlock).text()} (${chosen}).`);
         SeasonTargetRun.leaveFor(ctx, () => safeNavigateHref(addNutakuSession(href) as string));
         return true;

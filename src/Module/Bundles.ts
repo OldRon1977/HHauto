@@ -10,7 +10,9 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval, convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { AJAX_IDLE_TIMEOUT_MS } from "../Service/AjaxTracker";
 import { setTimer } from "../Helper/TimerHelper";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
@@ -79,7 +81,7 @@ export class Bundles {
                     logHHAuto("Error autoFreeBundlesCollect not activated.");
                     return;
                 }
-                if (collectionStartedAt > 0 && Date.now() - collectionStartedAt < WALK_ABANDONED_MS) {
+                if (collectionStartedAt > 0 && nowMs() - collectionStartedAt < WALK_ABANDONED_MS) {
                     logHHAuto("Free bundle collection already running, not starting a second one.");
                     return true;  // busy: a walk is in progress
                 }
@@ -94,7 +96,7 @@ export class Bundles {
                     setTimer('nextFreeBundlesCollectTime', randomInterval(4*60*60,6*60*60));
                     return false;
                 }
-                collectionStartedAt = Date.now();
+                collectionStartedAt = nowMs();
                 logHHAuto("setting autoloop to false");
                 setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
                 const bundleTabsContainerQuery = "#common-popups .payments-wrapper .payment-tabs";

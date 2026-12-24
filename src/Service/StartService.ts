@@ -21,6 +21,7 @@
 // waits for the game's hero data with a bounded retry and reload.
 //
 // Used by: src/index.ts (entry point)
+import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { safeReload } from "./PageNavigationService";
 import { doStatUpgrades } from "../Helper/HeroHelper";
@@ -243,7 +244,7 @@ export function hardened_start()
                     if (!Number.isFinite(prevAt) || prevAt < 0) prevAt = 0;
                 } catch { /* sessionStorage unavailable */ }
 
-                const now = Date.now();
+                const now = nowMs();
                 const count = nextStreakCount(prevCount, prevAt, now);
                 try {
                     sessionStorage.setItem(FORBIDDEN_COUNT_KEY, String(count));
@@ -283,14 +284,14 @@ function start() {
 
     if (unsafeWindow.shared?.Hero === undefined)
     {
-        if (heroRetryCount === 0) heroRetryFirstAt = Date.now();
+        if (heroRetryCount === 0) heroRetryFirstAt = nowMs();
         heroRetryCount++;
         // Diagnostics (issue #1735): record which page the init is stuck on and
         // how long shared.Hero has been missing, so real logs can tell a
         // slow-loading game page apart from a non-game page where Hero never
         // comes -- without needing console access (the game globals are not
         // visible in the DevTools console context).
-        const elapsed = Date.now() - heroRetryFirstAt;
+        const elapsed = nowMs() - heroRetryFirstAt;
         if (heroRetryCount > HERO_MAX_RETRIES) {
             // Issue #1788: the page loaded but never populated the game data
             // object (window.shared.Hero). Instead of freezing until the user
@@ -329,7 +330,7 @@ function start() {
     // line so it is verifiable that shared.Hero was actually found, including
     // how long it took when there were retries.
     if (heroRetryCount > 0) {
-        logHHAuto('Hero object available after ' + heroRetryCount + ' retries (elapsed=' + (Date.now() - heroRetryFirstAt) + 'ms, page=' + location.pathname + ').');
+        logHHAuto('Hero object available after ' + heroRetryCount + ' retries (elapsed=' + (nowMs() - heroRetryFirstAt) + 'ms, page=' + location.pathname + ').');
     } else {
         logHHAuto('Hero object available (page=' + location.pathname + ').');
     }
@@ -697,7 +698,7 @@ function start() {
     }
     if (getStoredJSON(HHStoredVarPrefixKey+TK.LastPageCalled, {page:'', dateTime:0}).page?.indexOf(".html") > 0 )
     {
-        setStoredValue(HHStoredVarPrefixKey+TK.LastPageCalled, JSON.stringify({page:getPage(), dateTime:new Date().getTime()}));
+        setStoredValue(HHStoredVarPrefixKey+TK.LastPageCalled, JSON.stringify({page:getPage(), dateTime:nowMs()}));
     }
     if (getStoredJSON(HHStoredVarPrefixKey+TK.LastPageCalled, {page:'', dateTime:0}).page === ConfigHelper.getHHScriptVars("pagesIDHome"))
     {
@@ -732,7 +733,7 @@ function start() {
     try {
         const last = getStoredJSON(HHStoredVarPrefixKey + TK.LastPageCalled, { page: '', dateTime: 0 });
         const lastTs = typeof last?.dateTime === 'number' ? last.dateTime : 0;
-        if (lastTs > 0 && (Date.now() - lastTs) > COLD_START_THRESHOLD_MS) {
+        if (lastTs > 0 && (nowMs() - lastTs) > COLD_START_THRESHOLD_MS) {
             initialDelayMs = COLD_START_DELAY_MS;
             logHHAuto('Cold start detected (last activity > ' + Math.round(COLD_START_THRESHOLD_MS/1000) + 's ago), delaying first autoLoop by ' + initialDelayMs + 'ms');
         }

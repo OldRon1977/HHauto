@@ -40,6 +40,7 @@
 //   PageNavigationService (idle wait), AutoLoop (tick-gate), StartService
 //   (install), and the POST paths of PlaceOfPower, BossBang, Champion,
 //   ClubChampion and Troll.
+import { nowMs } from "../core/clock";
 import { logHHAuto } from "../Utils/LogUtils";
 
 // Shared timing budget for every caller that waits on the game's AJAX before
@@ -220,8 +221,8 @@ export async function waitForAjaxIdle(
         return true;
     }
 
-    const deadline = Date.now() + timeoutMs;
-    while (pending > 0 && Date.now() < deadline) {
+    const deadline = nowMs() + timeoutMs;
+    while (pending > 0 && nowMs() < deadline) {
         await sleep(50);
     }
 
@@ -263,7 +264,7 @@ export async function waitForGameAnswer(timeoutMs: number = AJAX_IDLE_TIMEOUT_MS
  */
 export function acquirePostMutex(holderName: string = "anonymous"): boolean {
     if (postMutexHeld) {
-        const heldFor = Date.now() - postMutexAcquiredAt;
+        const heldFor = nowMs() - postMutexAcquiredAt;
         if (heldFor > POST_MUTEX_STALE_MS) {
             logHHAuto(
                 '[AjaxTracker] POST mutex stale-released after ' + heldFor +
@@ -276,7 +277,7 @@ export function acquirePostMutex(holderName: string = "anonymous"): boolean {
     }
     postMutexHeld = true;
     postMutexHolder = holderName;
-    postMutexAcquiredAt = Date.now();
+    postMutexAcquiredAt = nowMs();
     return true;
 }
 
@@ -297,7 +298,7 @@ export function isPostInFlight(): boolean {
     if (postMutexHeld) {
         // Stale-lock release path also runs here so AutoLoop is not
         // pinned by a forgotten holder.
-        const heldFor = Date.now() - postMutexAcquiredAt;
+        const heldFor = nowMs() - postMutexAcquiredAt;
         if (heldFor > POST_MUTEX_STALE_MS) {
             logHHAuto(
                 '[AjaxTracker] POST mutex stale-released after ' + heldFor +

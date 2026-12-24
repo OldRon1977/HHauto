@@ -11,7 +11,9 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage, getPopFallbackIndex } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
-import { convertTimeToInt, randomInterval, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { clearTimer, setTimer } from "../Helper/TimerHelper";
 import {
     waitForAjaxIdle,
@@ -213,7 +215,7 @@ export class PlaceOfPower {
                     return true;
                 }
                 const claimedPopId = $(buttonClaimQuery).first().parent().attr('pop_id');
-                const claimStart = Date.now();
+                const claimStart = nowMs();
                 $(buttonClaimQuery).first().trigger('click');
                 logHHAuto("Claimed reward for PoP : " + claimedPopId);
                 // The claim click fires an ajax.php POST. We must wait for
@@ -234,7 +236,7 @@ export class PlaceOfPower {
                     setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
                     return true;
                 }
-                const claimDuration = Date.now() - claimStart;
+                const claimDuration = nowMs() - claimStart;
                 RewardHelper.closeRewardPopupIfAny(); // Will refresh the page
                 // Wait again in case closing the popup itself fires a request.
                 const popupIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);

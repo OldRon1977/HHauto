@@ -100,6 +100,7 @@ import { kickAutoLoop } from '../Service/AutoLoopKick';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
 import { getStoredValue, setStoredValue } from '../Helper/StorageHelper';
+import { nowMs } from '../core/clock';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { fillHHPopUp } from '../Utils/HHPopup';
@@ -612,7 +613,7 @@ export class TeamSelectionPopup {
             info = getTextForUI('teamSelSnapshot', 'elementText')
                 .replace('{fights}', String(snap.opponents.reduce((s, o) => s + o.openFights, 0)))
                 .replace('{opponents}', String(snap.opponents.filter(o => o.openFights > 0).length))
-                .replace('{minutes}', String(Math.max(0, Math.round((Date.now() - snap.timestamp) / 60000))));
+                .replace('{minutes}', String(Math.max(0, Math.round((nowMs() - snap.timestamp) / 60000))));
         }
         const modelState = await TeamSelectionPopup.ensureModel(r.id);
         if (modelState === 'fail') {

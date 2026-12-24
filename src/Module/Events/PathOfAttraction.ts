@@ -14,7 +14,9 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../Helper/StorageHelper";
-import { TimeHelper, randomInterval, convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
+import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
 import { resumeAutoLoop } from "../../Service/AutoLoopResume";
 import { logHHAuto } from "../../Utils/LogUtils";
@@ -81,7 +83,7 @@ export class PathOfAttraction {
         {
             const poATimer = Number(convertTimeToInt(poATimerNodes.text()));
             setTimer("PoARemainingTime",poATimer);
-            setStoredValue(HHStoredVarPrefixKey+TK.PoAEndDate,Math.ceil(new Date().getTime()/1000)+poATimer);
+            setStoredValue(HHStoredVarPrefixKey+TK.PoAEndDate,Math.ceil(nowMs()/1000)+poATimer);
         }
         else if (poATimerNodes.length === 0 && getSecondsLeft("PoARemainingTime") === 0)
         {
@@ -147,8 +149,8 @@ export class PathOfAttraction {
         eventList[eventID] = {};
         eventList[eventID]["id"] = eventID;
         eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = new Date().getTime() + secondsBeforeEnd * 1000;
-        eventList[eventID]["next_refresh"] = new Date().getTime() + refreshTimerPoa * 1000;
+        eventList[eventID]["seconds_before_end"] = nowMs() + secondsBeforeEnd * 1000;
+        eventList[eventID]["next_refresh"] = nowMs() + refreshTimerPoa * 1000;
         eventList[eventID]["isCompleted"] = PathOfAttraction.isCompleted();
     }
 

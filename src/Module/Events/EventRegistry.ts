@@ -12,6 +12,7 @@
 import { deleteStoredValue, getStoredJSON, setStoredValue } from "../../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { TK } from "../../config/StorageKeys";
+import { nowMs } from "../../core/clock";
 
 /**
  * Mark one event as due for a re-read (#1843).
@@ -127,7 +128,7 @@ export function clearNavTarget(): void {
     deleteStoredValue(HHStoredVarPrefixKey + TK.lastNavTarget);
 }
 
-export function markEventGone(eventId: string, now: number = Date.now()): void {
+export function markEventGone(eventId: string, now: number = nowMs()): void {
     const gone = getStoredJSON<Record<string, number>>(HHStoredVarPrefixKey + TK.eventsGone, {});
     gone[eventId] = now;
     const newestFirst = Object.keys(gone).sort((a, b) => gone[b] - gone[a]);

@@ -39,7 +39,9 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../Helper/StorageHelper";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../Helper/TimerHelper";
-import { getLimitTimeBeforeEnd, randomInterval } from "../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
 import { ParanoiaService } from "./ParanoiaService";
 import { gotoPage } from "./PageNavigationService";
@@ -300,7 +302,7 @@ const handleEventParsing: HandlerConfig = {
  * BEFORE this filter runs so the loop terminates and storage stays
  * bounded.
  */
-export function getStaleEventIDs(now: number = Date.now()): string[] {
+export function getStaleEventIDs(now: number = nowMs()): string[] {
   try {
     const storedList = getStoredValue(HHStoredVarPrefixKey + TK.eventsList);
     const eventList = storedList ? JSON.parse(storedList) : {};
@@ -979,11 +981,11 @@ const handleTrollBattle: HandlerConfig = {
     // popup is parsed and raid girl shards are written back (issue #1740).
     if (isGenericBattleResultPage(ctx.currentPage)) return false;
     if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'troll' && ctx.lastActionPerformed !== 'quest') return false;
-    if (Date.now() < trollIdleUntil) return false;
+    if (nowMs() < trollIdleUntil) return false;
     const decision = decideTrollFight(ctx);
     if (!decision.shouldFight) {
       applyIdleTrollMarkers(decision);
-      trollIdleUntil = Date.now() + TROLL_IDLE_RECHECK_MS;
+      trollIdleUntil = nowMs() + TROLL_IDLE_RECHECK_MS;
       return false;
     }
     return true;
@@ -1147,14 +1149,14 @@ const handleQuest: HandlerConfig = {
     // A quest that waits for energy, money or battle power does not start the
     // block. Before, it started every 2-3 s and did nothing: 5,411 times in
     // 4.7 hours in one user log. The waiting branches' marker is written here.
-    if (Date.now() < questIdleUntil) return false;
+    if (nowMs() < questIdleUntil) return false;
     const idle = questIdle(ctx);
     if (idle !== null) {
       if (idle.blocked && getStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked) !== 'true') {
         setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
         logHHAuto('Quest waiting: ' + getStoredValue(HHStoredVarPrefixKey + TK.questRequirement));
       }
-      questIdleUntil = Date.now() + QUEST_IDLE_RECHECK_MS;
+      questIdleUntil = nowMs() + QUEST_IDLE_RECHECK_MS;
       return false;
     }
     return true;
@@ -1910,7 +1912,7 @@ const handleGoHome: HandlerConfig = {
     const lastPageCalled = getStoredJSON(HHStoredVarPrefixKey + TK.LastPageCalled, { page: '', dateTime: 0 });
     if (ctx.currentPage !== lastPageCalled.page) return false;
     const cooldown = ConfigHelper.getHHScriptVars('minSecsBeforeGoHomeAfterActions') as number;
-    if ((new Date().getTime() - lastPageCalled.dateTime) <= cooldown * 1000) return false;
+    if ((nowMs() - lastPageCalled.dateTime) <= cooldown * 1000) return false;
     return true;
   },
   steps: [{

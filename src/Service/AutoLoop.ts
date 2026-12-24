@@ -20,6 +20,7 @@
 // corresponding cooldown timer.
 //
 // Used by: StartService (initial call), self (recursive setTimeout)
+import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../Helper/PageHelper";
@@ -199,16 +200,16 @@ export async function autoLoop()
     };
 
     const userPaused = isUserPauseActive();
-    if (burst && userPaused && Date.now() - lastMousePauseLog >= 2000) {
-        lastMousePauseLog = Date.now();
+    if (burst && userPaused && nowMs() - lastMousePauseLog >= 2000) {
+        lastMousePauseLog = nowMs();
         logHHAuto("Mouse pause active, holding automation.");
     }
     // A long calculation on the page (team selection) holds the actions: the
     // Temp_autoLoop flag only stops the NEXT tick from being scheduled, not
     // this one (AutoLoopHold.ts).
     const heldBy = autoLoopHolder();
-    if (burst && heldBy && Date.now() - lastMousePauseLog >= 2000) {
-        lastMousePauseLog = Date.now();
+    if (burst && heldBy && nowMs() - lastMousePauseLog >= 2000) {
+        lastMousePauseLog = nowMs();
         logHHAuto("Automation held by " + heldBy + ".");
     }
     // The player is working on the team: a pause that outlives the reloads of

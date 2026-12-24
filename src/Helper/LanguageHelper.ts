@@ -13,6 +13,7 @@
 // exporting them as a downloadable text file.
 //
 // Used by: Nearly every Helper and Module that renders UI text.
+import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../Utils/LogUtils";
 import { HHAuto_ToolTips } from "../i18n/empty";
@@ -222,7 +223,7 @@ export function manageTranslationPopUp()
         }
         if (hasTranslation)
         {
-            const name=HtmlIdPrefix+currentLanguage+'_'+Date.now()+'.txt';
+            const name=HtmlIdPrefix+currentLanguage+'_'+nowMs()+'.txt';
             const a = document.createElement('a');
             a.download = name;
             a.href = URL.createObjectURL(new Blob([translation], {type: 'text/plain'}));

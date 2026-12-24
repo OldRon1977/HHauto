@@ -36,6 +36,7 @@
 // and quota-retry contracts.
 //
 // Used by: Every module and helper in the project.
+import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { cleanLogsInStorage, logHHAuto } from "../Utils/LogUtils";
 import { safeJsonParse } from "../Utils/Utils";
@@ -197,7 +198,7 @@ export function extractHHVars(dataToSave: Record<string, any>,extractLog = false
 export function saveHHVarsSettingsAsJSON() {
     const dataToSave: Record<string, any> = {};
     extractHHVars(dataToSave, false, false, true);
-    const name = 'HH_SaveSettings_' + Date.now() + '.json';
+    const name = 'HH_SaveSettings_' + nowMs() + '.json';
     const a = document.createElement('a');
     a.download = name;
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dataToSave)], { type: 'application/json' }));

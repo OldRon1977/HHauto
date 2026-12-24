@@ -12,7 +12,9 @@ import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../Helper/StorageHelper";
-import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd, randomInterval, collectAllDelay } from "../../Helper/TimeHelper";
+import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../Utils/LogUtils";
@@ -30,7 +32,7 @@ export class PathOfGlory {
         {
             const poGTimer = Number(convertTimeToInt($(poGTimerRequest).text()));
             setTimer("PoGRemainingTime",poGTimer);
-            setStoredValue(HHStoredVarPrefixKey+TK.PoGEndDate,Math.ceil(new Date().getTime()/1000)+poGTimer);
+            setStoredValue(HHStoredVarPrefixKey+TK.PoGEndDate,Math.ceil(nowMs()/1000)+poGTimer);
         }
     }
     static displayRemainingTime()

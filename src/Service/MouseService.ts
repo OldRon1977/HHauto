@@ -17,6 +17,7 @@
 // with.
 //
 // Used by: StartService (binds events), AutoLoop (checks the pause)
+import { nowMs } from "../core/clock";
 import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -24,7 +25,7 @@ import { SK, TK } from "../config/StorageKeys";
 // Timestamp of this script execution. Module evaluation happens once per
 // page load (the userscript runs fresh on every navigation), so this
 // approximates the page-load time and is used for the startup grace.
-const SCRIPT_START_TS = Date.now();
+const SCRIPT_START_TS = nowMs();
 
 // Startup grace period: while mouse-pause is enabled, automation is held
 // for this long after each page load so a manual navigation is not
@@ -57,7 +58,7 @@ export function makeMouseBusy(ms: number) {
     clearTimeout(mouseBusyTimeout);
     mouseBusy = true;
     mouseBusyTimeout = setTimeout(function(){mouseBusy = false;}, ms);
-    persistActivity(Date.now());
+    persistActivity(nowMs());
 };
 
 /**
@@ -71,7 +72,7 @@ export function isUserPauseActive(): boolean {
     if (getStoredValue(HHStoredVarPrefixKey + SK.mousePause) !== "true") return false;
     if (mouseBusy) return true;
 
-    const now = Date.now();
+    const now = nowMs();
     const lastActivity = Number(getStoredValue(HHStoredVarPrefixKey + TK.mouseLastActivity));
     if (Number.isFinite(lastActivity) && lastActivity > 0 && now - lastActivity < getMouseTimeout()) {
         return true;

@@ -18,6 +18,7 @@ import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../Helper/TimerHelper";
+import { nowMs } from "../core/clock";
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { gotoPage } from "../Service/PageNavigationService";
 import {
@@ -236,8 +237,8 @@ export class Troll {
     static getProbedTroll(trollId: number): boolean | undefined {
         const seen = getStoredJSON<Record<string, { open: boolean, at: number }>>(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
         const entry = seen[trollId];
-        if (!entry || entry.at > Date.now()) return entry ? false : undefined;
-        if (!entry.open && Date.now() - entry.at > Troll.SIDE_TROLL_RECHECK_MS) return undefined;
+        if (!entry || entry.at > nowMs()) return entry ? false : undefined;
+        if (!entry.open && nowMs() - entry.at > Troll.SIDE_TROLL_RECHECK_MS) return undefined;
         return entry.open;
     }
 
@@ -255,12 +256,12 @@ export class Troll {
             .then((html) => {
                 if (!html) {
                     // No answer: "no" for now, asked again after the retry delay.
-                    remember(false, Date.now() - Troll.SIDE_TROLL_RECHECK_MS + Troll.SIDE_TROLL_RETRY_MS);
+                    remember(false, nowMs() - Troll.SIDE_TROLL_RECHECK_MS + Troll.SIDE_TROLL_RETRY_MS);
                     return;
                 }
                 const open = /var\s+opponent_fighter\s*=/.test(html);
                 logHHAuto(`Troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
-                remember(open, Date.now());
+                remember(open, nowMs());
             })
             .finally(() => { Troll.trollProbe = null; });
     }
@@ -871,7 +872,7 @@ export class Troll {
                             logHHAuto('Troll: another POST in flight, deferring x50 battle');
                             return;
                         }
-                        const x50Start = Date.now();
+                        const x50Start = nowMs();
                         setHHVars('Hero.infos.hc_confirm',true);
                         Booster.resetBattleResponseFlag();
                         battleButtonX50[0].click();
@@ -884,7 +885,7 @@ export class Troll {
                         RewardHelper.ObserveAndGetGirlRewards();
                         await Booster.waitForBattleResponse();
                         const x50Idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                        const x50Duration = Date.now() - x50Start;
+                        const x50Duration = nowMs() - x50Start;
                         releasePostMutex();
                         if (x50Idle) await awaitServerSettleAfterPost(x50Duration);
                         else logHHAuto('Troll: x50 AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
@@ -915,7 +916,7 @@ export class Troll {
                             logHHAuto('Troll: another POST in flight, deferring x10 battle');
                             return;
                         }
-                        const x10Start = Date.now();
+                        const x10Start = nowMs();
                         setHHVars('Hero.infos.hc_confirm',true);
                         Booster.resetBattleResponseFlag();
                         battleButtonX10[0].click();
@@ -928,7 +929,7 @@ export class Troll {
                         RewardHelper.ObserveAndGetGirlRewards();
                         await Booster.waitForBattleResponse();
                         const x10Idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                        const x10Duration = Date.now() - x10Start;
+                        const x10Duration = nowMs() - x10Start;
                         releasePostMutex();
                         if (x10Idle) await awaitServerSettleAfterPost(x10Duration);
                         else logHHAuto('Troll: x10 AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
@@ -976,10 +977,10 @@ export class Troll {
                         logHHAuto('Troll: another POST in flight, deferring single battle');
                         return;
                     }
-                    const battleStart = Date.now();
+                    const battleStart = nowMs();
                     battleButton[0].click();
                     const battleIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                    const battleDuration = Date.now() - battleStart;
+                    const battleDuration = nowMs() - battleStart;
                     releasePostMutex();
                     if (battleIdle) await awaitServerSettleAfterPost(battleDuration);
                     else logHHAuto('Troll: battle AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
@@ -1006,10 +1007,10 @@ export class Troll {
                     logHHAuto('Troll: another POST in flight, deferring single battle (no event)');
                     return;
                 }
-                const battleNoEventStart = Date.now();
+                const battleNoEventStart = nowMs();
                 battleButton[0].click();
                 const battleNoEventIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                const battleNoEventDuration = Date.now() - battleNoEventStart;
+                const battleNoEventDuration = nowMs() - battleNoEventStart;
                 releasePostMutex();
                 if (battleNoEventIdle) await awaitServerSettleAfterPost(battleNoEventDuration);
                 else logHHAuto('Troll: battle (no event) AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');

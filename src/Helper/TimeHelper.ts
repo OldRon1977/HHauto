@@ -14,6 +14,8 @@
 //          InfoService (display remaining times), HaremGirl (waiting for
 //          the game's popups, opening its tabs)
 
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { logHHAuto } from "../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
@@ -79,11 +81,11 @@ export class TimeHelper {
      * without a bound.
      */
     static async waitFor<T>(probe: () => T | null | undefined | false, timeoutMs: number, pollMs = 100): Promise<T | null> {
-        const deadline = Date.now() + timeoutMs;
+        const deadline = nowMs() + timeoutMs;
         for (;;) {
             const value = probe();
             if (value) return value;
-            if (Date.now() >= deadline) return null;
+            if (nowMs() >= deadline) return null;
             await TimeHelper.sleep(pollMs);
         }
     }
@@ -193,10 +195,4 @@ export function collectAllDelay(delay: number, secondsToEnd: number): number {
     if (untilWindow > 0) return Math.min(delay, untilWindow + randomInterval(60, 180));
     if (secondsToEnd > 20 * 60) return Math.min(delay, secondsToEnd - randomInterval(10 * 60, 15 * 60));
     return delay;
-}
-
-
-export function randomInterval(min: number, max: number): number // min and max included
-{
-    return Math.floor(Math.random()*(max-min+1)+min);
 }

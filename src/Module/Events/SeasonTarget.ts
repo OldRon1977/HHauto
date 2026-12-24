@@ -46,6 +46,7 @@ import { logHHAuto } from "../../Utils/LogUtils";
 import { pInfoRow } from "../../Utils/PInfoRow";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
+import { nowMs } from "../../core/clock";
 import { SEASON_TARGET_MAX, SeasonTargetMode, SeasonTargetState, parseTarget, targetProgress } from "./SeasonTarget.pure";
 
 let stylesAdded = false;
@@ -143,7 +144,7 @@ export class SeasonTarget {
     }
 
     static start(mode: SeasonTargetMode, target: number, buyKisses: boolean): void {
-        writeState({ mode, target, buyKisses, wins: 0, fights: 0, since: Date.now() });
+        writeState({ mode, target, buyKisses, wins: 0, fights: 0, since: nowMs() });
         logHHAuto(`Season target: started -- ${target} ${mode}${buyKisses ? ', kisses may be bought' : ''}.`);
         maskHHPopUp();
         if (getStoredValue(HHStoredVarPrefixKey + SK.master) !== 'true') return;
@@ -169,7 +170,7 @@ export class SeasonTarget {
             deleteStoredValue(stateKey());
             return;
         }
-        const result: SeasonTargetState = { ...state, ended: { reason, at: Date.now() } };
+        const result: SeasonTargetState = { ...state, ended: { reason, at: nowMs() } };
         delete result.pending;
         writeState(result);
     }
@@ -178,7 +179,7 @@ export class SeasonTarget {
     static showResult(): void {
         const state = readStored();
         if (!state?.ended) return;
-        if (Date.now() - state.ended.at >= RESULT_SHOWN_MS) {
+        if (nowMs() - state.ended.at >= RESULT_SHOWN_MS) {
             SeasonTarget.dismissResult();
             return;
         }

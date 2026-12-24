@@ -33,7 +33,8 @@ import { HeroHelper } from "../Helper/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigationService";
 import { endWorkPause, isWorkPauseActive, startWorkPause, workPauseReturnToZone } from "../Service/WorkPause";
 import {
@@ -215,8 +216,8 @@ export class EquipmentGear {
                 logHHAuto(`Gear: armor tab ${armorTab.hasClass('active') ? 'open' : 'still closed'} after ${EquipmentGear.armorTabClicks} click(s).`);
                 deleteStoredValue(HHStoredVarPrefixKey + TK.gearReopenArmorTab);
             } else if (armorTab.length > 0 && !armorTab.hasClass('active')) {
-                if (Date.now() - EquipmentGear.armorTabClickedAt >= 1500) {
-                    EquipmentGear.armorTabClickedAt = Date.now();
+                if (nowMs() - EquipmentGear.armorTabClickedAt >= 1500) {
+                    EquipmentGear.armorTabClickedAt = nowMs();
                     EquipmentGear.armorTabClicks++;
                     logHHAuto(`Gear: opening the armor tab after the reload (try ${EquipmentGear.armorTabClicks}).`);
                     armorTab.first().trigger('click');
@@ -325,7 +326,7 @@ export class EquipmentGear {
         if (!Array.isArray(queue) || queue.length === 0) return;
 
         const startedAt = Number(queue[0]?.startedAt) || 0;
-        if (Date.now() - startedAt >= STALE_QUEUE_MS) {
+        if (nowMs() - startedAt >= STALE_QUEUE_MS) {
             EquipmentGear.resumeNavigating = true;
             EquipmentGear.abortRun(profile, `dropping a stale upgrade queue (${queue.length} item(s) left);`
                 + ' the run is no longer on the upgrade page.');
@@ -347,7 +348,7 @@ export class EquipmentGear {
                 return;
             }
             setStoredValue(HHStoredVarPrefixKey + profile.queueKey,
-                JSON.stringify(rest.map(r => ({ ...r, startedAt: Date.now(), tries: 0 }))));
+                JSON.stringify(rest.map(r => ({ ...r, startedAt: nowMs(), tries: 0 }))));
             EquipmentGear.resumeNavigating = true;
             EquipmentGear.gotoUpgradePage(profile, rest[0].id);
             return;
@@ -1003,7 +1004,7 @@ export class EquipmentGear {
         $('#HHGearUpgradeStart').on('click', function () {
             $(this).attr('disabled', 'disabled').css('opacity', '0.5');
             const queue = targets.map(t => ({
-                id: t.id_member_armor, name: t.name, slot: t.slot, startedAt: Date.now(),
+                id: t.id_member_armor, name: t.name, slot: t.slot, startedAt: nowMs(),
             }));
             setStoredValue(HHStoredVarPrefixKey + TK.gearUpgradeQueue, JSON.stringify(queue));
             startWorkPause('gear');
@@ -1071,7 +1072,7 @@ export class EquipmentGear {
             $(this).attr('disabled', 'disabled').css('opacity', '0.5');
             const queue: UpgradeQueueEntry[] = targets.map(target => ({
                 id: target.id, name: `${nameOf(target)} / ${target.name}`, slot: target.slot,
-                startedAt: Date.now(), moneyToKeep: keep,
+                startedAt: nowMs(), moneyToKeep: keep,
             }));
             setStoredValue(HHStoredVarPrefixKey + GIRL_UPGRADE.queueKey, JSON.stringify(queue));
             startWorkPause('team');
@@ -1346,7 +1347,7 @@ export class EquipmentGear {
                     return;
                 }
                 setStoredValue(HHStoredVarPrefixKey + profile.queueKey,
-                    JSON.stringify(rest.map(r => ({ ...r, startedAt: Date.now(), tries: 0 }))));
+                    JSON.stringify(rest.map(r => ({ ...r, startedAt: nowMs(), tries: 0 }))));
                 logHHAuto(`Gear: moving on to ${rest[0].name} (slot ${rest[0].slot}).`);
             };
 
@@ -1448,7 +1449,7 @@ export class EquipmentGear {
 
             const removedId = data?.unequipped_armor?.id_member_armor ?? null;
             swapLog.push({
-                ts: Date.now(),
+                ts: nowMs(),
                 slot: pick.slot,
                 equipped: item.id_member_armor,
                 equippedName: item.name,

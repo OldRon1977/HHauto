@@ -13,6 +13,7 @@
 // Depends on: TeamSelectionService.ts (SnapshotOpponent, openFights)
 // Used by: AutoLoopPageHandlers.ts (writes it), TeamSelectionPopup.ts (reads it)
 
+import { nowMs } from '../core/clock';
 import { getHHVars } from '../Helper/HHHelper';
 import { HeroHelper } from '../Helper/HeroHelper';
 import { getStoredJSON, setStoredValue } from '../Helper/StorageHelper';
@@ -103,7 +104,7 @@ export class LeagueOpponentSnapshot {
             .map(entry => LeagueOpponentSnapshot.fromListEntry(entry))
             .filter((o: SnapshotOpponent | null): o is SnapshotOpponent => o !== null);
         if (opponents.length === 0) return false;
-        const now = Date.now();
+        const now = nowMs();
         const snapshot: OpponentSnapshot = {
             timestamp: now,
             leagueEndsAt: leagueEndsInSec > 0 ? now + leagueEndsInSec * 1000 : 0,
@@ -114,7 +115,7 @@ export class LeagueOpponentSnapshot {
     }
 
     /** The stored snapshot, or null when there is none or it is from another league. */
-    static load(now: number = Date.now()): OpponentSnapshot | null {
+    static load(now: number = nowMs()): OpponentSnapshot | null {
         const snap = getStoredJSON<OpponentSnapshot | null>(HHStoredVarPrefixKey + TK.leagueOpponentSnapshot, null);
         if (!snap || !Array.isArray(snap.opponents) || typeof snap.timestamp !== 'number') return null;
         if (snap.leagueEndsAt > 0 && now > snap.leagueEndsAt) return null;

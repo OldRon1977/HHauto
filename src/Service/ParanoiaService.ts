@@ -12,7 +12,8 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../Helper/TimerHelper";
 import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
@@ -118,7 +119,7 @@ export class ParanoiaService {
         var toNextSwitch;
         const tempNextSwitch = getStoredValue(HHStoredVarPrefixKey + TK.NextSwitch);
         if (tempNextSwitch !== undefined && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
-            toNextSwitch = Number((Number(tempNextSwitch) - new Date().getTime()) / 1000);
+            toNextSwitch = Number((Number(tempNextSwitch) - nowMs()) / 1000);
 
             if (LeagueHelper.isAutoLeagueActivated()) {
                 if (getStoredValue(HHStoredVarPrefixKey + TK.paranoiaLeagueBlocked) === undefined) {
@@ -219,14 +220,14 @@ export class ParanoiaService {
 
         var toNextSwitch;
         var period: any;
-        var n = new Date().getHours();
+        var n = new Date(nowMs()).getHours();
         S1[2].some((x: any) => { if (n < x[0]) { period = x[1]; return true; } return false; });
 
         if (burst) {
             var periods = Object.assign({}, ...S1[1].map((d: any) => ({ [d[0]]: d[1].split('-') })));
 
             const nextSwitchVal = getStoredValue(HHStoredVarPrefixKey + TK.NextSwitch);
-            toNextSwitch = nextSwitchVal ? Number((Number(nextSwitchVal) - new Date().getTime()) / 1000) : randomInterval(Number(periods[period][0]), Number(periods[period][1]));
+            toNextSwitch = nextSwitchVal ? Number((Number(nextSwitchVal) - nowMs()) / 1000) : randomInterval(Number(periods[period][0]), Number(periods[period][1]));
 
             //match mythic new wave with end of sleep
             if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollMythicByPassParanoia) === "true" && getTimer("eventMythicNextWave") !== -1 && toNextSwitch > getSecondsLeft("eventMythicNextWave")) {
@@ -257,7 +258,7 @@ export class ParanoiaService {
             }
 
             if (ParanoiaService.checkParanoiaSpendings() === -1 && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
-                setStoredValue(HHStoredVarPrefixKey + TK.NextSwitch, new Date().getTime() + toNextSwitch * 1000);
+                setStoredValue(HHStoredVarPrefixKey + TK.NextSwitch, nowMs() + toNextSwitch * 1000);
                 ParanoiaService.setParanoiaSpendings();
                 return;
             }

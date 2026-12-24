@@ -15,7 +15,9 @@ import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from "../../Helper/StorageHelper";
-import { randomInterval, TimeHelper } from "../../Helper/TimeHelper";
+import { TimeHelper } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { addNutakuSession, gotoPage } from "../../Service/PageNavigationService";
 import { fillHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../Utils/LogUtils";
@@ -185,7 +187,7 @@ export class Harem {
         function saveHHGirlsAsCSV() {
             var dataToSave="";
             dataToSave = extractHHGirls();
-            var name='HH_GirlData_'+Date.now()+'.csv';
+            var name='HH_GirlData_'+nowMs()+'.csv';
             const a = document.createElement('a')
             a.download = name
             a.href = URL.createObjectURL(new Blob([dataToSave], {type: 'text/plain'}))
@@ -651,7 +653,7 @@ export class Harem {
    
     static HaremSizeNeedsRefresh(inCustomExpi: number)
     {
-        return getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count_date: 0 }).count_date < (new Date().getTime() - inCustomExpi * 1000);
+        return getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count_date: 0 }).count_date < (nowMs() - inCustomExpi * 1000);
     }
 
     static moduleHaremCountMax()
@@ -674,7 +676,7 @@ export class Harem {
         if (Harem.HaremSizeNeedsRefresh(ConfigHelper.getHHScriptVars("HaremMinSizeExpirationSecs"))
             || count > (cached.count || 0))
         {
-            setStoredValue(HHStoredVarPrefixKey + TK.HaremSize, JSON.stringify({ count: count, count_date: new Date().getTime()}));
+            setStoredValue(HHStoredVarPrefixKey + TK.HaremSize, JSON.stringify({ count: count, count_date: nowMs()}));
             logHHAuto("Harem size updated to : " + count);
         }
     }

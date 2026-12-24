@@ -28,7 +28,8 @@
 
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getStoredValue } from "../Helper/StorageHelper";
-import { randomInterval } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { setTimer } from "../Helper/TimerHelper";
 import { safeReload } from "./PageNavigationService";
 import { logHHAuto } from "../Utils/LogUtils";
@@ -81,8 +82,8 @@ export async function captureOpenedWindow(win: WindowOpener, clickFn: () => void
     } as WindowOpener["open"];
     try {
         clickFn();
-        const deadline = Date.now() + timeoutMs;
-        while (!handle && Date.now() < deadline) {
+        const deadline = nowMs() + timeoutMs;
+        while (!handle && nowMs() < deadline) {
             await adsDelay(pollMs);
         }
     } finally {
@@ -163,7 +164,7 @@ export class AdsService {
      *  popup can be attributed to it. */
     static hasRecentAdClick(): boolean {
         return AdsService.lastAdClickAt > 0
-            && Date.now() - AdsService.lastAdClickAt < AdsService.PENDING_CONFIRM_WINDOW_MS;
+            && nowMs() - AdsService.lastAdClickAt < AdsService.PENDING_CONFIRM_WINDOW_MS;
     }
 
     static closeHomeAds() {
@@ -235,11 +236,11 @@ export class AdsService {
      * the wait is generous.
      */
     static async waitForConfirmButton(timeoutMs = 60000, pollMs = 500): Promise<HTMLElement | null> {
-        const deadline = Date.now() + timeoutMs;
+        const deadline = nowMs() + timeoutMs;
         for (;;) {
             const btn = findConfirmButton();
             if (btn) return btn;
-            if (Date.now() >= deadline) return null;
+            if (nowMs() >= deadline) return null;
             await adsDelay(pollMs);
         }
     }
@@ -302,7 +303,7 @@ export class AdsService {
         } catch { /* keep the plain id when the URL does not parse */ }
         logHHAuto("Ads: clicking reward ad ('Try it now', id " + adName + "). "
             + (buttons.length - 1) + " more waiting.");
-        AdsService.lastAdClickAt = Date.now();
+        AdsService.lastAdClickAt = nowMs();
         const handle = await captureOpenedWindow(unsafeWindow as unknown as WindowOpener, () => {
             target.click();
         });

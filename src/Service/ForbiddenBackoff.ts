@@ -15,6 +15,7 @@
 //    schedule a reload itself -- the actual reload still happens in
 //    StartService when the next page renders the "Forbidden" body.
 
+import { nowMs } from "../core/clock";
 import { logHHAuto } from "../Utils/LogUtils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 
@@ -114,7 +115,7 @@ export interface ForbiddenStreakStorage {
  */
 export function recordForbidden(
     storage: ForbiddenStreakStorage | null = defaultStorage(),
-    now: () => number = Date.now,
+    now: () => number = nowMs,
     atStorage: ForbiddenStreakStorage | null = defaultAtStorage(),
 ): number {
     if (!storage) {

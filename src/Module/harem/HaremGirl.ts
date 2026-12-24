@@ -15,7 +15,9 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { parsePrice } from "../../Helper/PriceHelper";
 import { getStoredValue, setStoredValue, getStoredJSON } from "../../Helper/StorageHelper";
-import { openTab, randomInterval, TimeHelper } from "../../Helper/TimeHelper";
+import { openTab, TimeHelper } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../Service/AjaxTracker";
 import { gotoPage, safeReload } from "../../Service/PageNavigationService";
@@ -902,7 +904,7 @@ export class HaremGirl {
                     logHHAuto("No more girls, back to the team page");
                     const pause = getStoredJSON<object>(HHStoredVarPrefixKey + TK.workPause, {});
                     setStoredValue(HHStoredVarPrefixKey + TK.workPause,
-                        JSON.stringify({ ...pause, lastActivity: Date.now(), returnToZone: true }));
+                        JSON.stringify({ ...pause, lastActivity: nowMs(), returnToZone: true }));
                     Harem.clearHaremToolVariables();
                 } else {
                     logHHAuto("No more girls, go back to harem list");

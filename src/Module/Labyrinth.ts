@@ -14,7 +14,9 @@ import { hhMenuSelect } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
-import { TimeHelper, convertTimeToInt, randomInterval } from "../Helper/TimeHelper";
+import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
+import { nowMs } from "../core/clock";
+import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimeLeft } from "../Helper/TimerHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { logHHAuto } from "../Utils/LogUtils";
@@ -79,7 +81,7 @@ export class Labyrinth {
 
     /** True while the labyrinth timer runs out a pause that draws caused. */
     static isPausedForDraws(): boolean {
-        return Labyrinth.readDrawState().pausedUntil > Date.now() && getSecondsLeft('nextLabyrinthTime') > 0;
+        return Labyrinth.readDrawState().pausedUntil > nowMs() && getSecondsLeft('nextLabyrinthTime') > 0;
     }
 
     static getCurrentFloorNumber(): number {

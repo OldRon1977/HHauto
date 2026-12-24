@@ -24,7 +24,8 @@
 
 import { getStoredValue, setStoredValue } from '../Helper/StorageHelper';
 import { getTextForUI } from '../Helper/LanguageHelper';
-import { TimeHelper, randomInterval } from '../Helper/TimeHelper';
+import { TimeHelper } from '../Helper/TimeHelper';
+import { randomInterval } from '../core/random';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
 import { kickAutoLoop } from '../Service/AutoLoopKick';

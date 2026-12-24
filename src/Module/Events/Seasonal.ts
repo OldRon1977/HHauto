@@ -15,7 +15,9 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../Helper/StorageHelper";
-import { convertTimeToInt, getLimitTimeBeforeEnd, randomInterval, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { nowMs } from "../../core/clock";
+import { randomInterval } from "../../core/random";
 import { checkTimer, getSecondsLeft, setTimer } from "../../Helper/TimerHelper";
 import { waitForGameAnswer } from "../../Service/AjaxTracker";
 import { gotoPage } from "../../Service/PageNavigationService";
@@ -48,7 +50,7 @@ export class SeasonalEvent {
         {
             const seasonalEventTimer = Number(convertTimeToInt($(seasonalEventTimerRequest).text()));
             setTimer("SeasonalEventRemainingTime",seasonalEventTimer);
-            setStoredValue(HHStoredVarPrefixKey+TK.SeasonalEventEndDate,Math.ceil(new Date().getTime()/1000)+seasonalEventTimer);
+            setStoredValue(HHStoredVarPrefixKey+TK.SeasonalEventEndDate,Math.ceil(nowMs()/1000)+seasonalEventTimer);
         }
     }
     /**
