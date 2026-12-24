@@ -1,5 +1,3 @@
-import * as fs from "fs";
-import * as path from "path";
 import {
     AdsService,
     captureOpenedWindow,
@@ -24,9 +22,16 @@ jest.mock("../../src/Service/PageNavigationService", () => ({
 }));
 const safeReloadMock = safeReload as jest.Mock;
 
-function loadHtmlFixture(name: string): string {
-    return fs.readFileSync(path.join(__dirname, "..", "fixtures", "ads", `${name}.html`), "utf-8");
-}
+// Home-page reward ads in the game's markup: cross-promo buttons whose onclick
+// calls the game's redirect helper, and the confirm button that shows up after
+// an ad tab is closed, marked with confirm_blue_button (its text is localized).
+const HOME_AD_TILES = `
+<div id="home_ads_root">
+  <button class="blue_text_button small" onclick="shared.hh_crosspromo.redirectToCrosspromo(11, 'https://ad.example/1', 1, 1)">Try it now</button>
+  <button class="blue_text_button small" onclick="shared.hh_crosspromo.redirectToCrosspromo(12, 'https://ad.example/2', 1, 1)">Try it now</button>
+  <button class="blue_text_button small" onclick="shared.hh_crosspromo.redirectToCrosspromo(13, 'https://ad.example/3', 1, 1)">Try it now</button>
+</div>
+<button class="blue_button_L" close_callback="" confirm_blue_button="">OK</button>`;
 
 describe("captureOpenedWindow (window.open wrapper)", () => {
     it("captures the handle the wrapped open returns and restores the original", async () => {
@@ -91,9 +96,9 @@ describe("isElementDisplayed / visible confirm detection", () => {
     });
 });
 
-describe("ad DOM scan (fixture home-ad-tiles)", () => {
+describe("ad DOM scan (home ad tiles)", () => {
     beforeEach(() => {
-        document.body.innerHTML = loadHtmlFixture("home-ad-tiles");
+        document.body.innerHTML = HOME_AD_TILES;
     });
     afterEach(() => {
         document.body.innerHTML = "";
@@ -101,7 +106,7 @@ describe("ad DOM scan (fixture home-ad-tiles)", () => {
 
     it("finds every 'Try it now' cross-promo button", () => {
         const buttons = findAdButtons();
-        // The fixture has three cross-promo ad buttons and one confirm button.
+        // Three cross-promo ad buttons and one confirm button.
         expect(buttons.length).toBe(3);
         buttons.forEach(b => expect(b.getAttribute("onclick")).toContain("redirectToCrosspromo"));
     });
@@ -121,7 +126,7 @@ describe("ad DOM scan (fixture home-ad-tiles)", () => {
         document.body.insertAdjacentHTML("afterbegin",
             `<div id="sliding-popups" style="display: none">`
             + `<div id="crosspromo_show_ad"><button id="hiddenAd" class="blue_text_button small" `
-            + `onclick="shared.hh_crosspromo.redirectToCrosspromo(46, 'https://gamingadlt.com/?offer=6704', 1, 1)">`
+            + `onclick="shared.hh_crosspromo.redirectToCrosspromo(14, 'https://ad.example/hidden', 1, 1)">`
             + `Try it now</button></div></div>`);
 
         expect(findAdButtons().length).toBe(4);

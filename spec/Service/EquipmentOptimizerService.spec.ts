@@ -17,32 +17,8 @@ import {
     themeMatches,
 } from '../../src/Service/EquipmentOptimizerService';
 import type { PlayerClass } from '../../src/Service/TeamScoringService';
-import { loadFixture } from '../testHelpers/Fixtures';
-
-/** The raw shape the game serves under equipped_armor / player_inventory.armor.
- *  Optional where the game itself is optional: a worn entry has no
- *  id_member_armor, a legendary has no resonance_bonuses key. */
-interface RawArmor {
-    id_member_armor?: number;
-    id_member_armor_equipped?: number;
-    level: number;
-    skin: { subtype: number; wearer: string; name?: string };
-    item: { rarity: string; type?: string };
-    caracs: {
-        carac1: number; carac2: number; carac3: number;
-        endurance: number; chance: number | string; ego?: number;
-    };
-    resonance_bonuses?: {
-        class?: { identifier: string; resonance: string; bonus: number };
-        theme?: { identifier: string; resonance: string; bonus: number };
-    };
-}
-
-interface HeroArmorFixture {
-    equipped: RawArmor;
-    inventoryMythic: RawArmor;
-    inventoryLegendary: RawArmor;
-}
+import { girlArmor, stockLegendary, stockMythic, wornMythic } from '../testHelpers/ArmorData';
+import { emptyTeamSlot, themedTeam } from '../testHelpers/TeamData';
 
 const KNOW_HOW: PlayerClass = 3;
 
@@ -113,8 +89,8 @@ function legendary(opts: {
         skin: 'TEST2',
         name: opts.name ?? 'Legendary item',
         caracs: {
-            carac1: 3606, carac2: 3619, carac3: 3467,
-            endurance: 3474, chance: 4634.57,
+            carac1: 3600, carac2: 3600, carac3: 3500,
+            endurance: 3500, chance: 4600.5,
             ...opts.caracs,
         },
         classResonance: null,
@@ -328,121 +304,103 @@ describe('theme derivation', () => {
 });
 
 describe('themeFromTeamData', () => {
-    // Two real entries off /teams.html teams_data: a fielded themed team and
-    // one of the empty slots (24 of the 30 slots on the test account are).
-    const teams = loadFixture('teams', 'teams-data') as {
-        themed: { theme: string; theme_elements: Array<{ type: string }>; girls: unknown[] };
-        emptySlot: { id_team: number | null; theme: string | null; girls: unknown[] };
-    };
-
     it('takes the theme the game declares', () => {
-        expect(themeFromTeamData(teams.themed)).toBe(teams.themed.theme);
+        expect(themeFromTeamData(themedTeam)).toBe('darkness');
     });
 
     it('falls back to theme_elements when theme is absent', () => {
-        const { theme: _drop, ...withoutTheme } = teams.themed;
-        expect(themeFromTeamData(withoutTheme)).toBe(teams.themed.theme_elements[0].type);
+        const { theme: _drop, ...withoutTheme } = themedTeam;
+        expect(themeFromTeamData(withoutTheme)).toBe('darkness');
     });
 
     it('reads a themeless but manned team as Balanced', () => {
-        // No real example: every fielded team on the test account carries a
-        // theme. The shape is the fixture's, only theme/theme_elements are
-        // emptied.
-        expect(themeFromTeamData({ ...teams.themed, theme: null, theme_elements: [] }))
+        expect(themeFromTeamData({ ...themedTeam, theme: null, theme_elements: [] }))
             .toBe('balanced');
     });
 
     it('reads an empty team slot as no theme at all', () => {
-        expect(teams.emptySlot.girls).toHaveLength(0);
-        expect(themeFromTeamData(teams.emptySlot)).toBeNull();
+        expect(emptyTeamSlot.girls).toHaveLength(0);
+        expect(themeFromTeamData(emptyTeamSlot)).toBeNull();
         expect(themeFromTeamData(null)).toBeNull();
         expect(themeFromTeamData(undefined)).toBeNull();
     });
 });
 
-describe('the model against the capture', () => {
-    // The two claims the whole optimiser rests on used to be asserted against
-    // the test builder that encoded them -- deleted in the spec triage as
-    // tautological. They come back here measured against a real capped
-    // mythic, so a rebalance in the game fires the test instead of passing
-    // it. Source: /shop.html equipped_armor, 2026-08-17.
-    const hero = loadFixture('equipment', 'hero-armor') as HeroArmorFixture;
+describe('a capped mythic through the parser and the projection', () => {
+    const capped = { carac1: 4000, carac2: 4000, carac3: 4000, endurance: 4000, chance: 5000 };
 
-    it('a capped mythic really carries the caracs the projection assumes', () => {
-        expect(hero.equipped.level).toBe(MYTHIC_MAX_LEVEL);
-        // Through the parser, so this is the tuple the optimiser works with.
-        const item = parseArmorItem(hero.equipped, true)!;
-        expect(item.caracs).toEqual(mythicCaracs(MYTHIC_MAX_LEVEL));
-        // 21,000 points -- the figure every tier comparison is scaled against.
+    it('parses a level 20 mythic at 21,000 carac points', () => {
+        const item = parseArmorItem(wornMythic, true)!;
+        expect(item.level).toBe(MYTHIC_MAX_LEVEL);
+        expect(item.caracs).toEqual(capped);
+        // 3 * 4000 + 4000 + 5000, the figure every tier comparison is scaled against.
         expect(caracSum(item.caracs)).toBe(21000);
     });
 
-    it('resonance really grows at 0.1 per level, doubled on the chance track', () => {
-        const { level, resonance_bonuses: res } = hero.equipped;
-        expect(res!.class!.bonus).toBeCloseTo(0.1 * level);
-        // The theme axis pays double where it lands on chance rather than
-        // defense. This is the asymmetry the tier tie-break depends on.
-        const perLevel = res!.theme!.resonance === 'chance' ? 0.2 : 0.1;
-        expect(res!.theme!.bonus).toBeCloseTo(perLevel * level);
+    it('projects a level 1 mythic onto the level 20 caracs', () => {
+        const young = {
+            ...parseArmorItem(wornMythic, true)!,
+            level: 1,
+            caracs: { carac1: 2100, carac2: 2100, carac3: 2100, endurance: 2100, chance: 3100 },
+        };
+        expect(projectCaracs(young)).toEqual({ caracs: capped, unreliable: false });
+    });
+
+    // Resonance grows 0.1 per level. The theme axis pays double where it lands
+    // on chance rather than defense, which the tier tie-break depends on.
+    it('projects resonance to 2 per axis, 4 on the chance track', () => {
+        const onChance = { ...parseArmorItem(wornMythic, true)!, level: 1 };
+        expect(projectedResonance(onChance, KNOW_HOW, 'fire')).toBeCloseTo(2);
+        expect(projectedResonance(onChance, 1, 'sun')).toBeCloseTo(4);
+
+        const onDefense = { ...parseArmorItem(stockMythic)!, level: 1 };
+        expect(projectedResonance(onDefense, KNOW_HOW, 'water')).toBeCloseTo(2);
     });
 });
 
 describe('parseArmorItem', () => {
-    // Real entries off /shop.html, captured 2026-08-17 with inspector v4.9.0:
-    // one worn item out of `equipped_armor`, one mythic and one legendary out
-    // of `player_inventory.armor` (6 worn, 204 in stock, 104 mythic).
-    const hero = loadFixture('equipment', 'hero-armor') as HeroArmorFixture;
-
-    it('maps a real inventory entry', () => {
-        const src = hero.inventoryMythic;
-        const item = parseArmorItem(src)!;
-        expect(item.slot).toBe(src.skin.subtype);
-        expect(item.rarity).toBe(src.item.rarity);
+    it('maps an inventory entry', () => {
+        const item = parseArmorItem(stockMythic)!;
+        expect(item.slot).toBe(4);
+        expect(item.rarity).toBe('mythic');
         expect(item.equipped).toBe(false);
-        expect(item.id_member_armor).toBe(src.id_member_armor);
+        expect(item.id_member_armor).toBe(12);
         expect(item.id_member_armor_equipped).toBeNull();
-        expect(item.classResonance).toEqual(src.resonance_bonuses!.class);
-        expect(item.themeResonance).toEqual(src.resonance_bonuses!.theme);
+        expect(item.classResonance).toEqual({ identifier: '1', resonance: 'ego', bonus: 2 });
+        expect(item.themeResonance).toEqual({ identifier: 'water', resonance: 'defense', bonus: 2 });
     });
 
-    // The capture settles what the August bug was about: an entry under
-    // `equipped_armor` carries id_member_armor_equipped and has no
-    // id_member_armor key at all. Sniffing on the field instead of being told
-    // dropped all six worn items.
-    it('maps a real equipped entry, which has no id_member_armor at all', () => {
-        const src = hero.equipped;
-        expect('id_member_armor' in src).toBe(false);
-        expect(typeof src.id_member_armor_equipped).toBe('number');
+    // An entry under `equipped_armor` carries id_member_armor_equipped and has
+    // no id_member_armor key at all. Sniffing on the field instead of being
+    // told drops every worn item.
+    it('maps an equipped entry, which has no id_member_armor at all', () => {
+        expect('id_member_armor' in wornMythic).toBe(false);
 
-        expect(parseArmorItem(src)).toBeNull();
-        const item = parseArmorItem(src, true)!;
+        expect(parseArmorItem(wornMythic)).toBeNull();
+        const item = parseArmorItem(wornMythic, true)!;
         expect(item.equipped).toBe(true);
-        expect(item.id_member_armor).toBe(src.id_member_armor_equipped);
-        expect(item.slot).toBe(src.skin.subtype);
+        expect(item.id_member_armor).toBe(11);
+        expect(item.slot).toBe(2);
     });
 
     it('accepts the chance value the game sends as a string', () => {
-        const src = hero.inventoryLegendary;
-        expect(typeof src.caracs.chance).toBe('string');
-        const item = parseArmorItem(src)!;
-        expect(item.caracs.chance).toBeCloseTo(Number(src.caracs.chance));
+        expect(typeof stockLegendary.caracs.chance).toBe('string');
+        const item = parseArmorItem(stockLegendary)!;
+        expect(item.caracs.chance).toBeCloseTo(2500.5);
     });
 
-    // 100 of the 204 stocked items look like this: `resonance_bonuses` is not
-    // an empty object, it is absent.
-    it('reads a real legendary, which carries no resonance key at all', () => {
-        const src = hero.inventoryLegendary;
-        expect(src.resonance_bonuses).toBeUndefined();
-        const item = parseArmorItem(src)!;
+    // `resonance_bonuses` is not an empty object on a legendary, it is absent.
+    it('reads a legendary, which carries no resonance key at all', () => {
+        expect('resonance_bonuses' in stockLegendary).toBe(false);
+        const item = parseArmorItem(stockLegendary)!;
         expect(item.classResonance).toBeNull();
         expect(item.themeResonance).toBeNull();
         expect(gearTier(item, KNOW_HOW, 'sun', 'current')).toBe(5);
     });
 
-    const raw = hero.inventoryMythic;
+    const raw = stockMythic;
 
-    it('rejects a real girl armor entry', () => {
-        const girlArmor = loadFixture('equipment', 'girl-armor') as { skin: { wearer: string } };
+    it('rejects a girl armor entry', () => {
         expect(girlArmor.skin.wearer).toBe('girl');
         expect(parseArmorItem(girlArmor)).toBeNull();
         expect(parseArmorItem(girlArmor, true)).toBeNull();

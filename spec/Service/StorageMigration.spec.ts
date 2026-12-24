@@ -2,7 +2,6 @@ import { isJSON, safeJsonParse } from '../../src/Utils/Utils';
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
-import { loadFixture } from "../testHelpers/Fixtures";
 
 /**
  * Storage migration spec.
@@ -19,14 +18,9 @@ import { loadFixture } from "../testHelpers/Fixtures";
  *   3. `getStoredJSON` -- the public reader that delegates to
  *      `safeJsonParse`
  *
- * Plus a smoke pass over a real settings snapshot from
- * `INPUT/HH_DebugLog_*.log` to confirm that current production
- * payloads survive the readers without crashing.
+ * Plus one constructed entry per stored value shape, written straight into
+ * web storage, to check what the readers hand back for it.
  */
-
-interface SettingSnapshot {
-    [prefixedKey: string]: string;
-}
 
 describe("storage migration -- safeJsonParse", () => {
     it("returns the default for undefined input", () => {
@@ -167,58 +161,30 @@ describe("storage migration -- getStoredJSON", () => {
     });
 });
 
-describe("storage migration -- real snapshot smoke", () => {
-    let snapshot: SettingSnapshot;
-
-    beforeAll(() => {
-        snapshot = loadFixture("storage-snapshot", "setting-snapshot") as SettingSnapshot;
-    });
+describe("storage migration -- stored value shapes", () => {
+    const PARANOIA = "100-200/Sleep:20000-21000|Active:300-400|Casual:1000-2000"
+        + "/4:Sleep|9:Active|13:Casual|19:Active|24:Sleep";
 
     beforeEach(() => {
         localStorage.clear();
         sessionStorage.clear();
     });
 
-    it("loads with at least one localStorage and one sessionStorage entry", () => {
-        const localKeys = Object.keys(snapshot).filter(k => k.startsWith("localStorage."));
-        const sessionKeys = Object.keys(snapshot).filter(k => k.startsWith("sessionStorage."));
-        expect(localKeys.length).toBeGreaterThan(0);
-        expect(sessionKeys.length).toBeGreaterThan(0);
-    });
+    // None of these keys spends Koban, so getStoredValue returns the slot as it
+    // is; settPerTab is unset, so the settings are read from localStorage.
+    it.each<[string, "localStorage" | "sessionStorage", string, string, unknown]>([
+        ["boolean", "localStorage", SK.master, "true", true],
+        ["integer", "localStorage", SK.autoAff, "123000000", 123000000],
+        ["semicolon list", "localStorage", SK.autoChampsFilter, "2;4;6", ["fallback"]],
+        ["empty JSON array", "localStorage", SK.autoSeasonCollectablesList, "[]", []],
+        ["paranoia settings", "localStorage", SK.paranoiaSettings, PARANOIA, ["fallback"]],
+        ["sessionStorage entry", "sessionStorage", TK.sandalwoodMaxUsages, "7", 7],
+    ])("reads a %s back unchanged", (_shape, bucket, name, stored, json) => {
+        const key = HHStoredVarPrefixKey + name;
+        window[bucket].setItem(key, stored);
 
-    it("hydrates every snapshot entry into the matching storage and reads it back via getStoredValue", () => {
-        for (const [prefixedKey, value] of Object.entries(snapshot)) {
-            const [bucket, ...rest] = prefixedKey.split(".");
-            const key = rest.join(".");
-            if (bucket === "localStorage") {
-                window.localStorage.setItem(key, value);
-            } else if (bucket === "sessionStorage") {
-                window.sessionStorage.setItem(key, value);
-            } else {
-                throw new Error(`Unexpected bucket prefix: ${bucket}`);
-            }
-        }
-        for (const prefixedKey of Object.keys(snapshot)) {
-            const key = prefixedKey.split(".").slice(1).join(".");
-            // Some keys are not registered in HHStoredVars -- getStoredValue then returns undefined.
-            // The contract under test is no-throw; both undefined and the original value are acceptable.
-            expect(() => getStoredValue(key)).not.toThrow();
-        }
-    });
-
-    it("forces every snapshot value through getStoredJSON without throwing", () => {
-        for (const [prefixedKey, value] of Object.entries(snapshot)) {
-            const [bucket, ...rest] = prefixedKey.split(".");
-            const key = rest.join(".");
-            if (bucket === "localStorage") {
-                window.localStorage.setItem(key, value);
-            } else if (bucket === "sessionStorage") {
-                window.sessionStorage.setItem(key, value);
-            }
-            // Default is an empty array; the call must return either the parsed value
-            // (for the JSON-array payloads in the fixture) or the default for the
-            // non-JSON entries -- never throw.
-            expect(() => getStoredJSON(key, [] as unknown[])).not.toThrow();
-        }
+        expect(getStoredValue(key)).toBe(stored);
+        // What does not parse as JSON falls back to the default.
+        expect(getStoredJSON<unknown>(key, ["fallback"])).toEqual(json);
     });
 });

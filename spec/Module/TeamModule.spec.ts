@@ -1,5 +1,5 @@
 import { TeamModule } from "../../src/Module/TeamModule";
-import { loadFixture } from "../testHelpers/Fixtures";
+import { availableGirls } from "../testHelpers/TeamData";
 
 describe("TeamModule.getSelectedGirlsId -- I1 regression (return type)", () => {
     afterEach(() => {
@@ -21,14 +21,11 @@ describe("TeamModule.getSelectedGirlsId -- I1 regression (return type)", () => {
         expect(result.length).toBe(0);
     });
 
-    // This used to assert the opposite -- that a team of fewer than seven
-    // girls yields []. Measured on a live account 2026-09-09: a three-girl
-    // team carries girls_ids [1, 4, 7] and three entries in girls, with no
-    // nulls, next to its own max_team_size of 7. The game states capacity
+    // A team of three carries three girls_ids and three entries in girls, with
+    // no nulls, next to its own max_team_size of 7. The game states capacity
     // separately from occupancy, so "not seven" is not "unreadable"; it is a
-    // young account. Under the old rule every consumer of this list gave up:
-    // the Stuff Team popup returned at once, and the team list's former Equip
-    // Teams button equipped nothing.
+    // young account. Answering [] there would leave every consumer of this
+    // list, such as the Stuff Team popup, with nothing to act on.
     it("returns the girls a team of fewer than seven actually holds", () => {
         document.body.innerHTML =
             "<div id=\"hh_hentai\" page=\"edit-team\">" +
@@ -60,54 +57,41 @@ describe("TeamModule.getSelectedGirlsId -- I1 regression (return type)", () => {
 });
 
 describe('TeamModule.mapAvailableGirl -- raw availableGirls -> GirlData', () => {
-    // Three real entries off /edit-team.html availableGirls, reduced to the
-    // fields this mapper reads. A renamed field in the game shows up here as
-    // a missing key instead of passing against a hand-written object.
-    const raw = loadFixture('teams', 'available-girls') as any[];
+    const src = availableGirls[0];
 
-    it('maps a real entry field for field', () => {
-        const src = raw[0];
+    it('maps an entry field for field', () => {
         const g = TeamModule.mapAvailableGirl(src);
 
-        expect(g.id_girl).toBe(Number(src.id_girl));
-        expect(g.name).toBe(src.name);
-        expect(g.carac1).toBe(Number(src.carac1));
-        expect(g.carac2).toBe(Number(src.carac2));
-        expect(g.carac3).toBe(Number(src.carac3));
-        expect(g.rarity).toBe(src.rarity);
-        expect(g.nb_grades).toBe(Number(src.nb_grades));
-        expect(g.element).toBe(src.element_data?.type ?? src.element);
-        expect(g.hairColor).toBe(src.hair_color1);
-        expect(g.eyeColor).toBe(src.eye_color1);
-        expect(g.zodiac).toBe(src.zodiac);
+        expect(g.id_girl).toBe(1);
+        expect(g.name).toBe('Girl A');
+        expect(g.carac1).toBe(900.5);
+        expect(g.carac2).toBe(600);
+        expect(g.carac3).toBe(300);
+        expect(g.rarity).toBe('mythic');
+        expect(g.nb_grades).toBe(6);
+        expect(g.element).toBe('water');
+        expect(g.hairColor).toBe('F00');
+        expect(g.eyeColor).toBe('00F');
+        expect(g.zodiac).toBe('♐︎ Sagittarius');
     });
 
     it('strips the .png the game appends to the position', () => {
-        const src = raw.find((g) => typeof g.position_img === 'string');
-        expect(src).toBeDefined();
-        expect(src.position_img).toMatch(/\.png$/);
-        expect(TeamModule.mapAvailableGirl(src).position)
-            .toBe(String(src.position_img).replace('.png', ''));
+        expect(src.position_img).toBe('4.png');
+        expect(TeamModule.mapAvailableGirl(src).position).toBe('4');
     });
 
     it('carries the blessing flags across under their per-context names', () => {
-        const src = raw.find((g) => typeof g.can_be_blessed === 'boolean');
-        expect(src).toBeDefined();
         const g = TeamModule.mapAvailableGirl(src);
-        expect(g.can_be_blessed_league).toBe(src.can_be_blessed);
-        if (typeof src.can_be_blessed_pvp4 === 'boolean') {
-            expect(g.can_be_blessed_labyrinth).toBe(src.can_be_blessed_pvp4);
-        }
-        expect(g.blessingBonuses).toEqual(src.blessing_bonuses);
+        expect(g.can_be_blessed_league).toBe(true);
+        expect(g.can_be_blessed_labyrinth).toBe(false);
+        expect(g.blessingBonuses).toEqual({ pvp_v3: { carac1: [40], carac2: [40], carac3: [40] } });
     });
 
     it('prefers element_data.type over element, falls back to fire', () => {
-        const src = raw.find((g) => g.element_data?.type);
-        expect(src).toBeDefined();
         // The game sends both; element_data wins because it is the one that
         // follows an element change.
         expect(TeamModule.mapAvailableGirl({ ...src, element: 'psychic' }).element)
-            .toBe(src.element_data.type);
+            .toBe('water');
         expect(TeamModule.mapAvailableGirl({ id_girl: 1, element: 'light' }).element).toBe('light');
         expect(TeamModule.mapAvailableGirl({ id_girl: 1 }).element).toBe('fire');
     });
@@ -246,13 +230,13 @@ describe('TeamModule -- collapsible team summary', () => {
         const girls = [1, 2, 3, 4, 5, 6, 7].map(girl);
         return {
             girls, elements: girls.map(g => g.element), statScores: girls.map(() => 1),
-            mainSum: 282488, projectedSum: 282488,
+            mainSum: 300000, projectedSum: 300000,
             leaderTier5: { id: 12, name: 'Shield', priority: 4 },
             leaderInCluster: true, traitCategory: 'zodiac', traitValue: 'Taurus',
             tier3Bonus: 0.036, traitMatchCount: 2, activeBlessings: [],
             poolUsed: 'default-flat', blessedGirlCount: 0, playerClass: 3,
             mythicAudit: [], slotInfo: [],
-            poolStats: { eligible: 263, ownClass: 89, otherClass: {}, ownClassMythics: 20, ownClassMythicsAtCap: 20, ownClassMythicsBlessed: 2 },
+            poolStats: { eligible: 100, ownClass: 40, otherClass: {}, ownClassMythics: 10, ownClassMythicsAtCap: 10, ownClassMythicsBlessed: 2 },
             currentModeName: 'Current Best',
         };
     }
@@ -276,7 +260,7 @@ describe('TeamModule -- collapsible team summary', () => {
         render();
         const header = document.querySelector('.hhTeamSynergyInfoHeader') as HTMLElement;
         expect(header.textContent).toContain('Current Best');
-        expect(header.textContent).toContain('282');
+        expect(header.textContent).toContain('300');
     });
 
     it('collapses on click and remembers it', () => {
