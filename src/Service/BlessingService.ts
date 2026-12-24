@@ -16,8 +16,7 @@ const CACHE_DURATION_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 /**
  * Which battle mode a blessing lookup is for. The game maintains two
- * parallel blessing sets per girl (verified against the
- * hh-bless-cluster fixtures and a live dump):
+ * parallel blessing sets per girl (measured on the running game):
  *   - 'league'    -> blessing_bonuses.pvp_v3: the two weekly league
  *                    blessings only. Mirrored by the game flag
  *                    can_be_blessed (GirlData: can_be_blessed_league).

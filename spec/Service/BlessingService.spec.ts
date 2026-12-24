@@ -1,11 +1,11 @@
 // BlessingService context tests: league (pvp_v3) vs labyrinth (pvp_v4).
 //
-// Verified game semantics (2026-07-13, hh-bless-cluster fixtures + live
-// dump): pvp_v3 holds the two weekly league blessings, pvp_v4 holds the
-// same PLUS the weekly Role blessing which only applies in the Love
-// Labyrinth. The game flags mirror this: can_be_blessed == "has league
-// blessings", can_be_blessed_pvp4 == "has labyrinth blessings". A girl
-// carrying only the Role blessing must NOT count as league-blessed.
+// Verified game semantics (measured on the running game): pvp_v3 holds
+// the two weekly league blessings, pvp_v4 holds the same PLUS the weekly
+// Role blessing which only applies in the Love Labyrinth. The game
+// flags mirror this: can_be_blessed == "has league blessings",
+// can_be_blessed_pvp4 == "has labyrinth blessings". A girl carrying only
+// the Role blessing must NOT count as league-blessed.
 
 import { BlessingService } from '../../src/Service/BlessingService';
 import { loadFixture } from '../testHelpers/Fixtures';
