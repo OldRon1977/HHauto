@@ -32,14 +32,10 @@ import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
 import { safeReload } from "../game/PageNavigationService";
+import { getPageWindowOpener, WindowOpener } from "../game/windowOpener";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-
-/** Minimal shape of the global `open` used by the capture wrapper (testable). */
-export interface WindowOpener {
-    open: (...args: unknown[]) => Window | null;
-}
 
 // Cooldown windows (seconds), so no failure path turns into a tight retry loop
 // (#1746).
@@ -304,7 +300,7 @@ export class AdsService {
         logHHAuto("Ads: clicking reward ad ('Try it now', id " + adName + "). "
             + (buttons.length - 1) + " more waiting.");
         AdsService.lastAdClickAt = nowMs();
-        const handle = await captureOpenedWindow(unsafeWindow as unknown as WindowOpener, () => {
+        const handle = await captureOpenedWindow(getPageWindowOpener(), () => {
             target.click();
         });
 

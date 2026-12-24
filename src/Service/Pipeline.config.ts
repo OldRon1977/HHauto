@@ -37,6 +37,8 @@ import { PathOfGlory } from "../Module/Events/PathOfGlory";
 import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
+import { readLoadedHero } from "../game/HeroHelper";
+import { readHasContestsData } from "../game/pageData";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
@@ -570,7 +572,7 @@ const handleContest = fromDescriptor({
   action: "contest",
   isReady: () => ConfigHelper.getHHScriptVars("isEnabledContest", false)
     && getStoredValue(HHStoredVarPrefixKey + SK.autoContest) === "true"
-    && (checkTimer('nextContestCollectTime') || unsafeWindow.has_contests_datas || Contest.getClaimsButton().length > 0),
+    && (checkTimer('nextContestCollectTime') || readHasContestsData() || Contest.getClaimsButton().length > 0),
   execute: () => Contest.run(),
 }, { minIntervalMs: 5_000, handlerName: "handleContest" });
 
@@ -1527,7 +1529,7 @@ const handleChampionTicket: HandlerConfig = {
       try {
         // Not getHero(): that one also restarts the loop when the hero is
         // missing, and this step reports a retryable failure instead.
-        const Hero = (unsafeWindow as { shared?: { Hero?: { updates: (data: Record<string, unknown>) => void } } }).shared?.Hero;
+        const Hero = readLoadedHero();
         if (!Hero) return { ok: false, reason: 'Hero unavailable', retryable: true };
         function buyTicket() {
           const params = {

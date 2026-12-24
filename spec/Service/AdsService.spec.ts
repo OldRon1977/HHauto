@@ -5,8 +5,8 @@ import {
     findConfirmButton,
     findVisibleAdButtons,
     isElementDisplayed,
-    WindowOpener,
 } from "../../src/Service/AdsService";
+import { WindowOpener } from "../../src/game/windowOpener";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 import { setStoredValue } from "../../src/core/storage/storage";

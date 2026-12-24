@@ -59,6 +59,19 @@ declare global {
             [key: string]: unknown;
         }
         hh_nutaku?: unknown;
+        // Missing on the server's bare "Forbidden" page.
+        jQuery?: unknown;
+        // The game's texts in the page language.
+        Phoenix?: {
+            __: {
+                DateTime: {
+                    time_short_days: string;
+                    time_short_hours: string;
+                    time_short_min: string;
+                    time_short_sec: string;
+                };
+            };
+        };
         hh_prices?: Record<string, number>;
         HHTimers: unknown;
         is_cheat_click: unknown;

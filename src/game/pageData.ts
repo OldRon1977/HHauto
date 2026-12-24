@@ -9,13 +9,24 @@
 //
 // Used by: the modules that read a page's own data (season, events, penta
 //   drill, league, troll, contest, daily goals, labyrinth, game tables,
-//   teams, gear and market, girl page)
+//   teams, gear and market, girl page), StartService, Pipeline.config
 
 import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";
 import type { KKDailyGoal } from "./types/KKDailyGoal";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
+
+// The page itself. StartService reads these before it knows that the game has
+// loaded, so they must not throw on a page without any of its globals.
+
+export function readJQuery(): unknown {
+    return unsafeWindow.jQuery;
+}
+
+export function readNutakuData(): unknown {
+    return unsafeWindow.hh_nutaku;
+}
 
 // Season and its arena
 
@@ -95,6 +106,10 @@ export function readLoveRaids(): unknown {
 
 export function readContestsTimer(): NonNullable<Window['contests_timer']> | undefined {
     return unsafeWindow.contests_timer;
+}
+
+export function readHasContestsData(): unknown {
+    return unsafeWindow.has_contests_datas;
 }
 
 // Daily goals

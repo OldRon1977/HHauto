@@ -22,6 +22,12 @@ export function setOnMissingHero(callback: () => void): void {
     onMissingHero = callback;
 }
 
+/** The hero, or undefined while the page has none. Unlike getHero() it does
+ *  not report the missing hero. */
+export function readLoadedHero(): KKHero | undefined {
+    return unsafeWindow.shared?.Hero;
+}
+
 export function getHero():KKHero
 {
     if(unsafeWindow.shared?.Hero === undefined)

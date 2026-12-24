@@ -26,6 +26,8 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
 import { doStatUpgrades } from "../Helper/HeroActions";
 import { getHHVars } from "../game/gameVars";
+import { readLoadedHero } from "../game/HeroHelper";
+import { readJQuery, readNutakuData } from "../game/pageData";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
@@ -232,7 +234,7 @@ export function hardened_start()
         setOnAjaxForbidden(() => { try { recordForbidden(); } catch {} });
     } catch { /* tracker is best-effort */ }
 
-    if ((unsafeWindow as any).jQuery == undefined) {
+    if (readJQuery() == undefined) {
         console.log("HHAUTO WARNING: No jQuery found.");
 
         try {
@@ -307,7 +309,7 @@ function start() {
         return;
     }
 
-    if (unsafeWindow.shared?.Hero === undefined)
+    if (readLoadedHero() === undefined)
     {
         if (heroRetryCount === 0) heroRetryFirstAt = nowMs();
         heroRetryCount++;
@@ -706,7 +708,7 @@ function start() {
         }
     }
 
-    if (unsafeWindow.hh_nutaku && window.top)
+    if (readNutakuData() && window.top)
     {
         function Alive()
         {

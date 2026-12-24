@@ -1,4 +1,4 @@
-import { getHero, HeroHelper, setOnMissingHero } from "../../src/game/HeroHelper";
+import { getHero, HeroHelper, readLoadedHero, setOnMissingHero } from "../../src/game/HeroHelper";
 
 // The game does not serve a consistent hero snapshot: measured 2026-09-09,
 // two page loads six seconds apart carried level 36 and level 17. Every
@@ -97,5 +97,26 @@ describe("getHero", function() {
 
     expect(getHero()).toBeUndefined();
     expect(onMissingHero).toHaveBeenCalledTimes(1);
+  });
+
+  it("readLoadedHero gives the same object", function() {
+    const hero = { infos: { id: 1, level: 36 } } as never;
+    unsafeWindow.shared!.Hero = hero;
+
+    expect(readLoadedHero()).toBe(hero);
+  });
+
+  it("readLoadedHero leaves the loop alone on a page without hero or shared", function() {
+    const shared = unsafeWindow.shared;
+    try {
+      shared!.Hero = undefined;
+      expect(readLoadedHero()).toBeUndefined();
+
+      unsafeWindow.shared = undefined;
+      expect(readLoadedHero()).toBeUndefined();
+    } finally {
+      unsafeWindow.shared = shared;
+    }
+    expect(onMissingHero).not.toHaveBeenCalled();
   });
 });

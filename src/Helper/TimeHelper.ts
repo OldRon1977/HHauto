@@ -8,8 +8,8 @@
 //
 // The game renders timers with locale-specific unit labels (h/m/s in
 // English, j/h/m/s in French, etc.). convertTimeToInt() uses the
-// i18n timer definitions to parse these back into seconds regardless
-// of locale.
+// labels of the page (game/timeUnitLabels.ts) to parse these back into
+// seconds regardless of locale.
 //
 // Used by: AutoLoop (scheduling),
 //          InfoService (display remaining times), HaremGirl (waiting for
@@ -20,7 +20,7 @@ import { randomInterval } from "../core/random";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { hhTimerLocale, timerDefinitions } from "../i18n/empty";
+import { timeUnitLabels } from "../game/timeUnitLabels";
 import { getStoredValue } from "../core/storage/storage";
 import { toHHMMSS } from "../core/timers/duration";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";
@@ -137,16 +137,16 @@ export function convertTimeToInt(remainingTimer: string, failSafe=true): number 
             for (let i = 0; i < splittedTime.length; i++) {
                 const timerSymbol = splittedTime[i].match(/[^0-9]+/)![0];
                 switch (timerSymbol) {
-                    case timerDefinitions[hhTimerLocale].days:
+                    case timeUnitLabels.days:
                         newTimer += parseInt(splittedTime[i])*86400;
                         break;
-                    case timerDefinitions[hhTimerLocale].hours:
+                    case timeUnitLabels.hours:
                         newTimer += parseInt(splittedTime[i])*3600;
                         break;
-                    case timerDefinitions[hhTimerLocale].minutes:
+                    case timeUnitLabels.minutes:
                         newTimer += parseInt(splittedTime[i])*60;
                         break;
-                    case timerDefinitions[hhTimerLocale].seconds:
+                    case timeUnitLabels.seconds:
                         newTimer += parseInt(splittedTime[i]);
                         break;
                     default:

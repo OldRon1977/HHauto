@@ -2,6 +2,9 @@ import {
     readArenaHero,
     readArenaOpponents,
     readArmorInventory,
+    readHasContestsData,
+    readJQuery,
+    readNutakuData,
     readGameTables,
     readGemsAmount,
     readGirlIdOnPage,
@@ -49,6 +52,8 @@ describe("pageData", () => {
         ["id_girl", readGirlIdOnPage, "7", 8],
         ["player_gems_amount", readGemsAmount, { fire: { amount: 2 } }, {}],
         ["mega_event_theme", readMegaEventTheme, "summer", "winter"],
+        ["has_contests_datas", readHasContestsData, [{}], []],
+        ["hh_nutaku", readNutakuData, {}, { id: 2 }],
     ];
 
     const seasonalGlobals = [
@@ -62,6 +67,19 @@ describe("pageData", () => {
         for (const [name] of readers) delete page[name];
         for (const name of seasonalGlobals) delete page[name];
         delete page.player_inventory;
+    });
+
+    // Not in the table: afterEach would delete the jQuery of the test setup.
+    it("reads jQuery on every call and gives undefined without it", () => {
+        const jQueryOfSetup = page.jQuery;
+        try {
+            expect(readJQuery()).toBe(jQueryOfSetup);
+
+            delete page.jQuery;
+            expect(readJQuery()).toBeUndefined();
+        } finally {
+            page.jQuery = jQueryOfSetup;
+        }
     });
 
     it("gives no armor inventory without player_inventory", () => {
