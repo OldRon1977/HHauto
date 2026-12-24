@@ -203,7 +203,7 @@ function scanJson(label, text) {
 // Stammdaten der Mädchen sind Spieldaten. Was am Konto hängt (Besitz, Level,
 // Grad, Splitter, Ausrüstung), hat hier keinen Platz -- deshalb eine
 // Erlaubnisliste der Felder.
-const GIRL_FIELDS = new Set(['id_girl','name','rarity','class','element','nb_grades','carac1','carac2','carac3','eye_color1','eye_color2','hair_color1','hair_color2','zodiac','figure','id_role']);
+const GIRL_FIELDS = new Set(['id_girl','name','rarity','class','element','nb_grades','carac1','carac2','carac3','carac1_750','carac2_750','carac3_750','eye_color1','eye_color2','hair_color1','hair_color2','zodiac','figure','id_role']);
 
 function scanGirls(label, text) {
     let girls;
