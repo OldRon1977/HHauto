@@ -36,7 +36,7 @@ import { PathOfValue } from "../Module/Events/PathOfValue";
 import { PathOfGlory } from "../Module/Events/PathOfGlory";
 import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHHVars } from "../game/gameVars";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
@@ -1525,9 +1525,8 @@ const handleChampionTicket: HandlerConfig = {
     name: 'buyChampionTicket',
     fn: async (ctx) => {
       try {
-        // Avoid getHero() import: it lives in HeroHelper.ts which imports autoLoop,
-        // closing a Module->Service->Module cycle.
-        // unsafeWindow.shared?.Hero is the same object getHero() returns.
+        // Not getHero(): that one also restarts the loop when the hero is
+        // missing, and this step reports a retryable failure instead.
         const Hero = (unsafeWindow as { shared?: { Hero?: { updates: (data: Record<string, unknown>) => void } } }).shared?.Hero;
         if (!Hero) return { ok: false, reason: 'Hero unavailable', retryable: true };
         function buyTicket() {

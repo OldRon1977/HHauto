@@ -8,7 +8,7 @@
 // Used by: Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/InfoService.ts, Service/ParanoiaService.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";

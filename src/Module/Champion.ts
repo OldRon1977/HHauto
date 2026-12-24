@@ -7,7 +7,7 @@
 // Used by: Module/ClubChampion.ts, Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHHVars } from "../game/gameVars";
 import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";

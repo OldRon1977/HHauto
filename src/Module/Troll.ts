@@ -11,8 +11,8 @@
 // Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Module/MonthlyCard.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHero, HeroHelper } from "../Helper/HeroHelper";
-import { getHHVars, setHHVars } from "../Helper/HHHelper";
+import { getHero, HeroHelper } from "../game/HeroHelper";
+import { getHHVars, setHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";

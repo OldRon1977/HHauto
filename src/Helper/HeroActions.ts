@@ -1,49 +1,27 @@
-// HeroHelper.ts
+// HeroActions.ts
 //
-// Provides read access to the player's hero data (class, level, money,
-// kobans) and actions that modify the hero: stat upgrades and booster
-// equipping. Hero data lives on the game's global `window.shared.Hero`,
-// accessed via unsafeWindow.
+// What changes the hero: buying stat points and equipping boosters. Reading
+// the hero is in game/HeroHelper.ts.
 //
-// Why stat upgrade logic lives here: Upgrading stats is a sequential,
-// recursive process (buy one increment, wait, repeat) that only touches
-// hero data. Keeping it next to the accessors avoids circular deps
-// with the Module layer.
+// Buying stats is a sequential, recursive process (buy one increment, wait
+// for the answer, repeat) that only touches hero data.
 //
-// Used by: index and StartService (boot), the fight and shop modules
-//          (hero stats, class, level), TeamModule, ParanoiaService.
+// The loop is restarted through AutoLoopKick: a static import of
+// Service/AutoLoop routed this file through 154 import cycles (ARCH-001).
+//
+// Used by: StartService.ts (stats), Booster.ts (boosters)
 import { addNutakuSession } from "../Service/PageNavigationService";
+import { kickAutoLoop } from "../Service/AutoLoopKick";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { KKHero } from "../game/types/KKHero";
 import { ConfigHelper } from '../game/ConfigHelper';
-import { getHHVars } from "./HHHelper";
+import { getHHVars } from "../game/gameVars";
+import { getHero, HeroHelper } from "../game/HeroHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-
-// AutoLoop retry kick, injected from the boot path (src/index.ts) instead of
-// a static Helper -> Service/AutoLoop import: that edge routed HeroHelper
-// through 154 of the baseline import cycles (ARCH-001; same pattern as
-// setPachinkoAutoLoopKick).
-let autoLoopKick: () => void = () => {};
-export function setHeroAutoLoopKick(kick: () => void) {
-    autoLoopKick = kick;
-}
-
-export function getHero():KKHero
-{
-    if(unsafeWindow.shared?.Hero === undefined)
-    {
-        setTimeout(autoLoopKick, Number(getStoredValue(HHStoredVarPrefixKey+TK.autoLoopTimeMili)) || 1000);
-    }
-    // Historic contract: callers treat a missing Hero as "page not ready"
-    // and bail out via the autoLoop retry above, so the declared return
-    // type stays non-optional (WART-001).
-    return unsafeWindow.shared?.Hero as KKHero;
-}
 
 // The game answers hero_update_stats but does not move
 // shared.Hero.infos.caracN in the running document -- measured 2026-09-11 on
@@ -152,62 +130,7 @@ export function doStatUpgrades()
     }
 }
 
-export class HeroHelper {
-
-    static getPlayerId():number {
-        return getHHVars('Hero.infos.id');
-    }
-
-    static getClass():number {
-        return getHHVars('Hero.infos.class');
-    }
-
-    /**
-     * The hero's level, never below the highest one this browser has seen.
-     *
-     * The game does not serve a consistent snapshot: measured 2026-09-09,
-     * two page loads six seconds apart carried `Hero.infos.level` 36 and 17,
-     * with `Xp` and `caracs` differing to match while `questing` was current
-     * on both. A page that loads the low value keeps it for its whole
-     * lifetime, and every `getLevel() >= LEVEL_MIN_*` gate reads it: at a
-     * true level of 36 a stale 17 silently switches off Path of Valor, Path
-     * of Glory and League -- no error, no log, just three modules that do
-     * nothing.
-     *
-     * A level never decreases, so remembering the maximum is safe. The raw
-     * global stays available for callers that want exactly what this page
-     * was served -- `Pipeline.config` reads it directly for its shop-refresh
-     * comparison, where a stale-low value only delays a check.
-     *
-     * The maximum is stored as `<hero id>:<level>` and only counts for that
-     * hero. The key lives in localStorage, one per browser and game site,
-     * and a second account in the same browser otherwise inherits the first
-     * one's level: stat buying then aims at the other account's cap and the
-     * game answers "over your maximum" on every page load. A value without
-     * a matching id -- another account, or a page without hero data -- is
-     * not used.
-     */
-    static getLevel():number {
-        const live = Number(getHHVars('Hero.infos.level'));
-        const id = String(getHHVars('Hero.infos.id', false) ?? '');
-        if (id === '' || id === 'undefined' || id === 'null') return live;
-
-        const [seenId, seenLevel] = String(getStoredValue(HHStoredVarPrefixKey + TK.heroMaxLevel) ?? '').split(':');
-        const seen = seenId === id ? Number(seenLevel) || 0 : 0;
-        if (Number.isFinite(live) && live > seen) {
-            setStoredValue(HHStoredVarPrefixKey + TK.heroMaxLevel, id + ':' + live);
-            return live;
-        }
-        return seen > 0 ? seen : live;
-    }
-
-    static getMoney():number {
-        return getHHVars('Hero.currencies.soft_currency');
-    }
-
-    static getKoban():number {
-        return getHHVars('Hero.currencies.hard_currency');
-    }
+export class HeroActions {
 
     static haveBoosterInInventory(idBooster:string) {
         const HaveBooster=getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.haveBooster, {});
@@ -217,7 +140,7 @@ export class HeroHelper {
 
     static async equipBooster(booster:any):Promise<boolean> {
         if(!booster) return Promise.resolve(false);
-        if(!HeroHelper.haveBoosterInInventory(booster.identifier)) {
+        if(!HeroActions.haveBoosterInInventory(booster.identifier)) {
             logHHAuto("Booster " + booster + " not in inventory");
             return Promise.resolve(false);
         }
@@ -254,7 +177,7 @@ export class HeroHelper {
                 settled = true;
                 if (timeoutId !== null) clearTimeout(timeoutId);
                 setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
-                setTimeout(autoLoopKick,randomInterval(500,800));
+                kickAutoLoop(randomInterval(500,800));
                 resolve(value);
             };
 
@@ -267,7 +190,7 @@ export class HeroHelper {
                 // Treat a hang as "state unknown": drop the freshness stamp so the next
                 // auto-equip cycle re-reads boosterStatus from the market.
                 deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                if (countsAsSandalwoodFailure) HeroHelper.getSandalWoodEquipFailure(true);
+                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
                 settle(false);
             }, 15000);
 
@@ -283,7 +206,7 @@ export class HeroHelper {
                 if (document.querySelectorAll('#simple_text_popup').length > errorPopupsBefore) {
                     logHHAuto('equipBooster: the game refused the equip (error popup), resolving with false');
                     deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                    if (countsAsSandalwoodFailure) HeroHelper.getSandalWoodEquipFailure(true);
+                    if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
                     settle(false);
                     return;
                 }
@@ -302,7 +225,7 @@ export class HeroHelper {
                     // boosters while we were paused). Invalidate the freshness timestamp
                     // so autoEquipBoosters refreshes from the market before retrying.
                     deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                    if (countsAsSandalwoodFailure) HeroHelper.getSandalWoodEquipFailure(true); // Increase failure
+                    if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true); // Increase failure
                 }
                 logHHAuto(`equipBooster: resolving with ${data.success}`);
                 settle(!!data.success);
@@ -310,7 +233,7 @@ export class HeroHelper {
                 logHHAuto('equipBooster: AJAX error callback - ' + err);
                 // Network/server error also implies our cached state may be wrong — invalidate.
                 deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                if (countsAsSandalwoodFailure) HeroHelper.getSandalWoodEquipFailure(true); // Increase failure
+                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true); // Increase failure
                 logHHAuto('equipBooster: resolving with false');
                 settle(false);
             });

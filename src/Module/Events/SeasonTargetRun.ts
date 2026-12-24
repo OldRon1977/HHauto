@@ -6,8 +6,8 @@
 //
 // Used by: index.ts (hands it to AutoLoop through setSeasonTarget)
 
-import { getHero, HeroHelper } from "../../Helper/HeroHelper";
-import { getHHVars, setHHVars } from "../../Helper/HHHelper";
+import { getHero, HeroHelper } from "../../game/HeroHelper";
+import { getHHVars, setHHVars } from "../../game/gameVars";
 import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";

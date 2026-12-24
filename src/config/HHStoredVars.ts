@@ -602,10 +602,6 @@ defineState({ key: TK.Debug, kind: "session", type: booleanType, default: false 
 defineState({ key: TK.autoTrollBattleSaveQuest, kind: "session", type: booleanType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
 defineState({ key: TK.charLevel, kind: "cache", type: numberType });
-// localStorage, not sessionStorage: the highest level seen has to survive a
-// new tab. Stored with the hero id, so it only counts for that account; for
-// one account it only grows.
-defineState({ key: TK.heroMaxLevel, kind: "persistent", type: textType });
 defineState({ key: TK.filteredGirlsList, kind: "session", type: stringListType });
 defineState({ key: TK.haremGirlActions, kind: "session", type: textType });
 defineState({ key: TK.haremGirlMode, kind: "session", type: textType });

@@ -39,7 +39,7 @@
 // Everything network-facing is optional: without hh_ajax the caller keeps
 // the caracs_sum winner.
 
-import { getHHVars } from '../Helper/HHHelper';
+import { getHHVars } from '../game/gameVars';
 import { logHHAuto } from '../core/log/log';
 import { callGame, getHHAjax } from '../game/ajax';
 import { ElementType } from './TeamScoringService';

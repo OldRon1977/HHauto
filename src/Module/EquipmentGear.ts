@@ -29,7 +29,7 @@
 
 import { ConfigHelper } from "../game/ConfigHelper";
 import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepService";
-import { HeroHelper } from "../Helper/HeroHelper";
+import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";

@@ -12,8 +12,8 @@
 import { BDSMHelper, calculateBattleProbabilities } from "../Helper/BDSMHelper";
 import { getGoToChangeTeamButton } from "../Helper/ButtonHelper";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHero, HeroHelper } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHero, HeroHelper } from "../game/HeroHelper";
+import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../Helper/PageHelper";

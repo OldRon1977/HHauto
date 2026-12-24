@@ -15,29 +15,30 @@ import { SeasonTargetRun } from "./Module/Events/SeasonTargetRun";
 import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipeline";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setPachinkoAutoLoopKick } from "./Module/Pachinko";
-import { setHeroAutoLoopKick } from "./Helper/HeroHelper";
-import { setAutoLoopKick } from "./Service/AutoLoopKick";
+import { setOnMissingHero } from "./game/HeroHelper";
+import { kickAutoLoop, setAutoLoopKick } from "./Service/AutoLoopKick";
 import { setSetDefaultsRef } from "./Helper/StorageHelper";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
 import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
 import { getTextForUI } from "./Helper/LanguageHelper";
 import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
+import { TK } from "./config/StorageKeys";
 import { isDisplayedHHPopUp } from "./Utils/HHPopup";
 import { logHHAuto } from "./core/log/log";
 
 // Inject the autoLoop kick into Pachinko so it can restart the loop after a
 // run without a static Module->Service import, which would close an import cycle.
 setPachinkoAutoLoopKick(autoLoop);
-// Same pattern for HeroHelper's page-not-ready retry (ARCH-001: the static
-// HeroHelper -> AutoLoop import sat in 154 baseline cycles).
-setHeroAutoLoopKick(autoLoop);
 // The shared seam for every module that switches autoLoop off for an action
 // and has to start it again: seven such static Module -> Service/AutoLoop
 // imports sat in 32 of the baseline cycles (measured 84 with them, 52
-// without). Pachinko and HeroHelper keep their own setters above -- they are
-// already wired and tested, and moving them here removes no cycle.
+// without). Pachinko keeps its own setter above -- it is already wired and
+// tested, and moving it here removes no cycle.
 setAutoLoopKick(autoLoop);
+// game/ does not know the loop: a page without hero data is not ready yet, so
+// the loop tries again.
+setOnMissingHero(() => kickAutoLoop(Number(getStoredValue(HHStoredVarPrefixKey + TK.autoLoopTimeMili)) || 1000));
 // And for StorageHelper's settings-reset path (ARCH-001: the static
 // StorageHelper -> StartService import sat in 127 baseline cycles).
 setSetDefaultsRef(setDefaults);

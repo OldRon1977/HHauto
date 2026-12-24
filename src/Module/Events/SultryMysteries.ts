@@ -10,7 +10,7 @@
 // Used by: EventModule.ts (called when Sultry Mysteries event is active)
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHHVars } from "../../Helper/HHHelper";
+import { getHHVars } from "../../game/gameVars";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../Helper/TimeHelper";

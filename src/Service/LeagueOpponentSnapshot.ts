@@ -14,8 +14,8 @@
 // Used by: AutoLoopPageHandlers.ts (writes it), TeamSelectionPopup.ts (reads it)
 
 import { nowMs } from '../core/clock';
-import { getHHVars } from '../Helper/HHHelper';
-import { HeroHelper } from '../Helper/HeroHelper';
+import { getHHVars } from '../game/gameVars';
+import { HeroHelper } from '../game/HeroHelper';
 import { getStoredJSON, setStoredValue } from '../core/storage/storage';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';

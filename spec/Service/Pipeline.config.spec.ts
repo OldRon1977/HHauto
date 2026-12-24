@@ -68,7 +68,7 @@ jest.mock('../../src/Module/Troll', () => ({
   },
 }));
 
-jest.mock('../../src/Helper/HHHelper', () => ({
+jest.mock('../../src/game/gameVars', () => ({
   getHHVars: jest.fn().mockReturnValue(100),
 }));
 
@@ -265,7 +265,7 @@ describe('Pipeline.config', () => {
     const Shop = jest.requireMock('../../src/Module/Shop').Shop as { isTimeToCheckShop: jest.Mock; updateShop: jest.Mock };
     const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
-    const HHHelperMock = jest.requireMock('../../src/Helper/HHHelper') as { getHHVars: jest.Mock };
+    const gameVarsMock = jest.requireMock('../../src/game/gameVars') as { getHHVars: jest.Mock };
 
     afterEach(() => {
       getStoredValueMock.mockReset();
@@ -273,7 +273,7 @@ describe('Pipeline.config', () => {
       Shop.updateShop.mockReturnValue(false);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
       TimersMock.checkTimer.mockReturnValue(false);
-      HHHelperMock.getHHVars.mockReturnValue(100);
+      gameVarsMock.getHHVars.mockReturnValue(100);
     });
 
     it('runs after handleEventParsing and before handleLeague', () => {
@@ -321,7 +321,7 @@ describe('Pipeline.config', () => {
       // otherwise the scheduler spams "Starting chain 'handleShop'" every 5s
       // without doing real work.
       TimersMock.checkTimer.mockReturnValue(true);
-      HHHelperMock.getHHVars.mockReturnValue(100);
+      gameVarsMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
         if (k.endsWith('Temp_charLevel')) return 100;
@@ -338,7 +338,7 @@ describe('Pipeline.config', () => {
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
       TimersMock.checkTimer.mockReturnValue(false);
-      HHHelperMock.getHHVars.mockReturnValue(100);
+      gameVarsMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
         if (k.endsWith('Temp_charLevel')) return 100;
@@ -351,7 +351,7 @@ describe('Pipeline.config', () => {
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
       TimersMock.checkTimer.mockReturnValue(true);
-      HHHelperMock.getHHVars.mockReturnValue(100);
+      gameVarsMock.getHHVars.mockReturnValue(100);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
         if (k.endsWith('Temp_charLevel')) return 100;
@@ -364,7 +364,7 @@ describe('Pipeline.config', () => {
       Shop.isTimeToCheckShop.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
       TimersMock.checkTimer.mockReturnValue(false);
-      HHHelperMock.getHHVars.mockReturnValue(102);
+      gameVarsMock.getHHVars.mockReturnValue(102);
       getStoredValueMock.mockImplementation((k: string) => {
         if (k.endsWith('Temp_autoLoop')) return 'true';
         if (k.endsWith('Temp_charLevel')) return 100;
@@ -947,7 +947,7 @@ describe('Pipeline.config', () => {
       const configMock = () => (jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock }).getHHScriptVars;
       const questMock = () => jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = () => jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
-      const getHHVarsMock = () => jest.requireMock('../../src/Helper/HHHelper').getHHVars as jest.Mock;
+      const getHHVarsMock = () => jest.requireMock('../../src/game/gameVars').getHHVars as jest.Mock;
 
       function setup(opts: { backoffOver: boolean; money: number; page: string }): AutoLoopContext {
         gotoPageMock().mockClear();
@@ -1286,8 +1286,8 @@ describe('Pipeline.config', () => {
       jest.spyOn(Season, 'isBlockedOnlyByMissingBooster').mockReturnValue(false);
       TimerMock.getSecondsLeft.mockReturnValue(-1);
       TimerMock.checkTimer.mockReturnValue(true);
-      const HHHelperMock = jest.requireMock('../../src/Helper/HHHelper') as { getHHVars: jest.Mock };
-      HHHelperMock.getHHVars.mockReturnValue(0); // next_refresh_ts === 0 branch
+      const gameVarsMock = jest.requireMock('../../src/game/gameVars') as { getHHVars: jest.Mock };
+      gameVarsMock.getHHVars.mockReturnValue(0); // next_refresh_ts === 0 branch
       const result = await seasonHandler.steps[0].fn(makeCtx());
       expect(result).toEqual({ ok: true });
       const armedSeconds = TimerMock.setTimer.mock.calls.find(call => call[0] === 'nextSeasonTime')![1];

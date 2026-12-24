@@ -10,8 +10,8 @@
 //   gate), Module/TeamModule.ts, Module/Troll.ts, Service/Pipeline.config.ts and others
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { HeroHelper } from "../../Helper/HeroHelper";
-import { getHHVars } from "../../Helper/HHHelper";
+import { HeroHelper } from "../../game/HeroHelper";
+import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";

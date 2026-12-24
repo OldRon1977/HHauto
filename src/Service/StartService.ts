@@ -24,8 +24,8 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "./PageNavigationService";
-import { doStatUpgrades } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { doStatUpgrades } from "../Helper/HeroActions";
+import { getHHVars } from "../game/gameVars";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";

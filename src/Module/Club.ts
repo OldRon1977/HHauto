@@ -7,7 +7,7 @@
 // Used by: Service/AutoLoopPageHandlers.ts, Service/StartService.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHHVars } from "../game/gameVars";
 import { logHHAuto } from "../core/log/log";
 import { HHEnvVariables } from "../game/HHEnvVariables";
 

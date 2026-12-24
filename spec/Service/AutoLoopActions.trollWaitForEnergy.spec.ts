@@ -14,12 +14,12 @@ jest.mock("../../src/core/storage/storage", () => ({
     getStoredJSON: jest.fn().mockReturnValue({}),
 }));
 
-jest.mock("../../src/Helper/HeroHelper", () => ({
+jest.mock("../../src/game/HeroHelper", () => ({
     getHero: jest.fn(),
     HeroHelper: {},
 }));
 
-jest.mock("../../src/Helper/HHHelper", () => ({
+jest.mock("../../src/game/gameVars", () => ({
     getHHVars: jest.fn(),
 }));
 

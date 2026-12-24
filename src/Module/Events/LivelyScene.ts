@@ -9,7 +9,7 @@
 //          event-page load)
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHHVars } from "../../Helper/HHHelper";
+import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";

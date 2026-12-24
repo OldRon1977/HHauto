@@ -10,7 +10,7 @@
 //
 // Used by: AutoLoop (checked every iteration when paranoia is on)
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { getHHVars } from "../game/gameVars";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

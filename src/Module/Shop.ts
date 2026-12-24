@@ -10,7 +10,7 @@
 //
 import { POWER_CALC_IMAGES } from "../config/Images";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper } from "../Helper/HeroHelper";
+import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { getHHStoredVarDefault } from "../Helper/StorageHelper";

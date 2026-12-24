@@ -1,5 +1,13 @@
+// gameVars.ts
+//
+// Reads and writes the game's page globals by their dotted name. A name that
+// the game variables (HHEnvVariables.ts) know is replaced by its value there,
+// and "Hero.x" finds "shared.Hero.x" where the game has moved it.
+//
+// Used by: nearly every module that reads game data
+
 import { logHHAuto } from "../core/log/log";
-import { ConfigHelper } from "../game/ConfigHelper";
+import { ConfigHelper } from "./ConfigHelper";
 
 function prefixIfNeeded(infoSearched:string){
     if (!!unsafeWindow.shared && infoSearched.indexOf('Hero.')==0) {

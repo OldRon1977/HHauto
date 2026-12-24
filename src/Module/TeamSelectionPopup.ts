@@ -81,8 +81,8 @@
 //   WorkPause.ts
 // Used by: TeamModule.ts
 
-import { getHHVars } from '../Helper/HHHelper';
-import { HeroHelper } from '../Helper/HeroHelper';
+import { getHHVars } from '../game/gameVars';
+import { HeroHelper } from '../game/HeroHelper';
 import { getTextForUI } from '../Helper/LanguageHelper';
 import { BlessingForecast, BlessingsResponse, ForecastCondition, GameTables, RawGirl } from '../Service/BlessingForecast';
 import { BaseStatsService, Definition } from '../Service/BaseStatsService';

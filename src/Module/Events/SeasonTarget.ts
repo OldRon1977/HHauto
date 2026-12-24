@@ -37,7 +37,7 @@
 //   result notice), InfoService.ts (the progress row), index.ts
 
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHHVars } from "../../Helper/HHHelper";
+import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../core/storage/storage";
 import { kickAutoLoop } from "../../Service/AutoLoopKick";

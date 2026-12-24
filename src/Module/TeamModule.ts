@@ -15,8 +15,8 @@
 // Used by: AutoLoopPageHandlers.ts (team building on the fight pages)
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper, getHero } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { HeroHelper, getHero } from "../game/HeroHelper";
+import { getHHVars } from "../game/gameVars";
 import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";

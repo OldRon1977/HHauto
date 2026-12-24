@@ -20,8 +20,8 @@
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../Helper/HHHelper";
-import { HeroHelper } from "../Helper/HeroHelper";
+import { getHHVars } from "../game/gameVars";
+import { HeroHelper } from "../game/HeroHelper";
 import { Harem } from "../Module/harem/Harem";
 import { logHHAuto } from "../core/log/log";
 import { AccountState, GateRequirement, GateVerdict, decideUnlocked } from "./FeatureGate.pure";

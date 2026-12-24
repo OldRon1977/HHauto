@@ -9,8 +9,8 @@
 // Used by: Module/Champion.ts, Module/ClubChampion.ts, Module/MonthlyCard.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { HeroHelper } from "../game/HeroHelper";
+import { getHHVars } from "../game/gameVars";
 import { getPage } from "../Helper/PageHelper";
 import { parsePrice } from "../Helper/PriceHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";

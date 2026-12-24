@@ -19,7 +19,7 @@ export function getHHAjax() {
  * calls the success callback only when the answer carries success: true,
  * never calls the error callback, and shows its own error popup on a
  * refusal. So a refused call ends here through the timeout. Detecting the
- * popup instead (HeroHelper.equipBooster does) or a timeout for the calls
+ * popup instead (HeroActions.equipBooster does) or a timeout for the calls
  * that have none would change what those callers do; see
  * docs/reference/mechanics-catalogue.md, section 3.
  */

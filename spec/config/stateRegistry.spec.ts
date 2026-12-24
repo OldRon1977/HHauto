@@ -12,6 +12,8 @@
 // and "Long Integer" (menu).
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
+// Declares a value itself and is not loaded by HHStoredVars.
+import "../../src/game/HeroHelper";
 import { setTimers } from "../../src/core/timers/timers";
 import { MockHelper } from "../testHelpers/MockHelpers";
 

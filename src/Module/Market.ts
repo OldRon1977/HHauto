@@ -7,7 +7,7 @@
 //
 // Used by: Service/StartService.ts
 //
-import { HeroHelper, getHero } from "../Helper/HeroHelper";
+import { HeroHelper, getHero } from "../game/HeroHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { parseBuyList } from "./Market.pure";
 import { randomInterval } from "../core/random";

@@ -9,9 +9,8 @@
 // them, 52 without** (ADR-008 / ARCH-001).
 //
 // So the reference comes from the boot path instead, the same way
-// `setPachinkoAutoLoopKick` and `setHeroAutoLoopKick` already worked. Those
-// two keep their own setters: they are wired and tested, and moving them here
-// would not remove a single cycle.
+// `setPachinkoAutoLoopKick` already worked. That one keeps its own setter: it
+// is wired and tested, and moving it here would not remove a single cycle.
 //
 // This file imports nothing on purpose. A leaf cannot join a cycle, so the
 // seam can never become the problem it was written to solve -- not even for
@@ -19,7 +18,8 @@
 // caller's to pass.
 //
 // Used by: AutoLoopResume.ts, League.ts, Quest.ts, TeamSelectionPopup.ts,
-//   TeamGear.ts, SeasonTarget.ts, WorkPause.ts; wired in index.ts
+//   TeamGear.ts, SeasonTarget.ts, WorkPause.ts, HeroActions.ts; wired in
+//   index.ts
 
 let kick: () => void = () => {};
 

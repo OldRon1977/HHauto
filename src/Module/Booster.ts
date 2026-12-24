@@ -1,6 +1,6 @@
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { HeroActions } from "../Helper/HeroActions";
+import { getHHVars } from "../game/gameVars";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
@@ -382,7 +382,7 @@ export class Booster {
      *   2. Shop merchant inventory (storeContents) — the catalogue entry
      *
      * The inventory comes first because every caller of this function equips:
-     * the resolved id_item goes to HeroHelper.equipBooster, which sends
+     * the resolved id_item goes to HeroActions.equipBooster, which sends
      * `market_equip_booster&id_item=<n>` — a request about an item the account
      * owns. An identifier does not name one item. Measured on a live account
      * 2026-09-10: the account owned a legendary Chlorella (`B3`, id_item 318)
@@ -391,7 +391,7 @@ export class Booster {
      * the shop's id and the AJAX never answered — 15 s timeout, nothing
      * equipped, "Slot may be occupied" in the log. Only MB1 escaped it,
      * because boosterId_MB1 is configured and overrides this resolution in
-     * HeroHelper.equipBooster.
+     * HeroActions.equipBooster.
      *
      * There is no buying caller: autoBuyBoosters goes through Shop.pure, not
      * through here, so preferring the owned item costs no other path anything.
@@ -644,12 +644,12 @@ export class Booster {
                     continue;
                 }
 
-                if (!HeroHelper.haveBoosterInInventory(boosterObj.identifier)) {
+                if (!HeroActions.haveBoosterInInventory(boosterObj.identifier)) {
                     logHHAuto("Auto-equip: " + boosterObj.name + " (" + boosterObj.identifier + ") not in inventory, skipping.");
                     continue;
                 }
 
-                const equipped = await HeroHelper.equipBooster(boosterObj);
+                const equipped = await HeroActions.equipBooster(boosterObj);
                 if (equipped) {
                     logHHAuto("Auto-equip: Successfully equipped " + boosterObj.name);
                     anyEquipped = true;
@@ -799,7 +799,7 @@ export class Booster {
             !(sandalwoodActive && id === Booster.SANDALWOOD_IDENTIFIER)
             && !equipped.has(id)
             && !Booster.isMythicConflictRemembered(id)
-            && HeroHelper.haveBoosterInInventory(id));
+            && HeroActions.haveBoosterInInventory(id));
     }
 
     /**
@@ -857,7 +857,7 @@ export class Booster {
                 logHHAuto("Auto-equip mythic: " + identifier + " conflicts with the current mythic loadout, skipping until the equipped mythics change.");
                 continue;
             }
-            if (!HeroHelper.haveBoosterInInventory(identifier)) {
+            if (!HeroActions.haveBoosterInInventory(identifier)) {
                 logHHAuto("Auto-equip mythic: " + identifier + " not in inventory, skipping.");
                 continue;
             }
@@ -867,7 +867,7 @@ export class Booster {
                 continue;
             }
 
-            const equipped = await HeroHelper.equipBooster(boosterObj);
+            const equipped = await HeroActions.equipBooster(boosterObj);
             if (equipped) {
                 logHHAuto("Auto-equip mythic: successfully equipped " + boosterObj.name);
                 anyEquipped = true;
@@ -1070,7 +1070,7 @@ export class Booster {
     }
 
     static ownedSandalwoodAndNotEquiped(): boolean {
-        const ownedSandalwood = HeroHelper.haveBoosterInInventory(Booster.SANDALWOOD_IDENTIFIER);
+        const ownedSandalwood = HeroActions.haveBoosterInInventory(Booster.SANDALWOOD_IDENTIFIER);
         const equipedSandalwood = Booster.haveBoosterEquiped(Booster.SANDALWOOD_IDENTIFIER);
         logHHAuto(`[SW-DEBUG] ownedSandalwoodAndNotEquiped: owned=${ownedSandalwood}, equipped=${equipedSandalwood}, result=${ownedSandalwood && !equipedSandalwood}`);
         return ownedSandalwood && !equipedSandalwood;
@@ -1351,11 +1351,11 @@ export class Booster {
                 }
 
                 // Equip a new one
-                logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: calling HeroHelper.equipBooster(Sandalwood)");
-                const equiped: boolean = await HeroHelper.equipBooster(sandalwoodBooster);
+                logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: calling HeroActions.equipBooster(Sandalwood)");
+                const equiped: boolean = await HeroActions.equipBooster(sandalwoodBooster);
                 logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: equipBooster returned ${equiped}`);
                 if (!equiped) {
-                    const numberFailure = HeroHelper.getSandalWoodEquipFailure();
+                    const numberFailure = HeroActions.getSandalWoodEquipFailure();
                     logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: failure #${numberFailure}`);
                     if (numberFailure >= 3) {
                         logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: 3rd failure, deactivating auto sandalwood settingKey=" + settingKey);

@@ -10,7 +10,7 @@
 //          AutoLoopPageHandlers.ts
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { HeroHelper } from "../../Helper/HeroHelper";
+import { HeroHelper } from "../../game/HeroHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { parsePrice } from "../../Helper/PriceHelper";

@@ -1,7 +1,7 @@
 import {
     Booster
 } from '../../src/Module/Booster'
-import { HeroHelper } from '../../src/Helper/HeroHelper'
+import { HeroActions } from '../../src/Helper/HeroActions'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
 import { safeReload } from '../../src/Service/PageNavigationService';
@@ -199,7 +199,7 @@ describe("Booster", function() {
      * 2026-09-10: the account owned a legendary Chlorella ("B3", id_item 318)
      * while the shop listed its own Chlorella under the same identifier
      * (id_item 28). Every caller of getBoosterByIdentifier equips, and
-     * HeroHelper.equipBooster sends the resolved id as
+     * HeroActions.equipBooster sends the resolved id as
      * `market_equip_booster&id_item=<n>` -- a request about an item the account
      * owns. Resolving from the shop first put the shop's id in that request:
      * the AJAX never answered (15 s timeout) and nothing was equipped.
@@ -632,7 +632,7 @@ describe("Booster", function() {
       const result = await Booster.equipeSandalWoodIfNeeded(99);
       expect(result).toBeTruthy();
       // Failure counter should be reset on success
-      expect(HeroHelper.getSandalWoodEquipFailure()).toBe(0);
+      expect(HeroActions.getSandalWoodEquipFailure()).toBe(0);
     });
 
     it("No mythic girl", async function() {
@@ -668,7 +668,7 @@ describe("Booster", function() {
         const result = await Booster.equipeSandalWoodIfNeeded(99);
         expect(result).toBeFalsy();
         // equipBooster increments to 1, equipeSandalWoodIfNeeded reads 1
-        expect(HeroHelper.getSandalWoodEquipFailure()).toBe(1);
+        expect(HeroActions.getSandalWoodEquipFailure()).toBe(1);
         // Setting should still be active
         expect(localStorage.getItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood")).toBe('true');
         // A refused equip must not be recorded as equipped: that answer feeds
@@ -702,7 +702,7 @@ describe("Booster", function() {
         const result = await Booster.equipeSandalWoodIfNeeded(99);
         expect(result).toBeFalsy();
         // equipBooster increments 2->3, then equipeSandalWoodIfNeeded reads 3 -> deactivates
-        expect(HeroHelper.getSandalWoodEquipFailure()).toBe(3);
+        expect(HeroActions.getSandalWoodEquipFailure()).toBe(3);
         expect(localStorage.getItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood")).toBe('false');
       });
     });

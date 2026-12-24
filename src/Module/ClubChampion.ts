@@ -8,8 +8,8 @@
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper } from "../Helper/HeroHelper";
-import { getHHVars } from "../Helper/HHHelper";
+import { HeroHelper } from "../game/HeroHelper";
+import { getHHVars } from "../game/gameVars";
 import { getPage } from "../Helper/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";

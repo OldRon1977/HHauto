@@ -24,10 +24,10 @@
 // The PoA/DP blocker is a class (nc-poa-tape-blocker); no element carries
 // it as an id.
 //
-// Depends on: HHHelper (the game's globals)
+// Depends on: gameVars (the game's globals)
 // Used by: RewardHelper, Seasonal, PathOfValue, PathOfGlory, Season,
 //          PentaDrill, PathOfAttraction, DoublePenetration, EventModule
-import { getHHVars } from "./HHHelper";
+import { getHHVars } from "../game/gameVars";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {

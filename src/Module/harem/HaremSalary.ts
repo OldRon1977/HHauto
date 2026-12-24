@@ -7,7 +7,7 @@
 // Used by: Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHHVars } from "../../Helper/HHHelper";
+import { getHHVars } from "../../game/gameVars";
 import { getPage } from "../../Helper/PageHelper";
 import { getStoredValue } from "../../core/storage/storage";
 import { TimeHelper } from "../../Helper/TimeHelper";

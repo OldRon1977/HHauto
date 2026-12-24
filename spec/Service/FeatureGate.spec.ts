@@ -1,8 +1,8 @@
 import { FeatureGate, FeatureName } from "../../src/Service/FeatureGate";
 import { Harem } from "../../src/Module/harem/Harem";
-import { HeroHelper } from "../../src/Helper/HeroHelper";
+import { HeroHelper } from "../../src/game/HeroHelper";
 import { ConfigHelper } from "../../src/game/ConfigHelper";
-import * as HHHelper from "../../src/Helper/HHHelper";
+import * as gameVars from "../../src/game/gameVars";
 import * as Log from "../../src/core/log/log";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
@@ -95,7 +95,7 @@ describe("FeatureGate -- what it reads", () => {
     it("does not fetch the hero level for a gate that is only about girls and world", () => {
         const level = jest.spyOn(HeroHelper, 'getLevel').mockReturnValue(1);
         jest.spyOn(Harem, 'getGirlCount').mockReturnValue(13);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(4);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         expect(FeatureGate.isUnlocked('pathOfAttraction')).toBe(true);
         expect(level).not.toHaveBeenCalled();
@@ -103,14 +103,14 @@ describe("FeatureGate -- what it reads", () => {
 
     it("keeps Place of Power shut on an account with too few girls", () => {
         jest.spyOn(Harem, 'getGirlCount').mockReturnValue(9);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(4);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         expect(FeatureGate.isUnlocked('placeOfPower')).toBe(false);
     });
 
     it("keeps Place of Power shut in world 2 with girls to spare", () => {
         jest.spyOn(Harem, 'getGirlCount').mockReturnValue(50);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(2);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(2);
 
         expect(FeatureGate.isUnlocked('placeOfPower')).toBe(false);
     });
@@ -135,7 +135,7 @@ describe("FeatureGate -- what it says about a locked feature", () => {
 
     it("names the count it saw, once, however often it is asked", () => {
         jest.spyOn(Harem, 'getGirlCount').mockReturnValue(9);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(4);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         FeatureGate.isUnlocked('placeOfPower');
         FeatureGate.isUnlocked('placeOfPower');
@@ -148,7 +148,7 @@ describe("FeatureGate -- what it says about a locked feature", () => {
 
     it("says it again once the answer has changed", () => {
         const girls = jest.spyOn(Harem, 'getGirlCount').mockReturnValue(7);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(4);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         FeatureGate.isUnlocked('placeOfPower');
         girls.mockReturnValue(8);
@@ -159,7 +159,7 @@ describe("FeatureGate -- what it says about a locked feature", () => {
 
     it("says nothing once the feature is open", () => {
         jest.spyOn(Harem, 'getGirlCount').mockReturnValue(13);
-        jest.spyOn(HHHelper, 'getHHVars').mockReturnValue(4);
+        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         expect(FeatureGate.isUnlocked('placeOfPower')).toBe(true);
         expect(logged.filter(l => l.includes('is locked'))).toHaveLength(0);
