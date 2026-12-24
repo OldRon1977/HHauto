@@ -162,8 +162,11 @@ function git(args) {
 // Erlaubnisliste statt Sperrliste: ein unbekannter Ort fällt auf, bevor jemand
 // daran denken muss, ihn zu verbieten.
 const ALLOWED_PATHS = [
-    /^(src|spec)\/.+\.ts$/,
-    /^spec\/fixtures\/.+\.(json|html|md)$/,
+    /^(src|spec(?!\/fixtures\/))\/.+\.ts$/,
+    // Feste Liste, kein Muster: Testdaten werden konstruiert. Eine neue Datei
+    // hier braucht einen Grund, warum sie nicht in der Spec stehen kann.
+    /^spec\/fixtures\/(bdsm\/simulator-reference|event\/event-girls|market\/store-contents)\.json$/,
+    /^data\/girls\/(README\.md|[a-z]+\.json)$/,
     /^spec\/.+\.js$/,
     /^docs\/.+\.(md|json)$/,
     /^scripts\/.+\.(mjs|js|json|md)$/,
@@ -197,6 +200,20 @@ function scanJson(label, text) {
     walk(root, '', '');
 }
 
+// Stammdaten der Mädchen sind Spieldaten. Was am Konto hängt (Besitz, Level,
+// Grad, Splitter, Ausrüstung), hat hier keinen Platz -- deshalb eine
+// Erlaubnisliste der Felder.
+const GIRL_FIELDS = new Set(['id_girl','name','rarity','class','element','nb_grades','carac1','carac2','carac3','eye_color1','eye_color2','hair_color1','hair_color2','zodiac','figure','id_role']);
+
+function scanGirls(label, text) {
+    let girls;
+    try { girls = JSON.parse(text); } catch { girls = null; }
+    if (!Array.isArray(girls)) { findings.push([label, 0, 'keine lesbare Mädchenliste']); return; }
+    const extra = new Set(girls.flatMap((g) => Object.entries(g ?? {})
+        .filter(([k, v]) => !GIRL_FIELDS.has(k) || (v !== null && typeof v === 'object')).map(([k]) => k)));
+    for (const k of extra) findings.push([label, 0, `Feld ${k} gehört nicht in die Stammdaten`]);
+}
+
 function scanFile(file, text, label = file) {
     if (!ALLOWED_PATHS.some((p) => p.test(file))) {
         findings.push([label, 0, 'Ort oder Dateityp steht nicht in ALLOWED_PATHS']);
@@ -208,6 +225,7 @@ function scanFile(file, text, label = file) {
     if (SKIP.test(file) || text === null || text.includes('\0')) return;
     scan(label, text, file.endsWith('.md'));
     if (file.endsWith('.json')) scanJson(label, text);
+    if (/^data\/girls\/.+\.json$/.test(file)) scanGirls(label, text);
 }
 
 /**
