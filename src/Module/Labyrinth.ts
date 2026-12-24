@@ -13,6 +13,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSelect } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
+import { readGirlSquad } from "../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
@@ -430,7 +431,7 @@ export class Labyrinth {
     }
 
     static findBetter(options: LabyrinthOpponent[]): LabyrinthOpponent{
-        const haveGirlWounded = (unsafeWindow.girl_squad || []).filter((girl: any) => girl.remaining_ego_percent < 100).length > 0;
+        const haveGirlWounded = (readGirlSquad() || []).filter((girl: any) => girl.remaining_ego_percent < 100).length > 0;
         const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
         if (debugEnabled) logHHAuto("Options " + JSON.stringify(options));
         if (debugEnabled) logHHAuto("haveGirlWounded " + haveGirlWounded);

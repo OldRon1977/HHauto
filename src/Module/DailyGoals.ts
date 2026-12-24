@@ -8,6 +8,7 @@
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
+import { readDailyGoals } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../Helper/TimeHelper";
@@ -195,14 +196,15 @@ export class DailyGoals {
         // pantheon booster-override for an active daily goal never fires.
         // The early return leaves the cache intact
         // and hands back whatever was last parsed.
-        if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDDailyGoals") || !unsafeWindow.daily_goals_list) {
+        const goalsList = readDailyGoals();
+        if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDDailyGoals") || !goalsList) {
             return getStoredJSON(HHStoredVarPrefixKey + TK.dailyGoalsList, []);
         }
 
         const supportedGoals: KKDailyGoal[] = [];
-        for (let currentTier = 0; currentTier < unsafeWindow.daily_goals_list.length; currentTier++)
+        for (let currentTier = 0; currentTier < goalsList.length; currentTier++)
         {
-            const goal = unsafeWindow.daily_goals_list[currentTier];
+            const goal = goalsList[currentTier];
             if (goal && goal.progress_data.current < goal.progress_data.max )
                 switch (goal.anchor){
                     case ConfigHelper.getHHScriptVars("pagesURLChampionsMap"):

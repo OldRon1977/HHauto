@@ -38,6 +38,7 @@
 
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
+import { readPrices } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../core/storage/storage";
 import { kickAutoLoop } from "../../Service/AutoLoopKick";
@@ -88,7 +89,7 @@ export function isTargetPage(current: string): boolean {
 /** What the game itself charges for one kiss in its recharge popup. */
 export function kissPrice(): number {
     const kiss = getHHVars('Hero.energies.kiss');
-    const perMinute = Number((unsafeWindow as any).hh_prices?.kiss_cost_per_minute);
+    const perMinute = Number(readPrices()?.kiss_cost_per_minute);
     return Math.ceil(Number(kiss?.seconds_per_point) * (perMinute / 60));
 }
 

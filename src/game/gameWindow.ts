@@ -35,7 +35,8 @@ declare global {
         has_contests_datas?: unknown;
         // Raw season-arena fighter payload; only forwarded into
         // BDSMHelper.getBdsmPlayersData.
-        hero_data?: unknown;
+        hero_data?: { current_season_mojo?: unknown; [key: string]: unknown };
+        season_mojo_s?: unknown;
         shared?: {
             Hero?: KKHero;
             general?: {
@@ -53,7 +54,7 @@ declare global {
             [key: string]: unknown;
         }
         hh_nutaku?: unknown;
-        hh_prices: Record<string, number>;
+        hh_prices?: Record<string, number>;
         HHTimers: unknown;
         is_cheat_click: unknown;
         league_tag: unknown;

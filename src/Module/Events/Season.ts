@@ -14,6 +14,7 @@ import { BDSMHelper, calculateBattleProbabilities } from "../../Helper/BDSMHelpe
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
+import { readArenaHero, readArenaOpponents, readSeasonSecondsLeft } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { getPage } from "../../game/PageHelper";
@@ -45,7 +46,7 @@ export class Season {
     static LAST_SEASON_LEVEL = 63;
     static MIN_MOJO_FIGHT = 8;
     static getRemainingTime(){
-        const seasonTimer = unsafeWindow.season_sec_untill_event_end;
+        const seasonTimer = readSeasonSecondsLeft();
 
         // eslint-disable-next-line eqeqeq -- intentional loose != to catch both null and undefined from the game global
         if ( seasonTimer != undefined && (getSecondsLeft("SeasonRemainingTime") === 0 || getStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate) === undefined) )
@@ -166,8 +167,8 @@ export class Season {
             if (debugEnabled) logHHAuto("Auto season : Display power calc is disabled, not simulating fight.");
             return -1;
         }
-        const hero_data = unsafeWindow.hero_data;
-        const opponentDatas = unsafeWindow.opponents;
+        const hero_data = readArenaHero();
+        const opponentDatas = readArenaOpponents();
         let doDisplay=false;
         const seasonOpponents:SeasonOpponent[]=[];
         // The simulation loop iterates a fixed 0..2 over opponentDatas. If the
@@ -402,7 +403,7 @@ export class Season {
      * every fight, the stored love raids are not.
      */
     static getOpponentGirlReward(opponentId: number | string): SeasonGirlReward {
-        const opponentDatas = unsafeWindow.opponents;
+        const opponentDatas = readArenaOpponents();
         if (!Array.isArray(opponentDatas)) return "unknown";
         const opponent = opponentDatas.find(data => String(data?.player?.id_fighter) === String(opponentId));
         return seasonGirlReward(opponent?.rewards);

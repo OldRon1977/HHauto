@@ -12,6 +12,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
+import { readPentaDrillData, readPentaDrillOpponents } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
 import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay, getTimeLeft } from "../Helper/TimeHelper";
@@ -32,7 +33,7 @@ import { PassHelper } from "../Helper/PassHelper";
 export class PentaDrill {
 
     static getRemainingTime(){
-        const pentaDrillTimer = unsafeWindow.penta_drill_data?.cycle_data?.seconds_until_event_end;
+        const pentaDrillTimer = readPentaDrillData()?.cycle_data?.seconds_until_event_end;
 
         if ( pentaDrillTimer !== undefined && getSecondsLeft("pentaDrillRemainingTime") === 0 )
         {
@@ -103,7 +104,7 @@ export class PentaDrill {
         const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
         try
         {
-            const opponents:KKPentaDrillOpponents[] = unsafeWindow.opponents_list as KKPentaDrillOpponents[];
+            const opponents:KKPentaDrillOpponents[] = readPentaDrillOpponents() as KKPentaDrillOpponents[];
             if (!opponents || opponents.length === 0) {
                 logHHAuto("PentaDrill : no opponents available to choose from.");
                 return undefined;

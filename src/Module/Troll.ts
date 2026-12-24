@@ -13,6 +13,7 @@
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHero, HeroHelper } from "../game/HeroHelper";
 import { getHHVars, setHHVars } from "../game/gameVars";
+import { readPrices } from "../game/pageData";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
@@ -1123,7 +1124,7 @@ export class Troll {
         const currentFight = Troll.getEnergy();
         const eventAutoBuy =  Math.min(Number(getStoredValue(HHStoredVarPrefixKey+SK.autoBuyTrollNumber))       || 20, MAX_BUY-currentFight);
         const mythicAutoBuy = Math.min(Number(getStoredValue(HHStoredVarPrefixKey+SK.autoBuyMythicTrollNumber)) || 20, MAX_BUY-currentFight);
-        const pricePerFight = hero.energies[type].seconds_per_point * (unsafeWindow.hh_prices[type + '_cost_per_minute'] / 60);
+        const pricePerFight = hero.energies[type].seconds_per_point * (readPrices()![type + '_cost_per_minute'] / 60);
 
         let activated = false;
         let eventMythic = "false";
@@ -1175,7 +1176,7 @@ export class Troll {
         const currentFight = Troll.getEnergy();
         const eventAutoBuy = Math.min(Number(getStoredValue(HHStoredVarPrefixKey + SK.autoBuyLoveRaidTrollNumber)) || maxx20, MAX_BUY - currentFight);
         const maxx50 = Math.max(50, eventAutoBuy);
-        const pricePerFight = hero.energies[type].seconds_per_point * (unsafeWindow.hh_prices[type + '_cost_per_minute'] / 60);
+        const pricePerFight = hero.energies[type].seconds_per_point * (readPrices()![type + '_cost_per_minute'] / 60);
 
         const activated = !!(
             getStoredValue(HHStoredVarPrefixKey + SK.buyLoveRaidCombat) === "true"

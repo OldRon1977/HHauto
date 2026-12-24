@@ -13,6 +13,7 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
+import { readLoveRaids } from "../../game/pageData";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer, clearTimer } from "../../core/timers/timers";
@@ -189,7 +190,7 @@ export class LoveRaidManager {
      * so on that page the list is read from the inline script.
      */
     static readPageRaids(): KKLoveRaid[] {
-        const fromWindow: unknown = unsafeWindow.love_raids;
+        const fromWindow: unknown = readLoveRaids();
         if (Array.isArray(fromWindow)) return fromWindow as KKLoveRaid[];
         for (const script of Array.from(document.querySelectorAll('script:not([src])'))) {
             const text = script.textContent || '';

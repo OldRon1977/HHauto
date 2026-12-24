@@ -23,6 +23,7 @@ import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { getPage } from "../game/PageHelper";
+import { readGirlSquad } from "../game/pageData";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../game/ajaxTracker";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import {
@@ -332,7 +333,7 @@ export class LabyrinthAuto {
         const hexType = clickable.attr('hex_type') || '';
         if (hex.length === 0 || hexType.indexOf('opponent_') < 0) return null;
         const row = hex.closest('.row-hex-container').attr('id') || '';
-        const squad = unsafeWindow.girl_squad || [];
+        const squad = readGirlSquad() || [];
         return {
             target: `${Labyrinth.getCurrentFloorNumber()}/${row}/${clickable.attr('hex_id') || ''}`,
             power: Number($('.opponent-power .opponent-power-text', hex).attr('data-power')) || 0,

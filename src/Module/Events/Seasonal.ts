@@ -11,6 +11,7 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
+import { readSeasonalEvent } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
@@ -41,7 +42,8 @@ export class SeasonalEvent {
         return PassHelper.ownsPass('seasonalEvent');
     }
     static isActiveEvent() {
-        return unsafeWindow.seasonal_event_active || unsafeWindow.seasonal_time_remaining > 0 || unsafeWindow.mega_event_active || unsafeWindow.mega_event_time_remaining > 0
+        const event = readSeasonalEvent();
+        return event.isEventActive || event.eventSecondsLeft! > 0 || event.isMegaEventActive || event.megaEventSecondsLeft! > 0
     }
     static getRemainingTime(){
         const seasonalEventTimerRequest = `.mega-event-panel .mega-event-container .mega-timer span[rel=expires]`

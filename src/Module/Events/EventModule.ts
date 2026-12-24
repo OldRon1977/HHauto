@@ -1,6 +1,7 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
+import { readCurrentEvent, readEventData } from "../../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { checkTimerMustExist, clearTimer, getTimer, setTimer } from "../../core/timers/timers";
 import { getTimeLeft } from "../../Helper/TimeHelper";
@@ -236,7 +237,7 @@ export class EventModule {
             // Can be undefined at runtime (logged below); the parse()
             // functions have always received it as-is, so keep the historic
             // non-optional type at the call sites (WART-001).
-            const hhEventData = (unsafeWindow.event_data || unsafeWindow.current_event) as HHEventData;
+            const hhEventData = (readEventData() || readCurrentEvent()) as HHEventData;
             logHHAuto(`On event page : ${eventID} (${hhEventData?.event_name || ''})`);
             EventModule.clearEventData(eventID);
             const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
@@ -656,7 +657,8 @@ export class EventModule {
     }
 
     static displayPrioInDailyMissionGirl(baseQuery:string){
-        const allEventGirlz = unsafeWindow.event_data ? unsafeWindow.event_data.girls : [];
+        const eventData = readEventData();
+        const allEventGirlz = eventData ? eventData.girls : [];
         if(!allEventGirlz) return;
         for (let currIndex = 0;currIndex<allEventGirlz.length;currIndex++)
         {

@@ -8,6 +8,7 @@
 
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { getHHVars, setHHVars } from "../../game/gameVars";
+import { readArenaHero, readSeasonMojo } from "../../game/pageData";
 import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
@@ -31,9 +32,9 @@ let lastBuyAt = 0;
 
 /** The season mojo the arena page is served with; NaN when it is missing. */
 function readMojo(): number {
-    const fromPage = Number((unsafeWindow as any).season_mojo_s);
+    const fromPage = Number(readSeasonMojo());
     if (Number.isFinite(fromPage)) return fromPage;
-    return Number((unsafeWindow as any).hero_data?.current_season_mojo);
+    return Number(readArenaHero()?.current_season_mojo);
 }
 
 export class SeasonTargetRun {

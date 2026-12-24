@@ -9,6 +9,7 @@
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
+import { readContestsTimer } from "../game/pageData";
 import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { checkTimerMustExist, setTimer } from "../core/timers/timers";
@@ -80,18 +81,19 @@ export class Contest {
                 const nextContestSelector = '#contests .next_contest .contest_timer span';
                 const remainingTimeSelector = '#contests .contest .in_progress .contest_timer .text span';
 
-                let nextContestTime = unsafeWindow.contests_timer!.next_contest;
-                const duration = unsafeWindow.contests_timer!.duration;
-                let remaining_time = unsafeWindow.contests_timer!.remaining_time;
+                const contestsTimer = readContestsTimer()!;
+                let nextContestTime = contestsTimer.next_contest;
+                const duration = contestsTimer.duration;
+                let remaining_time = contestsTimer.remaining_time;
                 const safeTime = TimeHelper.getContestSafeTime();
 
                 if ($(nextContestSelector).length > 0) {
                     nextContestTime = Number(convertTimeToInt($(nextContestSelector).first().text()));
-                    if (nextContestTime < 0) nextContestTime = unsafeWindow.contests_timer!.next_contest;
+                    if (nextContestTime < 0) nextContestTime = contestsTimer.next_contest;
                 }
                 if ($(remainingTimeSelector).length > 0) {
                     remaining_time = Number(convertTimeToInt($(remainingTimeSelector).first().text()));
-                    if (remaining_time < 0) remaining_time = unsafeWindow.contests_timer!.remaining_time;
+                    if (remaining_time < 0) remaining_time = contestsTimer.remaining_time;
                 }
 
                 if (remaining_time < duration) {
