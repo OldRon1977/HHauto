@@ -11,7 +11,7 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getPage } from "../Helper/PageHelper";
-import { deleteStoredValue, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, setTimer } from "../Helper/TimerHelper";

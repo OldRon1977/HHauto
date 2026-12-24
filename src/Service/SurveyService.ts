@@ -20,7 +20,7 @@
 // successful send. Duplicate submissions are silently skipped
 // (the "Thank you" popup still appears to avoid revealing the check).
 import { nowMs } from "../core/clock";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";

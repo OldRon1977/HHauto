@@ -20,7 +20,7 @@ import { getHHVars } from "../Helper/HHHelper";
 import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
-import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../Service/PageNavigationService';
 import { themeFromElementCounts } from '../Service/EquipmentOptimizerService';

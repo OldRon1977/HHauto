@@ -14,7 +14,7 @@ import { HeroHelper } from "../../Helper/HeroHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { parsePrice } from "../../Helper/PriceHelper";
-import { getStoredValue, setStoredValue, getStoredJSON } from "../../Helper/StorageHelper";
+import { getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
 import { openTab, TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";

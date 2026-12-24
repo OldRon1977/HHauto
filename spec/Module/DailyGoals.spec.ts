@@ -1,5 +1,5 @@
 import { DailyGoals } from "../../src/Module/DailyGoals";
-import { setStoredValue, getStoredJSON } from "../../src/Helper/StorageHelper";
+import { setStoredValue, getStoredJSON } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { MockHelper } from "../testHelpers/MockHelpers";

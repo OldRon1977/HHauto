@@ -26,7 +26,7 @@ import { parsePrice } from "./PriceHelper";
 import { ConfigHelper } from "./ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 import { NumberHelper } from "./NumberHelper";
-import { getStoredJSON, setStoredValue } from "./StorageHelper";
+import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "./TimeHelper";
 import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";

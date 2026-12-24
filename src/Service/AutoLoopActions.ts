@@ -5,7 +5,7 @@
 //
 // Used by: Pipeline.config.ts (handleTrollBattle's wait-marker branch)
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { getStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';

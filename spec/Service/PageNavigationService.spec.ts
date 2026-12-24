@@ -1,4 +1,4 @@
-import { setStoredValue } from "../../src/Helper/StorageHelper";
+import { setStoredValue } from "../../src/core/storage/storage";
 import {
     addNutakuSession,
     gotoPage,
@@ -11,9 +11,10 @@ jest.mock("../../src/Helper/PageHelper", () => ({
     getPage: jest.fn(() => "/test"),
 }));
 
-jest.mock("../../src/Helper/StorageHelper", () => ({
+jest.mock("../../src/core/storage/storage", () => ({
     setStoredValue: jest.fn(),
     getStoredValue: jest.fn(() => null),
+    configureStorage: jest.fn(),
 }));
 
 jest.mock("../../src/Helper/TimerHelper", () => ({

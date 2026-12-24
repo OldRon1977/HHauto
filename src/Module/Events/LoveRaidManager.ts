@@ -13,7 +13,7 @@
 import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../Helper/PageHelper";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../../Helper/StorageHelper";
+import { getStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer, getTimeLeft, clearTimer } from "../../Helper/TimerHelper";
 import { pInfoRow } from "../../Utils/PInfoRow";

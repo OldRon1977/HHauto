@@ -22,7 +22,7 @@
 // block is named once -- `run=<block>@<start>` already holds it.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
-import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto, setBeforeLogHook } from "../core/log/log";

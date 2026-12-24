@@ -10,7 +10,7 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage, getPopFallbackIndex } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

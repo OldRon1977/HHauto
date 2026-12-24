@@ -20,7 +20,7 @@
 // Used by: Every module that needs to navigate to a page.
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
-import { setStoredValue } from "../Helper/StorageHelper";
+import { setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { queryStringGetParam, url_add_param } from "../Helper/UrlHelper";

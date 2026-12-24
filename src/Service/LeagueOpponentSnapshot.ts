@@ -16,7 +16,7 @@
 import { nowMs } from '../core/clock';
 import { getHHVars } from '../Helper/HHHelper';
 import { HeroHelper } from '../Helper/HeroHelper';
-import { getStoredJSON, setStoredValue } from '../Helper/StorageHelper';
+import { getStoredJSON, setStoredValue } from '../core/storage/storage';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { SkillTiers, SnapshotOpponent, TeamSelectionService } from './TeamSelectionService';

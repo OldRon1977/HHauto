@@ -10,7 +10,7 @@ import {
     Timers,
 } from '../../src/Helper/TimerHelper';
 
-jest.mock('../../src/Helper/StorageHelper', () => ({
+jest.mock('../../src/core/storage/storage', () => ({
     setStoredValue: jest.fn(),
 }));
 
@@ -38,7 +38,7 @@ jest.mock('../../src/Helper/TimeHelper', () => ({
     },
 }));
 
-import { setStoredValue } from '../../src/Helper/StorageHelper';
+import { setStoredValue } from '../../src/core/storage/storage';
 import { TimeHelper } from '../../src/Helper/TimeHelper';
 
 describe('TimerHelper', () => {

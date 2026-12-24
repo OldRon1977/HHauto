@@ -29,7 +29,7 @@ import { SK, TK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import { EventModule } from "../../../src/Module/Events/EventModule";
 import { getStaleEventIDs } from "../../../src/Service/Pipeline.config";
-import { getStoredValue, setStoredValue } from "../../../src/Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../../../src/core/storage/storage";
 import { HHEventData, HHEventList } from "../../../src/model/HHEvent";
 
 jest.mock("../../../src/Service/PageNavigationService", () => ({

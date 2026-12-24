@@ -4,8 +4,10 @@
 import { defineState } from "../../../src/core/state/defineState";
 import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRegistry";
 import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../../../src/core/state/stateTypes";
+import { setStoredValue } from "../../../src/core/storage/storage";
+// Declares the spending switch and calls configureStorage.
+import "../../../src/config/HHStoredVars";
 import { SK } from "../../../src/config/StorageKeys";
-import { setStoredValue } from "../../../src/Helper/StorageHelper";
 
 const isStringList = (value: unknown): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === "string");

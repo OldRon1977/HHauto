@@ -1,4 +1,4 @@
-import { getStoredValue } from "../../Helper/StorageHelper";
+import { getStoredValue } from "../../core/storage/storage";
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";
 import { logHHAuto } from "../../core/log/log";

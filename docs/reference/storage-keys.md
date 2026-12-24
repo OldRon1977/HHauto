@@ -33,7 +33,9 @@ read from the code.
 - `src/core/state/stateRegistry.ts` -- the registry object and the prefix
 - `src/core/state/defineState.ts` -- declares a value: registers it and returns a typed handle (`read`, `write`, `clear`)
 - `src/config/HHStoredVars.ts` -- the entries with defaults, validation and UI metadata; hands out the registry under the name `HHStoredVars`
-- `src/Helper/StorageHelper.ts` -- the storage abstraction layer
+- `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it
+- `src/core/storage/storageSize.ts` -- how full the two web storages are
+- `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
 
 ### The prefix system
 
@@ -57,7 +59,7 @@ Three possible values for the `storage` field in `HHStoredVars.ts`:
 | `Setting` | a user setting (visible in the UI) |
 | `Temp` | runtime state (internal) |
 
-### The core functions (`StorageHelper.ts`)
+### The core functions (`core/storage/storage.ts`)
 
 - `getStoredValue(key)` -- read a value. Returns `undefined` when the key is not registered in `HHStoredVars`.
 - `setStoredValue(key, value)` -- write a value. On a storage-full error: one cleanup retry. Unregistered keys are discarded without an error.
@@ -66,6 +68,7 @@ Three possible values for the `storage` field in `HHStoredVars.ts`:
 - `getStoredArray<T>(key)` -- read array-typed settings. Checks `Array.isArray()` and returns `[]` otherwise. Use it for every setting whose result has `.includes()` or the like called on it (see below).
 - `getStorage()` -- the current default storage, depending on `SK.settPerTab`.
 - `getStorageItem(type)` -- the resolver for `"localStorage"` / `"sessionStorage"` / `"Storage()"`.
+- `configureStorage({ spendingSwitchKey, dropWhenFullKeys })` -- called once in `HHStoredVars.ts`: the switch that allows spending, and the values deleted when a write is refused (`TK.LeagueOpponentList`).
 
 ### Array and list fields
 
@@ -99,8 +102,7 @@ a new array setting: use `getStoredArray`, not `getStoredJSON<T[]>(key, [])`.
 ### Registration is mandatory
 
 A constant in `StorageKeys.ts` (SK or TK) alone is **not enough**. The value
-has to be declared with `defineState`; the hand-written entries in
-`HHStoredVars.ts` are the older form of the same thing. A missing registration
+has to be declared with `defineState`. A missing registration
 is silently ignored at runtime -- reading returns `undefined`, writing is
 dropped.
 
@@ -113,10 +115,9 @@ always returns `"false"`, whatever the stored value is.
 
 ### Migration
 
-`migrateHHVars()` in `StorageHelper.ts` is currently commented out. When a
-setting key is renamed (`Setting_MaxAff` -> `Setting_maxAff`, say), a mapping
-can be entered here so that old storage entries are copied into the new key
-automatically.
+`migrateHHVars()` in `StorageHelper.ts` copies every registered key from the
+prefix `HHAuto_` to another one. It returns at once while
+`HHStoredVarPrefixKey` is `HHAuto_`. It does not handle renamed keys.
 
 ---
 

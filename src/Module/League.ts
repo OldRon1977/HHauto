@@ -18,7 +18,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

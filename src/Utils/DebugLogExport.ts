@@ -6,7 +6,8 @@
  */
 
 import { nowMs } from "../core/clock";
-import { extractHHVars, getLocalStorageSize, getStorageBreakdown } from "../Helper/StorageHelper";
+import { extractHHVars } from "../Helper/StorageHelper";
+import { getLocalStorageSize, getStorageBreakdown } from "../core/storage/storageSize";
 import { getBrowserData } from "./BrowserUtils";
 
 /** "Europe/Berlin, UTC+02:00": the zone the log's local dates are in. */

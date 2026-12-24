@@ -23,7 +23,7 @@ import { setSetDefaultsRef } from "./Helper/StorageHelper";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
 import { ConfigHelper } from "./Helper/ConfigHelper";
 import { getTextForUI } from "./Helper/LanguageHelper";
-import { getStorageItem, getStoredValue, setStoredValue } from "./Helper/StorageHelper";
+import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
 import { isDisplayedHHPopUp } from "./Utils/HHPopup";
 import { logHHAuto } from "./core/log/log";

@@ -10,10 +10,10 @@
 // delay of their own, some only when no tick is scheduled, some rely on the
 // navigation that follows: docs/reference/mechanics-catalogue.md, section 8.
 //
-// Depends on: StorageHelper, AutoLoopKick
+// Depends on: core/storage/storage.ts, AutoLoopKick
 // Used by: Bundles.ts, PathOfAttraction.ts, DoublePenetration.ts,
 //   RewardHelper.ts, PlaceOfPower.ts
-import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey, TK } from "../config/StorageKeys";
 import { kickAutoLoop } from "./AutoLoopKick";
 

@@ -20,8 +20,8 @@ export const HHStoredVarPrefixKey: string = STATE_KEY_PREFIX;
  *   getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle)
  *
  * IMPORTANT: Adding an entry here is NOT enough to make the key work at
- * runtime. StorageHelper.getStoredValue / setStoredValue / deleteStoredValue
- * silently ignore any key that isn't registered. When you add a new SK / TK
+ * runtime. getStoredValue / setStoredValue / deleteStoredValue
+ * (core/storage/storage.ts) silently ignore any key that isn't registered. When you add a new SK / TK
  * entry below, you MUST also declare the value with defineState
  * (core/state/defineState.ts), otherwise reads return undefined and writes
  * are dropped without any warning.

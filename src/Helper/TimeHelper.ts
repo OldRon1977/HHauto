@@ -20,7 +20,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { hhTimerLocale, timerDefinitions } from "../i18n/empty";
-import { getStoredValue } from "./StorageHelper";
+import { getStoredValue } from "../core/storage/storage";
 import { getSecondsLeft } from './TimerHelper';
 
 export class TimeHelper {

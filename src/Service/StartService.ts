@@ -30,7 +30,8 @@ import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, 
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getPage, haltScript } from "../Helper/PageHelper";
-import { debugDeleteAllVars, debugDeleteTempVars, deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault, setStoredValue } from "../Helper/StorageHelper";
+import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft, setTimer, setTimers, Timers } from "../Helper/TimerHelper";
 import { Booster } from "../Module/Booster";
 import { Club } from "../Module/Club";

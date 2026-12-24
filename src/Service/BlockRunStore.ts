@@ -4,7 +4,7 @@
 // reload in the same tab and is deliberately lost on tab close or crash, so a
 // fresh start begins cleanly. This is where the continuity of a running block
 // lives.
-import { getStoredValue, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { BlockRun } from "./BlockTypes";

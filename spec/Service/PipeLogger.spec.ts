@@ -5,7 +5,7 @@ import {
     isDiagnose,
     _resetPipeLoggerForTests,
 } from "../../src/Service/PipeLogger";
-import { getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 import { clearLog, readLogAsObject } from '../../src/core/log/logStore';

@@ -5,7 +5,7 @@
 // auto-disabled blocks and offer reactivation without an InfoService ->
 // BlockPipeline import cycle. The BlockScheduler reads the same keys fresh on
 // every findNext, so clearing them here takes effect on the next tick.
-import { getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 

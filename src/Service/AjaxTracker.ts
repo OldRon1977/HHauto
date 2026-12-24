@@ -73,7 +73,7 @@ export const POST_SETTLE_FACTOR = 4;
 // Optional callback invoked when /ajax.php returns HTTP 403. Decoupled
 // via setter to avoid a circular import between AjaxTracker and
 // ForbiddenBackoff (ForbiddenBackoff -> HHStoredVars -> StorageHelper ->
-// Utils -> PageNavigationService -> AjaxTracker). StartService wires
+// HHPopup -> Utils -> PageNavigationService -> AjaxTracker). StartService wires
 // recordForbidden in here right after installAjaxTracker() so the
 // dependency edge runs in the right direction.
 let onAjaxForbidden: (() => void) | null = null;

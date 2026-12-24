@@ -1,4 +1,5 @@
-import { getAndStoreCollectPreferences, getStoredArray } from '../../src/Helper/StorageHelper';
+import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
+import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK } from '../../src/config/StorageKeys';
 

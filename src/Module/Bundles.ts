@@ -9,7 +9,7 @@
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

@@ -17,7 +17,7 @@
 // The order is written to TK.menuOrder (localStorage, HHType "Setting"), so it
 // survives "delete temp vars" and is included in the JSON settings export.
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
-import { setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
+import { setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { getTextForUI } from "../Helper/LanguageHelper";

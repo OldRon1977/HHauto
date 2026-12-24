@@ -32,7 +32,7 @@ import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepSe
 import { HeroHelper } from "../Helper/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
-import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from "../Service/PageNavigationService";
@@ -69,7 +69,8 @@ import {
 import type { PlayerClass } from "../Service/TeamScoringService";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax, safeJsonParse } from "../Utils/Utils";
+import { getHHAjax } from "../Utils/Utils";
+import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 

@@ -14,7 +14,7 @@
 // in the main menu (a block whose feature is off never runs, regardless of
 // position). This popup only reorders.
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
-import { getStoredJSON, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";

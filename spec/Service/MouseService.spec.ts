@@ -4,7 +4,7 @@ import { SK, TK } from '../../src/config/StorageKeys';
 const store: Record<string, string> = {};
 
 jest.mock('../../src/config/HHStoredVars', () => ({ HHStoredVarPrefixKey: 'HHAuto_' }));
-jest.mock('../../src/Helper/StorageHelper', () => ({
+jest.mock('../../src/core/storage/storage', () => ({
   getStoredValue: (k: string) => store[k],
   setStoredValue: (k: string, v: string) => { store[k] = v; },
 }));

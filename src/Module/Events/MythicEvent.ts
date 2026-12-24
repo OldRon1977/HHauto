@@ -7,7 +7,7 @@
 // Depends on: EventGirl and GirlSkins.pure.ts (girl and skin data)
 // Used by: EventModule.ts (called when a Mythic event is active)
 //
-import { getStoredValue } from "../../Helper/StorageHelper";
+import { getStoredValue } from "../../core/storage/storage";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";

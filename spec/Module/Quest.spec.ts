@@ -5,7 +5,7 @@ import { SK, TK } from '../../src/config/StorageKeys';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import * as PageHelper from '../../src/Helper/PageHelper';
 import type { KKHero } from '../../src/model/KK/KKHero';
-import { getStoredValue } from '../../src/Helper/StorageHelper';
+import { getStoredValue } from '../../src/core/storage/storage';
 import { checkTimer, getSecondsLeft, setTimers } from '../../src/Helper/TimerHelper';
 import * as PageNavigation from '../../src/Service/PageNavigationService';
 

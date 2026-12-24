@@ -1,5 +1,5 @@
 import { ParanoiaService } from '../../src/Service/ParanoiaService';
-import { setStoredValue, getStoredValue } from '../../src/Helper/StorageHelper';
+import { setStoredValue, getStoredValue } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 
 describe("ParanoiaService", function () {

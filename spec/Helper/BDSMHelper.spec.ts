@@ -23,7 +23,7 @@ jest.mock('../../src/config/StorageKeys', () => ({
     TK: {},
 }));
 
-jest.mock('../../src/Helper/StorageHelper', () => ({
+jest.mock('../../src/core/storage/storage', () => ({
     getStoredJSON: jest.fn(),
     setStoredValue: jest.fn(),
 }));

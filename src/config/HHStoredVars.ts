@@ -12,8 +12,9 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 // constants into dependency-free leaf modules") and adds no import cycle --
 // unlike the PlaceOfPower edge the note below describes.
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
-import { deleteStoredValue, getAndStoreCollectPreferences } from "../Helper/StorageHelper";
+import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import { clearTimer } from "../Helper/TimerHelper";
+import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
 import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../core/state/stateTypes";
@@ -69,6 +70,13 @@ const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: 
 // The registry itself, under the name the readers know. It already holds
 // settPerTab, which has to come first (core/state/stateRegistry.ts).
 export const HHStoredVars: Record<string, any> = stateRegistry;
+
+configureStorage({
+    spendingSwitchKey: HHStoredVarPrefixKey + SK.spendKobans0,
+    // Usually the largest temp value after the log, and rebuilt on the league page.
+    dropWhenFullKeys: [HHStoredVarPrefixKey + TK.LeagueOpponentList],
+});
+
 //Settings Vars
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.

@@ -11,7 +11,7 @@
 // Used by: AutoLoop (checked every iteration when paranoia is on)
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../Helper/TimerHelper";

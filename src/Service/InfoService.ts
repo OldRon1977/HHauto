@@ -19,7 +19,7 @@ import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../Helper/PageHelper";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";
 import { getSecondsLeft, getTimeLeft, getTimer } from "../Helper/TimerHelper";
 import { Contest } from "../Module/Contest";

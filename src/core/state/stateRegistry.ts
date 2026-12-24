@@ -34,11 +34,13 @@ export interface StateEntry {
     events?: Record<string, (this: HTMLInputElement) => void>;
 }
 
+export const SETT_PER_TAB_KEY = STATE_KEY_PREFIX + "Setting_settPerTab";
+
 // settPerTab stands here and not beside the other settings because it has to be
 // the first entry: it decides which storage every "Storage()" key after it
 // uses, and which module declares its values first depends on the import order.
 export const stateRegistry: Record<string, StateEntry> = {
-    [STATE_KEY_PREFIX + "Setting_settPerTab"]: {
+    [SETT_PER_TAB_KEY]: {
         default: "false",
         storage: "localStorage",
         HHType: "Setting",

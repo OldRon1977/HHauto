@@ -7,7 +7,7 @@
 // Only the wait-branch path is exercised here because the four positive
 // battle paths are covered by AutoLoopActions.wouldFightWithPower.spec.ts.
 
-jest.mock("../../src/Helper/StorageHelper", () => ({
+jest.mock("../../src/core/storage/storage", () => ({
     getStoredValue: jest.fn(),
     setStoredValue: jest.fn(),
     deleteStoredValue: jest.fn(),
@@ -107,7 +107,7 @@ jest.mock("../../src/config/StorageKeys", () => ({
 }));
 
 import { pipeline, _resetTrollIdleCacheForTests } from "../../src/Service/Pipeline.config";
-import { getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { EventModule } from "../../src/Module/Events/EventModule";
 import { Troll } from "../../src/Module/Troll";
 import { AutoLoopContext } from "../../src/Service/AutoLoopContext";

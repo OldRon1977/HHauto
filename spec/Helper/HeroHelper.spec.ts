@@ -1,5 +1,5 @@
 import { HeroHelper } from "../../src/Helper/HeroHelper";
-import { setStoredValue } from "../../src/Helper/StorageHelper";
+import { setStoredValue } from "../../src/core/storage/storage";
 import { SK } from "../../src/config/StorageKeys";
 import { Booster } from "../../src/Module/Booster";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";

@@ -9,7 +9,7 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getPage } from "../Helper/PageHelper";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";

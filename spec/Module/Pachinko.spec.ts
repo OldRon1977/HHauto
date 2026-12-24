@@ -5,7 +5,7 @@ import {
 import { ConfigHelper } from '../../src/Helper/ConfigHelper';
 import { RewardHelper } from '../../src/Helper/RewardHelper';
 import { TimeHelper } from '../../src/Helper/TimeHelper';
-import { getStoredValue, setStoredValue } from '../../src/Helper/StorageHelper';
+import { getStoredValue, setStoredValue } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { TK } from '../../src/config/StorageKeys';
 import { gotoPage, safeReload } from '../../src/Service/PageNavigationService';

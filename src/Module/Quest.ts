@@ -13,7 +13,7 @@ import { HeroHelper } from "../Helper/HeroHelper";
 import { getHHVars } from "../Helper/HHHelper";
 import { getPage } from "../Helper/PageHelper";
 import { parsePrice } from "../Helper/PriceHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../Helper/TimerHelper";
 import { kickAutoLoop } from "../Service/AutoLoopKick";

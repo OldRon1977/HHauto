@@ -2,7 +2,7 @@ import { Shop } from "../../src/Module/Shop";
 import { ConfigHelper } from "../../src/Helper/ConfigHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
-import { getStoredValue, getStoredJSON } from "../../src/Helper/StorageHelper";
+import { getStoredValue, getStoredJSON } from "../../src/core/storage/storage";
 import { getSecondsLeft } from "../../src/Helper/TimerHelper";
 import { gotoPage } from "../../src/Service/PageNavigationService";
 import { MockHelper } from "../testHelpers/MockHelpers";

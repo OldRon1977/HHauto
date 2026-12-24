@@ -20,7 +20,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "./ConfigHelper";
-import { getStoredJSON, setStoredValue } from "./StorageHelper";
+import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { queryStringGetParam } from "./UrlHelper";
 
 /**

@@ -1,5 +1,5 @@
 import { getAutoDisabledBlocks, reactivateBlock } from "../../src/Service/BlockDisabledState";
-import { getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 

@@ -24,7 +24,7 @@ import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../Helper/PageHelper";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";
 import { checkTimer, clearTimer } from "../Helper/TimerHelper";
 import { PentaDrill } from '../Module/PentaDrill';

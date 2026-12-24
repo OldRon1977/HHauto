@@ -6,10 +6,10 @@
 // module needs live here instead, because EventModule imports those modules
 // and the reverse import would be a new cycle (ARCH-001).
 //
-// Depends on: StorageHelper.ts, HHStoredVars.ts, StorageKeys.ts
+// Depends on: core/storage/storage.ts, HHStoredVars.ts, StorageKeys.ts
 // Used by: EventModule.ts, LivelyScene.ts
 //
-import { deleteStoredValue, getStoredJSON, setStoredValue } from "../../Helper/StorageHelper";
+import { deleteStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";

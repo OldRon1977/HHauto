@@ -8,7 +8,7 @@
 // Depends on: EventModule.ts (event detection and routing)
 // Used by: EventModule.ts (called when Plus Events are active)
 //
-import { getStoredValue } from "../../Helper/StorageHelper";
+import { getStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";

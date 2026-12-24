@@ -18,7 +18,7 @@
 //
 // Used by: StartService (binds events), AutoLoop (checks the pause)
 import { nowMs } from "../core/clock";
-import { getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 

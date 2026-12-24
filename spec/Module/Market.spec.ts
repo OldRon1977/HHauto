@@ -1,5 +1,5 @@
 import { Market } from "../../src/Module/Market";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 import { loadFixture } from "../testHelpers/Fixtures";

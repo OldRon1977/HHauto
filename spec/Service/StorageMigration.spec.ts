@@ -1,5 +1,6 @@
-import { isJSON, safeJsonParse } from '../../src/Utils/Utils';
-import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/Helper/StorageHelper";
+import { isJSON } from '../../src/Utils/Utils';
+import { safeJsonParse } from '../../src/core/json';
+import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 

@@ -1,5 +1,5 @@
 import { PlaceOfPower } from "../../src/Module/PlaceOfPower";
-import { setStoredValue, getStoredJSON } from "../../src/Helper/StorageHelper";
+import { setStoredValue, getStoredJSON } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { Harem } from "../../src/Module/harem/Harem";

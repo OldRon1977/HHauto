@@ -39,7 +39,7 @@
 import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../core/storage/storage";
 import { kickAutoLoop } from "../../Service/AutoLoopKick";
 import { fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";

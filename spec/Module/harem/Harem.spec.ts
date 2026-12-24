@@ -3,7 +3,7 @@ import { ConfigHelper } from '../../../src/Helper/ConfigHelper';
 import * as PageHelper from '../../../src/Helper/PageHelper';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { TK } from '../../../src/config/StorageKeys';
-import { getStoredJSON } from '../../../src/Helper/StorageHelper';
+import { getStoredJSON } from '../../../src/core/storage/storage';
 
 /**
  * Harem.spec.ts -- first spec file for src/Module/harem/Harem.ts.

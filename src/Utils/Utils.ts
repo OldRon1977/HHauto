@@ -1,7 +1,7 @@
 // General-purpose utility functions for HHAuto.
-// Provides callItOnce (ensures a function executes only once), safeJsonParse,
+// Provides callItOnce (ensures a function executes only once),
 // AJAX response interception helpers, and other shared convenience methods.
-import { getStorageItem } from "../Helper/StorageHelper";
+import { getStorageItem } from "../core/storage/storage";
 import { safeReload } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 
@@ -77,15 +77,6 @@ export function isJSON(str: any)
     str = str.replace(/"[^"\\\n\r]*"|true|false|null|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?/g, ']');
     str = str.replace(/(?:^|:|,)(?:\s*\[)+/g, '');
     return (/^[\],:{}\s]*$/).test(str);
-}
-
-export function safeJsonParse<T>(json: string | undefined | null, defaultValue: T, reviver?: (key: string, value: any) => any): T {
-    if (json === undefined || json === null) return defaultValue;
-    try {
-        return reviver ? JSON.parse(json, reviver) : JSON.parse(json);
-    } catch {
-        return defaultValue;
-    }
 }
 
 

@@ -19,7 +19,7 @@ import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { setStoredValue } from "./StorageHelper";
+import { setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "./TimeHelper";
 
 export let Timers: Record<string, any> = {};

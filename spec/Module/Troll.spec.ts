@@ -8,7 +8,7 @@ import { LoveRaid } from '../../src/model/LoveRaid';
 import { EventModule } from '../../src/Module/Events/EventModule';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 import { MockHelper } from '../testHelpers/MockHelpers';
-import { getStoredValue } from '../../src/Helper/StorageHelper';
+import { getStoredValue } from '../../src/core/storage/storage';
 import type { KKHero } from '../../src/model/KK/KKHero';
 
 describe("Troll module", function () {

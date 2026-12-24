@@ -12,7 +12,7 @@
 import { ConfigHelper } from "../../Helper/ConfigHelper";
 import { getHHVars } from "../../Helper/HHHelper";
 import { getPage } from "../../Helper/PageHelper";
-import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../../Helper/StorageHelper";
+import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";

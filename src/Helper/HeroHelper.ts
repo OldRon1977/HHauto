@@ -20,7 +20,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { KKHero } from "../model/KK/KKHero";
 import { ConfigHelper } from './ConfigHelper';
 import { getHHVars } from "./HHHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "./StorageHelper";
+import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 

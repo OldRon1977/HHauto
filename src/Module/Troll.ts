@@ -16,7 +16,7 @@ import { getHHVars, setHHVars } from "../Helper/HHHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../Helper/TimerHelper";
 import { nowMs } from "../core/clock";
 import { queryStringGetParam } from "../Helper/UrlHelper";

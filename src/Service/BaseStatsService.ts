@@ -23,7 +23,7 @@
 // Depends on: BlessingService.ts (league multiplier), SkillModelService.ts (Tier 2), Utils.ts (callGame)
 // Used by: TeamSelectionPopup.ts
 
-import { getStoredJSON, setStoredValue } from '../Helper/StorageHelper';
+import { getStoredJSON, setStoredValue } from '../core/storage/storage';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { logHHAuto } from '../core/log/log';

@@ -99,7 +99,7 @@ import type { GirlGearItem } from '../Service/TeamGearService';
 import { kickAutoLoop } from '../Service/AutoLoopKick';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
-import { getStoredValue, setStoredValue } from '../Helper/StorageHelper';
+import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { nowMs } from '../core/clock';
 import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';

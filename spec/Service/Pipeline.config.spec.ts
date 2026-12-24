@@ -86,7 +86,7 @@ jest.mock('../../src/Helper/ConfigHelper', () => ({
   },
 }));
 
-jest.mock('../../src/Helper/StorageHelper', () => ({
+jest.mock('../../src/core/storage/storage', () => ({
   getStoredValue: jest.fn().mockReturnValue('[]'),
   setStoredValue: jest.fn(),
   deleteStoredValue: jest.fn(),
@@ -138,7 +138,7 @@ jest.mock('../../src/Service/PageNavigationService', () => ({
 import { _resetQuestIdleCacheForTests, pipeline, getStaleEventIDs, pruneExpiredEvents } from '../../src/Service/Pipeline.config';
 import { Season } from '../../src/Module/Events/Season';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
-import { getStoredValue, setStoredValue, deleteStoredValue, getStoredJSON } from '../../src/Helper/StorageHelper';
+import { getStoredValue, setStoredValue, deleteStoredValue, getStoredJSON } from '../../src/core/storage/storage';
 import { AutoLoopContext } from '../../src/Service/AutoLoopContext';
 const getStoredValueMock = getStoredValue as jest.Mock;
 const setStoredValueMock = setStoredValue as jest.Mock;

@@ -11,13 +11,13 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
 import {
     logHHAuto
 } from "../core/log/log";
-import { safeJsonParse } from "../Utils/Utils";
+import { safeJsonParse } from "../core/json";
 
 export class LabyrinthRelic {
     index = 0;

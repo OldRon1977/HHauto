@@ -22,7 +22,7 @@
 //
 // Used by: Module/TeamModule.ts
 
-import { getStoredValue, setStoredValue } from '../Helper/StorageHelper';
+import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { getTextForUI } from '../Helper/LanguageHelper';
 import { TimeHelper } from '../Helper/TimeHelper';
 import { randomInterval } from '../core/random';

@@ -12,9 +12,9 @@
 // forgotten the way a bare key can. The key is the text in the player's
 // storage: renaming it loses the setting, whatever the constant is called.
 //
-// Reading and writing go through a store that StorageHelper hands in. This
-// file imports nothing above core/, and the storage rules (settPerTab, the
-// spending switch, the retry on a full storage) stay in one place.
+// Reading and writing go through core/storage, where the storage rules are
+// (settPerTab, the spending switch, the retry on a full storage).
+import { deleteStoredValue, getStoredValue, setStoredValue } from "../storage/storage";
 import { STATE_KEY_PREFIX, stateRegistry } from "./stateRegistry";
 import type { StateStorage } from "./stateRegistry";
 import type { StateType } from "./stateTypes";
@@ -71,23 +71,6 @@ export interface State<T> {
     clear(): void;
 }
 
-export interface StateStore {
-    read(key: string): string | undefined;
-    write(key: string, text: string): void;
-    remove(key: string): void;
-}
-
-let store: StateStore | null = null;
-
-export function setStateStore(newStore: StateStore): void {
-    store = newStore;
-}
-
-function getStore(): StateStore {
-    if (!store) throw new Error("A state was used before setStateStore() was called");
-    return store;
-}
-
 export function defineState<T>(declaration: StateDeclaration<T> & { default: T }): State<T>;
 export function defineState<T>(declaration: StateDeclaration<T>): State<T | undefined>;
 export function defineState<T>(declaration: StateDeclaration<T>): State<T | undefined> {
@@ -129,13 +112,13 @@ export function defineState<T>(declaration: StateDeclaration<T>): State<T | unde
         // list it got does not change the default.
         // Not "??": null is a value of its own (nullableType).
         read: () => {
-            const value = parse(getStore().read(key));
+            const value = parse(getStoredValue(key));
             return value === undefined ? parse(defaultText) : value;
         },
         write: (value) => {
-            if (value === undefined) getStore().remove(key);
-            else getStore().write(key, type.format(value));
+            if (value === undefined) deleteStoredValue(key);
+            else setStoredValue(key, type.format(value));
         },
-        clear: () => getStore().remove(key),
+        clear: () => deleteStoredValue(key),
     };
 }

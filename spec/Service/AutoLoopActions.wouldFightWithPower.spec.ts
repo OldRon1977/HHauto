@@ -10,8 +10,9 @@
 // purely-positive predicate ("would a battle path fire IF power were
 // available?") that gates the new wait-marker.
 
-jest.mock('../../src/Helper/StorageHelper', () => ({
+jest.mock('../../src/core/storage/storage', () => ({
     getStoredValue: jest.fn(),
+    configureStorage: jest.fn(),
 }));
 
 jest.mock('../../src/Module/Events/LoveRaidManager', () => ({
@@ -21,7 +22,7 @@ jest.mock('../../src/Module/Events/LoveRaidManager', () => ({
 }));
 
 import { wouldFightWithPower } from '../../src/Service/AutoLoopActions';
-import { getStoredValue } from '../../src/Helper/StorageHelper';
+import { getStoredValue } from '../../src/core/storage/storage';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 import { EventGirl } from '../../src/model/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';

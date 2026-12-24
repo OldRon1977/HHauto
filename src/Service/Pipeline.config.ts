@@ -37,7 +37,7 @@ import { PathOfGlory } from "../Module/Events/PathOfGlory";
 import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../Helper/ConfigHelper";
 import { getHHVars } from "../Helper/HHHelper";
-import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../Helper/TimerHelper";
 import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";

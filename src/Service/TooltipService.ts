@@ -24,7 +24,7 @@
 // StartService; visibility is a plain flag, so no !important is needed.
 //
 // Used by: StartService (initial state), menu checkbox handler
-import { getStoredValue } from "../Helper/StorageHelper";
+import { getStoredValue } from "../core/storage/storage";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";

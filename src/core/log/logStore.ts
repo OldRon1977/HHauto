@@ -37,6 +37,7 @@
  */
 
 import { nowMs } from "../clock";
+import { safeJsonParse } from "../json";
 import { STATE_KEY_PREFIX } from "../state/stateRegistry";
 
 /** Chunks in the ring. The ring shrinks by itself when the browser refuses. */
@@ -65,16 +66,6 @@ interface RingIndex {
     used: number[];
 }
 
-/**
- * Local instead of Utils.safeJsonParse: that module reaches StorageHelper,
- * and the logger must not depend on the thing whose quota errors it recovers
- * from (it would also add an import cycle).
- */
-function parseOr<T>(raw: string | null, fallback: T): T {
-    if (!raw) return fallback;
-    try { return JSON.parse(raw) as T; } catch { return fallback; }
-}
-
 let pending: string[] = [];
 /** The last line taken, and how often it came again since (see header). */
 let lastCaller = "";
@@ -87,7 +78,7 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 function readIndex(): RingIndex {
     const raw = sessionStorage.getItem(idxKey());
-    const idx = parseOr<RingIndex>(raw, { cur: 0, used: [0] });
+    const idx = safeJsonParse<RingIndex>(raw, { cur: 0, used: [0] });
     if (!idx || typeof idx.cur !== "number" || !Array.isArray(idx.used) || idx.used.length === 0) {
         return { cur: 0, used: [0] };
     }
@@ -316,7 +307,7 @@ export function importLegacyLog(): void {
     const legacyKey = legacyLogKey();
     const raw = sessionStorage.getItem(legacyKey);
     if (!raw || !raw.startsWith("{")) return;
-    const old = parseOr<Record<string, string>>(raw, {});
+    const old = safeJsonParse<Record<string, string>>(raw, {});
     sessionStorage.removeItem(legacyKey);
     if (!old) return;
     // Key shape: "<locale date>.<ms>:<caller>". The date is not worth

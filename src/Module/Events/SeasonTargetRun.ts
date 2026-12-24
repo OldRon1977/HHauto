@@ -8,7 +8,7 @@
 
 import { getHero, HeroHelper } from "../../Helper/HeroHelper";
 import { getHHVars, setHHVars } from "../../Helper/HHHelper";
-import { getStoredValue, setStoredValue } from "../../Helper/StorageHelper";
+import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { queryStringGetParam } from "../../Helper/UrlHelper";

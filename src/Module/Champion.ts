@@ -11,7 +11,7 @@ import { getHHVars } from "../Helper/HHHelper";
 import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../Helper/PageHelper";
-import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../Helper/StorageHelper";
+import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
@@ -26,7 +26,8 @@ import {
     AJAX_IDLE_SETTLE_MS,
 } from "../Service/AjaxTracker";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax, safeJsonParse } from "../Utils/Utils";
+import { getHHAjax } from "../Utils/Utils";
+import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ChampionModel } from "../model/Champion";
