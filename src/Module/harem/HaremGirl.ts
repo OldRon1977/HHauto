@@ -26,7 +26,7 @@ import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../../config/InputPattern";
 import { SK, TK } from "../../config/StorageKeys";
-import { KKHaremGirl } from "../../model/KK/KKHaremGirl";
+import { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { TeamData } from "../../model/TeamData";
 import { isBetter, scoreItem } from "./HaremGirl.pure";
 

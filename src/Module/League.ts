@@ -36,7 +36,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../config/Images";
 import { SK, TK } from "../config/StorageKeys";
 import { BDSMSimu } from "../model/BDSMSimu";
-import { KKLeagueOpponent } from "../model/KK/KKLeagueOpponent";
+import { KKLeagueOpponent } from "../game/types/KKLeagueOpponent";
 import { LeagueOpponent } from "../model/LeagueOpponent";
 import { Booster } from "./Booster";
 import { LEAGUE_SORT } from "./LeagueSortModes";

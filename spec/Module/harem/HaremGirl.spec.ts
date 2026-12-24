@@ -1,5 +1,5 @@
 import { HaremGirl } from '../../../src/Module/harem/HaremGirl';
-import { KKHaremGirl } from '../../../src/model/KK/KKHaremGirl';
+import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
 
 describe("HaremGirl", function () {
     const HTML_START = `<!DOCTYPE html><div id="hh_hentai" page="event"><p>Hello world</p></div>`;

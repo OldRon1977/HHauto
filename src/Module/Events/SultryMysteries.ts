@@ -22,7 +22,8 @@ import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
 import {
     SmGridSquare,
     SmRewardsList,

@@ -25,7 +25,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../config/Images";
 import { SK, TK } from "../config/StorageKeys";
-import { KKPentaDrillOpponents } from "../model/KK/KKPentaDrillOpponents";
+import { KKPentaDrillOpponents } from "../game/types/KKPentaDrillOpponents";
 import { Booster } from "./Booster";
 import { PassHelper } from "../Helper/PassHelper";
 

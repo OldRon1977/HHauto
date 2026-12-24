@@ -1,5 +1,5 @@
 import { EventGirl } from "../../src/model/EventGirl";
-import { KKEventGirl } from "../../src/model/KK/KKEventGirl";
+import { KKEventGirl } from "../../src/game/types/KKEventGirl";
 import { loadFixture } from "../testHelpers/Fixtures";
 
 // Anonymised KKEventGirl payloads covering every parseSource branch.

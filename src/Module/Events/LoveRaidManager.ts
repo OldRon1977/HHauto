@@ -24,7 +24,7 @@ import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { EventGirl } from "../../model/EventGirl";
 import { LoveRaid } from "../../model/LoveRaid";
-import { KKLoveRaid } from "../../model/KK/KKLoveRaid";
+import { KKLoveRaid } from "../../game/types/KKLoveRaid";
 
 export class LoveRaidManager {
     static parse() {

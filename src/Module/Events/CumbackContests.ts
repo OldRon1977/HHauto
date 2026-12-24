@@ -11,8 +11,9 @@ import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
-import { KKEventGirl } from "../../model/KK/KKEventGirl";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
+import { KKEventGirl } from "../../game/types/KKEventGirl";
 
 export class CumbackContests {
     static parse(hhEvent: HHEvent, eventList: HHEventList, hhEventData: HHEventData) {

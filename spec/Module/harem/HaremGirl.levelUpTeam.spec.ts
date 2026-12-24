@@ -1,5 +1,5 @@
 import { HaremGirl } from '../../../src/Module/harem/HaremGirl';
-import { KKHaremGirl } from '../../../src/model/KK/KKHaremGirl';
+import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
 import { getStoredJSON, setStoredValue } from '../../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { TK } from '../../../src/config/StorageKeys';

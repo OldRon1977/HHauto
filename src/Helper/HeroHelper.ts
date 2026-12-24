@@ -17,7 +17,7 @@ import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { KKHero } from "../model/KK/KKHero";
+import { KKHero } from "../game/types/KKHero";
 import { ConfigHelper } from '../game/ConfigHelper';
 import { getHHVars } from "./HHHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";

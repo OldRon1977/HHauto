@@ -1,7 +1,7 @@
 import { LeagueHelper } from "../../src/Module/League";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
-import type { KKLeagueOpponent } from "../../src/model/KK/KKLeagueOpponent";
+import type { KKLeagueOpponent } from "../../src/game/types/KKLeagueOpponent";
 
 /**
  * How many fights are left against one league opponent.

@@ -8,7 +8,8 @@
 import { MythicEvent } from "../../../src/Module/Events/MythicEvent";
 import { checkTimerMustExist, getSecondsLeft, getTimer, setTimer } from "../../../src/core/timers/timers";
 import { EventGirl } from "../../../src/model/EventGirl";
-import { HHEvent, HHEventData, HHEventList } from "../../../src/model/HHEvent";
+import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
+import { HHEventData } from "../../../src/game/types/HHEventData";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 const EVENT_ID = "mythic_event_307";

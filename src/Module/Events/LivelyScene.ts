@@ -21,8 +21,9 @@ import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { queryStringGetParam } from "../../Helper/UrlHelper";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
-import { KKPuzzlePieces } from "../../model/KK/KKPuzzlePieces";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
+import { KKPuzzlePieces } from "../../game/types/KKPuzzlePieces";
 import { markEventStale } from "./EventRegistry";
 import {
     PuzzlePieceLite,

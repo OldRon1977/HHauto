@@ -50,7 +50,8 @@ import {
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
 import { EventModule } from "./EventModule";
 
 /** One entry of the stored event list (TK.eventsList), as far as this module reads it. */

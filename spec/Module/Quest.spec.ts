@@ -4,7 +4,7 @@ import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import * as PageHelper from '../../src/Helper/PageHelper';
-import type { KKHero } from '../../src/model/KK/KKHero';
+import type { KKHero } from '../../src/game/types/KKHero';
 import { getStoredValue } from '../../src/core/storage/storage';
 import { checkTimer, getSecondsLeft, setTimers } from '../../src/core/timers/timers';
 import * as PageNavigation from '../../src/Service/PageNavigationService';

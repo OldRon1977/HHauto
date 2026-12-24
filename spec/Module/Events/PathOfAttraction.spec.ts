@@ -30,7 +30,8 @@ import { MockHelper } from "../../testHelpers/MockHelpers";
 import { EventModule } from "../../../src/Module/Events/EventModule";
 import { getStaleEventIDs } from "../../../src/Service/Pipeline.config";
 import { getStoredValue, setStoredValue } from "../../../src/core/storage/storage";
-import { HHEventData, HHEventList } from "../../../src/model/HHEvent";
+import { HHEventList } from "../../../src/model/HHEvent";
+import { HHEventData } from "../../../src/game/types/HHEventData";
 
 jest.mock("../../../src/Service/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),

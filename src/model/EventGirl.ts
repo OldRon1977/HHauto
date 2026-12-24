@@ -4,7 +4,7 @@
 
 import { queryStringGetParam } from "../Helper/UrlHelper";
 import { logHHAuto } from "../core/log/log";
-import { KKEventGirl } from "./KK/KKEventGirl";
+import { KKEventGirl } from "../game/types/KKEventGirl";
 
 export class EventGirl {
     girl_id: number;

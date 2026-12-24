@@ -17,7 +17,7 @@ import { gotoPage } from "../Service/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { KKDailyGoal } from "../model/KK/kkDailyGoal";
+import { KKDailyGoal } from "../game/types/KKDailyGoal";
 
 export class DailyGoals {
     static isAutoDailyGoalsActivated(): boolean{

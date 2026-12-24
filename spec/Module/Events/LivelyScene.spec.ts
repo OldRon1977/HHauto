@@ -42,8 +42,9 @@ import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { Timers } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
-import { HHEvent, HHEventData, HHEventList } from "../../../src/model/HHEvent";
-import { KKPuzzlePieces } from "../../../src/model/KK/KKPuzzlePieces";
+import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
+import { HHEventData } from "../../../src/game/types/HHEventData";
+import { KKPuzzlePieces } from "../../../src/game/types/KKPuzzlePieces";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 jest.mock("../../../src/Service/PageNavigationService", () => ({

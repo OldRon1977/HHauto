@@ -1,7 +1,7 @@
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { TK } from '../../src/config/StorageKeys';
-import type { KKHero } from '../../src/model/KK/KKHero';
-import type { KKEnergy } from '../../src/model/KK/KKEnergy';
+import type { KKHero } from '../../src/game/types/KKHero';
+import type { KKEnergy } from '../../src/game/types/KKEnergy';
 
 // Test fixtures assign deliberately partial game objects; the casts below
 // bridge them to the strict Window/KK types (WART-001).

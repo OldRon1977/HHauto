@@ -1,4 +1,4 @@
-import { KKHaremGirl } from '../../../src/model/KK/KKHaremGirl';
+import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
 import {
     EquipmentItem,
     findBestItem,

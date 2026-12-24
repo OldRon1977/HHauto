@@ -7,7 +7,7 @@
 //
 // The data shape is intentionally loose -- the game API uses untyped JSON --
 // and the keys this file reads are documented on the types.
-import { KKHaremGirl } from "../../model/KK/KKHaremGirl";
+import { KKHaremGirl } from "../../game/types/KKHaremGirl";
 
 /**
  * Subset of an inventory item that the score uses.

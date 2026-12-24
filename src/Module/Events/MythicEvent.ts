@@ -17,8 +17,9 @@ import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
 import { EventGirl } from "../../model/EventGirl";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
-import { KKEventGirl } from "../../model/KK/KKEventGirl";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
+import { KKEventGirl } from "../../game/types/KKEventGirl";
 
 // Shortest delay until the next look at the page. An open event page can show a
 // timer of 0 without showing the new wave yet; taking that 0 over would

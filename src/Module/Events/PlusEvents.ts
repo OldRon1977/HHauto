@@ -17,8 +17,9 @@ import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
 import { EventGirl } from "../../model/EventGirl";
-import { HHEvent, HHEventData, HHEventList } from "../../model/HHEvent";
-import { KKEventGirl } from "../../model/KK/KKEventGirl";
+import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { HHEventData } from "../../game/types/HHEventData";
+import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { EventModule } from "./EventModule";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
 

@@ -24,7 +24,7 @@ import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { KKHaremGirl } from "../../model/KK/KKHaremGirl";
+import { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { TeamData } from "../../model/TeamData";
 import { HaremFilter } from "./HaremFilter";
 import { HaremGirl } from "./HaremGirl";

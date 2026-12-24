@@ -40,7 +40,7 @@ import { RESET_COST_PER_POINT, SkillModelService } from '../Service/SkillModelSe
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { KKTeamGirl } from "../model/KK/KKTeamGirl";
+import { KKTeamGirl } from "../game/types/KKTeamGirl";
 import { TeamData } from "../model/TeamData";
 import { Harem } from "./harem/Harem";
 import { HaremGirl } from "./harem/HaremGirl";
