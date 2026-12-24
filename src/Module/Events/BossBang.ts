@@ -32,7 +32,7 @@
 //          Pipeline.config.ts (the parse and fight blocks)
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";

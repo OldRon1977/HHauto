@@ -11,7 +11,7 @@ import { getHHVars, setHHVars } from "../../game/gameVars";
 import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { queryStringGetParam } from "../../Helper/UrlHelper";
+import { queryStringGetParam } from "../../game/UrlHelper";
 import { AutoLoopContext } from "../../Service/AutoLoopContext";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";

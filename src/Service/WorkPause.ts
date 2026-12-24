@@ -40,7 +40,7 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

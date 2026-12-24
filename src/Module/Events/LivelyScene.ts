@@ -20,7 +20,7 @@ import { setTimer, checkTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { queryStringGetParam } from "../../Helper/UrlHelper";
+import { queryStringGetParam } from "../../game/UrlHelper";
 import { HHEvent, HHEventList } from "../../model/HHEvent";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKPuzzlePieces } from "../../game/types/KKPuzzlePieces";

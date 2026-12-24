@@ -5,7 +5,7 @@ import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
-import * as PageHelper from "../../../src/Helper/PageHelper";
+import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
 import * as AjaxTracker from "../../../src/game/ajaxTracker";
 

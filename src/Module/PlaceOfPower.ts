@@ -8,7 +8,7 @@
 // Used by: Service/AutoLoopPageHandlers.ts, Service/ParanoiaService.ts, Service/Pipeline.config.ts, Service/StartService.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getPage, getPopFallbackIndex } from "../Helper/PageHelper";
+import { getPage, getPopFallbackIndex } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";

@@ -8,7 +8,7 @@
 // Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts, Service/Pipeline.config.ts, Service/StartService.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { checkTimerMustExist, setTimer } from "../core/timers/timers";

@@ -8,7 +8,7 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { getStoredValue } from "../../core/storage/storage";
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";

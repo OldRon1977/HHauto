@@ -31,7 +31,7 @@ import { TimeHelper } from "./TimeHelper";
 import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { queryStringGetParam } from "./UrlHelper";
+import { queryStringGetParam } from "../game/UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "./RewardPopup";
 import { waitForGameAnswer } from "../game/ajaxTracker";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

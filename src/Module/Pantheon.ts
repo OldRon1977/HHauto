@@ -10,13 +10,13 @@
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../core/timers/timers";
 import { getTimeLeft } from "../Helper/TimeHelper";
 import { pInfoRow } from "../Utils/PInfoRow";
-import { queryStringGetParam } from "../Helper/UrlHelper";
+import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../Service/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";

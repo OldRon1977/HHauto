@@ -10,7 +10,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";

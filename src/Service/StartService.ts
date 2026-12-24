@@ -29,7 +29,7 @@ import { getHHVars } from "../game/gameVars";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
-import { getPage, haltScript } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../Helper/TimeHelper";
@@ -277,6 +277,21 @@ export function hardened_start()
         start();
     }
 
+}
+
+/**
+ * Halts the script by clearing master and autoLoop in storage.
+ *
+ * The kill switch is explicit and separate from getPage(): a read that also
+ * hard-stops the script lets any caller hitting a transient DOM state disable
+ * everything without realising it, so callers opt into halting explicitly.
+ */
+export function haltScript(reason: string): void
+{
+    logHHAuto(`haltScript: ${reason}`);
+    setStoredValue(HHStoredVarPrefixKey + SK.master, "false");
+    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
+    logHHAuto("setting autoloop to false");
 }
 
 function start() {

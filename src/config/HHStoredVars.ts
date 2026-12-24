@@ -716,7 +716,6 @@ defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "loc
 // they are set to "false" when the sweep ends, not deleted.
 defineState({ key: TK.poaManualCollectAll, kind: "persistent", type: booleanType, default: false });
 defineState({ key: TK.lseManualCollectAll, kind: "persistent", type: booleanType, default: false });
-defineState({ key: TK.unknownPagesList, kind: "session", type: stringRecordType });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });

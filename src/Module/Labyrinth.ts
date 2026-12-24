@@ -12,7 +12,7 @@
 import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSelect } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";

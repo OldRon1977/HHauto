@@ -1,10 +1,10 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { checkTimerMustExist, clearTimer, getTimer, setTimer } from "../../core/timers/timers";
 import { getTimeLeft } from "../../Helper/TimeHelper";
-import { queryStringGetParam } from "../../Helper/UrlHelper";
+import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../Service/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

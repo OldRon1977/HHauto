@@ -22,7 +22,7 @@ complete labyrinth chain and all five `do_battles_*` variants.
 ### Files
 
 - src/game/HHEnvVariables.ts -- page ID and URL definitions as properties on HHEnvVariables["global"]
-- src/Helper/PageHelper.ts -- page detection (getPage())
+- src/game/PageHelper.ts -- page detection (getPage())
 - src/game/variants/*.ts -- game variant configs (feature flags, not page IDs)
 
 The page IDs are not export const values; they are written onto the singleton

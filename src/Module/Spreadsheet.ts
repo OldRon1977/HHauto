@@ -9,7 +9,7 @@
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { onAjaxResponse } from "../game/ajax";
 
 export class Spreadsheet {

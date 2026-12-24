@@ -35,7 +35,7 @@ import { SK } from "../config/StorageKeys";
 import { LoveRaid } from '../model/LoveRaid';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
-import { getPage } from './PageHelper';
+import { getPage } from '../game/PageHelper';
 import { getStoredValue } from "../core/storage/storage";
 import { getMenuValues, setMenuValues } from "./menu/MenuSettings";
 import { refreshMenuState } from "./menu/MenuTabs";

@@ -10,7 +10,7 @@
 import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";

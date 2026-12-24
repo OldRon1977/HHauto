@@ -5,7 +5,7 @@ import { TK } from "../../src/config/StorageKeys";
 import { Harem } from "../../src/Module/harem/Harem";
 import { FeatureGate } from "../../src/Service/FeatureGate";
 import { ConfigHelper } from "../../src/game/ConfigHelper";
-import * as PageHelper from "../../src/Helper/PageHelper";
+import * as PageHelper from "../../src/game/PageHelper";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 describe("PlaceOfPower", function () {

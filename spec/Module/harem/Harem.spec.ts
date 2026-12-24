@@ -1,6 +1,6 @@
 import { Harem } from '../../../src/Module/harem/Harem';
 import { ConfigHelper } from '../../../src/game/ConfigHelper';
-import * as PageHelper from '../../../src/Helper/PageHelper';
+import * as PageHelper from '../../../src/game/PageHelper';
 import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
 import { TK } from '../../../src/config/StorageKeys';
 import { getStoredJSON } from '../../../src/core/storage/storage';

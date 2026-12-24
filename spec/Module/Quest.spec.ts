@@ -3,7 +3,7 @@ import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { MockHelper } from '../testHelpers/MockHelpers';
-import * as PageHelper from '../../src/Helper/PageHelper';
+import * as PageHelper from '../../src/game/PageHelper';
 import type { KKHero } from '../../src/game/types/KKHero';
 import { getStoredValue } from '../../src/core/storage/storage';
 import { checkTimer, getSecondsLeft, setTimers } from '../../src/core/timers/timers';

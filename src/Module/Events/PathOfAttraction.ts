@@ -11,7 +11,7 @@
 import { getGoToClubChampionButton } from "../../Helper/ButtonHelper";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";

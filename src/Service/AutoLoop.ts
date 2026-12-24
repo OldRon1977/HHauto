@@ -23,7 +23,7 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { TimeHelper } from "../Helper/TimeHelper";
 import { checkTimer, clearTimer } from "../core/timers/timers";

@@ -31,7 +31,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepService";
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";

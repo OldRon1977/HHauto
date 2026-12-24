@@ -1,4 +1,19 @@
-import { showUnknownGamePopup } from '../../src/Service/StartService';
+import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
+import { SK, TK } from '../../src/config/StorageKeys';
+import { haltScript, showUnknownGamePopup } from '../../src/Service/StartService';
+
+describe("haltScript", function () {
+    it("switches master and autoLoop off", function () {
+        // SK.master is a setting (localStorage), TK.autoLoop a Temp value (sessionStorage).
+        localStorage.setItem(HHStoredVarPrefixKey + SK.master, "true");
+        sessionStorage.setItem(HHStoredVarPrefixKey + TK.autoLoop, "true");
+
+        haltScript("test");
+
+        expect(localStorage.getItem(HHStoredVarPrefixKey + SK.master)).toBe("false");
+        expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.autoLoop)).toBe("false");
+    });
+});
 
 describe("showUnknownGamePopup", function () {
     it("names the host and the game id and links to a prefilled issue", function () {

@@ -2,7 +2,7 @@
 // Wraps the raw KKEventGirl API data and extracts the girl ID, troll/champion
 // association, shard count, event timing, and mythic status.
 
-import { queryStringGetParam } from "../Helper/UrlHelper";
+import { queryStringGetParam } from "../game/UrlHelper";
 import { logHHAuto } from "../core/log/log";
 import { KKEventGirl } from "../game/types/KKEventGirl";
 

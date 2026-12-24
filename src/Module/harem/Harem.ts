@@ -13,7 +13,7 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
 import { TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";

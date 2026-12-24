@@ -19,11 +19,11 @@
 //
 // Used by: Every module that needs to navigate to a page.
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { queryStringGetParam, url_add_param } from "../Helper/UrlHelper";
+import { queryStringGetParam, url_add_param } from "../game/UrlHelper";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";

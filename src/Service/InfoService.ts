@@ -18,7 +18,7 @@ import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { TimeHelper, getTimeLeft } from "../Helper/TimeHelper";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";

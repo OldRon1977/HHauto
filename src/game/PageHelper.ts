@@ -17,28 +17,19 @@
 //          PageNavigationService (navigation targets),
 //          PlaceOfPower (uses getPopFallbackIndex to detect locked POPs)
 import { logHHAuto } from "../core/log/log";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
-import { ConfigHelper } from "../game/ConfigHelper";
-import { getStoredJSON, setStoredValue } from "../core/storage/storage";
+import { defineState } from "../core/state/defineState";
+import { jsonType } from "../core/state/stateTypes";
+import { ConfigHelper } from "./ConfigHelper";
 import { queryStringGetParam } from "./UrlHelper";
 
-/**
- * Halts the script by clearing master and autoLoop in storage.
- *
- * The kill switch is explicit and separate from getPage(): a read that also
- * hard-stops the script lets any caller hitting a transient DOM state disable
- * everything without realising it, so callers opt into halting explicitly.
- *
- * Used by StartService when it bootstraps and finds no game root.
- */
-export function haltScript(reason: string): void
-{
-    logHHAuto(`haltScript: ${reason}`);
-    setStoredValue(HHStoredVarPrefixKey + SK.master, "false");
-    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
-    logHHAuto("setting autoloop to false");
-}
+// Page id -> path of each page no pagesKnownList entry names, see getPage.
+const unknownPages = defineState({
+    key: "Temp_unknownPagesList",
+    kind: "session",
+    type: jsonType((value): value is Record<string, string> =>
+        typeof value === "object" && value !== null && !Array.isArray(value)
+        && Object.values(value).every((path) => typeof path === "string")),
+});
 
 /**
  * Internal state of the Place-of-Power tab.
@@ -101,7 +92,7 @@ function resolvePopState(): PopState
  * path, different tab, no pop_id in URL).
  *
  * The caller (Module/PlaceOfPower) drives the lock-marking pathway, so
- * PageHelper does not have to reach into a Module from the Helper layer.
+ * game/ does not have to reach up into a feature.
  */
 export function getPopFallbackIndex(): string | null
 {
@@ -213,8 +204,8 @@ export function getPage(checkUnknown = false): string
     if (ob === null)
     {
         // Pure read: report the page id as empty and let the caller decide
-        // what to do. Bootstraps that need a hard halt call haltScript()
-        // themselves; transient missing-root states (tab redraw, slow first
+        // what to do. StartService halts the script on it (haltScript);
+        // transient missing-root states (tab redraw, slow first
         // paint) are tolerated by callers that compare against pagesIDFoo.
         logHHAuto("PageHelper.getPage: game root element missing, returning empty page id");
         return "";
@@ -244,15 +235,15 @@ export function getPage(checkUnknown = false): string
         // nothing about the game had changed (measured 2026-09-11).
         if (!isKnown && page && !/^powerplace\d+$/.test(page))
         {
-            const unknownPageList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.unknownPagesList, {});
-            // Idempotent write: skip the JSON.stringify+setStoredValue round-trip
+            const unknownPageList = unknownPages.read() ?? {};
+            // Idempotent write: skip the storage round-trip
             // when this page was already recorded with the same pathname (avoids
             // a write per AutoLoop tick on long-running unknown pages).
             if (unknownPageList[page] !== window.location.pathname)
             {
                 logHHAuto(`Page unknown for script : ${page} / ${window.location.pathname}`);
                 unknownPageList[page] = window.location.pathname;
-                setStoredValue(HHStoredVarPrefixKey + TK.unknownPagesList, JSON.stringify(unknownPageList));
+                unknownPages.write(unknownPageList);
             }
         }
     }

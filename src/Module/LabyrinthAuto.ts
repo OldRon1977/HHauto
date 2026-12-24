@@ -21,8 +21,8 @@ import { TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { setTimer } from "../core/timers/timers";
-import { queryStringGetParam } from "../Helper/UrlHelper";
-import { getPage } from "../Helper/PageHelper";
+import { queryStringGetParam } from "../game/UrlHelper";
+import { getPage } from "../game/PageHelper";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../game/ajaxTracker";
 import { gotoPage, safeReload } from "../Service/PageNavigationService";
 import {

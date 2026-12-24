@@ -10,7 +10,7 @@
 //          (the collect block)
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";

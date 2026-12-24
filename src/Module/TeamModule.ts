@@ -19,7 +19,7 @@ import { HeroHelper, getHero } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../Helper/PageHelper";
+import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../Service/PageNavigationService';

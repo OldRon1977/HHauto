@@ -12,7 +12,7 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { getPage } from "../../Helper/PageHelper";
+import { getPage } from "../../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer, clearTimer } from "../../core/timers/timers";

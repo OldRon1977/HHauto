@@ -7,7 +7,7 @@ import {
     _resetPageNavigationServiceForTests,
 } from "../../src/Service/PageNavigationService";
 
-jest.mock("../../src/Helper/PageHelper", () => ({
+jest.mock("../../src/game/PageHelper", () => ({
     getPage: jest.fn(() => "/test"),
 }));
 

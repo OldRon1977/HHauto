@@ -1,4 +1,4 @@
-import { getPage, getPopFallbackIndex, haltScript } from "../../src/Helper/PageHelper";
+import { getPage, getPopFallbackIndex } from "../../src/game/PageHelper";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 import { MockHelper } from "../testHelpers/MockHelpers";
@@ -25,7 +25,7 @@ describe("Page Helper", function () {
 
         it("default: missing game root returns empty string instead of throwing", function () {
             // getPage() is now a pure read. No game root means empty page id; bootstraps
-            // call haltScript() themselves to opt into shutting the script down.
+            // opt into shutting the script down themselves (StartService.haltScript).
             expect(getPage()).toBe("");
         });
         it("empty", function () {
@@ -158,9 +158,18 @@ describe("Page Helper", function () {
             expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
         });
 
-        it("missing root element: getPage stays a pure read, haltScript opts into shutdown", function () {
-            // getPage() must not touch storage; haltScript() does the
-            // master+autoLoop kill switch when a caller wants it.
+        it("checkUnknown starts a new list when the stored text is no list of pages", function () {
+            // "null" parses as JSON, so only the shape check keeps it out.
+            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_unknownPagesList", "null");
+            MockHelper.mockDomain('www.hentaiheroes.com', 'XXX-page.html');
+            MockHelper.mockPage('XXX');
+
+            expect(getPage(true)).toBe('XXX');
+            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
+        });
+
+        it("missing root element: getPage stays a pure read", function () {
+            // The master+autoLoop kill switch is StartService.haltScript.
             // SK.master is a Setting (localStorage), TK.autoLoop is a Temp value
             // (sessionStorage), so we read each from the matching backend.
             localStorage.setItem(HHStoredVarPrefixKey + SK.master, "true");
@@ -170,11 +179,6 @@ describe("Page Helper", function () {
             expect(getPage()).toBe("");
             expect(localStorage.getItem(HHStoredVarPrefixKey + SK.master)).toBe("true");
             expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.autoLoop)).toBe("true");
-
-            // Explicit halt clears both.
-            haltScript("test");
-            expect(localStorage.getItem(HHStoredVarPrefixKey + SK.master)).toBe("false");
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.autoLoop)).toBe("false");
         });
 
         it("pop tab uses unsafeWindow.pop_list as truthy fallback when DOM list is missing", function () {
