@@ -423,10 +423,6 @@ defineState({
 defineState({ key: SK.sultryMysteriesAutoOpenCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({ key: SK.collectEventChest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoSeasonalBuyFreeCard, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextSeasonalCardCollectTime') },
-});
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showAdsBack, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({
@@ -492,17 +488,6 @@ defineState({
     key: SK.autoLabyDifficultyIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
     menu: { control: "selectedIndex", elementId: "autoLabyDifficulty" },
 });
-defineState({
-    key: SK.autoSeasonalEventCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoSeasonalEventCollectablesList);
-            clearTimer('nextSeasonalEventCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoSeasonalEventCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoSeasonalEventCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({
     key: SK.autoPoACollect, kind: "setting", type: booleanType, default: false,
     menu: {

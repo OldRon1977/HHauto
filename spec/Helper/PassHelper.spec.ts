@@ -1,4 +1,6 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
+import { SEASONAL_PASS } from '../../src/game/seasonalPage';
+import { ownsPass } from '../../src/mechanics/rewardTrack';
 
 const win = unsafeWindow as unknown as Record<string, unknown>;
 const GLOBALS = ['hero_has_mega_pass', 'season_has_pass', 'penta_drill_data', 'bonus_rewards_unlocked'];
@@ -12,10 +14,10 @@ describe("PassHelper.ownsPass", function () {
     it("reads the game's global first, whatever the purchase element says", function () {
         document.body.innerHTML = '<button id="get_mega_pass_kobans_btn"></button>';
         win.hero_has_mega_pass = 1;
-        expect(PassHelper.ownsPass('seasonalEvent')).toBe(true);
+        expect(ownsPass(SEASONAL_PASS)).toBe(true);
         document.body.innerHTML = '';
         win.hero_has_mega_pass = 0;
-        expect(PassHelper.ownsPass('seasonalEvent')).toBe(false);
+        expect(ownsPass(SEASONAL_PASS)).toBe(false);
     });
 
     it("takes a boolean global as well as 0/1", function () {

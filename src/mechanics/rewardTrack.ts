@@ -8,7 +8,7 @@
 //
 // The selectors and globals of a track come from the caller.
 //
-// Used by: PassHelper.ts, potionsPath.ts, Seasonal.ts, PentaDrill.ts,
+// Used by: PassHelper.ts, potionsPath.ts, features/seasonal, PentaDrill.ts,
 //          DoublePenetration.ts
 
 import { logHHAuto } from "../core/log/log";

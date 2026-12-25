@@ -1,7 +1,7 @@
 import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
 import { pathOfValor } from "../../../src/features/pathOfValor/feature";
 import { Season } from "../../../src/Module/Events/Season";
-import { SeasonalEvent } from "../../../src/Module/Events/Seasonal";
+import { seasonal } from "../../../src/features/seasonal/feature";
 import { PentaDrill } from "../../../src/Module/PentaDrill";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
@@ -84,12 +84,12 @@ const MODULES: ModuleUnderTest[] = [
     {
         label: 'Seasonal event',
         page: 'pagesIDSeasonalEvent',
-        run: () => SeasonalEvent.goAndCollect(),
+        run: () => seasonal.blocks.collect.execute(),
         remainingTimer: 'SeasonalEventRemainingTime',
         collectTimer: 'nextSeasonalEventCollectTime',
         collectAllTimer: 'nextSeasonalEventCollectAllTime',
-        collectSetting: SK.autoSeasonalEventCollect,
-        collectAllSetting: SK.autoSeasonalEventCollectAll,
+        collectSetting: 'Setting_autoSeasonalEventCollect',
+        collectAllSetting: 'Setting_autoSeasonalEventCollectAll',
         nothingLog: 'No SeasonalEvent reward to collect.',
         sweepLog: 'Going to collect all SeasonalEvent rewards.',
     },

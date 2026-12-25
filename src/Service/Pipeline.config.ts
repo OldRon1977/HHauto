@@ -18,7 +18,7 @@ import { missions } from "../features/missions/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
-import { SeasonalEvent } from "../Module/Events/Seasonal";
+import { seasonal } from "../features/seasonal/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "../mechanics/paranoiaSpendings";
@@ -640,25 +640,9 @@ const handleClubChampion = fromDescriptor({
   execute: () => ClubChampion.doClubChampionStuff(),
 }, { minIntervalMs: 5_000, handlerName: "handleClubChampion" });
 
-const handleSeasonalFreeCard = fromDescriptor({
-  name: "Time to go and check SeasonalEvent to buy free card.",
-  action: "seasonal",
-  requiresCompetition: true,
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledSeasonalEvent", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonalBuyFreeCard) === "true"
-    && checkTimer('nextSeasonalCardCollectTime'),
-  execute: () => SeasonalEvent.goAndCollectFreeCard(),
-}, { minIntervalMs: 5_000, handlerName: "handleSeasonalFreeCard" });
+const handleSeasonalFreeCard = fromFeature(seasonal.blocks.freeCard);
 
-const handleSeasonalRankCollect = fromDescriptor({
-  name: "Time to go and check SeasonalEvent for collecting rank reward.",
-  action: "seasonal",
-  requiresCompetition: true,
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledSeasonalEvent", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonalEventCollect) === "true"
-    && checkTimer('nextMegaEventRankCollectTime'),
-  execute: () => SeasonalEvent.goAndCollectMegaEventRankRewards(),
-}, { minIntervalMs: 5_000, handlerName: "handleSeasonalRankCollect" });
+const handleSeasonalRankCollect = fromFeature(seasonal.blocks.rankRewards);
 
 const handleFreeBundles = fromFeature(bundles.block);
 
@@ -1557,38 +1541,7 @@ const handlePentaDrillCollect: HandlerConfig = {
   }],
 };
 
-const handleSeasonalEventCollect: HandlerConfig = {
-  name: 'handleSeasonalEventCollect',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledSeasonalEvent', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'seasonal') return false;
-    const collectGate = checkTimer('nextSeasonalEventCollectTime')
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonalEventCollect) === 'true'
-      && ctx.canCollectCompetitionActive;
-    const collectAllGate = getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonalEventCollectAll) === 'true'
-      && checkTimer('nextSeasonalEventCollectAllTime')
-      && (getTimer('SeasonalEventRemainingTime') === -1 || getSecondsLeft('SeasonalEventRemainingTime') < getLimitTimeBeforeEnd());
-    return collectGate || collectAllGate;
-  },
-  steps: [{
-    name: 'collectSeasonalEvent',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to go and check SeasonalEvent for collecting reward.');
-        ctx.busy = SeasonalEvent.goAndCollect();
-        ctx.lastActionPerformed = 'seasonal';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleSeasonalEventCollect = fromFeature(seasonal.blocks.collect);
 
 const handlePoVCollect = fromFeature(pathOfValor.block);
 

@@ -841,7 +841,7 @@ export class EventModule {
             // the switches stay as the user set them. Double Penetration and
             // Lively Scene are only visited for an event ID parsed above, the
             // seasonal block asks the game's own event globals
-            // (SeasonalEvent.isActiveEvent), which every page carries, and
+            // (isEventActive of features/seasonal), which every page carries, and
             // Path of Valor / Glory check availability on their own page --
             // their home banner shows only briefly between waves. A switch
             // turned off with one event had to be turned on again by hand for

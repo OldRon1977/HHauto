@@ -3,7 +3,7 @@
 // The recap of a reward track: how much of each kind of reward is still to
 // claim, as a box the script adds to the page.
 //
-// Used by: potionsPath.ts, Season.ts, Seasonal.ts, PentaDrill.ts,
+// Used by: potionsPath.ts, features/seasonal, Season.ts, PentaDrill.ts,
 //          PathOfAttraction.ts, DoublePenetration.ts
 
 import { logHHAuto } from "../core/log/log";

@@ -38,7 +38,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
-import { SeasonalEvent } from "../Module/Events/Seasonal";
+import { seasonal } from "../features/seasonal/feature";
 import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
 import { Labyrinth } from "../Module/Labyrinth";
@@ -296,10 +296,17 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeasonalEvent"):
-            SeasonalEvent.styles();
-
-            SeasonalEvent.getRemainingTime = callItOnce(SeasonalEvent.getRemainingTime);
-            SeasonalEvent.getRemainingTime();
+            if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")
+            {
+                seasonal.hideClaimedRewards();
+            }
+            if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
+            {
+                seasonal.showOpenRewards(
+                    (labelId) => getTextForUI(labelId, "elementText"),
+                    (labelId) => getTextForUI(labelId, "tooltip"));
+            }
+            seasonal.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsMap"):
             if (getStoredValue(HHStoredVarPrefixKey+SK.autoChamps) ==="true") {

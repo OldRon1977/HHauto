@@ -190,12 +190,6 @@ export const SK = {
     bossBangMinTeam: "Setting_bossBangMinTeam",
     collectEventChest: "Setting_collectEventChest",
 
-    // Seasonal Event
-    autoSeasonalBuyFreeCard: "Setting_autoSeasonalBuyFreeCard",
-    autoSeasonalEventCollect: "Setting_autoSeasonalEventCollect",
-    autoSeasonalEventCollectAll: "Setting_autoSeasonalEventCollectAll",
-    autoSeasonalEventCollectablesList: "Setting_autoSeasonalEventCollectablesList",
-
     // Double Penetration Event
     autodpEventCollect: "Setting_autodpEventCollect",
     autodpEventCollectAll: "Setting_autodpEventCollectAll",
@@ -360,7 +354,6 @@ export const TK = {
     // Season
     SeasonEndDate: "Temp_SeasonEndDate",
     SeasonHumanLikeRun: "Temp_SeasonHumanLikeRun",
-    SeasonalEventEndDate: "Temp_SeasonalEventEndDate",
 
     // PentaDrill
     PentaDrillHumanLikeRun: "Temp_PentaDrillHumanLikeRun",

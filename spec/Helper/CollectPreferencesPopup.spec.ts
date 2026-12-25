@@ -2,6 +2,7 @@
 import '../../src/features/dailyGoals/state';
 import '../../src/features/pathOfGlory/state';
 import '../../src/features/pathOfValor/state';
+import '../../src/features/seasonal/state';
 import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
 import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';

@@ -105,3 +105,16 @@ Files: `feature.ts`, `state.ts`
 | `Setting_autoPoVCollectAll` | setting |
 | `Setting_autoPoVCollectablesList` | setting |
 | `Temp_PoVEndDate` | cache |
+
+## seasonal
+
+Collects the tier rewards, rank rewards and free card of the seasonal event.
+
+Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoSeasonalEventCollect` | setting |
+| `Setting_autoSeasonalEventCollectAll` | setting |
+| `Setting_autoSeasonalEventCollectablesList` | setting |
+| `Setting_autoSeasonalBuyFreeCard` | setting |

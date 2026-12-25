@@ -14,6 +14,7 @@ import '../../../src/features/missions/state';
 import '../../../src/features/pantheon/state';
 import '../../../src/features/pathOfGlory/state';
 import '../../../src/features/pathOfValor/state';
+import '../../../src/features/seasonal/state';
 import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
 import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
 import { buildTestPorts } from './menuTestPorts';

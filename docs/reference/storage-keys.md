@@ -349,15 +349,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `bossBangMinTeam` | `Setting_bossBangMinTeam` | `Storage()` | `Setting` | boss bang team to fight with first: 1 goes 1 to 5, any other number goes down from there |
 | `collectEventChest` | `Setting_collectEventChest` | `Storage()` | `Setting` | collect the event chest |
 
-### Seasonal Event
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoSeasonalBuyFreeCard` | `Setting_autoSeasonalBuyFreeCard` | `Storage()` | `Setting` | take the free card |
-| `autoSeasonalEventCollect` | `Setting_autoSeasonalEventCollect` | `Storage()` | `Setting` | collect the seasonal |
-| `autoSeasonalEventCollectAll` | `Setting_autoSeasonalEventCollectAll` | `Storage()` | `Setting` | collect everything |
-| `autoSeasonalEventCollectablesList` | `Setting_autoSeasonalEventCollectablesList` | `Storage()` | `Setting` | collectable items |
-
 ### Double Penetration Event
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -555,7 +546,6 @@ shown in the info panel as "Auto-Mystery").
 |-----------|-------------|---------|--------|--------------|
 | `SeasonEndDate` | `Temp_SeasonEndDate` | `**--**` | `**--**` | the season end |
 | `SeasonHumanLikeRun` | `Temp_SeasonHumanLikeRun` | `sessionStorage` | `Temp` | human-like season |
-| `SeasonalEventEndDate` | `Temp_SeasonalEventEndDate` | `**--**` | `**--**` | the seasonal event end |
 
 ### PentaDrill
 
@@ -666,7 +656,7 @@ storage" and be part of the JSON settings export (`extractHHVars` filters by
 
 ## Known unregistered keys
 
-The following 8 constants are defined in `StorageKeys.ts` but NOT registered in `HHStoredVars.ts` (cross-checked 2026-09-11 against 8.13.1). Reading returns `undefined`, writing is dropped:
+The following 7 constants are defined in `StorageKeys.ts` but NOT registered in `HHStoredVars.ts` (cross-checked 2026-09-11 against 8.13.1). Reading returns `undefined`, writing is dropped:
 
 **SK:**
 - `SK.PoAMaskRewards`
@@ -678,7 +668,6 @@ The following 8 constants are defined in `StorageKeys.ts` but NOT registered in 
 **TK:**
 - `TK.haremGirlSpent`
 - `TK.SeasonEndDate`
-- `TK.SeasonalEventEndDate`
 
 
 ## Dead keys (cleanup candidates)

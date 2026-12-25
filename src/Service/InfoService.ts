@@ -32,7 +32,7 @@ import { pantheon } from "../features/pantheon/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { SeasonalEvent } from "../Module/Events/Seasonal";
+import { seasonal } from "../features/seasonal/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { Labyrinth } from "../Module/Labyrinth";
@@ -239,10 +239,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoBossBang","elementText"), getTimeLeft('nextBossBangTime'));
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledSeasonalEvent",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonalEventCollectAll) === "true" && getTimer('nextSeasonalEventCollectAllTime') !== -1 && SeasonalEvent.isActiveEvent())
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoSeasonalEvent","elementText"), getTimeLeft('nextSeasonalEventCollectAllTime'));
-        }
+        Tegzd += renderTimerRow(seasonal.timerRow);
         Tegzd += renderTimerRow(pathOfValor.timerRow);
         Tegzd += renderTimerRow(pathOfGlory.timerRow);
         if (getStoredValue(HHStoredVarPrefixKey+TK.haveAff))

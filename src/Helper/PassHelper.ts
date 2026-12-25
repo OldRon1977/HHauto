@@ -26,14 +26,13 @@
 //
 // The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
 // the globals and selectors of each track, those of PoV and PoG are in
-// game/potionsPathPage.ts.
+// game/potionsPathPage.ts, those of the Seasonal event in game/seasonalPage.ts.
 //
-// Used by: Seasonal, Season, PentaDrill, PathOfAttraction, DoublePenetration
+// Used by: Season, PentaDrill, PathOfAttraction, DoublePenetration
 import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {
-        seasonalEvent:     { globals: ['hero_has_mega_pass'], purchase: '#get_mega_pass_kobans_btn' },
         season:            { globals: ['season_has_pass'], purchase: '#gsp_btn_holder' },
         pentaDrill:        { globals: ['penta_drill_data.progression.has_pass'], purchase: '#get_penta_pass_btn' },
         pathOfAttraction:  { globals: ['bonus_rewards_unlocked'], purchase: '.scroll-area.poa .nc-poa-tape-blocker' },
@@ -45,7 +44,6 @@ export class PassHelper {
     // claimed-state classes are not in any script the game served while no
     // DP event ran, so its halves carry no state filter.
     static readonly TRACK_HALVES = {
-        seasonalEvent: { free: ".free-slot:not(.claimed-slot) .slot", paid: ".pass-slot.paid-unclaimed .slot" },
         pentaDrill: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         season: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         doublePenetration: { free: ".free-slot .slot,.free-slot .slot_girl_shards", paid: ".paid-slot .slot,.paid-slot .slot_girl_shards" },

@@ -42,6 +42,15 @@ export interface FeatureDeclaration {
     onStart?: () => void;
     /** Its place in the default order is in Service/Pipeline.config.ts. */
     block?: FeatureBlock;
+    /** Instead of block, for a feature with several; each has its own place like block. */
+    blocks?: Record<string, FeatureBlock>;
+    /**
+     * Runs on every tick on the feature's own page while the player has hiding
+     * switched on. The setting belongs to no feature, so the caller reads it.
+     */
+    hideClaimedRewards?: () => void;
+    /** Like hideClaimedRewards, while the reward recap is switched on. */
+    showOpenRewards?: (getText: GetText, getTooltip: GetText) => void;
     /** Whether onTick has to run. Asked on every tick on which the script may act. */
     isTickDue?: () => boolean;
     /**

@@ -52,7 +52,7 @@ describe("InfoService: event rows only while the event runs", function () {
     });
 
     it("shows the seasonal row only while the game reports a seasonal event", function () {
-        setting(SK.autoSeasonalEventCollectAll, 'true');
+        setting('Setting_autoSeasonalEventCollectAll', 'true');
         setTimer('nextSeasonalEventCollectAllTime', 3600);
         const label = getTextForUI("pinfoSeasonalEvent", "elementText");
 

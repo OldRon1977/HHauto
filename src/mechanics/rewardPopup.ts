@@ -17,7 +17,7 @@
 // change what they click.
 //
 // Used by: rewardTrack.ts, RewardHelper.ts, PathOfAttraction.ts, LivelyScene.ts,
-//   features/bundles/act.ts
+//   features/bundles/act.ts, features/seasonal/act.ts
 import { logHHAuto } from "../core/log/log";
 import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { sleep } from "../core/sleep";
