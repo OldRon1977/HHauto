@@ -13,11 +13,11 @@ import { closeGamePopup } from "../mechanics/gamePopup";
 import { waitFor } from "../mechanics/waitFor";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from '../model/EventGirl';
+import { EventGirl } from '../game/EventGirl';
 import { LoveRaid } from '../model/LoveRaid';
 import { MYTHIC_CODE_RE } from "./Booster.pure";
 import { EventModule } from "./Events/EventModule";
-import { isSkinPhase, raidShardTotalAfterFight, shardTotalAfterFight, ShardDrop } from "./Events/GirlSkins.pure";
+import { isSkinPhase, raidShardTotalAfterFight, shardTotalAfterFight, ShardDrop } from "../mechanics/girlSkins.pure";
 import { LoveRaidManager } from "./Events/LoveRaidManager";
 
 /**

@@ -119,6 +119,14 @@ Files: `decide.ts`, `feature.ts`, `read.ts`
 
 Stored values: none
 
+## mythicEvent
+
+Follows the waves of the mythic event and names its girl for the troll fights.
+
+Files: `feature.ts`, `read.ts`
+
+Stored values: none
+
 ## pantheon
 
 Fights the temples of the pantheon while there is worship to spend.

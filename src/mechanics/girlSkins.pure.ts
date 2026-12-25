@@ -1,8 +1,8 @@
-// GirlSkins.pure.ts
+// girlSkins.pure.ts
 //
 // "Does this event girl still have a skin to win?" -- the question that decides
 // whether the script keeps fighting a villain for a girl it already owns
-// (#1842). Pure and dependency-free so it can be unit-tested without the game.
+// (#1842). Pure, so it can be unit-tested without the game.
 //
 // Measured on a live mythic event (event.html?tab=mythic_event_528, girl fully
 // owned with shards=100): the game ships the answer with the girl.
@@ -20,19 +20,10 @@
 // farmed, and treating it as outstanding would keep the script fighting for
 // something nobody can win.
 
-/** One entry of `girl.preview.grade_skins_data`, as the game sends it. */
-interface GradeSkin {
-    is_released?: boolean;
-    is_owned?: boolean;
-    shards_count?: number;
-    grade_skin_name?: string;
-}
+import type { KKEventGirl } from "../game/types/KKEventGirl";
 
-/** The part of an event girl this question needs. Loose on purpose: the raw
- *  game object carries ~60 fields and is typed as a bag elsewhere. */
-export interface GirlWithSkins {
-    preview?: { grade_skins_data?: GradeSkin[] } | null;
-}
+/** The part of an event girl this question needs. */
+type GirlWithSkins = Pick<KKEventGirl, "preview">;
 
 /**
  * Whether a released skin of this girl is still unowned.

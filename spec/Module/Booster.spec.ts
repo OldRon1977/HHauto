@@ -9,7 +9,7 @@ import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../
 import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equippedBoosters';
 import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
-import { EventGirl } from '../../src/model/EventGirl';
+import { EventGirl } from '../../src/game/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 

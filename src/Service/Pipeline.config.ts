@@ -51,7 +51,7 @@ import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
 import { safeReload } from "../game/PageNavigationService";
 import { getHHAjax } from "../game/ajax";
-import { EventGirl } from "../model/EventGirl";
+import { EventGirl } from "../game/EventGirl";
 import { LoveRaid } from "../model/LoveRaid";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -294,7 +294,7 @@ const handleEventParsing: HandlerConfig = {
  * due: the girl is back on her troll then, and next_refresh can still be an
  * hour away. Exported for direct unit testing in Pipeline.config.spec.ts.
  *
- * Only the mythic wave timer counts here. MythicEvent.parse clears it on every
+ * Only the mythic wave timer counts here. The mythic event clears it on every
  * visit, so it cannot call for a second one. The collect and shop timers that
  * EventModule.checkEvent also looks at stay expired while their setting is
  * off, and would reload the event page on every tick.

@@ -3,7 +3,7 @@ import { Troll } from '../../src/Module/Troll';
 import { Harem } from '../../src/Module/harem/Harem';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
-import { EventGirl } from '../../src/model/EventGirl';
+import { EventGirl } from '../../src/game/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';
 import { EventModule } from '../../src/Module/Events/EventModule';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';

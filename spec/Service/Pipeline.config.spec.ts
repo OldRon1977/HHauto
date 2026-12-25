@@ -195,7 +195,7 @@ describe('Pipeline.config', () => {
       // Symptom 3: a live mythic event the bot never parsed has no registry
       // entry, so getStaleEventIDs (registry-only) is empty. The home-page
       // scan still reports it on ctx.eventIDs, and the handler must visit it
-      // so MythicEvent.parse runs and sets eventMythicGoing (the timer the
+      // so the mythic event is read and sets eventMythicGoing (the timer the
       // mythic fight gates on). Without the fix the page was only parsed
       // after a manual visit.
       const handler = pipeline.find(h => h.name === 'handleEventParsing')!;

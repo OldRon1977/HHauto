@@ -22,6 +22,8 @@ import "../mechanics/collectAllWindow";
 import "../mechanics/contestWait";
 // Declares the stored list of equipped boosters.
 import "../mechanics/equippedBoosters";
+// Declares which event girls the player fights for.
+import "../mechanics/eventGirls";
 // Declares the list of the running events and the ids the game refused.
 import "../mechanics/eventRegistry";
 // Declares the stored number of owned girls.
@@ -299,11 +301,6 @@ defineState({ key: SK.buyMythicCombat, kind: "setting", type: booleanType, defau
 defineState({ key: SK.buyMythicCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
-defineState({
-    key: SK.eventTrollOrder, kind: "setting", type: listType,
-    default: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
-    menu: {},
-});
 defineState({ key: SK.autoBuyTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.autoBuyMythicTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.master, kind: "setting", type: booleanType, default: false, menu: {} });
@@ -357,7 +354,6 @@ defineState({
     default: "140-320/Sleep:28800-30400|Active:250-460|Casual:1500-2700/6:Sleep|8:Casual|10:Active|12:Casual|14:Active|18:Casual|20:Active|22:Casual|24:Sleep",
 });
 defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.plusGirlSkins, kind: "setting", type: booleanType, default: false, menu: {} });
 // Sandalwood during the skin phase (#1843). Off by default: it spends a mythic
 // booster, which nobody should get without asking. The three per-path Equip
 // Sandalwood switches cover the girl phase; this one covers what comes after.
@@ -385,7 +381,6 @@ defineState({ key: SK.buyLoveRaidCombat, kind: "setting", type: booleanType, def
 defineState({ key: SK.autoBuyLoveRaidTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.plusEventLoveRaidSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEvent, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.plusEventMythic, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.collectEventChest, kind: "setting", type: booleanType, default: false, menu: {} });

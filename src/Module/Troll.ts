@@ -35,7 +35,7 @@ import { pInfoRow } from "../core/pInfoRow";
 import { readStoredHaremSize } from "../mechanics/haremSize";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from '../model/EventGirl';
+import { EventGirl } from '../game/EventGirl';
 import { LoveRaid } from '../model/LoveRaid';
 import { Booster } from './Booster';
 import { EventModule } from "./Events/EventModule";

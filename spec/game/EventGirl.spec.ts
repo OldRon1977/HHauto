@@ -1,4 +1,4 @@
-import { EventGirl } from "../../src/model/EventGirl";
+import { EventGirl } from "../../src/game/EventGirl";
 import { KKEventGirl } from "../../src/game/types/KKEventGirl";
 import { loadFixture } from "../testHelpers/Fixtures";
 

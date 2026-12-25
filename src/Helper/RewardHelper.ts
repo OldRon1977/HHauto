@@ -26,7 +26,7 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { EventGirl } from '../model/EventGirl';
+import { EventGirl } from '../game/EventGirl';
 
 export class RewardHelper {
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */

@@ -23,7 +23,7 @@ import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { EventGirl } from "../../model/EventGirl";
+import { EventGirl } from "../../game/EventGirl";
 import { LoveRaid } from "../../model/LoveRaid";
 import { KKLoveRaid } from "../../game/types/KKLoveRaid";
 

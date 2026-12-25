@@ -1,4 +1,4 @@
-import { hasSkinToWin, isSkinPhase, isStillWorthFighting, raidShardTotalAfterFight, shardTotalAfterFight } from '../../../src/Module/Events/GirlSkins.pure';
+import { hasSkinToWin, isSkinPhase, isStillWorthFighting, raidShardTotalAfterFight, shardTotalAfterFight } from '../../src/mechanics/girlSkins.pure';
 
 // Shapes taken from a live mythic event (#1842): the girl was fully owned
 // (shards 100) and the game still listed an unowned, released skin.

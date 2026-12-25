@@ -8,7 +8,7 @@ import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { getStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { EventGirl } from '../model/EventGirl';
+import { EventGirl } from '../game/EventGirl';
 import { LoveRaid } from '../model/LoveRaid';
 
 /**

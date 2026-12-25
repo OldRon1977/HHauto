@@ -28,6 +28,7 @@ import { bossBang } from "../features/bossBang/feature";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
+import { mythicEvent } from "../features/mythicEvent/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
@@ -215,10 +216,7 @@ export function updateData() {
                 Tegzd += pInfoRow(getTextForUI("autoEquipmentPachinko","elementText"), getTimeLeft('nextPachinkoEquipTime'));
             }
         }
-        if (getTimer('eventMythicNextWave') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("mythicGirlNext","elementText"), getTimeLeft('eventMythicNextWave'));
-        }
+        Tegzd += renderTimerRow(mythicEvent.timerRow);
         Tegzd += sultryMysteries.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(bossBang.timerRow);
         Tegzd += renderTimerRow(seasonal.timerRow);

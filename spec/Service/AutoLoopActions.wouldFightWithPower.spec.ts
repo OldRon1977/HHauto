@@ -24,7 +24,7 @@ jest.mock('../../src/Module/Events/LoveRaidManager', () => ({
 import { wouldFightWithPower } from '../../src/Service/AutoLoopActions';
 import { getStoredValue } from '../../src/core/storage/storage';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
-import { EventGirl } from '../../src/model/EventGirl';
+import { EventGirl } from '../../src/game/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';
 
 const getStoredValueMock = getStoredValue as jest.Mock;
