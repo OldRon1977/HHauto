@@ -1,7 +1,8 @@
 // ConfigHelper.ts
 //
 // Which game the page belongs to, and the value a game variable has there:
-// the one of the variant if it sets one, else the global one.
+// the one of the variant if it sets one, else the global one. A feature flag
+// can be switched off for the game of the page.
 //
 // Used by: nearly every module, for page IDs, selectors and feature flags
 
@@ -13,6 +14,11 @@ let onUnknownHost: (hostname: string) => void = () => {};
 /** What to do on every lookup from a host that is no known game; src/index.ts shows a popup. */
 export function setOnUnknownHost(callback: (hostname: string) => void): void {
     onUnknownHost = callback;
+}
+
+/** Switches a feature flag of the running game off, until the page is loaded again. */
+export function disableFeatureFlag(id: string): void {
+    (HHEnvVariables as any)[ConfigHelper.getHHScriptVars("HHGameName")][id] = false;
 }
 
 export class ConfigHelper {

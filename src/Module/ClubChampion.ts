@@ -2,7 +2,7 @@
 //
 // Club Champions are cooperative boss battles shared among club members. This
 // module manages fight scheduling, energy tracking, and automatic participation
-// in club champion rounds. Requires active club membership (see Club.ts).
+// in club champion rounds. Requires active club membership (see features/club).
 //
 // Depends on: Champion.ts (shared champion handling), Quest.ts (energy)
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts

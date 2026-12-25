@@ -37,7 +37,7 @@ import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setSt
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { Booster } from "../Module/Booster";
-import { Club } from "../Module/Club";
+import { club } from "../features/club/feature";
 import { contest } from "../features/contest/feature";
 import { DailyGoals } from "../Module/DailyGoals";
 import { EventModule } from "../Module/Events/EventModule";
@@ -374,7 +374,7 @@ function start() {
     }
 
     StartService.checkVersion();
-    Club.checkClubStatus();
+    club.onStart();
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
     replaceCheatClick();
     migrateHHVars();

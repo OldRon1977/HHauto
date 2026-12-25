@@ -24,7 +24,7 @@ import { BlessingService } from './BlessingService';
 import { LeagueOpponentSnapshot } from './LeagueOpponentSnapshot';
 import { Booster } from "../Module/Booster";
 import { Champion } from "../Module/Champion";
-import { Club } from "../Module/Club";
+import { club } from "../features/club/feature";
 import { ClubChampion } from "../Module/ClubChampion";
 import { contest } from "../features/contest/feature";
 import { DailyGoals, DailyGoalsIcon } from "../Module/DailyGoals";
@@ -329,7 +329,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDClub"):
-            Club.run();
+            club.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDLoveRaid"):
             LoveRaidManager.styles = callItOnce(LoveRaidManager.styles);

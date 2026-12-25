@@ -35,6 +35,8 @@ export interface FeatureDeclaration {
      * that is not named keeps its pattern from config/InputPattern.ts.
      */
     readInputPatterns?: () => Record<string, string>;
+    /** Runs once per page load, as soon as the hero is loaded and before the menu is built. */
+    onStart?: () => void;
     /** Its place in the default order is in Service/Pipeline.config.ts. */
     block?: FeatureBlock;
     /** Whether onTick has to run. Asked on every tick on which the script may act. */

@@ -13,6 +13,14 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
 | `Setting_autoFreeBundlesCollect` | setting |
 | `Setting_autoFreeBundlesCollectablesList` | setting |
 
+## club
+
+Switches club champions off without a club and tidies the buttons of their tab on the club page.
+
+Files: `act.ts`, `feature.ts`, `read.ts`
+
+Stored values: none
+
 ## contest
 
 Claims the rewards of ended contests and keeps the times of the running and the next one.
