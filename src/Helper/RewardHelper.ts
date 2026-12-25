@@ -34,7 +34,7 @@ import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { readMegaEventTheme } from "../game/pageData";
-import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "./RewardPopup";
+import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { waitForGameAnswer } from "../game/ajaxTracker";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
@@ -374,7 +374,7 @@ export class RewardHelper {
         }
     }
 
-    /** RewardPopup.closeRewardPopupIfAny; kept here so spies on RewardHelper see the call. */
+    /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
     static closeRewardPopupIfAny(logging=true, popupId='') {
         return closeRewardPopupIfAny(logging, popupId);
     }
@@ -417,7 +417,7 @@ export class RewardHelper {
         safeReload();
     }
 
-    /** RewardPopup.closeGirlRewardPopupIfAny. */
+    /** closeGirlRewardPopupIfAny of mechanics/rewardPopup.ts. */
     static closeGirlRewardPopupIfAny(logging=true, popupId='') {
         return closeGirlRewardPopupIfAny(logging, popupId);
     }

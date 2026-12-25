@@ -8,6 +8,8 @@ import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../game/ajax";
+import { closeGamePopup } from "../mechanics/gamePopup";
+import { waitFor } from "../mechanics/waitFor";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';
@@ -939,56 +941,18 @@ export class Booster {
      * closes it and reports whether the failure was such a conflict. Polls
      * briefly because the popup renders asynchronously after the AJAX
      * response.
-     *
-     * A refused request shows the game's error popup: #simple_text_popup in a
-     * .popup_wrapper under #common-popups, with a <close class="closable">
-     * element. Measured on that popup (a refused claim, same popup): a jQuery
-     * click on <close> closes it, and so does a synthetic Escape keydown (the
-     * popup is created with close_on_esc). Removing only the inner .popup, as
-     * this did before, left the wrapper behind, and the page had to be
-     * reloaded at the end of the pass to clear it.
      */
     static async dismissMythicConflictPopup(): Promise<boolean> {
-        const deadline = nowMs() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
-        for (;;) {
-            const textEl = Array.from(document.querySelectorAll<HTMLElement>("div.text"))
-                .find((el) => Booster.MYTHIC_CONFLICT_TEXT.test(el.textContent || ""));
-            if (textEl) {
-                await Booster.closeConflictPopup(textEl);
-                return true;
-            }
-            if (nowMs() >= deadline) return false;
-            await new Promise((resolve) => setTimeout(resolve, 400));
+        const timeoutMs = Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
+        const conflictText = await waitFor(
+            () => Array.from(document.querySelectorAll<HTMLElement>("div.text"))
+                .find((el) => Booster.MYTHIC_CONFLICT_TEXT.test(el.textContent || "")),
+            timeoutMs, 400);
+        if (!conflictText) return false;
+        if (!(await closeGamePopup("Auto-equip mythic: conflict popup", conflictText, timeoutMs))) {
+            Booster.conflictPopupLeftOpen = true;
         }
-    }
-
-    private static async closeConflictPopup(textEl: HTMLElement): Promise<void> {
-        const box = textEl.closest<HTMLElement>('.popup_wrapper')
-            ?? textEl.closest<HTMLElement>('[class*="popup"], [id*="popup"], #sliding-popups > *')
-            ?? textEl.parentElement;
-        const gone = async () => {
-            const until = nowMs() + Booster.MYTHIC_CONFLICT_POPUP_WAIT_MS;
-            while (nowMs() < until) {
-                if (!textEl.isConnected) return true;
-                await new Promise((resolve) => setTimeout(resolve, 100));
-            }
-            return !textEl.isConnected;
-        };
-
-        $(box ?? textEl).find('close.closable, close').first().trigger('click');
-        if (await gone()) {
-            logHHAuto("Auto-equip mythic: conflict popup closed.");
-            return;
-        }
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, which: 27, bubbles: true }));
-        if (await gone()) {
-            logHHAuto("Auto-equip mythic: conflict popup closed with Escape.");
-            return;
-        }
-        logHHAuto("Auto-equip mythic: conflict popup did not close, removing it ("
-            + (box ? box.tagName + (box.id ? "#" + box.id : "") + (box.className ? "." + String(box.className).split(" ").join(".") : "") : "?") + ").");
-        box?.remove();
-        Booster.conflictPopupLeftOpen = true;
+        return true;
     }
 
     /**

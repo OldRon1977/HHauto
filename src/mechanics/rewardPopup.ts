@@ -1,15 +1,14 @@
-// RewardPopup.ts -- Close the game's reward popup.
+// rewardPopup.ts -- Close the game's reward popup.
 //
 // The game shows a claimed reward in `#rewards_popup` (or a popup of the
 // page's own, passed as popupId) with a blue OK button; a won girl brings a
 // purple button beside a blue `#redirect-to-harem`, and the blue one would
 // leave the page for the harem.
 //
-// These two functions live apart from RewardHelper on purpose. RewardHelper
-// imports EventModule and LoveRaidManager, so a module that EventModule
-// reaches cannot import it without closing an import cycle (ADR-008); this
-// file imports only the log. RewardHelper keeps its static methods and hands
-// over to these, so the specs that spy on RewardHelper still see every call.
+// RewardHelper imports EventModule and LoveRaidManager, so a module that
+// EventModule reaches cannot import it without closing an import cycle
+// (ADR-008); it can import this file. RewardHelper keeps static methods that
+// hand over to these, so the specs that spy on RewardHelper see every call.
 //
 // Three modules close the popup with code of their own, and each does
 // something these functions do not: Quest clicks the first blue or purple

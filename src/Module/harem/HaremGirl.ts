@@ -18,6 +18,7 @@ import { getStoredValue, setStoredValue, getStoredJSON } from "../../core/storag
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
+import { waitForPopupButton, waitForPopupClosed } from "../../mechanics/gamePopup";
 import { openTab } from "../../mechanics/openTab";
 import { waitFor } from "../../mechanics/waitFor";
 import { Harem } from "./Harem";
@@ -140,32 +141,13 @@ export class HaremGirl {
         return true;
     }
 
-    /**
-     * Waits until a popup's confirm button is on screen and enabled, after
-     * the popup's own request has answered. Null when it does not appear.
-     */
-    static async waitForPopupButton(selector: string): Promise<JQuery<HTMLElement> | null> {
-        await HaremGirl.waitForGameData();
-        return waitFor(() => {
-            const button = $(selector);
-            return button.length > 0 ? button : null;
-        }, HaremGirl.GAME_DATA_TIMEOUT_MS);
-    }
-
-    /** Waits until the popup has gone, which is how the game confirms the payment. */
-    static async waitForPopupClosed(popupSelector: string): Promise<boolean> {
-        const closed = await waitFor(() => $(popupSelector + ':visible').length === 0, HaremGirl.GAME_DATA_TIMEOUT_MS);
-        if (!closed) logHHAuto(`${popupSelector} still open after ${HaremGirl.GAME_DATA_TIMEOUT_MS}ms`);
-        return !!closed;
-    }
-
     static CONFIRM_MAX_OUT_SELECTOR = '#girl_max_out_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
     static MAX_OUT_ALL_POPUP = '#girl_max_out_all_levels_popup';
     static CONFIRM_MAX_OUT_ALL_CASH_SELECTOR = '#girl_max_out_all_levels_popup button.green_button_L:not([disabled]):visible[confirm_callback][currency="soft_currency"]';
     static CONFIRM_MAX_OUT_ALL_GEMS_SELECTOR = '#girl_max_out_all_levels_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
 
     static async confirmMaxOut(): Promise<boolean> {
-        const confirmMaxOutButton = await HaremGirl.waitForPopupButton(HaremGirl.CONFIRM_MAX_OUT_SELECTOR);
+        const confirmMaxOutButton = await waitForPopupButton(HaremGirl.CONFIRM_MAX_OUT_SELECTOR, HaremGirl.GAME_DATA_TIMEOUT_MS);
         if (!confirmMaxOutButton) {
             logHHAuto('Confirm max out button not found');
             return false;
@@ -224,7 +206,7 @@ export class HaremGirl {
         }
 
         maxOutButton.trigger('click');
-        const confirmButton = await HaremGirl.waitForPopupButton(selector);
+        const confirmButton = await waitForPopupButton(selector, HaremGirl.GAME_DATA_TIMEOUT_MS);
         if (!confirmButton) {
             logHHAuto(`Max out all ${haremItem} for girl ${girl.name} (${girl.id_girl}): payment button did not appear`);
             return -1;
@@ -250,7 +232,7 @@ export class HaremGirl {
         if (haremItem === HaremGirl.AFFECTION_TYPE) {
             // Measured: the popup closes with the answer, then the game opens
             // the girl's quest.
-            if (!(await HaremGirl.waitForPopupClosed(HaremGirl.MAX_OUT_ALL_POPUP))) return -1;
+            if (!(await waitForPopupClosed(HaremGirl.MAX_OUT_ALL_POPUP, HaremGirl.GAME_DATA_TIMEOUT_MS))) return -1;
         } else {
             // Without enough gems the game asks once more.
             await HaremGirl.waitForGameData();
