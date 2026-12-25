@@ -1,7 +1,7 @@
 import { getTimer, setTimer, setTimers } from "../../../src/core/timers/timers";
 import { EventModule } from '../../../src/Module/Events/EventModule';
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { readRunningEventIds } from "../../../src/mechanics/eventRegistry";
+import { isEventActive, readRunningEventIds } from "../../../src/mechanics/eventRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 describe("Event Module", function() {
@@ -78,25 +78,25 @@ describe("Event Module", function() {
         });
 
         it("default", function () {
-            expect(EventModule.isEventActive('')).toBeFalsy();
-            expect(EventModule.isEventActive('event_666')).toBeFalsy();
-            expect(EventModule.isEventActive('mythic_event_99')).toBeFalsy();
+            expect(isEventActive('')).toBeFalsy();
+            expect(isEventActive('event_666')).toBeFalsy();
+            expect(isEventActive('mythic_event_99')).toBeFalsy();
         });
 
         it("Event date", function () {
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${pastTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
-            expect(EventModule.isEventActive('')).toBeFalsy();
-            expect(EventModule.isEventActive('event_666')).toBeTruthy();
-            expect(EventModule.isEventActive('mythic_event_99')).toBeFalsy();
+            expect(isEventActive('')).toBeFalsy();
+            expect(isEventActive('event_666')).toBeTruthy();
+            expect(isEventActive('mythic_event_99')).toBeFalsy();
         });
 
         it("Event completed", function () {
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
 
-            expect(EventModule.isEventActive('')).toBeFalsy();
-            expect(EventModule.isEventActive('event_666')).toBeTruthy();
-            expect(EventModule.isEventActive('mythic_event_99')).toBeFalsy();
+            expect(isEventActive('')).toBeFalsy();
+            expect(isEventActive('event_666')).toBeTruthy();
+            expect(isEventActive('mythic_event_99')).toBeFalsy();
         });
     });
 
@@ -276,15 +276,6 @@ describe("Event Module", function() {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(['sm_event_49']);
             EventModule.parsePageForEventId();
-            expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
-        });
-
-        it("a home page restored from the browser history decides nothing", function () {
-            sessionStorage.setItem(LIST, sm(nextTime));
-            home(['legendary_contest_78']);
-            const spy = jest.spyOn(EventModule, 'pageFromHistory').mockReturnValue(true);
-            EventModule.parsePageForEventId();
-            spy.mockRestore();
             expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 

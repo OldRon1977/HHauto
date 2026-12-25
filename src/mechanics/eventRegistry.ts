@@ -111,6 +111,14 @@ export function readRunningEventIds(type: string): string[] {
     return eventIDs;
 }
 
+/** Whether an event is listed, unfinished and not past its end. Without a readable end it counts as over. */
+export function isEventActive(eventId: string): boolean {
+    const list = readEventList();
+    if (!Object.prototype.hasOwnProperty.call(list, eventId) || list[eventId].isCompleted) return false;
+    const endsAtMs = Number(list[eventId].seconds_before_end);
+    return Number.isFinite(endsAtMs) && endsAtMs > nowMs();
+}
+
 /**
  * Drops the entries whose stored end has passed, from the list and from the
  * storage. The game has replaced or removed the tab of such an event, so no
@@ -297,7 +305,7 @@ export function forgetEventGone(eventId: string): void {
     goneEvents.write(gone);
 }
 
-/** Remove one entry. The caller tidies what hangs off it (clearEventData). */
+/** Remove one entry. The caller tidies what hangs off it (eventCleanup.ts). */
 export function removeEventEntry(eventId: string): boolean {
     const list = readEventList();
     if (!Object.prototype.hasOwnProperty.call(list, eventId)) return false;

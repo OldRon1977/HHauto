@@ -5,7 +5,6 @@ import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { EventGirl } from '../../src/game/EventGirl';
 import type { LoveRaid } from '../../src/game/LoveRaid';
-import { EventModule } from '../../src/Module/Events/EventModule';
 import { storeHaremSize } from '../testHelpers/HaremSize';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import { getStoredValue } from '../../src/core/storage/storage';
@@ -515,6 +514,9 @@ describe("Troll module", function () {
     describe("getTrollIdToFight", function () {
         const storeGirl = (key: string, girl: object) =>
             sessionStorage.setItem(HHStoredVarPrefixKey + key, JSON.stringify(girl));
+        const storeRunningEvents = (...ids: string[]) =>
+            sessionStorage.setItem(HHStoredVarPrefixKey + 'Temp_eventsList', JSON.stringify(Object.fromEntries(
+                ids.map((id) => [id, { id, type: 'event', isCompleted: false, seconds_before_end: Date.now() + 3_600_000 }]))));
 
         beforeEach(() => {
             unsafeWindow.shared!.Hero!.infos = {
@@ -613,7 +615,7 @@ describe("Troll module", function () {
                 girl_id: 123, is_mythic: false, shards: 50,
                 troll_id: 3, event_id: 'event_123'
             });
-            jest.spyOn(EventModule, 'isEventActive').mockReturnValue(true);
+            storeRunningEvents('event_123');
 
             localStorage.setItem(HHStoredVarPrefixKey + SK.plusEvent, 'true');
             // Timer eventGoing must exist and not be expired (!checkTimer returns true)
@@ -632,7 +634,7 @@ describe("Troll module", function () {
                 girl_id: 456, is_mythic: true, shards: 30,
                 troll_id: 2, event_id: 'event_456'
             });
-            jest.spyOn(EventModule, 'isEventActive').mockReturnValue(true);
+            storeRunningEvents('event_123', 'event_456');
 
             localStorage.setItem(HHStoredVarPrefixKey + SK.plusEvent, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.plusEventMythic, 'true');

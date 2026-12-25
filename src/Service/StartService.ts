@@ -32,6 +32,7 @@ import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, 
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
+import { watchHistoryRestore } from "../game/pageHistory";
 import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
@@ -740,7 +741,7 @@ function start() {
 
     // Did the game serve the event tab the last navigation asked for (#1925)?
     EventModule.checkNavigationAnswer();
-    EventModule.watchHistoryRestore();
+    watchHistoryRestore();
 
     // Version-gated popups: show but don't block autoLoop
     if (FeaturePopupService.shouldShowPopup()) {

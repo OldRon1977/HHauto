@@ -37,6 +37,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
+import { isEventActive } from "../mechanics/eventRegistry";
 import type { LoveRaid } from '../game/LoveRaid';
 import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
 import { Booster } from './Booster';
@@ -377,7 +378,7 @@ export class Troll {
     }
 
     static getTrollIdFromEvent(eventGirl:StoredEventGirl){
-        if(eventGirl && EventModule.isEventActive(eventGirl.event_id)) {
+        if(eventGirl && isEventActive(eventGirl.event_id)) {
             return eventGirl.troll_id;
         }else {
             if(eventGirl) EventModule.clearEventData(eventGirl.event_id);

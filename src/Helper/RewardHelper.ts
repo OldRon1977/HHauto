@@ -26,6 +26,7 @@ import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/r
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { readEventGirl, readEventTrollGirls, readMythicEventGirl, storeEventGirl, storeEventTrollGirls } from "../mechanics/eventGirls";
+import { isEventActive } from "../mechanics/eventRegistry";
 import { readStoredRaids, storeRaids } from "../mechanics/loveRaids";
 
 export class RewardHelper {
@@ -55,7 +56,7 @@ export class RewardHelper {
             const foughtTrollFromLoveRaid = loveRaid.find(raid => raid.trollId === foughtTrollId);
             if (eventMythicGirl.troll_id && foughtTrollId != eventMythicGirl.troll_id && eventGirl.troll_id && foughtTrollId != eventGirl.troll_id && !foughtTrollFromLoveRaid) {
                 logHHAuto(`Troll from mythic event (${eventMythicGirl.troll_id}) or from event (${eventGirl.troll_id}) or from LoveRaid not fought, was (${foughtTrollId}) instead.
-                Can be issue in event variable (mythic event finished: ${EventModule.isEventActive(eventMythicGirl.event_id)},  event finished: ${EventModule.isEventActive(eventGirl.event_id) })`);
+                Can be issue in event variable (mythic event finished: ${isEventActive(eventMythicGirl.event_id)},  event finished: ${isEventActive(eventGirl.event_id) })`);
             }
             if ($('#rewards_popup #reward_holder .shards_wrapper').length === 0)
             {
