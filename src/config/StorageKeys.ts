@@ -92,16 +92,6 @@ export const SK = {
     autoPantheon: "Setting_autoPantheon",
     autoPantheonBoostedOnly: "Setting_autoPantheonBoostedOnly",
 
-    // PentaDrill
-    autoPentaDrill: "Setting_autoPentaDrill",
-    autoPentaDrillThreshold: "Setting_autoPentaDrillThreshold",
-    autoPentaDrillRunThreshold: "Setting_autoPentaDrillRunThreshold",
-    autoPentaDrillBoostedOnly: "Setting_autoPentaDrillBoostedOnly",
-    autoPentaDrillCollect: "Setting_autoPentaDrillCollect",
-    autoPentaDrillCollectAll: "Setting_autoPentaDrillCollectAll",
-    autoPentaDrillCollectablesList: "Setting_autoPentaDrillCollectablesList",
-    autoPentaDrillDelay: "Setting_autoPentaDrillDelay",
-
     // Quest
     autoQuest: "Setting_autoQuest",
     autoQuestThreshold: "Setting_autoQuestThreshold",
@@ -296,9 +286,6 @@ export const TK = {
     // Season
     SeasonEndDate: "Temp_SeasonEndDate",
     SeasonHumanLikeRun: "Temp_SeasonHumanLikeRun",
-
-    // PentaDrill
-    PentaDrillHumanLikeRun: "Temp_PentaDrillHumanLikeRun",
 
     // Place of Power
     PopToStart: "Temp_PopToStart",

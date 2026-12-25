@@ -42,7 +42,7 @@ import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LeagueHelper } from "../Module/League";
-import { PentaDrill } from "../Module/PentaDrill";
+import { pentaDrill } from "../features/pentaDrill/feature";
 import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../core/pInfoRow";
@@ -158,14 +158,8 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoSeasonCollect","elementText"), getTimeLeft('nextSeasonCollectAllTime'));
         }
-        if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill', false) && getStoredValue(HHStoredVarPrefixKey +SK.autoPentaDrill) =="true")
-        {
-            Tegzd += PentaDrill.getPinfo();
-        }
-        if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill', false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPentaDrillCollectAll) === "true" && getTimer('nextPentaDrillCollectAllTime') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoPentaDrillCollect","elementText"), getTimeLeft('nextPentaDrillCollectAllTime'));
-        }
+        Tegzd += pentaDrill.renderStatusRows(getLabelText);
+        Tegzd += renderTimerRow(pentaDrill.timerRow);
         if (ConfigHelper.getHHScriptVars('isEnabledLeagues',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoLeagues) =="true")
         {
             Tegzd += LeagueHelper.getPinfo();

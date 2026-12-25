@@ -22,7 +22,7 @@ import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { readTrollRaids } from "../mechanics/loveRaids";
 import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
-import { PentaDrill } from "./PentaDrill";
+import { pentaDrill } from "../features/pentaDrill/feature";
 
 export class GenericBattle {
     static doBattle()
@@ -95,10 +95,9 @@ export class GenericBattle {
                 logHHAuto("Go back to Season arena after Season fight.");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDSeasonArena"),{},randomInterval(2000,4000));
             }
-            else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPentaDrillBattle") && getStoredValue(HHStoredVarPrefixKey +SK.autoPentaDrill) === "true")
+            else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPentaDrillBattle"))
             {
-                logHHAuto("Go back to Penta drill arena after fight.");
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"),{},PentaDrill.getActionDelayMs());
+                pentaDrill.leaveBattlePage();
             }
             else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPantheonBattle") && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === "true" || isPantheonDailyGoal()))
             {

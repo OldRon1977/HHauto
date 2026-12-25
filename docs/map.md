@@ -223,6 +223,24 @@ Files: `feature.ts`, `state.ts`
 | `Setting_autoPoVCollectablesList` | setting |
 | `Temp_PoVEndDate` | cache |
 
+## pentaDrill
+
+Fights in the penta drill and collects its tier rewards.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPentaDrill` | setting |
+| `Setting_autoPentaDrillCollect` | setting |
+| `Setting_autoPentaDrillCollectAll` | setting |
+| `Setting_autoPentaDrillCollectablesList` | setting |
+| `Setting_autoPentaDrillThreshold` | setting |
+| `Setting_autoPentaDrillRunThreshold` | setting |
+| `Setting_autoPentaDrillDelay` | setting |
+| `Setting_autoPentaDrillBoostedOnly` | setting |
+| `Temp_PentaDrillHumanLikeRun` | session |
+
 ## plusEvent
 
 Names the girls of the regular event for the troll and champion fights and collects its chest.

@@ -28,7 +28,6 @@ import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/s
 import { contest } from "../features/contest/feature";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
-import { PentaDrill } from '../Module/PentaDrill';
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
@@ -96,7 +95,7 @@ function CheckSpentPoints()
     }
     if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill',false))
     {
-        newValues['drill']=PentaDrill.getEnergy();
+        newValues['drill']=readEnergy('drill');
     }
 
     if ( oldValues !== -1)

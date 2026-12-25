@@ -1,6 +1,7 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
 import { DOUBLE_PENETRATION_PASS } from '../../src/game/doublePenetrationPage';
 import { PATH_OF_ATTRACTION_PASS } from '../../src/game/pathOfAttractionPage';
+import { PENTA_DRILL_PASS } from '../../src/game/pentaDrillPage';
 import { SEASONAL_PASS } from '../../src/game/seasonalPage';
 import { ownsPass } from '../../src/mechanics/rewardTrack';
 
@@ -31,9 +32,9 @@ describe("PassHelper.ownsPass", function () {
 
     it("reads a nested global", function () {
         win.penta_drill_data = { progression: { has_pass: 0 } };
-        expect(PassHelper.ownsPass('pentaDrill')).toBe(false);
+        expect(ownsPass(PENTA_DRILL_PASS)).toBe(false);
         win.penta_drill_data = { progression: { has_pass: 1 } };
-        expect(PassHelper.ownsPass('pentaDrill')).toBe(true);
+        expect(ownsPass(PENTA_DRILL_PASS)).toBe(true);
     });
 
     it("without the global, a shown purchase element means no pass", function () {

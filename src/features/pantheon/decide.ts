@@ -1,5 +1,7 @@
 // decide.ts -- whether to fight now.
 
+import { isFightDue } from "../../mechanics/energyFight";
+
 export interface FightConditions {
     worship: number;
     /** The worship to keep. */
@@ -15,19 +17,11 @@ export interface FightConditions {
     hasDailyGoal: boolean;
 }
 
-/**
- * A daily goal is fought for without a booster as well. Worship that would
- * overflow during the rest is spent whatever the timer, the thresholds and the
- * booster say.
- */
+/** A daily goal is fought for without a booster as well. */
 export function isTimeToFight(conditions: FightConditions): boolean {
-    const { worship, threshold, runThreshold } = conditions;
-    if (worship > 0 && conditions.plannedSpending > 0) return true;
-
-    // A run begins at the run threshold itself, but goes on only above the
-    // threshold: that much worship is kept.
-    const isWorshipEnough = worship > threshold && (conditions.isRunOngoing || worship >= runThreshold);
-    return conditions.isTimerExpired
-        && isWorshipEnough
-        && (!conditions.isBoosterMissing || conditions.hasDailyGoal);
+    return isFightDue({
+        ...conditions,
+        energy: conditions.worship,
+        isBoosterMissing: conditions.isBoosterMissing && !conditions.hasDailyGoal,
+    });
 }

@@ -215,19 +215,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
 | `autoPantheonBoostedOnly` | `Setting_autoPantheonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 
-### PentaDrill
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoPentaDrill` | `Setting_autoPentaDrill` | `Storage()` | `Setting` | penta drill enabled |
-| `autoPentaDrillThreshold` | `Setting_autoPentaDrillThreshold` | `Storage()` | `Setting` | the threshold |
-| `autoPentaDrillDelay` | `Setting_autoPentaDrillDelay` | `Storage()` | `Setting` | the delay between penta drill actions (3-20 s, 6 by default) |
-| `autoPentaDrillRunThreshold` | `Setting_autoPentaDrillRunThreshold` | `Storage()` | `Setting` | the minimum runs |
-| `autoPentaDrillBoostedOnly` | `Setting_autoPentaDrillBoostedOnly` | `Storage()` | `Setting` | only with a boost |
-| `autoPentaDrillCollect` | `Setting_autoPentaDrillCollect` | `Storage()` | `Setting` | collect |
-| `autoPentaDrillCollectAll` | `Setting_autoPentaDrillCollectAll` | `Storage()` | `Setting` | collect everything |
-| `autoPentaDrillCollectablesList` | `Setting_autoPentaDrillCollectablesList` | `Storage()` | `Setting` | collectable items |
-
 ### Quest
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -462,12 +449,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `SeasonEndDate` | `Temp_SeasonEndDate` | `**--**` | `**--**` | the season end |
 | `SeasonHumanLikeRun` | `Temp_SeasonHumanLikeRun` | `sessionStorage` | `Temp` | human-like season |
-
-### PentaDrill
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `PentaDrillHumanLikeRun` | `Temp_PentaDrillHumanLikeRun` | `sessionStorage` | `Temp` | human-like penta |
 
 ### Place of Power
 

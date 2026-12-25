@@ -19,6 +19,7 @@ import '../../../src/features/livelyScene/state';
 import '../../../src/features/missions/state';
 import '../../../src/features/pantheon/state';
 import '../../../src/features/pathOfAttraction/state';
+import '../../../src/features/pentaDrill/state';
 import '../../../src/features/pathOfGlory/state';
 import '../../../src/features/pathOfValor/state';
 import '../../../src/features/plusEvent/state';

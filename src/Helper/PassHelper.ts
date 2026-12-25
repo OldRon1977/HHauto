@@ -21,24 +21,23 @@
 // count.
 //
 // The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
-// the globals and selectors of each track, those of PoV and PoG are in
+// the globals and selectors of the Season, those of PoV and PoG are in
 // game/potionsPathPage.ts, those of the Seasonal event in game/seasonalPage.ts,
-// those of Double Penetration in game/doublePenetrationPage.ts, those of Path
-// of Attraction in game/pathOfAttractionPage.ts.
+// those of Penta Drill in game/pentaDrillPage.ts, those of Double Penetration
+// in game/doublePenetrationPage.ts, those of Path of Attraction in
+// game/pathOfAttractionPage.ts.
 //
-// Used by: Season, PentaDrill
+// Used by: Season
 import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {
         season:            { globals: ['season_has_pass'], purchase: '#gsp_btn_holder' },
-        pentaDrill:        { globals: ['penta_drill_data.progression.has_pass'], purchase: '#get_penta_pass_btn' },
     } as const;
 
     // Slots of the halves still to claim, inside one tier. The pass half
     // still needs ownsPass() on top (see above).
     static readonly TRACK_HALVES = {
-        pentaDrill: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         season: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
     } as const;
 

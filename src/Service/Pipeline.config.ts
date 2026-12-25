@@ -31,7 +31,7 @@ import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
 import { Season } from "../Module/Events/Season";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
-import { PentaDrill } from "../Module/PentaDrill";
+import { pentaDrill } from "../features/pentaDrill/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
@@ -1230,48 +1230,7 @@ const handleSeason: HandlerConfig = {
   }],
 };
 
-const handlePentaDrill: HandlerConfig = {
-  name: 'handlePentaDrill',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoPentaDrill) !== 'true') return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pentaDrill') return false;
-    if (!PentaDrill.isTimeToFight() && !checkTimer('nextPentaDrillTime')) return false;
-    return true;
-  },
-  steps: [{
-    name: 'pentaDrillBattleOrTimer',
-    fn: async (ctx) => {
-      try {
-        if (PentaDrill.isTimeToFight()) {
-          logHHAuto('Time to fight in PentaDrill.');
-          PentaDrill.run();
-          ctx.busy = true;
-          ctx.lastActionPerformed = 'pentaDrill';
-        } else if (checkTimer('nextPentaDrillTime')) {
-          if (getStoredValue(HHStoredVarPrefixKey + TK.PentaDrillHumanLikeRun) === 'true') {
-            setStoredValue(HHStoredVarPrefixKey + TK.PentaDrillHumanLikeRun, 'false');
-          }
-          if (getHHVars('Hero.energies.drill.next_refresh_ts') === 0) {
-            setTimer('nextPentaDrillTime', randomInterval(15 * 60, 17 * 60));
-          } else {
-            const next_refresh = getHHVars('Hero.energies.drill.next_refresh_ts');
-            setTimer('nextPentaDrillTime', randomInterval(next_refresh + 10, next_refresh + 180));
-          }
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePentaDrill = fromFeature(pentaDrill.blocks.fight);
 
 const handlePantheon = fromFeature(pantheon.block);
 
@@ -1312,38 +1271,7 @@ const handleSeasonCollect: HandlerConfig = {
   }],
 };
 
-const handlePentaDrillCollect: HandlerConfig = {
-  name: 'handlePentaDrillCollect',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pentaDrill') return false;
-    const collectGate = checkTimer('nextPentaDrillCollectTime')
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoPentaDrillCollect) === 'true'
-      && ctx.canCollectCompetitionActive;
-    const collectAllGate = getStoredValue(HHStoredVarPrefixKey + SK.autoPentaDrillCollectAll) === 'true'
-      && checkTimer('nextPentaDrillCollectAllTime')
-      && (getTimer('pentaDrillRemainingTime') === -1 || getSecondsLeft('pentaDrillRemainingTime') < getLimitTimeBeforeEnd());
-    return collectGate || collectAllGate;
-  },
-  steps: [{
-    name: 'collectPentaDrill',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to go and check PentaDrill for collecting reward.');
-        ctx.busy = PentaDrill.goAndCollect();
-        ctx.lastActionPerformed = 'pentaDrill';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePentaDrillCollect = fromFeature(pentaDrill.blocks.collect);
 
 const handleSeasonalEventCollect = fromFeature(seasonal.blocks.collect);
 

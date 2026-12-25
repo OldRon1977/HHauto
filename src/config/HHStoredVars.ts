@@ -234,28 +234,6 @@ defineState({ key: SK.autoSeasonBoostedOnly, kind: "setting", type: booleanType,
 defineState({ key: SK.autoSeasonSkipLowMojo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.autoSeasonPreferLowMojo, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
-    key: SK.autoPentaDrill, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextPentaDrillTime') },
-});
-defineState({
-    key: SK.autoPentaDrillCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoPentaDrillCollectablesList);
-            clearTimer('nextPentaDrillCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoPentaDrillCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPentaDrillCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({ key: SK.autoPentaDrillThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoPentaDrillRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({
-    key: SK.autoPentaDrillDelay, kind: "setting", type: numberType, default: 6, isValid: /^(1[0-9]|20|[3-9])$/,
-    menu: {},
-});
-defineState({ key: SK.autoPentaDrillBoostedOnly, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
     key: SK.autoStats, kind: "setting", type: numberType, default: 500000000,
     menu: { hasThousandsSeparators: true },
 });
@@ -495,7 +473,6 @@ defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default:
 defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
-defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });

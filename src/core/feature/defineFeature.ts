@@ -64,6 +64,10 @@ export interface FeatureDeclaration {
      */
     onPage?: (getText: GetText) => void;
     timerRow?: TimerRow;
+    /** Marks the opponent the script would choose; may run repeatedly. */
+    showChosenOpponent?: () => void;
+    /** Runs on the feature's battle page after a fight and leads back to where the next fight starts. */
+    leaveBattlePage?: () => void;
     /** Further rows of the status panel as HTML, "" for none. */
     renderStatusRows?: (getText: GetText) => string;
     /** Runs once per page load, on the pages the styles are for. */

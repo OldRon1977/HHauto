@@ -17,7 +17,7 @@ import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { PentaDrill } from '../Module/PentaDrill';
+import { pentaDrill } from "../features/pentaDrill/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { LeagueOpponentSnapshot } from './LeagueOpponentSnapshot';
@@ -191,21 +191,16 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"):
-            if (getStoredValue(HHStoredVarPrefixKey + SK.showCalculatePower) === "true" && $("img#powerLevelScouterChosen").length === 0)
+            if (getStoredValue(HHStoredVarPrefixKey + SK.showCalculatePower) === "true")
             {
-                PentaDrill.stylesBattle = callItOnce(PentaDrill.stylesBattle);
-                PentaDrill.stylesBattle();
-                PentaDrill.moduleSimPentaDrillBattle();
+                pentaDrill.showChosenOpponent();
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPentaDrill"):
-            PentaDrill.styles = callItOnce(PentaDrill.styles);
-            PentaDrill.styles();
-            PentaDrill.getRemainingTime = callItOnce(PentaDrill.getRemainingTime);
-            PentaDrill.getRemainingTime();
+            pentaDrill.onPage();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
-                PentaDrill.displayRewardsDiv();
+                pentaDrill.showOpenRewards((labelId) => getTextForUI(labelId, "elementText"));
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEvent"):

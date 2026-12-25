@@ -2,7 +2,7 @@ import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
 import { pathOfValor } from "../../../src/features/pathOfValor/feature";
 import { Season } from "../../../src/Module/Events/Season";
 import { seasonal } from "../../../src/features/seasonal/feature";
-import { PentaDrill } from "../../../src/Module/PentaDrill";
+import { pentaDrill } from "../../../src/features/pentaDrill/feature";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
@@ -96,12 +96,12 @@ const MODULES: ModuleUnderTest[] = [
     {
         label: 'Penta Drill',
         page: 'pagesIDPentaDrill',
-        run: () => PentaDrill.goAndCollect(),
+        run: () => pentaDrill.blocks.collect.execute(),
         remainingTimer: 'pentaDrillRemainingTime',
         collectTimer: 'nextPentaDrillCollectTime',
         collectAllTimer: 'nextPentaDrillCollectAllTime',
-        collectSetting: SK.autoPentaDrillCollect,
-        collectAllSetting: SK.autoPentaDrillCollectAll,
+        collectSetting: 'Setting_autoPentaDrillCollect',
+        collectAllSetting: 'Setting_autoPentaDrillCollectAll',
         nothingLog: 'No PentaDrill collection to do.',
         sweepLog: 'Going to collect all PentaDrill item at once.',
     },
