@@ -46,13 +46,18 @@ export interface FeatureDeclaration {
      * true. The result is the busy state of the tick (AutoLoopContext).
      */
     onTick?: () => boolean | undefined;
-    /** Runs on every tick on the feature's own page, also while the script is switched off. */
+    /**
+     * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
+     * it, also while the script is switched off.
+     */
     onPage?: () => void;
     timerRow?: TimerRow;
     /** Further rows of the status panel as HTML, "" for none. */
     renderStatusRows?: () => string;
     /** Runs once per page load, on the pages the styles are for. */
     addStyles?: () => void;
+    /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */
+    addMarks?: () => void;
 }
 
 /** Checks the manifest and returns it with its own type, so that a hook it has is not optional for the caller. */

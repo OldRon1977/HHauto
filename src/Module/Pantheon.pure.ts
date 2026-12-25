@@ -5,8 +5,8 @@
 // Input = data, output = decision.
 //
 // The impure adapter Pantheon.isTimeToFight reads ConfigHelper, storage,
-// the Hero energy global, ParanoiaService, Booster, and DailyGoals; it
-// then builds a ShouldFightState and delegates here.
+// the Hero energy global, ParanoiaService, Booster, and the pantheon daily
+// goal; it then builds a ShouldFightState and delegates here.
 //
 // The level gate that used to live here as decideIsEnabled moved into the
 // shared table in Service/FeatureGate.ts -- it was the same "advertised by
@@ -38,7 +38,7 @@ export type ShouldFightState = {
      */
     haveBoosterEquipped: boolean;
     /**
-     * DailyGoals.isPantheonDailyGoal() -- a pantheon daily goal is
+     * isPantheonDailyGoal() -- a pantheon daily goal is
      * active. Overrides the booster requirement.
      */
     isDailyGoal: boolean;

@@ -27,7 +27,8 @@ import { getSecondsLeft, getTimer } from "../core/timers/timers";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
-import { DailyGoals } from "../Module/DailyGoals";
+import { dailyGoals } from "../features/dailyGoals/feature";
+import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { Season } from "../Module/Events/Season";
@@ -184,7 +185,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoClubChamp","elementText"), getTimeLeft('nextClubChampionTime'));
         }
-        if (ConfigHelper.getHHScriptVars('isEnabledPantheon', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) == "true" || DailyGoals.isPantheonDailyGoal() ))
+        if (ConfigHelper.getHHScriptVars('isEnabledPantheon', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) == "true" || isPantheonDailyGoal() ))
         {
             Tegzd += Pantheon.getPinfo();
         }
@@ -205,10 +206,7 @@ export function updateData() {
             Tegzd += pInfoRow(getTextForUI("pinfoEquipBoosters","elementText"), getTimeLeft('nextAutoEquipBoosterTime'));
         }
         Tegzd += renderTimerRow(missions.timerRow);
-        if (ConfigHelper.getHHScriptVars("isEnabledDailyGoals",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoDailyGoalsCollect) === "true" && getTimer('nextDailyGoalsCollectTime') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoDailyGoals","elementText"), getTimeLeft('nextDailyGoalsCollectTime'));
-        }
+        Tegzd += renderTimerRow(dailyGoals.timerRow);
         Tegzd += renderTimerRow(bundles.timerRow);
         Tegzd += renderTimerRow(contest.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledPowerPlaces",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlaces) =="true")

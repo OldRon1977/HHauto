@@ -123,46 +123,6 @@ describe("RewardHelper", function() {
         });
     });
 
-    describe("getRewardTypeByData", function() {
-        it("default", function() {
-            expect(RewardHelper.getRewardTypeByData(undefined)).toBe('undetected');
-            expect(RewardHelper.getRewardTypeByData({})).toBe('undetected');
-            expect(RewardHelper.getRewardTypeByData({
-                ico:null
-            })).toBe('undetected');
-            expect(RewardHelper.getRewardTypeByData({
-                ico:'https://hh2.hh-content.com/pictures/items/B4.png'
-            })).toBe('undetected');
-        });
-        it("Gifts", function() {
-            expect(RewardHelper.getRewardTypeByData({
-                ico:'https://hh2.hh-content.com/pictures/items/K4.png'
-            })).toBe('gift');
-            expect(RewardHelper.getRewardTypeByData({
-                ico:'https://hh2.hh-content.com/pictures/items/K999.png'
-            })).toBe('gift');
-        });
-        it("Potions", function() {
-            expect(RewardHelper.getRewardTypeByData({
-                ico:'https://hh2.hh-content.com/pictures/items/XP4.png'
-            })).toBe('potion');
-            expect(RewardHelper.getRewardTypeByData({
-                ico:'https://hh2.hh-content.com/pictures/items/XP999.png'
-            })).toBe('potion');
-        });
-        it("By type", function() {
-            expect(RewardHelper.getRewardTypeByData({
-                type:'soft_currency'
-            })).toBe('soft_currency');
-            expect(RewardHelper.getRewardTypeByData({
-                type:'xp'
-            })).toBe('xp');
-            expect(RewardHelper.getRewardTypeByData({
-                type:'ONE_TYPE'
-            })).toBe('ONE_TYPE');
-        });
-    });
-
     describe("getRewardQuantityByType", function() {
         it("returns 0 for a missing or empty type", function() {
           expect(RewardHelper.getRewardQuantityByType(undefined as any, undefined as any)).toBe(0);

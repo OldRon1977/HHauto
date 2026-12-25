@@ -15,6 +15,7 @@ import { SK, TK } from "../../src/config/StorageKeys";
 // These declare a value themselves; HHStoredVars does not import them for it.
 import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
+import "../../src/features/dailyGoals/state";
 import "../../src/features/missions/state";
 import "../../src/game/HeroHelper";
 import "../../src/game/PageHelper";

@@ -4,9 +4,31 @@
 // element with classes like "slot_soft_currency" or with the item in data-d.
 // The type is what the collect lists are matched against.
 //
-// Used by: rewardTrack.ts, RewardHelper.ts, Season.ts, PathOfAttraction.ts
+// Used by: rewardTrack.ts, RewardHelper.ts, Season.ts, PathOfAttraction.ts,
+//          features/dailyGoals
 
 import { ConfigHelper } from "./ConfigHelper";
+
+/** The reward type of the data a chest holds for one reward, "undetected" when it cannot be told. */
+export function readRewardTypeFromData(inData: any): string {
+    let reward = "undetected";
+    if (inData?.hasOwnProperty("type"))
+    {
+        reward = inData.type;
+    }
+    else if (inData?.hasOwnProperty("ico"))
+    {
+        if ( inData.ico?.indexOf("items/K") > 0 )
+        {
+            reward = "gift";
+        }
+        else if ( inData.ico?.indexOf("items/XP") > 0 )
+        {
+            reward = "potion";
+        }
+    }
+    return reward;
+}
 
 /** The reward type of a slot element, "undetected" when it cannot be told. */
 export function readRewardType(inSlot: any): string {

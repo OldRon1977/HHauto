@@ -32,6 +32,18 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoContest` | setting |
 | `Setting_compactEndedContests` | setting |
 
+## dailyGoals
+
+Claims the chests of the daily goals and marks an open pantheon goal.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoDailyGoalsCollect` | setting |
+| `Setting_autoDailyGoalsCollectablesList` | setting |
+| `Setting_compactDailyGoals` | setting |
+
 ## missions
 
 Starts missions, claims their rewards and keeps the time at which to come back.

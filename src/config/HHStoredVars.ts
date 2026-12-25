@@ -18,6 +18,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares the switch and the list of the pantheon daily goal.
+import "../mechanics/pantheonDailyGoal";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
@@ -544,22 +546,9 @@ defineState({
 });
 defineState({ key: SK.autoPoACollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoPoACollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({ key: SK.autoDailyGoals, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.compactDailyGoals, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoDailyGoalsCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoDailyGoalsCollectablesList, getTextForUI("menuDailyCollectableText","elementText"));
-            clearTimer('nextDailyGoalsCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoDailyGoalsCollectablesList, kind: "setting", type: collectablesType, default: [] });
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
-defineState({ key: TK.dailyGoalsList, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.questRequirement, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });

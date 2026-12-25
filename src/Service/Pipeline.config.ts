@@ -18,7 +18,8 @@ import { missions } from "../features/missions/feature";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
-import { DailyGoals } from "../Module/DailyGoals";
+import { dailyGoals } from "../features/dailyGoals/feature";
+import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { Harem } from "../Module/harem/Harem";
@@ -662,15 +663,7 @@ const handleSeasonalRankCollect = fromDescriptor({
 
 const handleFreeBundles = fromFeature(bundles.block);
 
-const handleDailyGoals = fromDescriptor({
-  name: "Time to go and check daily Goals for collecting reward.",
-  action: "dailyGoals",
-  requiresCompetition: true,
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledDailyGoals", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoDailyGoalsCollect) === "true"
-    && checkTimer('nextDailyGoalsCollectTime'),
-  execute: () => DailyGoals.goAndCollect(),
-}, { minIntervalMs: 5_000, handlerName: "handleDailyGoals" });
+const handleDailyGoals = fromFeature(dailyGoals.block);
 
 const handleLabyrinth = fromDescriptor({
   name: "Time to check on labyrinth.",
@@ -1447,7 +1440,7 @@ const handlePantheon: HandlerConfig = {
   precondition: (ctx) => {
     if (ctx.busy) return false;
     const autoPantheon = getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === 'true';
-    const dailyPantheon = DailyGoals.isPantheonDailyGoal();
+    const dailyPantheon = isPantheonDailyGoal();
     if (!autoPantheon && !dailyPantheon) return false;
     if (!Pantheon.isEnabled()) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;

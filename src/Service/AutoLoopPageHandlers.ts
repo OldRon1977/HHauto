@@ -27,7 +27,7 @@ import { Champion } from "../Module/Champion";
 import { club } from "../features/club/feature";
 import { ClubChampion } from "../Module/ClubChampion";
 import { contest } from "../features/contest/feature";
-import { DailyGoals, DailyGoalsIcon } from "../Module/DailyGoals";
+import { dailyGoals } from "../features/dailyGoals/feature";
 import { EquipmentGear } from "../Module/EquipmentGear";
 import { DoublePenetration } from "../Module/Events/DoublePenetration";
 import { EventModule } from "../Module/Events/EventModule";
@@ -195,12 +195,8 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             PlaceOfPower.moduleDisplayPopID();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDDailyGoals"):
-            DailyGoals.parse = callItOnce(DailyGoals.parse);
-            setTimeout(DailyGoals.parse, 500);
-            break;
         case ConfigHelper.getHHScriptVars("pagesIDMissions"):
-            DailyGoals.parse = callItOnce(DailyGoals.parse);
-            setTimeout(DailyGoals.parse, 500);
+            setTimeout(dailyGoals.onPage, 500);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDShop"):
             if (getStoredValue(HHStoredVarPrefixKey+SK.showMarketTools) === "true")
@@ -227,7 +223,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             Spreadsheet.run = callItOnce(Spreadsheet.run);
             Spreadsheet.run();
             BlessingService.loadIfExpired();
-            DailyGoalsIcon.styles()
+            dailyGoals.addMarks();
 
             Harem.clearHaremToolVariables = callItOnce(Harem.clearHaremToolVariables); // Avoid wired loop, if user reach home page, ensure temp var from harem are cleared
             Harem.clearHaremToolVariables();
@@ -272,8 +268,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             ctx.busy = await Harem.run();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDContests"):
-            DailyGoals.parse = callItOnce(DailyGoals.parse);
-            setTimeout(DailyGoals.parse, 500);
+            setTimeout(dailyGoals.onPage, 500);
             contest.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPoV"):

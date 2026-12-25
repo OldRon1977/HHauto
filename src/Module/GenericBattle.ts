@@ -20,7 +20,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from "../model/EventGirl";
 import { Troll } from "./Troll";
-import { DailyGoals } from "./DailyGoals";
+import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { PentaDrill } from "./PentaDrill";
 import { EventModule } from "./Events/EventModule";
 import { LoveRaidManager } from "./Events/LoveRaidManager";
@@ -101,7 +101,7 @@ export class GenericBattle {
                 logHHAuto("Go back to Penta drill arena after fight.");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"),{},PentaDrill.getActionDelayMs());
             }
-            else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPantheonBattle") && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === "true" || DailyGoals.isPantheonDailyGoal()))
+            else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPantheonBattle") && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === "true" || isPantheonDailyGoal()))
             {
                 logHHAuto("Go back to Pantheon arena after Pantheon temple.");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDPantheon"),{},randomInterval(2000,4000));

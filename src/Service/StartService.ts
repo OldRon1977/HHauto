@@ -39,7 +39,7 @@ import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { Booster } from "../Module/Booster";
 import { club } from "../features/club/feature";
 import { contest } from "../features/contest/feature";
-import { DailyGoals } from "../Module/DailyGoals";
+import { dailyGoals } from "../features/dailyGoals/feature";
 import { EventModule } from "../Module/Events/EventModule";
 import { LeagueHelper } from "../Module/League";
 import { Market } from "../Module/Market";
@@ -521,7 +521,8 @@ function start() {
     {
         contest.addStyles();
         PlaceOfPower.styles();
-        DailyGoals.styles();
+        dailyGoals.addStyles();
+        setTimeout(dailyGoals.addMarks, 500);
         missions.addStyles();
     }
 

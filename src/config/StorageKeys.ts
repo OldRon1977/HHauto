@@ -171,11 +171,6 @@ export const SK = {
     // Pachinko
     autoFreePachinko: "Setting_autoFreePachinko",
 
-    // Daily Goals
-    autoDailyGoals: "Setting_autoDailyGoals",
-    autoDailyGoalsCollect: "Setting_autoDailyGoalsCollect",
-    autoDailyGoalsCollectablesList: "Setting_autoDailyGoalsCollectablesList",
-
     // Paranoia
     paranoia: "Setting_paranoia",
     paranoiaSettings: "Setting_paranoiaSettings",
@@ -247,7 +242,6 @@ export const SK = {
     mousePause: "Setting_mousePause",
     mousePauseTimeout: "Setting_mousePauseTimeout",
     collectAllTimer: "Setting_collectAllTimer",
-    compactDailyGoals: "Setting_compactDailyGoals",
     compactPowerPlace: "Setting_compactPowerPlace",
     saveDefaults: "Setting_saveDefaults",
     pipelineDiagnose: "Setting_pipelineDiagnose",  // [PIPE] verbose diagnostic logging toggle
@@ -394,9 +388,6 @@ export const TK = {
     PoAEndDate: "Temp_PoAEndDate",
     PoGEndDate: "Temp_PoGEndDate",
     PoVEndDate: "Temp_PoVEndDate",
-
-    // Daily Goals
-    dailyGoalsList: "Temp_dailyGoalsList",
 
     // Paranoia
     NextSwitch: "Temp_NextSwitch",

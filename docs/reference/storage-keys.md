@@ -320,14 +320,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `autoFreePachinko` | `Setting_autoFreePachinko` | `Storage()` | `Setting` | free pachinko |
 
-### Daily Goals
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoDailyGoals` | `Setting_autoDailyGoals` | `Storage()` | `Setting` | daily goals |
-| `autoDailyGoalsCollect` | `Setting_autoDailyGoalsCollect` | `Storage()` | `Setting` | collect goals |
-| `autoDailyGoalsCollectablesList` | `Setting_autoDailyGoalsCollectablesList` | `Storage()` | `Setting` | collectable goals |
-
 ### Paranoia
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -432,7 +424,6 @@ shown in the info panel as "Auto-Mystery").
 | `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `collectAllTimer` | `Setting_collectAllTimer` | `Storage()` | `Setting` | the collection timer |
-| `compactDailyGoals` | `Setting_compactDailyGoals` | `Storage()` | `Setting` | compact goals |
 | `compactPowerPlace` | `Setting_compactPowerPlace` | `Storage()` | `Setting` | compact PoP |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 | `pipelineDiagnose` | `Setting_pipelineDiagnose` | `localStorage` | `Setting` | extra `[PIPE]` details per step in the log (off by default) |
@@ -600,12 +591,6 @@ shown in the info panel as "Auto-Mystery").
 | `PoAEndDate` | `Temp_PoAEndDate` | `localStorage` | `Temp` | the PoA end |
 | `PoGEndDate` | `Temp_PoGEndDate` | `localStorage` | `Temp` | the PoG end |
 | `PoVEndDate` | `Temp_PoVEndDate` | `localStorage` | `Temp` | the PoV end |
-
-### Daily Goals
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `dailyGoalsList` | `Temp_dailyGoalsList` | `sessionStorage` | `Temp` | the daily goals list |
 
 ### Paranoia
 

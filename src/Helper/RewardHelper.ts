@@ -36,27 +36,6 @@ import { EventGirl } from '../model/EventGirl';
 import { PassHelper } from "./PassHelper";
 
 export class RewardHelper {
-    static getRewardTypeByData(inData:any)
-    {
-        let reward = "undetected";
-        if (inData?.hasOwnProperty("type"))
-        {
-            reward = inData.type;
-        }
-        else if (inData?.hasOwnProperty("ico"))
-        {
-            if ( inData.ico?.indexOf("items/K") > 0 )
-            {
-                reward = "gift";
-            }
-            else if ( inData.ico?.indexOf("items/XP") > 0 )
-            {
-                reward = "potion";
-            }
-        }
-        return reward;
-    }
-
     static getRewardQuantityByType(rewardType:string, inSlot: any):number {
         switch(rewardType)
         {

@@ -1,5 +1,6 @@
 import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
+import "../../src/features/dailyGoals/state";
 import "../../src/features/missions/state";
 import { SurveyService } from "../../src/Service/SurveyService";
 import { MockHelper } from "../testHelpers/MockHelpers";

@@ -1,3 +1,5 @@
+// Declares the daily goals' list; a key that is not declared is not written.
+import '../../src/features/dailyGoals/state';
 import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
 import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
@@ -5,7 +7,7 @@ import { SK } from '../../src/config/StorageKeys';
 
 const POV = HHStoredVarPrefixKey + SK.autoPoVCollectablesList;
 const SEASON = HHStoredVarPrefixKey + SK.autoSeasonCollectablesList;
-const DAILY = HHStoredVarPrefixKey + SK.autoDailyGoalsCollectablesList;
+const DAILY = HHStoredVarPrefixKey + "Setting_autoDailyGoalsCollectablesList";
 const SULTRY = HHStoredVarPrefixKey + SK.sultryMysteriesAutoOpenCollectablesList;
 
 const popup = () => document.querySelector('#HHAutoPopupGlobalPopup.menuCollectable')!;

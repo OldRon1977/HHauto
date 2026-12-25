@@ -24,7 +24,7 @@ import { FeatureGate } from "../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { Booster } from "./Booster";
-import { DailyGoals } from './DailyGoals';
+import { incrementPantheonDailyGoal, isPantheonDailyGoal } from '../mechanics/pantheonDailyGoal';
 import { decideShouldFight } from './Pantheon.pure';
 
 export class Pantheon {
@@ -89,7 +89,7 @@ export class Pantheon {
             paranoiaSpending: ParanoiaService.checkParanoiaSpendings('worship'),
             needBoosterToFight,
             haveBoosterEquipped,
-            isDailyGoal: DailyGoals.isPantheonDailyGoal(),
+            isDailyGoal: isPantheonDailyGoal(),
         });
     }
 
@@ -114,7 +114,7 @@ export class Pantheon {
                 if (pantheonButton.length > 0 && templeID !== null )
                 {
                     logHHAuto("Going to fight Temple : " + templeID);
-                    if (DailyGoals.isAutoDailyGoalsActivated() && DailyGoals.incrementPantheonDailyGoal()) logHHAuto('Increment pantheon daily goals');
+                    if (incrementPantheonDailyGoal()) logHHAuto('Increment pantheon daily goals');
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDPantheonPreBattle"),{id_opponent:templeID});
                 }
                 else

@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 /**
@@ -34,11 +34,17 @@ function menuSwitchKeys(): Set<string> {
     return new Set(Array.from(src.matchAll(widget), (m) => m[1]));
 }
 
-/** Keys InfoService uses as the left-hand text of a pInfo row. */
+/** Keys used as the left-hand text of a pInfo row: in InfoService, and in the timerRow of a feature. */
 function panelLabelKeys(): Set<string> {
-    const src = read('Service', 'InfoService.ts');
     const row = /pInfoRow\(\s*getTextForUI\(\s*"([A-Za-z0-9_]+)"/g;
-    return new Set(Array.from(src.matchAll(row), (m) => m[1]));
+    const timerRow = /labelId:\s*"([A-Za-z0-9_]+)"/g;
+    const manifests = readdirSync(join(SRC, 'features'))
+        .filter((name) => existsSync(join(SRC, 'features', name, 'feature.ts')))
+        .map((name) => read('features', name, 'feature.ts'));
+    return new Set([
+        ...Array.from(read('Service', 'InfoService.ts').matchAll(row), (m) => m[1]),
+        ...manifests.flatMap((src) => Array.from(src.matchAll(timerRow), (m) => m[1])),
+    ]);
 }
 
 describe('pInfo row labels', () => {
@@ -53,5 +59,6 @@ describe('pInfo row labels', () => {
         // them match nothing would turn the test above into a green no-op.
         expect(menuSwitchKeys().size).toBeGreaterThan(100);
         expect(panelLabelKeys().size).toBeGreaterThan(20);
+        expect(panelLabelKeys()).toContain('pinfoDailyGoals');
     });
 });
