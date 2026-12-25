@@ -1,12 +1,11 @@
-// ClubChampion.pure.ts -- Pure decision logic for the club-champion auto module.
+// decide.ts -- Pure decision logic for the club champion.
 //
 // decideNextClubChampionTime maps the scraped "seconds to next timer" plus the
-// autoClubForceStart setting onto the [min, max] window the impure adapter
-// then feeds into randomInterval. The girl-reward substitution is deliberately
-// NOT modelled here -- it happens at the DOM-scrape boundary
-// (getNextClubChampionTimer) and feeds a pre-substituted secsToNextTimer into
-// this function. That keeps the pure layer uniform: input is one number,
-// output is one window.
+// autoClubForceStart setting onto the [min, max] window act.ts then feeds into
+// randomInterval. The girl-reward substitution is deliberately NOT modelled
+// here -- it happens where the page is read (readSecondsToNextFight in act.ts)
+// and feeds a pre-substituted secsToNextTimer into this function. That keeps
+// the pure layer uniform: input is one number, output is one window.
 //
 // Aligning the timer with that of the champions is in
 // mechanics/championTimers.ts.
@@ -38,7 +37,7 @@ export type NextClubChampionTimerDecision = {
 
 /**
  * Map the scraped timer plus force-start flag to a [min, max] window for
- * randomInterval -- the three-branch cascade of updateClubChampionTimer:
+ * randomInterval, in a three-branch cascade:
  *
  *   secsToNextTimer === -1                     -> [15*60, 17*60]   no-timer
  *   secsToNextTimer >  7200 && force-start     -> [115*60, 125*60] force-start

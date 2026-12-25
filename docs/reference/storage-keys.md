@@ -172,13 +172,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoBuyMythicTrollNumber` | `Setting_autoBuyMythicTrollNumber` | `Storage()` | `Setting` | auto-buy mythic count |
 | `autoBuyLoveRaidTrollNumber` | `Setting_autoBuyLoveRaidTrollNumber` | `Storage()` | `Setting` | auto-buy love raid count |
 
-### Club Champion
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoClubChampMax` | `Setting_autoClubChampMax` | `Storage()` | `Setting` | max fights |
-| `autoClubForceStart` | `Setting_autoClubForceStart` | `Storage()` | `Setting` | force the start |
-
 ### League
 
 | Constant | Storage key | Storage | HHType | Description |

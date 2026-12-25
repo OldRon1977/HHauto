@@ -10,6 +10,7 @@ import { HHStoredVarPrefixKey, HHStoredVars } from '../../../src/config/HHStored
 import '../../../src/features/bossBang/state';
 import '../../../src/features/bundles/state';
 import '../../../src/features/champion/state';
+import '../../../src/features/clubChampion/state';
 import '../../../src/features/contest/state';
 import '../../../src/features/dailyGoals/state';
 import '../../../src/features/doublePenetration/state';

@@ -16,7 +16,7 @@ import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { champion } from "../features/champion/feature";
-import { ClubChampion } from "../Module/ClubChampion";
+import { clubChampion } from "../features/clubChampion/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
@@ -47,7 +47,6 @@ import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
-import { clubChampionEnabled } from "../mechanics/championTimers";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { chooseRaid, chooseStarRaid, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -502,14 +501,7 @@ const handleKobanAds = fromDescriptor({
 
 const handleChampion = fromFeature(champion.blocks.fight);
 
-const handleClubChampion = fromDescriptor({
-  name: "Time to check on club champion!",
-  action: "clubChampion",
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledClubChamp", false)
-    && clubChampionEnabled.read()
-    && checkTimer('nextClubChampionTime'),
-  execute: () => ClubChampion.doClubChampionStuff(),
-}, { minIntervalMs: 5_000, handlerName: "handleClubChampion" });
+const handleClubChampion = fromFeature(clubChampion.block);
 
 const handleSeasonalFreeCard = fromFeature(seasonal.blocks.freeCard);
 

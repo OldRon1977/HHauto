@@ -117,11 +117,6 @@ defineState({
     key: SK.autoEquipMythicBooster, kind: "setting", type: listType, default: [], isValid: MYTHIC_LIST_RE, menu: {},
 });
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoClubChampMax, kind: "setting", type: numberType, default: 999, menu: {} });
-defineState({
-    key: SK.autoClubForceStart, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextClubChampionTime') },
-});
 defineState({
     key: SK.autoExp, kind: "setting", type: numberType, default: 500000000,
     menu: { hasThousandsSeparators: true },

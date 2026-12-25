@@ -1,14 +1,13 @@
 import {
     NextClubChampionTimerState,
     decideNextClubChampionTime,
-} from "../../src/Module/ClubChampion.pure";
+} from "../../../src/features/clubChampion/decide";
 
 /**
  * Pure-function tests for the club-champion timer decision.
  *
  * decideNextClubChampionTime returns a deterministic [min, max] window
- * that the impure adapter in updateClubChampionTimer feeds into
- * randomInterval.
+ * that act.ts feeds into randomInterval.
  *
  *   secsToNextTimer === -1   -> no-timer window
  *   secsToNextTimer >  7200  AND autoClubForceStart -> force-start window

@@ -46,6 +46,17 @@ Files: `act.ts`, `feature.ts`, `read.ts`
 
 Stored values: none
 
+## clubChampion
+
+Fights the club champion up to the number of tickets the player wants to spend.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoClubChampMax` | setting |
+| `Setting_autoClubForceStart` | setting |
+
 ## contest
 
 Claims the rewards of ended contests and keeps the times of the running and the next one.

@@ -1,5 +1,5 @@
-// championPage.ts -- the team on the battle page of a champion (/champions/3)
-// and of the club champion (club-champion.html). Both pages are built alike.
+// championPage.ts -- the battle page of a champion (/champions/3) and of the
+// club champion (club-champion.html). Both pages are built alike.
 
 import { safeJsonParse } from "../core/json";
 import { logHHAuto } from "../core/log/log";
@@ -36,6 +36,31 @@ export function findFightButton(): JQuery<HTMLElement> {
 /** The tickets left. */
 export function readTickets(): number {
     return Number($("div.input-field > span")[1].innerText.split(" / ")[1]);
+}
+
+/** Shown while the girls rest. */
+export function hasRestNotice(): boolean {
+    return $(".champions-bottom__rest").length > 0;
+}
+
+/** The countdown of that rest, as the page writes it; "" without one. */
+export function readRestTimeLeft(): string {
+    return $(".champions-bottom__rest .timer span[rel=expires]").text();
+}
+
+/** Whether a fight against the club champion is running. */
+export function isFightActive(): boolean {
+    return getHHVars("championData.fight.active") || false;
+}
+
+export interface FightParticipant {
+    id_member: number | string;
+    challenge_count: number;
+}
+
+/** The club members in the fight against the club champion. */
+export function readFightParticipants(): FightParticipant[] {
+    return getHHVars("championData.fight.participants") || {};
 }
 
 /** What is done of the current stage, as the page writes it: "0", "1,123,123". */

@@ -4,7 +4,7 @@ Club features need a club. This feature switches club champions off for a player
 without one, and arranges the buttons on the champions tab of the club page.
 
 It has no settings, no timer and no block in the pipeline. Fighting club
-champions is in `Module/ClubChampion.ts`.
+champions is in `features/clubChampion`.
 
 | File | Content |
 | --- | --- |

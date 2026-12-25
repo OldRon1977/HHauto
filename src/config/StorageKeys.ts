@@ -58,10 +58,6 @@ export const SK = {
     autoBuyMythicTrollNumber: "Setting_autoBuyMythicTrollNumber",
     autoBuyLoveRaidTrollNumber: "Setting_autoBuyLoveRaidTrollNumber",
 
-    // Club Champion
-    autoClubChampMax: "Setting_autoClubChampMax",
-    autoClubForceStart: "Setting_autoClubForceStart",
-
     // League
     autoLeagues: "Setting_autoLeagues",
     autoLeaguesCollect: "Setting_autoLeaguesCollect",

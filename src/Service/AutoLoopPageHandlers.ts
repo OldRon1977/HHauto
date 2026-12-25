@@ -24,7 +24,7 @@ import { LeagueOpponentSnapshot } from './LeagueOpponentSnapshot';
 import { Booster } from "../Module/Booster";
 import { champion } from "../features/champion/feature";
 import { club } from "../features/club/feature";
-import { ClubChampion } from "../Module/ClubChampion";
+import { clubChampion } from "../features/clubChampion/feature";
 import { showTeamTools } from "../mechanics/championTeam";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
@@ -386,8 +386,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDClubChampion"):
             showTeamTools((labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
-            ClubChampion.resetTimerIfNeeded = callItOnce(ClubChampion.resetTimerIfNeeded);
-            ClubChampion.resetTimerIfNeeded();
+            clubChampion.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDQuest"):
             const haremItem = getStoredValue(HHStoredVarPrefixKey+TK.haremGirlActions);
