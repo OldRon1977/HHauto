@@ -24,13 +24,13 @@ import { checkTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { debugDate } from "../core/timers/duration";
 import { pInfoRow } from "../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../game/PageNavigationService";
+import { isAnyNormalBoosterActive } from "../mechanics/equippedBoosters";
 import { readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
 import { KKPentaDrillOpponents } from "../game/types/KKPentaDrillOpponents";
-import { Booster } from "./Booster";
 import { PassHelper } from "../Helper/PassHelper";
 
 export class PentaDrill {
@@ -70,7 +70,7 @@ export class PentaDrill {
         const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoPentaDrillThreshold)) || 0;
         const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoPentaDrillRunThreshold)) || 0;
 
-        const boostLimited = getStoredValue(HHStoredVarPrefixKey +SK.autoPentaDrillBoostedOnly) === "true" && !Booster.haveBoosterEquiped();
+        const boostLimited = getStoredValue(HHStoredVarPrefixKey +SK.autoPentaDrillBoostedOnly) === "true" && !isAnyNormalBoosterActive();
         let label = getTextForUI("autoPentaDrillTitle", "elementText") + ' ' + PentaDrill.getEnergy() + '/' + PentaDrill.getEnergyMax();
         if (runThreshold > 0) {
             label += ' (' + threshold + '<' + PentaDrill.getEnergy()+'<='+runThreshold+')';
@@ -93,7 +93,7 @@ export class PentaDrill {
         const energyAboveThreshold = (humanLikeRun && PentaDrill.getEnergy() > threshold) || PentaDrill.getEnergy() > Math.max(threshold, runThreshold-1);
         const paranoiaSpending = PentaDrill.getEnergy() > 0 && readPlannedSpending('drill') > 0;
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoPentaDrillBoostedOnly) === "true";
-        const haveBoosterEquiped = Booster.haveBoosterEquiped();
+        const haveBoosterEquiped = isAnyNormalBoosterActive();
 
         if(checkTimer('nextPentaDrillTime') && energyAboveThreshold && needBoosterToFight && !haveBoosterEquiped) {
             logHHAuto('Time for PentaDrill but no booster equipped');

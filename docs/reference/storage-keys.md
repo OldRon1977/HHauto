@@ -494,7 +494,6 @@ shown in the info panel as "Auto-Mystery").
 | `charLevel` | `Temp_charLevel` | `sessionStorage` | `Temp` | the character level |
 | `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
 | `storeContents` | `Temp_storeContents` | `sessionStorage` | `Temp` | the shop contents |
-| `boosterStatus` | `Temp_boosterStatus` | `sessionStorage` | `Temp` | the booster status |
 | `boosterStatusLastUpdate` | `Temp_boosterStatusLastUpdate` | `sessionStorage` | `Temp` | the timestamp of the last booster status update |
 | `boosterIdMap` | `Temp_boosterIdMap` | `sessionStorage` | `Temp` | the booster ID mapping |
 

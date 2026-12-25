@@ -1,5 +1,4 @@
 import { getSecondsLeft, setTimer } from "../../../src/core/timers/timers";
-import { Booster } from '../../../src/Module/Booster';
 import { Season } from '../../../src/Module/Events/Season';
 import * as PageNavigationService from "../../../src/game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
@@ -432,7 +431,7 @@ describe("Season event", function () {
         it("should return false if boosters are required but not equipped", function () {
             MockHelper.mockEnergiesKiss(9, 10);
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonBoostedOnly", "true");
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(false);
+            MockHelper.mockBoosterInventory({ mythic: ["MB1"] });
 
             const result = Season.isTimeToFight();
 
@@ -442,7 +441,7 @@ describe("Season event", function () {
         it("should return false if boosters are required but not equipped and energie above max", function () {
             MockHelper.mockEnergiesKiss(11, 10);
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonBoostedOnly", "true");
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(false);
+            MockHelper.mockBoosterInventory({ mythic: ["MB1"] });
 
             const result = Season.isTimeToFight();
 
@@ -452,7 +451,7 @@ describe("Season event", function () {
         it("should return true if boosters are required and equipped", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonBoostedOnly", "true");
             MockHelper.mockEnergiesKiss(9, 10);
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(true);
+            MockHelper.mockBoosterInventory({ normal: [{ identifier: "B1" }] });
 
             const result = Season.isTimeToFight();
 

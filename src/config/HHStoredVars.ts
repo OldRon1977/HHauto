@@ -18,6 +18,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares the stored list of equipped boosters.
+import "../mechanics/equippedBoosters";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
 // Declares the switch and the list of the pantheon daily goal.
@@ -60,8 +62,6 @@ const userDefaultsType = stringRecordType;
 // The girls of each troll still to be won. A slot no run has filled is null.
 const trollCountsType = jsonType((value): value is (number | null)[] =>
     Array.isArray(value) && value.every((item) => item === null || typeof item === "number"));
-const boosterStatusType = jsonType((value): value is { normal: unknown[], mythic: unknown[] } =>
-    isRecord(value) && Array.isArray(value.normal) && Array.isArray(value.mythic));
 const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
     isRecord(value) && typeof value.reloadedAt === "number");
 const questEndType = jsonType((value): value is { id_quest: number, current_url: string } =>
@@ -640,7 +640,6 @@ defineState({ key: TK.eventsList, kind: "cache", type: objectType });
 defineState({ key: TK.eventsGone, kind: "session", type: numberRecordType });
 defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
 defineState({ key: TK.smStaleGridReload, kind: "session", type: numberType });
-defineState({ key: TK.boosterStatus, kind: "cache", type: boosterStatusType });
 defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
 defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
 defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });

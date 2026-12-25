@@ -4,7 +4,7 @@
 // module decides when to fight (threshold, booster, a pantheon daily goal,
 // paranoia) and walks to the next temple's fight, with its cooldown timer.
 //
-// Depends on: Pantheon.pure.ts (the fight decision), mechanics/paranoiaSpendings.ts, Booster
+// Depends on: Pantheon.pure.ts (the fight decision), mechanics/paranoiaSpendings.ts, mechanics/equippedBoosters.ts
 // Used by: Service/AutoLoop.ts, Service/InfoService.ts, Service/ParanoiaService.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -18,12 +18,12 @@ import { getTimeLeft } from "../mechanics/timeLeft";
 import { pInfoRow } from "../core/pInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../game/PageNavigationService";
+import { isAnyNormalBoosterActive } from "../mechanics/equippedBoosters";
 import { readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { Booster } from "./Booster";
 import { incrementPantheonDailyGoal, isPantheonDailyGoal } from '../mechanics/pantheonDailyGoal';
 import { decideShouldFight } from './Pantheon.pure';
 
@@ -41,7 +41,7 @@ export class Pantheon {
         const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoPantheonThreshold)) || 0;
         const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoPantheonRunThreshold)) || 0;
 
-        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoPantheonBoostedOnly) === "true" && !Booster.haveBoosterEquiped();
+        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoPantheonBoostedOnly) === "true" && !isAnyNormalBoosterActive();
         let label = getTextForUI("autoPantheonTitle","elementText")+' '+Pantheon.getEnergy()+'/'+Pantheon.getEnergyMax();
         if (runThreshold > 0) {
             label += ' ('+threshold+'<'+Pantheon.getEnergy()+'<='+runThreshold+')';
@@ -67,7 +67,7 @@ export class Pantheon {
 
         const energy = Pantheon.getEnergy();
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoPantheonBoostedOnly) === "true";
-        const haveBoosterEquipped = Booster.haveBoosterEquiped();
+        const haveBoosterEquipped = isAnyNormalBoosterActive();
         const timerExpired = checkTimer('nextPantheonTime');
 
         // Energy gate (mirrors the pure function) -- pre-computed only

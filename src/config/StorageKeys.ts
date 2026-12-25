@@ -319,7 +319,6 @@ export const TK = {
     charLevel: "Temp_charLevel",
     heroMaxLevel: "Temp_heroMaxLevel",
     storeContents: "Temp_storeContents",
-    boosterStatus: "Temp_boosterStatus",
     boosterStatusLastUpdate: "Temp_boosterStatusLastUpdate",
     boosterIdMap: "Temp_boosterIdMap",
 

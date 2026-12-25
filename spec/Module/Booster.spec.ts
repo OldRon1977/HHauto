@@ -4,6 +4,7 @@ import {
 import { HeroActions } from '../../src/Helper/HeroActions'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
+import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equippedBoosters';
 import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { EventGirl } from '../../src/model/EventGirl';
@@ -44,9 +45,6 @@ describe("Booster", function() {
         delete Timers[key];
     }
   });
-  const B4 = {item: {identifier:'B4'}, endAt:99999};
-  const MB1 = {item: {identifier:'MB1', endAt:99999}};
-  const XX = {item: {identifier:'XX', endAt:1}};
 
   describe("needBoosterStatusFromStore", function() {
     it("default", function() {
@@ -67,66 +65,6 @@ describe("Booster", function() {
     it("autoPantheonBoosted", function() {
       localStorage.setItem(HHStoredVarPrefixKey+"Setting_autoPantheonBoostedOnly", 'true');
       expect(Booster.needBoosterStatusFromStore()).toBeTruthy();
-    });
-  });
-
-  describe("getBoosterFromStorage", function() {
-    it("default not stored", function() {
-      expect(Booster.getBoosterFromStorage()).toEqual({normal: [], mythic:[]});
-    });
-
-    it("Stored", function() {
-      const storedBooster = {normal: [XX], mythic:[XX]}
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify(storedBooster));
-      expect(Booster.getBoosterFromStorage()).toEqual(storedBooster);
-    });
-  });
-
-  describe("haveBoosterEquiped", function() {
-
-    it("default not stored", function() {
-      expect(Booster.haveBoosterEquiped()).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('B4')).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('MB1')).toBeFalsy();
-    });
-
-    it("Stored empty", function() {
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[]}));
-      expect(Booster.haveBoosterEquiped()).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('B4')).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('MB1')).toBeFalsy();
-    });
-
-    it("Have B4", function() {
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [B4], mythic:[]}));
-      expect(Booster.haveBoosterEquiped()).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('B4')).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('MB1')).toBeFalsy();
-    });
-
-    it("Have booster expired", function() {
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [XX], mythic:[]}));
-      expect(Booster.haveBoosterEquiped()).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('XX')).toBeFalsy();
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[XX]}));
-      expect(Booster.haveBoosterEquiped()).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('XX')).toBeTruthy(); // No expiry date on mythic booster
-    });
-
-    it("Have MB1", function() {
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[MB1]}));
-      expect(Booster.haveBoosterEquiped()).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('B4')).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('MB1')).toBeTruthy();
-    });
-
-    it("Have Many", function() {
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [XX,B4], mythic:[MB1]}));
-      expect(Booster.haveBoosterEquiped()).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('XX')).toBeFalsy();
-      expect(Booster.haveBoosterEquiped('B4')).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('MB1')).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('ZZ')).toBeFalsy();
     });
   });
 
@@ -242,11 +180,11 @@ describe("Booster", function() {
 
     it("marks mythic booster as equipped", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_SANDALWOOD);
-      const status = Booster.getBoosterFromStorage();
+      const status = readEquippedBoosters();
       expect(status.mythic.length).toBe(1);
-      expect(status.mythic[0].item.identifier).toBe('MB1');
+      expect(status.mythic[0].item?.identifier).toBe('MB1');
       expect(status.mythic[0].usages_remaining).toBe(99);
-      expect(Booster.haveBoosterEquiped('MB1')).toBeTruthy();
+      expect(isBoosterEquipped('MB1')).toBeTruthy();
     });
 
     // A flat 99 for the perfume is a stock the player does not have: the
@@ -270,30 +208,30 @@ describe("Booster", function() {
 
       Booster.markBoosterAsEquippedInStorage({id_item: "640", identifier: "MB6", name: "Alban's travel memories", rarity: "mythic"});
 
-      expect(Booster.getBoosterFromStorage().mythic[0].usages_remaining).toBe(99);
+      expect(readEquippedBoosters().mythic[0].usages_remaining).toBe(99);
     });
 
     it("marks normal booster as equipped", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_GINSENG);
-      const status = Booster.getBoosterFromStorage();
+      const status = readEquippedBoosters();
       expect(status.normal.length).toBe(1);
-      expect(status.normal[0].item.identifier).toBe('B1');
+      expect(status.normal[0].item?.identifier).toBe('B1');
       // endAt should be server_now_ts (1234) + 8*3600 = 30034
       expect(status.normal[0].endAt).toBe(1234 + 8 * 3600);
-      expect(Booster.haveBoosterEquiped('B1')).toBeTruthy();
+      expect(isBoosterEquipped('B1')).toBeTruthy();
     });
 
     it("does not duplicate mythic booster", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_SANDALWOOD);
       Booster.markBoosterAsEquippedInStorage(TEST_SANDALWOOD);
-      const status = Booster.getBoosterFromStorage();
+      const status = readEquippedBoosters();
       expect(status.mythic.length).toBe(1);
     });
 
     it("does not duplicate normal booster", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_GINSENG);
       Booster.markBoosterAsEquippedInStorage(TEST_GINSENG);
-      const status = Booster.getBoosterFromStorage();
+      const status = readEquippedBoosters();
       expect(status.normal.length).toBe(1);
     });
   });
@@ -331,7 +269,7 @@ describe("Booster", function() {
 
       Booster.collectBoostersFromMarket();
 
-      expect(Booster.getBoosterFromStorage().mythic.length).toBe(1);
+      expect(readEquippedBoosters().mythic.length).toBe(1);
       expect(Booster.getSandalwoodDosesRemaining()).toBe(5);
     });
 
@@ -340,8 +278,8 @@ describe("Booster", function() {
 
       Booster.collectBoostersFromMarket();
 
-      expect(Booster.getBoosterFromStorage().mythic).toEqual([]);
-      expect(Booster.haveBoosterEquiped('MB1')).toBeFalsy();
+      expect(readEquippedBoosters().mythic).toEqual([]);
+      expect(isBoosterEquipped('MB1')).toBeFalsy();
     });
   });
 
@@ -673,7 +611,7 @@ describe("Booster", function() {
         expect(localStorage.getItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood")).toBe('true');
         // A refused equip must not be recorded as equipped: that answer feeds
         // needSandalWoodEquipped(), which would then never ask again (#1874).
-        expect(Booster.haveBoosterEquiped('MB1')).toBeFalsy();
+        expect(isBoosterEquipped('MB1')).toBeFalsy();
         // Cooldown should be set
         expect(Booster.isEquipOnCooldown()).toBeTruthy();
       });
@@ -817,7 +755,7 @@ describe("Booster", function() {
       expect(result).toBeTruthy();
       expect(sentIdItems()).toEqual(['638']);
       // Fresh equip is tracked in storage right away (before the next market visit).
-      expect(Booster.haveBoosterEquiped('MB9')).toBeTruthy();
+      expect(isBoosterEquipped('MB9')).toBeTruthy();
     });
 
     it("equips EVERY listed booster that is owned and fits a free slot", async function() {
@@ -826,8 +764,8 @@ describe("Booster", function() {
       expect(result).toBeTruthy();
       // Both equipped, in priority order.
       expect(sentIdItems()).toEqual(['638', '633']);
-      expect(Booster.haveBoosterEquiped('MB9')).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('MB2')).toBeTruthy();
+      expect(isBoosterEquipped('MB9')).toBeTruthy();
+      expect(isBoosterEquipped('MB2')).toBeTruthy();
     });
 
     it("skips codes already equipped (one booster per kind)", async function() {
@@ -996,8 +934,8 @@ describe("Booster", function() {
       // The popup is closed in place -> no page reload.
       expect(safeReloadMock).not.toHaveBeenCalled();
       expect(document.querySelector('.popup')).toBeNull();
-      expect(Booster.haveBoosterEquiped('MB2')).toBeTruthy();
-      expect(Booster.haveBoosterEquiped('MB9')).toBeFalsy();
+      expect(isBoosterEquipped('MB2')).toBeTruthy();
+      expect(isBoosterEquipped('MB9')).toBeFalsy();
       document.body.innerHTML = "";
 
       // The refusal is remembered for the current loadout: another pass does

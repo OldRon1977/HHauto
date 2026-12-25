@@ -13,7 +13,7 @@
 // Extracted so the boolean cascade can be unit-tested without globals,
 // storage, or DOM access. Input = data, output = decision. The impure
 // adapter Season.isBlockedOnlyByMissingBooster builds the state from
-// storage/Booster/checkTimer and delegates here.
+// storage/equippedBoosters/checkTimer and delegates here.
 //
 // seasonGirlReward reads the girl slot of an arena opponent from the game
 // data, for the "event girl" Season focus.
@@ -25,7 +25,7 @@ export type BoosterWaitState = {
     energyAboveThreshold: boolean;
     /** Setting_autoSeasonBoostedOnly -- a booster is required to fight. */
     needBoosterToFight: boolean;
-    /** Booster.haveBoosterEquiped() -- a booster is currently equipped. */
+    /** isAnyNormalBoosterActive() -- a normal booster is running. */
     haveBoosterEquipped: boolean;
     /**
      * Setting_autoEquipBoosters -- auto-equip is switched on. Without it a

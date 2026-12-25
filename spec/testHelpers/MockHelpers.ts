@@ -109,8 +109,8 @@ export class MockHelper{
 
         const status = { normal, mythic };
         // boosterStatus is registered as a sessionStorage-backed Temp var
-        // (see HHStoredVars); getBoosterFromStorage reads it from there.
-        sessionStorage.setItem(HHStoredVarPrefixKey + TK.boosterStatus, JSON.stringify(status));
+        // (see src/mechanics/equippedBoosters.ts).
+        sessionStorage.setItem("HHAuto_Temp_boosterStatus", JSON.stringify(status));
     }
 
     /**

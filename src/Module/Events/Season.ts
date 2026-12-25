@@ -30,6 +30,7 @@ import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../game/PageNavigationService";
+import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
 import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
@@ -38,7 +39,6 @@ import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
 import { SeasonOpponent } from "../../model/SeasonOpponent";
-import { Booster } from "../Booster";
 import { EventModule } from "./EventModule";
 import { LoveRaidManager } from "./LoveRaidManager";
 import { isBlockedOnlyByMissingBooster, seasonGirlReward, SeasonGirlReward } from "./Season.pure";
@@ -81,7 +81,7 @@ export class Season {
         const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonThreshold)) || 0;
         const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonRunThreshold)) || 0;
 
-        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true" && !Booster.haveBoosterEquiped();
+        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true" && !isAnyNormalBoosterActive();
         const isMaxTierSet = getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonMaxTier) === "true";
         const maxTierNb = getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonMaxTierNb) || Season.LAST_SEASON_LEVEL;
 
@@ -119,7 +119,7 @@ export class Season {
         const energyAboveThreshold = humanLikeRun && Season.getEnergy() > threshold || Season.getEnergy() > Math.max(threshold, runThreshold-1);
         const paranoiaSpending = Season.getEnergy() > 0 && readPlannedSpending('kiss') > 0;
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true";
-        const haveBoosterEquiped = Booster.haveBoosterEquiped();
+        const haveBoosterEquiped = isAnyNormalBoosterActive();
 
         if(checkTimer('nextSeasonTime') && energyAboveThreshold && needBoosterToFight && !haveBoosterEquiped) {
             logHHAuto('Time for season but no booster equipped');
@@ -144,7 +144,7 @@ export class Season {
 
         const energyAboveThreshold = humanLikeRun && Season.getEnergy() > threshold || Season.getEnergy() > Math.max(threshold, runThreshold-1);
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true";
-        const haveBoosterEquipped = Booster.haveBoosterEquiped();
+        const haveBoosterEquipped = isAnyNormalBoosterActive();
         const autoEquipBoostersEnabled = getStoredValue(HHStoredVarPrefixKey+SK.autoEquipBoosters) === "true";
 
         return isBlockedOnlyByMissingBooster({

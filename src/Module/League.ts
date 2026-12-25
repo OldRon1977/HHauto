@@ -31,6 +31,7 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { decideShouldFight, ShouldFightState, leaguePromotionCutoff } from './League.pure';
 import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
+import { isAnyNormalBoosterActive } from "../mechanics/equippedBoosters";
 import { blockPlannedSpending, readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
@@ -41,7 +42,6 @@ import { SK, TK } from "../config/StorageKeys";
 import { BDSMSimu } from "../model/BDSMSimu";
 import { KKLeagueOpponent } from "../game/types/KKLeagueOpponent";
 import { LeagueOpponent } from "../model/LeagueOpponent";
-import { Booster } from "./Booster";
 import { LEAGUE_SORT } from "./LeagueSortModes";
 
 export class LeagueHelper {
@@ -196,7 +196,7 @@ export class LeagueHelper {
         const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoLeaguesThreshold)) || 0;
         const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoLeaguesRunThreshold)) || 0;
 
-        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoLeaguesBoostedOnly) === "true" && !Booster.haveBoosterEquiped();
+        const boostLimited = getStoredValue(HHStoredVarPrefixKey+SK.autoLeaguesBoostedOnly) === "true" && !isAnyNormalBoosterActive();
         let label = getTextForUI("autoLeaguesTitle","elementText")+' ' + LeagueHelper.getEnergy()+'/'+LeagueHelper.getEnergyMax();
         if (runThreshold > 0) {
             label += ' ('+threshold+'<'+LeagueHelper.getEnergy()+'<='+runThreshold+')';
@@ -222,7 +222,7 @@ export class LeagueHelper {
         const energy = LeagueHelper.getEnergy();
         const paranoiaSpending = readPlannedSpending('challenge');
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoLeaguesBoostedOnly) === "true";
-        const haveBoosterEquiped = Booster.haveBoosterEquiped();
+        const haveBoosterEquiped = isAnyNormalBoosterActive();
         const timerExpired = checkTimer('nextLeaguesTime');
         // checkTimer returns true once the timer has run out; convert to the
         // numeric form the pure function expects (negative or zero = expired).

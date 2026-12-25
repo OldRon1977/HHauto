@@ -5,8 +5,8 @@
 // Input = data, output = decision.
 //
 // The impure adapter Pantheon.isTimeToFight reads ConfigHelper, storage,
-// the Hero energy global, the planned spending, Booster, and the pantheon daily
-// goal; it then builds a ShouldFightState and delegates here.
+// the Hero energy global, the planned spending, the boosters, and the pantheon
+// daily goal; it then builds a ShouldFightState and delegates here.
 //
 // The level gate that used to live here as decideIsEnabled moved into the
 // shared table in mechanics/featureGate.ts -- it was the same "advertised by
@@ -34,7 +34,7 @@ export type ShouldFightState = {
      */
     needBoosterToFight: boolean;
     /**
-     * Booster.haveBoosterEquiped() -- a booster is currently equipped.
+     * isAnyNormalBoosterActive() -- a normal booster is running.
      */
     haveBoosterEquipped: boolean;
     /**

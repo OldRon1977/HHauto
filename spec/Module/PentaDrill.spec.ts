@@ -1,5 +1,4 @@
 import { setTimer } from "../../src/core/timers/timers";
-import { Booster } from '../../src/Module/Booster';
 import { PentaDrill } from '../../src/Module/PentaDrill';
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { MockHelper } from "../testHelpers/MockHelpers";
@@ -71,7 +70,7 @@ describe("PentaDrill event", function () {
         it("should return false if boosters are required but not equipped", function () {
             MockHelper.mockEnergiesDrill(9, 10);
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillBoostedOnly", "true");
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(false);
+            MockHelper.mockBoosterInventory({ mythic: ["MB1"] });
 
             const result = PentaDrill.isTimeToFight();
 
@@ -81,7 +80,7 @@ describe("PentaDrill event", function () {
         it("should return false if boosters are required but not equipped and energie above max", function () {
             MockHelper.mockEnergiesDrill(11, 10);
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillBoostedOnly", "true");
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(false);
+            MockHelper.mockBoosterInventory({ mythic: ["MB1"] });
 
             const result = PentaDrill.isTimeToFight();
 
@@ -91,7 +90,7 @@ describe("PentaDrill event", function () {
         it("should return true if boosters are required and equipped", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillBoostedOnly", "true");
             MockHelper.mockEnergiesDrill(9, 10);
-            jest.spyOn(Booster, "haveBoosterEquiped").mockReturnValue(true);
+            MockHelper.mockBoosterInventory({ normal: [{ identifier: "B1" }] });
 
             const result = PentaDrill.isTimeToFight();
 
