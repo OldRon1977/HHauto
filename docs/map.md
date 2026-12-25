@@ -181,6 +181,16 @@ Files: `feature.ts`, `state.ts`
 | `Setting_autoPoVCollectablesList` | setting |
 | `Temp_PoVEndDate` | cache |
 
+## plusEvent
+
+Names the girls of the regular event for the troll and champion fights and collects its chest.
+
+Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_collectEventChest` | setting |
+
 ## seasonal
 
 Collects the tier rewards, rank rewards and free card of the seasonal event.

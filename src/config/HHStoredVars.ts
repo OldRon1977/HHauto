@@ -378,10 +378,8 @@ defineState({
 defineState({ key: SK.buyLoveRaidCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.autoBuyLoveRaidTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.plusEventLoveRaidSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.plusEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.collectEventChest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showAdsBack, kind: "setting", type: booleanType, default: true, menu: {} });

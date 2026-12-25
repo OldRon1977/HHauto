@@ -345,7 +345,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `plusLoveRaid` | `Setting_plusLoveRaid` | `Storage()` | `Setting` | love raid |
 | `autoTrollLoveRaidByPassThreshold` | `Setting_autoTrollLoveRaidByPassThreshold` | `Storage()` | `Setting` | the love raid bypass |
 | `plusEventLoveRaidSandalWood` | `Setting_plusEventLoveRaidSandalWood` | `Storage()` | `Setting` | love raid Sandalwood |
-| `collectEventChest` | `Setting_collectEventChest` | `Storage()` | `Setting` | collect the event chest |
 
 ### Love Raid
 

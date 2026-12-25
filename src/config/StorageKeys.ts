@@ -186,7 +186,6 @@ export const SK = {
     plusLoveRaid: "Setting_plusLoveRaid",
     autoTrollLoveRaidByPassThreshold: "Setting_autoTrollLoveRaidByPassThreshold",
     plusEventLoveRaidSandalWood: "Setting_plusEventLoveRaidSandalWood",
-    collectEventChest: "Setting_collectEventChest",
 
     // Love Raid
     autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",

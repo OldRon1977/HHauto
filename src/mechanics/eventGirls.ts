@@ -13,6 +13,15 @@ import type { StoredEventGirl } from "../game/EventGirl";
 import type { KKEventGirl } from "../game/types/KKEventGirl";
 import { isStillWorthFighting } from "./girlSkins.pure";
 
+/** Whether the regular events are played. */
+export const plusEventEnabled = defineState({
+    key: "Setting_plusEvent",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
+
 /** Whether the mythic event is played. */
 export const mythicEventEnabled = defineState({
     key: "Setting_plusEventMythic",

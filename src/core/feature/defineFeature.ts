@@ -77,13 +77,14 @@ export interface FeatureDeclaration {
      * them for the caller.
      */
     readEventEntry?: (...args: never[]) => object;
-    /** For an event with girls on trolls: those to fight for now. Asked right after readEventEntry, with its entry. */
+    /** For an event with girls on trolls or champions: those to fight for now. Asked right after readEventEntry, with its entry. */
     readEventGirls?: (...args: never[]) => object[];
     /**
      * Runs right after the entry is in the list of events and before the list
-     * is stored; starts collecting on the open page.
+     * is stored; starts collecting on the open page. The feature gets the entry
+     * if it needs it.
      */
-    onEventRead?: () => void;
+    onEventRead?: (...args: never[]) => void;
     /** For an event: whether a switch makes a visit worth it. */
     isVisitWanted?: () => boolean;
     /** Adds the shortcuts to the Club Champion on the feature's page. */

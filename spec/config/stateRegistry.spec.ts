@@ -24,6 +24,7 @@ import "../../src/features/pantheon/state";
 import "../../src/features/pathOfAttraction/state";
 import "../../src/features/pathOfGlory/state";
 import "../../src/features/pathOfValor/state";
+import "../../src/features/plusEvent/state";
 import "../../src/features/seasonal/state";
 import "../../src/features/sultryMysteries/state";
 import "../../src/game/HeroHelper";

@@ -24,8 +24,8 @@ import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { livelyScene } from "../../features/livelyScene/feature";
 import { mythicEvent } from "../../features/mythicEvent/feature";
 import { pathOfAttraction } from "../../features/pathOfAttraction/feature";
+import { plusEvent } from "../../features/plusEvent/feature";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
-import { PlusEvent } from "./PlusEvents";
 import { sultryMysteries } from "../../features/sultryMysteries/feature";
 
 export class EventModule {
@@ -54,7 +54,7 @@ export class EventModule {
                 ||
                 (eventList[prop]["type"] === 'mythic' && !mythicEvent.isVisitWanted())
                 ||
-                (eventList[prop]["type"] === 'event' && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) !=="true")
+                (eventList[prop]["type"] === 'event' && !plusEvent.isVisitWanted())
                 ||
                 (eventList[prop]["type"] === 'bossBang' && !bossBang.isVisitWanted())
                 ||
@@ -190,7 +190,12 @@ export class EventModule {
             if (hhEvent.isPlusEvent)
             {
                 logHHAuto("On going event, parsing...");
-                PlusEvent.parse(hhEvent, eventList, hhEventData, eventsGirlz, eventChamps);
+                const entry = plusEvent.readEventEntry(hhEvent, hhEventData);
+                eventList[hhEvent.eventId] = entry;
+                const girls = plusEvent.readEventGirls(entry, hhEventData);
+                eventsGirlz.push(...girls.filter(girl => girl.isOnTroll()));
+                eventChamps.push(...girls.filter(girl => girl.isOnChampion()));
+                plusEvent.onEventRead(entry);
             }
             if (hhEvent.isPlusEventMythic)
             {
@@ -341,7 +346,7 @@ export class EventModule {
 
     static getEvent(inEventID:string): HHEvent {
         const eventType = EventModule.getEventType(inEventID);
-        const isPlusEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('eventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) ==="true";
+        const isPlusEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('eventIDReg')) && plusEvent.isVisitWanted();
         const isPlusEventMythic = inEventID.startsWith(ConfigHelper.getHHScriptVars('mythicEventIDReg')) && mythicEvent.isVisitWanted();
         const isBossBangEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('bossBangEventIDReg')) && bossBang.isVisitWanted();
         const isSultryMysteriesEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('sultryMysteriesEventIDReg')) && sultryMysteries.isVisitWanted() && isFeatureUnlocked('sultryMysteries');
@@ -611,17 +616,6 @@ export class EventModule {
                     $(query).css('position','relative');
                     $(query).trigger('click');
                 }
-            }
-        }
-    }
-
-    static collectEventChestIfPossible()
-    {
-        if (getStoredValue(HHStoredVarPrefixKey+SK.collectEventChest) === "true") {
-            const eventChestId = "#extra-rewards-claim-btn:not([disabled])";
-            if ($(eventChestId).length > 0) {
-                logHHAuto("Collect event chest");
-                $(eventChestId).click();
             }
         }
     }
