@@ -13,7 +13,7 @@ import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { readPentaDrillData, readPentaDrillOpponents } from "../game/pageData";
-import { RewardHelper } from "../Helper/RewardHelper";
+import { countOpenRewards, showRewardsRecap } from "../mechanics/rewardsRecap";
 import { claimInTurn, pickTier } from "../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
 import { getLimitTimeBeforeEnd, collectAllDelay } from "../mechanics/collectAllWindow";
@@ -211,7 +211,7 @@ export class PentaDrill {
             const hhRewardId = 'HHPentaDrillRewards';
             if ($('#' + hhRewardId).length <= 0) {
                 const rewardCountByType = PentaDrill.getNotClaimedRewards();
-                RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
+                showRewardsRecap(target, hhRewardId, rewardCountByType, getTextForUI('rewardsToCollectTitle', "elementText"));
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
@@ -222,7 +222,7 @@ export class PentaDrill {
     static getNotClaimedRewards() {
         const arrayz = $('.rewards_pair');
         const halves = PassHelper.TRACK_HALVES.pentaDrill;
-        return RewardHelper.computeRewardsCount(arrayz, halves.free, PassHelper.ownsPass('pentaDrill') ? halves.paid : "");
+        return countOpenRewards(arrayz, halves.free, PassHelper.ownsPass('pentaDrill') ? halves.paid : "");
     }
 
     static goAndCollect()

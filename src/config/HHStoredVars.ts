@@ -642,8 +642,8 @@ defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });
+export const povEndAtSeconds = defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
+export const pogEndAtSeconds = defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 // The manual collect-all of Path of Attraction and Lively Scene goes on
 // after each claim's reload. These two live in localStorage, so a sweep
 // started in one tab also carries on in another and after a browser restart;

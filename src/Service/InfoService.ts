@@ -18,7 +18,7 @@ import { nowMs } from "../core/clock";
 import type { GetText, TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { NumberHelper } from "../Helper/NumberHelper";
+import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";

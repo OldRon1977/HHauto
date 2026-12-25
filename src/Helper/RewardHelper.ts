@@ -1,164 +1,34 @@
 // RewardHelper.ts
 //
-// Counts and renders in-game rewards: the quantity in a reward slot, the sum
-// per type over the tiers still to claim, and the summary HTML for the HHAuto
-// overlay. The type of a slot is read by game/rewardSlot.ts; choosing and
-// claiming tiers is mechanics/rewardTrack.ts.
-//
-// Also handles the post-battle reward popup: after a troll fight that
+// Handles the post-battle reward popup: after a troll fight that
 // drops girl shards, ObserveAndGetGirlRewards() uses a MutationObserver
 // to detect the popup, parse which girl received shards, update stored
 // event progress, and navigate to the next appropriate page.
+//
+// What a reward slot holds is read by game/rewardSlot.ts, the recap of the
+// rewards still to claim is mechanics/rewardsRecap.ts, choosing and claiming
+// tiers is mechanics/rewardTrack.ts.
 //
 // Why MutationObserver: The reward popup is rendered asynchronously by
 // the game after the battle animation. Polling would be wasteful and
 // unreliable; observing attribute changes catches it immediately.
 //
-// Used by: Event modules (progress tracking), PlaceOfPower, Season,
-//          Troll module (post-fight navigation)
+// Used by: GenericBattle (post-fight navigation), LivelyScene (icons), and the
+//          modules that close a reward popup
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
-import { parsePrice } from "./PriceHelper";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "./LanguageHelper";
-import { NumberHelper } from "./NumberHelper";
 import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
-import { readMegaEventTheme } from "../game/pageData";
-import { readRewardType } from "../game/rewardSlot";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';
-import { PassHelper } from "./PassHelper";
 
 export class RewardHelper {
-    static getRewardQuantityByType(rewardType:string, inSlot: any):number {
-        switch(rewardType)
-        {
-            // The "shards" attribute holds the girl's shard count before the
-            // reward; what the tier adds stands in "x<span>N</span>".
-            case 'girl_shards' :    return parsePrice($('.shards p span', inSlot).first().text().trim()) || 0;
-            case 'random_girl_shards' :
-            case 'energy_kiss':
-            case 'energy_quest':
-            case 'energy_fight' :
-            case 'energy_drill' :
-            case 'xp' :
-            case 'soft_currency' :
-            case 'hard_currency' :
-            case 'event_cash' :
-            case 'gift':
-            case 'potion' :
-            case 'booster' :
-            case 'orbs':
-            case 'gems' :
-            case 'scrolls' :
-            case 'ticket' :
-            case 'rejuvenation_stone' :
-            case 'progressions' :
-            case 'mythic' :
-            case 'equipment' :      return parsePrice($('.amount', inSlot).first().text().trim()) || 1;
-            case 'avatar':
-            case 'lively_scene':    return 1;
-            default: logHHAuto('Error: reward type unknown ' + rewardType);
-            return 0;
-        }
-    }
-    static getPovNotClaimedRewards(){
-        const arrayz = $('.potions-paths-tiers-section .potions-paths-tier.unclaimed');
-        const halves = PassHelper.TRACK_HALVES.potionsPath;
-        return RewardHelper.computeRewardsCount(arrayz, halves.free, PassHelper.ownsPass('potionsPath') ? halves.paid : "");
-    }
-
-    static computeRewardsCount(arrayz: any, freeSlotSelectors: string, paidSlotSelectors: string):Map<string,number> {
-        const rewardCountByType:Map<string,number> = new Map();
-        var rewardType:string, rewardSlot:any, rewardAmount:number;
-
-        (rewardCountByType as any)['all'] = arrayz.length; 
-        if (arrayz.length > 0)
-        {
-            for (var slotIndex = arrayz.length - 1; slotIndex >= 0; slotIndex--)
-            {
-                [freeSlotSelectors, paidSlotSelectors].forEach((selector) => {
-                    rewardSlot = $(selector,arrayz[slotIndex]);
-                    if(rewardSlot.length > 0) {
-                        rewardType = readRewardType(rewardSlot[0]);
-                        rewardAmount = RewardHelper.getRewardQuantityByType(rewardType, rewardSlot[0]);
-                        if(rewardCountByType.hasOwnProperty(rewardType)) {
-                            (rewardCountByType as any)[rewardType] = (rewardCountByType as any)[rewardType] + rewardAmount;
-                        }else{
-                            (rewardCountByType as any)[rewardType] = rewardAmount;
-                        }
-                    }
-                });
-            }
-        }
-        return rewardCountByType;
-    }
-    // The icon of each type, as the game draws it in its own reward slots
-    // (the slot renderer in shared.js). Types that group several kinds --
-    // gifts, books, boosters, orbs, bulbs, equipment -- show one of them; the
-    // amount is the sum. A type missing here still shows, with its name from
-    // possibleRewardsList.
-    static getRewardSlotIcon(rewardType: string): string {
-        const img = (path: string) => `<img src="${ConfigHelper.getHHScriptVars('baseImgPath')}/${path}">`;
-        switch (rewardType) {
-            case 'random_girl_shards': return '<span class="random_girl_icn"></span>';
-            case 'girl_shards':        return '<span class="shard_icn"></span>';
-            case 'energy_kiss':        return '<span class="energy_kiss_icn"></span>';
-            case 'energy_quest':       return '<span class="energy_quest_icn"></span>';
-            case 'energy_fight':       return '<span class="energy_fight_icn"></span>';
-            case 'energy_drill':       return '<span class="energy_drill_icn"></span>';
-            case 'xp':                 return '<span class="xp_icn"></span>';
-            case 'soft_currency':      return '<span class="soft_currency_icn"></span>';
-            case 'hard_currency':      return '<span class="hard_currency_icn"></span>';
-            case 'event_cash':         return '<span class="mega_event_cash_icn"></span>';
-            case 'ticket':             return '<span class="ticket_icn"></span>';
-            case 'gems':               return '<span class="gem_all_icn"></span>';
-            case 'orbs':               return '<span class="orb_icon o_m1"></span>';
-            case 'scrolls':            return '<span class="scrolls_legendary_icn"></span>';
-            case 'mythic':
-            case 'equipment':          return '<span class="mythic_equipment_icn"></span>';
-            case 'rejuvenation_stone': return '<span class="rejuvenation_stone_icn"></span>';
-            case 'progressions':       return `<span class="progressions_icn ${readMegaEventTheme() ?? ''}"></span>`;
-            case 'lively_scene':       return '<span class="play_button_icn"></span>';
-            case 'gift':               return img('design/ic_gift.png');
-            case 'potion':             return img('pictures/items/XP1.png');
-            case 'booster':            return img('pictures/items/B1.png');
-            default: {
-                const names = ConfigHelper.getHHScriptVars('possibleRewardsList', false) || {};
-                return `<span class="HHRewardName">${names[rewardType] ?? rewardType}</span>`;
-            }
-        }
-    }
-    static getRewardsAsHtml(rewardCountByType:Map<string,number>) {
-        // Classes the game gives the slot itself: its background, and for
-        // items and equipment a rarity frame.
-        const slotClass: Record<string, string> = {
-            random_girl_shards: 'slot_random_girl', girl_shards: 'slot_girl_shards',
-            event_cash: 'slot_seasonal_event_cash', scrolls: 'slot_scrolls_legendary',
-            mythic: 'mythic random_equipment', equipment: 'legendary random_equipment',
-            gift: 'legendary', potion: 'legendary', booster: 'legendary',
-        };
-        // XP and ymens run into the millions; one decimal keeps "2.2M" apart from "2M".
-        const decimals = (rewardType: string) => rewardType === 'xp' || rewardType === 'soft_currency' ? 1 : 0;
-        let html = '';
-        if(rewardCountByType)
-        for (const rewardType in rewardCountByType) {
-            if (rewardType === 'all' || rewardType === 'undetected') continue;
-            const rewardCount = (rewardCountByType as any)[rewardType];
-            if (!(rewardCount > 0)) continue;
-            html += `<div class="slot ${slotClass[rewardType] ?? 'slot_' + rewardType} size_xs">`
-                + RewardHelper.getRewardSlotIcon(rewardType)
-                + `<div class="amount">${NumberHelper.nRounding(rewardCount, decimals(rewardType), -1)}</div></div>`;
-        }
-        return html;
-    }
-
     static getRewardsIconHref(rewardType: string) {
         let html = '';
         if (rewardType) {
@@ -177,35 +47,6 @@ export class RewardHelper {
             }
         }
         return html;
-    }
-    static displayRewardsDiv(target: any, hhRewardId: string, rewardCountByType:Map<string,number> ) {
-        const emptyRewardDiv = $('<div id='+hhRewardId+' style="display:none;"></div>');
-        try{
-            if($('#' + hhRewardId).length <= 0) {
-                if ((rewardCountByType as any)['all'] > 0) {
-                    const rewardsHtml = RewardHelper.getRewardsAsHtml(rewardCountByType);
-                    if(rewardsHtml && rewardsHtml != '') {
-                        target.append($('<div id='+hhRewardId+' class="HHRewardNotCollected"><h1 style="font-size: small;">'+getTextForUI('rewardsToCollectTitle',"elementText")+'</h1>' + rewardsHtml + '</div>'));
-                    } else {
-                        target.append(emptyRewardDiv);
-                    }
-                } else {
-                    target.append(emptyRewardDiv);
-                }
-            }
-        } catch(err) {
-            logHHAuto("ERROR:", (err as any).message);
-            target.append(emptyRewardDiv);
-        }
-    }
-    static displayRewardsPovPogDiv() {
-        const target = $('.potions-paths-first-row');
-        const hhRewardId = 'HHPovPogRewards';
-        
-        if($('#' + hhRewardId).length <= 0) {
-            const rewardCountByType = RewardHelper.getPovNotClaimedRewards();
-            RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
-        }
     }
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
     static closeRewardPopupIfAny(logging=true, popupId='') {

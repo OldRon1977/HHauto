@@ -47,6 +47,10 @@ type PathUnderTest = {
     collectSetting: string;
     collectAllSetting: string;
     routineLog: string;
+    container: string;
+    endKey: string;
+    collectList: string;
+    pick: () => HTMLElement[];
 };
 
 const PATHS: PathUnderTest[] = [
@@ -59,6 +63,10 @@ const PATHS: PathUnderTest[] = [
         collectSetting: SK.autoPoGCollect,
         collectAllSetting: SK.autoPoGCollectAll,
         routineLog: 'Checking Path of Glory for collectable rewards.',
+        container: 'pog_tab_container',
+        endKey: 'Temp_PoGEndDate',
+        collectList: SK.autoPoGCollectablesList,
+        pick: () => PathOfGlory.getRewardButtonToCollect(),
     },
     {
         label: 'Path of Valor',
@@ -69,6 +77,10 @@ const PATHS: PathUnderTest[] = [
         collectSetting: SK.autoPoVCollect,
         collectAllSetting: SK.autoPoVCollectAll,
         routineLog: 'Checking Path of Valor for collectable rewards.',
+        container: 'pov_tab_container',
+        endKey: 'Temp_PoVEndDate',
+        collectList: SK.autoPoVCollectablesList,
+        pick: () => PathOfValue.getRewardButtonToCollect(),
     },
 ];
 
@@ -142,6 +154,39 @@ describe.each(PATHS)("$label -- collecting", (path) => {
             } finally {
                 jest.useRealTimers();
             }
+        });
+    });
+
+    describe("reading the page", () => {
+        const showPage = () => {
+            const tier = (nb: number, state: string, type: string) =>
+                `<div class="potions-paths-tier ${state}"><div class="free-slot"><div class="slot slot_${type}"></div></div>`
+                + `<button rel="claim" tier="${nb}"></button></div>`;
+            document.body.innerHTML = `<div id="${path.container}">`
+                + '<div class="potions-paths-first-row"><div class="potions-paths-timer"><span rel="expires">2h 30m</span></div></div>'
+                + '<div class="potions-paths-second-row"><div class="potions-paths-central-section">'
+                + tier(1, 'claimed', 'gems') + tier(2, 'unclaimed', 'gems') + tier(3, 'unclaimed', 'ticket')
+                + '</div></div></div>';
+        };
+
+        it("remembers when the path ends", () => {
+            jest.useFakeTimers();
+            try {
+                jest.setSystemTime(new Date('2025-06-15T12:00:00.000Z'));
+                showPage();
+                path.run();
+                // 12:00 is 1749988800 s; 2 h 30 min are 9000 s.
+                expect(localStorage.getItem(HHStoredVarPrefixKey + path.endKey)).toBe('1749997800');
+                expect(Timers[path.remainingTimer]).toBe(1749997800000);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+
+        it("picks the open tiers whose reward is on the collect list", () => {
+            showPage();
+            localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
+            expect(path.pick().map(button => button.getAttribute('tier'))).toEqual(['2']);
         });
     });
 

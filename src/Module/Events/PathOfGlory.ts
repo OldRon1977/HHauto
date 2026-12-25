@@ -10,7 +10,9 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
-import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
+import { findTierClaimButton, findTiersToClaim, POTIONS_PATH_HALVES, POTIONS_PATH_PASS, readTimeToEndText } from "../../game/potionsPathPage";
+import { showTimeLeftOnHomeTile } from "../../mechanics/homeTileTimer";
+import { claimInTurn, ownsPass, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
 import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
@@ -21,25 +23,29 @@ import { debugDate } from "../../core/timers/duration";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
-import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
+import { HHStoredVarPrefixKey, pogEndAtSeconds } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { EventModule } from "./EventModule";
-import { PassHelper } from "../../Helper/PassHelper";
 
 export class PathOfGlory {
     static getRemainingTime(){
-        const poGTimerRequest = '#pog_tab_container > div.potions-paths-first-row .potions-paths-timer span[rel=expires]';
-    
-        if ( $(poGTimerRequest).length > 0 && (getSecondsLeft("PoGRemainingTime") === 0 || getStoredValue(HHStoredVarPrefixKey+TK.PoGEndDate) === undefined) )
+        const timeToEnd = readTimeToEndText('pog_tab_container');
+
+        if ( timeToEnd !== null && (getSecondsLeft("PoGRemainingTime") === 0 || pogEndAtSeconds.read() === undefined) )
         {
-            const poGTimer = Number(convertTimeToInt($(poGTimerRequest).text()));
+            const poGTimer = Number(convertTimeToInt(timeToEnd));
             setTimer("PoGRemainingTime",poGTimer);
-            setStoredValue(HHStoredVarPrefixKey+TK.PoGEndDate,Math.ceil(nowMs()/1000)+poGTimer);
+            pogEndAtSeconds.write(Math.ceil(nowMs()/1000)+poGTimer);
         }
     }
     static displayRemainingTime()
     {
-        EventModule.displayGenericRemainingTime("#scriptPogTime", "path-of-glory", "HHAutoPoGTimer", "PoGRemainingTime", HHStoredVarPrefixKey+TK.PoGEndDate);
+        showTimeLeftOnHomeTile({
+            tile: "path-of-glory",
+            badgeId: "HHAutoPoGTimer",
+            otherBadgeId: "scriptPogTime",
+            timer: "PoGRemainingTime",
+            readEndAtSeconds: pogEndAtSeconds.read,
+        });
     }
     static isEnabled(){
         return isFeatureUnlocked('pathOfGlory');
@@ -48,13 +54,11 @@ export class PathOfGlory {
         const rewardsToCollect = getStoredArray<string>(HHStoredVarPrefixKey + SK.autoPoGCollectablesList);
 
         const buttonsToCollect: HTMLElement[] = [];
-        const listPoGTiersToClaim = $("#pog_tab_container div.potions-paths-second-row div.potions-paths-central-section div.potions-paths-tier.unclaimed");
-        const halves = PassHelper.TRACK_HALVES.potionsPath;
-        const ownsPass = PassHelper.ownsPass('potionsPath');
-        for (let currentTier = 0; currentTier < listPoGTiersToClaim.length; currentTier++) {
-            const currentButton: HTMLElement = $("button[rel='claim']", listPoGTiersToClaim[currentTier])[0];
-            if (pickTier(listPoGTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
-                buttonsToCollect.push(currentButton);
+        const isPassOwned = ownsPass(POTIONS_PATH_PASS);
+        for (const tier of findTiersToClaim('pog_tab_container')) {
+            const button = findTierClaimButton(tier);
+            if (pickTier(tier, POTIONS_PATH_HALVES, isPassOwned, rewardsToCollect, false, button.getAttribute("tier"))) {
+                buttonsToCollect.push(button);
             }
         }
         return buttonsToCollect;
@@ -135,11 +139,5 @@ export class PathOfGlory {
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDPoG"));
             return true;
         }
-    }
-    static maskReward(){
-        EventModule.moduleSimPoVPogMaskReward('pog_tab_container');
-    }
-    static styles(){
-
     }
 }

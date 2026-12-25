@@ -6,8 +6,7 @@
 // probability (using BDSM calculations), manages season-specific energy,
 // tracks timers, and handles fight automation within the seasonal ladder.
 //
-// Depends on: BDSMHelper (win probability), Season.pure.ts (parsing),
-//             EventModule.ts (event detection)
+// Depends on: BDSMHelper (win probability), Season.pure.ts (parsing)
 // Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
 import { BDSMHelper, calculateBattleProbabilities } from "../../Helper/BDSMHelper";
@@ -16,9 +15,10 @@ import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
 import { readArenaHero, readArenaOpponents, readSeasonSecondsLeft } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { NumberHelper } from "../../Helper/NumberHelper";
+import { NumberHelper } from "../../core/NumberHelper";
 import { getPage } from "../../game/PageHelper";
-import { RewardHelper } from "../../Helper/RewardHelper";
+import { showTimeLeftOnHomeTile } from "../../mechanics/homeTileTimer";
+import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
 import { readRewardType } from "../../game/rewardSlot";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
@@ -39,7 +39,6 @@ import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
 import { SeasonOpponent } from "../../model/SeasonOpponent";
-import { EventModule } from "./EventModule";
 import { LoveRaidManager } from "./LoveRaidManager";
 import { isBlockedOnlyByMissingBooster, seasonGirlReward, SeasonGirlReward } from "./Season.pure";
 import { chooseTargetOpponent } from "./SeasonTarget.pure";
@@ -55,14 +54,20 @@ export class Season {
         if ( seasonTimer != undefined && (getSecondsLeft("SeasonRemainingTime") === 0 || getStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate) === undefined) )
         {
             setTimer("SeasonRemainingTime",seasonTimer);
-            // SeasonEndDate is a SECONDS epoch. EventModule.displayGenericRemainingTime
-            // relies on this unit (see its UNIT CONTRACT JSDoc) -- do not switch to ms.
+            // SeasonEndDate is a SECONDS epoch. showTimeLeftOnHomeTile relies on
+            // this unit (see readEndAtSeconds there) -- do not switch to ms.
             setStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate,Math.ceil(nowMs()/1000)+seasonTimer);
         }
     }
     static displayRemainingTime()
     {
-        EventModule.displayGenericRemainingTime("#scriptSeasonTime", "season", "HHAutoSeasonTimer", "SeasonRemainingTime", HHStoredVarPrefixKey+TK.SeasonEndDate);
+        showTimeLeftOnHomeTile({
+            tile: "season",
+            badgeId: "HHAutoSeasonTimer",
+            otherBadgeId: "scriptSeasonTime",
+            timer: "SeasonRemainingTime",
+            readEndAtSeconds: () => getStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate),
+        });
     }
 
     static getEnergy() {
@@ -570,7 +575,7 @@ export class Season {
             const hhRewardId = 'HHSeasonRewards';
             if ($('#' + hhRewardId).length <= 0) {
                 const rewardCountByType = Season.getNotClaimedRewards();
-                RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
+                showRewardsRecap(target, hhRewardId, rewardCountByType, getTextForUI('rewardsToCollectTitle', "elementText"));
                 const types = $('#' + hhRewardId + ' .slot').length;
                 if (types > 0) $('#' + hhRewardId + ' h1').append(` (${types})`);
             }
@@ -607,7 +612,7 @@ export class Season {
     static getNotClaimedRewards() {
         const arrayz = $('.rewards_pair');
         const halves = PassHelper.TRACK_HALVES.season;
-        return RewardHelper.computeRewardsCount(arrayz, halves.free, PassHelper.ownsPass('season') ? halves.paid : "");
+        return countOpenRewards(arrayz, halves.free, PassHelper.ownsPass('season') ? halves.paid : "");
     }
 
     static goAndCollect()

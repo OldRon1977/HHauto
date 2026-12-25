@@ -3,8 +3,7 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { readCurrentEvent, readEventData } from "../../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
-import { checkTimerMustExist, clearTimer, getTimer, setTimer } from "../../core/timers/timers";
-import { getTimeLeft } from "../../mechanics/timeLeft";
+import { checkTimerMustExist, clearTimer, getTimer } from "../../core/timers/timers";
 import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
@@ -26,7 +25,6 @@ import { MythicEvent } from "./MythicEvent";
 import { PathOfAttraction } from "./PathOfAttraction";
 import { PlusEvent } from "./PlusEvents";
 import { SultryMysteries } from "./SultryMysteries";
-import { PassHelper } from "../../Helper/PassHelper";
 
 export class EventModule {
     /**
@@ -729,100 +727,6 @@ export class EventModule {
         }
     }
 
-    
-    /**
-     * Render a homepage notif-badge timer and, when no HH timer exists yet,
-     * initialise it from a stored end-date.
-     *
-     * UNIT CONTRACT: timerEndDateName MUST reference a storage key holding a
-     * SECONDS epoch (Math.ceil(nowMs()/1000) + remainingSeconds), because
-     * the init path computes the remaining time as
-     * `getStoredValue(timerEndDateName) - nowMs()/1000`. Callers that store
-     * a millisecond epoch there would arm a wildly wrong timer. Season's
-     * SeasonEndDate is written this way (see Season.getRemainingTime).
-     *
-     * @param scriptId          jQuery selector that, when present, suppresses the badge
-     * @param aRel              rel attribute of the homepage anchor to attach to
-     * @param hhtimerId         id for the injected badge span
-     * @param timerName         HH timer name read via getTimeLeft/getTimer
-     * @param timerEndDateName  storage key holding a SECONDS epoch end-date
-     */
-    static displayGenericRemainingTime(scriptId: string, aRel: string, hhtimerId: string, timerName: string, timerEndDateName: string)
-    {
-        const displayTimer = $(scriptId).length === 0;
-        if(getTimer(timerName) !== -1)
-        {
-            const domSelector = '#homepage a[rel="'+aRel+'"] .notif-position > span';
-            if ($("#"+hhtimerId).length === 0)
-            {
-                if (displayTimer)
-                {
-                    $(domSelector).prepend('<span id="'+hhtimerId+'"></span>')
-                    GM_addStyle('#'+hhtimerId+'{position: absolute;top: 26px;left: 30px;width: 100px;font-size: .6rem ;z-index: 1;}');
-                }
-            }
-            else
-            {
-                if (!displayTimer)
-                {
-                    const timerEl = $("#"+hhtimerId)[0];
-                    if (timerEl) {
-                        timerEl.remove();
-                    }
-                }
-            }
-            if (displayTimer)
-            {
-                const timerEl = $("#"+hhtimerId)[0];
-                // Defensive: when the homepage banner element identified by aRel
-                // is not in the DOM (e.g. because Kinkoid removed the tile or the
-                // current event is inactive), the prepend above is a no-op and
-                // [0] is undefined here. Skip silently in that case instead of
-                // throwing a TypeError on every AutoLoop tick.
-                if (timerEl) {
-                    timerEl.innerText = getTimeLeft(timerName);
-                }
-            }
-        }
-        else
-        {
-            if (getStoredValue(timerEndDateName) !== undefined)
-            {
-                setTimer(timerName,getStoredValue(timerEndDateName)-(Math.ceil(nowMs())/1000));
-            }
-        }
-    }
-    static moduleSimPoVPogMaskReward(containerId: string)
-    {
-        var arrayz;
-        var nbReward;
-        let modified = false;
-        arrayz = $('.potions-paths-tier:not([style*="display:none"]):not([style*="display: none"])');
-        // One reward per tier without the pass, two with it.
-        nbReward = PassHelper.ownsPass('potionsPath') ? 2 : 1;
-        var obj;
-        if (arrayz.length > 0)
-        {
-            for (var i2 = arrayz.length - 1; i2 >= 0; i2--)
-            {
-                obj = $(arrayz[i2]).find('.claimed-slot:not([style*="display:none"]):not([style*="display: none"])');
-                if (obj.length >= nbReward)
-                {
-                    arrayz[i2].style.display = "none";
-                    modified = true;
-                }
-            }
-        }
-
-        if (modified)
-        {
-            const divToModify = $('.potions-paths-progress-bar-section');
-            if (divToModify.length > 0)
-            {
-                $('.potions-paths-progress-bar-section')[0].scrollTop = 0;
-            }
-        }
-    }
     static collectEventChestIfPossible()
     {
         if (getStoredValue(HHStoredVarPrefixKey+SK.collectEventChest) === "true") {

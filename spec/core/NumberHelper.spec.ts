@@ -1,6 +1,6 @@
 import {
   NumberHelper
-} from '../../src/Helper/NumberHelper'
+} from '../../src/core/NumberHelper'
 
 describe("NumberHelper", () => {
   let thousandsSeparator:string;

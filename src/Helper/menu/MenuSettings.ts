@@ -11,7 +11,7 @@
 // MenuPorts so this file stays a graph leaf (see MenuPorts.ts). NumberHelper is
 // a dependency-free leaf module, so it is imported directly.
 
-import { NumberHelper, add1000sSeparator1 } from "../NumberHelper";
+import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
 import { MenuPorts } from "./MenuPorts";
 
 export function setMenuValues()

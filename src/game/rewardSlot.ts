@@ -4,10 +4,49 @@
 // element with classes like "slot_soft_currency" or with the item in data-d.
 // The type is what the collect lists are matched against.
 //
-// Used by: rewardTrack.ts, RewardHelper.ts, Season.ts, PathOfAttraction.ts,
+// Used by: rewardTrack.ts, rewardsRecap.ts, Season.ts, PathOfAttraction.ts,
 //          features/dailyGoals
 
+import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
+import { parsePrice } from "./PriceHelper";
+
+/** How much of its reward type a slot element holds; 0 for a type that is not known. */
+export function readRewardQuantity(rewardType: string, slot: HTMLElement): number {
+    switch (rewardType) {
+        // The "shards" attribute holds the girl's shard count before the
+        // reward; what the tier adds stands in "x<span>N</span>".
+        case 'girl_shards':
+            return parsePrice($('.shards p span', slot).first().text().trim()) || 0;
+        case 'random_girl_shards':
+        case 'energy_kiss':
+        case 'energy_quest':
+        case 'energy_fight':
+        case 'energy_drill':
+        case 'xp':
+        case 'soft_currency':
+        case 'hard_currency':
+        case 'event_cash':
+        case 'gift':
+        case 'potion':
+        case 'booster':
+        case 'orbs':
+        case 'gems':
+        case 'scrolls':
+        case 'ticket':
+        case 'rejuvenation_stone':
+        case 'progressions':
+        case 'mythic':
+        case 'equipment':
+            return parsePrice($('.amount', slot).first().text().trim()) || 1;
+        case 'avatar':
+        case 'lively_scene':
+            return 1;
+        default:
+            logHHAuto('Error: reward type unknown ' + rewardType);
+            return 0;
+    }
+}
 
 /** The reward type of the data a chest holds for one reward, "undetected" when it cannot be told. */
 export function readRewardTypeFromData(inData: any): string {

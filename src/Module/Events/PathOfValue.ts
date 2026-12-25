@@ -10,7 +10,9 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
-import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
+import { findTierClaimButton, findTiersToClaim, POTIONS_PATH_HALVES, POTIONS_PATH_PASS, readTimeToEndText } from "../../game/potionsPathPage";
+import { showTimeLeftOnHomeTile } from "../../mechanics/homeTileTimer";
+import { claimInTurn, ownsPass, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
 import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
@@ -21,25 +23,29 @@ import { debugDate } from "../../core/timers/duration";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
-import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
+import { HHStoredVarPrefixKey, povEndAtSeconds } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { EventModule } from "./EventModule";
-import { PassHelper } from "../../Helper/PassHelper";
 
 export class PathOfValue {
     static getRemainingTime(){
-        const poVTimerRequest = '#pov_tab_container > div.potions-paths-first-row .potions-paths-timer span[rel=expires]';
+        const timeToEnd = readTimeToEndText('pov_tab_container');
 
-        if ( $(poVTimerRequest).length > 0 && (getSecondsLeft("PoVRemainingTime") === 0 || getStoredValue(HHStoredVarPrefixKey+TK.PoVEndDate) === undefined) )
+        if ( timeToEnd !== null && (getSecondsLeft("PoVRemainingTime") === 0 || povEndAtSeconds.read() === undefined) )
         {
-            const poVTimer = Number(convertTimeToInt($(poVTimerRequest).text()));
+            const poVTimer = Number(convertTimeToInt(timeToEnd));
             setTimer("PoVRemainingTime",poVTimer);
-            setStoredValue(HHStoredVarPrefixKey+TK.PoVEndDate,Math.ceil(nowMs()/1000)+poVTimer);
+            povEndAtSeconds.write(Math.ceil(nowMs()/1000)+poVTimer);
         }
     }
     static displayRemainingTime()
     {
-        EventModule.displayGenericRemainingTime("#scriptPovTime", "path-of-valor", "HHAutoPoVTimer", "PoVRemainingTime", HHStoredVarPrefixKey+TK.PoVEndDate);
+        showTimeLeftOnHomeTile({
+            tile: "path-of-valor",
+            badgeId: "HHAutoPoVTimer",
+            otherBadgeId: "scriptPovTime",
+            timer: "PoVRemainingTime",
+            readEndAtSeconds: povEndAtSeconds.read,
+        });
     }
     static isEnabled(){
         return isFeatureUnlocked('pathOfValor');
@@ -48,13 +54,11 @@ export class PathOfValue {
         const rewardsToCollect = getStoredArray<string>(HHStoredVarPrefixKey + SK.autoPoVCollectablesList);
 
         const buttonsToCollect: HTMLElement[] = [];
-        const listPoVTiersToClaim = $("#pov_tab_container div.potions-paths-second-row div.potions-paths-central-section div.potions-paths-tier.unclaimed");
-        const halves = PassHelper.TRACK_HALVES.potionsPath;
-        const ownsPass = PassHelper.ownsPass('potionsPath');
-        for (let currentTier = 0; currentTier < listPoVTiersToClaim.length; currentTier++) {
-            const currentButton: HTMLElement = $("button[rel='claim']", listPoVTiersToClaim[currentTier])[0];
-            if (pickTier(listPoVTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
-                buttonsToCollect.push(currentButton);
+        const isPassOwned = ownsPass(POTIONS_PATH_PASS);
+        for (const tier of findTiersToClaim('pov_tab_container')) {
+            const button = findTierClaimButton(tier);
+            if (pickTier(tier, POTIONS_PATH_HALVES, isPassOwned, rewardsToCollect, false, button.getAttribute("tier"))) {
+                buttonsToCollect.push(button);
             }
         }
         return buttonsToCollect;
@@ -129,11 +133,4 @@ export class PathOfValue {
             return true;
         }
     }
-    static styles(){
-
-    }
-    static maskReward(){
-        EventModule.moduleSimPoVPogMaskReward('pov_tab_container');
-    }
-
 }

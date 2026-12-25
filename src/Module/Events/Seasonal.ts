@@ -4,7 +4,8 @@
 // days. This module tracks seasonal event progress, collects available
 // rewards at each milestone, and manages event timers and page navigation.
 //
-// Depends on: RewardHelper (reward parsing), PageNavigationService
+// Depends on: rewardsRecap (rewards still to claim), RewardHelper (popups),
+//             PageNavigationService
 // Used by: AutoLoopPageHandlers.ts (the event page), Pipeline.config.ts
 //          (the collect blocks), InfoService.ts (isActiveEvent for the timer
 //          row)
@@ -15,6 +16,7 @@ import { readSeasonalEvent } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
+import { countOpenRewards, renderRewards } from "../../mechanics/rewardsRecap";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
@@ -89,12 +91,12 @@ export class SeasonalEvent {
         const freeSlotSelectors = ".slot";
         const paidSlotSelectors = ""; // Not available
 
-        return RewardHelper.computeRewardsCount(arrayz, freeSlotSelectors, paidSlotSelectors);
+        return countOpenRewards(arrayz, freeSlotSelectors, paidSlotSelectors);
     }
     static getMegaSeasonalNotClaimedRewards(){
         const arrayz = $(SeasonalEvent.SEASONAL_REWARD_MEGA_PATH);
         const halves = PassHelper.TRACK_HALVES.seasonalEvent;
-        return RewardHelper.computeRewardsCount(arrayz, halves.free, SeasonalEvent.isMegaPassPaid() ? halves.paid : "");
+        return countOpenRewards(arrayz, halves.free, SeasonalEvent.isMegaPassPaid() ? halves.paid : "");
     }
     static goAndCollect(manualCollectAll = false)
     {
@@ -318,13 +320,13 @@ export class SeasonalEvent {
             if($('#' + hhRewardId).length <= 0) {
                 const rewardCountByType = isMegaSeasonalEvent ? SeasonalEvent.getMegaSeasonalNotClaimedRewards() : SeasonalEvent.getSeasonalNotClaimedRewards();
                 logHHAuto("Rewards seasonal event:", JSON.stringify(rewardCountByType));
-                if ((rewardCountByType as any)['all'] > 0) {
+                if (rewardCountByType.all > 0) {
 
                     for (var i = 0; i < 4; i++) {
                         // move video down
                         GM_addStyle(`.mega-event-panel .mega-event-container .tabs-section #home_tab_container .middle-container .lse-container-${i} { z-index:3;}`);
                     }
-                    const rewardsHtml = RewardHelper.getRewardsAsHtml(rewardCountByType);
+                    const rewardsHtml = renderRewards(rewardCountByType);
                     target.append($('<div id='+hhRewardId+' class="HHRewardNotCollected"><h1 style="font-size: small;">'+getTextForUI('rewardsToCollectTitle',"elementText")+'</h1>' + rewardsHtml + '</div>'));
                 } else {
                     target.append($('<div id='+hhRewardId+' style="display:none;"></div>'));

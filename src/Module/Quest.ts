@@ -12,7 +12,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { getPage } from "../game/PageHelper";
-import { parsePrice } from "../Helper/PriceHelper";
+import { parsePrice } from "../game/PriceHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";

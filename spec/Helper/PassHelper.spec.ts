@@ -1,7 +1,7 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
 
 const win = unsafeWindow as unknown as Record<string, unknown>;
-const GLOBALS = ['hero_has_mega_pass', 'owned_passes', 'season_has_pass', 'penta_drill_data', 'bonus_rewards_unlocked'];
+const GLOBALS = ['hero_has_mega_pass', 'season_has_pass', 'penta_drill_data', 'bonus_rewards_unlocked'];
 
 describe("PassHelper.ownsPass", function () {
     afterEach(() => {
@@ -30,15 +30,6 @@ describe("PassHelper.ownsPass", function () {
         expect(PassHelper.ownsPass('pentaDrill')).toBe(false);
         win.penta_drill_data = { progression: { has_pass: 1 } };
         expect(PassHelper.ownsPass('pentaDrill')).toBe(true);
-    });
-
-    it("owns the PoV/PoG pass with either the pass or the pass+", function () {
-        win.owned_passes = { pass: false, passplus: false };
-        expect(PassHelper.ownsPass('potionsPath')).toBe(false);
-        win.owned_passes = { pass: true, passplus: false };
-        expect(PassHelper.ownsPass('potionsPath')).toBe(true);
-        win.owned_passes = { pass: false, passplus: true };
-        expect(PassHelper.ownsPass('potionsPath')).toBe(true);
     });
 
     it("without the global, a shown purchase element means no pass", function () {

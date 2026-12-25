@@ -15,7 +15,7 @@
 
 import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
-import { RewardHelper } from "../Helper/RewardHelper";
+import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { checkTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
@@ -48,6 +48,7 @@ import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { Shop } from "../Module/Shop";
 import { TeamModule } from "../Module/TeamModule";
 import { updateHaremSize } from "../mechanics/haremSize";
+import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath";
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -275,25 +276,25 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDPoV"):
             if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")
             {
-                PathOfValue.maskReward();
+                hideClaimedTiers();
             }
             PathOfValue.getRemainingTime = callItOnce(PathOfValue.getRemainingTime);
             PathOfValue.getRemainingTime();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
-                RewardHelper.displayRewardsPovPogDiv();
+                showPotionsPathRecap(getTextForUI('rewardsToCollectTitle', "elementText"));
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPoG"):
             if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")
             {
-                PathOfGlory.maskReward();
+                hideClaimedTiers();
             }
             PathOfGlory.getRemainingTime = callItOnce(PathOfGlory.getRemainingTime);
             PathOfGlory.getRemainingTime();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
-                RewardHelper.displayRewardsPovPogDiv();
+                showPotionsPathRecap(getTextForUI('rewardsToCollectTitle', "elementText"));
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeasonalEvent"):

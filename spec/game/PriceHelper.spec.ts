@@ -1,6 +1,6 @@
 import {
     parsePrice
-} from '../../src/Helper/PriceHelper'
+} from '../../src/game/PriceHelper'
 
 describe("PriceHelper", function () {
   describe("parsePrice", function () {

@@ -8,9 +8,9 @@
 // Handles locale differences by treating commas as decimal separators
 // (common in European localizations).
 //
-// Used by: RewardHelper (reward value calculation), League, Quest, HaremGirl
+// Used by: rewardSlot (amount of a reward), Quest, HaremGirl
 
-import { NumberHelper } from "./NumberHelper";
+import { NumberHelper } from "../core/NumberHelper";
 
 /** Converts a compact price string like "105K" or "6.38M" back to a number. */
 export function parsePrice(princeStr:string):number {

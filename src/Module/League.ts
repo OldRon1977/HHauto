@@ -16,7 +16,7 @@ import { getHero, HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { readLeagueTier } from "../game/pageData";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { NumberHelper } from "../Helper/NumberHelper";
+import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";

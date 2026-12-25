@@ -9,7 +9,7 @@
 // the game rounds differently by context: reward previews round down
 // to avoid overpromising, cost displays round up to avoid underpaying.
 //
-// Used by: RewardHelper and PriceHelper (reward and price values),
+// Used by: rewardsRecap and PriceHelper (reward and price values),
 //          InfoService (player info panel), MenuSettings (input formatting),
 //          League, Season, HaremGirl.
 

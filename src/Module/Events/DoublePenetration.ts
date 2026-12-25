@@ -5,14 +5,14 @@
 // collect list allows, and draws the rewards recap, the collect-all button and
 // the club-champion shortcuts on the event page.
 //
-// Depends on: RewardHelper (reward parsing), PageNavigationService, ButtonHelper
+// Depends on: rewardsRecap (rewards still to claim), PageNavigationService, ButtonHelper
 // Used by: EventModule.ts (called when Double Penetration event is active)
 //
 import { getGoToClubChampionButton } from "../../Helper/ButtonHelper";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
-import { RewardHelper } from "../../Helper/RewardHelper";
+import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
@@ -147,7 +147,7 @@ export class DoublePenetration {
             const hhRewardId = 'HHDpRewards';
             if ($('#' + hhRewardId).length <= 0) {
                 const rewardCountByType = DoublePenetration.getNotClaimedRewards();
-                RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
+                showRewardsRecap(target, hhRewardId, rewardCountByType, getTextForUI('rewardsToCollectTitle', "elementText"));
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
@@ -158,7 +158,7 @@ export class DoublePenetration {
     static getNotClaimedRewards() {
         const arrayz = $('#dp-content .tier-container:has(.tier-level button[rel="reward-claim"]:visible)');
         const halves = PassHelper.TRACK_HALVES.doublePenetration;
-        return RewardHelper.computeRewardsCount(arrayz, halves.free, PassHelper.ownsPass('doublePenetration') ? halves.paid : "");
+        return countOpenRewards(arrayz, halves.free, PassHelper.ownsPass('doublePenetration') ? halves.paid : "");
     }
 
     static displayCollectAllButton() {

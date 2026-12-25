@@ -8,8 +8,8 @@
 //
 // The selectors and globals of a track come from the caller.
 //
-// Used by: PassHelper.ts, PathOfValue.ts, PathOfGlory.ts, Seasonal.ts,
-//          PentaDrill.ts, DoublePenetration.ts
+// Used by: PassHelper.ts, potionsPath.ts, PathOfValue.ts, PathOfGlory.ts,
+//          Seasonal.ts, PentaDrill.ts, DoublePenetration.ts
 
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";

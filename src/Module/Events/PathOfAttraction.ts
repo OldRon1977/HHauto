@@ -5,14 +5,14 @@
 // unlock reward tiers. This module tracks tier progress, collects available
 // rewards, and manages the event page navigation and timer scheduling.
 //
-// Depends on: RewardHelper (reward parsing), ButtonHelper
+// Depends on: rewardsRecap (rewards still to claim), ButtonHelper
 // Used by: EventModule.ts (called when Path of Attraction event is active)
 //
 import { getGoToClubChampionButton } from "../../Helper/ButtonHelper";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
-import { RewardHelper } from "../../Helper/RewardHelper";
+import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
 import { readRewardType } from "../../game/rewardSlot";
 import { closeReloadingRewardPopup } from "../../mechanics/rewardPopup";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
@@ -224,7 +224,7 @@ export class PathOfAttraction {
             const hhRewardId = 'HHPoaRewards';
             if ($('#' + hhRewardId).length <= 0) {
                 const rewardCountByType = PathOfAttraction.getNotClaimedRewards();
-                RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
+                showRewardsRecap(target, hhRewardId, rewardCountByType, getTextForUI('rewardsToCollectTitle', "elementText"));
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
@@ -236,7 +236,7 @@ export class PathOfAttraction {
         const arrayz = $('.nc-poa-reward-pair');
         const freeSlotSelectors = ".nc-poa-free-reward.claimable .slot";
         const paidSlotSelectors = PassHelper.ownsPass('pathOfAttraction') ? ".nc-poa-locked-reward.claimable .slot" : "";
-        return RewardHelper.computeRewardsCount(arrayz, freeSlotSelectors, paidSlotSelectors);
+        return countOpenRewards(arrayz, freeSlotSelectors, paidSlotSelectors);
     }
 
     static _getClaimableRewards(path: string): PoaReward[] {

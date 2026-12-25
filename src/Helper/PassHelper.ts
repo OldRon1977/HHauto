@@ -25,16 +25,15 @@
 // it as an id.
 //
 // The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
-// the globals and selectors of each track.
+// the globals and selectors of each track, those of PoV and PoG are in
+// game/potionsPathPage.ts.
 //
-// Used by: RewardHelper, Seasonal, PathOfValue, PathOfGlory, Season,
-//          PentaDrill, PathOfAttraction, DoublePenetration, EventModule
+// Used by: Seasonal, Season, PentaDrill, PathOfAttraction, DoublePenetration
 import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {
         seasonalEvent:     { globals: ['hero_has_mega_pass'], purchase: '#get_mega_pass_kobans_btn' },
-        potionsPath:       { globals: ['owned_passes.pass', 'owned_passes.passplus'], purchase: '.potions-paths-second-row .purchase-pass' },
         season:            { globals: ['season_has_pass'], purchase: '#gsp_btn_holder' },
         pentaDrill:        { globals: ['penta_drill_data.progression.has_pass'], purchase: '#get_penta_pass_btn' },
         pathOfAttraction:  { globals: ['bonus_rewards_unlocked'], purchase: '.scroll-area.poa .nc-poa-tape-blocker' },
@@ -47,10 +46,6 @@ export class PassHelper {
     // DP event ran, so its halves carry no state filter.
     static readonly TRACK_HALVES = {
         seasonalEvent: { free: ".free-slot:not(.claimed-slot) .slot", paid: ".pass-slot.paid-unclaimed .slot" },
-        potionsPath: {
-            free: ".free-slot:not(.claimed-slot) .slot,.free-slot:not(.claimed-slot) .shards_girl_ico",
-            paid: ".paid-slots.paid-unclaimed .slot,.paid-slots.paid-unclaimed .shards_girl_ico",
-        },
         pentaDrill: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         season: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         doublePenetration: { free: ".free-slot .slot,.free-slot .slot_girl_shards", paid: ".paid-slot .slot,.paid-slot .slot_girl_shards" },

@@ -12,8 +12,8 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { NumberHelper } from "../../Helper/NumberHelper";
-import { parsePrice } from "../../Helper/PriceHelper";
+import { NumberHelper } from "../../core/NumberHelper";
+import { parsePrice } from "../../game/PriceHelper";
 import { getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
