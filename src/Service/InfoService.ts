@@ -22,7 +22,6 @@ import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
-import { isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
 import { bossBang } from "../features/bossBang/feature";
@@ -34,7 +33,7 @@ import { dailyGoals } from "../features/dailyGoals/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
+import { loveRaids } from "../features/loveRaids/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { Season } from "../Module/Events/Season";
@@ -182,10 +181,7 @@ export function updateData() {
         {
             Tegzd += Labyrinth.getPinfo();
         }
-        if (isLoveRaidEnabled())
-        {
-            Tegzd += LoveRaidManager.getPinfo();
-        }
+        Tegzd += renderTimerRow(loveRaids.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledShop",false) && getStoredValue(HHStoredVarPrefixKey+SK.updateMarket) =="true")
         {
             Tegzd += pInfoRow(getTextForUI("autoBuy","elementText"), getTimeLeft('nextShopTime'));

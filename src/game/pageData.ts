@@ -97,7 +97,7 @@ export function readCurrentEvent(): HHEventData | undefined {
 // Love raids
 
 /** unknown: the global is not the raid list on every page, see
- *  LoveRaidManager.readPageRaids. */
+ *  readPageRaids in loveRaidsPage.ts. */
 export function readLoveRaids(): unknown {
     return unsafeWindow.love_raids;
 }

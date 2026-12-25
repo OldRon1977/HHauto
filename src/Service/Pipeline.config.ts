@@ -11,7 +11,7 @@ import { LeagueHelper } from "../Module/League";
 import { EventModule } from "../Module/Events/EventModule";
 import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
+import { loveRaids } from "../features/loveRaids/feature";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
@@ -52,7 +52,7 @@ import { gotoPage } from "../game/PageNavigationService";
 import { safeReload } from "../game/PageNavigationService";
 import { getHHAjax } from "../game/ajax";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
-import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled } from "../mechanics/loveRaids";
+import { chooseRaid, chooseStarRaid, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
@@ -566,13 +566,7 @@ const handleAutoEquipBoosters: HandlerConfig = {
 //  Each carries a minIntervalMs sized to the module's tick frequency.
 // ---------------------------------------------------------------------------
 
-const handleLoveRaid = fromDescriptor({
-  name: "Time to go and check raids.",
-  action: "loveraid",
-  requiresCompetition: true,
-  isReady: () => isAnyLoveRaidEnabled() && checkTimer('nextLoveRaidTime'),
-  execute: () => LoveRaidManager.parse(),
-}, { minIntervalMs: 5_000, handlerName: "handleLoveRaid" });
+const handleLoveRaid = fromFeature(loveRaids.block);
 
 const handleContest = fromFeature(contest.block);
 

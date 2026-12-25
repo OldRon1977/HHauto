@@ -17,7 +17,6 @@ import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { checkTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
@@ -35,7 +34,7 @@ import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { logHHAuto } from "../core/log/log";
 import { EventModule } from "../Module/Events/EventModule";
 import { livelyScene } from "../features/livelyScene/feature";
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
+import { loveRaids } from "../features/loveRaids/feature";
 import { pathOfAttraction } from "../features/pathOfAttraction/feature";
 import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
@@ -398,12 +397,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             club.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDLoveRaid"):
-            LoveRaidManager.styles = callItOnce(LoveRaidManager.styles);
-            LoveRaidManager.styles();
-            if (checkTimer('nextLoveRaidTime')) {
-                LoveRaidManager.parse = callItOnce(LoveRaidManager.parse);
-                LoveRaidManager.parse();
-            }
+            loveRaids.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDLabyrinth"):
             if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true")

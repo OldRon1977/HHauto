@@ -1,11 +1,12 @@
-// Model representing a Love Raid event instance.
-// Contains the raid target (girl), associated troll/champion/season module,
-// timing (start/end), shard progress, and reward availability flags.
+// LoveRaid.ts -- a love raid the way the script stores it: the girl, where she
+// is fought for, the times, and what is left to win.
 
-export class LoveRaid {
+export interface LoveRaid {
     id_girl: number;
-    trollId: number;
-    championId: number;
+    /** Only for a raid at a troll. */
+    trollId?: number;
+    /** Only for a raid at a champion. */
+    championId?: number;
     raid_module_type: string; //  "champion", "season", "troll"
     start_datetime: string;
     end_datetime: string;
@@ -15,9 +16,14 @@ export class LoveRaid {
     seconds_until_event_end: number;
     event_duration_seconds: number;
     girl_to_win: boolean;
-    skin_to_win: boolean;
+    /** This and the next one only for a raid that offers a skin. */
+    skin_to_win?: boolean;
+    /** Owned. */
+    girl_skin_shards?: number;
     shards_left: number;
-    girl_skin_shards: number;
     isMythic: boolean;
-    girlGrade: number; // Star grade of the raid girl (e.g. 3=rare, 5=legendary, 6=mythic)
+    /** Number of star slots of the girl, 6 only on mythics. */
+    girlGrade: number;
 }
+
+export type TrollRaid = LoveRaid & { trollId: number };

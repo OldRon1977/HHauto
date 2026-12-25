@@ -97,6 +97,14 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoLivelySceneEventCollectAll` | setting |
 | `Temp_lseManualCollectAll` | persistent |
 
+## loveRaids
+
+Reads the running love raids for the troll and season fights and plans the next look at them.
+
+Files: `act.ts`, `feature.ts`, `read.ts`
+
+Stored values: none
+
 ## missions
 
 Starts missions, claims their rewards and keeps the time at which to come back.

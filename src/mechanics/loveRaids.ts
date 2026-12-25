@@ -5,14 +5,14 @@
 //
 // The raids stand here and not in a feature because the troll and season
 // fights, the boosters and the menu depend on them as well. The raid page is
-// read in Module/Events/LoveRaidManager.ts. config/HHStoredVars.ts loads this
-// file, so that the values are registered whoever else imports it.
+// read in features/loveRaids. config/HHStoredVars.ts loads this file, so that
+// the values are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { booleanType, isRecord, jsonType, oneOfType, textType } from "../core/state/stateTypes";
 import { clearTimer } from "../core/timers/timers";
 import { ConfigHelper } from "../game/ConfigHelper";
-import type { LoveRaid } from "../game/LoveRaid";
+import type { LoveRaid, TrollRaid } from "../game/LoveRaid";
 import { girlSkinsEnabled } from "./eventGirls";
 
 const NO_RAID = "0";
@@ -91,8 +91,8 @@ export function storeRaids(raids: LoveRaid[]): void {
     storedRaids.write(raids);
 }
 
-export function readTrollRaids(): LoveRaid[] {
-    return readStoredRaids().filter((raid) => raid.trollId !== undefined);
+export function readTrollRaids(): TrollRaid[] {
+    return readStoredRaids().filter((raid): raid is TrollRaid => raid.trollId !== undefined);
 }
 
 export function readSeasonRaids(): LoveRaid[] {
@@ -100,7 +100,7 @@ export function readSeasonRaids(): LoveRaid[] {
 }
 
 /** The raids at trolls whose girl has the wanted number of stars. */
-export function readStarRaids(): LoveRaid[] {
+export function readStarRaids(): TrollRaid[] {
     switch (readWantedStars()) {
         case "exact3": return readTrollRaids().filter((raid) => raid.girlGrade === 3);
         case "min3": return readTrollRaids().filter((raid) => raid.girlGrade >= 3);
@@ -114,13 +114,13 @@ export function forgetRaidChoice(): void {
 }
 
 /** A girl still to be won comes before a skin of one already won. */
-function findFirstToWin(raids: LoveRaid[]): LoveRaid | undefined {
+function findFirstToWin(raids: TrollRaid[]): TrollRaid | undefined {
     return raids.find((raid) => raid.girl_shards < 100)
         ?? (girlSkinsEnabled.read() ? raids.find((raid) => raid.skin_to_win) : undefined);
 }
 
 /** The raid to fight for the wanted stars. */
-export function chooseStarRaid(logging = false): LoveRaid | undefined {
+export function chooseStarRaid(logging = false): TrollRaid | undefined {
     const raid = findFirstToWin(readStarRaids());
     if (logging && raid) {
         logHHAuto(`+Raid Stars picked troll ${raid.trollId} with girl ${raid.id_girl} (grade ${raid.girlGrade})`);
@@ -129,7 +129,7 @@ export function chooseStarRaid(logging = false): LoveRaid | undefined {
 }
 
 /** The raid to fight by the player's choice. Forgets the choice once nothing is left to win there. */
-export function chooseRaid(logging = false): LoveRaid | undefined {
+export function chooseRaid(logging = false): TrollRaid | undefined {
     const raids = readTrollRaids();
     const choice = raidChoice.read() || NO_RAID;
     logHHAuto(`Love raid selector="${choice}", raids=${raids.length}, raidIds=[${raids.map(toChoice).join(",")}]`);
@@ -159,4 +159,4 @@ export function chooseRaid(logging = false): LoveRaid | undefined {
     return raid;
 }
 
-const toChoice = (raid: LoveRaid): string => `${raid.trollId}_${raid.id_girl}`;
+const toChoice = (raid: TrollRaid): string => `${raid.trollId}_${raid.id_girl}`;

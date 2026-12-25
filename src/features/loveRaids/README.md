@@ -1,0 +1,31 @@
+# Love raids
+
+Raids on a troll, a champion or a season opponent, each with the shards of one
+girl for a limited time. The script reads the raid page and stores the running
+raids; it does not fight itself.
+
+| File | Content |
+| --- | --- |
+| `read.ts` | the raids of the page with something left to win |
+| `act.ts` | the visit: storing the raids, the timer to the next one |
+| `feature.ts` | the manifest with the block and the panel row |
+
+The raid list and the cards are found in `game/loveRaidsPage.ts`. The stored
+raids, the settings and the choice of the raid to fight are in
+`mechanics/loveRaids.ts`, because the troll and season fights, the boosters and
+the menu depend on them too.
+
+- `nextLoveRaidTime` runs to the next end or start of a raid, about an hour
+  without one. The troll fight and the boosters clear it when the stored raids
+  are out of date.
+- Raids whose rewards are all owned are left out, and so is a raid that cannot be
+  read; the others stay.
+- The raids are stored in the order of the page. The choice "first" takes the
+  first of them.
+- The skin is read from the card at the same place in the list; the raids left
+  out have cards too.
+- A running season raid with shards left ends the wait of the season block.
+- The raid page is read when a visit is due even while raids are switched off.
+  Once the page handler has read it, it is not read again on this page load.
+- The panel row shows for the raid the player chose, not for the wanted stars
+  alone, although the block runs for both.
