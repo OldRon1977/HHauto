@@ -17,7 +17,6 @@ import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
 import { getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
-import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
@@ -25,7 +24,8 @@ import { logHHAuto } from "../../core/log/log";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { readEventEndText } from "../../game/eventPage";
+import { createEventEntry, EventList, EventRef } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { PassHelper } from "../../Helper/PassHelper";
 
@@ -38,23 +38,13 @@ export class DoublePenetration {
         return isFeatureUnlocked('doublePenetration');
     }
 
-    static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData) {
-        const eventID = hhEvent.eventId;
+    static parse(hhEvent: EventRef, eventList: EventList, _hhEventData: HHEventData) {
         const refreshTimer = randomInterval(3600, 4000);
 
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        let dpRemainingTime = 3600;
-        if (timeLeft !== undefined && timeLeft.length) {
-            dpRemainingTime = Number(convertTimeToInt(timeLeft));
-        }
+        const timeLeft = readEventEndText();
+        const dpRemainingTime = timeLeft ? convertTimeToInt(timeLeft) : 3600;
         setTimer('eventDPGoing', dpRemainingTime);
-
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + dpRemainingTime * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
-        eventList[eventID]["isCompleted"] = false;
+        eventList[hhEvent.eventId] = createEventEntry(hhEvent, dpRemainingTime, refreshTimer, false);
 
         if (getStoredValue(HHStoredVarPrefixKey + SK.autodpEventCollect) === "true" || dpRemainingTime < getLimitTimeBeforeEnd() && getStoredValue(HHStoredVarPrefixKey + SK.autodpEventCollectAll) === "true") {
             DoublePenetration.goAndCollect(dpRemainingTime);

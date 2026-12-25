@@ -10,14 +10,13 @@
 import { getStoredValue } from "../../core/storage/storage";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
 import { convertTimeToInt } from "../../game/timerText";
-import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { clearTimer, setTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
 import { EventGirl } from "../../model/EventGirl";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { createEventEntry, EventList, EventRef, startEventEndTimer } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
 
@@ -27,7 +26,7 @@ import { KKEventGirl } from "../../game/types/KKEventGirl";
 const MIN_WAVE_RECHECK_SECONDS = 60;
 
 export class MythicEvent {
-    static parse(hhEvent: HHEvent, eventList: HHEventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], _eventChamps: EventGirl[]) {
+    static parse(hhEvent: EventRef, eventList: EventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], _eventChamps: EventGirl[]) {
         const eventID = hhEvent.eventId;
         const Priority: string[] = (getStoredValue(HHStoredVarPrefixKey + SK.eventTrollOrder) || '').split(";");
         const refreshTimer = randomInterval(3600, 4000);
@@ -37,17 +36,8 @@ export class MythicEvent {
         // shows; the page sets the next one below.
         clearTimer('eventMythicNextWave');
 
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        if (timeLeft !== undefined && timeLeft.length) {
-            setTimer('eventMythicGoing', Number(convertTimeToInt(timeLeft)));
-        } else setTimer('eventMythicGoing', refreshTimer);
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["isMythic"] = true;
-        eventList[eventID]["seconds_before_end"] = nowMs() + Number(convertTimeToInt(timeLeft)) * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
-        eventList[eventID]["isCompleted"] = true;
+        const secondsLeft = startEventEndTimer('eventMythicGoing', refreshTimer);
+        eventList[eventID] = { ...createEventEntry(hhEvent, secondsLeft, refreshTimer, true), isMythic: true };
         const allEventGirlz = hhEventData ? hhEventData.girls as any[] : [];
         for (let currIndex = 0; currIndex < allEventGirlz.length; currIndex++) {
             const girlData: KKEventGirl = allEventGirlz[currIndex];

@@ -20,8 +20,9 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
+import { readEventList } from "../mechanics/eventRegistry";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
 import { bundles } from "../features/bundles/feature";
@@ -102,8 +103,7 @@ export function createPInfo():JQuery<HTMLElement> {
 // next event.
 // Boss bang: an event parsed from the page, not yet beaten, not yet over.
 export function isBossBangRunning(): boolean {
-    const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
-    return Object.values(eventList).some(event => event?.type === 'bossBang' && !event.isCompleted
+    return Object.values(readEventList()).some(event => event?.type === 'bossBang' && !event.isCompleted
         && !(Number(event.seconds_before_end) < nowMs()));
 }
 

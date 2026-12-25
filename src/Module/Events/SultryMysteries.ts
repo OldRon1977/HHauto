@@ -22,7 +22,8 @@ import { logHHAuto } from "../../core/log/log";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { readEventEndText } from "../../game/eventPage";
+import { createEventEntry, EventList, EventRef } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import {
     SmGridSquare,
@@ -59,8 +60,7 @@ export class SultryMysteries {
         return getStoredValue(HHStoredVarPrefixKey + SK.sultryMysteriesAutoOpen) === "true" && SultryMysteries.isEnabled();
     }
 
-    static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData) {
-        const eventID = hhEvent.eventId;
+    static parse(hhEvent: EventRef, eventList: EventList, _hhEventData: HHEventData) {
         const refreshTimer = randomInterval(3600, 4000);
 
         // Grid tab (shown by default on /event.html) doesn't render this
@@ -68,19 +68,14 @@ export class SultryMysteries {
         // sm_event_data.seconds_until_event_end (available on either tab)
         // is tried first; the DOM reading is a fallback for when that
         // global isn't there.
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        const domSecondsLeft = timeLeft !== undefined && timeLeft.length ? Number(convertTimeToInt(timeLeft)) : null;
+        const timeLeft = readEventEndText();
+        const domSecondsLeft = timeLeft ? convertTimeToInt(timeLeft) : null;
         const hhVarSecondsLeft = getHHVars('sm_event_data.seconds_until_event_end', false);
         const secondsLeft = resolveSultryMysteriesSecondsLeft(hhVarSecondsLeft, domSecondsLeft, 3600);
 
         setTimer('eventSultryMysteryGoing', secondsLeft);
 
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + secondsLeft * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
-        eventList[eventID]["isCompleted"] = false;
+        eventList[hhEvent.eventId] = createEventEntry(hhEvent, secondsLeft, refreshTimer, false);
 
         // The grid automation is a pipeline block of its own
         // (handleSultryMysteries) and is deliberately NOT started from here:
@@ -96,8 +91,6 @@ export class SultryMysteries {
             setTimeout(function () { // Wait tab switch and timer init
                 const shopTimeLeft = $('#contains_all #events #shop_tab_container .shop-section .shop-timer span[rel="expires"]').text();
                 setTimer('eventSultryMysteryShopRefresh', Number(convertTimeToInt(shopTimeLeft)) + randomInterval(60, 180));
-                eventList[eventID]["next_shop_refresh"] = nowMs() + Number(shopTimeLeft) * 1000;
-
                 setTimeout(function () { gridButton.trigger('click'); }, randomInterval(800, 1200));
             }, randomInterval(300, 500));
         }

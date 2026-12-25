@@ -22,6 +22,8 @@ import "../mechanics/collectAllWindow";
 import "../mechanics/contestWait";
 // Declares the stored list of equipped boosters.
 import "../mechanics/equippedBoosters";
+// Declares the list of the running events and the ids the game refused.
+import "../mechanics/eventRegistry";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
 // Declares the switch and the list of the pantheon daily goal.
@@ -590,8 +592,6 @@ defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
-defineState({ key: TK.eventsList, kind: "cache", type: objectType });
-defineState({ key: TK.eventsGone, kind: "session", type: numberRecordType });
 defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
 defineState({ key: TK.smStaleGridReload, kind: "session", type: numberType });
 defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });

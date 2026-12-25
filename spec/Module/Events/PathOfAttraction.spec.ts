@@ -30,7 +30,7 @@ import { MockHelper } from "../../testHelpers/MockHelpers";
 import { EventModule } from "../../../src/Module/Events/EventModule";
 import { getStaleEventIDs } from "../../../src/Service/Pipeline.config";
 import { getStoredValue, setStoredValue } from "../../../src/core/storage/storage";
-import { HHEventList } from "../../../src/model/HHEvent";
+import { EventList } from "../../../src/mechanics/eventRegistry";
 import { HHEventData } from "../../../src/game/types/HHEventData";
 
 jest.mock("../../../src/game/PageNavigationService", () => ({
@@ -286,7 +286,7 @@ describe("PathOfAttraction.parse -- the entry that survives the next tick", func
 
     /** parse() as parseEventPage calls it, with the result persisted. */
     function parseAndStore(): void {
-        const eventList: HHEventList = {};
+        const eventList: EventList = {};
         PathOfAttraction.parse(EventModule.getEvent(EVENT_ID), eventList, {} as HHEventData);
         setStoredValue(HHStoredVarPrefixKey + TK.eventsList, JSON.stringify(eventList));
     }

@@ -33,8 +33,7 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
-import { convertTimeToInt } from "../../game/timerText";
+import { deleteStoredValue, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";
@@ -50,12 +49,9 @@ import {
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { createEventEntry, EventList, EventRef, readEventList, startEventEndTimer, storeEventList } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { EventModule } from "./EventModule";
-
-/** One entry of the stored event list (TK.eventsList), as far as this module reads it. */
-type EventListEntry = { isCompleted?: boolean; [key: string]: unknown };
 
 /** What the event page asks for next. */
 export type BossBangStep = 'blocked' | 'claim' | 'build' | 'fight' | 'done';
@@ -127,23 +123,14 @@ export class BossBang {
         return 'done';
     }
 
-    static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData): void {
-        const eventID = hhEvent.eventId;
+    static parse(hhEvent: EventRef, eventList: EventList, _hhEventData: HHEventData): void {
         const refreshTimer = randomInterval(3600, 4000);
-
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        if (timeLeft !== undefined && timeLeft.length) {
-            setTimer('eventBossBangGoing', Number(convertTimeToInt(timeLeft)));
-        } else setTimer('eventBossBangGoing', refreshTimer);
+        const secondsLeft = startEventEndTimer('eventBossBangGoing', refreshTimer);
         const step = BossBang.nextStep();
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + Number(convertTimeToInt(timeLeft)) * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
         // Finished means nothing is left to do here this event: the chests
         // are claimed and no team can fight, or the account cannot take part.
-        eventList[eventID]["isCompleted"] = step === 'done' || step === 'blocked';
+        const isCompleted = step === 'done' || step === 'blocked';
+        eventList[hhEvent.eventId] = createEventEntry(hhEvent, secondsLeft, refreshTimer, isCompleted);
         if (step === 'blocked') {
             logHHAuto("Boss bang: this account does not meet the requirements, skipping the event.");
         } else {
@@ -154,14 +141,13 @@ export class BossBang {
     /** Mark the event as finished in the event list, so it is not visited again. */
     static markCompleted(eventID: string): void {
         if (!eventID) return;
-        const eventList = getStoredJSON<Record<string, EventListEntry>>(HHStoredVarPrefixKey + TK.eventsList, {});
+        const eventList = readEventList();
         eventList[eventID] = { ...(eventList[eventID] ?? { id: eventID, type: 'bossBang' }), isCompleted: true };
-        setStoredValue(HHStoredVarPrefixKey + TK.eventsList, JSON.stringify(eventList));
+        storeEventList(eventList);
     }
 
     static isMarkedCompleted(eventID: string): boolean {
-        const eventList = getStoredJSON<Record<string, EventListEntry>>(HHStoredVarPrefixKey + TK.eventsList, {});
-        return eventList[eventID]?.isCompleted === true;
+        return readEventList()[eventID]?.isCompleted === true;
     }
 
     /**

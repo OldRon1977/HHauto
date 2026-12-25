@@ -42,7 +42,8 @@ import * as rewardPopup from "../../../src/mechanics/rewardPopup";
 import { Timers } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
-import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
+import { EventEntry, EventList } from "../../../src/mechanics/eventRegistry";
+import { HHEvent } from "../../../src/model/HHEvent";
 import { HHEventData } from "../../../src/game/types/HHEventData";
 import { KKPuzzlePieces } from "../../../src/game/types/KKPuzzlePieces";
 import { MockHelper } from "../../testHelpers/MockHelpers";
@@ -200,7 +201,7 @@ describe("LivelyScene -- #1857", () => {
         it("claims once when parse() and run() both fire on the same page load", async () => {
             renderLivelyScenePage([piece(2), piece(3)], "19m 47s");
             setSetting(SK.autoLivelySceneEventCollectAll, "true");
-            const eventList: HHEventList = {};
+            const eventList: EventList = {};
 
             const both = LivelyScene.run();
             LivelyScene.parse(livelySceneEvent, eventList, {} as HHEventData);
@@ -235,11 +236,11 @@ describe("LivelyScene -- #1857", () => {
 
         it("keeps the next refresh inside an event that ends within the hour", () => {
             renderLivelyScenePage([piece(2)], "19m 47s");
-            const eventList: HHEventList = {};
+            const eventList: EventList = {};
 
             LivelyScene.parse(livelySceneEvent, eventList, {} as HHEventData);
 
-            const entry = eventList[EVENT_ID] as Record<string, number>;
+            const entry = eventList[EVENT_ID] as Required<EventEntry>;
             const refreshInS = (entry["next_refresh"] - Date.now()) / 1000;
             const endInS = (entry["seconds_before_end"] - Date.now()) / 1000;
             expect(refreshInS).toBeLessThan(endInS);
@@ -248,11 +249,11 @@ describe("LivelyScene -- #1857", () => {
 
         it("keeps the hourly refresh for a long-running event", () => {
             renderLivelyScenePage([piece(2)], "2d 5h 30m");
-            const eventList: HHEventList = {};
+            const eventList: EventList = {};
 
             LivelyScene.parse(livelySceneEvent, eventList, {} as HHEventData);
 
-            const entry = eventList[EVENT_ID] as Record<string, number>;
+            const entry = eventList[EVENT_ID] as Required<EventEntry>;
             const refreshInS = (entry["next_refresh"] - Date.now()) / 1000;
             expect(refreshInS).toBeGreaterThanOrEqual(3600);
             expect(refreshInS).toBeLessThanOrEqual(4000);

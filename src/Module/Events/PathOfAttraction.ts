@@ -28,7 +28,7 @@ import { logHHAuto } from "../../core/log/log";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { createEventEntry, EventList, EventRef } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { PassHelper } from "../../Helper/PassHelper";
 
@@ -117,9 +117,7 @@ export class PathOfAttraction {
         }
     }
 
-    static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData) {
-        const eventID = hhEvent.eventId;
-
+    static parse(hhEvent: EventRef, eventList: EventList, _hhEventData: HHEventData) {
         PathOfAttraction.getRemainingTime();
         const poAEnd = getSecondsLeft("PoARemainingTime");
         logHHAuto("PoA end in " + debugDate(poAEnd));
@@ -152,12 +150,7 @@ export class PathOfAttraction {
         }
         logHHAuto("PoA next refres in " + debugDate(refreshTimerPoa));
 
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + secondsBeforeEnd * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimerPoa * 1000;
-        eventList[eventID]["isCompleted"] = PathOfAttraction.isCompleted();
+        eventList[hhEvent.eventId] = createEventEntry(hhEvent, secondsBeforeEnd, refreshTimerPoa, PathOfAttraction.isCompleted());
     }
 
     static async run(){

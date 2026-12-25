@@ -3,7 +3,8 @@ import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { getTimer, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { TK } from "../../../src/config/StorageKeys";
-import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
+import { EventList } from "../../../src/mechanics/eventRegistry";
+import { HHEvent } from "../../../src/model/HHEvent";
 import { gotoPage, safeReload } from "../../../src/game/PageNavigationService";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
@@ -34,7 +35,7 @@ describe("SultryMysteries event", function () {
 
         it("regression #drift-2026-08: uses sm_event_data.seconds_until_event_end even though the grid tab has no timer element in the DOM", function () {
             (unsafeWindow as any).sm_event_data = { seconds_until_event_end: "319404" };
-            const eventList: HHEventList = {};
+            const eventList: EventList = {};
             const before = new Date().getTime();
 
             SultryMysteries.parse(hhEvent, eventList, {} as any);
@@ -46,7 +47,7 @@ describe("SultryMysteries event", function () {
         });
 
         it("falls back to a full hour -- not 'now' -- when neither sm_event_data nor the DOM timer are available", function () {
-            const eventList: HHEventList = {};
+            const eventList: EventList = {};
             const before = new Date().getTime();
 
             SultryMysteries.parse(hhEvent, eventList, {} as any);

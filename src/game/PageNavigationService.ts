@@ -320,7 +320,7 @@ export function addNutakuSession(
 
 /**
  * Leave behind where this navigation was sent, so the next page load can tell
- * whether the game served it (#1925, EventRegistry.wasSentAway). Written by
+ * whether the game served it (#1925, wasSentAway in mechanics/eventRegistry.ts). Written by
  * every navigation, so an old target never outlives the next one.
  */
 function recordNavTarget(url: string): void {

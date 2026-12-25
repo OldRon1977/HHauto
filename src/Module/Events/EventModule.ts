@@ -18,7 +18,8 @@ import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { BossBang } from "./BossBang";
 import { CumbackContests } from "./CumbackContests";
 import { DoublePenetration } from "./DoublePenetration";
-import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readNavTarget, removeEventEntry, wasSentAway } from "./EventRegistry";
+import { readDisplayedEventId } from "../../game/eventPage";
+import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { KinkyCumpetition } from "./KinkyCumpetition";
 import { LivelyScene } from "./LivelyScene";
 import { MythicEvent } from "./MythicEvent";
@@ -34,7 +35,7 @@ export class EventModule {
      */
     static clearEventData(inEventID:string)
     {
-        const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
+        const eventList = readEventList();
         let eventsGirlz: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.eventsGirlz, []);
         const eventGirl = EventModule.getEventGirl();
         const eventMythicGirl = EventModule.getEventMythicGirl();
@@ -95,7 +96,6 @@ export class EventModule {
             sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventsGirlz);
             sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventGirl);
             sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventMythicGirl);
-            sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventsList);
             sessionStorage.removeItem(HHStoredVarPrefixKey+TK.autoChampsEventGirls);
         }
         else
@@ -149,21 +149,16 @@ export class EventModule {
             {
                 sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventMythicGirl);
             }
-
-            setStoredValue(HHStoredVarPrefixKey+TK.eventsList, JSON.stringify(eventList));
         }
+        storeEventList(eventList);
     }
 
     static getDisplayedIdEventPage(logging=true):string {
-        const eventHref = $("#contains_all #events .events-list .event-title.active").attr("href") || '';
-        if (!eventHref && logging) {
+        const eventID = readDisplayedEventId();
+        if (!eventID && logging) {
             logHHAuto('Error href not found for current event');
         }
-        if (eventHref) {
-            const parsedURL = new URL(eventHref,window.location.origin);
-            return queryStringGetParam(parsedURL.search,'tab') || '';
-        }
-        return '';
+        return eventID;
     }
 
     static showCompletedEvent(){
@@ -176,7 +171,7 @@ export class EventModule {
                                     +`<img src=${POWER_CALC_IMAGES.plus} class="eventCompleted" title="${getTextForUI('eventCompleted',"tooltip")}" />`
                                 +`</div>`);
 
-                    const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
+                    const eventList = readEventList();
                     for (const eventID of Object.keys(eventList))
                     {
                         if (eventList[eventID]["isCompleted"])
@@ -238,7 +233,7 @@ export class EventModule {
             const hhEventData = (readEventData() || readCurrentEvent()) as HHEventData;
             logHHAuto(`On event page : ${eventID} (${hhEventData?.event_name || ''})`);
             EventModule.clearEventData(eventID);
-            const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
+            const eventList = readEventList();
             let eventsGirlz: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.eventsGirlz, []);
             const eventChamps: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.autoChampsEventGirls, []);
             const Priority: string[] =(getStoredValue(HHStoredVarPrefixKey+SK.eventTrollOrder) || '').split(";");
@@ -291,14 +286,7 @@ export class EventModule {
                 logHHAuto("On going kinky cumpetition event.");
                 KinkyCumpetition.parse(hhEvent, eventList, hhEventData);
             }
-            if(Object.keys(eventList).length >0)
-            {
-                setStoredValue(HHStoredVarPrefixKey+TK.eventsList, JSON.stringify(eventList));
-            }
-            else
-            {
-                sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventsList);
-            }
+            storeEventList(eventList);
             eventsGirlz = eventsGirlz.filter(function (a) {
                 var a_weighted = Number(Priority.indexOf(''+a.troll_id));
                 if ( a.is_mythic )
@@ -369,9 +357,7 @@ export class EventModule {
                 // before the trigger fires; this branch is the
                 // belt-and-braces guard for direct callers.
                 try {
-                    const evList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
-                    const ev = (evList as Record<string, any>)[inTab];
-                    const end = Number(ev?.seconds_before_end);
+                    const end = Number(readEventList()[inTab]?.seconds_before_end);
                     if (Number.isFinite(end) && end <= nowMs()) {
                         logHHAuto(`Skipping navigation to expired event ${inTab}, dropping stale registry entry.`);
                         EventModule.clearEventData(inTab);
@@ -405,8 +391,8 @@ export class EventModule {
 
     /**
      * Mark one event as due for a re-read (#1843). The registry write itself
-     * lives in EventRegistry.ts so LivelyScene can reach it without importing
-     * this module, which imports LivelyScene.
+     * lives in mechanics/eventRegistry.ts so LivelyScene can reach it without
+     * importing this module, which imports LivelyScene.
      */
     static markEventStale(eventId: string): void {
         markStaleInRegistry(eventId);
@@ -481,7 +467,7 @@ export class EventModule {
      */
     static getEventIDsByType(inType:string):string[] {
         const eventIDs:string[] = [];
-        const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
+        const eventList = readEventList();
         const now = nowMs();
         const expired = new Set(expiredIds(eventList, now));
         for (const eventID of Object.keys(eventList))
@@ -542,7 +528,7 @@ export class EventModule {
      * registry entry not shown there is dropped.
      */
     static reconcileRegistry(): void {
-        const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
+        const eventList = readEventList();
         const ids = Object.keys(eventList);
         const expired = expiredIds(eventList, nowMs());
         for (const id of expired) EventModule.dropEvent(id, "its end time has passed");
@@ -603,7 +589,7 @@ export class EventModule {
 
     static isEventActive(inEventID:string)
     {
-        const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
+        const eventList = readEventList();
         if (eventList.hasOwnProperty(inEventID) && !eventList[inEventID]["isCompleted"]) {
             // seconds_before_end is a millisecond epoch (see clearEventData):
             // compare explicitly against nowMs(). A non-finite value means
@@ -616,7 +602,7 @@ export class EventModule {
 
     static checkEvent(inEventID:string)
     {
-        const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.eventsList, {});
+        const eventList = readEventList();
         const hhEvent = EventModule.getEvent(inEventID);
         if(!hhEvent.eventTypeKnown || hhEvent.eventTypeKnown && !hhEvent.isEnabled)
         {
@@ -635,7 +621,7 @@ export class EventModule {
             else
             {
             return (
-                    eventList[inEventID]["next_refresh"]<nowMs()
+                    Number(eventList[inEventID].next_refresh)<nowMs()
                     ||
                     (hhEvent.isPlusEventMythic && checkTimerMustExist('eventMythicNextWave'))
                     ||

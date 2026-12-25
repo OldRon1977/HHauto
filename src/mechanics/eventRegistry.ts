@@ -1,20 +1,92 @@
-// EventRegistry.ts -- write access to the event registry (Temp_eventsList).
+// eventRegistry.ts -- the list of the running events the script knows.
 //
 // The registry is the list handleEventParsing walks to pick the next event
-// page to visit: one entry per event id, carrying next_refresh among other
-// fields. EventModule owns filling it; the operations an individual event
-// module needs live here instead, because EventModule imports those modules
-// and the reverse import would be a new cycle (ARCH-001).
+// page to visit: one entry per event id. EventModule fills it: on a visit it
+// asks the module of the open event for the entry. What a single event needs
+// of the list stands here, below all of them.
 //
-// Depends on: core/storage/storage.ts, HHStoredVars.ts, StorageKeys.ts
-// Used by: EventModule.ts, LivelyScene.ts
-//
-import { deleteStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
-import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { TK } from "../../config/StorageKeys";
-import { nowMs } from "../../core/clock";
-import { lastNavTarget } from "../../game/PageNavigationService";
-import type { NavTarget } from "../../game/PageNavigationService";
+// Declares the list and the ids the game refused. config/HHStoredVars.ts loads
+// this file, so that they are registered whoever else imports it.
+import { nowMs } from "../core/clock";
+import { defineState } from "../core/state/defineState";
+import { jsonType } from "../core/state/stateTypes";
+import { setTimer } from "../core/timers/timers";
+import { readEventEndText } from "../game/eventPage";
+import { lastNavTarget } from "../game/PageNavigationService";
+import type { NavTarget } from "../game/PageNavigationService";
+import { convertTimeToInt } from "../game/timerText";
+
+/** The event a module is asked to look at. */
+export interface EventRef {
+    eventId: string;
+    eventType: string;
+}
+
+/** One stored entry. The names are the stored ones; both times are ms since 1970, despite the first name. */
+export interface EventEntry {
+    id: string;
+    type: string;
+    seconds_before_end?: number;
+    /** From then on the event page is due for another visit. */
+    next_refresh?: number;
+    /** Nothing is left to do here for the rest of the event. */
+    isCompleted?: boolean;
+    isMythic?: boolean;
+}
+
+/** By event id. */
+export type EventList = Record<string, EventEntry>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+const eventList = defineState({
+    key: "Temp_eventsList",
+    kind: "cache",
+    // The entries are not checked one by one.
+    type: jsonType((value): value is EventList => isRecord(value)),
+});
+
+const goneEvents = defineState({
+    key: "Temp_eventsGone",
+    kind: "session",
+    type: jsonType((value): value is Record<string, number> =>
+        isRecord(value) && Object.values(value).every((item) => typeof item === "number")),
+});
+
+/** The stored list, empty when there is none. A change needs storeEventList. */
+export function readEventList(): EventList {
+    return eventList.read() ?? {};
+}
+
+/** Stores the list; an empty one removes the key. */
+export function storeEventList(list: EventList): void {
+    if (Object.keys(list).length === 0) eventList.clear();
+    else eventList.write(list);
+}
+
+export function createEventEntry(event: EventRef, secondsLeft: number, secondsToRefresh: number, isCompleted: boolean): EventEntry {
+    return {
+        id: event.eventId,
+        type: event.eventType,
+        seconds_before_end: nowMs() + secondsLeft * 1000,
+        next_refresh: nowMs() + secondsToRefresh * 1000,
+        isCompleted,
+    };
+}
+
+/**
+ * Sets the timer to the end of the open event and returns the seconds left.
+ *
+ * On a tab without a countdown the timer runs until the next visit, and the
+ * event counts as ending in 15 to 17 minutes (convertTimeToInt).
+ */
+export function startEventEndTimer(timer: string, secondsToRefresh: number): number {
+    const endText = readEventEndText();
+    const secondsLeft = convertTimeToInt(endText);
+    setTimer(timer, endText ? secondsLeft : secondsToRefresh);
+    return secondsLeft;
+}
 
 /**
  * Mark one event as due for a re-read (#1843).
@@ -29,10 +101,10 @@ import type { NavTarget } from "../../game/PageNavigationService";
  */
 export function markEventStale(eventId: string): void {
     if (!eventId) return;
-    const list = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
-    if (!list || !list[eventId]) return;
-    list[eventId]["next_refresh"] = 0;
-    setStoredValue(HHStoredVarPrefixKey + TK.eventsList, JSON.stringify(list));
+    const list = readEventList();
+    if (!list[eventId]) return;
+    list[eventId].next_refresh = 0;
+    storeEventList(list);
 }
 
 // ---------------------------------------------------------------------------
@@ -123,32 +195,30 @@ export function clearNavTarget(): void {
 }
 
 export function markEventGone(eventId: string, now: number = nowMs()): void {
-    const gone = getStoredJSON<Record<string, number>>(HHStoredVarPrefixKey + TK.eventsGone, {});
+    const gone = goneEvents.read() ?? {};
     gone[eventId] = now;
     const newestFirst = Object.keys(gone).sort((a, b) => gone[b] - gone[a]);
     for (const id of newestFirst.slice(EVENTS_GONE_MAX)) delete gone[id];
-    setStoredValue(HHStoredVarPrefixKey + TK.eventsGone, JSON.stringify(gone));
+    goneEvents.write(gone);
 }
 
 export function isEventGone(eventId: string): boolean {
-    const gone = getStoredJSON<Record<string, number>>(HHStoredVarPrefixKey + TK.eventsGone, {});
-    return Object.prototype.hasOwnProperty.call(gone, eventId);
+    return Object.prototype.hasOwnProperty.call(goneEvents.read() ?? {}, eventId);
 }
 
 /** The game serves the event again: forget that it once refused it. */
 export function forgetEventGone(eventId: string): void {
-    const gone = getStoredJSON<Record<string, number>>(HHStoredVarPrefixKey + TK.eventsGone, {});
+    const gone = goneEvents.read() ?? {};
     if (!Object.prototype.hasOwnProperty.call(gone, eventId)) return;
     delete gone[eventId];
-    setStoredValue(HHStoredVarPrefixKey + TK.eventsGone, JSON.stringify(gone));
+    goneEvents.write(gone);
 }
 
 /** Remove one entry. The caller tidies what hangs off it (clearEventData). */
 export function removeEventEntry(eventId: string): boolean {
-    const list = getStoredJSON<Record<string, unknown>>(HHStoredVarPrefixKey + TK.eventsList, {});
-    if (!list || !Object.prototype.hasOwnProperty.call(list, eventId)) return false;
+    const list = readEventList();
+    if (!Object.prototype.hasOwnProperty.call(list, eventId)) return false;
     delete list[eventId];
-    if (Object.keys(list).length === 0) deleteStoredValue(HHStoredVarPrefixKey + TK.eventsList);
-    else setStoredValue(HHStoredVarPrefixKey + TK.eventsList, JSON.stringify(list));
+    storeEventList(list);
     return true;
 }

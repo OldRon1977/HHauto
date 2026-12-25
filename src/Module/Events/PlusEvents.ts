@@ -9,36 +9,25 @@
 // Used by: EventModule.ts (called when Plus Events are active)
 //
 import { getStoredValue } from "../../core/storage/storage";
-import { convertTimeToInt } from "../../game/timerText";
-import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { setTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
 import { EventGirl } from "../../model/EventGirl";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { createEventEntry, EventList, EventRef, startEventEndTimer } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { EventModule } from "./EventModule";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
 
 export class PlusEvent {
-    static parse(hhEvent: HHEvent, eventList: HHEventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], eventChamps: EventGirl[]) {
+    static parse(hhEvent: EventRef, eventList: EventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], eventChamps: EventGirl[]) {
         const eventID = hhEvent.eventId;
         const Priority: string[] = (getStoredValue(HHStoredVarPrefixKey + SK.eventTrollOrder) || '').split(";");
         const refreshTimer = randomInterval(3600, 4000);
 
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        if (timeLeft !== undefined && timeLeft.length) {
-            setTimer('eventGoing', Number(convertTimeToInt(timeLeft)));
-        } else setTimer('eventGoing', refreshTimer);
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + Number(convertTimeToInt(timeLeft)) * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
-        eventList[eventID]["isCompleted"] = true;
+        const secondsLeft = startEventEndTimer('eventGoing', refreshTimer);
+        eventList[eventID] = createEventEntry(hhEvent, secondsLeft, refreshTimer, true);
         const allEventGirlz = hhEventData ? hhEventData.girls as any[] : [];
         for (let currIndex = 0; currIndex < allEventGirlz.length; currIndex++) {
             const girlData: KKEventGirl = allEventGirlz[currIndex];

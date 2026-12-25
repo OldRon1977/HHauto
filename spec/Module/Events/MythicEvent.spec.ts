@@ -8,7 +8,8 @@
 import { MythicEvent } from "../../../src/Module/Events/MythicEvent";
 import { checkTimerMustExist, getSecondsLeft, getTimer, setTimer } from "../../../src/core/timers/timers";
 import { EventGirl } from "../../../src/model/EventGirl";
-import { HHEvent, HHEventList } from "../../../src/model/HHEvent";
+import { EventList } from "../../../src/mechanics/eventRegistry";
+import { HHEvent } from "../../../src/model/HHEvent";
 import { HHEventData } from "../../../src/game/types/HHEventData";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
@@ -28,8 +29,8 @@ function renderPage(panel: { shards: number; timer?: string } | null) {
     if (panel.timer !== undefined) (document.querySelector(".shards-info .timer") as HTMLElement).innerText = panel.timer;
 }
 
-function parse(girlShards = 74): { list: HHEventList; girls: EventGirl[] } {
-    const list: HHEventList = {};
+function parse(girlShards = 74): { list: EventList; girls: EventGirl[] } {
+    const list: EventList = {};
     const girls: EventGirl[] = [];
     const data = { girls: [{ id_girl: 1, name: "Girl", shards: girlShards, source: { name: "event_troll", anchor_source: { url: "/troll-pre-battle.html?id_opponent=4" } } }] };
     MythicEvent.parse(hhEvent, list, data as unknown as HHEventData, girls, []);

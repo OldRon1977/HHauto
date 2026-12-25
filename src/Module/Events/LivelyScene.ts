@@ -4,7 +4,7 @@
 // unlock over time. This module reads the event page and claims the unlocked
 // pieces the collect list allows, resuming the sweep after every reload.
 //
-// Depends on: LivelyScene.pure.ts (piece selection), RewardHelper, EventRegistry.ts
+// Depends on: LivelyScene.pure.ts (piece selection), RewardHelper, eventRegistry.ts
 // Used by: EventModule.ts (parse), AutoLoopPageHandlers.ts (run, on every
 //          event-page load)
 //
@@ -16,7 +16,6 @@ import { closeReloadingRewardPopup } from "../../mechanics/rewardPopup";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
 import { getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
-import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
 import { setTimer, checkTimer } from "../../core/timers/timers";
@@ -24,10 +23,10 @@ import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { queryStringGetParam } from "../../game/UrlHelper";
-import { HHEvent, HHEventList } from "../../model/HHEvent";
+import { readEventEndText } from "../../game/eventPage";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKPuzzlePieces } from "../../game/types/KKPuzzlePieces";
-import { markEventStale } from "./EventRegistry";
+import { createEventEntry, EventList, EventRef, markEventStale } from "../../mechanics/eventRegistry";
 import {
     PuzzlePieceLite,
     decideCollectTrigger,
@@ -43,8 +42,7 @@ export class LivelyScene {
         return ConfigHelper.getHHScriptVars("isEnabledLivelySceneEvent", false); // And 10 girls 3*
     }
 
-    static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData) {
-        const eventID = hhEvent.eventId;
+    static parse(hhEvent: EventRef, eventList: EventList, _hhEventData: HHEventData) {
         const remainingTime = LivelyScene.readRemainingTime();
         // An event that ends before its own next_refresh is never looked at
         // again: pruneExpiredEvents drops the entry as expired first. Keep the
@@ -53,12 +51,8 @@ export class LivelyScene {
         const refreshTimer = Math.min(randomInterval(3600, 4000), Math.max(Math.floor(remainingTime / 2), 60));
         setTimer('eventLivelySceneGoing', remainingTime);
 
-        eventList[eventID] = {};
-        eventList[eventID]["id"] = eventID;
-        eventList[eventID]["type"] = hhEvent.eventType;
-        eventList[eventID]["seconds_before_end"] = nowMs() + remainingTime * 1000;
-        eventList[eventID]["next_refresh"] = nowMs() + refreshTimer * 1000;
-        eventList[eventID]["isCompleted"] = $(".puzzle_piece.locked:visible,.puzzle_piece.claimable").length == 0;
+        const isCompleted = $(".puzzle_piece.locked:visible,.puzzle_piece.claimable").length == 0;
+        eventList[hhEvent.eventId] = createEventEntry(hhEvent, remainingTime, refreshTimer, isCompleted);
 
         const manualCollectAll = getStoredValue(HHStoredVarPrefixKey + TK.lseManualCollectAll) === 'true';
 
@@ -84,9 +78,8 @@ export class LivelyScene {
      * because no measurement says the element can be missing here.
      */
     static readRemainingTime(): number {
-        const timeLeft = $('#contains_all #events .nc-panel .timer span[rel="expires"]').text();
-        if (timeLeft === undefined || !timeLeft.length) return 3600;
-        return Number(convertTimeToInt(timeLeft));
+        const timeLeft = readEventEndText();
+        return timeLeft ? convertTimeToInt(timeLeft) : 3600;
     }
 
     /**

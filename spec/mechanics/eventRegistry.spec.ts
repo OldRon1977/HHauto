@@ -1,20 +1,85 @@
 import {
     absentFromHome,
+    createEventEntry,
     EVENTS_GONE_MAX,
     expiredIds,
     forgetEventGone,
     isEventGone,
     markEventGone,
+    markEventStale,
     NAV_ANSWER_WINDOW_MS,
+    readEventList,
     removeEventEntry,
+    startEventEndTimer,
+    storeEventList,
     wasSentAway,
-} from '../../../src/Module/Events/EventRegistry';
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+} from "../../src/mechanics/eventRegistry";
+import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
+import { getSecondsLeft, setTimers } from "../../src/core/timers/timers";
+
+const LIST_KEY = HHStoredVarPrefixKey + "Temp_eventsList";
+
+describe("eventRegistry: the entries", function () {
+    const NOW = Date.UTC(2026, 0, 5, 12);
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+        jest.setSystemTime(NOW);
+        sessionStorage.removeItem(LIST_KEY);
+        setTimers({});
+        document.body.innerHTML = "";
+    });
+    afterEach(() => jest.useRealTimers());
+
+    const showCountdown = (text: string) => {
+        document.body.innerHTML = `<div id="contains_all"><div id="events"><div class="nc-panel">
+            <div class="timer"><span rel="expires">${text}</span></div></div></div></div>`;
+    };
+
+    it("an entry carries both times in ms, under the stored names", function () {
+        expect(createEventEntry({ eventId: "event_7", eventType: "event" }, 90, 3600, false)).toEqual({
+            id: "event_7",
+            type: "event",
+            seconds_before_end: NOW + 90_000,
+            next_refresh: NOW + 3_600_000,
+            isCompleted: false,
+        });
+    });
+
+    it("the end timer follows the countdown of the page", function () {
+        showCountdown("2h 30m");
+        expect(startEventEndTimer("eventGoing", 3600)).toBe(9000); // 2 * 3600 + 30 * 60
+        expect(getSecondsLeft("eventGoing")).toBe(9000);
+    });
+
+    it("without a countdown the timer runs until the next visit and the end counts as 15 to 17 minutes away", function () {
+        const secondsLeft = startEventEndTimer("eventGoing", 3600);
+        expect(getSecondsLeft("eventGoing")).toBe(3600);
+        expect(secondsLeft).toBeGreaterThanOrEqual(900);
+        expect(secondsLeft).toBeLessThanOrEqual(1020);
+    });
+
+    it("markEventStale makes a known event due and leaves an unknown one out", function () {
+        sessionStorage.setItem(LIST_KEY, JSON.stringify({ a: { id: "a", type: "event", next_refresh: NOW + 1 } }));
+        markEventStale("a");
+        markEventStale("b");
+        expect(JSON.parse(sessionStorage.getItem(LIST_KEY) || "")).toEqual({ a: { id: "a", type: "event", next_refresh: 0 } });
+    });
+
+    it("an unreadable list reads as empty, an empty one is not kept", function () {
+        for (const broken of ["null", "[]", "{", "5"]) {
+            sessionStorage.setItem(LIST_KEY, broken);
+            expect(readEventList()).toEqual({});
+        }
+        storeEventList({});
+        expect(sessionStorage.getItem(LIST_KEY)).toBeNull();
+    });
+});
 
 // Is the event still there (#1925)? The game sends a tab that no longer exists
 // back to home.html, and shows a widget on home for every running event --
 // both measured on the test account.
-describe("EventRegistry: is the event still there", function () {
+describe("eventRegistry: is the event still there", function () {
     const LOAD = 1_000_000;
 
     describe("wasSentAway", function () {
