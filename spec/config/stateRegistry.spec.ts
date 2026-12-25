@@ -16,6 +16,7 @@ import { SK, TK } from "../../src/config/StorageKeys";
 import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
 import "../../src/features/dailyGoals/state";
+import "../../src/features/doublePenetration/state";
 import "../../src/features/missions/state";
 import "../../src/features/pantheon/state";
 import "../../src/features/pathOfGlory/state";

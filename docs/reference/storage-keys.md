@@ -349,14 +349,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `bossBangMinTeam` | `Setting_bossBangMinTeam` | `Storage()` | `Setting` | boss bang team to fight with first: 1 goes 1 to 5, any other number goes down from there |
 | `collectEventChest` | `Setting_collectEventChest` | `Storage()` | `Setting` | collect the event chest |
 
-### Double Penetration Event
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autodpEventCollect` | `Setting_autodpEventCollect` | `Storage()` | `Setting` | collect the DP event |
-| `autodpEventCollectAll` | `Setting_autodpEventCollectAll` | `Storage()` | `Setting` | DP collect all |
-| `autodpEventCollectablesList` | `Setting_autodpEventCollectablesList` | `Storage()` | `Setting` | DP items |
-
 ### Lively Scene Event
 
 | Constant | Storage key | Storage | HHType | Description |

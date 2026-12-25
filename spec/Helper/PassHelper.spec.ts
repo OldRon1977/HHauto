@@ -1,4 +1,5 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
+import { DOUBLE_PENETRATION_PASS } from '../../src/game/doublePenetrationPage';
 import { SEASONAL_PASS } from '../../src/game/seasonalPage';
 import { ownsPass } from '../../src/mechanics/rewardTrack';
 
@@ -50,8 +51,8 @@ describe("PassHelper.ownsPass", function () {
         document.body.innerHTML = '<div class="scroll-area poa"><div class="nc-poa-tape-blocker poa-event"></div></div>';
         expect(PassHelper.ownsPass('pathOfAttraction')).toBe(false);
         document.body.innerHTML = '<div id="dp-content"><div class="nc-poa-tape-blocker"></div></div>';
-        expect(PassHelper.ownsPass('doublePenetration')).toBe(false);
+        expect(ownsPass(DOUBLE_PENETRATION_PASS)).toBe(false);
         document.body.innerHTML = '<div id="dp-content"></div>';
-        expect(PassHelper.ownsPass('doublePenetration')).toBe(true);
+        expect(ownsPass(DOUBLE_PENETRATION_PASS)).toBe(true);
     });
 });

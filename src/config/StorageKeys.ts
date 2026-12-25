@@ -190,11 +190,6 @@ export const SK = {
     bossBangMinTeam: "Setting_bossBangMinTeam",
     collectEventChest: "Setting_collectEventChest",
 
-    // Double Penetration Event
-    autodpEventCollect: "Setting_autodpEventCollect",
-    autodpEventCollectAll: "Setting_autodpEventCollectAll",
-    autodpEventCollectablesList: "Setting_autodpEventCollectablesList",
-
     // Lively Scene Event
     autoLivelySceneEventCollect: "Setting_autoLivelySceneEventCollect",
     autoLivelySceneEventCollectAll: "Setting_autoLivelySceneEventCollectAll",

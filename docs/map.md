@@ -52,6 +52,18 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoDailyGoalsCollectablesList` | setting |
 | `Setting_compactDailyGoals` | setting |
 
+## doublePenetration
+
+Collects the reward tiers of the Double Penetration event.
+
+Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autodpEventCollect` | setting |
+| `Setting_autodpEventCollectablesList` | setting |
+| `Setting_autodpEventCollectAll` | setting |
+
 ## kinkyCumpetition
 
 Keeps track of the end of the Kinky Cumpetition and whether its girls are won.

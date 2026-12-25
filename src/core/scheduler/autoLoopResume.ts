@@ -10,8 +10,8 @@
 // delay of their own, some only when no tick is scheduled, some rely on the
 // navigation that follows: docs/reference/mechanics-catalogue.md, section 8.
 //
-// Used by: features/bundles/act.ts, PathOfAttraction.ts, DoublePenetration.ts,
-//   rewardPopup.ts, PlaceOfPower.ts
+// Used by: features/bundles/act.ts, PathOfAttraction.ts,
+//   features/doublePenetration/act.ts, rewardPopup.ts, PlaceOfPower.ts
 import { getStoredValue } from "../storage/storage";
 import { kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, autoLoopIntervalMs } from "./autoLoopSwitch";

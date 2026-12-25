@@ -4,7 +4,7 @@
 // claim, as a box the script adds to the page.
 //
 // Used by: potionsPath.ts, features/seasonal, Season.ts, PentaDrill.ts,
-//          PathOfAttraction.ts, DoublePenetration.ts
+//          PathOfAttraction.ts, features/doublePenetration
 
 import { logHHAuto } from "../core/log/log";
 import { NumberHelper } from "../core/NumberHelper";

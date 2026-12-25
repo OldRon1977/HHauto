@@ -259,7 +259,7 @@ export function debugDeleteTempVars()
 // list takes no part in "copy to all".
 const GENERIC_COLLECT_LISTS = [
     SK.autoSeasonCollectablesList, SK.autoPentaDrillCollectablesList, "Setting_autoFreeBundlesCollectablesList",
-    SK.autodpEventCollectablesList, SK.autoLivelySceneEventCollectablesList, "Setting_autoSeasonalEventCollectablesList",
+    "Setting_autodpEventCollectablesList", SK.autoLivelySceneEventCollectablesList, "Setting_autoSeasonalEventCollectablesList",
     "Setting_autoPoVCollectablesList", "Setting_autoPoGCollectablesList", SK.autoPoACollectablesList, "Setting_autoDailyGoalsCollectablesList",
 ].map(key => HHStoredVarPrefixKey + key);
 

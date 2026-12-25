@@ -6,7 +6,7 @@
 // Most of it enriches the page -- reward recaps, opponent info, timers,
 // power calc, the gear and sell tools -- and parses what the page shows.
 // Some of it acts: the event pages resume a collect sweep a reload
-// interrupted (Path of Attraction, Double Penetration, Lively Scene run()),
+// interrupted (Path of Attraction, Lively Scene run()),
 // the harem tools (Harem.run, HaremGirl.run) and the queued mythic upgrade
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
@@ -29,7 +29,10 @@ import { ClubChampion } from "../Module/ClubChampion";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { EquipmentGear } from "../Module/EquipmentGear";
-import { DoublePenetration } from "../Module/Events/DoublePenetration";
+import { doublePenetration } from "../features/doublePenetration/feature";
+import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
+import { isFeatureUnlocked } from "../mechanics/featureGate";
+import { logHHAuto } from "../core/log/log";
 import { EventModule } from "../Module/Events/EventModule";
 import { LivelyScene } from "../Module/Events/LivelyScene";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
@@ -61,6 +64,23 @@ import { AdsService } from "./AdsService";
 let seasonArenaPreviewShown = false;
 // Same lifetime: the league opponent snapshot is written once per page load.
 let opponentSnapshotTaken = false;
+// Same lifetime: the Double Penetration tab is drawn once per page load.
+let doublePenetrationShown = false;
+
+function showDoublePenetrationPage(): void {
+    if (!isDoublePenetrationAddress()) return;
+    logHHAuto("On Double penetration event.");
+    if (getStoredValue(HHStoredVarPrefixKey+SK.showClubButtonInPoa) === "true" && ConfigHelper.getHHScriptVars("isEnabledClubChamp", false))
+    {
+        doublePenetration.showClubChampionButtons((labelId) => getTextForUI(labelId, "elementText"));
+    }
+    if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
+    {
+        doublePenetration.showOpenRewards(
+            (labelId) => getTextForUI(labelId, "elementText"),
+            (labelId) => getTextForUI(labelId, "tooltip"));
+    }
+}
 
 export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
     // The result of a season target that ended follows the player to every page.
@@ -168,10 +188,13 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                     PathOfAttraction.run();
                 }
 
-                if (EventModule.getEvent(eventID).isDPEvent && DoublePenetration.isEnabled())
+                // No ten-girl condition: whether the event needs ten girls is
+                // not measured (an open question in
+                // docs/reference/adventure-quest-flow.md).
+                if (EventModule.getEvent(eventID).isDPEvent && isFeatureUnlocked('doublePenetration') && !doublePenetrationShown)
                 {
-                    DoublePenetration.run  = callItOnce(DoublePenetration.run);
-                    DoublePenetration.run();
+                    doublePenetrationShown = true;
+                    showDoublePenetrationPage();
                 }
 
                 if (EventModule.getEvent(eventID).isLivelyScene && LivelyScene.isEnabled())

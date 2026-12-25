@@ -17,7 +17,7 @@ import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { BossBang } from "./BossBang";
 import { cumbackContests } from "../../features/cumbackContests/feature";
-import { DoublePenetration } from "./DoublePenetration";
+import { doublePenetration } from "../../features/doublePenetration/feature";
 import { readDisplayedEventId } from "../../game/eventPage";
 import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
@@ -269,7 +269,8 @@ export class EventModule {
             if (hhEvent.isDPEvent)
             {
                 logHHAuto("On going double penetration event.");
-                DoublePenetration.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = doublePenetration.readEventEntry(hhEvent);
+                doublePenetration.onEventRead();
             }
             if (hhEvent.isPoa)
             {
@@ -437,7 +438,7 @@ export class EventModule {
         // went to a Path of Attraction twelve seconds in. The type flags stay
         // as they are: on the event page itself the buttons are still drawn.
         const on = (key: string) => getStoredValue(HHStoredVarPrefixKey + key) === "true";
-        const wantsDP = on(SK.autodpEventCollect) || on(SK.autodpEventCollectAll);
+        const wantsDP = doublePenetration.isVisitWanted();
         const wantsLivelyScene = on(SK.autoLivelySceneEventCollect) || on(SK.autoLivelySceneEventCollectAll) || on(TK.lseManualCollectAll);
         const wantsPoa = on(SK.autoPoACollect) || on(SK.autoPoACollectAll) || on(TK.poaManualCollectAll);
         return {

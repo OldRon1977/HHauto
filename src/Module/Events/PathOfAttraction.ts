@@ -5,10 +5,10 @@
 // unlock reward tiers. This module tracks tier progress, collects available
 // rewards, and manages the event page navigation and timer scheduling.
 //
-// Depends on: rewardsRecap (rewards still to claim), ButtonHelper
+// Depends on: rewardsRecap (rewards still to claim), clubChampionButton
 // Used by: EventModule.ts (called when Path of Attraction event is active)
 //
-import { getGoToClubChampionButton } from "../../Helper/ButtonHelper";
+import { createClubChampionButton } from "../../mechanics/clubChampionButton";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
@@ -75,7 +75,7 @@ export class PathOfAttraction {
      * Stand-in remaining time for a PoA whose end is not readable, in seconds.
      *
      * Same value the other event modules fall back to when their timer element
-     * carries no text (DoublePenetration, LivelyScene, SultryMysteries). PoA
+     * carries no text (features/doublePenetration, LivelyScene, SultryMysteries). PoA
      * had no fallback because it reads its timer through getSecondsLeft, which
      * answers 0 for "no timer stored" as well as for "expired" (#1846).
      */
@@ -163,7 +163,7 @@ export class PathOfAttraction {
                 && getStoredValue(HHStoredVarPrefixKey + SK.showClubButtonInPoa) === "true") {
                 if($(".hh-club-poa").length <= 0) {
                     const championsGoal = $('#poa-content .buttons:has(button[data-href="/champions-map.html"])');
-                    championsGoal.append(getGoToClubChampionButton());
+                    championsGoal.append(createClubChampionButton(getTextForUI("goToClubChampions","elementText")));
                 }
             }
 

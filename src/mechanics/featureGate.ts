@@ -12,7 +12,7 @@
 // table against ConfigHelper and reads the account state.
 //
 // Used by: League.ts, features/pantheon, potionsPath.ts,
-//   SultryMysteries.ts, DoublePenetration.ts, PlaceOfPower.ts,
+//   SultryMysteries.ts, AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts,
 //   PathOfAttraction.ts
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md

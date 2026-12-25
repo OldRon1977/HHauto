@@ -3,10 +3,8 @@
  *
  * Produces HTML strings for common action buttons injected into the game
  * page. These are used by automation modules that need to add navigation
- * shortcuts (e.g., "Change team" or "Go to Club Champion") to the DOM.
+ * shortcuts (e.g., "Change team") to the DOM.
  */
-import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "./LanguageHelper";
 
 /**
  * Link to the team page for one battle type.
@@ -22,8 +20,4 @@ export function getGoToChangeTeamButton(battleType = 'leagues') {
     // TODO translate
     return '<div class="change_team_container"><a id="change_team" href="/teams.html?battle_type='
         + battleType + '" class="blue_button_L" anim-step="afterStartButton"><div>Change team</div></a></div>';
-}
-
-export function getGoToClubChampionButton() {
-    return `<button data-href="${ConfigHelper.getHHScriptVars("pagesURLClubChampion")}" class="blue_button_L hh-club-poa">${getTextForUI("goToClubChampions","elementText")}</button>`;
 }

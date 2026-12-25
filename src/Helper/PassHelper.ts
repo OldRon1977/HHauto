@@ -19,16 +19,16 @@
 // penta_drill.js, the PoA chunk), and after a purchase on the page it
 // hides or removes it -- so absent means owned, and a hidden one does not
 // count. PoA's bonus_rewards_unlocked is read from the game's script, not
-// measured (no PoA ran). Double Penetration has no global of its own in
-// the game's script that could be checked, so only its blocker decides.
-// The PoA/DP blocker is a class (nc-poa-tape-blocker); no element carries
-// it as an id.
+// measured (no PoA ran).
+// The PoA blocker is a class (nc-poa-tape-blocker); no element carries it
+// as an id.
 //
 // The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
 // the globals and selectors of each track, those of PoV and PoG are in
-// game/potionsPathPage.ts, those of the Seasonal event in game/seasonalPage.ts.
+// game/potionsPathPage.ts, those of the Seasonal event in game/seasonalPage.ts,
+// those of Double Penetration in game/doublePenetrationPage.ts.
 //
-// Used by: Season, PentaDrill, PathOfAttraction, DoublePenetration
+// Used by: Season, PentaDrill, PathOfAttraction
 import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
@@ -36,17 +36,13 @@ export class PassHelper {
         season:            { globals: ['season_has_pass'], purchase: '#gsp_btn_holder' },
         pentaDrill:        { globals: ['penta_drill_data.progression.has_pass'], purchase: '#get_penta_pass_btn' },
         pathOfAttraction:  { globals: ['bonus_rewards_unlocked'], purchase: '.scroll-area.poa .nc-poa-tape-blocker' },
-        doublePenetration: { globals: [] as string[], purchase: '#dp-content .nc-poa-tape-blocker' },
     } as const;
 
     // Slots of the halves still to claim, inside one tier. The pass half
-    // still needs ownsPass() on top (see above). Double Penetration: its
-    // claimed-state classes are not in any script the game served while no
-    // DP event ran, so its halves carry no state filter.
+    // still needs ownsPass() on top (see above).
     static readonly TRACK_HALVES = {
         pentaDrill: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
         season: { free: ".free_reward.reward_is_claimable .slot", paid: ".pass_reward.reward_is_claimable .slot" },
-        doublePenetration: { free: ".free-slot .slot,.free-slot .slot_girl_shards", paid: ".paid-slot .slot,.paid-slot .slot_girl_shards" },
     } as const;
 
     static ownsPass(source: keyof typeof PassHelper.PASS_SOURCES): boolean {

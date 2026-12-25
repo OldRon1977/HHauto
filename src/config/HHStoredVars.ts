@@ -389,17 +389,6 @@ defineState({ key: SK.plusEventMythic, kind: "setting", type: booleanType, defau
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
-    key: SK.autodpEventCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autodpEventCollectablesList);
-            clearTimer('nextdpEventCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autodpEventCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({ key: SK.autodpEventCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
     key: SK.autoLivelySceneEventCollect, kind: "setting", type: booleanType, default: false,
     menu: {
         onSwitchedOn: () => {
