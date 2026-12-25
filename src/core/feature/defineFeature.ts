@@ -62,14 +62,14 @@ export interface FeatureDeclaration {
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.
      */
-    onPage?: () => void;
+    onPage?: (getText: GetText) => void;
     timerRow?: TimerRow;
     /** Further rows of the status panel as HTML, "" for none. */
     renderStatusRows?: (getText: GetText) => string;
     /** Runs once per page load, on the pages the styles are for. */
     addStyles?: () => void;
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */
-    addMarks?: () => void;
+    addMarks?: (getTooltip: GetText) => void;
     /**
      * For a feature that is an event: its entry in the list of running events,
      * read from the open event page. The exact types are in

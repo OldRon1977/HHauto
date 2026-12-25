@@ -18,6 +18,7 @@ import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
 import "../../src/features/dailyGoals/state";
 import "../../src/features/doublePenetration/state";
+import "../../src/features/eventMarks/state";
 import "../../src/features/livelyScene/state";
 import "../../src/features/missions/state";
 import "../../src/features/pantheon/state";

@@ -161,7 +161,6 @@ export const SK = {
     autoSalaryMinSalary: "Setting_autoSalaryMinSalary",
     autoStats: "Setting_autoStats",
     autoStatsSwitch: "Setting_autoStatsSwitch",
-    hideOwnedGirls: "Setting_hideOwnedGirls",
     showHaremAvatarMissingGirls: "Setting_showHaremAvatarMissingGirls",
     showHaremTools: "Setting_showHaremTools",
     showHaremSkillsButtons: "Setting_showHaremSkillsButtons",

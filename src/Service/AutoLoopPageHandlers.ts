@@ -29,6 +29,7 @@ import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { EquipmentGear } from "../Module/EquipmentGear";
 import { doublePenetration } from "../features/doublePenetration/feature";
+import { eventMarks } from "../features/eventMarks/feature";
 import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { logHHAuto } from "../core/log/log";
@@ -70,6 +71,8 @@ let doublePenetrationShown = false;
 let livelySceneShown = false;
 // Same lifetime: the Path of Attraction sweep is resumed once per page load.
 let pathOfAttractionShown = false;
+// Same lifetime: the completed events are marked on the home page once per page load.
+let completedEventsMarked = false;
 
 /** Runs on every tick: draws what is missing and hides what has been claimed since. */
 function drawPathOfAttractionPage(): void {
@@ -212,8 +215,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                     // unconditionally here is safe; a second call also
                     // short-circuits when checkEvent(eventID) returns false.
                     EventModule.parseEventPage(eventID);
-                    EventModule.moduleDisplayEventPriority();
-                    EventModule.hideOwnedGilrs();
+                    eventMarks.onPage((labelId) => getTextForUI(labelId, "elementText"));
                 }
 
                 if (EventModule.getEvent(eventID).isPoa)
@@ -283,8 +285,11 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             setTimeout(Season.displayRemainingTime,500);
             setTimeout(pathOfValor.addMarks,500);
             setTimeout(pathOfGlory.addMarks,500);
-            EventModule.showCompletedEvent = callItOnce(EventModule.showCompletedEvent);
-            setTimeout(EventModule.showCompletedEvent,500);
+            if (!completedEventsMarked)
+            {
+                completedEventsMarked = true;
+                setTimeout(() => eventMarks.addMarks((labelId) => getTextForUI(labelId, "tooltip")), 500);
+            }
             Spreadsheet.run = callItOnce(Spreadsheet.run);
             Spreadsheet.run();
             BlessingService.loadIfExpired();

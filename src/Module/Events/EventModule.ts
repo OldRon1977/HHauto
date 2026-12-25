@@ -1,5 +1,4 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { readCurrentEvent, readEventData } from "../../game/pageData";
 import { getStoredValue } from "../../core/storage/storage";
@@ -8,12 +7,10 @@ import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
 import { HHEvent } from "../../model/HHEvent";
 import { HHEventData } from "../../game/types/HHEventData";
-import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { bossBang } from "../../features/bossBang/feature";
 import { cumbackContests } from "../../features/cumbackContests/feature";
 import { doublePenetration } from "../../features/doublePenetration/feature";
@@ -105,35 +102,6 @@ export class EventModule {
             logHHAuto('Error href not found for current event');
         }
         return eventID;
-    }
-
-    static showCompletedEvent(){
-        try {
-            if($('img.eventCompleted').length <= 0) {
-                let oneEventCompleted = false;
-                if($(`#contains_all #homepage .event-widget a:not([href="#"])`).length > 0) {
-                    const img = $(`<div class="tooltipHH" style="display: inline-block;">`
-                                    +`<span class="tooltipHHtext">${getTextForUI('eventCompleted',"tooltip")}</span>`
-                                    +`<img src=${POWER_CALC_IMAGES.plus} class="eventCompleted" title="${getTextForUI('eventCompleted',"tooltip")}" />`
-                                +`</div>`);
-
-                    const eventList = readEventList();
-                    for (const eventID of Object.keys(eventList))
-                    {
-                        if (eventList[eventID]["isCompleted"])
-                        {
-                            const eventTimer = $(`#contains_all #homepage .event-widget a[href*="${eventID}"] .timer p`);
-                            eventTimer.append(img.clone());
-                            oneEventCompleted = true;
-                        }
-                    }
-                }
-                if(!oneEventCompleted) {
-                    const eventTimer = $(`#contains_all #homepage`);
-                    eventTimer.append($(`<img src=${POWER_CALC_IMAGES.minus} class="eventCompleted" style="display:none" />`));
-                }
-            }
-        } catch { /* ignore errors */ }
     }
 
     static async parseEventPage(inTab="global")
@@ -543,79 +511,6 @@ export class EventModule {
                     ||
                     (hhEvent.isLivelyScene && checkTimerMustExist('nextLivelySceneEventCollectTime'))
                     );
-            }
-        }
-    }
-
-    static displayPrioInDailyMissionGirl(baseQuery:string){
-        const eventData = readEventData();
-        const allEventGirlz = eventData ? eventData.girls : [];
-        if(!allEventGirlz) return;
-        for (let currIndex = 0;currIndex<allEventGirlz.length;currIndex++)
-        {
-            const girlData:KKEventGirl = allEventGirlz[currIndex];
-            if (girlData.shards < 100 && girlData.source && girlData.source.name === 'event_dm') {
-
-                const query=baseQuery+"[data-select-girl-id="+girlData.id_girl+"]";
-                if ($(query).length >0 )
-                {
-                    const currentGirl=$(query).parent()[0];
-                    $(query).prepend('<div class="HHEventPriority" title="'+getTextForUI('dailyMissionGirlTitle','elementText')+'">DM</div>');
-                    $(query).css('position','relative');
-                    $($(query)).parent().parent()[0].prepend(currentGirl);
-                }
-            }
-        }
-    }
-
-    static hideOwnedGilrs() 
-    {
-        if (getStoredValue(HHStoredVarPrefixKey + SK.hideOwnedGirls) === "true") {
-            if ($('.nc-event-list-reward.already-owned').length > 10 && $('.nc-event-list-reward.girl_ico').length > 30) {
-                $('.nc-event-list-reward.already-owned').parent().hide();
-            }
-        }
-    }
-
-    static moduleDisplayEventPriority()
-    {
-        if ($('.HHEventPriority').length  > 0) {return}
-        const baseQuery:string = "#events .scroll-area .nc-event-list-reward-container .nc-event-list-reward";
-        EventModule.displayPrioInDailyMissionGirl(baseQuery);
-
-        const eventGirlz = readEventTrollGirls();
-        const eventChamps = readEventChampionGirls();
-        if ( eventGirlz.length >0 || eventChamps.length >0)
-        {
-            var girl;
-            var idArray;
-            var currentGirl;
-            for ( var ec=eventChamps.length;ec>0;ec--)
-            {
-                idArray = Number(ec)-1;
-                girl = Number(eventChamps[idArray].girl_id);
-                const query=baseQuery+"[data-select-girl-id="+girl+"]";
-                if ($(query).length >0 )
-                {
-                    currentGirl=$(query).parent()[0];
-                    $(query).prepend('<div class="HHEventPriority">C'+eventChamps[idArray].champ_id+'</div>');
-                    $(query).css('position','relative');
-                    $($(query)).parent().parent()[0].prepend(currentGirl);
-                }
-            }
-            for ( var e=eventGirlz.length;e>0;e--)
-            {
-                idArray = Number(e)-1;
-                girl = Number(eventGirlz[idArray].girl_id);
-                const query=baseQuery+"[data-select-girl-id="+girl+"]";
-                if ($(query).length >0 )
-                {
-                    currentGirl=$(query).parent()[0];
-                    $(query).prepend('<div class="HHEventPriority">'+e+'</div>');
-                    $($(query)).parent().parent()[0].prepend(currentGirl);
-                    $(query).css('position','relative');
-                    $(query).trigger('click');
-                }
             }
         }
     }

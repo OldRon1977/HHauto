@@ -76,6 +76,16 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autodpEventCollectablesList` | setting |
 | `Setting_autodpEventCollectAll` | setting |
 
+## eventMarks
+
+Marks the girls to win on the event page, hides owned ones there and marks completed events on the home page.
+
+Files: `feature.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_hideOwnedGirls` | setting |
+
 ## kinkyCumpetition
 
 Keeps track of the end of the Kinky Cumpetition and whether its girls are won.

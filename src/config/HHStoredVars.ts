@@ -377,7 +377,6 @@ defineState({
     },
 });
 defineState({ key: SK.showRewardsRecap, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.hideOwnedGirls, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showHaremAvatarMissingGirls, kind: "setting", type: booleanType, default: false, menu: {} });
