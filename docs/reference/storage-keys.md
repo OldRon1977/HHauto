@@ -36,6 +36,7 @@ read from the code.
 - `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it
 - `src/core/storage/storageSize.ts` -- how full the two web storages are
 - `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
+- `src/core/log/debugMode.ts` -- declares `Temp_Debug`
 - `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
 - `src/features/<name>/state.ts` -- declares the values of one feature, also without constants; `docs/map.md` lists them
 - `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
@@ -259,14 +260,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoQuestThreshold` | `Setting_autoQuestThreshold` | `Storage()` | `Setting` | the energy threshold |
 | `autoSideQuest` | `Setting_autoSideQuest` | `Storage()` | `Setting` | side quest |
 
-### Mission
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoMission` | `Setting_autoMission` | `Storage()` | `Setting` | missions enabled |
-| `autoMissionCollect` | `Setting_autoMissionCollect` | `Storage()` | `Setting` | collect the missions |
-| `autoMissionKFirst` | `Setting_autoMissionKFirst` | `Storage()` | `Setting` | K first |
-
 ### Labyrinth
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -447,9 +440,7 @@ shown in the info panel as "Auto-Mystery").
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `collectAllTimer` | `Setting_collectAllTimer` | `Storage()` | `Setting` | the collection timer |
 | `compactDailyGoals` | `Setting_compactDailyGoals` | `Storage()` | `Setting` | compact goals |
-| `compactMissions` | `Setting_compactMissions` | `Storage()` | `Setting` | compact missions |
 | `compactPowerPlace` | `Setting_compactPowerPlace` | `Storage()` | `Setting` | compact PoP |
-| `invertMissions` | `Setting_invertMissions` | `Storage()` | `Setting` | invert the missions |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 | `pipelineDiagnose` | `Setting_pipelineDiagnose` | `localStorage` | `Setting` | extra `[PIPE]` details per step in the log (off by default) |
 

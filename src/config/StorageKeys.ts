@@ -126,11 +126,6 @@ export const SK = {
     autoQuestThreshold: "Setting_autoQuestThreshold",
     autoSideQuest: "Setting_autoSideQuest",
 
-    // Mission
-    autoMission: "Setting_autoMission",
-    autoMissionCollect: "Setting_autoMissionCollect",
-    autoMissionKFirst: "Setting_autoMissionKFirst",
-
     // Labyrinth
     autoLabyrinth: "Setting_autoLabyrinth",
     autoLabySweep: "Setting_autoLabySweep",
@@ -257,9 +252,7 @@ export const SK = {
     mousePauseTimeout: "Setting_mousePauseTimeout",
     collectAllTimer: "Setting_collectAllTimer",
     compactDailyGoals: "Setting_compactDailyGoals",
-    compactMissions: "Setting_compactMissions",
     compactPowerPlace: "Setting_compactPowerPlace",
-    invertMissions: "Setting_invertMissions",
     saveDefaults: "Setting_saveDefaults",
     pipelineDiagnose: "Setting_pipelineDiagnose",  // [PIPE] verbose diagnostic logging toggle
 

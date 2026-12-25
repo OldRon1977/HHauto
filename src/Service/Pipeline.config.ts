@@ -13,7 +13,7 @@ import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { contest } from "../features/contest/feature";
-import { Missions } from "../Module/Missions";
+import { missions } from "../features/missions/feature";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
@@ -196,8 +196,8 @@ function fromDescriptor(
   };
 }
 
-function fromFeature(block: FeatureBlock): HandlerConfig {
-  return fromDescriptor(block, { minIntervalMs: block.minIntervalMs, handlerName: block.id });
+function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopContext) => boolean): HandlerConfig {
+  return fromDescriptor(block, { minIntervalMs: block.minIntervalMs, handlerName: block.id, extraPrecondition });
 }
 
 // ---------------------------------------------------------------------------
@@ -573,29 +573,20 @@ const handleLoveRaid = fromDescriptor({
 
 const handleContest = fromFeature(contest.block);
 
-const handleMissions = fromDescriptor({
-  name: "Time to do missions.",
-  action: "mission",
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledMission", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoMission) === "true"
-    && checkTimer('nextMissionTime'),
-  execute: () => Missions.run(),
-}, {
-  minIntervalMs: 5_000,
-  handlerName: "handleMissions",
-  // Yield while the bot is on a quest page and auto-quest is enabled.
-  // handleMissions sits early in the pipeline and would otherwise navigate
-  // missions<-quest every other tick, restarting handleQuest before it can
-  // act (the quest needs multiple reloads; lastActionPerformed='quest' is
-  // reset on the idle tick in between). Only blocks when there is a quest to
-  // do -- if auto-quest is off, missions runs normally even on a quest page.
-  extraPrecondition: (ctx) => {
-    if (!isOnQuestPage(ctx)) return true;
-    const autoQuest = getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true';
-    const autoSideQuest = ConfigHelper.getHHScriptVars('isEnabledSideQuest', false)
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true';
-    return !(autoQuest || autoSideQuest);
-  },
+// Yield while the bot is on a quest page and auto-quest is enabled.
+// handleMissions sits early in the pipeline and would otherwise navigate
+// missions<-quest every other tick, restarting handleQuest before it can
+// act (the quest needs multiple reloads; lastActionPerformed='quest' is
+// reset on the idle tick in between). Only blocks when there is a quest to
+// do -- if auto-quest is off, missions runs normally even on a quest page.
+// The condition stands here because a feature does not ask for the settings
+// of another one.
+const handleMissions = fromFeature(missions.block, (ctx) => {
+  if (!isOnQuestPage(ctx)) return true;
+  const autoQuest = getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true';
+  const autoSideQuest = ConfigHelper.getHHScriptVars('isEnabledSideQuest', false)
+    && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true';
+  return !(autoQuest || autoSideQuest);
 });
 
 // Reward-ad clicker (issue #1746). Home-page only; clicks a whitelisted

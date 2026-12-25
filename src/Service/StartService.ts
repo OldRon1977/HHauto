@@ -43,7 +43,7 @@ import { DailyGoals } from "../Module/DailyGoals";
 import { EventModule } from "../Module/Events/EventModule";
 import { LeagueHelper } from "../Module/League";
 import { Market } from "../Module/Market";
-import { Missions } from "../Module/Missions";
+import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { Troll } from "../Module/Troll";
@@ -522,7 +522,7 @@ function start() {
         contest.addStyles();
         PlaceOfPower.styles();
         DailyGoals.styles();
-        Missions.styles();
+        missions.addStyles();
     }
 
     AdsService.moveAds(getPage());

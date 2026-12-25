@@ -8,6 +8,7 @@
 import { HHStoredVarPrefixKey, HHStoredVars } from '../../../src/config/HHStoredVars';
 // Declares switches itself; HHStoredVars does not import it for them.
 import '../../../src/features/contest/state';
+import '../../../src/features/missions/state';
 import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
 import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
 import { buildTestPorts } from './menuTestPorts';

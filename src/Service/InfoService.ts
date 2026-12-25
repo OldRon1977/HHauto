@@ -25,6 +25,7 @@ import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";
 import { contest } from "../features/contest/feature";
+import { missions } from "../features/missions/feature";
 import { DailyGoals } from "../Module/DailyGoals";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
@@ -202,10 +203,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoEquipBoosters","elementText"), getTimeLeft('nextAutoEquipBoosterTime'));
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledMission",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoMission) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoMission","elementText"), getTimeLeft('nextMissionTime'));
-        }
+        Tegzd += renderTimerRow(missions.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledDailyGoals",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoDailyGoalsCollect) === "true" && getTimer('nextDailyGoalsCollectTime') !== -1)
         {
             Tegzd += pInfoRow(getTextForUI("pinfoDailyGoals","elementText"), getTimeLeft('nextDailyGoalsCollectTime'));

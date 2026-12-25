@@ -18,6 +18,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares Temp_Debug, which many files still use by its key alone.
+import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
@@ -176,14 +178,6 @@ defineState({
 });
 defineState({ key: SK.autoLeaguesThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoLeaguesSecurityThreshold, kind: "setting", type: numberType, default: 40, menu: {} });
-defineState({ key: SK.compactMissions, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoMission, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextMissionTime') },
-});
-defineState({ key: SK.autoMissionCollect, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoMissionKFirst, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.invertMissions, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.compactPowerPlace, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoPowerPlaces, kind: "setting", type: booleanType, default: false,
@@ -581,7 +575,6 @@ defineState({ key: TK.questRequirement, kind: "session", type: textType, default
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
-defineState({ key: TK.Debug, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.autoTrollBattleSaveQuest, kind: "session", type: booleanType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
 defineState({ key: TK.charLevel, kind: "cache", type: numberType });
