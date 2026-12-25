@@ -8,10 +8,11 @@
 // at a server time (endAt), a mythic one after a number of uses, so an entry
 // of a mythic booster counts as equipped for as long as it is in the list.
 //
-// Declares the stored list. config/HHStoredVars.ts loads this file, so that it
-// is registered whoever else imports it.
+// Declares the stored list and the switch for equipping boosters on its own.
+// config/HHStoredVars.ts loads this file, so that both are registered whoever
+// else imports it.
 import { defineState } from "../core/state/defineState";
-import { jsonType } from "../core/state/stateTypes";
+import { booleanType, jsonType } from "../core/state/stateTypes";
 import { getHHVars } from "../game/gameVars";
 
 /** The game's own record of a booster; only the fields the script reads. */
@@ -29,6 +30,15 @@ export interface EquippedBoosters {
     normal: NormalBooster[];
     mythic: MythicBooster[];
 }
+
+/** Whether the script equips missing boosters on its own. */
+export const boosterAutoEquipEnabled = defineState({
+    key: "Setting_autoEquipBoosters",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
 
 const equippedBoosters = defineState({
     key: "Temp_boosterStatus",

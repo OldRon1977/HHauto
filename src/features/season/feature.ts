@@ -1,13 +1,17 @@
-// feature.ts -- manifest of the season rewards. The rules are in README.md.
+// feature.ts -- manifest of the season: fight and rewards. The rules are in
+// README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer, getSecondsLeft, getTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
 import { canCollectCompetitionActive } from "../../mechanics/contestWait";
+import { isFightDue } from "../../mechanics/energyFight";
 import { collectRewards, rememberEndOnce } from "./act";
-import { seasonCollectAllEnabled, seasonCollectEnabled } from "./state";
-import { hideClaimedRewards, showRewardsBox, showTimeLeftOnTile } from "./ui";
+import { fightOrWait, returnToArena } from "./fight";
+import { isBetweenFights, readFightConditions } from "./read";
+import { seasonCollectAllEnabled, seasonCollectEnabled, seasonEnabled } from "./state";
+import { hideClaimedRewards, renderStatusRow, showChosenOpponent, showRewardsBox, showTimeLeftOnTile } from "./ui";
 
 const hasSeason = () => ConfigHelper.getHHScriptVars("isEnabledSeason", false) === true;
 
@@ -26,8 +30,18 @@ function isCollectDue(): boolean {
 
 export const season = defineFeature({
     id: "season",
-    summary: "Collects the tier rewards of the season.",
+    summary: "Fights in the season and collects its tier rewards.",
     blocks: {
+        fight: {
+            id: "handleSeason",
+            minIntervalMs: 2_000,
+            name: "Time to check Season.",
+            action: "season",
+            requiresCompetition: true,
+            isReady: () => hasSeason() && seasonEnabled.read()
+                && (checkTimer("nextSeasonTime") || isFightDue(readFightConditions()) || isBetweenFights()),
+            execute: fightOrWait,
+        },
         collect: {
             id: "handleSeasonCollect",
             minIntervalMs: 5_000,
@@ -37,6 +51,9 @@ export const season = defineFeature({
             execute: collectRewards,
         },
     },
+    showChosenOpponent,
+    leaveBattlePage: returnToArena,
+    renderStatusRows: renderStatusRow,
     hideClaimedRewards,
     showOpenRewards: showRewardsBox,
     onPage: rememberEndOnce,

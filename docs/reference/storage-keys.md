@@ -193,16 +193,8 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoSeason` | `Setting_autoSeason` | `Storage()` | `Setting` | season enabled |
-| `autoSeasonThreshold` | `Setting_autoSeasonThreshold` | `Storage()` | `Setting` | the win chance threshold |
-| `autoSeasonRunThreshold` | `Setting_autoSeasonRunThreshold` | `Storage()` | `Setting` | the minimum runs |
 | `autoSeasonBoostedOnly` | `Setting_autoSeasonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 | `autoSeasonFocus` | `Setting_autoSeasonIgnoreNoGirls` | `Storage()` | `Setting` | the season focus (off/girl/girlAndSkin) |
-| `autoSeasonSkipLowMojo` | `Setting_autoSeasonSkipLowMojo` | `Storage()` | `Setting` | skip low mojo |
-| `autoSeasonPreferLowMojo` | `Setting_autoSeasonPreferLowMojo` | `Storage()` | `Setting` | pick the opponent with the least mojo |
-| `seasonDisplayPowerCalc` | `Setting_seasonDisplayPowerCalc` | `Storage()` | `Setting` | the power display |
-| `autoSeasonMaxTier` | `Setting_autoSeasonMaxTier` | `Storage()` | `Setting` | max tier |
-| `autoSeasonMaxTierNb` | `Setting_autoSeasonMaxTierNb` | `Storage()` | `Setting` | the max tier count |
-| `autoSeasonMaxTierHard` | `Setting_autoSeasonMaxTierHard` | `Storage()` | `Setting` | the hard limit for max tier |
 
 ### Pantheon
 
@@ -438,12 +430,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `LeagueOpponentList` | `Temp_LeagueOpponentList` | `sessionStorage` | `Temp` | the opponent list |
 | `leagueOpponentSnapshot` | `Temp_leagueOpponentSnapshot` | `localStorage` | `Temp` | the league opponents with their open fights (0-3), written on the league page (`LeagueOpponentSnapshot.capture`) for the team selection against the open opponents on the edit-team page; no player names or ids |
 | `hideBeatenOppo` | `Temp_hideBeatenOppo` | `Storage()` | `Temp` | hide the ones already beaten |
-
-### Season
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `SeasonHumanLikeRun` | `Temp_SeasonHumanLikeRun` | `sessionStorage` | `Temp` | human-like season |
 
 ### Place of Power
 

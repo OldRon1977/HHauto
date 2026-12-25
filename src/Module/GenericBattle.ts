@@ -23,6 +23,7 @@ import { readTrollRaids } from "../mechanics/loveRaids";
 import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { pentaDrill } from "../features/pentaDrill/feature";
+import { season } from "../features/season/feature";
 
 export class GenericBattle {
     static doBattle()
@@ -86,14 +87,10 @@ export class GenericBattle {
                 }
 
             }
-            else if ((getPage() === ConfigHelper.getHHScriptVars("pagesIDSeasonBattle") || getPage() === ConfigHelper.getHHScriptVars("pagesIDPvpArena"))
-                && getStoredValue(HHStoredVarPrefixKey+SK.autoSeason) === "true")
+            else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDSeasonBattle") || getPage() === ConfigHelper.getHHScriptVars("pagesIDPvpArena"))
             {
-                // pvp-arena is the new page the game shows season fights on
-                // (July 2026); handle it exactly like the old season-battle
-                // result page.
-                logHHAuto("Go back to Season arena after Season fight.");
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDSeasonArena"),{},randomInterval(2000,4000));
+                // The game shows season fights on either page.
+                season.leaveBattlePage();
             }
             else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPentaDrillBattle"))
             {

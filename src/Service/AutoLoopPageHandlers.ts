@@ -41,10 +41,8 @@ import { livelyScene } from "../features/livelyScene/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { pathOfAttraction } from "../features/pathOfAttraction/feature";
 import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
-import { findScoreIcons } from "../game/seasonArenaPage";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
-import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
@@ -63,12 +61,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { AdsService } from "./AdsService";
 
-// Tracks whether the read-only Season-arena power-calc preview has already
-// been rendered on the current page load. Reset implicitly on every page
-// navigation (full reload re-initialises the module). Used instead of
-// wrapping Season.moduleSimSeasonBattle in callItOnce -- see issue #1722.
-let seasonArenaPreviewShown = false;
-// Same lifetime: the league opponent snapshot is written once per page load.
+// The league opponent snapshot is written once per page load; a reload starts this file anew.
 let opponentSnapshotTaken = false;
 // Same lifetime: the Double Penetration tab is drawn once per page load.
 let doublePenetrationShown = false;
@@ -168,19 +161,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeasonArena"):
-            if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true" && findScoreIcons().length < 3)
+            // Not right after a fight of the script.
+            if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true" && ctx.lastActionPerformed !== "season")
             {
-                // Display-only power-calc preview. Do NOT wrap Season.stylesBattle or
-                // Season.moduleSimSeasonBattle in callItOnce: Season.run() calls the very
-                // same static methods, and a consumed once-wrapper makes run() receive
-                // undefined from moduleSimSeasonBattle, which then arms a ~30 min timer and
-                // stalls Season after a few fights (issue #1722). A module-scoped flag keeps
-                // this preview to once per page load without poisoning the shared methods.
-                if (ctx.lastActionPerformed !== "season" && !seasonArenaPreviewShown) {
-                    seasonArenaPreviewShown = true;
-                    Season.stylesBattle();
-                    Season.moduleSimSeasonBattle();
-                }
+                season.showChosenOpponent();
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeason"):

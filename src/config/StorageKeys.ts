@@ -73,16 +73,8 @@ export const SK = {
 
     // Season
     autoSeason: "Setting_autoSeason",
-    autoSeasonThreshold: "Setting_autoSeasonThreshold",
-    autoSeasonRunThreshold: "Setting_autoSeasonRunThreshold",
     autoSeasonBoostedOnly: "Setting_autoSeasonBoostedOnly",
     autoSeasonFocus: "Setting_autoSeasonIgnoreNoGirls", // now stores a focus mode (off|girl|girlAndSkin) instead of boolean
-    autoSeasonSkipLowMojo: "Setting_autoSeasonSkipLowMojo",
-    autoSeasonPreferLowMojo: "Setting_autoSeasonPreferLowMojo",
-    seasonDisplayPowerCalc: "Setting_seasonDisplayPowerCalc",
-    autoSeasonMaxTier: "Setting_autoSeasonMaxTier",
-    autoSeasonMaxTierNb: "Setting_autoSeasonMaxTierNb",
-    autoSeasonMaxTierHard: "Setting_autoSeasonMaxTierHard",
 
     // Pantheon
     autoPantheon: "Setting_autoPantheon",
@@ -278,9 +270,6 @@ export const TK = {
     // team selection on the edit-team page, where opponents_list is missing.
     leagueOpponentSnapshot: "Temp_leagueOpponentSnapshot",
     hideBeatenOppo: "Temp_hideBeatenOppo",
-
-    // Season
-    SeasonHumanLikeRun: "Temp_SeasonHumanLikeRun",
 
     // Place of Power
     PopToStart: "Temp_PopToStart",

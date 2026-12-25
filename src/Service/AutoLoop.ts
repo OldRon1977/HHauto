@@ -29,7 +29,6 @@ import { contest } from "../features/contest/feature";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
-import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
 import { readEnergy } from "../game/HeroHelper";
 import { QuestHelper } from "../Module/Quest";
@@ -79,7 +78,7 @@ function CheckSpentPoints()
     }
     if (ConfigHelper.getHHScriptVars('isEnabledSeason',false))
     {
-        newValues['kiss']=Season.getEnergy();
+        newValues['kiss']=readEnergy('kiss');
     }
     if (ConfigHelper.getHHScriptVars('isEnabledQuest',false))
     {

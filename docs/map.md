@@ -253,12 +253,24 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`
 
 ## season
 
-Collects the tier rewards of the season.
+Fights in the season and collects its tier rewards.
 
-Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |
+| `Setting_autoSeason` | setting |
+| `Setting_autoSeasonIgnoreNoGirls` | setting |
+| `Setting_seasonDisplayPowerCalc` | setting |
+| `Setting_autoSeasonThreshold` | setting |
+| `Setting_autoSeasonRunThreshold` | setting |
+| `Setting_autoSeasonMaxTier` | setting |
+| `Setting_autoSeasonMaxTierNb` | setting |
+| `Setting_autoSeasonMaxTierHard` | setting |
+| `Setting_autoSeasonBoostedOnly` | setting |
+| `Setting_autoSeasonSkipLowMojo` | setting |
+| `Setting_autoSeasonPreferLowMojo` | setting |
+| `Temp_SeasonHumanLikeRun` | session |
 | `Setting_autoSeasonCollect` | setting |
 | `Setting_autoSeasonCollectAll` | setting |
 | `Setting_autoSeasonCollectablesList` | setting |

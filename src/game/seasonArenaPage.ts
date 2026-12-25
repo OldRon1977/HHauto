@@ -48,6 +48,16 @@ export function clearFightButton(card: JQuery<HTMLElement>): JQuery<HTMLElement>
     return button;
 }
 
+/** The tier the player is on. */
+export function readTier(): number {
+    return Number($('#tier_indicator').text());
+}
+
+/** The data of the girl slots on an opponent's card, as the page writes it. */
+export function readGirlRewards(card: JQuery<HTMLElement>): string[] {
+    return $(".slot.girl_ico[data-rewards]", card).map((_index, slot) => $(slot).attr('data-rewards') || '').get();
+}
+
 /** The icons of the chances to win the script has put on the page. */
 export function findScoreIcons(): JQuery<HTMLElement> {
     return $("div.matchRatingNew img#powerLevelScouter");

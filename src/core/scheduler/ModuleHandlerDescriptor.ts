@@ -5,6 +5,14 @@
 import type { GetText } from "../feature/GetText";
 import type { AutoLoopContext } from "./AutoLoopContext";
 
+/**
+ * What a run of a block says about the slot. true: busy, the script has acted
+ * (also the meaning of no result). false: nothing to do. The words:
+ * - "keepSlot": not busy, but the block goes on next tick, before any other.
+ * - "releaseSlot": the block has acted and gives the slot up all the same.
+ */
+export type BlockResult = boolean | void | "keepSlot" | "releaseSlot";
+
 /** A simple module's handler, turned into a pipeline block by fromDescriptor */
 export interface ModuleHandlerDescriptor {
     /** Display name for log output */
@@ -14,7 +22,7 @@ export interface ModuleHandlerDescriptor {
     /** Guard: all conditions that must be true for this handler to execute. Only reads the context. */
     isReady(context: AutoLoopContext): boolean;
     /** The actual module call. Only reads the context; the caller writes the result into it. */
-    execute(context: AutoLoopContext, getText: GetText, getTooltip: GetText): boolean | void | Promise<boolean | void>;
+    execute(context: AutoLoopContext, getText: GetText, getTooltip: GetText): BlockResult | Promise<BlockResult>;
     /** Whether isAutoLoopActive() must be true (default: true) */
     requiresAutoLoop?: boolean;
     /** Whether canCollectCompetitionActive must be true (default: false) */

@@ -39,7 +39,6 @@ import { loveRaids } from "../features/loveRaids/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
-import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LeagueHelper } from "../Module/League";
@@ -149,10 +148,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoSalary","elementText"), getTimeLeft('nextSalaryTime'));
         }
-        if (ConfigHelper.getHHScriptVars('isEnabledSeason',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSeason) =="true")
-        {
-            Tegzd += Season.getPinfo();
-        }
+        Tegzd += season.renderStatusRows(getLabelText);
         // A running season target shows its count whether autoSeason is on or not.
         Tegzd += SeasonTarget.getPinfo();
         Tegzd += renderTimerRow(season.timerRow);

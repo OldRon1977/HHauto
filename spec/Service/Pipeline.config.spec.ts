@@ -111,7 +111,6 @@ jest.mock('../../src/game/PageNavigationService', () => ({
 }));
 
 import { _resetQuestIdleCacheForTests, pipeline } from '../../src/Service/Pipeline.config';
-import { Season } from '../../src/Module/Events/Season';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
 import { getStoredValue, setStoredValue, deleteStoredValue } from '../../src/core/storage/storage';
 import { AutoLoopContext } from '../../src/core/scheduler/AutoLoopContext';
@@ -972,7 +971,6 @@ describe('Pipeline.config', () => {
     // navigation per raid fight, quest ticks between season fights). The fix
     // returns repeat:true while a fight session is ongoing so the scheduler
     // keeps the slot (gate-hold-return, persisted across reloads).
-    const seasonHandler = pipeline.find(h => h.name === 'handleSeason')!;
     const leagueHandler = pipeline.find(h => h.name === 'handleLeague')!;
     const TimerMock = jest.requireMock('../../src/core/timers/timers') as Record<string, jest.Mock>;
     const LeagueMock = jest.requireMock('../../src/Module/League').LeagueHelper as Record<string, jest.Mock>;
@@ -986,97 +984,6 @@ describe('Pipeline.config', () => {
       TimerMock.getSecondsLeft.mockReturnValue(-1);
       LeagueMock.isTimeToFight.mockReturnValue(true);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-    });
-
-    it('handleSeason repeats after launching a fight', async () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(true);
-      jest.spyOn(Season, 'run').mockResolvedValue(true);
-      const result = await seasonHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true, repeat: true });
-    });
-
-    it('handleSeason completes when the fight could not be launched', async () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(true);
-      jest.spyOn(Season, 'run').mockResolvedValue(false);
-      const result = await seasonHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true });
-    });
-
-    it('handleSeason holds the slot during the short inter-fight pause', async () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(5);
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-      const ctx = makeCtx({ currentPage: 'pagesIDHome' });
-      const result = await seasonHandler.steps[0].fn(ctx);
-      expect(result).toEqual({ ok: true, repeat: true });
-      expect(ctx.lastActionPerformed).toBe('season');
-    });
-
-    it('handleSeason does not hold the pause slot on the season battle page', async () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(5);
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-      const ctx = makeCtx({ currentPage: 'pagesIDSeasonBattle' });
-      const result = await seasonHandler.steps[0].fn(ctx);
-      expect(result).toEqual({ ok: true });
-    });
-
-    it('handleSeason does not hold the pause slot on the new pvp-arena battle page', async () => {
-      // Season fights land on /pvp-arena.html since July 2026; the slot must
-      // be released there too so handleGenericBattle can take over the result.
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(5);
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-      const ctx = makeCtx({ currentPage: 'pagesIDPvpArena' });
-      const result = await seasonHandler.steps[0].fn(ctx);
-      expect(result).toEqual({ ok: true });
-    });
-
-    it('handleSeason precondition stays true during the inter-fight pause', () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(5);
-      getStoredValueMock.mockReturnValue('true');
-      const ctx = makeCtx({ canCollectCompetitionActive: true });
-      expect(seasonHandler.precondition(ctx)).toBe(true);
-    });
-
-    it('handleSeason precondition releases once only a long timer remains', () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(1800);
-      getStoredValueMock.mockReturnValue('true');
-      const ctx = makeCtx({ canCollectCompetitionActive: true });
-      expect(seasonHandler.precondition(ctx)).toBe(false);
-    });
-
-    it('handleSeason arms a short retry timer when blocked only by a missing booster', async () => {
-      // Regression: season blocked purely by a missing booster used to get
-      // the same 15-17 min "wait for energy" timer as every other reason to
-      // wait, even though handleAutoEquipBoosters typically fixes a missing
-      // booster within seconds. Expect a short (60-120s) retry instead.
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      jest.spyOn(Season, 'isBlockedOnlyByMissingBooster').mockReturnValue(true);
-      TimerMock.getSecondsLeft.mockReturnValue(-1); // not in the inter-fight pause
-      TimerMock.checkTimer.mockReturnValue(true); // nextSeasonTime expired
-      const result = await seasonHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true });
-      expect(TimerMock.setTimer).toHaveBeenCalledWith('nextSeasonTime', expect.any(Number));
-      const armedSeconds = TimerMock.setTimer.mock.calls.find(call => call[0] === 'nextSeasonTime')![1];
-      expect(armedSeconds).toBeGreaterThanOrEqual(60);
-      expect(armedSeconds).toBeLessThanOrEqual(120);
-    });
-
-    it('handleSeason keeps the long timer when not blocked only by a missing booster', async () => {
-      jest.spyOn(Season, 'isTimeToFight').mockReturnValue(false);
-      jest.spyOn(Season, 'isBlockedOnlyByMissingBooster').mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(-1);
-      TimerMock.checkTimer.mockReturnValue(true);
-      const gameVarsMock = jest.requireMock('../../src/game/gameVars') as { getHHVars: jest.Mock };
-      gameVarsMock.getHHVars.mockReturnValue(0); // next_refresh_ts === 0 branch
-      const result = await seasonHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true });
-      const armedSeconds = TimerMock.setTimer.mock.calls.find(call => call[0] === 'nextSeasonTime')![1];
-      expect(armedSeconds).toBeGreaterThanOrEqual(15 * 60);
-      expect(armedSeconds).toBeLessThanOrEqual(17 * 60);
     });
 
     it('handleLeague repeats while no stop timer was armed', async () => {

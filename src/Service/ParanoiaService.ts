@@ -17,7 +17,6 @@ import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
-import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
@@ -109,8 +108,8 @@ export class ParanoiaService {
                     logHHAuto('Season auto is on but Season focus restricts fights, no spending kisses.')
                 } else {
                 maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.kiss.next_refresh_ts'))) / Number(getHHVars('Hero.energies.kiss.seconds_per_point')));
-                currentEnergy = Season.getEnergy();
-                maxEnergy = Season.getEnergyMax();
+                currentEnergy = readEnergy('kiss');
+                maxEnergy = readEnergyCap('kiss');
                 totalPointsEndParanoia = currentEnergy + maxPointsDuringParanoia;
                 //if point refreshed during paranoia would go above max
                 if (totalPointsEndParanoia >= maxEnergy) {

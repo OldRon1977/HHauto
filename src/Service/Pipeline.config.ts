@@ -30,7 +30,6 @@ import { GenericBattle } from "../Module/GenericBattle";
 import { Troll } from "../Module/Troll";
 import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
-import { Season } from "../Module/Events/Season";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
@@ -40,7 +39,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
-import { checkTimer, setTimer, getSecondsLeft } from "../core/timers/timers";
+import { checkTimer, setTimer } from "../core/timers/timers";
 import { chooseEventToVisit } from "../mechanics/eventRegistry";
 import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
@@ -185,8 +184,10 @@ function fromDescriptor(
           logHHAuto(descriptor.name);
           const result = await descriptor.execute(ctx,
             (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
-          ctx.busy = typeof result === 'boolean' ? result : true;
+          ctx.busy = result === 'keepSlot' ? false : typeof result === 'boolean' ? result : true;
           ctx.lastActionPerformed = descriptor.action;
+          if (result === 'keepSlot') return { ok: true, repeat: true };
+          if (result === 'releaseSlot') return { ok: true, done: true };
           return { ok: true };
         } catch (err) {
           return { ok: false, reason: String(err), retryable: true };
@@ -1152,83 +1153,7 @@ const handleQuest: HandlerConfig = {
   }],
 };
 
-// True while Season.run's short inter-fight pause is running: after launching
-// a fight it arms nextSeasonTime with ~5s (see Season.run "Going to crush"
-// path). The genuine session-stop timers are 15-35 minutes, so anything this
-// short is a pause BETWEEN fights of one session, not a session end.
-// Used for the slot-hold below (issue #1796).
-function seasonInterFightPause(): boolean {
-  const left = getSecondsLeft('nextSeasonTime');
-  return left > 0 && left <= 15;
-}
-
-const handleSeason: HandlerConfig = {
-  name: 'handleSeason',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledSeason', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoSeason) !== 'true') return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'season') return false;
-    // The inter-fight pause keeps the block eligible so a held run survives
-    // the ~5s between two fights (issue #1796: releasing here opened a
-    // one-tick window in which other blocks navigated away mid-session).
-    if (!Season.isTimeToFight() && !checkTimer('nextSeasonTime') && !seasonInterFightPause()) return false;
-    return true;
-  },
-  steps: [{
-    name: 'seasonBattleOrTimer',
-    fn: async (ctx) => {
-      try {
-        if (Season.isTimeToFight()) {
-          logHHAuto('Time to fight in Season.');
-          ctx.busy = await Season.run();
-          ctx.lastActionPerformed = 'season';
-          // Slot-hold (issue #1796): a fight was launched -- keep the run so
-          // the season session continues fight after fight. The continuation
-          // re-checks the precondition; a genuine session end (energy below
-          // threshold, max tier, no opponent) arms a long timer and falls
-          // through to run completion below.
-          if (ctx.busy) return { ok: true, repeat: true };
-        } else if (seasonInterFightPause()
-            && ctx.currentPage !== ConfigHelper.getHHScriptVars('pagesIDSeasonBattle')
-            && ctx.currentPage !== ConfigHelper.getHHScriptVars('pagesIDPvpArena')) {
-          // Wait in-slot through the short pause between two fights instead
-          // of completing the run: completion starts the 2s minInterval
-          // cool-down, and that one-tick window is exactly where other
-          // blocks interleave (#1796). On the battle page the
-          // slot is NOT held so the battle-result handling keeps its turn.
-          ctx.lastActionPerformed = 'season';
-          return { ok: true, repeat: true };
-        } else if (checkTimer('nextSeasonTime')) {
-          if (getStoredValue(HHStoredVarPrefixKey + TK.SeasonHumanLikeRun) === 'true') {
-            setStoredValue(HHStoredVarPrefixKey + TK.SeasonHumanLikeRun, 'false');
-          }
-          if (Season.isBlockedOnlyByMissingBooster()) {
-            // handleAutoEquipBoosters fixes a missing booster within a couple
-            // of minutes, so arming the same
-            // 15-17 min "wait for energy" timer here just throws away
-            // fight time. Retry soon instead.
-            logHHAuto('Season blocked only by missing booster, retrying shortly.');
-            setTimer('nextSeasonTime', randomInterval(60, 120));
-          } else if (getHHVars('Hero.energies.kiss.next_refresh_ts') === 0) {
-            setTimer('nextSeasonTime', randomInterval(15 * 60, 17 * 60));
-          } else {
-            const next_refresh = getHHVars('Hero.energies.kiss.next_refresh_ts');
-            setTimer('nextSeasonTime', randomInterval(next_refresh + 10, next_refresh + 180));
-          }
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleSeason = fromFeature(season.blocks.fight);
 
 const handlePentaDrill = fromFeature(pentaDrill.blocks.fight);
 

@@ -1,4 +1,4 @@
-// act.ts -- claims the season rewards.
+// act.ts -- claims the season rewards. The fight is in fight.ts.
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";

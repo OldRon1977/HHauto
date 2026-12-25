@@ -24,7 +24,8 @@ import "../mechanics/championTimers";
 import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
-// Declares the stored list of equipped boosters.
+// Declares the stored list of equipped boosters and whether they are equipped
+// on their own.
 import "../mechanics/equippedBoosters";
 // Declares which event girls the player fights for, and the girls found.
 import "../mechanics/eventGirls";
@@ -111,7 +112,6 @@ defineState({
     key: SK.autoBuyBoostersFilter, kind: "setting", type: listType, default: ["B1:10", "B2:10", "B3:10", "B4:10"],
     menu: {},
 });
-defineState({ key: SK.autoEquipBoosters, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoEquipBoostersSlots, kind: "setting", type: listType, default: ["B1", "B2", "B3", "B4"], menu: {},
 });
@@ -206,23 +206,6 @@ defineState({
     key: SK.autoSalaryMinSalary, kind: "setting", type: numberType, default: 20000,
     menu: { hasThousandsSeparators: true, onNewValue: () => clearTimer('nextSalaryTime') },
 });
-defineState({
-    key: SK.autoSeason, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextSeasonTime') },
-});
-defineState({
-    key: SK.autoSeasonFocus, kind: "setting", type: oneOfType("off", "girl", "girlAndSkin"), default: "off",
-    menu: { elementId: "seasonFocusSelector" },
-});
-defineState({ key: SK.seasonDisplayPowerCalc, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoSeasonThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoSeasonRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoSeasonMaxTier, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoSeasonMaxTierNb, kind: "setting", type: numberType, default: 63, menu: {} });
-defineState({ key: SK.autoSeasonMaxTierHard, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoSeasonBoostedOnly, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoSeasonSkipLowMojo, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoSeasonPreferLowMojo, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoStats, kind: "setting", type: numberType, default: 500000000,
     menu: { hasThousandsSeparators: true },
@@ -458,7 +441,6 @@ defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
-defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });

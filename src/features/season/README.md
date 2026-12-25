@@ -1,18 +1,38 @@
 # Season
 
-Collects the tier rewards of the season. The fight is in
-`Module/Events/Season.ts`.
+Fights in the season while there are kisses to spend, and collects its tier
+rewards.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the three collect settings |
-| `read.ts` | the pass |
+| `state.ts` | the settings of the fight and the collecting, and whether a run is on |
+| `read.ts` | what the fight depends on, the girl reward of an opponent, the pass |
+| `decide.ts` | which opponent to fight, what a girl reward is |
+| `fight.ts` | the way to the fight, the waits, the return to the arena |
 | `act.ts` | the end of the season, the claims |
-| `ui.ts` | hidden claimed tiers, reward recap, time left on the home tile |
+| `ui.ts` | chances in the arena, status row, hidden claimed tiers, reward recap, time left on the home tile |
 | `feature.ts` | the manifest |
 
-The selectors are in `game/seasonPage.ts`.
+The selectors are in `game/seasonArenaPage.ts` and `game/seasonPage.ts`; when
+to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
 
+`nextSeasonTime` runs until the next look, about 5 s after a launched fight.
+
+- With a run threshold the script saves kisses up to it and then fights down to
+  the threshold. Kisses that would overflow during the rest are spent whatever
+  the timer, the thresholds and the booster say.
+- The block keeps its slot through the pause between two fights, except on the
+  battle page.
+- When only the booster is missing and the script equips boosters, it looks
+  again after 1 to 2 minutes, otherwise at the next kiss.
+- Green beats orange beats red. Green: most mojo, then most gains, then best
+  chance; after the last tier the chance comes first. Orange: best chance. Red:
+  most mojo, then best chance. "Low points" turns the mojo comparison around.
+- "Skip low mojo" waits half an hour when the chosen opponent is worth less than
+  8 mojo, but not after the last tier, not when the next kiss would be lost and
+  not with "Low points".
+- With the girl focus a fight needs a girl reward ("girl": not only her skin).
+  Without "MT hard" this does not apply below the highest tier.
 - The claim loop is its own: a click on a reward only selects it, the preview
   then shows it, and the button of the preview claims it. A reward is claimed
   when the preview shows its kind and tier and the kind is on the collect list;

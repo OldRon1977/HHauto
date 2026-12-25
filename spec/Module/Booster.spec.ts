@@ -3,8 +3,9 @@ import {
 } from '../../src/Module/Booster'
 import { HeroActions } from '../../src/Helper/HeroActions'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
-// Declares autoPantheonBoostedOnly; HHStoredVars does not import it for it.
+// Declare autoPantheonBoostedOnly and autoSeasonBoostedOnly; HHStoredVars does not import them.
 import '../../src/features/pantheon/state';
+import '../../src/features/season/state';
 import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
 import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equippedBoosters';
 import { safeReload } from '../../src/game/PageNavigationService';

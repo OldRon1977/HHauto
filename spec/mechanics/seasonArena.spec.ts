@@ -1,5 +1,6 @@
 import type { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 import { MockHelper } from "../testHelpers/MockHelpers";
+import { GREEN, leaveArena, ORANGE, RED, showArena } from "../testHelpers/SeasonArena";
 
 const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 
@@ -51,50 +52,6 @@ const readLog = () => {
 const readFollowedLink = () => /safeNavigateHref: (\S+) in/.exec(readLog())?.[1];
 
 const pageData = unsafeWindow as unknown as Record<string, unknown>;
-
-// The hero hits for 1000 and starts; 60 % of the hits are critical and do
-// 2000: 0.3 * 100 / (100 + 100) from the harmony, 0.45 from the stone girls.
-// Every opponent kills the hero with the first hit. So the ego decides:
-//   up to 1000  won for sure       green
-//   up to 2000  won by a critical  orange, 60 %
-//   above       lost               red
-const GREEN = 100;
-const ORANGE = 1500;
-const RED = 100_000;
-
-function fighter(ego: number, damage: number, critChance: number) {
-    const bonuses = { fire: 0, stone: critChance, sun: 0, water: 0 };
-    return {
-        damage, remaining_ego: ego, defense: 0, chance: 100,
-        team: {
-            theme_elements: [],
-            synergies: Object.entries(bonuses).map(([type, bonus_multiplier]) => ({ element: { type }, bonus_multiplier })),
-            girls: [{ skill_tiers_info: {} }],
-        },
-    };
-}
-
-interface Opponent { ego: number, mojo: number }
-
-const opponentCard = (id: number, mojo: number) => `
-    <div class="season_arena_opponent_container" data-opponent="${id}">
-        <div class="personal_info"><div class="player-name">Player_${id}</div></div>
-        <div class="slot_victory_points"><span class="amount">${mojo}</span></div>
-        <div class="player-panel-buttons"><div class="opponent_perform_button_container">
-            <a class="green_button_L btn_season_perform" href="/season-battle.html?id_opponent=${id}">Fight<span>1</span><i class="energy_kiss_icn kiss_icon_s"></i></a>
-        </div></div>
-    </div>`;
-
-/** The arena with the opponents 1000, 1001 and 1002. */
-function showArena(opponents: Opponent[], refreshButton = `<button id="refresh_villains" price="24"></button>`) {
-    MockHelper.mockDomain("www.hentaiheroes.com", "season-arena.html");
-    MockHelper.mockPage("season_arena", `<div id="tier_indicator">1</div>
-        <div class="opponents_arena">${opponents.map(({ mojo }, i) => opponentCard(1000 + i, mojo)).join("")}${refreshButton}</div>`);
-    pageData.hero_data = { ...fighter(10, 1000, 0.45), current_season_mojo: 500 };
-    pageData.season_mojo_s = 500;
-    pageData.opponents = opponents.map(({ ego }, i) =>
-        ({ player: { ...fighter(ego, 5000, 0), id_fighter: 1000 + i, nickname: `Player_${1000 + i}` } }));
-}
 
 const card = (id: number) => $(`[data-opponent=${id}]`);
 const readScore = (id: number) => card(id).find(".matchRatingNew").text();
@@ -158,11 +115,8 @@ describe("the season arena", () => {
         jest.clearAllTimers();
         jest.useRealTimers();
         jest.restoreAllMocks();
+        leaveArena();
         delete unsafeWindow.shared;
-        delete pageData.hero_data;
-        delete pageData.opponents;
-        delete pageData.season_mojo_s;
-        document.body.innerHTML = "";
         restoreLocation();
     });
 
@@ -272,7 +226,7 @@ describe("the season arena", () => {
         });
 
         it("cost 12 kobans when the button names no price", async () => {
-            showArena(THREE_REDS, "");
+            showArena(THREE_REDS, { refreshButton: "" });
             setKobans(1012);
             const { requests } = recordRequests();
             await loadPage().fight();
