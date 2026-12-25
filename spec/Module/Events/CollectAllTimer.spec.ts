@@ -127,7 +127,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
         localStorage.clear();
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
-        localStorage.setItem(HHStoredVarPrefixKey + SK.collectAllTimer, String(HOURS_BEFORE_END));
+        localStorage.setItem(HHStoredVarPrefixKey + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
         localStorage.setItem(HHStoredVarPrefixKey + mod.collectSetting, 'true');
         localStorage.setItem(HHStoredVarPrefixKey + mod.collectAllSetting, 'true');
         // A claim-all button and no tiers. Seasonal has no claim-all button

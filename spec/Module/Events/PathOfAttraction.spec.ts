@@ -101,7 +101,7 @@ describe("PathOfAttraction -- #1846", () => {
         // step that would reload the page.
         getRewardSpy = jest.spyOn(rewardPopup, "closeReloadingRewardPopup").mockResolvedValue(undefined);
         setSetting(SK.showClubButtonInPoa, "false");
-        setSetting(SK.collectAllTimer, "12");
+        setSetting("Setting_collectAllTimer", "12");
         setSetting(TK.poaManualCollectAll, "false");
     });
 
@@ -179,7 +179,7 @@ describe("PathOfAttraction -- #1846", () => {
 
         it("does not run automatic collect-all at 22 h with a 12 h threshold", async () => {
             renderPoaPage({ tiers: 26, claimableFreeTier: 3, timerText: "22h 0m" });
-            setSetting(SK.collectAllTimer, "12");
+            setSetting("Setting_collectAllTimer", "12");
 
             await PathOfAttraction.run();
             expect(collected()).toBe(false);
@@ -187,7 +187,7 @@ describe("PathOfAttraction -- #1846", () => {
 
         it("runs automatic collect-all at 2 h with a 12 h threshold", async () => {
             renderPoaPage({ tiers: 26, claimableFreeTier: 3, timerText: "2h 0m" });
-            setSetting(SK.collectAllTimer, "12");
+            setSetting("Setting_collectAllTimer", "12");
 
             await PathOfAttraction.run();
             expect(collected()).toBe(true);
@@ -271,7 +271,7 @@ describe("PathOfAttraction.parse -- the entry that survives the next tick", func
         // isEnabled and the assertions below would hold for the wrong reason.
         storeHaremSize(13);
         unsafeWindow.shared!.Hero = { infos: { questing: { id_world: 4 } } } as never;
-        setSetting(SK.collectAllTimer, "12");
+        setSetting("Setting_collectAllTimer", "12");
         setSetting(SK.autoPoACollectAll, "false");
     });
 

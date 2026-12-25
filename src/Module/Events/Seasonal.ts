@@ -18,7 +18,7 @@ import { RewardHelper } from "../../Helper/RewardHelper";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
-import { getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";

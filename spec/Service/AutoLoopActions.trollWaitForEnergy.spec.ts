@@ -27,7 +27,7 @@ jest.mock("../../src/game/ConfigHelper", () => ({
     ConfigHelper: { getHHScriptVars: jest.fn().mockReturnValue(undefined) },
 }));
 
-jest.mock("../../src/Helper/TimeHelper", () => ({
+jest.mock("../../src/mechanics/collectAllWindow", () => ({
     getLimitTimeBeforeEnd: jest.fn().mockReturnValue(0),
 }));
 

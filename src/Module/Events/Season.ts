@@ -21,7 +21,7 @@ import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { readRewardType } from "../../game/rewardSlot";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
 import { getTimeLeft } from "../../mechanics/timeLeft";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";

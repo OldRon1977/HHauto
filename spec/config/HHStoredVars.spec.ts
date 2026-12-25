@@ -34,7 +34,7 @@ describe("HHStoredVars isValid regexes", function () {
     });
 
     describe("collectAllTimer (valid domain 1-99 hours)", function () {
-        const entry = entryFor(SK.collectAllTimer);
+        const entry = entryFor("Setting_collectAllTimer");
 
         it("accepts 1-99", function () {
             const valid = ["1", "9", "10", "12", "99"];

@@ -15,7 +15,7 @@ import { RewardHelper } from "../../Helper/RewardHelper";
 import { closeReloadingRewardPopup } from "../../mechanics/rewardPopup";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt } from "../../game/timerText";
-import { getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";

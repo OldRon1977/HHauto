@@ -25,7 +25,7 @@ jest.mock("../../src/game/PageNavigationService", () => ({
 }));
 
 const LIST_KEY = HHStoredVarPrefixKey + SK.autoPoACollectablesList;
-const TIMER_KEY = HHStoredVarPrefixKey + SK.collectAllTimer;
+const TIMER_KEY = HHStoredVarPrefixKey + "Setting_collectAllTimer";
 
 function load(settings: Record<string, unknown>): void {
     document.body.innerHTML = '<p id="LoadConfError"></p>';

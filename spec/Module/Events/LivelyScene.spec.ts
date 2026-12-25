@@ -142,7 +142,7 @@ describe("LivelyScene -- #1857", () => {
         // "a reward was claimed" without driving a real claim.
         claimSpy = jest.spyOn(rewardPopup, "closeReloadingRewardPopup").mockResolvedValue(undefined);
         setSetting(SK.showRewardsRecap, "false");
-        setSetting(SK.collectAllTimer, "12");
+        setSetting("Setting_collectAllTimer", "12");
         setSetting(SK.autoLivelySceneEventCollect, "false");
         setSetting(SK.autoLivelySceneEventCollectAll, "false");
         setSetting(SK.autoLivelySceneEventCollectablesList, "null");
@@ -190,7 +190,7 @@ describe("LivelyScene -- #1857", () => {
         it("leaves the sweep closed while the event is outside the final window", async () => {
             renderLivelyScenePage([piece(2), piece(3)], "5h 0m");
             setSetting(SK.autoLivelySceneEventCollectAll, "true");
-            setSetting(SK.collectAllTimer, "1");
+            setSetting("Setting_collectAllTimer", "1");
 
             await LivelyScene.run();
 

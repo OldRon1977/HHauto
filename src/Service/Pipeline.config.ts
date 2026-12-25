@@ -41,7 +41,7 @@ import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
-import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";

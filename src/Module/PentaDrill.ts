@@ -16,7 +16,7 @@ import { readPentaDrillData, readPentaDrillOpponents } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { claimInTurn, pickTier } from "../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
-import { getLimitTimeBeforeEnd, collectAllDelay } from "../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, collectAllDelay } from "../mechanics/collectAllWindow";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";

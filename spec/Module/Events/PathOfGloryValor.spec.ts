@@ -89,7 +89,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
         // getLimitTimeBeforeEnd reads this as hours.
-        localStorage.setItem(HHStoredVarPrefixKey + SK.collectAllTimer, String(HOURS_BEFORE_END));
+        localStorage.setItem(HHStoredVarPrefixKey + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
         // No timer element on the page, so getRemainingTime() leaves whatever
         // each test set -- that is how the three cases below are controlled.
         document.body.innerHTML = '';

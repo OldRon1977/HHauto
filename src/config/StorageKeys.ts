@@ -239,7 +239,6 @@ export const SK = {
     autoAdsClick: "Setting_autoAdsClick",
     mousePause: "Setting_mousePause",
     mousePauseTimeout: "Setting_mousePauseTimeout",
-    collectAllTimer: "Setting_collectAllTimer",
     compactPowerPlace: "Setting_compactPowerPlace",
     saveDefaults: "Setting_saveDefaults",
     pipelineDiagnose: "Setting_pipelineDiagnose",  // [PIPE] verbose diagnostic logging toggle

@@ -38,6 +38,7 @@ read from the code.
 - `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
 - `src/core/log/debugMode.ts` -- declares `Temp_Debug`
 - `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
+- `src/mechanics/collectAllWindow.ts` -- declares `Setting_collectAllTimer`, also without a constant
 - `src/features/<name>/state.ts` -- declares the values of one feature, also without constants; `docs/map.md` lists them
 - `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
 
@@ -421,7 +422,6 @@ shown in the info panel as "Auto-Mystery").
 | `autoAdsClick` | `Setting_autoAdsClick` | `Storage()` | `Setting` | click and confirm the reward ads on the home page |
 | `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
-| `collectAllTimer` | `Setting_collectAllTimer` | `Storage()` | `Setting` | the collection timer |
 | `compactPowerPlace` | `Setting_compactPowerPlace` | `Storage()` | `Setting` | compact PoP |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 | `pipelineDiagnose` | `Setting_pipelineDiagnose` | `localStorage` | `Setting` | extra `[PIPE]` details per step in the log (off by default) |

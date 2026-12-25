@@ -16,6 +16,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Temp_autoLoop and Temp_autoLoopTimeMili, which many files still use
 // by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares how long before the end of an event everything is collected.
+import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
 // Declares the stored list of equipped boosters.
@@ -295,10 +297,6 @@ defineState({ key: SK.buyMythicCombat, kind: "setting", type: booleanType, defau
 defineState({ key: SK.buyMythicCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
-defineState({
-    key: SK.collectAllTimer, kind: "setting", type: numberType, default: 12, isValid: /^([1-9][0-9]|[1-9])$/,
-    menu: {},
-});
 defineState({
     key: SK.eventTrollOrder, kind: "setting", type: listType,
     default: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
