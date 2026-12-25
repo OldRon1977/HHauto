@@ -4,14 +4,15 @@
 // module manages fight scheduling, energy tracking, and automatic participation
 // in club champion rounds. Requires active club membership (see features/club).
 //
-// Depends on: mechanics/championTeam.ts (building the team), Quest.ts (energy)
+// Depends on: mechanics/championTeam.ts (building the team),
+//   mechanics/championTimers.ts (the timer, shared settings), Quest.ts (energy)
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { getPage } from "../game/PageHelper";
-import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
@@ -24,13 +25,13 @@ import {
 } from "../game/ajaxTracker";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { SK } from "../config/StorageKeys";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { buildTeamBeforeFight } from "../mechanics/championTeam";
 import {
-    decideAlignedClubChampionTimer,
-    decideNextClubChampionTime,
-} from './ClubChampion.pure';
+    clubChampionEnabled, isClubTicketLimitReached, setClubChampionTimer, waitForTickets,
+} from "../mechanics/championTimers";
+import { decideNextClubChampionTime } from './ClubChampion.pure';
 import { QuestHelper } from "./Quest";
 
 export class ClubChampion {
@@ -81,7 +82,7 @@ export class ClubChampion {
                     getStoredValue(HHStoredVarPrefixKey + SK.autoClubForceStart) === "true",
             });
             const nextClubChampionTime = randomInterval(decision.minTime, decision.maxTime);
-            ClubChampion._setTimer(nextClubChampionTime);
+            setClubChampionTimer(nextClubChampionTime);
             return noTimer;
         }
         return true;
@@ -104,11 +105,11 @@ export class ClubChampion {
 
     static resetTimerIfNeeded(): void{
         if ($('button[rel=perform].blue_button_L').length>0 && $('.champions-bottom__rest').length == 0
-            && getStoredValue(HHStoredVarPrefixKey+SK.autoClubChamp) === "true") {
+            && clubChampionEnabled.read()) {
             const champTimeLeft = getSecondsLeft('nextClubChampionTime');
             if (champTimeLeft > 60) {
                 logHHAuto("Club champion seems available, reduce next timer to 30-60s.");
-                ClubChampion._setTimer(randomInterval(30, 60));
+                setClubChampionTimer(randomInterval(30, 60));
             }
         }
     }
@@ -124,10 +125,10 @@ export class ClubChampion {
                 if($('.champions-bottom__rest').length > 0) {
                     logHHAuto('Girls are resting');
                     const restTime = ClubChampion.getRemainingRestTime();
-                    ClubChampion._setTimer(randomInterval(restTime + 10, restTime + 2*60));
+                    setClubChampionTimer(randomInterval(restTime + 10, restTime + 2*60));
                 } else {
                     logHHAuto('Something is wrong!');
-                    ClubChampion._setTimer(randomInterval(15*60, 17*60));
+                    setClubChampionTimer(randomInterval(15*60, 17*60));
                 }
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
                 return true;
@@ -146,12 +147,7 @@ export class ClubChampion {
                 if ( TCount==0)
                 {
                     logHHAuto("No tickets!");
-                    const nextTime = randomInterval(3600, 4000);
-                    if (getStoredValue(HHStoredVarPrefixKey+SK.autoChamps) ==="true") {
-                        // No ticket for boths
-                        setTimer('nextChampionTime', nextTime);
-                    }
-                    setTimer('nextClubChampionTime', nextTime);
+                    waitForTickets("clubChampion");
                     return false;
                 }
                 else
@@ -164,7 +160,7 @@ export class ClubChampion {
                     {
                         logHHAuto("Using ticket");
                         $('button[rel=perform].blue_button_L').trigger('click');
-                        ClubChampion._setTimer(randomInterval(15*60, 17*60));
+                        setClubChampionTimer(randomInterval(15*60, 17*60));
                     }
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDClub"));
                     return true;
@@ -173,7 +169,7 @@ export class ClubChampion {
         }
         else if (page==ConfigHelper.getHHScriptVars("pagesIDClub"))
         {
-            deleteStoredValue(HHStoredVarPrefixKey+TK.clubChampLimitReached);
+            isClubTicketLimitReached.clear();
             logHHAuto('on clubs');
             const onChampTab = $("div.club-champion-members-challenges:visible").length === 1;
             if (!onChampTab) {
@@ -217,7 +213,7 @@ export class ClubChampion {
                 else
                 {
                     logHHAuto("Max tickets to use on Club Champ reached.");
-                    setStoredValue(HHStoredVarPrefixKey+TK.clubChampLimitReached, "true");
+                    isClubTicketLimitReached.write(true);
                     setTimer('nextClubChampionTime', randomInterval(4*60*60, 5*60*60));
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
                     return false;
@@ -232,22 +228,5 @@ export class ClubChampion {
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDClub"));
             return true;
         }
-    }
-
-    /**
-     *
-     * @param {number} nextClubChampionTime
-     * @private
-     */
-    static _setTimer(nextClubChampionTime: number): void {
-        const aligned = decideAlignedClubChampionTimer({
-            proposedTime: nextClubChampionTime,
-            champTimeLeft: getSecondsLeft('nextChampionTime'),
-            autoChamps:
-                getStoredValue(HHStoredVarPrefixKey + SK.autoChamps) === "true",
-            autoChampAlignTimer:
-                getStoredValue(HHStoredVarPrefixKey + SK.autoChampAlignTimer) === "true",
-        });
-        setTimer('nextClubChampionTime', aligned);
     }
 }

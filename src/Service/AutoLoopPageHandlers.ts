@@ -22,7 +22,7 @@ import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { LeagueOpponentSnapshot } from './LeagueOpponentSnapshot';
 import { Booster } from "../Module/Booster";
-import { Champion } from "../Module/Champion";
+import { champion } from "../features/champion/feature";
 import { club } from "../features/club/feature";
 import { ClubChampion } from "../Module/ClubChampion";
 import { showTeamTools } from "../mechanics/championTeam";
@@ -379,10 +379,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             seasonal.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsMap"):
-            if (getStoredValue(HHStoredVarPrefixKey+SK.autoChamps) ==="true") {
-                Champion.findNextChamptionTime = callItOnce(Champion.findNextChamptionTime);
-                setTimeout(Champion.findNextChamptionTime,500);
-            }
+            setTimeout(() => { champion.onPage(); }, 500);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsPage"):
             showTeamTools((labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));

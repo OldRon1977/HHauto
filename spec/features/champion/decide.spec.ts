@@ -2,20 +2,14 @@ import {
     ChampionTimerEntry,
     decideNextChampionTime,
     isEventGirlAvailableOnLockedStage,
-} from "../../src/Module/Champion.pure";
+} from "../../../src/features/champion/decide";
 
 /**
- * Pure-function tests for the champion timer scan.
+ * Pure-function tests for the champion timer scan. What becomes of its result
+ * is in feature.spec.ts.
  *
- * The scan returns a deterministic (minTime, minTimeEnded) tuple. The
- * impure adapter in Champion.findNextChamptionTime feeds that tuple into
- * randomInterval and the timer helper -- those layers stay impure on
- * purpose, so this spec stops at the deterministic boundary.
- *
- * Naming oddity preserved from the original code: minTime holds the
- * LARGEST entry below 1800s, not the smallest. minTimeEnded holds the
- * largest known positive timer overall. The pure function is bit-for-bit
- * compatible with the original loop, including this contract.
+ * Despite its name minTime holds the LARGEST entry below 1800s, not the
+ * smallest. minTimeEnded holds the largest known positive timer overall.
  */
 describe("decideNextChampionTime", () => {
     const entry = (overrides: Partial<ChampionTimerEntry>): ChampionTimerEntry => ({
@@ -140,13 +134,12 @@ describe("decideNextChampionTime", () => {
 
 
 /**
- * Availability gate for the event-girl timer=0 force in getChampionListFromMap.
+ * Whether a champion counts as ready for an event girl.
  *
- * Regression guard for issue #1771: forcing timer=0 for a champion that merely
- * appears in the event-girl snapshot -- without checking the girl is still on
- * the first locked stage -- made the timer scan flag a phantom-ready champion.
- * doChampionStuff then refused the fight and nextChampionTime was re-armed
- * every tick, producing an endless home<->champions-map navigation loop.
+ * Regression guard for issue #1771: a champion who merely appears among the
+ * stored event girls, without the girl still being on the first locked stage,
+ * must not count as ready. The block refuses the fight, and with the timer at
+ * "now" the script goes back and forth between home and the map.
  */
 describe("isEventGirlAvailableOnLockedStage", () => {
     it("returns false when the parsed locked stage is null", () => {

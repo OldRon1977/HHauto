@@ -18,6 +18,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares how the team against a champion is built.
 import "../mechanics/championTeam";
+// Declares the switches of both champions and what their timers depend on.
+import "../mechanics/championTimers";
 // Declares how long before the end of an event everything is collected.
 import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
@@ -114,25 +116,7 @@ defineState({
 defineState({
     key: SK.autoEquipMythicBooster, kind: "setting", type: listType, default: [], isValid: MYTHIC_LIST_RE, menu: {},
 });
-defineState({
-    key: SK.autoChamps, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextChampionTime') },
-});
-defineState({ key: SK.autoChampAlignTimer, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoChampsForceStart, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextChampionTime') },
-});
-defineState({
-    key: SK.autoChampsFilter, kind: "setting", type: listType, default: ["1", "2", "3", "4", "5", "6"],
-    menu: { onNewValue: () => clearTimer('nextChampionTime') },
-});
-defineState({ key: SK.autoChampsUseEne, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({
-    key: SK.autoClubChamp, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextClubChampionTime') },
-});
 defineState({ key: SK.autoClubChampMax, kind: "setting", type: numberType, default: 999, menu: {} });
 defineState({
     key: SK.autoClubForceStart, kind: "setting", type: booleanType, default: false,
@@ -289,7 +273,6 @@ defineState({
 });
 defineState({ key: SK.autoTrollThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoTrollRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoChampsForceStartEventGirl, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.buyCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.buyCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
 defineState({ key: SK.buyMythicCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
@@ -484,7 +467,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.clubChampLimitReached, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.trollWithGirls, kind: "cache", type: trollCountsType });
 defineState({ key: TK.haveAff, kind: "cache", type: numberType });
 defineState({ key: TK.haveExp, kind: "cache", type: numberType });

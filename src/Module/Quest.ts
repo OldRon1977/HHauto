@@ -6,7 +6,7 @@
 // quest energy when configured to do so. Tracks quest completion and manages
 // the quest page navigation.
 //
-// Used by: Module/Champion.ts, Module/ClubChampion.ts, Service/AutoLoop.ts and others
+// Used by: Service/Pipeline.config.ts, Module/ClubChampion.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";

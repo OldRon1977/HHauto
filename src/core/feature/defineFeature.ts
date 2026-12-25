@@ -7,6 +7,9 @@
 // A field gets in here with the first feature that needs it, and with the
 // place that reads it. A field nobody reads would look like a working hook.
 import type { ModuleHandlerDescriptor } from "../scheduler/ModuleHandlerDescriptor";
+import type { GetText } from "./GetText";
+
+export type { GetText };
 
 /** A block of the pipeline with a single step. */
 export interface FeatureBlock extends ModuleHandlerDescriptor {
@@ -23,9 +26,6 @@ export interface TimerRow {
     timer: string;
     isShown: () => boolean;
 }
-
-/** The text of a label in the player's language, by its id in the language files. */
-export type GetText = (labelId: string) => string;
 
 export interface FeatureDeclaration {
     /** The name of the folder under features/. */

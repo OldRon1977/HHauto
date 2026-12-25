@@ -21,11 +21,13 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
+import { clubChampionEnabled } from "../mechanics/championTimers";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
 import { bossBang } from "../features/bossBang/feature";
 import { bundles } from "../features/bundles/feature";
+import { champion } from "../features/champion/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { mythicEvent } from "../features/mythicEvent/feature";
@@ -168,11 +170,8 @@ export function updateData() {
         {
             Tegzd += LeagueHelper.getPinfo();
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledChamps",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoChamps) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("autoChampsTitle","elementText"), getTimeLeft('nextChampionTime'));
-        }
-        if (ConfigHelper.getHHScriptVars("isEnabledClubChamp",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoClubChamp) =="true")
+        Tegzd += renderTimerRow(champion.timerRow);
+        if (ConfigHelper.getHHScriptVars("isEnabledClubChamp",false) && clubChampionEnabled.read())
         {
             Tegzd += pInfoRow(getTextForUI("pinfoClubChamp","elementText"), getTimeLeft('nextClubChampionTime'));
         }

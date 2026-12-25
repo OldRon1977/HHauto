@@ -25,6 +25,19 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
 | `Setting_autoFreeBundlesCollect` | setting |
 | `Setting_autoFreeBundlesCollectablesList` | setting |
 
+## champion
+
+Fights the champions while there are tickets, and buys tickets with quest energy.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoChampsFilter` | setting |
+| `Setting_autoChampsForceStart` | setting |
+| `Setting_autoChampsForceStartEventGirl` | setting |
+| `Setting_autoChampsUseEne` | setting |
+
 ## club
 
 Switches club champions off without a club and tidies the buttons of their tab on the club page.

@@ -190,8 +190,5 @@ describe("Club Champion module", function () {
         });
     });
 
-    // _setTimer alignment: covered spy-free by ClubChampion.pure.spec.ts
-    // (decideAlignedClubChampionTimer, nine cases including the strict
-    // boundaries). The adapter wrapper was removed in the spec triage
-    // (2026-08).
+    // Aligning the timer with that of the champions: spec/mechanics/championTimers.spec.ts.
 });

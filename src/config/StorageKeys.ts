@@ -58,16 +58,7 @@ export const SK = {
     autoBuyMythicTrollNumber: "Setting_autoBuyMythicTrollNumber",
     autoBuyLoveRaidTrollNumber: "Setting_autoBuyLoveRaidTrollNumber",
 
-    // Champion
-    autoChamps: "Setting_autoChamps",
-    autoChampsFilter: "Setting_autoChampsFilter",
-    autoChampsForceStart: "Setting_autoChampsForceStart",
-    autoChampsForceStartEventGirl: "Setting_autoChampsForceStartEventGirl",
-    autoChampsUseEne: "Setting_autoChampsUseEne",
-    autoChampAlignTimer: "Setting_autoChampAlignTimer",
-
     // Club Champion
-    autoClubChamp: "Setting_autoClubChamp",
     autoClubChampMax: "Setting_autoClubChampMax",
     autoClubForceStart: "Setting_autoClubForceStart",
 
@@ -297,9 +288,6 @@ export const TK = {
     // Events
     lastNavTarget: "Temp_lastNavTarget",        // session: {page,tab,at} the last navigation sent (#1925)
     raidGirls: "Temp_raidGirls",
-
-    // Champion
-    clubChampLimitReached: "Temp_clubChampLimitReached",
 
     // League
     LeagueHumanLikeRun: "Temp_LeagueHumanLikeRun",

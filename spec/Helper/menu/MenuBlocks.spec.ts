@@ -9,6 +9,7 @@ import { HHStoredVarPrefixKey, HHStoredVars } from '../../../src/config/HHStored
 // Declares switches itself; HHStoredVars does not import it for them.
 import '../../../src/features/bossBang/state';
 import '../../../src/features/bundles/state';
+import '../../../src/features/champion/state';
 import '../../../src/features/contest/state';
 import '../../../src/features/dailyGoals/state';
 import '../../../src/features/doublePenetration/state';

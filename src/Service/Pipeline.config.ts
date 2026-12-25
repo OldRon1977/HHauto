@@ -15,7 +15,7 @@ import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { pantheon } from "../features/pantheon/feature";
-import { Champion } from "../Module/Champion";
+import { champion } from "../features/champion/feature";
 import { ClubChampion } from "../Module/ClubChampion";
 import { seasonal } from "../features/seasonal/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
@@ -37,7 +37,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
-import { readLoadedHero } from "../game/HeroHelper";
+import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
@@ -47,8 +47,7 @@ import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
-import { safeReload } from "../game/PageNavigationService";
-import { getHHAjax } from "../game/ajax";
+import { clubChampionEnabled } from "../mechanics/championTimers";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { chooseRaid, chooseStarRaid, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -185,7 +184,8 @@ function fromDescriptor(
       fn: async (ctx): Promise<StepResult> => {
         try {
           logHHAuto(descriptor.name);
-          const result = await descriptor.execute(ctx);
+          const result = await descriptor.execute(ctx,
+            (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
           ctx.busy = typeof result === 'boolean' ? result : true;
           ctx.lastActionPerformed = descriptor.action;
           return { ok: true };
@@ -500,20 +500,13 @@ const handleKobanAds = fromDescriptor({
     && AdsService.hasAdWork(),
 });
 
-const handleChampion = fromDescriptor({
-  name: "Time to check on champions!",
-  action: "champion",
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledChamps", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoChamps) === "true"
-    && checkTimer('nextChampionTime'),
-  execute: () => Champion.doChampionStuff(),
-}, { minIntervalMs: 5_000, handlerName: "handleChampion" });
+const handleChampion = fromFeature(champion.blocks.fight);
 
 const handleClubChampion = fromDescriptor({
   name: "Time to check on club champion!",
   action: "clubChampion",
   isReady: () => ConfigHelper.getHHScriptVars("isEnabledClubChamp", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoClubChamp) === "true"
+    && clubChampionEnabled.read()
     && checkTimer('nextClubChampionTime'),
   execute: () => ClubChampion.doClubChampionStuff(),
 }, { minIntervalMs: 5_000, handlerName: "handleClubChampion" });
@@ -1290,64 +1283,9 @@ const handlePentaDrill: HandlerConfig = {
 
 const handlePantheon = fromFeature(pantheon.block);
 
-const handleChampionTicket: HandlerConfig = {
-  name: 'handleChampionTicket',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledChamps', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoChampsUseEne) !== 'true') return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'champion') return false;
-    const energy = QuestHelper.getEnergy();
-    const ticketPrice = ConfigHelper.getHHScriptVars('CHAMP_TICKET_PRICE') as number;
-    if (energy < ticketPrice) return false;
-    if (energy <= Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold))) return false;
-    return true;
-  },
-  steps: [{
-    name: 'buyChampionTicket',
-    fn: async (ctx) => {
-      try {
-        // Not getHero(): that one also restarts the loop when the hero is
-        // missing, and this step reports a retryable failure instead.
-        const Hero = readLoadedHero();
-        if (!Hero) return { ok: false, reason: 'Hero unavailable', retryable: true };
-        function buyTicket() {
-          const params = {
-            action: 'champion_buy_ticket',
-            currency: 'energy_quest',
-            amount: '1',
-          };
-          logHHAuto('Buying ticket with energy');
-          getHHAjax()!(params, function (data: { hero_changes: Record<string, unknown> }) {
-            Hero!.updates(data.hero_changes);
-            // Route the post-purchase reload through safeReload so any
-            // in-flight game AJAX gets to finish before the URL change.
-            safeReload();
-          });
-        }
-        // Set autoLoop=false BEFORE the setTimeout window so concurrent
-        // AutoLoop ticks during the 800-1600ms wait cannot start a second
-        // champion_buy_ticket AJAX. The safeReload() inside the AJAX
-        // callback later sets autoLoop=false a second time -- the
-        // second write is idempotent and serves the separate purpose of
-        // suppressing ticks during the reload itself.
-        setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, 'false');
-        logHHAuto('setting autoloop to false');
-        ctx.busy = true;
-        setTimeout(buyTicket, randomInterval(800, 1600));
-        ctx.lastActionPerformed = 'champion';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+// The energy the player keeps for the quests is a setting of theirs.
+const handleChampionTicket = fromFeature(champion.blocks.buyTicket, () =>
+  QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)));
 
 const handleSeasonCollect: HandlerConfig = {
   name: 'handleSeasonCollect',

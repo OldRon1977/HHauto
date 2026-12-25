@@ -176,7 +176,7 @@ describe("storage migration -- stored value shapes", () => {
     it.each<[string, "localStorage" | "sessionStorage", string, string, unknown]>([
         ["boolean", "localStorage", SK.master, "true", true],
         ["integer", "localStorage", SK.autoAff, "123000000", 123000000],
-        ["semicolon list", "localStorage", SK.autoChampsFilter, "2;4;6", ["fallback"]],
+        ["semicolon list", "localStorage", SK.autoEquipBoostersSlots, "B1;B2;B4", ["fallback"]],
         ["empty JSON array", "localStorage", SK.autoSeasonCollectablesList, "[]", []],
         ["paranoia settings", "localStorage", SK.paranoiaSettings, PARANOIA, ["fallback"]],
         ["sessionStorage entry", "sessionStorage", TK.sandalwoodMaxUsages, "7", 7],

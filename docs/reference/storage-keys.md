@@ -172,22 +172,10 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoBuyMythicTrollNumber` | `Setting_autoBuyMythicTrollNumber` | `Storage()` | `Setting` | auto-buy mythic count |
 | `autoBuyLoveRaidTrollNumber` | `Setting_autoBuyLoveRaidTrollNumber` | `Storage()` | `Setting` | auto-buy love raid count |
 
-### Champion
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoChamps` | `Setting_autoChamps` | `Storage()` | `Setting` | champion enabled |
-| `autoChampsFilter` | `Setting_autoChampsFilter` | `Storage()` | `Setting` | the champion filter |
-| `autoChampsForceStart` | `Setting_autoChampsForceStart` | `Storage()` | `Setting` | force the start |
-| `autoChampsForceStartEventGirl` | `Setting_autoChampsForceStartEventGirl` | `Storage()` | `Setting` | force the start for an event girl |
-| `autoChampsUseEne` | `Setting_autoChampsUseEne` | `Storage()` | `Setting` | use energy |
-| `autoChampAlignTimer` | `Setting_autoChampAlignTimer` | `Storage()` | `Setting` | align the timer |
-
 ### Club Champion
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoClubChamp` | `Setting_autoClubChamp` | `Storage()` | `Setting` | club champion enabled |
 | `autoClubChampMax` | `Setting_autoClubChampMax` | `Storage()` | `Setting` | max fights |
 | `autoClubForceStart` | `Setting_autoClubForceStart` | `Storage()` | `Setting` | force the start |
 
@@ -465,12 +453,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `lastNavTarget` | `Temp_lastNavTarget` | `sessionStorage` | `Temp` | the page id, the `tab` argument and the time of the last navigation the script sent; the next page load compares it with where it landed |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
-
-### Champion
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `clubChampLimitReached` | `Temp_clubChampLimitReached` | `sessionStorage` | `Temp` | the club limit is reached |
 
 ### League
 

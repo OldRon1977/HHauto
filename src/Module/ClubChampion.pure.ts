@@ -1,25 +1,15 @@
 // ClubChampion.pure.ts -- Pure decision logic for the club-champion auto module.
 //
-// Extracted from ClubChampion.updateClubChampionTimer and
-// ClubChampion._setTimer so the range selection and timer alignment can be
-// unit-tested without DOM access, jQuery, randomInterval, or the timer
-// helper.
+// decideNextClubChampionTime maps the scraped "seconds to next timer" plus the
+// autoClubForceStart setting onto the [min, max] window the impure adapter
+// then feeds into randomInterval. The girl-reward substitution is deliberately
+// NOT modelled here -- it happens at the DOM-scrape boundary
+// (getNextClubChampionTimer) and feeds a pre-substituted secsToNextTimer into
+// this function. That keeps the pure layer uniform: input is one number,
+// output is one window.
 //
-// Two decisions live here:
-//
-// 1. decideNextClubChampionTime maps the scraped "seconds to next timer"
-//    plus the autoClubForceStart setting onto the [min, max] window the
-//    impure adapter then feeds into randomInterval. The girl-reward
-//    substitution is deliberately NOT modelled here -- it happens at the
-//    DOM-scrape boundary (getNextClubChampionTimer) and feeds a
-//    pre-substituted secsToNextTimer into this function. That keeps the
-//    pure layer uniform: input is one number, output is one window.
-//
-// 2. decideAlignedClubChampionTimer is the alignment branch of _setTimer: if both autoChamps and autoChampAlignTimer are on AND
-//    both timers fall into the alignment window, return max(proposed,
-//    champTimeLeft); otherwise return the proposed value untouched.
-//
-// The thresholds (>7200, >10, <1200) are strict comparisons.
+// Aligning the timer with that of the champions is in
+// mechanics/championTimers.ts.
 
 export type NextClubChampionTimerState = {
     /**
@@ -71,55 +61,4 @@ export function decideNextClubChampionTime(
         maxTime: 180 + state.secsToNextTimer,
         reason: 'normal',
     };
-}
-
-export type AlignClubChampionTimerState = {
-    /**
-     * The candidate value the adapter would otherwise hand to setTimer.
-     */
-    proposedTime: number;
-    /**
-     * Seconds remaining on the sibling 'nextChampionTime' timer.
-     */
-    champTimeLeft: number;
-    /**
-     * Setting_autoChamps -- the sibling auto module is enabled.
-     */
-    autoChamps: boolean;
-    /**
-     * Setting_autoChampAlignTimer -- align both timers when both are short.
-     */
-    autoChampAlignTimer: boolean;
-};
-
-/**
- * The alignment branch of _setTimer:
- *
- *   if (autoChamps && autoChampAlignTimer
- *       && proposedTime > 10 && champTimeLeft < 1200 && proposedTime < 1200)
- *       proposedTime = max(proposedTime, champTimeLeft);
- *
- * All three threshold comparisons are strict on purpose:
- *   proposedTime > 10  -- skip near-immediate retries
- *   champTimeLeft < 1200, proposedTime < 1200 -- only align when both are
- *   below 20 minutes
- *
- * The intent of the alignment is to bundle club-champion and
- * single-champion runs onto the same wake-up: when both fire within the
- * next 20 minutes, the later one wins so the script does not page-cycle
- * twice in quick succession.
- */
-export function decideAlignedClubChampionTimer(
-    state: AlignClubChampionTimerState,
-): number {
-    if (
-        state.autoChamps
-        && state.autoChampAlignTimer
-        && state.proposedTime > 10
-        && state.champTimeLeft < 1200
-        && state.proposedTime < 1200
-    ) {
-        return Math.max(state.proposedTime, state.champTimeLeft);
-    }
-    return state.proposedTime;
 }
