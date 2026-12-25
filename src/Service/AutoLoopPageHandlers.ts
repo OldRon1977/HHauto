@@ -25,6 +25,7 @@ import { Booster } from "../Module/Booster";
 import { Champion } from "../Module/Champion";
 import { club } from "../features/club/feature";
 import { ClubChampion } from "../Module/ClubChampion";
+import { showTeamTools } from "../mechanics/championTeam";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { EquipmentGear } from "../Module/EquipmentGear";
@@ -384,10 +385,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsPage"):
-            Champion.moduleSimChampions();
+            showTeamTools((labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
             break;
         case ConfigHelper.getHHScriptVars("pagesIDClubChampion"):
-            Champion.moduleSimChampions();
+            showTeamTools((labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
             ClubChampion.resetTimerIfNeeded = callItOnce(ClubChampion.resetTimerIfNeeded);
             ClubChampion.resetTimerIfNeeded();
             break;

@@ -16,6 +16,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Temp_autoLoop and Temp_autoLoopTimeMili, which many files still use
 // by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares how the team against a champion is built.
+import "../mechanics/championTeam";
 // Declares how long before the end of an event everything is collected.
 import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
@@ -125,14 +127,7 @@ defineState({
     key: SK.autoChampsFilter, kind: "setting", type: listType, default: ["1", "2", "3", "4", "5", "6"],
     menu: { onNewValue: () => clearTimer('nextChampionTime') },
 });
-defineState({ key: SK.autoChampsTeamLoop, kind: "setting", type: numberType, default: 10, menu: {} });
-defineState({
-    key: SK.autoChampsGirlThreshold, kind: "setting", type: numberType, default: 0,
-    menu: { hasThousandsSeparators: true },
-});
-defineState({ key: SK.autoChampsTeamKeepSecondLine, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoChampsUseEne, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoBuildChampsTeam, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({
     key: SK.autoClubChamp, kind: "setting", type: booleanType, default: false,
@@ -489,7 +484,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.champBuildTeam, kind: "session", type: textType });
 defineState({ key: TK.clubChampLimitReached, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.trollWithGirls, kind: "cache", type: trollCountsType });
 defineState({ key: TK.haveAff, kind: "cache", type: numberType });

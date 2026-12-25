@@ -7,10 +7,7 @@ import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";
-import {
-    acquirePostMutex, AJAX_IDLE_SETTLE_MS, AJAX_IDLE_TIMEOUT_MS, awaitServerSettleAfterPost, releasePostMutex,
-    waitForAjaxIdle,
-} from "../../game/ajaxTracker";
+import { acquirePostMutex } from "../../game/ajaxTracker";
 import {
     countBuiltTeams, countPlacedGirls, findAddTeamLinks, findAutoFillButton, findBangButton, findChestButtons,
     findConfirmButton, findRewardPopupButton, findSkipButton, findTeamSlot, findValidateButton, isBattlePage,
@@ -19,6 +16,7 @@ import {
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import { readEventList, storeEventList } from "../../mechanics/eventRegistry";
+import { clickAndSettle } from "../../mechanics/settledClick";
 import { chooseTeam } from "./decide";
 import { readStep, readTargetEventId } from "./read";
 import { bossBangEnabled, firstTeam, teamPageOpenedAtMs } from "./state";
@@ -72,19 +70,6 @@ function goToEvent(eventId: string): boolean {
     logHHAuto("Boss bang: going to the event page.");
     gotoPage(ConfigHelper.getHHScriptVars("pagesIDEvent"), { tab: eventId });
     return true;
-}
-
-/**
- * Clicks a button that sends a request and waits until the server is done.
- * The caller holds the mutex that serialises such requests (#1598,
- * docs/decisions/ADR-003-ajax-post-mutex.md); it is released here.
- */
-async function clickAndSettle(button: JQuery<HTMLElement>): Promise<void> {
-    const start = nowMs();
-    button.trigger('click');
-    const isIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-    releasePostMutex();
-    if (isIdle) await awaitServerSettleAfterPost(nowMs() - start);
 }
 
 /**

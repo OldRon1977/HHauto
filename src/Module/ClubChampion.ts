@@ -4,7 +4,7 @@
 // module manages fight scheduling, energy tracking, and automatic participation
 // in club champion rounds. Requires active club membership (see features/club).
 //
-// Depends on: Champion.ts (shared champion handling), Quest.ts (energy)
+// Depends on: mechanics/championTeam.ts (building the team), Quest.ts (energy)
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -14,7 +14,6 @@ import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
-import { sleep } from "../core/sleep";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
 import { toHHMMSS } from "../core/timers/duration";
 import { gotoPage } from "../game/PageNavigationService";
@@ -26,7 +25,8 @@ import {
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { Champion } from "./Champion";
+import { getTextForUI } from "../Helper/LanguageHelper";
+import { buildTeamBeforeFight } from "../mechanics/championTeam";
 import {
     decideAlignedClubChampionTimer,
     decideNextClubChampionTime,
@@ -156,25 +156,9 @@ export class ClubChampion {
                 }
                 else
                 {
-                    if ((!clubChamptionFightActive || !playerStarted) && getStoredValue(HHStoredVarPrefixKey + SK.autoBuildChampsTeam) === "true") {
-                        const tempChampBuildTeam = getStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam);
-                        if (tempChampBuildTeam == "club") {
-                            deleteStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam);
-                        } else {
-                            logHHAuto("Build team before start");
-                            if ($("#updateChampTeamButton").length == 0) {
-                                Champion.moduleSimChampions();
-                                await sleep(randomInterval(200, 500));
-                            }
-                            if ($("#updateChampTeamButton").attr("disabled") === "disabled") {
-                                logHHAuto('Cannot build team, no free draft available. Starting champion without building team');
-                            } else {
-                                $("#updateChampTeamButton").trigger("click"); // Auto loop false
-                                setStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam, "club");
-                                await sleep(randomInterval(2000, 5000));
-                                return true; // In next loop started after team build, start champ without building team again
-                            }
-                        }
+                    if (!playerStarted && await buildTeamBeforeFight("club",
+                        (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"))) {
+                        return true;
                     }
                     if (TCount!=0)
                     {

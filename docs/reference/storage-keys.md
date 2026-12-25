@@ -180,12 +180,8 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoChampsFilter` | `Setting_autoChampsFilter` | `Storage()` | `Setting` | the champion filter |
 | `autoChampsForceStart` | `Setting_autoChampsForceStart` | `Storage()` | `Setting` | force the start |
 | `autoChampsForceStartEventGirl` | `Setting_autoChampsForceStartEventGirl` | `Storage()` | `Setting` | force the start for an event girl |
-| `autoChampsGirlThreshold` | `Setting_autoChampsGirlThreshold` | `Storage()` | `Setting` | the girl threshold |
-| `autoChampsTeamLoop` | `Setting_autoChampsTeamLoop` | `Storage()` | `Setting` | team rotation |
-| `autoChampsTeamKeepSecondLine` | `Setting_autoChampsTeamKeepSecondLine` | `Storage()` | `Setting` | keep the second line |
 | `autoChampsUseEne` | `Setting_autoChampsUseEne` | `Storage()` | `Setting` | use energy |
 | `autoChampAlignTimer` | `Setting_autoChampAlignTimer` | `Storage()` | `Setting` | align the timer |
-| `autoBuildChampsTeam` | `Setting_autoBuildChampsTeam` | `Storage()` | `Setting` | build the team automatically |
 
 ### Club Champion
 
@@ -474,7 +470,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `champBuildTeam` | `Temp_champBuildTeam` | `sessionStorage` | `Temp` | build the champion team |
 | `clubChampLimitReached` | `Temp_clubChampLimitReached` | `sessionStorage` | `Temp` | the club limit is reached |
 
 ### League

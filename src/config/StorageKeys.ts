@@ -63,12 +63,8 @@ export const SK = {
     autoChampsFilter: "Setting_autoChampsFilter",
     autoChampsForceStart: "Setting_autoChampsForceStart",
     autoChampsForceStartEventGirl: "Setting_autoChampsForceStartEventGirl",
-    autoChampsGirlThreshold: "Setting_autoChampsGirlThreshold",
-    autoChampsTeamLoop: "Setting_autoChampsTeamLoop",
-    autoChampsTeamKeepSecondLine: "Setting_autoChampsTeamKeepSecondLine",
     autoChampsUseEne: "Setting_autoChampsUseEne",
     autoChampAlignTimer: "Setting_autoChampAlignTimer",
-    autoBuildChampsTeam: "Setting_autoBuildChampsTeam",
 
     // Club Champion
     autoClubChamp: "Setting_autoClubChamp",
@@ -303,7 +299,6 @@ export const TK = {
     raidGirls: "Temp_raidGirls",
 
     // Champion
-    champBuildTeam: "Temp_champBuildTeam",
     clubChampLimitReached: "Temp_clubChampLimitReached",
 
     // League

@@ -1,37 +1,27 @@
 // Champion.ts -- Automates the Champions game mode.
 //
-// Handles map navigation, ticket-based fights, and reward collection for the
-// Champions feature. Manages fight energy (tickets), selects opponents, and
-// tracks cooldown timers between rounds.
+// Handles map navigation, ticket-based fights, and cooldown timers between
+// rounds. The team for a fight is built in mechanics/championTeam.ts.
 //
-// Used by: Module/ClubChampion.ts, Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
+// Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
-import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
-import { getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
-import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { sleep } from "../core/sleep";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../game/PageNavigationService";
-import {
-    waitForAjaxIdle,
-    acquirePostMutex,
-    releasePostMutex,
-    awaitServerSettleAfterPost,
-    AJAX_IDLE_TIMEOUT_MS,
-    AJAX_IDLE_SETTLE_MS,
-} from "../game/ajaxTracker";
+import { gotoPage } from "../game/PageNavigationService";
+import { acquirePostMutex } from "../game/ajaxTracker";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../game/ajax";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
+import { buildTeamBeforeFight } from "../mechanics/championTeam";
 import { readEventChampionGirls } from "../mechanics/eventGirls";
+import { clickAndSettle } from "../mechanics/settledClick";
 import { ChampionModel } from "../model/Champion";
 import { decideNextChampionTime, isEventGirlAvailableOnLockedStage } from './Champion.pure';
 import { visitEvent } from "../mechanics/eventVisit";
@@ -39,301 +29,13 @@ import { QuestHelper } from "./Quest";
 
 export class Champion {
 
-    static ChampDisplayAutoTeamPopup(numberDone: number | string, numberEnd: number, remainingTime: number)
-    {
-        $(".champions-top__inner-wrapper").prepend('<div id="popup_message_champ" class="HHpopup_message" name="popup_message_champ" style="margin:0px;width:400px" ><a id="popup_message_champ_close" class="close">&times;</a>'
-                        +getTextForUI("autoChampsTeamLoop","elementText")+' : <br>'+numberDone+'/'+numberEnd+' ('+remainingTime+'sec)</div>');
-        $("#popup_message_champ_close").on("click", function() {safeReload();});
-    }
-    static ChampClearAutoTeamPopup()
-    {
-        $("#popup_message_champ").each(function(){this.remove();});
-    }
-
-    static ChamppUpdateAutoTeamPopup(numberDone: number | string, numberEnd: number, remainingTime: number)
-    {
-        Champion.ChampClearAutoTeamPopup();
-        Champion.ChampDisplayAutoTeamPopup(numberDone,numberEnd,remainingTime);
-    }
-
-    static moduleSimChampions()
-    {
-        if ($('#updateChampTeamButton').length > 0 || $('#orderTeam').length > 0) {
-            return;
-        }
-
-        var getPoses = function($images: JQuery<HTMLElement>){
-            var poses:string[]=[];
-            $images.each(function(idx: number, pose: HTMLElement){
-                var imgSrc = $(pose).attr('src') || '';
-                var poseNumber = imgSrc.substring(imgSrc.lastIndexOf('/')+1).replace(/\D/g, '');
-                poses.push(poseNumber);
-            });
-            return poses;
-        }
-        // Storage values come back as strings; coerce explicitly so the
-        // numeric comparisons further down (counterLoop <= maxLoops,
-        // damage >= girlMinPower) stay strict-typed instead of relying
-        // on JavaScript's loose-equality coercion. Empty-string storage
-        // returns NaN via Number(""), which the `||` fallback rescues.
-        var getChampMaxLoop = function() { return Number(getStoredValue(HHStoredVarPrefixKey+SK.autoChampsTeamLoop)) || 10; }
-        var getMinGirlPower = function() { return Number(getStoredValue(HHStoredVarPrefixKey+SK.autoChampsGirlThreshold)) || 50000; }
-        var getChampSecondLine = function(){return getStoredValue(HHStoredVarPrefixKey+SK.autoChampsTeamKeepSecondLine) === 'true';}
-
-        GM_addStyle('.girl-box__draggable.switching {background-color: #ffb827;}');
-
-        var champTeam = getHHVars('championData.team');
-        let freeDrafts = Number(getHHVars('championData.freeDrafts'));
-        var counterLoop = 0;
-        let maxLoops = getChampMaxLoop();
-        const girlMinPower = getMinGirlPower();
-        let keepSecondLineGirls = getChampSecondLine();
-        const championRequiredPoses: number[] = getHHVars('championData.champion.poses') || getPoses($(".champions-over__champion-info.champions-animation .champion-pose"));
-        const girlBoxesQuery = ".champions-middle__girl-selection.champions-animation .girl-selection__girl-box";
-        const changeDraftButtonQuery =  ".champions-bottom__footer button.champions-bottom__draft-team";
-        const newDraftButtonQuery =  ".champions-bottom__footer button.champions-bottom__make-draft";
-        const confirmDraftButtonQuery =  ".champions-bottom__footer button.champions-bottom__confirm-team";
-
-        const buttonStyles = 'position: absolute;width:90px;z-index:10;left: 330px';
-        const updateChampTeamButton = '<div style="' + buttonStyles +';top: 10px" class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("updateChampTeamButton","tooltip")+'</span><label class="myButton" id="updateChampTeamButton">'+getTextForUI("updateChampTeamButton","elementText")+' x'+maxLoops+'</label></div>';
-        $(".champions-top__inner-wrapper").append(updateChampTeamButton);
-        if (freeDrafts == 0) $('#updateChampTeamButton').attr('disabled', 'disabled')
-
-        const orderTeam = hhButton('orderTeam', 'orderTeam', buttonStyles + ';top: 30px');
-        $(".champions-top__inner-wrapper").append(orderTeam);
-        
-        $("#orderTeam").on("click", () => Champion.orderTeam());
-
-        var indicateBestTeam = function() {
-            const girlBoxes = $(girlBoxesQuery);
-            var girlsPerPose: Record<string, any[]>={};
-            var girls:any[]=[];
-            $(".hhgirlOrder").remove();
-
-            girlBoxes.each(function(girlIndex,girlBox){
-                const $girl = $('.girl-box__draggable ', $(girlBox));
-                const girlData = champTeam[girlIndex];
-
-                if (girlData.id_girl != $girl.attr('id_girl')) {
-                    logHHAuto('Invalid girls ' + girlData.id_girl + 'vs' + $girl.attr('id_girl'));
-                    return;
-                }
-
-                const poseNumber = girlData.figure;
-                if(!girlsPerPose[poseNumber]) {girlsPerPose[poseNumber] = [];}
-                girlsPerPose[poseNumber].push({data:girlData,htmlDom:$girl});
-                girlsPerPose[poseNumber].sort((a: any, b: any) => b.data.damage - a.data.damage);
-                girls.push({data:girlData,htmlDom:$girl});
-                girls.sort((a: any, b: any) => a.data.damage - b.data.damage);
-            });
-
-            for(var i=0;i<10;i++) {
-                var expectedPose = championRequiredPoses[i%5];
-                if(girlsPerPose[expectedPose] && girlsPerPose[expectedPose].length > 0){
-                    const color = 'gold'; // i >= 5 ? 'white' : 'gold';
-                    girlsPerPose[expectedPose][0].htmlDom.append('<span class="hhgirlOrder best" title="'+getTextForUI("ChampGirlOrder","tooltip")+' '+(i+1)+'" style="position: absolute;top: 41px;left: 3px;z-index: 10;color:'+color+';">'+(i+1)+'</span>');
-                    girlsPerPose[expectedPose].shift();
-                }
-                if(girls && girls[i])
-                    girls[i].htmlDom.append('<span class="hhgirlOrder worst" title="'+getTextForUI("ChampGirlLowOrder","tooltip")+' '+(i+1)+'" style="position: absolute;top: 41px;left: 47px;z-index: 10;color:red;">'+(i+1)+'</span>');
-            }
-        };
-
-        GM_registerMenuCommand(getTextForUI("ChampTeamButton","elementText"), indicateBestTeam);
-        $(document).on('click', changeDraftButtonQuery, indicateBestTeam);
-        $(document).on('click', newDraftButtonQuery, indicateBestTeam);
-        $(document).on('click', confirmDraftButtonQuery, indicateBestTeam);
-
-        var checkAjaxCompleteOnChampionPage = function(event: any, request: any, settings: any) {
-            const match = settings.data.match(/action=champion_team_draft/);
-            if (match === null) return;
-            champTeam = request.responseJSON.teamArray;
-            freeDrafts = request.responseJSON.freeDrafts
-
-            setTimeout(indicateBestTeam, 1000);
-        };
-
-        var selectGirls = async function() {
-            Champion.ChamppUpdateAutoTeamPopup(counterLoop+1,maxLoops, (maxLoops-counterLoop) * 5);
-            $('#updateChampTeamButton').text( 'Loop ' + (counterLoop+1) + '/' + maxLoops);
-            const girlBoxes = $(".champions-middle__girl-selection.champions-animation .girl-selection__girl-box");
-            var girlsPerPose: Record<string, any[]>={};
-            var girls:any[]=[];
-            var teamGirls:any[]=[];
-            var girlsClicked = false;
-
-            girlBoxes.each(function(girlIndex,girlBox){
-                const $girl = $('.girl-box__draggable ', $(girlBox));
-                const girlData = champTeam[girlIndex];
-
-                if (girlData.id_girl != $girl.attr('id_girl')) {
-                    logHHAuto('Invalid girls ' + girlData.id_girl + 'vs' + $girl.attr('id_girl'));
-                    return;
-                }
-
-                const poseNumber = girlData.figure;
-                if(!girlsPerPose[poseNumber]) {girlsPerPose[poseNumber] = [];}
-                girlsPerPose[poseNumber].push({data:girlData,htmlDom:$girl});
-                girlsPerPose[poseNumber].sort((a: any, b: any) => b.data.damage - a.data.damage);
-                girls.push({data:girlData,htmlDom:$girl});
-                girls.sort((a: any, b: any) => a.data.damage - b.data.damage);
-            });
-
-            const hero_damage = Number(getHHVars('championData.hero_damage'));
-            // Build team
-            if (keepSecondLineGirls) {
-                var teamGirlIndex = 0;
-                for(let i=0;i<10;i++) {
-                    const expectedPose = championRequiredPoses[i%5];
-                    if(girlsPerPose[expectedPose] && girlsPerPose[expectedPose].length > 0 && teamGirlIndex < 5){
-                        if((girlsPerPose[expectedPose][0].data.damage + hero_damage) >= girlMinPower) {
-                            teamGirls[teamGirlIndex++] = girlsPerPose[expectedPose][0].data.id_girl;
-                        }
-                        girlsPerPose[expectedPose].shift();
-                    }
-                }
-            } else {
-                for(let i=0;i<5;i++) {
-                    const expectedPose = championRequiredPoses[i%5];
-                    teamGirls[i] = -1;
-                    if(girlsPerPose[expectedPose] && girlsPerPose[expectedPose].length > 0){
-                        if((girlsPerPose[expectedPose][0].data.damage + hero_damage) >= girlMinPower) {
-                            teamGirls[i] = girlsPerPose[expectedPose][0].data.id_girl;
-                        }
-                        girlsPerPose[expectedPose].shift();
-                    }
-                }
-            }
-            // One line per draft instead of seven: the planned team, what was
-            // already selected, what gets clicked and unselected, and the
-            // counters. Every id keeps its state, so a click that did not
-            // take shows as "click" here and not as "selected" in the next
-            // draft's line, as it did across the old per-girl lines. Errors
-            // stay lines of their own.
-            const draftSelected: string[] = [];
-            const draftClicking: string[] = [];
-            const draftUnselecting: string[] = [];
-
-            var toggleSelectGirl = function(girlId: any, girlDraggable: JQuery<HTMLElement>, timer: number = 1000){
-                setTimeout(function() {
-                    console.log("click " + girlId, girlDraggable);
-                    girlDraggable.click();
-                }, timer);
-            };
-            // Unselect girls
-            const selectedGirls = $(".champions-middle__girl-selection.champions-animation .girl-selection__girl-box .girl-box__draggable.selected");
-            selectedGirls.each(function(girlIndex,girlBox){
-                const selectedGirlId = $(girlBox).attr('id_girl');
-                if(teamGirls.indexOf(selectedGirlId) < 0) {
-                    girlsClicked = true;
-                    draftUnselecting.push(String(selectedGirlId));
-                    toggleSelectGirl(selectedGirlId, $(girlBox), randomInterval(300,600));
-                }
-            });
-
-            // Select girls
-            for(let i=0;i<5;i++) {
-                if(teamGirls[i] >=0) {
-                    var girlDraggable = $('.girl-box__draggable[id_girl="'+teamGirls[i]+'"]');
-                    if(!girlDraggable.hasClass('selected')) {
-                        girlsClicked = true;
-                        draftClicking.push(String(teamGirls[i]));
-                        toggleSelectGirl(teamGirls[i], girlDraggable, randomInterval(800,1200));
-                    } else {
-                        draftSelected.push(String(teamGirls[i]));
-                    }
-                }
-            }
-            logHHAuto(`Champion draft ${counterLoop + 1}/${maxLoops} on ${window.location.pathname}:`
-                + ` team=${teamGirls.join(',')} selected=${draftSelected.join(',') || '-'}`
-                + ` click=${draftClicking.join(',') || '-'} unselect=${draftUnselecting.join(',') || '-'}`
-                + ` offered=${girlBoxes.length} minPower=${girlMinPower} heroDamage=${hero_damage} freeDrafts=${freeDrafts}`);
-
-            var newDraftInterval = girlsClicked ? randomInterval(1800,2500) : randomInterval(800,1500);
-            setTimeout(async function() {
-                if ($(newDraftButtonQuery).length === 0) return;
-                if (!acquirePostMutex('champion:newDraft')) {
-                    logHHAuto('Champion: another POST in flight, skipping new-draft click this iteration');
-                    return;
-                }
-                const newDraftStart = nowMs();
-                $(newDraftButtonQuery).trigger('click');
-                const newDraftIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                const newDraftDuration = nowMs() - newDraftStart;
-                releasePostMutex();
-                if (newDraftIdle) await awaitServerSettleAfterPost(newDraftDuration);
-                else logHHAuto('Champion: new-draft AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
-            }, newDraftInterval);
-
-            counterLoop++;
-            if(freeDrafts > 0 && counterLoop <= maxLoops) {
-                setTimeout(selectGirls, randomInterval(6000,9000)); // Wait animation
-            } else {
-                Champion.ChampClearAutoTeamPopup();
-                $('#updateChampTeamButton').removeAttr('disabled').text( getTextForUI("updateChampTeamButton","elementText") +' x'+maxLoops);
-                if ($(confirmDraftButtonQuery).length > 0) {
-                    if (acquirePostMutex('champion:confirmDraft')) {
-                        const confirmStart = nowMs();
-                        $(confirmDraftButtonQuery).trigger('click');
-                        const confirmIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                        const confirmDuration = nowMs() - confirmStart;
-                        releasePostMutex();
-                        if (confirmIdle) await awaitServerSettleAfterPost(confirmDuration);
-                        else logHHAuto('Champion: confirm AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
-                    } else {
-                        logHHAuto('Champion: another POST in flight, falling back to direct confirm click');
-                        $(confirmDraftButtonQuery).trigger('click');
-                    }
-                }
-
-                if (getStoredValue(HHStoredVarPrefixKey+SK.autoBuildChampsTeam) === "true") {
-                    logHHAuto('Auto team ended, sort girls after build');
-                    await sleep(randomInterval(800, 1200));
-                    Champion.orderTeam(champTeam);
-                } else {
-                    logHHAuto("Auto team ended, refresh page, restarting autoloop");
-                    // safeReload waits for any in-flight champion AJAX to
-                    // settle before reloading. Direct reload cancels open
-                    // XHRs and can trigger the Forbidden race (issue #1598).
-                    safeReload();
-                }
-            }
-        };
-
-        var findBestTeam = function() {
-            setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
-            logHHAuto("setting autoloop to false");
-
-            maxLoops = getChampMaxLoop();
-            keepSecondLineGirls = getChampSecondLine();
-            $('#updateChampTeamButton').attr('disabled', 'disabled').text( 'Starting soon...');
-            Champion.ChamppUpdateAutoTeamPopup('Starting soon...',maxLoops, (maxLoops) * 2);
-            logHHAuto("keep second line : " + keepSecondLineGirls);
-
-            counterLoop = 0;
-            if( $(changeDraftButtonQuery).length > 0) $(changeDraftButtonQuery).click();
-            setTimeout(selectGirls, randomInterval(800,1300));
-        };
-
-        $(document).on('ajaxComplete',checkAjaxCompleteOnChampionPage);
-        setTimeout(indicateBestTeam, randomInterval(800,1200));
-
-        if(freeDrafts > 0) {
-            if($('#updateChampTeamButton').length > 0)
-                $("#updateChampTeamButton").on("click", findBestTeam);
-            GM_registerMenuCommand(getTextForUI("updateChampTeamButton","elementText"), findBestTeam);
-        } else {
-            logHHAuto("No more free draft available");
-        }
-    }
-
     static getChampionListFromMap(): ChampionModel[] {
         const Filter = (getStoredValue(HHStoredVarPrefixKey+SK.autoChampsFilter)||'').split(';').map((s: string)=>Number(s));
         const championMap: ChampionModel[] = [];
         const autoChampsForceStartEventGirl = getStoredValue(HHStoredVarPrefixKey + SK.autoChampsForceStartEventGirl) === "true";
         const autoChampsEventGirls = readEventChampionGirls();
         const championWithEventGirl = autoChampsEventGirls.map(a => Number(a.champ_id));
-        $('span.stage-bar-tier').each(function(i, tier){    
+        $('span.stage-bar-tier').each(function(i, tier){
             const champion = new ChampionModel(i, (tier.getAttribute("hh_title")||'').split('/')[0].replace(/[^0-9]/gi, ''), Filter.includes(i+1));
 
             const timerElm = $($('a.champion-lair div.champion-lair-name')[i+1]).find('span[rel=expires]').text();
@@ -362,96 +64,6 @@ export class Champion {
             championMap.push(champion);
         });
         return championMap;
-    }
-
-    static async orderTeam(champTeamArg: any = undefined) {
-        var champTeam = champTeamArg || getHHVars('championData.team');
-        const champTeamId = Number(getHHVars('championData.champion.id'));
-        $("#orderTeam").attr('disabled', 'disabled');
-        const isClub = getPage() == ConfigHelper.getHHScriptVars("pagesIDClubChampion");
-
-        var switchGirls = async function (targettedTeam: number[]) {
-            if (!acquirePostMutex('champion:reorder')) {
-                logHHAuto('Champion: another POST in flight, deferring reorder request');
-                return false;
-            }
-            const reorderStart = nowMs();
-            const result: any = await new Promise((resolve) => {
-                const params = {
-                    action: "champion_team_reorder",
-                    team_order: targettedTeam,
-                    id_champion: champTeamId,
-                    champion_type: isClub ? "club_champion" : "champion"
-                };
-                getHHAjax()!(params, function (data: any) {
-                    if(data.success == false) {
-                        logHHAuto('Error occured during champion team reorder', data);
-                    }
-                    resolve(data.success || true);
-                }, function (err: any) {
-                    logHHAuto('Error occured during champion team reorder', err);
-                    resolve(false);
-                });
-            });
-            const reorderDuration = nowMs() - reorderStart;
-            releasePostMutex();
-            await awaitServerSettleAfterPost(reorderDuration);
-            return result;
-        };
-
-        let currentGirlOrder = [...champTeam.map((g: any) => g.id_girl)]; // To be stored as string
-        logHHAuto('Ordering champion team', currentGirlOrder);
-
-        const getGirlId = (position: number): number | null => {
-            const girlBox = $('.girl-box__draggable:has(".hhgirlOrder.best:contains(\'' + position + '\')")');
-            if (girlBox.length > 0) {
-                if(position == 1) {
-                    // Avoid selecting girl with position 10
-                    if (girlBox.first().find('.hhgirlOrder.best').text().trim() == '1')
-                        return Number(girlBox.first().attr('id_girl'));
-
-                    if (girlBox.last().find('.hhgirlOrder.best').text().trim() == '1')
-                        return Number(girlBox.last().attr('id_girl'));
-                } else {
-                    return Number(girlBox.attr('id_girl'));
-                }
-            }
-            return null;
-        }
-
-        for (let i = 1; i <= 10; i++) {
-            const girlId = getGirlId(i);
-            if (girlId && !isNaN(girlId)) {
-                if (girlId != currentGirlOrder[i - 1]) {
-                    $('div[id_girl="' + girlId + '"]').addClass('switching');
-                    $('div[id_girl="' + currentGirlOrder[i - 1] + '"]').addClass('switching');
-                    logHHAuto(`Switching girls to reorder team ${girlId} - ${currentGirlOrder[i - 1]}`);
-                    const oldGirlIndex = currentGirlOrder.findIndex(g => g == girlId);
-                    const targettedTeam = [...currentGirlOrder];
-                    [targettedTeam[i - 1], targettedTeam[oldGirlIndex]] = [targettedTeam[oldGirlIndex], targettedTeam[i - 1]];
-                    logHHAuto('Ordering champion targettedTeam', targettedTeam);
-                    if(await switchGirls(targettedTeam)) {
-                        // Update current girls order after success switch
-                        currentGirlOrder = targettedTeam;
-                    } else {
-                        logHHAuto('ERROR: Switch failed, try to continue');
-                    }
-                    $('div[id_girl]').removeClass('switching');
-                    await sleep(randomInterval(800, 1200));
-                } else {
-                    logHHAuto('Girl already in the right position :' + girlId);
-                }
-            } else {
-                logHHAuto('Could not find girlId for position ' + i);
-            }
-        }
-
-        logHHAuto('Finished ordering champion team');
-        $("#orderTeam").removeAttr('disabled');
-            // Use safeReload so the final reorder POST can complete before
-            // reloading. Direct reload here was observed to cancel the
-            // last switchGirls request and trigger Forbidden (issue #1598).
-            safeReload();
     }
 
     static async doChampionStuff()
@@ -489,38 +101,16 @@ export class Champion {
                 }
                 else
                 {
-                    if (impressionDone == 0 && getStoredValue(HHStoredVarPrefixKey + SK.autoBuildChampsTeam) === "true") {
-                        const tempChampBuildTeam = getStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam);
-                        if (tempChampBuildTeam == "champ_" + champTeamId) {
-                            deleteStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam);
-                        } else {
-                            logHHAuto("Build team before start");
-                            if ($("#updateChampTeamButton").length == 0) {
-                                Champion.moduleSimChampions();
-                                await sleep(randomInterval(200, 500));
-                            }
-                            if ($("#updateChampTeamButton").attr("disabled") === "disabled") {
-                                logHHAuto('Cannot build team, no free draft available. Starting champion without building team');
-                            } else {
-                                $("#updateChampTeamButton").trigger("click"); // Auto loop false
-                                setStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam, "champ_" + champTeamId);
-                                await sleep(randomInterval(2000, 5000));
-                                return true; // In next loop started after team build, start champ without building team again
-                            }
-                        }
+                    if (impressionDone == 0 && await buildTeamBeforeFight("champ_" + champTeamId,
+                        (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"))) {
+                        return true;
                     }
                     if (!acquirePostMutex('champion:useTicket')) {
                         logHHAuto('Champion: another POST in flight, deferring ticket use');
                         return true;
                     }
                     logHHAuto("Using ticket");
-                    const ticketStart = nowMs();
-                    $('button[rel=perform].blue_button_L').trigger('click');
-                    const ticketIdle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
-                    const ticketDuration = nowMs() - ticketStart;
-                    releasePostMutex();
-                    if (ticketIdle) await awaitServerSettleAfterPost(ticketDuration);
-                    else logHHAuto('Champion: ticket AJAX still busy after ' + AJAX_IDLE_TIMEOUT_MS + 'ms, skipping settle');
+                    await clickAndSettle($('button[rel=perform].blue_button_L'), 'Champion: ticket');
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDChampionsMap"));
                     return true;
                 }
@@ -645,13 +235,13 @@ export class Champion {
     }
 
     /**
-     * 
-     * @param {number} nextChampionTime 
+     *
+     * @param {number} nextChampionTime
      * @private
      */
     static _setTimer(nextChampionTime: number): void {
-        if (getStoredValue(HHStoredVarPrefixKey+SK.autoClubChamp) === "true" 
-            && getStoredValue(HHStoredVarPrefixKey+SK.autoChampAlignTimer) === "true" 
+        if (getStoredValue(HHStoredVarPrefixKey+SK.autoClubChamp) === "true"
+            && getStoredValue(HHStoredVarPrefixKey+SK.autoChampAlignTimer) === "true"
             && getStoredValue(HHStoredVarPrefixKey+TK.clubChampLimitReached) !== "true")
             {
             const champClubTimeLeft = getSecondsLeft('nextClubChampionTime');
