@@ -163,6 +163,7 @@ function git(args) {
 // daran denken muss, ihn zu verbieten.
 const ALLOWED_PATHS = [
     /^(src|spec(?!\/fixtures\/))\/.+\.ts$/,
+    /^src\/features\/[a-zA-Z]+\/README\.md$/,
     // Feste Liste, kein Muster: Testdaten werden konstruiert. Eine neue Datei
     // hier braucht einen Grund, warum sie nicht in der Spec stehen kann.
     /^spec\/fixtures\/(bdsm\/simulator-reference|event\/event-girls|market\/store-contents)\.json$/,

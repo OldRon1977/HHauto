@@ -29,6 +29,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Every spec can be green while the bundle throws on load (import order).
+      - name: The built script starts
+        run: node scripts/check-boot.mjs
+
       - name: Run tests
         run: npm test
 
