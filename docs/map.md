@@ -118,6 +118,19 @@ Files: `feature.ts`
 
 Stored values: none
 
+## league
+
+Shows the chances against the league opponents and sorts and filters their list.
+
+Files: `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_leagueListDisplayPowerCalc` | setting |
+| `Setting_autoLeaguesForceOneFight` | setting |
+| `Temp_hideBeatenOppo` | session |
+| `Temp_LeagueOpponentList` | cache |
+
 ## livelyScene
 
 Collects the rewards of the Lively Scene event.

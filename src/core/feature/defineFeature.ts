@@ -73,7 +73,7 @@ export interface FeatureDeclaration {
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.
      */
-    onPage?: (getText: GetText) => void;
+    onPage?: (getText: GetText, getTooltip: GetText) => void;
     timerRow?: TimerRow;
     /** Marks the opponent the script would choose; may run repeatedly. */
     showChosenOpponent?: () => void;

@@ -144,11 +144,6 @@ defineState({ key: SK.autoLeaguesAllowWinCurrent, kind: "setting", type: boolean
 defineState({ key: SK.autoLeaguesCollect, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoLeaguesBoostedOnly, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoLeaguesRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoLeaguesForceOneFight, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.leagueListDisplayPowerCalc, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => deleteStoredValue(HHStoredVarPrefixKey + TK.LeagueOpponentList) },
-});
 defineState({
     key: SK.autoLeaguesSelectedIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
     menu: { control: "selectedIndex", elementId: "autoLeaguesSelector" },
@@ -413,8 +408,6 @@ defineState({ key: TK.trollWithGirls, kind: "cache", type: trollCountsType });
 defineState({ key: TK.haveAff, kind: "cache", type: numberType });
 defineState({ key: TK.haveExp, kind: "cache", type: numberType });
 defineState({ key: TK.haveBooster, kind: "cache", type: numberRecordType });
-defineState({ key: TK.hideBeatenOppo, kind: "session", type: numberType, default: 0, storage: "Storage()" });
-defineState({ key: TK.LeagueOpponentList, kind: "cache", type: objectType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.

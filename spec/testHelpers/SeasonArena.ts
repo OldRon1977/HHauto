@@ -13,7 +13,7 @@ export const GREEN = 100;
 export const ORANGE = 1500;
 export const RED = 100_000;
 
-function fighter(ego: number, damage: number, critChance: number) {
+export function fighter(ego: number, damage: number, critChance: number) {
     const bonuses = { fire: 0, stone: critChance, sun: 0, water: 0 };
     return {
         damage, remaining_ego: ego, defense: 0, chance: 100,

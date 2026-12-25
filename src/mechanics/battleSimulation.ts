@@ -4,7 +4,7 @@
 // the fight can take. What the model is based on and what was measured
 // against real fights: docs/reference/bdsm-battle-simulator.md.
 //
-// Used by: seasonArena.ts, Module/League.ts, Service/TeamSelectionService.ts
+// Used by: seasonArena.ts, features/league, Service/TeamSelectionService.ts
 
 import { logHHAuto } from '../core/log/log';
 import { BDSMPlayer } from "./BDSMPlayer";
@@ -255,10 +255,10 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         //
         // This replaces a `throw new Error()` that unwound the whole
         // simulation to the try/catch in calculateBattleProbabilities, which
-        // returned an empty {} -- and LeagueHelper.getSimPowerOpponent reads
-        // simu.points on that stub without checking. The TypeError landed in
-        // an async function nobody awaits, so the league list stopped filling
-        // in at the first opponent whose fight ran long.
+        // returned an empty {} -- and the league read simu.points on that stub
+        // without checking. The TypeError landed in an async function nobody
+        // awaits, so the league list stopped filling in at the first opponent
+        // whose fight ran long.
         const maxAllowedTurns = 50;
         if (turns > maxAllowedTurns || ++_nodes > MAX_SIMULATION_NODES) {
             const winPoint = Math.min(25, 15 + Math.ceil(10 * playerHP / _player.hp));

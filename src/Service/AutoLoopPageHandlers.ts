@@ -37,6 +37,7 @@ import { logHHAuto } from "../core/log/log";
 import { readDisplayedEventId } from "../game/eventPage";
 import { findEventKind, isEventReadable } from "../mechanics/eventKinds";
 import { visitEvent } from "../mechanics/eventVisit";
+import { league } from "../features/league/feature";
 import { livelyScene } from "../features/livelyScene/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { pathOfAttraction } from "../features/pathOfAttraction/feature";
@@ -155,10 +156,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true")
             {
-                LeagueHelper.moduleSimLeague = callItOnce(LeagueHelper.moduleSimLeague);
-                LeagueHelper.moduleSimLeague();
-                LeagueHelper.styles = callItOnce(LeagueHelper.styles);
-                LeagueHelper.styles();
+                league.onPage(
+                    (labelId) => getTextForUI(labelId, "elementText"),
+                    (labelId) => getTextForUI(labelId, "tooltip"),
+                );
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeasonArena"):

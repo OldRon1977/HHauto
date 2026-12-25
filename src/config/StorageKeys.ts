@@ -65,7 +65,6 @@ export const SK = {
     autoLeaguesSecurityThreshold: "Setting_autoLeaguesSecurityThreshold",
     autoLeaguesRunThreshold: "Setting_autoLeaguesRunThreshold",
     autoLeaguesBoostedOnly: "Setting_autoLeaguesBoostedOnly",
-    autoLeaguesForceOneFight: "Setting_autoLeaguesForceOneFight",
     autoLeaguesSelectedIndex: "Setting_autoLeaguesSelectedIndex",
     autoLeaguesSortIndex: "Setting_autoLeaguesSortIndex",
     autoLeaguesAllowWinCurrent: "Setting_autoLeaguesAllowWinCurrent",
@@ -266,7 +265,6 @@ export const TK = {
     // League
     LeagueHumanLikeRun: "Temp_LeagueHumanLikeRun",
     LeagueOpponentList: "Temp_LeagueOpponentList",
-    hideBeatenOppo: "Temp_hideBeatenOppo",
 
     // Place of Power
     PopToStart: "Temp_PopToStart",
