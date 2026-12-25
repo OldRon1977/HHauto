@@ -15,7 +15,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { getHHStoredVarDefault } from "../Helper/StorageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../core/timers/timers";
 import { gotoPage } from "../game/PageNavigationService";

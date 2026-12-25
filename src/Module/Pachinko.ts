@@ -13,7 +13,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";

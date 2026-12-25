@@ -34,7 +34,7 @@ import { getTextForUI, manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { getTimeLeft } from "../Helper/TimeHelper";
+import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { Booster } from "../Module/Booster";
 import { Club } from "../Module/Club";

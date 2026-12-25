@@ -13,7 +13,7 @@ import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { queryStringGetParam } from "../../game/UrlHelper";
-import { AutoLoopContext } from "../../Service/AutoLoopContext";
+import { AutoLoopContext } from "../../core/scheduler/AutoLoopContext";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

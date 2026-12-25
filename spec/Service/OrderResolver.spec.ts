@@ -2,7 +2,7 @@ import {
     validateOrder,
     resolveOrder,
 } from "../../src/Service/OrderResolver";
-import { Block, BlockRegistry, OrderConstraint } from "../../src/Service/BlockTypes";
+import { Block, BlockRegistry, OrderConstraint } from "../../src/core/scheduler/BlockTypes";
 
 // Minimal block factory -- only id + constraints matter for ordering tests.
 function blk(id: string, constraints?: OrderConstraint[]): Block {

@@ -11,7 +11,8 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
+import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { randomInterval } from "../core/random";
 import { setTimer, checkTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
@@ -75,7 +76,7 @@ export class Missions {
                 if(RewardHelper.closeRewardPopupIfAny()) {
                     return true;
                 }
-                const canCollect = getStoredValue(HHStoredVarPrefixKey+SK.autoMissionCollect) ==="true" && $(".mission_button button:visible[rel='claim']").length >0 && TimeHelper.canCollectCompetitionActive();
+                const canCollect = getStoredValue(HHStoredVarPrefixKey+SK.autoMissionCollect) ==="true" && $(".mission_button button:visible[rel='claim']").length >0 && canCollectCompetitionActive();
                 var { allGood, missions, missionOngoing } = Missions.parseMissions(canCollect);
                 if (debugEnabled) logHHAuto("Missions parsed, mission list is:", missions);
                 if (debugEnabled && missionOngoing != null) logHHAuto("Mission missionOngoing:", missionOngoing);

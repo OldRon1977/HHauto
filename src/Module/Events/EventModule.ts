@@ -4,7 +4,7 @@ import { getPage } from "../../game/PageHelper";
 import { readCurrentEvent, readEventData } from "../../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { checkTimerMustExist, clearTimer, getTimer, setTimer } from "../../core/timers/timers";
-import { getTimeLeft } from "../../Helper/TimeHelper";
+import { getTimeLeft } from "../../mechanics/timeLeft";
 import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";

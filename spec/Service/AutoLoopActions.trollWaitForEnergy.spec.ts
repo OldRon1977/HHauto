@@ -110,7 +110,7 @@ import { pipeline, _resetTrollIdleCacheForTests } from "../../src/Service/Pipeli
 import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
 import { EventModule } from "../../src/Module/Events/EventModule";
 import { Troll } from "../../src/Module/Troll";
-import { AutoLoopContext } from "../../src/Service/AutoLoopContext";
+import { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 
 // handleTrollBattle lives in Pipeline.config.ts, so the spec exercises its
 // step.fn directly. The pre-clear and the wait-branch sit in the same step.fn

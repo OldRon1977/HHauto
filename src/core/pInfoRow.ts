@@ -1,4 +1,4 @@
-// PInfoRow.ts
+// pInfoRow.ts
 //
 // One row of the pInfo status panel: label on the left, value on the right
 // (#1834). A plain "<li>Label : value</li>" list cuts off the longer rows,

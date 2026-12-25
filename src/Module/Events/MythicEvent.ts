@@ -9,7 +9,7 @@
 //
 import { getStoredValue } from "../../core/storage/storage";
 import { GirlWithSkins, isStillWorthFighting } from "./GirlSkins.pure";
-import { convertTimeToInt } from "../../Helper/TimeHelper";
+import { convertTimeToInt } from "../../game/timerText";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { clearTimer, setTimer } from "../../core/timers/timers";

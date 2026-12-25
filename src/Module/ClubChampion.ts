@@ -12,7 +12,7 @@ import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";

@@ -1,5 +1,5 @@
 import { applySlotHold, buildRegistryAndOrder } from "../../src/Service/BlockPipeline";
-import { BlockStepResult } from "../../src/Service/BlockTypes";
+import { BlockStepResult } from "../../src/core/scheduler/BlockTypes";
 import { validateOrder } from "../../src/Service/OrderResolver";
 
 describe("applySlotHold (ADR-002 gate-hold-return)", () => {

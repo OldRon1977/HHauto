@@ -16,6 +16,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Temp_autoLoop and Temp_autoLoopTimeMili, which many files still use
 // by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares the two settings of "wait for contest".
+import "../mechanics/contestWait";
 import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
@@ -311,16 +313,6 @@ defineState({
     },
 });
 defineState({ key: SK.autoFreeBundlesCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({
-    key: SK.waitforContest, kind: "setting", type: booleanType, default: true,
-    menu: {
-        onNewValue: () => {
-            clearTimer('contestRemainingTime');
-            clearTimer('nextContestTime');
-        },
-    },
-});
-defineState({ key: SK.safeSecondsForContest, kind: "setting", type: numberType, default: 120, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
 defineState({

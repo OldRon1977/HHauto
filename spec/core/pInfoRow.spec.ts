@@ -4,7 +4,7 @@
 // are worth pinning: two spans in a fixed order, a full-width row when there is
 // no value, and attributes that survive on the <li> rather than moving into a
 // span (the red colouring and the failure tooltip depend on that).
-import { pInfoRow } from "../../src/Utils/PInfoRow";
+import { pInfoRow } from "../../src/core/pInfoRow";
 
 const parse = (html: string): HTMLElement => {
     const ul = document.createElement("ul");

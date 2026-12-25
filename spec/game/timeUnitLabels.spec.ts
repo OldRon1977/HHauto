@@ -30,7 +30,7 @@ describe("timeUnitLabels", () => {
         unsafeWindow.Phoenix = frenchPage;
 
         jest.isolateModules(() => {
-            const { convertTimeToInt } = require("../../src/Helper/TimeHelper");
+            const { convertTimeToInt } = require("../../src/game/timerText");
             // 2 * 86400 + 5 * 3600 + 30 * 60 + 4
             expect(convertTimeToInt("2j 5h 30m 4s")).toBe(192604);
         });

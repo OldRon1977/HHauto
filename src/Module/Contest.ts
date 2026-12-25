@@ -11,9 +11,11 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
 import { readContestsTimer } from "../game/pageData";
 import { getStoredValue } from "../core/storage/storage";
-import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
+import { canCollectCompetitionActive, contestWaitEnabled, getContestSafeTime } from "../mechanics/contestWait";
+import { getTimeLeft } from "../mechanics/timeLeft";
 import { checkTimerMustExist, setTimer } from "../core/timers/timers";
-import { pInfoRow } from "../Utils/PInfoRow";
+import { pInfoRow } from "../core/pInfoRow";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -21,7 +23,7 @@ import { SK } from "../config/StorageKeys";
 
 export class Contest {
     static getPinfo() {
-        const color = getStoredValue(HHStoredVarPrefixKey + SK.waitforContest) !== "true" ? 'white' : TimeHelper.canCollectCompetitionActive() ? 'LimeGreen' : 'red';
+        const color = !contestWaitEnabled.read() ? 'white' : canCollectCompetitionActive() ? 'LimeGreen' : 'red';
         // Two rows rather than one: the old single line carried two times, which
         // leaves nothing to align right, and "Next" on its own did not say next
         // what.
@@ -85,7 +87,7 @@ export class Contest {
                 let nextContestTime = contestsTimer.next_contest;
                 const duration = contestsTimer.duration;
                 let remaining_time = contestsTimer.remaining_time;
-                const safeTime = TimeHelper.getContestSafeTime();
+                const safeTime = getContestSafeTime();
 
                 if ($(nextContestSelector).length > 0) {
                     nextContestTime = Number(convertTimeToInt($(nextContestSelector).first().text()));

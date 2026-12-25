@@ -20,7 +20,7 @@ import { TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
 import { resolveOrder, validateOrder } from "./OrderResolver";
 import { safeReload } from "../game/PageNavigationService";
-import { BlockOrder, BlockRegistry } from "./BlockTypes";
+import { BlockOrder, BlockRegistry } from "../core/scheduler/BlockTypes";
 
 // Registry provider injected at boot (index.ts) instead of a static import of
 // BlockPipeline -- a static import would pull Pipeline.config (every handler)

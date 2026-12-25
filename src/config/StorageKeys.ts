@@ -183,8 +183,6 @@ export const SK = {
 
     // Contest
     autoContest: "Setting_autoContest",
-    waitforContest: "Setting_waitforContest",
-    safeSecondsForContest: "Setting_safeSecondsForContest",
 
     // Paranoia
     paranoia: "Setting_paranoia",

@@ -1,12 +1,6 @@
 /**
  * ModuleHandlerDescriptor -- the uniform shape a simple module is registered
  * with, read by `fromDescriptor` in Service/Pipeline.config.ts.
- *
- * The file used to open with two interfaces describing the static side of
- * module classes, IModuleStatic and IRunnableModuleStatic, and a promise of
- * "type-check helpers at the bottom" that were never written. Neither
- * interface was exported or referenced anywhere, so nothing was ever checked
- * against them.
  */
 
 /** A simple module's handler, turned into a pipeline block by fromDescriptor */

@@ -11,7 +11,7 @@ import { getPage } from "../game/PageHelper";
 import { readDailyGoals } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
 import { checkTimer, setTimer } from "../core/timers/timers";
 import { gotoPage } from "../game/PageNavigationService";

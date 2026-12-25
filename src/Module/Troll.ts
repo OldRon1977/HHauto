@@ -31,7 +31,7 @@ import {
     AJAX_IDLE_SETTLE_MS,
 } from "../game/ajaxTracker";
 import { logHHAuto } from "../core/log/log";
-import { pInfoRow } from "../Utils/PInfoRow";
+import { pInfoRow } from "../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';

@@ -1,5 +1,5 @@
 import { blockLabel, rebuildOrder } from "../../src/Service/PipelineOrderService";
-import { Block, BlockRegistry } from "../../src/Service/BlockTypes";
+import { Block, BlockRegistry } from "../../src/core/scheduler/BlockTypes";
 
 function mkBlock(id: string, movable: boolean): Block {
   return { id, precondition: () => true, steps: [], userMovable: movable, minIntervalMs: 0 };

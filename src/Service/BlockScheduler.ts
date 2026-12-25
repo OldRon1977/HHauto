@@ -7,8 +7,8 @@
 // AutoLoop, and AutoLoop runs one tick per iteration.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
-import { AutoLoopContext } from "./AutoLoopContext";
-import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, Step } from "./BlockTypes";
+import { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
+import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, Step } from "../core/scheduler/BlockTypes";
 
 export interface DisabledEntry { reason: string; sinceVersion: string; }
 

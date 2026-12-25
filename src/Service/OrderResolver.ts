@@ -3,7 +3,7 @@
 // No DOM, no storage: the stored order is passed in and the resolved order is
 // returned, so this is fully unit-testable. Reading TK.pipelineOrder and the
 // settings export/import live in BlockPipeline.
-import { Block, BlockOrder, BlockRegistry, OrderConstraint } from "./BlockTypes";
+import { Block, BlockOrder, BlockRegistry, OrderConstraint } from "../core/scheduler/BlockTypes";
 
 type OrderWarningCode = 'inserted' | 'dropped' | 'fallback';
 

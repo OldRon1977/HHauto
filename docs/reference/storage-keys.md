@@ -36,6 +36,7 @@ read from the code.
 - `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it
 - `src/core/storage/storageSize.ts` -- how full the two web storages are
 - `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
+- `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
 - `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
 
 ### The prefix system
@@ -338,8 +339,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoContest` | `Setting_autoContest` | `Storage()` | `Setting` | contest enabled |
-| `waitforContest` | `Setting_waitforContest` | `Storage()` | `Setting` | wait for the contest |
-| `safeSecondsForContest` | `Setting_safeSecondsForContest` | `Storage()` | `Setting` | the safety seconds |
 
 ### Paranoia
 

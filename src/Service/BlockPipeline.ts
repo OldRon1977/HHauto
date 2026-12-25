@@ -14,7 +14,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
 import { BlockScheduler, DisabledEntry, SchedulerPorts } from "./BlockScheduler";
-import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, BlockStepResult, OrderConstraint } from "./BlockTypes";
+import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, BlockStepResult, OrderConstraint } from "../core/scheduler/BlockTypes";
 import { gotoPage } from "../game/PageNavigationService";
 import { resolveOrder } from "./OrderResolver";
 import { loadBlockRun, saveBlockRun, clearBlockRun } from "./BlockRunStore";

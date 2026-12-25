@@ -20,7 +20,8 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { TimeHelper, getTimeLeft } from "../Helper/TimeHelper";
+import { canCollectCompetitionActive, contestWaitEnabled } from "../mechanics/contestWait";
+import { getTimeLeft } from "../mechanics/timeLeft";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";
 import { Contest } from "../Module/Contest";
 import { DailyGoals } from "../Module/DailyGoals";
@@ -34,7 +35,7 @@ import { Pantheon } from "../Module/Pantheon";
 import { PentaDrill } from "../Module/PentaDrill";
 import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
-import { pInfoRow } from "../Utils/PInfoRow";
+import { pInfoRow } from "../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { getAutoDisabledBlocks, reactivateBlock } from "./BlockDisabledState";
@@ -119,7 +120,7 @@ export function updateData() {
     if (getStoredValue(HHStoredVarPrefixKey+SK.showInfo) =="true") // && busy==false // && getPage()==ConfigHelper.getHHScriptVars("pagesIDHome")
     {
         let contest = '';
-        if (!TimeHelper.canCollectCompetitionActive()) contest = " : Wait for contest";
+        if (!canCollectCompetitionActive()) contest = " : Wait for contest";
         var Tegzd='';
         Tegzd+=(getStoredValue(HHStoredVarPrefixKey+SK.master) ==="true"?"<span style='color:LimeGreen'>HH auto ++ ON":"<span style='color:red'>HH auto ++ OFF")+'</span>';
         Tegzd += '<ul>';
@@ -138,7 +139,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(String(getStoredValue(HHStoredVarPrefixKey+TK.pinfo)), getTimeLeft('paranoiaSwitch'));
         }
-        if (getStoredValue(HHStoredVarPrefixKey + SK.waitforContest) === "true") {
+        if (contestWaitEnabled.read()) {
             Tegzd += Contest.getPinfo();
         }
         if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoTrollBattle) == "true")

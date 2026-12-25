@@ -15,7 +15,7 @@
 //     (used when absence means "not yet initialized", not "ready")
 //
 // What the player reads for a timer (getTimeLeft) depends on the contest
-// setting and stays above core/, in Helper/TimeHelper.ts.
+// setting and stays above core/, in mechanics/timeLeft.ts.
 import { nowMs } from "../clock";
 import { logHHAuto } from "../log/log";
 import { defineState } from "../state/defineState";

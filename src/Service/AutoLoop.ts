@@ -25,7 +25,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { TimeHelper } from "../Helper/TimeHelper";
+import { canCollectCompetitionActive, contestWaitEnabled } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
 import { Contest } from "../Module/Contest";
@@ -45,7 +45,7 @@ import { isUserPauseActive } from "./MouseService";
 import { isPostInFlight } from '../game/ajaxTracker';
 import { ParanoiaService } from "./ParanoiaService";
 import { setDefaults } from "./StartService";
-import { AutoLoopContext } from './AutoLoopContext';
+import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { decideBurst } from './AutoLoop.pure';
 import { handlePageSpecific } from './AutoLoopPageHandlers';
 import { autoLoopHolder } from '../core/scheduler/autoLoopHold';
@@ -229,11 +229,11 @@ export async function autoLoop()
             // block, no contest timer, nothing else navigates until it ends.
             if (!isPostInFlight()) await seasonTarget.tick(ctx);
         } else {
-        if (getStoredValue(HHStoredVarPrefixKey + SK.waitforContest) === "true" && checkTimer('nextContestTime')) {
+        if (contestWaitEnabled.read() && checkTimer('nextContestTime')) {
             Contest.setTimers = callItOnce(Contest.setTimers);
             ctx.busy = Contest.setTimers();
         }
-        ctx.canCollectCompetitionActive = TimeHelper.canCollectCompetitionActive();
+        ctx.canCollectCompetitionActive = canCollectCompetitionActive();
 
         //if a new event is detected
         const {eventIDs, bossBangEventIDs} = EventModule.parsePageForEventId();

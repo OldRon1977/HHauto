@@ -7,7 +7,7 @@
 import { getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { BlockRun } from "./BlockTypes";
+import { BlockRun } from "../core/scheduler/BlockTypes";
 
 // Key computed at call-time, never at module top level: inside an import
 // cycle the prefix may not be initialised yet when this module loads.

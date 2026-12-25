@@ -5,7 +5,7 @@ import {
 } from "../../src/Service/BlockRunStore";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
-import { BlockRun } from "../../src/Service/BlockTypes";
+import { BlockRun } from "../../src/core/scheduler/BlockTypes";
 
 const KEY = HHStoredVarPrefixKey + TK.activeBlockRun;
 

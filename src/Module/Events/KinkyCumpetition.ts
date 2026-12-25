@@ -7,7 +7,7 @@
 // Depends on: the HHEvent model only -- this module parses, it does not navigate.
 // Used by: EventModule.ts (called when Kinky Cumpetition event is active)
 //
-import { convertTimeToInt } from "../../Helper/TimeHelper";
+import { convertTimeToInt } from "../../game/timerText";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";

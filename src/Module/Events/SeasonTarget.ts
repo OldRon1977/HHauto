@@ -44,7 +44,7 @@ import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
-import { pInfoRow } from "../../Utils/PInfoRow";
+import { pInfoRow } from "../../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";

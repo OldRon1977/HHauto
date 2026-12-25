@@ -11,7 +11,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage, getPopFallbackIndex } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../game/timerText";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";

@@ -1,5 +1,5 @@
 import { handlePageSpecific } from "../../src/Service/AutoLoopPageHandlers";
-import { AutoLoopContext } from "../../src/Service/AutoLoopContext";
+import { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 import { Season } from "../../src/Module/Events/Season";
 import { EventModule } from "../../src/Module/Events/EventModule";
 import { PathOfAttraction } from "../../src/Module/Events/PathOfAttraction";

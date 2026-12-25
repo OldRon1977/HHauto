@@ -139,7 +139,7 @@ import { _resetQuestIdleCacheForTests, pipeline, getStaleEventIDs, pruneExpiredE
 import { Season } from '../../src/Module/Events/Season';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
 import { getStoredValue, setStoredValue, deleteStoredValue, getStoredJSON } from '../../src/core/storage/storage';
-import { AutoLoopContext } from '../../src/Service/AutoLoopContext';
+import { AutoLoopContext } from '../../src/core/scheduler/AutoLoopContext';
 const getStoredValueMock = getStoredValue as jest.Mock;
 const setStoredValueMock = setStoredValue as jest.Mock;
 const deleteStoredValueMock = deleteStoredValue as jest.Mock;
