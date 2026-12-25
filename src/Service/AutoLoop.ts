@@ -42,6 +42,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { updateData } from "./InfoService";
 import { isUserPauseActive } from "./MouseService";
 import { isPostInFlight } from '../game/ajaxTracker';
+import { countPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { ParanoiaService } from "./ParanoiaService";
 import { setDefaults } from "./StartService";
 import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
@@ -107,7 +108,7 @@ function CheckSpentPoints()
             if (oldValues[i]-newValues[i] >0)
             {
                 spent[i]=oldValues[i]-newValues[i];
-                ParanoiaService.updatedParanoiaSpendings(i, spent[i]);
+                countPlannedSpending(i, spent[i]);
             }
 
         }
@@ -153,8 +154,7 @@ export function setBlockTick(fn: (ctx: AutoLoopContext) => Promise<void>): void 
     blockTick = fn;
 }
 
-// The season target, injected the same way: SeasonTarget imports Season,
-// which reaches back here through ParanoiaService.
+// The season target (SeasonTargetRun.ts), handed in by index.ts the same way.
 export interface SeasonTargetPort {
     isActive(): boolean;
     tick(ctx: AutoLoopContext): Promise<boolean>;

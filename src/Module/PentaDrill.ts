@@ -24,7 +24,7 @@ import { checkTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { debugDate } from "../core/timers/duration";
 import { pInfoRow } from "../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../game/PageNavigationService";
-import { ParanoiaService } from "../Service/ParanoiaService";
+import { readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../core/images";
@@ -91,7 +91,7 @@ export class PentaDrill {
         const humanLikeRun = getStoredValue(HHStoredVarPrefixKey+TK.PentaDrillHumanLikeRun) === "true";
 
         const energyAboveThreshold = (humanLikeRun && PentaDrill.getEnergy() > threshold) || PentaDrill.getEnergy() > Math.max(threshold, runThreshold-1);
-        const paranoiaSpending = PentaDrill.getEnergy() > 0 && ParanoiaService.checkParanoiaSpendings('drill') > 0;
+        const paranoiaSpending = PentaDrill.getEnergy() > 0 && readPlannedSpending('drill') > 0;
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoPentaDrillBoostedOnly) === "true";
         const haveBoosterEquiped = Booster.haveBoosterEquiped();
 

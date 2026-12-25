@@ -29,9 +29,9 @@
 // page load of every fight.
 //
 // This file holds the state and what the player sees: the button, the
-// popup, the notice and the info row. The fighting is SeasonTargetRun.ts --
-// it imports Season, which reaches AutoLoop through ParanoiaService, and the
-// page handlers and the info box must not close that cycle.
+// popup, the notice and the info row. The fighting is SeasonTargetRun.ts,
+// which index.ts hands to AutoLoop. The page handlers and the info box only
+// need this file, so it does not import Season.
 //
 // Used by: SeasonTargetRun.ts, AutoLoopPageHandlers.ts (the button and the
 //   result notice), InfoService.ts (the progress row), index.ts

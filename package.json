@@ -7,7 +7,7 @@
     "test": "jest",
     "build": "webpack --config webpack.config.js",
     "lint": "eslint \"src/**/*.ts\" \"spec/**/*.ts\"",
-    "lint:ci": "eslint \"src/**/*.ts\" \"spec/**/*.ts\" --max-warnings 842 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
+    "lint:ci": "eslint \"src/**/*.ts\" \"spec/**/*.ts\" --max-warnings 836 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo",
     "deps:graph": "madge --extensions ts src",
     "deps:circular": "madge --circular --extensions ts src",

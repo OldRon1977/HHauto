@@ -21,6 +21,7 @@ import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
+import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
@@ -45,7 +46,6 @@ import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
-import { ParanoiaService } from "./ParanoiaService";
 import { gotoPage } from "../game/PageNavigationService";
 import { safeReload } from "../game/PageNavigationService";
 import { getHHAjax } from "../game/ajax";
@@ -869,7 +869,7 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
       && ctx.currentPower > 0
       && (energyAboveThreshold || getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest) === 'true')
     )
-    || (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true' && ctx.currentPower > 0 && ParanoiaService.checkParanoiaSpendings('fight') > 0)
+    || (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true' && ctx.currentPower > 0 && readPlannedSpending('fight') > 0)
     || (
       (eventMythicGirl.girl_id && eventMythicGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true')
       && (ctx.currentPower > 0 || Troll.canBuyFight(eventMythicGirl, false).canBuy)
@@ -1055,7 +1055,7 @@ const handlePachinko: HandlerConfig = {
  * -- unless the bot stands on the quest page, which the step leaves. The
  * one-shot branches (unknown button, battle error, outfit, an invalid or
  * missing requirement, the first save-a-battle note) always count as work.
- * `blocked` is what the step records in paranoiaQuestBlocked.
+ * `blocked` is what the step records with blockPlannedSpending.
  *
  * MAINTENANCE -- KEEP IN SYNC WITH handleQuest's step: a branch that gains an
  * action must return null here, or the step never runs for it.
@@ -1084,7 +1084,7 @@ function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
     const current = QuestHelper.getEnergy();
     if (needed > current) return { blocked: true };
     const aboveThreshold = Number(current) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold));
-    return aboveThreshold || ParanoiaService.checkParanoiaSpendings('quest') > 0 ? null : { blocked: false };
+    return aboveThreshold || readPlannedSpending('quest') > 0 ? null : { blocked: false };
   }
   if (req[0] === 'P') {
     return ctx.currentPower < Number(req.substr(1)) ? { blocked: true } : null;
@@ -1092,7 +1092,7 @@ function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
   if (req === 'none') {
     if ((QuestHelper.isMainQuestDue() || QuestHelper.isSideQuestDue())
         && (QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold))
-            || ParanoiaService.checkParanoiaSpendings('quest') > 0)) return null;
+            || readPlannedSpending('quest') > 0)) return null;
     return { blocked: false };
   }
   return null;
@@ -1126,8 +1126,8 @@ const handleQuest: HandlerConfig = {
     if (nowMs() < questIdleUntil) return false;
     const idle = questIdle(ctx);
     if (idle !== null) {
-      if (idle.blocked && getStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked) !== 'true') {
-        setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+      if (idle.blocked && !isSpendingBlocked('quest')) {
+        blockPlannedSpending('quest');
         logHHAuto('Quest waiting: ' + getStoredValue(HHStoredVarPrefixKey + TK.questRequirement));
       }
       questIdleUntil = nowMs() + QUEST_IDLE_RECHECK_MS;
@@ -1187,7 +1187,7 @@ const handleQuest: HandlerConfig = {
             setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
             ctx.busy = QuestHelper.run();
           } else {
-            setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+            blockPlannedSpending('quest');
             if (isNaN(Number(questRequirement.substr(1)))) {
               logHHAuto(questRequirement);
               setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
@@ -1200,7 +1200,7 @@ const handleQuest: HandlerConfig = {
           const energyNeeded = Number(questRequirement.substr(1));
           const energyCurrent = QuestHelper.getEnergy();
           if (energyNeeded <= energyCurrent) {
-            if (Number(energyCurrent) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || ParanoiaService.checkParanoiaSpendings('quest') > 0) {
+            if (Number(energyCurrent) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
               logHHAuto('Continuing quest, required energy obtained.');
               setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
               ctx.busy = QuestHelper.run();
@@ -1208,7 +1208,7 @@ const handleQuest: HandlerConfig = {
               ctx.busy = false;
             }
           } else {
-            setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+            blockPlannedSpending('quest');
             ctx.busy = false;
           }
           routeHomeIfWaitingOnQuest();
@@ -1217,7 +1217,7 @@ const handleQuest: HandlerConfig = {
           if (ctx.currentPower < neededPower) {
             logHHAuto('Quest requires ' + neededPower + ' Battle Power for advancement. Waiting...');
             ctx.busy = false;
-            setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+            blockPlannedSpending('quest');
           } else {
             logHHAuto('Battle Power obtained, resuming quest...');
             setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
@@ -1225,7 +1225,7 @@ const handleQuest: HandlerConfig = {
           }
           routeHomeIfWaitingOnQuest();
         } else if (questRequirement === 'unknownQuestButton') {
-          setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+          blockPlannedSpending('quest');
           if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
             logHHAuto('AutoQuest disabled.HHAuto_Setting_AutoQuest cannot be performed due to unknown quest button. Please manually proceed the current quest screen.');
             (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
@@ -1239,7 +1239,7 @@ const handleQuest: HandlerConfig = {
           setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
           ctx.busy = false;
         } else if (questRequirement === 'errorInAutoBattle') {
-          setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+          blockPlannedSpending('quest');
           if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
             logHHAuto('AutoQuest disabled.HHAuto_Setting_AutoQuest cannot be performed due errors in AutoBattle. Please manually proceed the current quest screen.');
             (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
@@ -1261,9 +1261,9 @@ const handleQuest: HandlerConfig = {
           //
           // Mirror the unknownQuestButton path: disable autoQuest /
           // autoSideQuest, log a user-actionable message, reset the
-          // marker, set paranoiaQuestBlocked so other handlers know not
-          // to wait for quest progress.
-          setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+          // marker, block the planned quest spending so the rest does
+          // not wait for quest progress.
+          blockPlannedSpending('quest');
           if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
             logHHAuto('AutoQuest disabled. The current quest step requires an outfit change. Please manually proceed the current quest screen.');
             (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
@@ -1280,7 +1280,7 @@ const handleQuest: HandlerConfig = {
           // Main and side quests pause apart: the end of one kind does not
           // hold the other (#1909).
           if (QuestHelper.isMainQuestDue() || QuestHelper.isSideQuestDue()) {
-            if (QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || ParanoiaService.checkParanoiaSpendings('quest') > 0) {
+            if (QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
               ctx.busy = QuestHelper.run();
             }
           }
@@ -1297,7 +1297,7 @@ const handleQuest: HandlerConfig = {
             ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
           }
         } else {
-          setStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked, 'true');
+          blockPlannedSpending('quest');
           logHHAuto('Invalid quest requirement : ' + questRequirement);
           ctx.busy = false;
         }

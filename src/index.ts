@@ -49,8 +49,8 @@ setOnUnknownHost(showUnknownGamePopup);
 // a static AutoLoop->BlockPipeline import) to avoid an import cycle, in which
 // a cycle can hand a module an uninitialised binding at load.
 setBlockTick((ctx) => getBlockScheduler().tick(ctx));
-// The season target, the same way (SeasonTargetRun -> Season ->
-// ParanoiaService -> AutoLoop would close a cycle).
+// The season target is handed in the same way, so that AutoLoop does not
+// import it.
 setSeasonTarget(SeasonTargetRun);
 // Wire the Block-Order popup's registry provider (avoids a static
 // PipelineOrderService->BlockPipeline import cycle).

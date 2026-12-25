@@ -30,7 +30,7 @@ import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../game/PageNavigationService";
-import { ParanoiaService } from "../../Service/ParanoiaService";
+import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
 import { safeJsonParse } from "../../core/json";
@@ -117,7 +117,7 @@ export class Season {
         const humanLikeRun = getStoredValue(HHStoredVarPrefixKey+TK.SeasonHumanLikeRun) === "true";
 
         const energyAboveThreshold = humanLikeRun && Season.getEnergy() > threshold || Season.getEnergy() > Math.max(threshold, runThreshold-1);
-        const paranoiaSpending = Season.getEnergy() > 0 && ParanoiaService.checkParanoiaSpendings('kiss') > 0;
+        const paranoiaSpending = Season.getEnergy() > 0 && readPlannedSpending('kiss') > 0;
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true";
         const haveBoosterEquiped = Booster.haveBoosterEquiped();
 

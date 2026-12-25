@@ -390,9 +390,6 @@ export const TK = {
 
     // Paranoia
     NextSwitch: "Temp_NextSwitch",
-    paranoiaLeagueBlocked: "Temp_paranoiaLeagueBlocked",
-    paranoiaQuestBlocked: "Temp_paranoiaQuestBlocked",
-    paranoiaSpendings: "Temp_paranoiaSpendings",
 
     // Misc
     sandalwoodFailure: "Temp_sandalwoodFailure",

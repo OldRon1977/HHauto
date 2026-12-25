@@ -22,6 +22,8 @@ import "../mechanics/contestWait";
 import "../mechanics/haremSize";
 // Declares the switch and the list of the pantheon daily goal.
 import "../mechanics/pantheonDailyGoal";
+// Declares what is still to be spent before a paranoia rest.
+import "../mechanics/paranoiaSpendings";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
@@ -60,9 +62,6 @@ const trollCountsType = jsonType((value): value is (number | null)[] =>
     Array.isArray(value) && value.every((item) => item === null || typeof item === "number"));
 const boosterStatusType = jsonType((value): value is { normal: unknown[], mythic: unknown[] } =>
     isRecord(value) && Array.isArray(value.normal) && Array.isArray(value.mythic));
-// A Map, as ParanoiaService's replacer writes it.
-const paranoiaSpendingsType = jsonType((value): value is { dataType: "Map", value: unknown[] } =>
-    isRecord(value) && value.dataType === "Map" && Array.isArray(value.value));
 const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
     isRecord(value) && typeof value.reloadedAt === "number");
 const questEndType = jsonType((value): value is { id_quest: number, current_url: string } =>
@@ -625,9 +624,6 @@ defineState({
     key: TK.leagueOpponentSnapshot, kind: "cache", type: nullableType(objectType), default: null,
     storage: "localStorage",
 });
-defineState({ key: TK.paranoiaLeagueBlocked, kind: "session", type: booleanType });
-defineState({ key: TK.paranoiaQuestBlocked, kind: "session", type: booleanType });
-defineState({ key: TK.paranoiaSpendings, kind: "session", type: paranoiaSpendingsType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.

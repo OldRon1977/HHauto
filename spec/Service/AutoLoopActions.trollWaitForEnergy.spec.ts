@@ -73,10 +73,6 @@ jest.mock("../../src/Service/AutoLoop", () => ({
     isAutoLoopActive: jest.fn().mockReturnValue(true),
 }));
 
-jest.mock("../../src/Service/ParanoiaService", () => ({
-    ParanoiaService: { checkParanoiaSpendings: jest.fn().mockReturnValue(0) },
-}));
-
 jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
 }));

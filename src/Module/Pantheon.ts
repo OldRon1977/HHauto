@@ -4,7 +4,7 @@
 // module decides when to fight (threshold, booster, a pantheon daily goal,
 // paranoia) and walks to the next temple's fight, with its cooldown timer.
 //
-// Depends on: Pantheon.pure.ts (the fight decision), ParanoiaService, Booster
+// Depends on: Pantheon.pure.ts (the fight decision), mechanics/paranoiaSpendings.ts, Booster
 // Used by: Service/AutoLoop.ts, Service/InfoService.ts, Service/ParanoiaService.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -18,7 +18,7 @@ import { getTimeLeft } from "../mechanics/timeLeft";
 import { pInfoRow } from "../core/pInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../game/PageNavigationService";
-import { ParanoiaService } from "../Service/ParanoiaService";
+import { readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -86,7 +86,7 @@ export class Pantheon {
             runThreshold,
             humanLikeRun,
             timerExpired,
-            paranoiaSpending: ParanoiaService.checkParanoiaSpendings('worship'),
+            paranoiaSpending: readPlannedSpending('worship'),
             needBoosterToFight,
             haveBoosterEquipped,
             isDailyGoal: isPantheonDailyGoal(),

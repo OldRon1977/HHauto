@@ -1,13 +1,13 @@
 import { getSecondsLeft, setTimer } from "../../../src/core/timers/timers";
 import { Booster } from '../../../src/Module/Booster';
 import { Season } from '../../../src/Module/Events/Season';
-import { ParanoiaService } from "../../../src/Service/ParanoiaService";
 import * as PageNavigationService from "../../../src/game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
 import { BDSMSimu } from '../../../src/model/BDSMSimu';
 import { SeasonOpponent } from '../../../src/model/SeasonOpponent';
 import { MockHelper } from "../../testHelpers/MockHelpers";
+import { removeSpendingPlan, storeSpendingPlan } from "../../testHelpers/SpendingPlan";
 
 describe("Season event", function () {
 
@@ -379,7 +379,7 @@ describe("Season event", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonThreshold", "1");
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonRunThreshold", "8");
 
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(-1);
+            removeSpendingPlan();
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoSeasonBoostedOnly", "false");
             setTimer('nextSeasonTime', -1); // Reset any existing timer
         });
@@ -413,7 +413,7 @@ describe("Season event", function () {
 
         it("should return true if paranoia spending is enabled and there is energy below threashold", function () {
             MockHelper.mockEnergiesKiss(5, 10);
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(1);
+            storeSpendingPlan({ kiss: 1 });
 
             const result = Season.isTimeToFight();
 
@@ -422,7 +422,7 @@ describe("Season event", function () {
 
         it("should return true if paranoia spending is enabled and there is energy above threashold", function () {
             MockHelper.mockEnergiesKiss(9, 10);
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(1);
+            storeSpendingPlan({ kiss: 1 });
 
             const result = Season.isTimeToFight();
 

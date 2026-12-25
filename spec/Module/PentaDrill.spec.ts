@@ -1,9 +1,9 @@
 import { setTimer } from "../../src/core/timers/timers";
 import { Booster } from '../../src/Module/Booster';
 import { PentaDrill } from '../../src/Module/PentaDrill';
-import { ParanoiaService } from "../../src/Service/ParanoiaService";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { MockHelper } from "../testHelpers/MockHelpers";
+import { removeSpendingPlan, storeSpendingPlan } from "../testHelpers/SpendingPlan";
 
 describe("PentaDrill event", function () {
 
@@ -18,7 +18,7 @@ describe("PentaDrill event", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillThreshold", "1");
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillRunThreshold", "8");
 
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(-1);
+            removeSpendingPlan();
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoPentaDrillBoostedOnly", "false");
             setTimer('nextPentaDrillTime', -1); // Reset any existing timer
         });
@@ -52,7 +52,7 @@ describe("PentaDrill event", function () {
 
         it("should return true if paranoia spending is enabled and there is energy below threashold", function () {
             MockHelper.mockEnergiesDrill(5, 10);
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(1);
+            storeSpendingPlan({ drill: 1 });
 
             const result = PentaDrill.isTimeToFight();
 
@@ -61,7 +61,7 @@ describe("PentaDrill event", function () {
 
         it("should return true if paranoia spending is enabled and there is energy above threashold", function () {
             MockHelper.mockEnergiesDrill(9, 10);
-            jest.spyOn(ParanoiaService, "checkParanoiaSpendings").mockReturnValue(1);
+            storeSpendingPlan({ drill: 1 });
 
             const result = PentaDrill.isTimeToFight();
 

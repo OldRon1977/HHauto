@@ -5,7 +5,7 @@
 // Input = data, output = decision.
 //
 // The impure adapter Pantheon.isTimeToFight reads ConfigHelper, storage,
-// the Hero energy global, ParanoiaService, Booster, and the pantheon daily
+// the Hero energy global, the planned spending, Booster, and the pantheon daily
 // goal; it then builds a ShouldFightState and delegates here.
 //
 // The level gate that used to live here as decideIsEnabled moved into the
@@ -24,7 +24,7 @@ export type ShouldFightState = {
      */
     timerExpired: boolean;
     /**
-     * ParanoiaService.checkParanoiaSpendings('worship'). The pure
+     * readPlannedSpending('worship') in mechanics/paranoiaSpendings.ts. The pure
      * function gates it on energy > 0 itself.
      */
     paranoiaSpending: number;

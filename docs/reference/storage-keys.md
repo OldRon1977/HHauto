@@ -596,9 +596,6 @@ shown in the info panel as "Auto-Mystery").
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `NextSwitch` | `Temp_NextSwitch` | `sessionStorage` | `Temp` | the next switch |
-| `paranoiaLeagueBlocked` | `Temp_paranoiaLeagueBlocked` | `sessionStorage` | `Temp` | paranoia blocks the league |
-| `paranoiaQuestBlocked` | `Temp_paranoiaQuestBlocked` | `sessionStorage` | `Temp` | paranoia blocks the quest |
-| `paranoiaSpendings` | `Temp_paranoiaSpendings` | `sessionStorage` | `Temp` | paranoia spending |
 
 ### Misc
 

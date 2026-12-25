@@ -56,12 +56,6 @@ jest.mock('../../src/Module/Quest', () => ({
   },
 }));
 
-jest.mock('../../src/Service/ParanoiaService', () => ({
-  ParanoiaService: {
-    checkParanoiaSpendings: jest.fn().mockReturnValue(0),
-  },
-}));
-
 jest.mock('../../src/Module/Troll', () => ({
   Troll: {
     doBossBattle: jest.fn().mockResolvedValue(false),
@@ -117,7 +111,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
     charLevel: 'Temp_charLevel',
     autoLoop: 'Temp_autoLoop',
     questRequirement: 'Temp_questRequirement',
-    paranoiaQuestBlocked: 'Temp_paranoiaQuestBlocked',
     autoTrollBattleSaveQuest: 'Temp_autoTrollBattleSaveQuest',
     battlePowerRequired: 'Temp_battlePowerRequired',
     TrollHumanLikeRun: 'Temp_TrollHumanLikeRun',
@@ -1008,16 +1001,16 @@ describe('Pipeline.config', () => {
       const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
       const QuestHelperMock = jest.requireMock('../../src/Module/Quest').QuestHelper as Record<string, jest.Mock>;
       const checkTimerMock = jest.requireMock('../../src/core/timers/timers').checkTimer as jest.Mock;
-      const ParanoiaServiceMock = jest.requireMock('../../src/Service/ParanoiaService').ParanoiaService as { checkParanoiaSpendings: jest.Mock };
       const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
       QuestHelperMock.run.mockReset();
       checkTimerMock.mockReturnValue(true);             // main/side attempt timers idle
-      ParanoiaServiceMock.checkParanoiaSpendings.mockReturnValue(1); // satisfies the energy/paranoia gate
       ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
       getStoredValueMock.mockImplementation((key: string) => {
         if (key.endsWith('autoTrollBattleSaveQuest')) return 'false';
         if (key.endsWith('Temp_questRequirement')) return 'none';
+        // satisfies the energy/paranoia gate
+        if (key.endsWith('Temp_paranoiaSpendings')) return '{"dataType":"Map","value":[["quest",1]]}';
         return undefined;
       });
 
@@ -1036,7 +1029,6 @@ describe('Pipeline.config', () => {
       ConfigHelperMock.getHHScriptVars.mockImplementation(originalGetHHScriptVars ?? (() => true));
       QuestHelperMock.run.mockReset();
       checkTimerMock.mockReturnValue(false);
-      ParanoiaServiceMock.checkParanoiaSpendings.mockReturnValue(0);
     });
   });
 

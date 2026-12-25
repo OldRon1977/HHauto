@@ -11,7 +11,9 @@
 // Used by: AutoLoop (checked every iteration when paranoia is on)
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { clearPlannedSpendings, isSpendingBlocked, planSpendings, readTotalPlannedSpending } from "../mechanics/paranoiaSpendings";
+import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
@@ -34,85 +36,17 @@ export class ParanoiaService {
     static countParanoiaLoop = 0;
         static countParanoiaClear = 0;
 
-    static checkParanoiaSpendings(spendingFunction:string|undefined=undefined): number
-    {
-        var pSpendings=new Map<string, number>([]);
-        // not set
-        if ( getStoredValue(HHStoredVarPrefixKey+TK.paranoiaSpendings) === undefined)
-        {
-            return -1;
-        }
-        else
-        {
-            pSpendings = getStoredJSON(HHStoredVarPrefixKey+TK.paranoiaSpendings, new Map(), reviverMap);
-        }
-
-        if ( getStoredValue(HHStoredVarPrefixKey+TK.paranoiaQuestBlocked) !== undefined && pSpendings.has('quest'))
-        {
-            pSpendings.delete('quest');
-        }
-
-        if ( getStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked) !== undefined && pSpendings.has('challenge'))
-        {
-            pSpendings.delete('challenge');
-        }
-
-        // for all count remaining
-        if (spendingFunction === undefined)
-        {
-            var spendingsRemaining=0;
-            for (var i of pSpendings.values())
-            {
-                spendingsRemaining+=Number(i);
-            }
-            return spendingsRemaining;
-        }
-        else
-        {
-            // return value if exist else -1
-            return pSpendings.get(spendingFunction) || -1;
-        }
-    }
-
     static clearParanoiaSpendings() {
         ParanoiaService.countParanoiaLoop = 0;
-        deleteStoredValue(HHStoredVarPrefixKey + TK.paranoiaSpendings);
+        clearPlannedSpendings();
         deleteStoredValue(HHStoredVarPrefixKey + TK.NextSwitch);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.paranoiaLeagueBlocked);
-    }
-
-    static updatedParanoiaSpendings(inSpendingFunction: string, inSpent: number) {
-        var currentPSpendings = new Map<string, number>([]);
-        // not set
-        if (getStoredValue(HHStoredVarPrefixKey + TK.paranoiaSpendings) === undefined) {
-            return;
-        }
-        else {
-            currentPSpendings = getStoredJSON(HHStoredVarPrefixKey + TK.paranoiaSpendings, new Map(), reviverMap);
-            if (currentPSpendings.has(inSpendingFunction)) {
-                let currValue = currentPSpendings.get(inSpendingFunction) || 0;
-                currValue -= inSpent;
-
-                if (currValue > 0) {
-                    logHHAuto("Spent " + inSpent + " " + inSpendingFunction + ", remains " + currValue + " before Paranoia.");
-                    currentPSpendings.set(inSpendingFunction, currValue);
-                }
-                else {
-                    currentPSpendings.delete(inSpendingFunction);
-                }
-            }
-            logHHAuto("Remains to spend before Paranoia : " + JSON.stringify(currentPSpendings, replacerMap));
-            setStoredValue(HHStoredVarPrefixKey + TK.paranoiaSpendings, JSON.stringify(currentPSpendings, replacerMap));
-
-        }
     }
 
     //sets spending to do before paranoia
     static setParanoiaSpendings() {
         var maxPointsDuringParanoia;
         var totalPointsEndParanoia;
-        var paranoiaSpendings = new Map([]);
+        const paranoiaSpendings = new Map<PlannedEnergy, number>();
         var paranoiaSpend;
         var currentEnergy;
         var maxEnergy;
@@ -122,7 +56,7 @@ export class ParanoiaService {
             toNextSwitch = Number((Number(tempNextSwitch) - nowMs()) / 1000);
 
             if (LeagueHelper.isAutoLeagueActivated()) {
-                if (getStoredValue(HHStoredVarPrefixKey + TK.paranoiaLeagueBlocked) === undefined) {
+                if (!isSpendingBlocked("challenge")) {
                     maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.challenge.next_refresh_ts'))) / Number(getHHVars('Hero.energies.challenge.seconds_per_point')));
                     currentEnergy = LeagueHelper.getEnergy();
                     maxEnergy = LeagueHelper.getEnergyMax();
@@ -139,7 +73,7 @@ export class ParanoiaService {
                 }
             }
             if (ConfigHelper.getHHScriptVars('isEnabledQuest', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === "true" || (ConfigHelper.getHHScriptVars("isEnabledSideQuest", false) && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === "true"))) {
-                if (getStoredValue(HHStoredVarPrefixKey + TK.paranoiaQuestBlocked) === undefined) {
+                if (!isSpendingBlocked("quest")) {
                     maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.quest.next_refresh_ts'))) / Number(getHHVars('Hero.energies.quest.seconds_per_point')));
                     currentEnergy = QuestHelper.getEnergy();
                     maxEnergy = QuestHelper.getEnergyMax();
@@ -206,8 +140,7 @@ export class ParanoiaService {
                 }
             }
 
-            logHHAuto("Setting paranoia spending to : " + JSON.stringify(paranoiaSpendings, replacerMap));
-            setStoredValue(HHStoredVarPrefixKey + TK.paranoiaSpendings, JSON.stringify(paranoiaSpendings, replacerMap));
+            planSpendings(paranoiaSpendings);
         }
     }
 
@@ -257,20 +190,21 @@ export class ParanoiaService {
                 }
             }
 
-            if (ParanoiaService.checkParanoiaSpendings() === -1 && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
+            const remainingSpending = readTotalPlannedSpending();
+            if (remainingSpending === undefined && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
                 setStoredValue(HHStoredVarPrefixKey + TK.NextSwitch, nowMs() + toNextSwitch * 1000);
                 ParanoiaService.setParanoiaSpendings();
                 return;
             }
 
-            if (ParanoiaService.checkParanoiaSpendings() === 0 || getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "false") {
+            if (remainingSpending === 0 || getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "false") {
                 ParanoiaService.clearParanoiaSpendings();
                 PlaceOfPower.cleanTempPopToStart();
                 //going into hiding
                 setStoredValue(HHStoredVarPrefixKey + TK.burst, "false");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
             }
-            else if (ParanoiaService.checkParanoiaSpendings() > 0 && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
+            else if (remainingSpending !== undefined && remainingSpending > 0 && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
                 // manage wrong values in storage to avoid infinite loop
                 ParanoiaService.countParanoiaLoop++;
                 if (ParanoiaService.countParanoiaLoop > ParanoiaService.MAX_LOOP) {
@@ -307,26 +241,4 @@ export class ParanoiaService {
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
         }
     }
-}
-
-
-function replacerMap(this: any, key: string, value: any) {
-    const originalObject = this[key];
-    if(originalObject instanceof Map) {
-        return {
-            dataType: 'Map',
-            value: Array.from(originalObject.entries()), // or with spread: value: [...originalObject]
-        };
-    } else {
-        return value;
-    }
-}
-
-function reviverMap(key: string, value: any) {
-    if(typeof value === 'object' && value !== null) {
-        if (value.dataType === 'Map') {
-            return new Map(value.value);
-        }
-    }
-    return value;
 }

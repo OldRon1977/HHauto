@@ -31,7 +31,7 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { decideShouldFight, ShouldFightState, leaguePromotionCutoff } from './League.pure';
 import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
-import { ParanoiaService } from "../Service/ParanoiaService";
+import { blockPlannedSpending, readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../core/log/log";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { getHHAjax } from "../game/ajax";
@@ -220,7 +220,7 @@ export class LeagueHelper {
             logHHAuto("Last League hour");
         }
         const energy = LeagueHelper.getEnergy();
-        const paranoiaSpending = ParanoiaService.checkParanoiaSpendings('challenge');
+        const paranoiaSpending = readPlannedSpending('challenge');
         const needBoosterToFight = getStoredValue(HHStoredVarPrefixKey+SK.autoLeaguesBoostedOnly) === "true";
         const haveBoosterEquiped = Booster.haveBoosterEquiped();
         const timerExpired = checkTimer('nextLeaguesTime');
@@ -683,7 +683,7 @@ export class LeagueHelper {
             {
                 logHHAuto("No power for leagues.");
                 //prevent paranoia to wait for league
-                setStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked, "true");
+                blockPlannedSpending('challenge');
                 const next_refresh = getHHVars('Hero.energies.challenge.next_refresh_ts')
                 setTimer('nextLeaguesTime', randomInterval(next_refresh+10, next_refresh + 3*60));
                 return;
@@ -693,7 +693,7 @@ export class LeagueHelper {
             {
                 logHHAuto('No valid targets!');
                 //prevent paranoia to wait for league
-                setStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked, "true");
+                blockPlannedSpending('challenge');
                 if ($('#leagues .forced_info').length > 0) {
                     setTimer('nextLeaguesTime', randomInterval(30*60, 35*60));
                 } else {
@@ -709,7 +709,7 @@ export class LeagueHelper {
                 {
                     logHHAuto("Could not get current Rank, stopping League.");
                     //prevent paranoia to wait for league
-                    setStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked, "true");
+                    blockPlannedSpending('challenge');
                     setTimer('nextLeaguesTime', randomInterval(30*60, 35*60));
                     return;
                 }
@@ -754,7 +754,7 @@ export class LeagueHelper {
                             setTimer('nextLeaguesTime', randomInterval(30*60, 35*60));
                         }
                         //prevent paranoia to wait for league
-                        setStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked, "true");
+                        blockPlannedSpending('challenge');
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
                         return;
                     }
@@ -801,7 +801,7 @@ export class LeagueHelper {
                         logHHAuto("Can't do league as could go above stay, setting timer to 30 mins");
                         setTimer('nextLeaguesTime', randomInterval(30*60, 35*60));
                         //prevent paranoia to wait for league
-                        setStoredValue(HHStoredVarPrefixKey+TK.paranoiaLeagueBlocked, "true");
+                        blockPlannedSpending('challenge');
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
                         return;
                     }
