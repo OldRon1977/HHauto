@@ -31,7 +31,8 @@ export const mythicEventEnabled = defineState({
     menu: {},
 });
 
-const girlSkinsEnabled = defineState({
+/** Whether to go on fighting for the skins of a girl already won, in events and love raids. */
+export const girlSkinsEnabled = defineState({
     key: "Setting_plusGirlSkins",
     kind: "setting",
     type: booleanType,

@@ -5,9 +5,9 @@
 // troll fight scheduling, selects which troll to fight (including event-specific
 // trolls during mythic events), tracks energy regeneration, and processes
 // fight rewards. The event targets come from mechanics/eventGirls.ts, the
-// love-raid targets from LoveRaidManager.
+// love-raid targets from mechanics/loveRaids.ts.
 //
-// Depends on: EventModule.ts and LoveRaidManager.ts (event routing), Harem, Booster
+// Depends on: EventModule.ts (event routing), Harem, Booster
 // Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -37,10 +37,10 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
-import { LoveRaid } from '../model/LoveRaid';
+import type { LoveRaid } from '../game/LoveRaid';
+import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
 import { Booster } from './Booster';
 import { EventModule } from "./Events/EventModule";
-import { LoveRaidManager } from "./Events/LoveRaidManager";
 import { Harem } from "./harem/Harem";
 
 export class Troll {
@@ -165,7 +165,7 @@ export class Troll {
             || getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest) === "true"
             || getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true"
             || getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true"
-            || LoveRaidManager.isAnyActivated()
+            || isAnyLoveRaidEnabled()
         )
     }
 
@@ -406,10 +406,8 @@ export class Troll {
         const lastTrollIdAvailable = Troll.getLastTrollIdAvailable(logging);
         const eventGirl = readEventGirl();
         const eventMythicGirl = readMythicEventGirl();
-        const allTrollRaids:LoveRaid[] = LoveRaidManager.isAnyActivated() ? LoveRaidManager.getTrollRaids() : [];
-        const raidStarsRaids:LoveRaid[] = LoveRaidManager.filterByRaidStars(allTrollRaids);
-        // +Raid: user-selected girl bypasses grade filter, auto-mode ("first") respects it
-        const loveRaids:LoveRaid[] = LoveRaidManager.isActivated() ? allTrollRaids : [];
+        // The player's choice of a raid does not look at the wanted stars.
+        const loveRaids:LoveRaid[] = isLoveRaidEnabled() ? readTrollRaids() : [];
         if (debugEnabled && logging) {
             logHHAuto('eventGirl', eventGirl);
             logHHAuto('eventMythicGirl', eventMythicGirl);
@@ -420,9 +418,9 @@ export class Troll {
             if (logging) logHHAuto("Mythic Event troll fight");
             TTF = Troll.getTrollIdFromEvent(eventMythicGirl);
         }
-        else if (raidStarsRaids.length > 0){
-            if (logging) logHHAuto("Raid Stars troll fight (selection " + LoveRaidManager.getRaidStarsSelection() + ")");
-            const loveRaid = LoveRaidManager.getRaidStarsRaidToFight(raidStarsRaids, logging);
+        else if (readStarRaids().length > 0){
+            if (logging) logHHAuto("Raid Stars troll fight (selection " + readWantedStars() + ")");
+            const loveRaid = chooseStarRaid(logging);
             if (loveRaid) {
                 TTF = loveRaid.trollId;
             }
@@ -494,17 +492,17 @@ export class Troll {
             }
 
             // No troll with girls found - fall through to love raids before giving up
-            if (TTF <= 0 && LoveRaidManager.isActivated() && loveRaids.length > 0) {
+            if (TTF <= 0 && loveRaids.length > 0) {
                 if (logging) logHHAuto("No troll with girls, checking love raids as fallback.");
-                const loveRaid = LoveRaidManager.getRaidToFight(loveRaids, logging);
+                const loveRaid = chooseRaid(logging);
                 if (loveRaid) {
                     TTF = loveRaid.trollId;
                     if (logging) logHHAuto(`Love raid fallback: fighting troll ${TTF} for raid girl ${loveRaid.id_girl}.`);
                 }
             }
         }
-        else if (LoveRaidManager.isActivated() && loveRaids.length > 0){
-            const loveRaid = LoveRaidManager.getRaidToFight(loveRaids, logging);
+        else if (loveRaids.length > 0){
+            const loveRaid = chooseRaid(logging);
             if (loveRaid) {
                 TTF = loveRaid.trollId;
             }
@@ -553,7 +551,7 @@ export class Troll {
         // Check if selected troll is actually unlocked (love raid girls can be on locked trolls)
         else if (TTF > 0 && !Troll.isTrollAvailable(TTF, lastTrollIdAvailable)) {
             if (logging) logHHAuto(`Troll ${TTF} (${Troll.getTrollName(TTF)}) not unlocked (last available: ${lastTrollIdAvailable}), resetting raid selector to "Choose a girl".`);
-            if (allowSideEffects) setStoredValue(HHStoredVarPrefixKey + SK.autoLoveRaidSelectedIndex, "0");
+            if (allowSideEffects) forgetRaidChoice();
             TTF = 0;
         }
 
@@ -604,15 +602,11 @@ export class Troll {
         {
             const eventGirl = readEventGirl();
             const eventMythicGirl = readMythicEventGirl();
-            const allTrollRaids = LoveRaidManager.isAnyActivated() ? LoveRaidManager.getTrollRaids() : [];
-            const raidStarsFiltered = LoveRaidManager.filterByRaidStars(allTrollRaids);
-            const raidStarsRaid: LoveRaid | undefined = LoveRaidManager.getRaidStarsRaidToFight(raidStarsFiltered);
-            const loveRaid: LoveRaid | undefined = LoveRaidManager.isActivated()
-                ? LoveRaidManager.getRaidToFight(allTrollRaids, false)
-                : undefined;
+            const raidStarsRaid = chooseStarRaid();
+            const loveRaid = isLoveRaidEnabled() ? chooseRaid() : undefined;
             if (
                 !Troll.canBuyFight(eventGirl, false).canBuy && !Troll.canBuyFight(eventMythicGirl, false).canBuy &&
-                !Troll.canBuyFightForRaid(loveRaid as LoveRaid, false).canBuy && !Troll.canBuyFightForRaid(raidStarsRaid as LoveRaid, false).canBuy)
+                !Troll.canBuyFightForRaid(loveRaid, false).canBuy && !Troll.canBuyFightForRaid(raidStarsRaid, false).canBuy)
             {
                 return false;
             }
@@ -730,7 +724,7 @@ export class Troll {
                 let eventTrollGirl: StoredEventGirl | undefined;
                 const eventGirl = readEventGirl();
                 const eventMythicGirl = readMythicEventGirl();
-                let loveRaid: LoveRaid | null | undefined = null;
+                let loveRaid: LoveRaid | undefined = undefined;
                 const rewardGirlz = $("#pre-battle .oponnent-panel .opponent_rewards .rewards_list .slot.girl_ico[data-rewards]");
                 const trollGirlRewards = rewardGirlz.attr('data-rewards') || '';
                 const autoTrollSelectedIndex = Troll.getTrollSelectedIndex();
@@ -797,16 +791,15 @@ export class Troll {
                     return true;
                 }
 
-                if (LoveRaidManager.isAnyActivated()) {
-                    const trollRaids = LoveRaidManager.getTrollRaids();
-                    loveRaid = trollRaids.find(raid => raid.trollId === TTF);
+                if (isAnyLoveRaidEnabled()) {
+                    loveRaid = readTrollRaids().find(raid => raid.trollId === TTF);
                     if (loveRaid && (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + loveRaid.id_girl))) {
                         logHHAuto(`Seems girl ${loveRaid.id_girl} is no more available at troll ${Troll.getTrollName(TTF)}. Going to love Raid.`);
                         clearTimer('nextLoveRaidTime');
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDLoveRaid"));
                         return true;
                     }
-                    const canBuyFightsResultLoveRaid = Troll.canBuyFightForRaid(loveRaid as LoveRaid);
+                    const canBuyFightsResultLoveRaid = Troll.canBuyFightForRaid(loveRaid);
                     if (
                         (canBuyFightsResultLoveRaid.canBuy && currentPower === 0)
                         ||
@@ -1169,7 +1162,7 @@ export class Troll {
         });
     }
 
-    static canBuyFightForRaid(raid:LoveRaid, logging=true)
+    static canBuyFightForRaid(raid:LoveRaid | undefined, logging=true)
     {
         const type="fight";
         const hero=getHero();
@@ -1182,9 +1175,10 @@ export class Troll {
 
         const activated = !!(
             getStoredValue(HHStoredVarPrefixKey + SK.buyLoveRaidCombat) === "true"
-            && LoveRaidManager.isAnyActivated()
-            && raid?.seconds_until_event_end > 0
-            && raid?.id_girl
+            && isAnyLoveRaidEnabled()
+            && raid
+            && raid.seconds_until_event_end > 0
+            && raid.id_girl
         );
 
         return Troll.evaluateFightPurchase({

@@ -16,10 +16,10 @@ import { SK, TK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
 import { girlsToFight, readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { markEventStale } from "../mechanics/eventRegistry";
-import { LoveRaid } from '../model/LoveRaid';
+import type { LoveRaid } from '../game/LoveRaid';
+import { chooseRaid, isAnyLoveRaidEnabled, readStoredRaids, storeRaids } from "../mechanics/loveRaids";
 import { MYTHIC_CODE_RE } from "./Booster.pure";
 import { isSkinPhase, raidShardTotalAfterFight, shardTotalAfterFight, ShardDrop } from "../mechanics/girlSkins.pure";
-import { LoveRaidManager } from "./Events/LoveRaidManager";
 
 /**
  * Manages booster tracking, auto-equip, and Sandalwood Perfume logic for event farming.
@@ -207,8 +207,8 @@ export class Booster {
                             logHHAuto("[SW-DEBUG] sandalwood may be ended, need a new one");
                             const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
                             const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-                            const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-                            if (activatedEvent && readEventGirl().girl_id || activatedMythic && readMythicEventGirl().is_mythic || activatedLoveRaid && LoveRaidManager.getRaidToFight()?.girl_to_win) {
+                            const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
+                            if (activatedEvent && readEventGirl().girl_id || activatedMythic && readMythicEventGirl().is_mythic || activatedLoveRaid && chooseRaid()?.girl_to_win) {
                                 if (isMultibattle) {
                                     // TODO go to market if sandalwood not ended, continue. If ended, buy a new one
                                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
@@ -691,7 +691,7 @@ export class Booster {
     static isSandalwoodAutomationActive(): boolean {
         const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
         const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
+        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
         return activatedEvent || activatedMythic || activatedLoveRaid;
     }
 
@@ -950,7 +950,7 @@ export class Booster {
     static needSandalWoodEquipped(nextTrollChoosen: number, eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any): boolean {
         const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
         const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
+        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
         logHHAuto(`[SW-DEBUG] needSandalWoodEquipped: troll=${nextTrollChoosen}, activatedEvent=${activatedEvent}, activatedMythic=${activatedMythic}, activatedLoveRaid=${activatedLoveRaid}`);
         if(!activatedEvent && !activatedMythic && !activatedLoveRaid) {
             logHHAuto('[SW-DEBUG] needSandalWoodEquipped: no auto-sandalwood activated, skipping');
@@ -983,7 +983,7 @@ export class Booster {
         }
         if(activatedLoveRaid) {
             if(!loveRaid) {
-                loveRaid = LoveRaidManager.getRaidToFight() as LoveRaid;
+                loveRaid = chooseRaid() as LoveRaid;
             }
             needForLoveRaid = Booster.needSandalWoodLoveRaid(nextTrollChoosen, loveRaid);
         }
@@ -1162,7 +1162,7 @@ export class Booster {
      * of the report a raid girl stayed at 72 for the rest of the raid, while
      * the game had her at 100 and was handing out skin shards.
      *
-     * With the count at 100, getRaidToFight drops the selection by itself when
+     * With the count at 100, chooseRaid drops the selection by itself when
      * skins are off. When skins are wanted, the raid page is re-read, because
      * only it says whether a skin is still open.
      *
@@ -1173,7 +1173,7 @@ export class Booster {
     static updateLoveRaidShards(response: { rewards?: { data?: { shards?: readonly ShardDrop[] } } }): void {
         const drops = response?.rewards?.data?.shards;
         if (!Array.isArray(drops) || drops.length === 0) return;
-        const raids = LoveRaidManager.getAllRaids();
+        const raids = readStoredRaids();
         let changed = false;
         let girlCompleted = false;
         for (const raid of raids) {
@@ -1188,7 +1188,7 @@ export class Booster {
             if (before < 100 && after >= 100) girlCompleted = true;
         }
         if (!changed) return;
-        LoveRaidManager.saveLoveRaids(raids);
+        storeRaids(raids);
         if (girlCompleted && getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === 'true') {
             clearTimer('nextLoveRaidTime');
             logHHAuto('[RAID] girl complete, re-reading the raid page for skins');
@@ -1242,7 +1242,7 @@ export class Booster {
     }
     static needSandalWoodLoveRaid(nextTrollChoosen: number, loveRaid: LoveRaid = null as any): boolean {
         if (!loveRaid) return false;
-        const activated = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
+        const activated = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
         const correctTrollTargetted = loveRaid.girl_to_win && loveRaid.trollId == nextTrollChoosen;
         if (Booster.skinPhaseBlocksSandalwood(Number(loveRaid.girl_shards))) return false;
         return activated && correctTrollTargetted && Booster.shardsLeftWorthSandalwood(Number(loveRaid.girl_shards), 'love raid');
@@ -1252,7 +1252,7 @@ export class Booster {
         logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: called for troll ${nextTrollChoosen}, settingKey=${settingKey}`);
         const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
         const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
+        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
         logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: activatedEvent=${activatedEvent}, activatedMythic=${activatedMythic}, activatedLoveRaid=${activatedLoveRaid}`);
         let eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any;
         let needForEvent = false, needForMythic = false, needForLoveRaid = false;
@@ -1273,7 +1273,7 @@ export class Booster {
         }
         if (activatedLoveRaid) {
             if (!loveRaid) {
-                loveRaid = LoveRaidManager.getRaidToFight() as LoveRaid;
+                loveRaid = chooseRaid() as LoveRaid;
             }
             needForLoveRaid = Booster.needSandalWoodLoveRaid(nextTrollChoosen, loveRaid);
             if (needForLoveRaid && !needForMythic && !needForEvent) {

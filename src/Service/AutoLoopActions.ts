@@ -4,12 +4,12 @@
 // `wouldFightWithPower`. The handlers themselves live in Pipeline.config.ts.
 //
 // Used by: Pipeline.config.ts (handleTrollBattle's wait-marker branch)
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { getStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
-import { LoveRaid } from '../model/LoveRaid';
+import type { LoveRaid } from '../game/LoveRaid';
+import { isLoveRaidEnabled } from "../mechanics/loveRaids";
 
 /**
  * Pure helper: would handleTrollBattle have fired a fight if combativity were
@@ -51,9 +51,7 @@ export function wouldFightWithPower(
         && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true";
     const eventReady = Boolean(eventGirl?.girl_id) && eventGirl?.is_mythic !== true
         && getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true";
-    const raidStarsReady = Boolean(raidStarsRaid?.id_girl)
-        && getStoredValue(HHStoredVarPrefixKey + SK.plusLoveRaid) === "true";
-    const loveRaidReady = LoveRaidManager.isActivated() && Boolean(loveRaid?.id_girl);
-    return autoTrollOn || mythicEventReady || eventReady || raidStarsReady || loveRaidReady;
+    const loveRaidReady = isLoveRaidEnabled() && Boolean(raidStarsRaid?.id_girl || loveRaid?.id_girl);
+    return autoTrollOn || mythicEventReady || eventReady || loveRaidReady;
 }
 

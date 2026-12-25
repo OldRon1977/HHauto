@@ -183,12 +183,10 @@ export const SK = {
     plusEventMythic: "Setting_plusEventMythic",
     plusEventSandalWood: "Setting_plusEventSandalWood",
     plusEventMythicSandalWood: "Setting_plusEventMythicSandalWood",
-    plusLoveRaid: "Setting_plusLoveRaid",
     autoTrollLoveRaidByPassThreshold: "Setting_autoTrollLoveRaidByPassThreshold",
     plusEventLoveRaidSandalWood: "Setting_plusEventLoveRaidSandalWood",
 
     // Love Raid
-    autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
 
     // Display / UI
@@ -304,7 +302,6 @@ export const TK = {
     // Events
     eventsList: "Temp_eventsList",
     lastNavTarget: "Temp_lastNavTarget",        // session: {page,tab,at} the last navigation sent (#1925)
-    loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
 
     // Champion

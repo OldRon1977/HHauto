@@ -56,17 +56,6 @@ jest.mock("../../src/Module/Events/EventModule", () => ({
     },
 }));
 
-jest.mock("../../src/Module/Events/LoveRaidManager", () => ({
-    LoveRaidManager: {
-        isActivated: jest.fn().mockReturnValue(false),
-        isAnyActivated: jest.fn().mockReturnValue(false),
-        getTrollRaids: jest.fn().mockReturnValue([]),
-        filterByRaidStars: jest.fn().mockReturnValue([]),
-        getRaidStarsRaidToFight: jest.fn().mockReturnValue(undefined),
-        getRaidToFight: jest.fn().mockReturnValue(undefined),
-    },
-}));
-
 jest.mock("../../src/Service/AutoLoop", () => ({
     isAutoLoopActive: jest.fn().mockReturnValue(true),
 }));
@@ -88,7 +77,6 @@ jest.mock("../../src/config/StorageKeys", () => ({
         autoQuest: "Setting_autoQuest",
         plusEvent: "Setting_plusEvent",
         plusEventMythic: "Setting_plusEventMythic",
-        plusLoveRaid: "Setting_plusLoveRaid",
     },
     TK: {
         battlePowerRequired: "Temp_battlePowerRequired",

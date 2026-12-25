@@ -31,6 +31,7 @@ import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../game/PageNavigationService";
 import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
+import { readSeasonRaids } from "../../mechanics/loveRaids";
 import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
@@ -39,7 +40,6 @@ import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
 import { SeasonOpponent } from "../../model/SeasonOpponent";
-import { LoveRaidManager } from "./LoveRaidManager";
 import { isBlockedOnlyByMissingBooster, seasonGirlReward, SeasonGirlReward } from "./Season.pure";
 import { chooseTargetOpponent } from "./SeasonTarget.pure";
 import { PassHelper } from "../../Helper/PassHelper";
@@ -432,7 +432,7 @@ export class Season {
             if (Array.isArray(parsed)) rewardGirls.push(...parsed);
         }
         if (rewardGirls.length === 0) return false;
-        const seasonRaids = LoveRaidManager.getSeasonRaids();
+        const seasonRaids = readSeasonRaids();
         if (seasonRaids.length === 0) return false;
         return rewardGirls.every(rewardGirl => seasonRaids.some(raid =>
             Number(raid.id_girl) === Number(rewardGirl?.id_girl) && raid.girl_shards >= 100));

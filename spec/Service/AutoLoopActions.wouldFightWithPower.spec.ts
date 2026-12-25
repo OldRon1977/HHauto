@@ -15,20 +15,12 @@ jest.mock('../../src/core/storage/storage', () => ({
     configureStorage: jest.fn(),
 }));
 
-jest.mock('../../src/Module/Events/LoveRaidManager', () => ({
-    LoveRaidManager: {
-        isActivated: jest.fn(),
-    },
-}));
-
 import { wouldFightWithPower } from '../../src/Service/AutoLoopActions';
 import { getStoredValue } from '../../src/core/storage/storage';
-import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 import { EventGirl } from '../../src/game/EventGirl';
-import { LoveRaid } from '../../src/model/LoveRaid';
+import type { LoveRaid } from '../../src/game/LoveRaid';
 
 const getStoredValueMock = getStoredValue as jest.Mock;
-const loveRaidIsActivatedMock = LoveRaidManager.isActivated as jest.Mock;
 
 function defaultStorage(map: Record<string, string>): jest.Mock {
     return getStoredValueMock.mockImplementation((key: string) => {
@@ -52,7 +44,6 @@ const emptyEventGirl: EventGirl = {
 describe('wouldFightWithPower', () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        loveRaidIsActivatedMock.mockReturnValue(false);
     });
 
     it('returns true when autoTrollBattle is on (Trivial-Auto-Path)', () => {
@@ -97,18 +88,16 @@ describe('wouldFightWithPower', () => {
         expect(result).toBe(true);
     });
 
-    it('returns true for user-selected LoveRaid when LoveRaidManager.isActivated()', () => {
-        defaultStorage({});
-        loveRaidIsActivatedMock.mockReturnValue(true);
+    it('returns true for user-selected LoveRaid with plusLoveRaid on', () => {
+        defaultStorage({ Setting_plusLoveRaid: 'true' });
         const userRaid = { id_girl: 33333, trollId: 7 } as unknown as LoveRaid;
         const result = wouldFightWithPower(emptyEventGirl, emptyEventGirl, undefined, userRaid);
         expect(result).toBe(true);
     });
 
-    it('returns false when LoveRaidManager.isActivated() but raid undefined', () => {
-        defaultStorage({});
-        loveRaidIsActivatedMock.mockReturnValue(true);
-        // mirrors A6 in REVIEW: girl_to_win=false -> getRaidToFight() returned undefined
+    it('returns false with plusLoveRaid on but raid undefined', () => {
+        defaultStorage({ Setting_plusLoveRaid: 'true' });
+        // the chosen girl is won: chooseRaid() returned undefined
         const result = wouldFightWithPower(emptyEventGirl, emptyEventGirl, undefined, undefined);
         expect(result).toBe(false);
     });

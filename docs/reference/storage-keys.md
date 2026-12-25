@@ -342,7 +342,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
 | `plusEventSandalWood` | `Setting_plusEventSandalWood` | `Storage()` | `Setting` | Sandalwood event |
 | `plusEventMythicSandalWood` | `Setting_plusEventMythicSandalWood` | `Storage()` | `Setting` | mythic Sandalwood |
-| `plusLoveRaid` | `Setting_plusLoveRaid` | `Storage()` | `Setting` | love raid |
 | `autoTrollLoveRaidByPassThreshold` | `Setting_autoTrollLoveRaidByPassThreshold` | `Storage()` | `Setting` | the love raid bypass |
 | `plusEventLoveRaidSandalWood` | `Setting_plusEventLoveRaidSandalWood` | `Storage()` | `Setting` | love raid Sandalwood |
 
@@ -350,7 +349,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoLoveRaidSelectedIndex` | `Setting_autoLoveRaidSelectedIndex` | `Storage()` | `Setting` | the love raid selection |
 | `plusLoveRaidMythic` | `Setting_autoLoveRaidMythicOnly` | `Storage()` | `Setting` | the raid stars selection: `off`, `exact3`, `min3` or `exact5` (the registry's `isValid`, default `off`); `StartService` maps older values onto those at the start. Measured 2026-09-11: the profile holds `off`. The comment on the constant ("0=off, 3, 5, 6") is outdated |
 
 ### Display / UI
@@ -472,7 +470,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `eventsList` | `Temp_eventsList` | `sessionStorage` | `Temp` | active events |
 | `lastNavTarget` | `Temp_lastNavTarget` | `sessionStorage` | `Temp` | the page id, the `tab` argument and the time of the last navigation the script sent; the next page load compares it with where it landed |
-| `loveRaids` | `Temp_loveRaids` | `sessionStorage` | `Temp` | love raid data |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
 
 ### Champion

@@ -487,7 +487,7 @@ describe("Season event", function () {
     });
 
     describe("isRewardSkinOnly", function () {
-        const LOVE_RAIDS_KEY = HHStoredVarPrefixKey + TK.loveRaids;
+        const LOVE_RAIDS_KEY = HHStoredVarPrefixKey + "Temp_loveRaids";
 
         function storeSeasonRaid(id_girl: number, girl_shards: number) {
             sessionStorage.setItem(LOVE_RAIDS_KEY, JSON.stringify([
@@ -540,7 +540,7 @@ describe("Season event", function () {
 
     describe("run season focus (issue #1793)", function () {
         const FOCUS_KEY = HHStoredVarPrefixKey + SK.autoSeasonFocus;
-        const LOVE_RAIDS_KEY = HHStoredVarPrefixKey + TK.loveRaids;
+        const LOVE_RAIDS_KEY = HHStoredVarPrefixKey + "Temp_loveRaids";
         const CHOSEN_ID = 123;
 
         function opponentHtml(girlRewardSlot: string) {

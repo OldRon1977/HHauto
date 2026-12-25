@@ -28,6 +28,8 @@ import "../mechanics/eventGirls";
 import "../mechanics/eventRegistry";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
+// Declares the stored love raids and the settings that choose between them.
+import "../mechanics/loveRaids";
 // Declares the switch and the list of the pantheon daily goal.
 import "../mechanics/pantheonDailyGoal";
 // Declares what is still to be spent before a paranoia rest.
@@ -357,24 +359,6 @@ defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, 
 // Sandalwood switches cover the girl phase; this one covers what comes after.
 defineState({ key: SK.plusSkinSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoTrollLoveRaidByPassThreshold, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.plusLoveRaidMythic, kind: "setting", type: oneOfType("off", "exact3", "min3", "exact5"), default: "off",
-    menu: { elementId: "raidStarsSelector" },
-});
-defineState({
-    key: SK.plusLoveRaid, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onNewValue: () => {
-            clearTimer('nextLoveRaidTime');
-            deleteStoredValue(HHStoredVarPrefixKey + TK.loveRaids);
-            deleteStoredValue(HHStoredVarPrefixKey + SK.autoLoveRaidSelectedIndex);
-        },
-    },
-});
-defineState({
-    key: SK.autoLoveRaidSelectedIndex, kind: "setting", type: textType, default: "0", isValid: /^(0|first|\d+_\d+)$/,
-    menu: { elementId: "loveRaidSelector" },
-});
 defineState({ key: SK.buyLoveRaidCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.autoBuyLoveRaidTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.plusEventLoveRaidSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
@@ -505,7 +489,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // SellMenuPrefs). A user decision like gearKeepKeys, hence localStorage and
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
-defineState({ key: TK.loveRaids, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.champBuildTeam, kind: "session", type: textType });
 defineState({ key: TK.clubChampLimitReached, kind: "session", type: booleanType, default: false });

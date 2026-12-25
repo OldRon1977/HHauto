@@ -1,20 +1,18 @@
 // LoveRaidManager.ts -- Love Raid event: manages raids and tracks girl shards.
 //
 // Love Raids are time-limited raids on a troll, a champion or a season
-// opponent, each dropping one girl's shards. This module reads the raid list,
-// keeps the stored raids and their shard counts, and picks the raid to fight
-// for the troll, champion and season fights.
+// opponent, each dropping one girl's shards. This module reads the raid list
+// from its page. The stored raids, the settings and the choice of the raid to
+// fight are in mechanics/loveRaids.ts.
 //
-// Depends on: LoveRaid and EventGirl models, PageNavigationService
 // Used by: Pipeline.config.ts and AutoLoopPageHandlers.ts (raid handling),
-//          Troll.ts and GenericBattle.ts (raid fights), InfoService, Booster,
-//          RewardHelper, Season, HHMenuHelper
+//          InfoService
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { readLoveRaids } from "../../game/pageData";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../../core/storage/storage";
+import { getStoredValue, getStoredJSON } from "../../core/storage/storage";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer, clearTimer } from "../../core/timers/timers";
 import { getTimeLeft } from "../../mechanics/timeLeft";
@@ -22,10 +20,11 @@ import { pInfoRow } from "../../core/pInfoRow";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { SK, TK } from "../../config/StorageKeys";
+import { TK } from "../../config/StorageKeys";
 import { EventGirl } from "../../game/EventGirl";
-import { LoveRaid } from "../../model/LoveRaid";
+import { LoveRaid } from "../../game/LoveRaid";
 import { KKLoveRaid } from "../../game/types/KKLoveRaid";
+import { storeRaids } from "../../mechanics/loveRaids";
 
 export class LoveRaidManager {
     static parse() {
@@ -33,7 +32,7 @@ export class LoveRaidManager {
             try{
                 const raids: LoveRaid[] = LoveRaidManager.parseRaids();
                 LoveRaidManager.backfillGirlGrades(raids);
-                LoveRaidManager.saveLoveRaids(raids);
+                storeRaids(raids);
 
                 const firstEndingRaid = LoveRaidManager.getFirstEndingRaid(raids);
                 const firstRaidToStart = LoveRaidManager.getFirstRaidToStart();
@@ -68,14 +67,6 @@ export class LoveRaidManager {
     static getFirstEndingRaid(raids: LoveRaid[]): LoveRaid | null {
         return raids.sort((a, b) => (a.seconds_until_event_end - b.seconds_until_event_end))[0] || null;
     }
-    static getAllRaids(): LoveRaid[] {
-        // Pure read. Normalization (girlGrade backfill) happens once on the
-        // write side in parse() via backfillGirlGrades, so the persisted
-        // shape is already correct and this hot-path reader (called by
-        // getTrollRaids/getChampionRaids/getSeasonRaids, multiple times per
-        // tick) does not mutate the objects it returns.
-        return getStoredJSON(HHStoredVarPrefixKey + TK.loveRaids, []);
-    }
     /**
      * Backfill girlGrade for raids that lack it. Runs once per parse on the
      * write path (not per read). Old event_name format from before v7.32.2:
@@ -94,92 +85,6 @@ export class LoveRaidManager {
                 }
             }
         }
-    }
-    static getTrollRaids(): LoveRaid[]{
-        return LoveRaidManager.getAllRaids().filter(raid => raid.trollId !== undefined);
-    }
-    static getChampionRaids(): LoveRaid[] {
-        return LoveRaidManager.getAllRaids().filter(raid => raid.championId !== undefined);
-    }
-    static getSeasonRaids(): LoveRaid[] {
-        return LoveRaidManager.getAllRaids().filter(raid => raid.raid_module_type === 'season');
-    }
-    static saveLoveRaids(raids: LoveRaid[]){
-        setStoredValue(HHStoredVarPrefixKey + TK.loveRaids, JSON.stringify(raids));
-    }
-
-    static getRaidToFight(raids: LoveRaid[]=[], logging=false): LoveRaid | undefined {
-        if(!raids || raids.length === 0) {
-            raids = LoveRaidManager.getTrollRaids();
-        }
-
-        const plusGirlSkins = getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === "true";
-        let raid: LoveRaid | undefined = undefined;
-
-        let autoRaidSelectedIndex: string = getStoredValue(HHStoredVarPrefixKey + SK.autoLoveRaidSelectedIndex);
-        logHHAuto(`getRaidToFight: selector="${autoRaidSelectedIndex}", raids=${raids.length}, raidIds=[${raids.map(r=>r.trollId+'_'+r.id_girl).join(',')}]`);
-        if (autoRaidSelectedIndex === undefined || autoRaidSelectedIndex === '') {
-            autoRaidSelectedIndex = '0';
-        } else if(autoRaidSelectedIndex !== '0' && autoRaidSelectedIndex !== 'first') {
-            const autoRaidSelectedIndexArray = autoRaidSelectedIndex.split('_');
-            if (autoRaidSelectedIndexArray.length !== 2) {
-                if (logging) logHHAuto('Saved raid index is malformed, resetting to default');
-                autoRaidSelectedIndex = '0';
-            } else {
-                const selectedTrollId = Number(autoRaidSelectedIndexArray[0]);
-                const selectedGirlId = autoRaidSelectedIndexArray[1];
-                raid = raids.find(raid => raid.trollId === selectedTrollId && String(raid.id_girl) === selectedGirlId);
-                if (!raid) {
-                    // Girl not in this filtered list — check ALL troll raids before resetting
-                    const allRaids = LoveRaidManager.getTrollRaids();
-                    const existsElsewhere = allRaids.find(r => r.trollId === selectedTrollId && String(r.id_girl) === selectedGirlId);
-                    if (!existsElsewhere) {
-                        if (logging) logHHAuto('Saved raid is no longer valid, resetting to default');
-                        autoRaidSelectedIndex = '0';
-                    } else {
-                        if (logging) logHHAuto('Selected raid girl not in this filtered list, skipping (not resetting)');
-                    }
-                }
-            }
-        }
-
-        // Check if selected raid's girl is done (shards complete + skins done or not wanted)
-        if (raid && raid.girl_shards >= 100) {
-            const skinsDone = !raid.skin_to_win;
-            if (!plusGirlSkins || skinsDone) {
-                if (logging) logHHAuto(`Raid girl ${raid.id_girl} completed (shards: ${raid.girl_shards}, skins done: ${skinsDone}, +Girl Skins: ${plusGirlSkins}), resetting selector`);
-                setStoredValue(HHStoredVarPrefixKey + SK.autoLoveRaidSelectedIndex, "0");
-                autoRaidSelectedIndex = '0';
-                raid = undefined;
-            } else {
-                if (logging) logHHAuto(`Raid girl ${raid.id_girl} won but still has skins to collect (+Girl Skins ON)`);
-            }
-        }
-
-        if (logging && raid) {
-            logHHAuto(`LoveRaid troll fight: ${raid.trollId} selected with girl ${raid.id_girl} to win`);
-        }
-
-        // "first" = First ending raid (old default behavior)
-        if (autoRaidSelectedIndex === 'first') {
-            const raidWithGirls = raids.filter(raid => raid.girl_shards < 100);
-            if (raidWithGirls.length > 0) {
-                raid = raidWithGirls[0];
-            } else if (plusGirlSkins) {
-                raid = raids.find(r => r.skin_to_win) || undefined;
-            }
-            if (logging && raid) {
-                logHHAuto(`LoveRaid first ending raid: troll ${raid.trollId} with girl ${raid.id_girl}`);
-            }
-        }
-
-        // Default "Choose a girl" (0) = no automatic fight
-        if (autoRaidSelectedIndex === '0') {
-            if (logging) logHHAuto('Raid selector is "Choose a girl" — no automatic raid fight');
-            raid = undefined;
-        }
-
-        return raid;
     }
     /**
      * The raid list of the current page. /map.html declares it as a `var`, a
@@ -307,62 +212,6 @@ export class LoveRaidManager {
     static getRaidGirls(): EventGirl[]{
         const raidsGirls: EventGirl[] = getStoredJSON(HHStoredVarPrefixKey + TK.raidGirls, []);
         return raidsGirls;
-    }
-    static isEnabled(){
-        // No progress condition here on purpose. A level check against
-        // LEVEL_MIN_POG sat commented out at the end of this line for long
-        // enough that nobody could say whether it was ever meant to run --
-        // so it is not in the table of featureGate.ts either (ADR-012). Whether
-        // Love Raids have a level threshold at all is unmeasured and written
-        // down as such in docs/reference/adventure-quest-flow.md.
-        return ConfigHelper.getHHScriptVars("isEnabledRaidOfLive", false);
-    }
-    static isActivated(){
-        return LoveRaidManager.isEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusLoveRaid) === "true";
-    }
-    /**
-     * Returns the +Raid Stars selection. Stored as string:
-     * "off" = disabled, "exact3" = only 3★, "min3" = 3★ and up, "exact5" = only 5★.
-     */
-    static getRaidStarsSelection(): string {
-        if (!LoveRaidManager.isEnabled()) return "off";
-        const val = getStoredValue(HHStoredVarPrefixKey + SK.plusLoveRaidMythic);
-        return val || "off";
-    }
-    static isRaidStarsActivated(): boolean {
-        return LoveRaidManager.getRaidStarsSelection() !== "off";
-    }
-    /**
-     * Filters raids according to the +Raid Stars selection.
-     */
-    static filterByRaidStars(raids: LoveRaid[]): LoveRaid[] {
-        const selection = LoveRaidManager.getRaidStarsSelection();
-        switch (selection) {
-            case "exact3": return raids.filter(r => r.girlGrade === 3);
-            case "min3":   return raids.filter(r => r.girlGrade >= 3);
-            case "exact5": return raids.filter(r => r.girlGrade === 5);
-            default:       return [];
-        }
-    }
-    /**
-     * Picks a raid for +Raid Stars. Independent from the +Raid "Raid selector"
-     * dropdown: uses "first ending raid" logic (first raid in list with shards
-     * left; when +Girl Skins is ON, falls back to first raid with skin to win).
-     */
-    static getRaidStarsRaidToFight(raids: LoveRaid[], logging = false): LoveRaid | undefined {
-        if (!raids || raids.length === 0) return undefined;
-        const plusGirlSkins = getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === "true";
-        let raid: LoveRaid | undefined = raids.find(r => r.girl_shards < 100);
-        if (!raid && plusGirlSkins) {
-            raid = raids.find(r => r.skin_to_win);
-        }
-        if (logging && raid) {
-            logHHAuto(`+Raid Stars picked troll ${raid.trollId} with girl ${raid.id_girl} (grade ${raid.girlGrade})`);
-        }
-        return raid;
-    }
-    static isAnyActivated(){
-        return LoveRaidManager.isActivated() || LoveRaidManager.isRaidStarsActivated();
     }
     static styles(){
         $('.love-raids-container').removeClass('height-for-ad');

@@ -28,11 +28,10 @@ import { LABY_DIFFICULTY } from '../Module/LabyrinthDifficulty';
 import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
 import { LEAGUE_SORT } from '../Module/LeagueSortModes';
 import { Troll } from '../Module/Troll';
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
+import { readTrollRaids } from "../mechanics/loveRaids";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { LoveRaid } from '../model/LoveRaid';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 import { getPage } from '../game/PageHelper';
@@ -168,7 +167,7 @@ export class HHMenu {
             loveRaidOptions.add(this._createHtmlOption('first', getTextForUI("firstEndingRaid", "elementText")));
 
             const lastTrollIdAvailable = Troll.getLastTrollIdAvailable();
-            LoveRaidManager.getTrollRaids().forEach((raid:LoveRaid) => {
+            readTrollRaids().forEach((raid) => {
                 if (!Troll.isTrollAvailable(raid.trollId, lastTrollIdAvailable)) {
                     return; // Skip raids on locked trolls
                 }

@@ -22,6 +22,7 @@ import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
+import { isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
 import { bossBang } from "../features/bossBang/feature";
@@ -181,7 +182,7 @@ export function updateData() {
         {
             Tegzd += Labyrinth.getPinfo();
         }
-        if (LoveRaidManager.isActivated())
+        if (isLoveRaidEnabled())
         {
             Tegzd += LoveRaidManager.getPinfo();
         }

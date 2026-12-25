@@ -5,10 +5,10 @@
 // purple button beside a blue `#redirect-to-harem`, and the blue one would
 // leave the page for the harem.
 //
-// RewardHelper imports EventModule and LoveRaidManager, so a module that
-// EventModule reaches cannot import it without closing an import cycle
-// (ADR-008); it can import this file. RewardHelper keeps static methods that
-// hand over to these, so the specs that spy on RewardHelper see every call.
+// RewardHelper imports EventModule, so a module that EventModule reaches
+// cannot import it without closing an import cycle (ADR-008); it can import
+// this file. RewardHelper keeps static methods that hand over to these, so the
+// specs that spy on RewardHelper see every call.
 //
 // Three modules close the popup with code of their own, and each does
 // something these functions do not: Quest clicks the first blue or purple

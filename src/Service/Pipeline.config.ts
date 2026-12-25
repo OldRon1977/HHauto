@@ -52,7 +52,7 @@ import { gotoPage } from "../game/PageNavigationService";
 import { safeReload } from "../game/PageNavigationService";
 import { getHHAjax } from "../game/ajax";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
-import { LoveRaid } from "../model/LoveRaid";
+import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
@@ -570,7 +570,7 @@ const handleLoveRaid = fromDescriptor({
   name: "Time to go and check raids.",
   action: "loveraid",
   requiresCompetition: true,
-  isReady: () => LoveRaidManager.isAnyActivated() && checkTimer('nextLoveRaidTime'),
+  isReady: () => isAnyLoveRaidEnabled() && checkTimer('nextLoveRaidTime'),
   execute: () => LoveRaidManager.parse(),
 }, { minIntervalMs: 5_000, handlerName: "handleLoveRaid" });
 
@@ -841,12 +841,8 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
   const energyAboveThreshold = humanLikeRun && ctx.currentPower > threshold || ctx.currentPower > Math.max(threshold, runThreshold - 1);
   const eventGirl = readEventGirl();
   const eventMythicGirl = readMythicEventGirl();
-  const allTrollRaids = LoveRaidManager.isAnyActivated() ? LoveRaidManager.getTrollRaids() : [];
-  const raidStarsFiltered = LoveRaidManager.filterByRaidStars(allTrollRaids);
-  const raidStarsRaid: LoveRaid = LoveRaidManager.getRaidStarsRaidToFight(raidStarsFiltered) as LoveRaid;
-  const loveRaid: LoveRaid = LoveRaidManager.isActivated()
-    ? LoveRaidManager.getRaidToFight(allTrollRaids)
-    : undefined as any;
+  const raidStarsRaid = chooseStarRaid();
+  const loveRaid = isLoveRaidEnabled() ? chooseRaid() : undefined;
 
   const shouldFight =
     (
@@ -873,7 +869,7 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
       && (energyAboveThreshold || Troll.canBuyFight(eventGirl, false).canBuy)
     )
     || (
-      (LoveRaidManager.isActivated() && loveRaid?.id_girl)
+      (loveRaid?.id_girl)
       && (
         getStoredValue(HHStoredVarPrefixKey + SK.autoTrollLoveRaidByPassThreshold) === 'true'
           ? (ctx.currentPower > 0 || Troll.canBuyFightForRaid(loveRaid, false).canBuy)

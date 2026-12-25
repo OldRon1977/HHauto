@@ -21,12 +21,12 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";
-import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { readEventGirl, readEventTrollGirls, readMythicEventGirl, storeEventGirl, storeEventTrollGirls } from "../mechanics/eventGirls";
+import { readStoredRaids, storeRaids } from "../mechanics/loveRaids";
 
 export class RewardHelper {
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
@@ -51,7 +51,7 @@ export class RewardHelper {
                 return -1;
             }
             const foughtTrollId:number = Number(queryStringGetParam(window.location.search,'id_opponent'));
-            const loveRaid = LoveRaidManager.getAllRaids();
+            const loveRaid = readStoredRaids();
             const foughtTrollFromLoveRaid = loveRaid.find(raid => raid.trollId === foughtTrollId);
             if (eventMythicGirl.troll_id && foughtTrollId != eventMythicGirl.troll_id && eventGirl.troll_id && foughtTrollId != eventGirl.troll_id && !foughtTrollFromLoveRaid) {
                 logHHAuto(`Troll from mythic event (${eventMythicGirl.troll_id}) or from event (${eventGirl.troll_id}) or from LoveRaid not fought, was (${foughtTrollId}) instead.
@@ -123,7 +123,7 @@ export class RewardHelper {
                 }
             }
             if (needLoveRaidUpdate) {
-                LoveRaidManager.saveLoveRaids(loveRaid);
+                storeRaids(loveRaid);
             }
             storeEventTrollGirls(eventsGirlz);
             if (eventGirl?.girl_id) storeEventGirl(eventGirl);

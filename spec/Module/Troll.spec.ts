@@ -4,9 +4,8 @@ import { Harem } from '../../src/Module/harem/Harem';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK, TK } from '../../src/config/StorageKeys';
 import { EventGirl } from '../../src/game/EventGirl';
-import { LoveRaid } from '../../src/model/LoveRaid';
+import type { LoveRaid } from '../../src/game/LoveRaid';
 import { EventModule } from '../../src/Module/Events/EventModule';
-import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
 import { storeHaremSize } from '../testHelpers/HaremSize';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import { getStoredValue } from '../../src/core/storage/storage';
@@ -191,7 +190,7 @@ describe("Troll module", function () {
         }
 
         function enableRaidBuying() {
-            jest.spyOn(LoveRaidManager, "isAnyActivated").mockReturnValue(true);
+            MockHelper.mockSetting('plusLoveRaid', 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.spendKobans0, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.buyLoveRaidCombat, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.kobanBank, '0');
@@ -206,7 +205,7 @@ describe("Troll module", function () {
         });
 
         it("returns false when buyLoveRaidCombat is not enabled", function () {
-            jest.spyOn(LoveRaidManager, "isAnyActivated").mockReturnValue(true);
+            MockHelper.mockSetting('plusLoveRaid', 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.spendKobans0, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.kobanBank, '0');
             unsafeWindow.shared!.Hero!.currencies = { hard_currency: 1000 } as KKHero["currencies"];
@@ -217,7 +216,7 @@ describe("Troll module", function () {
         });
 
         it("returns false when no raid mode is activated", function () {
-            jest.spyOn(LoveRaidManager, "isAnyActivated").mockReturnValue(false);
+            MockHelper.mockSetting('plusLoveRaid', 'false');
             localStorage.setItem(HHStoredVarPrefixKey + SK.spendKobans0, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.buyLoveRaidCombat, 'true');
             localStorage.setItem(HHStoredVarPrefixKey + SK.kobanBank, '0');
@@ -523,10 +522,7 @@ describe("Troll module", function () {
                 questing: { id_world: 5, choices_adventure: 0 },
                 hc_confirm: false
             };
-            // No event girl is stored.
-            jest.spyOn(LoveRaidManager, 'isAnyActivated').mockReturnValue(false);
-            jest.spyOn(LoveRaidManager, 'isActivated').mockReturnValue(false);
-            jest.spyOn(LoveRaidManager, 'filterByRaidStars').mockReturnValue([]);
+            // No event girl and no love raid is stored.
         });
 
         it("returns last troll when autoTrollBattle enabled and no events", function () {
@@ -649,15 +645,12 @@ describe("Troll module", function () {
         });
 
         it("falls back to last troll when TTF exceeds lastTrollIdAvailable", function () {
-            // Simulate a raid returning a locked troll
-            jest.spyOn(LoveRaidManager, 'isAnyActivated').mockReturnValue(true);
-            jest.spyOn(LoveRaidManager, 'isActivated').mockReturnValue(true);
-            jest.spyOn(LoveRaidManager, 'getTrollRaids').mockReturnValue([
-                { trollId: 99, id_girl: 888, girl_shards: 50, girlGrade: 3 } as LoveRaid
-            ]);
-            jest.spyOn(LoveRaidManager, 'getRaidToFight').mockReturnValue(
-                { trollId: 99, id_girl: 888, girl_shards: 50, girlGrade: 3 } as LoveRaid
-            );
+            // The chosen raid is at a locked troll.
+            MockHelper.mockSetting('plusLoveRaid', 'true');
+            MockHelper.mockSetting('autoLoveRaidSelectedIndex', '99_888');
+            sessionStorage.setItem(HHStoredVarPrefixKey + 'Temp_loveRaids', JSON.stringify([
+                { trollId: 99, id_girl: 888, girl_shards: 50, girlGrade: 3 }
+            ]));
 
             // Don't set autoTrollBattle — events/raids only mode
             // TTF=99 > lastTrollIdAvailable=4, so it resets and returns 0

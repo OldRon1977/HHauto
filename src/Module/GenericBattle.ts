@@ -19,10 +19,10 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
+import { readTrollRaids } from "../mechanics/loveRaids";
 import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { PentaDrill } from "./PentaDrill";
-import { LoveRaidManager } from "./Events/LoveRaidManager";
 
 export class GenericBattle {
     static doBattle()
@@ -64,7 +64,7 @@ export class GenericBattle {
                 }
                 else
                 {
-                    LoveRaidManager.getTrollRaids().forEach((raid): any => {
+                    readTrollRaids().forEach((raid): any => {
                         if(raid.trollId === Number(troll_id))
                         {
                             logHHAuto("Event ongoing search for girl rewards in popup.");

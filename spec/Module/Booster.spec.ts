@@ -10,8 +10,8 @@ import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equ
 import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { EventGirl } from '../../src/game/EventGirl';
-import { LoveRaid } from '../../src/model/LoveRaid';
-import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
+import type { LoveRaid } from '../../src/game/LoveRaid';
+import { chooseRaid } from '../../src/mechanics/loveRaids';
 
 // Booster reloads the page after a mythic conflict whose popup would not
 // close in place; mock navigation so tests never touch window.location.
@@ -398,12 +398,12 @@ describe("Booster", function() {
       expect(stored()[0].girl_shards).toBe(40);
     });
 
-    it("marks the girl as won at 100, so getRaidToFight drops the selection with skins off", function() {
+    it("marks the girl as won at 100, so chooseRaid drops the selection with skins off", function() {
       localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoLoveRaidSelectedIndex", "19_22");
       Booster.updateLoveRaidShards(response(22, 98, 100));
       expect(stored()[1].girl_shards).toBe(100);
       expect(stored()[1].girl_to_win).toBe(false);
-      expect(LoveRaidManager.getRaidToFight([], true)).toBeUndefined();
+      expect(chooseRaid(true)).toBeUndefined();
       expect(localStorage.getItem(HHStoredVarPrefixKey + "Setting_autoLoveRaidSelectedIndex")).toBe("0");
     });
 
@@ -503,7 +503,7 @@ describe("Booster", function() {
     });
 
     it("equips for a finished love raid girl", function() {
-      jest.spyOn(LoveRaidManager, 'isAnyActivated').mockReturnValue(true);
+      MockHelper.mockSetting('plusLoveRaid', 'true');
       localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventLoveRaidSandalWood", 'true');
       localStorage.setItem(HHStoredVarPrefixKey + "Setting_sandalwoodMinShardsThreshold", '1');
       const raid = { id_girl: 22, trollId: 5, girl_shards: 100, girl_to_win: true } as unknown as LoveRaid;
