@@ -29,7 +29,7 @@ export interface OpponentSnapshot {
 }
 
 // The simulator reads the synergy of these four elements only
-// (BDSMHelper.fightBonues); the other four are already inside the stats.
+// (readFightBonuses); the other four are already inside the stats.
 const SIMULATED_SYNERGIES = ['fire', 'stone', 'sun', 'water'];
 
 // A league runs one week; without a known end, a snapshot older than that

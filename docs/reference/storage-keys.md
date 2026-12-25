@@ -200,7 +200,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoSeasonCollectAll` | `Setting_autoSeasonCollectAll` | `Storage()` | `Setting` | all rewards |
 | `autoSeasonCollectablesList` | `Setting_autoSeasonCollectablesList` | `Storage()` | `Setting` | collectable items |
 | `autoSeasonFocus` | `Setting_autoSeasonIgnoreNoGirls` | `Storage()` | `Setting` | the season focus (off/girl/girlAndSkin) |
-| `autoSeasonPassReds` | `Setting_autoSeasonPassReds` | `Storage()` | `Setting` | skip the red ones |
 | `autoSeasonSkipLowMojo` | `Setting_autoSeasonSkipLowMojo` | `Storage()` | `Setting` | skip low mojo |
 | `autoSeasonPreferLowMojo` | `Setting_autoSeasonPreferLowMojo` | `Storage()` | `Setting` | pick the opponent with the least mojo |
 | `seasonDisplayPowerCalc` | `Setting_seasonDisplayPowerCalc` | `Storage()` | `Setting` | the power display |

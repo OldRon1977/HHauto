@@ -41,6 +41,7 @@ import { livelyScene } from "../features/livelyScene/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { pathOfAttraction } from "../features/pathOfAttraction/feature";
 import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
+import { findScoreIcons } from "../game/seasonArenaPage";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { Season } from "../Module/Events/Season";
@@ -164,7 +165,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeasonArena"):
-            if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true" && $("div.matchRatingNew img#powerLevelScouter").length < 3)
+            if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true" && findScoreIcons().length < 3)
             {
                 // Display-only power-calc preview. Do NOT wrap Season.stylesBattle or
                 // Season.moduleSimSeasonBattle in callItOnce: Season.run() calls the very

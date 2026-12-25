@@ -3,13 +3,13 @@
 //
 // Leagues are the primary PvP mode. This module selects optimal opponents by
 // calculating win probability using the BDSM (Battle Data Simulation Model)
-// system from BDSMHelper, manages fight energy, and displays power calculations
+// system from battleSimulation, manages fight energy, and displays power calculations
 // in the UI. Supports both regular and boosted fights.
 //
-// Depends on: BDSMHelper and BDSMSimu (win probability), League.pure.ts (fight decision, promotion zone)
+// Depends on: mechanics/battleSimulation.ts (win probability), League.pure.ts (fight decision, promotion zone)
 // Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
-import { BDSMHelper, calculateBattleProbabilities } from "../Helper/BDSMHelper";
+import { calculateBattleProbabilities, createBattlePlayers } from "../mechanics/battleSimulation";
 import { getGoToChangeTeamButton } from "../Helper/ButtonHelper";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHero, HeroHelper } from "../game/HeroHelper";
@@ -39,7 +39,7 @@ import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
-import { BDSMSimu } from "../model/BDSMSimu";
+import { BDSMSimu } from "../mechanics/BDSMSimu";
 import { KKLeagueOpponent } from "../game/types/KKLeagueOpponent";
 import { LeagueOpponent } from "../model/LeagueOpponent";
 import { LEAGUE_SORT } from "./LeagueSortModes";
@@ -141,7 +141,7 @@ export class LeagueHelper {
 
     static getSimPowerOpponent(heroFighter: any, opponents: KKLeagueOpponent): BDSMSimu {
         const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
-        const leaguePlayers = BDSMHelper.getBdsmPlayersData(heroFighter, opponents.player, true);
+        const leaguePlayers = createBattlePlayers(heroFighter, opponents.player, true);
         const simu = calculateBattleProbabilities(leaguePlayers.player, leaguePlayers.opponent, debugEnabled);
 
         // calculateBattleProbabilities answers a simulation that throws with an

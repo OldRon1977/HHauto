@@ -23,7 +23,7 @@
 //   percentage points. Counting only the teammates came out 1 % short per
 //   full mythic. The trait is the one of her element pair (first hair or eye
 //   colour); teammates of any element count.
-// - Tier 4 and 5 act in the fight only; BDSMHelper reads their points
+// - Tier 4 and 5 act in the fight only; battleSimulation.ts reads their points
 //   (tier 4 of all girls, tier 5 of the leader).
 // - Points per tier: mythic 6/10/5/5/5, legendary 6/9/4/4/4. A tier needs
 //   grade t and the level of TIER_LEVEL.

@@ -6,10 +6,13 @@
 //
 // Used by: index.ts (hands it to AutoLoop through setSeasonTarget)
 
-import { getHero, HeroHelper } from "../../game/HeroHelper";
+import { getHero, HeroHelper, readEnergy } from "../../game/HeroHelper";
 import { getHHVars, setHHVars } from "../../game/gameVars";
 import { readArenaHero, readSeasonMojo } from "../../game/pageData";
-import { getStoredValue, setStoredValue } from "../../core/storage/storage";
+import { findOpponentCard, readFightAddress, readOpponentName } from "../../game/seasonArenaPage";
+import { kobanReserve } from "../../mechanics/kobanReserve";
+import { addArenaStyle, chooseArenaOpponent, payForNewOpponents } from "../../mechanics/seasonArena";
+import { getStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { queryStringGetParam } from "../../game/UrlHelper";
@@ -17,10 +20,9 @@ import { AutoLoopContext } from "../../core/scheduler/AutoLoopContext";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { SK, TK } from "../../config/StorageKeys";
-import { Season } from "./Season";
+import { SK } from "../../config/StorageKeys";
 import { SeasonTarget, isTargetPage, kissPrice, page, progressText, readState, writeState } from "./SeasonTarget";
-import { SeasonTargetState, countFight, decideKiss, fightOutcome, isTargetReached, mayCountFight } from "./SeasonTarget.pure";
+import { SeasonTargetState, chooseTargetOpponent, countFight, decideKiss, fightOutcome, isTargetReached, mayCountFight } from "./SeasonTarget.pure";
 
 /** A bought kiss shows up in Hero.energies once the answer is in; until
  *  then the next tick must not buy a second one. */
@@ -100,7 +102,7 @@ export class SeasonTargetRun {
             return false;
         }
         if (state.pending && mayCountFight(state.pending)) {
-            const outcome = fightOutcome(state.pending, mojo, Season.getEnergy());
+            const outcome = fightOutcome(state.pending, mojo, readEnergy('kiss'));
             state = countFight(state, outcome);
             writeState(state);
             logHHAuto(outcome === 'none'
@@ -115,11 +117,11 @@ export class SeasonTargetRun {
 
         const price = kissPrice();
         const kiss = decideKiss({
-            kisses: Season.getEnergy(),
+            kisses: readEnergy('kiss'),
             buyKisses: state.buyKisses,
             spendAllowed: getStoredValue(HHStoredVarPrefixKey + SK.spendKobans0) === 'true',
             kobans: HeroHelper.getKoban(),
-            kobanBank: Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank)) || 0,
+            kobanBank: kobanReserve.read() || 0,
             price: Number.isFinite(price) ? price : Infinity,
         });
         if (kiss.kind === 'end') {
@@ -135,28 +137,29 @@ export class SeasonTargetRun {
             return true;
         }
 
-        Season.stylesBattle();
-        const chosen = await Season.moduleSimSeasonBattle(true, true);
-        if (chosen === -2) {
+        addArenaStyle();
+        // None of the season settings apply but Pass 3 reds: the target overrules them.
+        const choice = await chooseArenaOpponent(opponents =>
+            chooseTargetOpponent(opponents.map(({ simu, mojo }) => ({ win: simu.win, mojo }))));
+        if (choice.kind === 'payForNew') {
             SeasonTargetRun.leaveFor(ctx, () => {
-                setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, 'false');
-                setTimeout(Season.payForNewOpponents, randomInterval(800, 1600));
+                payForNewOpponents();
                 return true;
             });
             return true;
         }
-        if (typeof chosen !== 'number' && typeof chosen !== 'string' || chosen === -1) {
+        if (choice.kind === 'none') {
             SeasonTarget.end('noOpponent');
             return false;
         }
-        const opponentBlock = $('.season_arena_opponent_container[data-opponent=' + chosen + ']');
-        const href = $('.opponent_perform_button_container :first-child', opponentBlock).first().attr('href') || '';
+        const card = findOpponentCard(choice.opponentId);
+        const href = readFightAddress(card);
         if (href === '') {
             SeasonTarget.end('unreadable');
             return false;
         }
-        writeState({ ...state, pending: { opponentId: String(chosen), mojoBefore: mojo, kissBefore: Season.getEnergy(), at: nowMs() } });
-        logHHAuto(`Season target: fighting ${$('.personal_info div.player-name', opponentBlock).text()} (${chosen}).`);
+        writeState({ ...state, pending: { opponentId: String(choice.opponentId), mojoBefore: mojo, kissBefore: readEnergy('kiss'), at: nowMs() } });
+        logHHAuto(`Season target: fighting ${readOpponentName(card)} (${choice.opponentId}).`);
         SeasonTargetRun.leaveFor(ctx, () => safeNavigateHref(addNutakuSession(href) as string));
         return true;
     }

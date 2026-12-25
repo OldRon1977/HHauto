@@ -44,11 +44,11 @@
 // calculate: without their gear and skills (BaseStatsService), fully
 // developed, or with next week's blessings.
 //
-// Depends on: BDSMHelper.ts (league fight simulation), TeamEvaluationService.ts (synergies)
+// Depends on: mechanics/battleSimulation.ts (league fight simulation), TeamEvaluationService.ts (synergies)
 // Used by: TeamSelectionPopup.ts
 
 import { nowMs } from '../core/clock';
-import { BDSMHelper, calculateBattleProbabilities } from '../Helper/BDSMHelper';
+import { calculateBattleProbabilities, createBattlePlayers } from '../mechanics/battleSimulation';
 import { TeamCaracs, TeamEvaluationService, ElementCounts } from './TeamEvaluationService';
 import { ElementType, GirlData, TeamScoringService } from './TeamScoringService';
 
@@ -89,7 +89,7 @@ export const CALIBRATION_TEAMS = 10;
 /** Skill tiers as the game sends them, reduced to the points used. */
 export type SkillTiers = Record<string, { skill_points_used?: number } | undefined>;
 
-/** One side of a league fight in the shape BDSMHelper.getBdsmPlayersData reads. */
+/** One side of a league fight in the shape createBattlePlayers reads. */
 export interface FighterData {
     damage: number;
     defense: number;
@@ -300,7 +300,7 @@ export class TeamSelectionService {
     }
 
     /**
-     * The shape BDSMHelper.getBdsmPlayersData reads for our side, built from
+     * The shape createBattlePlayers reads for our side, built from
      * the stats the game calculated for the team: team and harem synergy per
      * element, the theme from three girls of one element on, and the girls'
      * skill tiers for the Tier-4/Tier-5 estimate (leader first).
@@ -329,7 +329,7 @@ export class TeamSelectionService {
 
     /** Expected league points and win chance of one simulated fight. */
     static simulateFight(hero: FighterData, opponent: FighterData): { points: number; win: number } {
-        const players = BDSMHelper.getBdsmPlayersData(hero, opponent, true);
+        const players = createBattlePlayers(hero, opponent, true);
         // BDSMSimu declares points as number[]; at runtime it is a map from
         // point value to probability (see bdsm-battle-simulator.md).
         const simu = calculateBattleProbabilities(players.player, players.opponent) as unknown as

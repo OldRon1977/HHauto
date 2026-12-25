@@ -2,7 +2,7 @@
 // Holds the opponent's ID, nickname, power level, and the pre-computed
 // battle simulation result used to decide whether to fight.
 
-import { BDSMSimu } from './BDSMSimu';
+import { BDSMSimu } from '../mechanics/BDSMSimu';
 
 //@ts-check
 export class LeagueOpponent {

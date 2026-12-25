@@ -1,98 +1,103 @@
-import { BDSMPlayer } from "../model/BDSMPlayer";
-import { BDSMSimu } from "../model/BDSMSimu";
+// battleSimulation.ts -- the chance to win a fight in the season or a league.
+//
+// Builds both sides from the game's raw data and walks through every course
+// the fight can take. What the model is based on and what was measured
+// against real fights: docs/reference/bdsm-battle-simulator.md.
+//
+// Used by: seasonArena.ts, Module/League.ts, Service/TeamSelectionService.ts
+
 import { logHHAuto } from '../core/log/log';
+import { BDSMPlayer } from "./BDSMPlayer";
+import { BDSMSimu } from "./BDSMSimu";
 
-export class BDSMHelper {
-
-    /**
-     * Elemental advantage lookup tables.
-     * - `chance`: elements that grant a crit-chance bonus when facing the listed counter.
-     * - `egoDamage`: elements that grant ego (HP) and attack bonuses when facing the listed counter.
-     */
-    static ELEMENTS =
-    {
-        chance: {
-            darkness: 'light',
-            light: 'psychic',
-            psychic: 'darkness'
-        },
-        egoDamage: {
-            fire: 'nature',
-            nature: 'stone',
-            stone: 'sun',
-            sun: 'water',
-            water: 'fire'
-        }
-    };
-
-    /**
-     * Extract synergy multipliers from a team object. Each element type
-     * provides a different combat bonus (crit damage, crit chance, defense
-     * reduction, or heal-on-hit).
-     */
-    static fightBonues(team: any){
-        return {
-            critDamage: team.synergies.find(({element: {type}}: any)=>type==='fire').bonus_multiplier,
-            critChance: team.synergies.find(({element: {type}}: any)=>type==='stone').bonus_multiplier,
-            defReduce: team.synergies.find(({element: {type}}: any)=>type==='sun').bonus_multiplier,
-            healOnHit: team.synergies.find(({element: {type}}: any)=>type==='water').bonus_multiplier
-        }
+/**
+ * Elemental advantage lookup tables.
+ * - `chance`: elements that grant a crit-chance bonus when facing the listed counter.
+ * - `egoDamage`: elements that grant ego (HP) and attack bonuses when facing the listed counter.
+ */
+const ELEMENT_ADVANTAGES =
+{
+    chance: {
+        darkness: 'light',
+        light: 'psychic',
+        psychic: 'darkness'
+    },
+    egoDamage: {
+        fire: 'nature',
+        nature: 'stone',
+        stone: 'sun',
+        sun: 'water',
+        water: 'fire'
     }
-        
-    /**
-     * Build BDSMPlayer models for the player and opponent from raw game data.
-     * Applies league-specific domination bonuses when `inLeague` is true,
-     * since league fights apply elemental ego/attack bonuses while other
-     * modes do not.
-     *
-     * @returns Object with `player`, `opponent` BDSMPlayer instances
-     *          and the computed `dominanceBonuses`.
-     */
-    static getBdsmPlayersData(inHeroData: any, opponentData: any, inLeague=false)
-    {
-        // player stats
-        const playerAtk = inHeroData.damage;
-        const playerEgo = inHeroData.remaining_ego;
-        const playerDef = inHeroData.defense;
-        const playerCrit = inHeroData.chance;
-        
-        const playerElements:string[] = [];
-        inHeroData.team.theme_elements.forEach((el: any) => playerElements.push(el.type));
-        const playerBonuses = BDSMHelper.fightBonues(inHeroData.team);
-    
-        const opponentAtk = opponentData.damage;
-        const opponentEgo = opponentData.remaining_ego;
-        const opponentDef = opponentData.defense;
-        const opponentCrit = opponentData.chance;
-    
-        const opponentElements:string[] = [];
-        opponentData.team.theme_elements.forEach((el: any) => opponentElements.push(el.type));
-        
-        const opponentBonuses = BDSMHelper.fightBonues(opponentData.team);
-        const dominanceBonuses = calculateDominationBonuses(playerElements, opponentElements);
-    
-        const player = new BDSMPlayer(
-            inLeague ? playerEgo * (1+dominanceBonuses.player.ego) : playerEgo,
-            inLeague ? playerAtk * (1+dominanceBonuses.player.attack) : playerAtk,
-            opponentDef,
-            calculateCritChanceShare(playerCrit, opponentCrit) + dominanceBonuses.player.chance + playerBonuses.critChance,
-            playerBonuses,
-            estimateTier4SkillValue(inHeroData.team.girls),
-            estimateTier5SkillValue(inHeroData.team.girls),
-            inHeroData.nickname
-        );
-        const opponent = new BDSMPlayer(
-            opponentEgo,
-            opponentAtk,
-            inLeague ? playerDef * (1-opponentBonuses.defReduce) : playerDef,
-            calculateCritChanceShare(opponentCrit, playerCrit) + dominanceBonuses.opponent.chance + opponentBonuses.critChance,
-            opponentBonuses,
-            estimateTier4SkillValue(opponentData.team.girls),
-            estimateTier5SkillValue(opponentData.team.girls),
-            opponentData.nickname
-        );
-        return {player:player, opponent:opponent, dominanceBonuses:dominanceBonuses}
+};
+
+/**
+ * Extract synergy multipliers from a team object. Each element type
+ * provides a different combat bonus (crit damage, crit chance, defense
+ * reduction, or heal-on-hit).
+ */
+export function readFightBonuses(team: any){
+    return {
+        critDamage: team.synergies.find(({element: {type}}: any)=>type==='fire').bonus_multiplier,
+        critChance: team.synergies.find(({element: {type}}: any)=>type==='stone').bonus_multiplier,
+        defReduce: team.synergies.find(({element: {type}}: any)=>type==='sun').bonus_multiplier,
+        healOnHit: team.synergies.find(({element: {type}}: any)=>type==='water').bonus_multiplier
     }
+}
+
+/**
+ * Build BDSMPlayer models for the player and opponent from raw game data.
+ * Applies league-specific domination bonuses when `inLeague` is true,
+ * since league fights apply elemental ego/attack bonuses while other
+ * modes do not.
+ *
+ * @returns Object with `player`, `opponent` BDSMPlayer instances
+ *          and the computed `dominanceBonuses`.
+ */
+export function createBattlePlayers(inHeroData: any, opponentData: any, inLeague=false)
+{
+    // player stats
+    const playerAtk = inHeroData.damage;
+    const playerEgo = inHeroData.remaining_ego;
+    const playerDef = inHeroData.defense;
+    const playerCrit = inHeroData.chance;
+
+    const playerElements:string[] = [];
+    inHeroData.team.theme_elements.forEach((el: any) => playerElements.push(el.type));
+    const playerBonuses = readFightBonuses(inHeroData.team);
+
+    const opponentAtk = opponentData.damage;
+    const opponentEgo = opponentData.remaining_ego;
+    const opponentDef = opponentData.defense;
+    const opponentCrit = opponentData.chance;
+
+    const opponentElements:string[] = [];
+    opponentData.team.theme_elements.forEach((el: any) => opponentElements.push(el.type));
+
+    const opponentBonuses = readFightBonuses(opponentData.team);
+    const dominanceBonuses = calculateDominationBonuses(playerElements, opponentElements);
+
+    const player = new BDSMPlayer(
+        inLeague ? playerEgo * (1+dominanceBonuses.player.ego) : playerEgo,
+        inLeague ? playerAtk * (1+dominanceBonuses.player.attack) : playerAtk,
+        opponentDef,
+        calculateCritChanceShare(playerCrit, opponentCrit) + dominanceBonuses.player.chance + playerBonuses.critChance,
+        playerBonuses,
+        estimateTier4SkillValue(inHeroData.team.girls),
+        estimateTier5SkillValue(inHeroData.team.girls),
+        inHeroData.nickname
+    );
+    const opponent = new BDSMPlayer(
+        opponentEgo,
+        opponentAtk,
+        inLeague ? playerDef * (1-opponentBonuses.defReduce) : playerDef,
+        calculateCritChanceShare(opponentCrit, playerCrit) + dominanceBonuses.opponent.chance + opponentBonuses.critChance,
+        opponentBonuses,
+        estimateTier4SkillValue(opponentData.team.girls),
+        estimateTier5SkillValue(opponentData.team.girls),
+        opponentData.nickname
+    );
+    return {player:player, opponent:opponent, dominanceBonuses:dominanceBonuses}
 }
 
 let _player: BDSMPlayer;
@@ -465,11 +470,11 @@ export function calculateDominationBonuses(playerElements: any, opponentElements
         {a: opponentElements, b: playerElements, k: 'opponent'}
     ].forEach(({a,b,k})=>{
         a.forEach((element: any) => {
-            if ((BDSMHelper.ELEMENTS.egoDamage as any)[element] && b.includes((BDSMHelper.ELEMENTS.egoDamage as any)[element])) {
+            if ((ELEMENT_ADVANTAGES.egoDamage as any)[element] && b.includes((ELEMENT_ADVANTAGES.egoDamage as any)[element])) {
                 bonuses[k].ego += 0.1
                 bonuses[k].attack += 0.1
             }
-            if ((BDSMHelper.ELEMENTS.chance as any)[element] && b.includes((BDSMHelper.ELEMENTS.chance as any)[element])) {
+            if ((ELEMENT_ADVANTAGES.chance as any)[element] && b.includes((ELEMENT_ADVANTAGES.chance as any)[element])) {
                 bonuses[k].chance += 0.2
             }
         })

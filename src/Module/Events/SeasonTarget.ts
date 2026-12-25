@@ -48,6 +48,8 @@ import { pInfoRow } from "../../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
+import { kobanReserve } from "../../mechanics/kobanReserve";
+import { passRedsEnabled } from "../../mechanics/seasonArena";
 import { SEASON_TARGET_MAX, SeasonTargetMode, SeasonTargetState, parseTarget, targetProgress } from "./SeasonTarget.pure";
 
 let stylesAdded = false;
@@ -240,11 +242,11 @@ export class SeasonTarget {
                 + `<p class="hhstButtons"><label class="myButton" id="hhSeasonTargetCancel">${t('seasonTargetCancel')}</label></p>`;
         } else {
             const spendAllowed = getStoredValue(HHStoredVarPrefixKey + SK.spendKobans0) === 'true';
-            const bank = Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank)) || 0;
+            const bank = kobanReserve.read() || 0;
             const price = kissPrice();
             const notes: string[] = [];
             if (getStoredValue(HHStoredVarPrefixKey + SK.master) !== 'true') notes.push(t('seasonTargetMasterOff'));
-            if (getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonPassReds) === 'true') notes.push(t('seasonTargetPassReds'));
+            if (passRedsEnabled.read()) notes.push(t('seasonTargetPassReds'));
             body = `<p>${t('seasonTargetExplain')}</p>`
                 + `<p><label><input type="radio" name="hhstMode" value="wins" checked> ${t('seasonTargetModeWins')}</label><br>`
                 + `<label><input type="radio" name="hhstMode" value="fights"> ${t('seasonTargetModeFights')}</label></p>`

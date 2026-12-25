@@ -3,8 +3,8 @@ import { Season } from '../../../src/Module/Events/Season';
 import * as PageNavigationService from "../../../src/game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
-import { BDSMSimu } from '../../../src/model/BDSMSimu';
-import { SeasonOpponent } from '../../../src/model/SeasonOpponent';
+import { BDSMSimu } from '../../../src/mechanics/BDSMSimu';
+import type { ArenaOpponent } from '../../../src/mechanics/seasonArena';
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import { removeSpendingPlan, storeSpendingPlan } from "../../testHelpers/SpendingPlan";
 
@@ -14,27 +14,9 @@ describe("Season event", function () {
     const NEUTRAL_SIMU: BDSMSimu = { win: 65, scoreClass: 'close' } as BDSMSimu;
     const BAD_SIMU: BDSMSimu = { win: 5, scoreClass: 'minus' } as BDSMSimu;
 
-    const OPPO_A: SeasonOpponent = new SeasonOpponent(
-        123, 'OPPO_A',
-        20, // mojo
-        8,
-        8,
-        GOOD_SIMU
-    );
-    const OPPO_B: SeasonOpponent = new SeasonOpponent(
-        456, 'OPPO_B',
-        15, // mojo
-        8,
-        8,
-        NEUTRAL_SIMU
-    );
-    const OPPO_C: SeasonOpponent = new SeasonOpponent(
-        789, 'OPPO_C',
-        10, // mojo
-        8,
-        8,
-        BAD_SIMU
-    );
+    const OPPO_A: ArenaOpponent = { mojo: 20, exp: 8, aff: 8, simu: GOOD_SIMU };
+    const OPPO_B: ArenaOpponent = { mojo: 15, exp: 8, aff: 8, simu: NEUTRAL_SIMU };
+    const OPPO_C: ArenaOpponent = { mojo: 10, exp: 8, aff: 8, simu: BAD_SIMU };
 
     function mockSeasonTierLevel(tier:number = 1){
         MockHelper.mockPage('season_arena', '<div id="tier_indicator">'+tier+'</div>');

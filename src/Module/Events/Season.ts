@@ -6,16 +6,14 @@
 // probability (using BDSM calculations), manages season-specific energy,
 // tracks timers, and handles fight automation within the seasonal ladder.
 //
-// Depends on: BDSMHelper (win probability), Season.pure.ts (parsing)
+// Depends on: mechanics/seasonArena.ts (the opponents), Season.pure.ts (parsing)
 // Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
-import { BDSMHelper, calculateBattleProbabilities } from "../../Helper/BDSMHelper";
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
-import { readArenaHero, readArenaOpponents, readSeasonSecondsLeft } from "../../game/pageData";
+import { readArenaOpponents, readSeasonSecondsLeft } from "../../game/pageData";
+import { findOpponentCard, readFightAddress, readOpponentName } from "../../game/seasonArenaPage";
 import { getTextForUI } from "../../Helper/LanguageHelper";
-import { NumberHelper } from "../../core/NumberHelper";
 import { getPage } from "../../game/PageHelper";
 import { showTimeLeftOnHomeTile } from "../../mechanics/homeTileTimer";
 import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
@@ -25,23 +23,20 @@ import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectA
 import { getTimeLeft } from "../../mechanics/timeLeft";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../core/pInfoRow";
-import { addNutakuSession, gotoPage, safeNavigateHref, safeReload } from "../../game/PageNavigationService";
+import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
 import { readSeasonRaids } from "../../mechanics/loveRaids";
 import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
+import { addArenaStyle, chooseArenaOpponent, payForNewOpponents } from "../../mechanics/seasonArena";
+import type { ArenaOpponent } from "../../mechanics/seasonArena";
 import { logHHAuto } from "../../core/log/log";
-import { getHHAjax } from "../../game/ajax";
 import { safeJsonParse } from "../../core/json";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
-import { SeasonOpponent } from "../../model/SeasonOpponent";
 import { isBlockedOnlyByMissingBooster, seasonGirlReward, SeasonGirlReward } from "./Season.pure";
-import { chooseTargetOpponent } from "./SeasonTarget.pure";
 import { PassHelper } from "../../Helper/PassHelper";
 
 export class Season {
@@ -164,135 +159,21 @@ export class Season {
     /**
      * Simulates the three opponents, marks them on the page and returns the
      * one to fight: an opponent id, -1 when none is chosen, -2 when three
-     * reds are to be paid away. `forTarget` picks by the season target's rule
-     * (SeasonTarget.pure.ts) instead of the season settings.
+     * reds are to be paid away.
      */
-    static async moduleSimSeasonBattle(autoRun=false, forTarget=false)
+    static async moduleSimSeasonBattle(autoRun=false)
     {
-        const dispalyPowerCalc = getStoredValue(HHStoredVarPrefixKey + SK.seasonDisplayPowerCalc) === "true";
-        const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
-        if (!autoRun && !dispalyPowerCalc) {
-            if (debugEnabled) logHHAuto("Auto season : Display power calc is disabled, not simulating fight.");
+        if (!autoRun && getStoredValue(HHStoredVarPrefixKey + SK.seasonDisplayPowerCalc) !== "true") {
+            if (getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true') logHHAuto("Auto season : Display power calc is disabled, not simulating fight.");
             return -1;
         }
-        const hero_data = readArenaHero();
-        const opponentDatas = readArenaOpponents();
-        let doDisplay=false;
-        const seasonOpponents:SeasonOpponent[]=[];
-        // The simulation loop iterates a fixed 0..2 over opponentDatas. If the
-        // game served fewer than 3 opponents (season end, partial render, API
-        // drift), opponentDatas[index].player throws and the whole mode fails
-        // with an opaque "Could not display season score" message every tick.
-        // Guard up front with a clear log instead.
-        if (!Array.isArray(opponentDatas) || opponentDatas.length < 3) {
-            logHHAuto(`Season : expected 3 opponents but got ${Array.isArray(opponentDatas) ? opponentDatas.length : 'none'}, skipping simulation.`);
-            return -1;
-        }
-        try
-        {
-            // TODO update
-            if ($("div.matchRatingNew img#powerLevelScouter").length !== 3)
-            {
-                doDisplay=true;
-            }
-
-            for (let index=0;index<3;index++)
-            {
-                const { player, opponent } = BDSMHelper.getBdsmPlayersData(hero_data, opponentDatas[index].player);
-                const opponentBlock = $('.season_arena_opponent_container[data-opponent=' + opponentDatas[index].player?.id_fighter + ']');
-
-                const simu = calculateBattleProbabilities(player, opponent, debugEnabled)
-
-                seasonOpponents[index] = new SeasonOpponent(
-                    opponentDatas[index].player?.id_fighter, 
-                    opponent.name, 
-                    Number($(".slot_victory_points .amount", opponentBlock).text()), // mojo
-                    Number($(".slot_season_xp_girl .amount", opponentBlock).text()),
-                    Number($(".slot_season_affection_girl .amount", opponentBlock).text()), 
-                    simu
-                );
-
-                const seasonButton = $('.player-panel-buttons .opponent_perform_button_container .green_button_L.btn_season_perform', opponentBlock);
-                seasonButton.contents().filter(function() {return this.nodeType===3;}).remove();
-                seasonButton.find('span').remove();
-                $('.energy_kiss_icn.kiss_icon_s', seasonButton).remove();
-
-                if (doDisplay)
-                {
-                    seasonButton.prepend(`<div class="matchRatingNew ${simu.scoreClass}"><img id="powerLevelScouter" src=${POWER_CALC_IMAGES[simu.scoreClass]}>${NumberHelper.nRounding(100*simu.win, 2, -1)}%</div>`);
-                }
-                await sleep(randomInterval(10, 30)); // avoid blocking UI thread and let it update with new elements
-            }
-
-            var { numberOfReds, chosenIndex } = forTarget
-                ? Season.getTargetOppo(seasonOpponents)
-                : Season.getBestOppo(seasonOpponents, Season.getEnergy(), Season.getEnergyMax());
-            const chosenID = chosenIndex >= 0 ? opponentDatas[chosenIndex].player?.id_fighter : chosenIndex;
-
-            var price=Number($("div.opponents_arena button#refresh_villains").attr('price'));
-            if (isNaN(price))
-            {
-                price = 12;
-            }
-            if (numberOfReds === 3 && getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonPassReds) === "true" && HeroHelper.getKoban()>=price+Number(getStoredValue(HHStoredVarPrefixKey+SK.kobanBank)))
-            {
-                chosenIndex = -2;
-            }
-
-            $($('div.season_arena_opponent_container div.matchRatingNew')).append(`<img id="powerLevelScouterNonChosen">`);
-
-            if (doDisplay && chosenIndex >= 0 && chosenIndex < 3)
-            {
-                try {
-                    const opponentBlock = $('.season_arena_opponent_container[data-opponent=' + chosenID + ']');
-                    $('.matchRatingNew #powerLevelScouterNonChosen', opponentBlock).remove();
-                    $('div.matchRatingNew', opponentBlock).append(`<img id="powerLevelScouterChosen" src=${POWER_CALC_IMAGES.chosen}>`);
-                }catch{
-                    logHHAuto('Error when dispaly chosen opponent');
-                }
-            }
-
-            return chosenIndex < 0 ? chosenIndex : chosenID;
-        }
-        catch(err)
-        {
-            logHHAuto("Catched error : Could not display season score : "+err);
-            return -1;
-        }
+        const choice = await chooseArenaOpponent(opponents =>
+            Season.getBestOppo(opponents, Season.getEnergy(), Season.getEnergyMax()).chosenIndex);
+        if (choice.kind === "fight") return choice.opponentId;
+        return choice.kind === "payForNew" ? -2 : -1;
     }
 
-    /**
-     * The season target's pick: best chance to win, then most mojo. None of
-     * the season settings apply -- the target overrules them. Reds are
-     * counted the same way as in getBestOppo, so Pass 3 reds still works.
-     */
-    static getTargetOppo(seasonOpponents: SeasonOpponent[]) {
-        const numberOfReds = seasonOpponents.filter(o => o.simu.scoreClass === 'minus').length;
-        const chosenIndex = chooseTargetOpponent(seasonOpponents.map(o => ({ win: Number(o.simu.win), mojo: Number(o.mojo) })));
-        return { numberOfReds, chosenIndex };
-    }
-
-    /**
-     * Pays the arena for three new opponents and reloads. Kobans: the caller
-     * checks Pass 3 reds and the koban reserve before.
-     */
-    static payForNewOpponents() {
-        const Hero = getHero();
-        const params = {
-            namespace: 'h\\Season',
-            class: 'Arena',
-            action: 'arena_reload'
-        };
-        logHHAuto("Three red opponents, paying for refresh.");
-        getHHAjax()!(params, function(data: any){
-            Hero.update("hard_currency", data.hard_currency, false);
-            // C1: route through safeReload so any in-flight
-            // AJAX gets to settle before the URL change.
-            safeReload();
-        })
-    }
-
-    static getBestOppo(seasonOpponents: SeasonOpponent[], current_kisses=1, max_kisses=10) {
+    static getBestOppo(seasonOpponents: ArenaOpponent[], current_kisses=1, max_kisses=10) {
         var chosenIndex = -1;
         var chosenRating = -1;
         var chosenFlag = -1;
@@ -480,11 +361,10 @@ export class Season {
             if (chosenID === -2 )
             {
                 //change opponents and reload
-                setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
+                payForNewOpponents();
                 logHHAuto("setting autoloop to false");
                 setTimer('nextSeasonTime',5);
-                setTimeout(Season.payForNewOpponents,randomInterval(800,1600));
-    
+
                 return true;
             }
             else if (chosenID === -1 )
@@ -495,7 +375,7 @@ export class Season {
             else
             {
                 const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonRunThreshold)) || 0;
-                const opponentBlock = $('.season_arena_opponent_container[data-opponent=' + chosenID + ']');
+                const opponentBlock = findOpponentCard(chosenID);
 
                 const girlShardsReward = $(".slot.girl_ico[data-rewards]", opponentBlock);
                 if (girlShardsReward.length > 0) { logHHAuto("Girl shard reward found for chosen opponent"); }
@@ -524,7 +404,7 @@ export class Season {
                 if (runThreshold > 0) {
                     setStoredValue(HHStoredVarPrefixKey+TK.SeasonHumanLikeRun, "true");
                 }
-                const toGoTo: string = $(".opponent_perform_button_container :first-child", opponentBlock).first().attr('href') || ''
+                const toGoTo = readFightAddress(opponentBlock);
                 if(toGoTo==='') {
                     logHHAuto('Season : Error getting opponent location');
                     setTimer('nextSeasonTime',randomInterval(30*60, 35*60));
@@ -534,7 +414,7 @@ export class Season {
                 // (e.g. a parallel autoLoop tick) gets to finish before
                 // the URL change cancels open XHRs (issue #1598).
                 safeNavigateHref(addNutakuSession(toGoTo) as string);
-                logHHAuto(`Going to crush : ${$(".personal_info div.player-name", opponentBlock).text()} (${chosenID})`);
+                logHHAuto(`Going to crush : ${readOpponentName(opponentBlock)} (${chosenID})`);
                 setTimer('nextSeasonTime',5);
                 return true;
             }
@@ -760,52 +640,7 @@ export class Season {
     }
 
     static stylesBattle() {
-        GM_addStyle('#season-arena .opponents_arena .opponent_perform_button_container {'
-            + 'width: 200px;}'
-        );
-
-        GM_addStyle('.green_button_L.btn_season_perform, .leagues_team_block .challenge button.blue_button_L {'
-            + 'background-image: linear-gradient(to top,#008ed5 0,#05719c 100%);'
-            + '-webkit-box-shadow: 0 3px 0 rgb(13 22 25 / 35%), inset 0 3px 0 #6df0ff;'
-            + '-moz-box-shadow: 0 3px 0 rgba(13,22,25,.35),inset 0 3px 0 #6df0ff;'
-            + 'box-shadow: 0 3px 0 rgb(13 22 25 / 35%), inset 0 3px 0 #6df0ff;}'
-        );
-
-        GM_addStyle('#season-arena .matchRatingNew {'
-            + 'display: flex;'
-            + 'align-items: center;'
-            + 'justify-content: space-between;}'
-        );
-
-        GM_addStyle('#powerLevelScouterChosen, #powerLevelScouterNonChosen {'
-            + 'width: 25px;}'
-        );
-
-        GM_addStyle('.matchRatingNew {'
-            + 'text-align: center; '
-            + 'text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000; '
-            + 'line-height: 17px; '
-            + 'font-size: 14px;}'
-        );
-
-        GM_addStyle('.plus {'
-            + 'color: #66CD00;}'
-        );
-
-        GM_addStyle('.minus {'
-            + 'color: #FF2F2F;}'
-        );
-
-        GM_addStyle('.close {'
-            + 'color: #FFA500;}'
-        );
-
-        GM_addStyle('#powerLevelScouter {'
-            + 'width: 25px;}'
-        );
-        GM_addStyle('#powerLevelScouterChosen {'
-            + 'width: 25px;}'
-        );
+        addArenaStyle();
     }
     static maskReward()
     {

@@ -80,7 +80,6 @@ export const SK = {
     autoSeasonCollectAll: "Setting_autoSeasonCollectAll",
     autoSeasonCollectablesList: "Setting_autoSeasonCollectablesList",
     autoSeasonFocus: "Setting_autoSeasonIgnoreNoGirls", // now stores a focus mode (off|girl|girlAndSkin) instead of boolean
-    autoSeasonPassReds: "Setting_autoSeasonPassReds",
     autoSeasonSkipLowMojo: "Setting_autoSeasonSkipLowMojo",
     autoSeasonPreferLowMojo: "Setting_autoSeasonPreferLowMojo",
     seasonDisplayPowerCalc: "Setting_seasonDisplayPowerCalc",

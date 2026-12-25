@@ -4,7 +4,7 @@
 // The impure half (SeasonTarget.ts) reads the page and acts on the answers.
 // Why the target exists and how it is shaped is told there.
 //
-// Used by: SeasonTarget.ts, SeasonTargetRun.ts, Season.ts
+// Used by: SeasonTarget.ts, SeasonTargetRun.ts
 
 /** Count wins, or count every fight won or lost. */
 export type SeasonTargetMode = 'wins' | 'fights';

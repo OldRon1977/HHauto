@@ -32,12 +32,16 @@ import "../mechanics/eventGirls";
 import "../mechanics/eventRegistry";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
+// Declares how many kobans are never spent.
+import "../mechanics/kobanReserve";
 // Declares the stored love raids and the settings that choose between them.
 import "../mechanics/loveRaids";
 // Declares the switch and the list of the pantheon daily goal.
 import "../mechanics/pantheonDailyGoal";
 // Declares what is still to be spent before a paranoia rest.
 import "../mechanics/paranoiaSpendings";
+// Declares whether three red season opponents are paid away.
+import "../mechanics/seasonArena";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
@@ -224,7 +228,6 @@ defineState({
 });
 defineState({ key: SK.seasonDisplayPowerCalc, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.autoSeasonCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({ key: SK.autoSeasonPassReds, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.autoSeasonThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoSeasonRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoSeasonMaxTier, kind: "setting", type: booleanType, default: false, menu: {} });
@@ -350,10 +353,6 @@ defineState({
 });
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.spendKobans0, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.kobanBank, kind: "setting", type: numberType, default: 1000000,
-    menu: { hasThousandsSeparators: true },
-});
 defineState({ key: SK.useX10Fights, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.useX10FightsAllowNormalEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.useX50Fights, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });

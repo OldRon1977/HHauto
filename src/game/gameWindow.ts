@@ -39,7 +39,7 @@ declare global {
         harem: unknown;
         has_contests_datas?: unknown;
         // Raw season-arena fighter payload; only forwarded into
-        // BDSMHelper.getBdsmPlayersData.
+        // createBattlePlayers (mechanics/battleSimulation.ts).
         hero_data?: { current_season_mojo?: unknown; [key: string]: unknown };
         season_mojo_s?: unknown;
         shared?: {

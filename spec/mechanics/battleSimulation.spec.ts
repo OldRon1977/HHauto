@@ -1,47 +1,22 @@
 import {
-    BDSMHelper,
     calculateDominationBonuses,
     calculateCritChanceShare,
     getSkillPercentage,
     calculateBattleProbabilities,
-} from '../../src/Helper/BDSMHelper';
-import { BDSMPlayer } from '../../src/model/BDSMPlayer';
+    readFightBonuses,
+} from '../../src/mechanics/battleSimulation';
+import { BDSMPlayer } from '../../src/mechanics/BDSMPlayer';
 import { loadFixture } from '../testHelpers/Fixtures';
 import { skilledGirls, themedTeam } from '../testHelpers/TeamData';
 
-jest.mock('../../src/core/log/log', () => ({
-    logHHAuto: jest.fn(),
-}));
+describe('battleSimulation', () => {
 
-jest.mock('../../src/config/HHStoredVars', () => ({
-    HHStoredVarPrefixKey: 'HHAuto_',
-    HHStoredVars: {},
-}));
-
-jest.mock('../../src/config/StorageKeys', () => ({
-    SK: {},
-    TK: {},
-}));
-
-jest.mock('../../src/core/storage/storage', () => ({
-    getStoredJSON: jest.fn(),
-    setStoredValue: jest.fn(),
-}));
-
-jest.mock('../../src/game/ConfigHelper', () => ({
-    ConfigHelper: {
-        getHHScriptVars: jest.fn(),
-    },
-}));
-
-describe('BDSMHelper', () => {
-
-    describe('fightBonues', () => {
+    describe('readFightBonuses', () => {
         // The game's bonus_identifier per element confirms the mapping this
         // reads: fire = "critical hit damage", stone = "critical hit chance",
         // sun = "decrease defense of opponent", water = "Recover on hit".
         it('picks the four multipliers out of the synergies list', () => {
-            const result = BDSMHelper.fightBonues(themedTeam);
+            const result = readFightBonuses(themedTeam);
 
             expect(result.critDamage).toBe(0.35);
             expect(result.critChance).toBe(0.25);
@@ -53,7 +28,7 @@ describe('BDSMHelper', () => {
             const team = {
                 synergies: themedTeam.synergies.map(s => ({ ...s, bonus_multiplier: 0 })),
             };
-            const result = BDSMHelper.fightBonues(team);
+            const result = readFightBonuses(team);
             expect(result.critDamage).toBe(0);
             expect(result.critChance).toBe(0);
             expect(result.defReduce).toBe(0);

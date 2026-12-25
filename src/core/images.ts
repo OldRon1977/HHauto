@@ -20,7 +20,7 @@
 // icon were 32x32 already and are the original bytes.
 //
 // Used by: Helper/HHMenuHelper.ts, Module/Shop.ts, League.ts,
-//          features/pentaDrill, Labyrinth.ts, Events/Season.ts,
+//          features/pentaDrill, Labyrinth.ts, mechanics/seasonArena.ts,
 //          features/eventMarks
 
 /** The markers the power calc puts next to an opponent, keyed by scoreClass,
