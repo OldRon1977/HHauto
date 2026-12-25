@@ -1,7 +1,4 @@
-// feature.ts -- manifest of the Kinky Cumpetition.
-//
-// A periodic competitive event with girls to win. The script only lists it with
-// its end and whether every girl is won; it collects nothing.
+// feature.ts -- manifest of the Kinky Cumpetition. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import type { HHEventData } from "../../game/types/HHEventData";

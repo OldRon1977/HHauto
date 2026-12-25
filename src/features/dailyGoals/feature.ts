@@ -1,8 +1,4 @@
-// feature.ts -- manifest of the daily goals.
-//
-// The daily goals give potions, and the potions open chests. Claims the chests
-// whose rewards are on the player's list, and all of them shortly before the
-// goals change. Remembers the open goals for mechanics/pantheonDailyGoal.ts.
+// feature.ts -- manifest of the daily goals. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer, getTimer } from "../../core/timers/timers";

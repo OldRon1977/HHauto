@@ -1,8 +1,4 @@
-// feature.ts -- manifest of the missions.
-//
-// Missions are time-based tasks that yield rewards. Starts the next mission,
-// claims the rewards of ended ones, and sets the timer to the end of the
-// running mission or to the arrival of new ones.
+// feature.ts -- manifest of the missions. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer } from "../../core/timers/timers";

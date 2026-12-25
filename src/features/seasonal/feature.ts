@@ -1,8 +1,4 @@
-// feature.ts -- manifest of the seasonal event.
-//
-// A time-limited event of several days: claims the reward tiers, the rank
-// rewards and the free card, and sweeps every tier that is left in the final
-// window.
+// feature.ts -- manifest of the seasonal event. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer, getSecondsLeft, getTimer } from "../../core/timers/timers";

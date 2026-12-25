@@ -1,13 +1,4 @@
-// feature.ts -- manifest of the pantheon.
-//
-// The pantheon is a ladder of temple fights paid with worship. Fights the next
-// temple while there is worship to spend, for the player's switch or for a
-// daily goal (mechanics/pantheonDailyGoal.ts), and otherwise sets the timer to
-// the next worship.
-//
-// A fight takes three pages, one per run of the block: the pantheon, the
-// temple's pre-battle page, and the battle, from where Module/GenericBattle.ts
-// leads back.
+// feature.ts -- manifest of the pantheon. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer } from "../../core/timers/timers";

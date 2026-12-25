@@ -1,7 +1,4 @@
-// feature.ts -- manifest of Double Penetration.
-//
-// A time-limited event with reward tiers and nothing to fight. The script
-// claims the tiers on a visit to its tab of the event page.
+// feature.ts -- manifest of Double Penetration. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { collectAfterEntry, collectRewards } from "./act";

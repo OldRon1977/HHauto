@@ -1,0 +1,24 @@
+# Pantheon
+
+Fights the temples of the pantheon while there is worship to spend.
+
+| File | Content |
+| --- | --- |
+| `state.ts` | the four settings, and whether a run is on |
+| `read.ts` | what the decision depends on |
+| `decide.ts` | whether to fight now |
+| `act.ts` | the way to the fight, the timer |
+| `ui.ts` | status row |
+| `feature.ts` | the manifest |
+
+`nextPantheonTime` runs until the next point of worship.
+
+- A fight takes three pages, one per run of the block: the pantheon, the
+  temple's pre-battle page, and the battle. `Module/GenericBattle.ts` leads back
+  to the pantheon after it.
+- With a run threshold the script saves worship up to it and then fights down
+  to the threshold.
+- A daily goal is fought for while the switch is off, and without a booster.
+- Worship that would overflow during the rest is spent whatever the timer, the
+  thresholds and the booster say.
+- A temple without a fight button switches the setting off.

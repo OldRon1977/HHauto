@@ -1,8 +1,4 @@
-// feature.ts -- manifest of Lively Scene.
-//
-// A time-limited event whose rewards sit on puzzle pieces that unlock over
-// time, with nothing to fight. The script claims the pieces on a visit to its
-// tab of the event page.
+// feature.ts -- manifest of Lively Scene. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { collectOnPage, collectRewards } from "./act";

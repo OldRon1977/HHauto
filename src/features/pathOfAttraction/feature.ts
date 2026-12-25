@@ -1,9 +1,4 @@
-// feature.ts -- manifest of Path of Attraction.
-//
-// A time-limited event with reward tiers and nothing to fight. The script
-// claims the tiers on a visit to its tab of the event page. Reading the entry
-// starts no collecting: the event parser runs behind the plusEvent switches,
-// the page handler calls resumeCollecting whatever they say.
+// feature.ts -- manifest of Path of Attraction. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { collectRewards, resumeCollecting } from "./act";

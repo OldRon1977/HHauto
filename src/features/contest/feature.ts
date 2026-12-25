@@ -1,11 +1,4 @@
-// feature.ts -- manifest of the contests.
-//
-// Claims the rewards of ended contests, and keeps the timers from which
-// mechanics/contestWait.ts tells whether the script waits for the next contest.
-//
-// The timers are read on the contests page only. When "wait for contest" is on
-// and the next contest has begun, onTick goes there; onPage sets them when the
-// player opens the page before that.
+// feature.ts -- manifest of the contests. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer, getTimer } from "../../core/timers/timers";

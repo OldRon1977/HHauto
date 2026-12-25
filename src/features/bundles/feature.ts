@@ -1,7 +1,4 @@
-// feature.ts -- manifest of the free bundles.
-//
-// The shop popup offers free daily and periodic bundles. Claims them and sets
-// the timer from the shortest countdown the popup shows.
+// feature.ts -- manifest of the free bundles. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer, getTimer } from "../../core/timers/timers";

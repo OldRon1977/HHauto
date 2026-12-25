@@ -1,7 +1,4 @@
-// feature.ts -- manifest of Path of Glory.
-//
-// A tiered event: claims the reward tiers. The flow is the one of
-// mechanics/potionsPath.ts.
+// feature.ts -- manifest of Path of Glory. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { createPotionsPath } from "../../mechanics/potionsPath";

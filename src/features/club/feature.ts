@@ -1,8 +1,4 @@
-// feature.ts -- manifest of the club.
-//
-// Club features are only offered to a player with a club: without one, club
-// champions are switched off for this page load. On the champions tab of the
-// club page the buttons are arranged (act.ts).
+// feature.ts -- manifest of the club. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { isClubChampionTabOpen } from "../../game/clubPage";

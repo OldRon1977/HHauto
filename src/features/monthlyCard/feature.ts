@@ -1,12 +1,4 @@
-// feature.ts -- manifest of the monthly card.
-//
-// A monthly card raises the maximum of six energies, and the fixed patterns in
-// config/InputPattern.ts stop at the maximum without a card. This feature reads
-// the maxima of the account (read.ts) and returns the wider patterns
-// (decide.ts). It collects nothing and has no settings, timer or block.
-//
-// When the hero data cannot be read, the patterns found so far are used and
-// the rest stay fixed.
+// feature.ts -- manifest of the monthly card. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { logHHAuto } from "../../core/log/log";
