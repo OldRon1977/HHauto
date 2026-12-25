@@ -13,9 +13,10 @@ import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper } from "../../Helper/TimeHelper";
+import { convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { setTimer, checkTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
@@ -163,12 +164,12 @@ export class LivelyScene {
 
                     if (puzzlePiece.length > 0) {
                         puzzlePiece.trigger('click');
-                        await TimeHelper.sleep(randomInterval(200, 400));
+                        await sleep(randomInterval(200, 400));
 
                         const currentCollectButton = $('.lse_side_panel button.purple_button_L.claimable');
                         if (currentCollectButton.length > 0) {
                             currentCollectButton.trigger('click');
-                            await TimeHelper.sleep(randomInterval(400, 700));
+                            await sleep(randomInterval(400, 700));
                             // Closing the popup reloads the page, so this DOM
                             // yields no second claim. parse() has just booked
                             // the event for an hour from now, which is what

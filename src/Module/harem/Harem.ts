@@ -15,9 +15,9 @@ import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
-import { TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { addNutakuSession, gotoPage } from "../../game/PageNavigationService";
 import { fillHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
@@ -331,19 +331,19 @@ export class Harem {
                     if (userFilter && (team.scrolls_mythic > 0 || team.scrolls_legendary > 0 || team.scrolls_epic > 0 || team.scrolls_rare > 0 || team.scrolls_common > 0)) {
                         const haremFilter = new HaremFilter();
                         haremFilter.openFilter();
-                        await TimeHelper.sleep(randomInterval(200, 400)); // wait open
+                        await sleep(randomInterval(200, 400)); // wait open
 
                         if (debugEnabled) logHHAuto('Reseting girl filters');
                         haremFilter.resetFilter();
-                        await TimeHelper.sleep(randomInterval(800, 1200)); // wait loading
+                        await sleep(randomInterval(800, 1200)); // wait loading
 
                         if (debugEnabled) logHHAuto('selectOnlyOwnedGirls');
                         await haremFilter.selectOnlyOwnedGirls();
-                        await TimeHelper.sleep(randomInterval(200, 400));
+                        await sleep(randomInterval(200, 400));
 
                         if (debugEnabled) logHHAuto('selectSkilledGirls');
                         await haremFilter.selectSkilledGirls();
-                        await TimeHelper.sleep(randomInterval(800, 1200));
+                        await sleep(randomInterval(800, 1200));
 
                         girlListDisplayed = Object.values(getHHVars("shared.GirlSalaryManager.girlsMap"));
                         if (girlListDisplayed.length >= 24) {

@@ -1,10 +1,10 @@
 // windowOpener.ts
 //
 // The page's window, seen only as the thing that opens other windows. The
-// game opens its ad tabs through it, and AdsService replaces `open` for a
-// moment to get hold of the tab.
+// game opens its ad tabs through it, and mechanics/captureOpenedWindow.ts
+// replaces `open` for a moment to get hold of the tab.
 //
-// Used by: Service/AdsService.ts
+// Used by: Service/AdsService.ts, mechanics/captureOpenedWindow.ts
 
 export interface WindowOpener {
     open: (...args: unknown[]) => Window | null;

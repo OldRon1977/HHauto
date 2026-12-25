@@ -10,8 +10,8 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
 import { getPage } from "../../game/PageHelper";
 import { getStoredValue } from "../../core/storage/storage";
-import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { setTimer } from "../../core/timers/timers";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
@@ -53,7 +53,7 @@ export class HaremSalary {
                         {
                             logHHAuto('Collected all salary');
                             salaryButton.trigger('click');
-                            await TimeHelper.sleep(randomInterval(200, 400));
+                            await sleep(randomInterval(200, 400));
 
                             setTimer('nextSalaryTime', randomInterval(60, 180));
                             return false;

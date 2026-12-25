@@ -20,9 +20,10 @@ import { NumberHelper } from "../../Helper/NumberHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay, getTimeLeft } from "../../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, collectAllDelay, getTimeLeft } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { pInfoRow } from "../../Utils/PInfoRow";
@@ -32,7 +33,7 @@ import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
 import { safeJsonParse } from "../../core/json";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../../config/Images";
+import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
 import { SeasonOpponent } from "../../model/SeasonOpponent";
 import { Booster } from "../Booster";
@@ -213,7 +214,7 @@ export class Season {
                 {
                     seasonButton.prepend(`<div class="matchRatingNew ${simu.scoreClass}"><img id="powerLevelScouter" src=${POWER_CALC_IMAGES[simu.scoreClass]}>${NumberHelper.nRounding(100*simu.win, 2, -1)}%</div>`);
                 }
-                await TimeHelper.sleep(randomInterval(10, 30)); // avoid blocking UI thread and let it update with new elements
+                await sleep(randomInterval(10, 30)); // avoid blocking UI thread and let it update with new elements
             }
 
             var { numberOfReds, chosenIndex } = forTarget

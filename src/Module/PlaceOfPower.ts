@@ -11,9 +11,10 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage, getPopFallbackIndex } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
-import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { clearTimer, setTimer } from "../core/timers/timers";
 import {
     waitForAjaxIdle,
@@ -407,7 +408,7 @@ export class PlaceOfPower {
             {
                 $(querySelectorText).trigger("click");
                 logHHAuto("Claimed powerplace"+index);
-                await TimeHelper.sleep(randomInterval(200, 500));
+                await sleep(randomInterval(200, 500));
                 if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesAll) !== "true")
                 {
                     PlaceOfPower.cleanTempPopToStart();
@@ -427,7 +428,7 @@ export class PlaceOfPower {
             if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesPrecision) === "true") {
                 if (document.getElementsByClassName("acting-power-text").length>0) {
                     PlaceOfPower.selectGirls()
-                    await TimeHelper.sleep(randomInterval(200, 500));
+                    await sleep(randomInterval(200, 500));
                 };
 
                 if (document.getElementsByClassName("pop_remaining").length>0){
@@ -452,7 +453,7 @@ export class PlaceOfPower {
                             {
                                 (<HTMLElement>document.querySelector(querySelectorText)).click();
                                 logHHAuto("Started powerplace" + index);
-                                await TimeHelper.sleep(randomInterval(1000, 2000));
+                                await sleep(randomInterval(1000, 2000));
                             };
                         };
                     };
@@ -462,7 +463,7 @@ export class PlaceOfPower {
                 {
                     $("div.grid_view div.not_selected").trigger("click");
                     logHHAuto("Only one girl available for powerplace n°" + index + " assigning her.");
-                    await TimeHelper.sleep(randomInterval(1200, 2000));
+                    await sleep(randomInterval(1200, 2000));
                 }
                 else
                 {
@@ -471,7 +472,7 @@ export class PlaceOfPower {
                     {
                         (<HTMLElement>document.querySelector(querySelectorText)).click();
                         logHHAuto("Autoassigned powerplace" + index);
-                        await TimeHelper.sleep(randomInterval(1500, 2000));
+                        await sleep(randomInterval(1500, 2000));
                     } else logHHAuto("No autoassign button for powerplace" + index);
                 }
                 querySelectorText = "button.blue_button_L[rel='pop_action']:not([disabled])"

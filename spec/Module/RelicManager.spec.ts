@@ -1,7 +1,7 @@
 import { QuestHelper } from "../../src/Module/Quest";
 import { LabyrinthRelic, RelicManager } from "../../src/Module/RelicManager";
 import { RewardHelper } from "../../src/Helper/RewardHelper";
-import { TimeHelper } from "../../src/Helper/TimeHelper";
+import * as sleepModule from "../../src/core/sleep";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 describe("RelicManager", function () {
@@ -192,7 +192,7 @@ describe("RelicManager", function () {
 
     describe("selectRelic clicks the marked card (issue #1716)", function () {
         beforeEach(() => {
-            jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+            jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
             jest.spyOn(RewardHelper, "closeRewardPopupIfAny").mockReturnValue(true);
         });
         afterEach(() => jest.restoreAllMocks());

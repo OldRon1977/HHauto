@@ -13,9 +13,10 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { isDisplayedHHPopUp, fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
@@ -83,7 +84,7 @@ export class Pachinko {
                 async function selectPachinko(pachinkoType:string)
                 {
                     $('.game-simple-block[type-pachinko=' + pachinkoType + ']').trigger('click');
-                    await TimeHelper.sleep(randomInterval(400,600));
+                    await sleep(randomInterval(400,600));
                 }
                 await selectPachinko(pachinkoType);
                 if ($(equipementSection).attr('type-panel') !== pachinkoType) {
@@ -99,7 +100,7 @@ export class Pachinko {
                 {
                     $(freeButtonQuery).trigger('click');
                 }
-                await TimeHelper.sleep(randomInterval(100, 200));
+                await sleep(randomInterval(100, 200));
 
                 var npach = $('.'+timerClass+' span[rel="expires"]').text();
                 if(npach !== undefined && npach !== null && npach.length > 0)
@@ -579,7 +580,7 @@ export class Pachinko {
             if (RewardHelper.closeRewardPopupIfAny(false)) {
                 // A reward (or the girl redirect) was handled. A girl popup can
                 // follow a normal reward, so give it a moment and claim it too.
-                await TimeHelper.sleep(randomInterval(500, 1000));
+                await sleep(randomInterval(500, 1000));
                 RewardHelper.closeGirlRewardPopupIfAny(true);
                 return;
             }
@@ -589,7 +590,7 @@ export class Pachinko {
             if (!popupButtonsVisible() || nowMs() >= deadline) {
                 return;
             }
-            await TimeHelper.sleep(randomInterval(150, 300));
+            await sleep(randomInterval(150, 300));
         }
     }
 

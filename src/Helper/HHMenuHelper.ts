@@ -23,7 +23,7 @@
 // feature modules that inject menu rows (Champion, Labyrinth, Pachinko,
 // TeamModule).
 
-import { SCRIPT_MENU_ICON } from "../config/Images";
+import { SCRIPT_MENU_ICON } from "../core/images";
 import { LABY_DIFFICULTY } from '../Module/LabyrinthDifficulty';
 import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
 import { LEAGUE_SORT } from '../Module/LeagueSortModes';

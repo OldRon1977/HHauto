@@ -12,7 +12,7 @@
  * have. Each stubbed call stands for one poll, 250 ms apart.
  */
 import { RewardHelper } from "../../src/Helper/RewardHelper";
-import { TimeHelper } from "../../src/Helper/TimeHelper";
+import * as sleepModule from "../../src/core/sleep";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { safeReload } from "../../src/game/PageNavigationService";
@@ -43,7 +43,7 @@ describe("RewardHelper.closeReloadingRewardPopup -- #1908", () => {
         localStorage.clear();
         sessionStorage.clear();
         sessionStorage.setItem(HHStoredVarPrefixKey + TK.autoLoop, "false");
-        sleep = jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+        sleep = jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
         (safeReload as jest.Mock).mockClear();
         (kickAutoLoop as jest.Mock).mockClear();
     });

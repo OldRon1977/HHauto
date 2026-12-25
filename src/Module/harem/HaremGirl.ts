@@ -15,9 +15,11 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { parsePrice } from "../../Helper/PriceHelper";
 import { getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
-import { openTab, TimeHelper } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
+import { openTab } from "../../mechanics/openTab";
+import { waitFor } from "../../mechanics/waitFor";
 import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
@@ -144,7 +146,7 @@ export class HaremGirl {
      */
     static async waitForPopupButton(selector: string): Promise<JQuery<HTMLElement> | null> {
         await HaremGirl.waitForGameData();
-        return TimeHelper.waitFor(() => {
+        return waitFor(() => {
             const button = $(selector);
             return button.length > 0 ? button : null;
         }, HaremGirl.GAME_DATA_TIMEOUT_MS);
@@ -152,7 +154,7 @@ export class HaremGirl {
 
     /** Waits until the popup has gone, which is how the game confirms the payment. */
     static async waitForPopupClosed(popupSelector: string): Promise<boolean> {
-        const closed = await TimeHelper.waitFor(() => $(popupSelector + ':visible').length === 0, HaremGirl.GAME_DATA_TIMEOUT_MS);
+        const closed = await waitFor(() => $(popupSelector + ':visible').length === 0, HaremGirl.GAME_DATA_TIMEOUT_MS);
         if (!closed) logHHAuto(`${popupSelector} still open after ${HaremGirl.GAME_DATA_TIMEOUT_MS}ms`);
         return !!closed;
     }
@@ -229,7 +231,7 @@ export class HaremGirl {
         }
         if (confirmButton.closest('#girl_max_out_popup').length > 0) {
             logHHAuto(`Max out ${haremItem} (books only, no awakening left) for girl ${girl.name} (${girl.id_girl})`);
-            await TimeHelper.sleep(randomInterval(300, 600));
+            await sleep(randomInterval(300, 600));
             confirmButton.first().trigger('click');
             await HaremGirl.waitForGameData();
             return 0;
@@ -243,7 +245,7 @@ export class HaremGirl {
             return -1;
         }
         logHHAuto(`Max out all ${haremItem} (for ${cost}${haremItem === HaremGirl.EXPERIENCE_TYPE ? ' gems' : ''}) for girl ${girl.name} (${girl.id_girl})`);
-        await TimeHelper.sleep(randomInterval(300, 600));
+        await sleep(randomInterval(300, 600));
         confirmButton.trigger('click');
         if (haremItem === HaremGirl.AFFECTION_TYPE) {
             // Measured: the popup closes with the answer, then the game opens
@@ -305,7 +307,7 @@ export class HaremGirl {
      */
     static async awakGirlAndWait(girl: KKHaremGirl): Promise<boolean> {
         if (!HaremGirl.startAwakening(girl)) return false;
-        const popup = await TimeHelper.waitFor(() => {
+        const popup = await waitFor(() => {
             const button = $('#awakening_popup button.awaken-btn:visible');
             return button.length > 0 ? button : null;
         }, HaremGirl.GAME_DATA_TIMEOUT_MS);
@@ -792,7 +794,7 @@ export class HaremGirl {
 
                     logHHAuto('Upgrade skills, Scroll available: ' + $('.main-skill-block .available-resources .resource-value').text());
                     await HaremGirl.fullSkillsUpgrade();
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
                 } else {
                     await HaremGirl.openTab(haremItem);
                     const canMaxOut = HaremGirl.getMaxOutButton(haremItem).length > 0;
@@ -866,18 +868,18 @@ export class HaremGirl {
                         if (await HaremGirl.awakGirlAndWait(girl)) return true;
                     }
                     await HaremGirl.fillAllExperience();
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
                 }
 
 
                 if (upgradeEquipment) {
                     HaremGirl.switchTabs(HaremGirl.EQUIPMENT_TYPE);
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
 
                     HaremGirl.HaremDisplayGirlPopup(HaremGirl.EQUIPMENT_TYPE, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
 
                     $('#girl-equip').trigger('click');
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
 
                     await HaremGirl.optimizeEquipmentSlots(girl);
                 }
@@ -888,7 +890,7 @@ export class HaremGirl {
 
                     logHHAuto('Upgrade skills, Scroll available: ' + $('.main-skill-block .available-resources .resource-value').text());
                     await HaremGirl.fullSkillsUpgrade(girlPosInList === 0 ? 5 : 4);
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
                 }
                 
                 if (nextGirlId >= 0) {
@@ -937,7 +939,7 @@ export class HaremGirl {
                 // The button stays enabled until the answer is in; a second
                 // click before that buys a level the skill may not have left.
                 await HaremGirl.waitForGameData();
-                await TimeHelper.sleep(randomInterval(200, 400));
+                await sleep(randomInterval(200, 400));
                 return await HaremGirl.singleSkillsUpgrade(skillId);
             }
         } catch {
@@ -964,7 +966,7 @@ export class HaremGirl {
                 }
                 skillButton.trigger('click');
                 await HaremGirl.waitForGameData();
-                await TimeHelper.sleep(randomInterval(200, 400));
+                await sleep(randomInterval(200, 400));
                 return await HaremGirl.fullSkillsUpgrade(maxTier);
             }
         } catch {
@@ -1062,7 +1064,7 @@ export class HaremGirl {
                     s.dispatchEvent(new Event('scroll', { bubbles: true }));
                 } catch { /* ignore */ }
             }
-            await TimeHelper.sleep(randomInterval(500, 800));
+            await sleep(randomInterval(500, 800));
             const curCount = countItems();
             if (curCount === prevCount) {
                 stableIterations++;
@@ -1089,7 +1091,7 @@ export class HaremGirl {
             const slot = equipmentSlots.eq(i);
             slot.trigger('click');
             // Short wait so the game kicks off its inventory request for this slot
-            await TimeHelper.sleep(randomInterval(500, 700));
+            await sleep(randomInterval(500, 700));
 
             // Force game to render all lazy-loaded inventory items into the DOM
             await HaremGirl.forceLoadAllInventoryItems();
@@ -1149,7 +1151,7 @@ export class HaremGirl {
                     const rawPreScroll = bestInventory.el.get(0);
                     if (rawPreScroll && typeof rawPreScroll.scrollIntoView === 'function') {
                         rawPreScroll.scrollIntoView({ block: 'center' });
-                        await TimeHelper.sleep(randomInterval(50, 100));
+                        await sleep(randomInterval(50, 100));
                     }
 
                     // Issue #1573: virtualized rendering can detach the original
@@ -1174,7 +1176,7 @@ export class HaremGirl {
                                 logHHAuto(`Slot ${i}: item was detached, re-queried fresh node`);
                                 if (typeof raw.scrollIntoView === 'function') {
                                     raw.scrollIntoView({ block: 'center' });
-                                    await TimeHelper.sleep(randomInterval(50, 100));
+                                    await sleep(randomInterval(50, 100));
                                 }
                             } else {
                                 logHHAuto(`Slot ${i}: no connected candidate after re-query, aborting attempts`);
@@ -1192,14 +1194,14 @@ export class HaremGirl {
                     } else {
                         bestInventory.el.trigger('click');
                     }
-                    await TimeHelper.sleep(randomInterval(500, 700));
+                    await sleep(randomInterval(500, 700));
 
                     // Click the Equip confirm button (revealed after item selection)
                     let $equipBtn = $('#girl-equipment-equip').removeClass('hidden').removeAttr('hidden');
                     // Wait up to ~500ms for the button to become enabled
                     for (let waitIter = 0; waitIter < 5 && $equipBtn.length > 0
                         && ($equipBtn.prop('disabled') === true || $equipBtn.hasClass('disabled')); waitIter++) {
-                        await TimeHelper.sleep(100);
+                        await sleep(100);
                         $equipBtn = $('#girl-equipment-equip').removeClass('hidden').removeAttr('hidden');
                     }
 
@@ -1207,14 +1209,14 @@ export class HaremGirl {
                         const btnRaw = $equipBtn.get(0) as HTMLElement | undefined;
                         if (btnRaw && typeof btnRaw.click === 'function') btnRaw.click();
                         else $equipBtn.trigger('click');
-                        await TimeHelper.sleep(randomInterval(500, 700));
+                        await sleep(randomInterval(500, 700));
                         logHHAuto(`Slot ${i}: equip button clicked (attempt ${attempt}/${MAX_EQUIP_ATTEMPTS})`);
                     } else {
                         logHHAuto(`Slot ${i}: #girl-equipment-equip not found (attempt ${attempt}/${MAX_EQUIP_ATTEMPTS})`);
                     }
 
                     // Verify the equipped item actually changed (see issue #1573)
-                    await TimeHelper.sleep(randomInterval(100, 200));
+                    await sleep(randomInterval(100, 200));
                     const verifyEl = slot.find('.slot[data-d]');
                     let verifyData: any = null;
                     if (verifyEl.length > 0 && verifyEl.attr('data-d')) {
@@ -1228,7 +1230,7 @@ export class HaremGirl {
                     }
                     logHHAuto(`Slot ${i}: equip NOT verified, previous item still equipped (attempt ${attempt}/${MAX_EQUIP_ATTEMPTS})`);
                     if (attempt < MAX_EQUIP_ATTEMPTS) {
-                        await TimeHelper.sleep(randomInterval(200, 300));
+                        await sleep(randomInterval(200, 300));
                     }
                 }
                 if (!equipSucceeded) {

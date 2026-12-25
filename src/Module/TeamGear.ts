@@ -24,8 +24,8 @@
 
 import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { getTextForUI } from '../Helper/LanguageHelper';
-import { TimeHelper } from '../Helper/TimeHelper';
 import { randomInterval } from '../core/random';
+import { sleep } from '../core/sleep';
 import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
 import { kickAutoLoop } from '../Service/AutoLoopKick';
@@ -134,7 +134,7 @@ export class TeamGear {
                 got += answer.items.length;
                 $('#HHTeamGearStatus').text(`${getTextForUI(SLOT_KEYS[slot], 'elementText')}: ${got}`);
                 if (answer.items.length === 0 || got >= Number(answer.items_count || 0)) break;
-                await TimeHelper.sleep(randomInterval(250, 450));
+                await sleep(randomInterval(250, 450));
             }
         }
         return [...byId.values()];
@@ -258,7 +258,7 @@ export class TeamGear {
                         equipped++;
                         progressed = true;
                         logHHAuto(`Team gear: ${g.name}, slot ${s.slot} now wears ${TeamGear.describe(s.chosen)}.`);
-                        await TimeHelper.sleep(randomInterval(500, 900));
+                        await sleep(randomInterval(500, 900));
                     }
                     if (progressed || pending.length === 0) continue;
 
@@ -284,7 +284,7 @@ export class TeamGear {
                     stillWorn.delete(owner);
                     takenOff++;
                     logHHAuto(`Team gear: took slot ${src.slot} off ${nameOf.get(src.fromGirl) ?? src.fromGirl} to hand it on.`);
-                    await TimeHelper.sleep(randomInterval(500, 900));
+                    await sleep(randomInterval(500, 900));
                 }
             });
         } catch (err) {

@@ -16,9 +16,10 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { convertTimeToInt, getLimitTimeBeforeEnd, TimeHelper, collectAllDelay } from "../../Helper/TimeHelper";
+import { convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage } from "../../game/PageNavigationService";
@@ -355,13 +356,13 @@ export class SeasonalEvent {
                 topRank.trigger("click");
                 await waitForGameAnswer();
             }
-            await TimeHelper.sleep(randomInterval(400, 600));
+            await sleep(randomInterval(400, 600));
             RewardHelper.closeRewardPopupIfAny();
             if (eventRank.length > 0) {
                 eventRank.trigger("click");
                 await waitForGameAnswer();
             }
-            await TimeHelper.sleep(randomInterval(400, 600));
+            await sleep(randomInterval(400, 600));
             RewardHelper.closeRewardPopupIfAny();
 
             setTimer('nextMegaEventRankCollectTime', SeasonalEvent.getGlobalRankRemainingTime() + randomInterval(3600,4000));
@@ -401,18 +402,18 @@ export class SeasonalEvent {
                 logHHAuto('Collect free cards from Seasonal Event');
                 // switch tabs
                 cardTabs.trigger("click");
-                await TimeHelper.sleep(randomInterval(400, 600));
+                await sleep(randomInterval(400, 600));
 
                 const freeCardClaimButton = $('#cards_tab_container .free-card:not([disabled])');
                 if (freeCardClaimButton.length > 0) freeCardClaimButton.trigger("click");
-                await TimeHelper.sleep(randomInterval(400, 600));
+                await sleep(randomInterval(400, 600));
                 RewardHelper.closeRewardPopupIfAny(); // Close card popup
-                await TimeHelper.sleep(randomInterval(400, 600));
+                await sleep(randomInterval(400, 600));
                 RewardHelper.closeRewardPopupIfAny(); // Close card reward popup
                 if (freeCardClaimButton.length > 1) {
                     logHHAuto('There is still free cards to collect, try again');
                     freeCardClaimButton.trigger("click");
-                    await TimeHelper.sleep(randomInterval(400, 600));
+                    await sleep(randomInterval(400, 600));
                     RewardHelper.closeRewardPopupIfAny();
                 }
             }

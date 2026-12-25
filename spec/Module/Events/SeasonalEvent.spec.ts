@@ -1,6 +1,6 @@
 import { SeasonalEvent } from '../../../src/Module/Events/Seasonal';
 import { ConfigHelper } from '../../../src/game/ConfigHelper';
-import { TimeHelper } from '../../../src/Helper/TimeHelper';
+import * as sleepModule from '../../../src/core/sleep';
 import { logHHAuto } from '../../../src/core/log/log';
 import { gotoPage } from '../../../src/game/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
@@ -58,7 +58,7 @@ describe("SeasonalEvent", function () {
             MockHelper.mockDomain("www.hentaiheroes.com");
             gotoPageMock.mockClear();
             (logHHAuto as jest.Mock).mockClear();
-            jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+            jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
             unsafeWindow.mega_event_data = undefined;
             unsafeWindow.seasonal_event_active = false;
             unsafeWindow.seasonal_time_remaining = 0;

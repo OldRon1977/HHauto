@@ -14,9 +14,10 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { TimeHelper, convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
+import { convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { resumeAutoLoop } from "../../Service/AutoLoopResume";
@@ -292,7 +293,7 @@ export class PathOfAttraction {
             async function getReward(reward: PoaReward) {
                 logHHAuto("Going to get " + JSON.stringify(reward))
                 reward.slot.trigger('click');
-                await TimeHelper.sleep(randomInterval(300,800));
+                await sleep(randomInterval(300,800));
                 $(PathOfAttraction.getRewardButtonPath).trigger('click');
                 await RewardHelper.closeReloadingRewardPopup();
             }
@@ -310,7 +311,7 @@ export class PathOfAttraction {
                 logHHAuto(`Collecting rewards, ${freeClaimableTiers.length + paidClaimableTiers.length} rewards to collect , setting autoloop to false`);
                 setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
                 $(".scroll-area.poa").animate({scrollLeft: 0});
-                await TimeHelper.sleep(randomInterval(300,800));
+                await sleep(randomInterval(300,800));
 
                 for (let currentTier = 1 ; currentTier <= numberTiers; currentTier++)
                 {

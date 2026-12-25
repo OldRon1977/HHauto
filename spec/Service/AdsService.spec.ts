@@ -1,12 +1,10 @@
 import {
     AdsService,
-    captureOpenedWindow,
     findAdButtons,
     findConfirmButton,
     findVisibleAdButtons,
     isElementDisplayed,
 } from "../../src/Service/AdsService";
-import { WindowOpener } from "../../src/game/windowOpener";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
 import { setStoredValue } from "../../src/core/storage/storage";
@@ -32,50 +30,6 @@ const HOME_AD_TILES = `
   <button class="blue_text_button small" onclick="shared.hh_crosspromo.redirectToCrosspromo(13, 'https://ad.example/3', 1, 1)">Try it now</button>
 </div>
 <button class="blue_button_L" close_callback="" confirm_blue_button="">OK</button>`;
-
-describe("captureOpenedWindow (window.open wrapper)", () => {
-    it("captures the handle the wrapped open returns and restores the original", async () => {
-        const fakeWin = {} as Window;
-        const originalOpen = jest.fn(() => fakeWin);
-        const opener: WindowOpener = { open: originalOpen as unknown as WindowOpener["open"] };
-
-        const handle = await captureOpenedWindow(opener, () => { opener.open("http://ad.example"); });
-
-        expect(handle).toBe(fakeWin);
-        expect(originalOpen).toHaveBeenCalledWith("http://ad.example");
-        // Restored: the property is the exact original function again.
-        expect(opener.open).toBe(originalOpen);
-    });
-
-    it("captures a handle from an open that happens AFTER the click returns", async () => {
-        // The game's redirect fires a tracking request first and opens the ad
-        // tab asynchronously; the wrapper must stay armed past the click.
-        const fakeWin = {} as Window;
-        const originalOpen = jest.fn(() => fakeWin);
-        const opener: WindowOpener = { open: originalOpen as unknown as WindowOpener["open"] };
-
-        const p = captureOpenedWindow(opener, () => {
-            setTimeout(() => { opener.open("http://ad.example"); }, 500);
-        }, 3000, 50);
-        const handle = await p;
-
-        expect(handle).toBe(fakeWin);
-        expect(opener.open).toBe(originalOpen);
-    });
-
-    it("returns null when nothing opens within the timeout (popup blocker)", async () => {
-        const opener: WindowOpener = { open: jest.fn(() => null) as unknown as WindowOpener["open"] };
-        const handle = await captureOpenedWindow(opener, () => { /* no open call */ }, 200, 50);
-        expect(handle).toBeNull();
-    });
-
-    it("restores the original open even when the click throws", async () => {
-        const originalOpen = jest.fn(() => ({} as Window));
-        const opener: WindowOpener = { open: originalOpen as unknown as WindowOpener["open"] };
-        await expect(captureOpenedWindow(opener, () => { throw new Error("boom"); })).rejects.toThrow("boom");
-        expect(opener.open).toBe(originalOpen);
-    });
-});
 
 describe("isElementDisplayed / visible confirm detection", () => {
     afterEach(() => { document.body.innerHTML = ""; });

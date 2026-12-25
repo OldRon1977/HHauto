@@ -20,9 +20,10 @@ import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt, TimeHelper, getTimeLeft } from "../Helper/TimeHelper";
+import { convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { checkTimer, setTimer } from "../core/timers/timers";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
@@ -34,7 +35,7 @@ import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";
 import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../config/Images";
+import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
 import { BDSMSimu } from "../model/BDSMSimu";
 import { KKLeagueOpponent } from "../game/types/KKLeagueOpponent";
@@ -343,7 +344,7 @@ export class LeagueHelper {
                     }
 
                     LeagueHelper.displayOppoSimuOnButton(opponents.player.id_fighter, simu);
-                    await TimeHelper.sleep(randomInterval(10, 30)); // Allow browser to render
+                    await sleep(randomInterval(10, 30)); // Allow browser to render
                 }
 
                 if (newlySimulated > 0) {

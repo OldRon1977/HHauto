@@ -15,8 +15,9 @@ import { getPage } from "../game/PageHelper";
 import { readPentaDrillData, readPentaDrillOpponents } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
-import { getLimitTimeBeforeEnd, TimeHelper, collectAllDelay, getTimeLeft } from "../Helper/TimeHelper";
+import { getLimitTimeBeforeEnd, collectAllDelay, getTimeLeft } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { checkTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
 import { debugDate } from "../core/timers/duration";
 import { pInfoRow } from "../Utils/PInfoRow";
@@ -24,7 +25,7 @@ import { addNutakuSession, gotoPage, safeNavigateHref } from "../game/PageNaviga
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../config/Images";
+import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
 import { KKPentaDrillOpponents } from "../game/types/KKPentaDrillOpponents";
 import { Booster } from "./Booster";
@@ -160,7 +161,7 @@ export class PentaDrill {
                 // safeNavigateHref switches autoLoop off, waits for AJAX idle
                 // and changes the URL in one go (#1598 race protection).
                 safeNavigateHref(addNutakuSession(toGoTo) as string);
-                await TimeHelper.sleep(PentaDrill.getActionDelayMs());
+                await sleep(PentaDrill.getActionDelayMs());
                 return true;
             }
         }
@@ -176,7 +177,7 @@ export class PentaDrill {
             performButton.trigger('click');
             setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
             logHHAuto("setting autoloop to false");
-            await TimeHelper.sleep(PentaDrill.getActionDelayMs());
+            await sleep(PentaDrill.getActionDelayMs());
             return true;
         }
         else

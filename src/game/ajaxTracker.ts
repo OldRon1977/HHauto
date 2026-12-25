@@ -42,6 +42,7 @@
 //   ClubChampion and Troll.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
+import { sleep } from "../core/sleep";
 
 // Shared timing budget for every caller that waits on the game's AJAX before
 // navigating. Keeping the constants here is what stops PageNavigationService
@@ -210,6 +211,9 @@ export function pendingAjaxCount(): number {
  * follow-up code (e.g. DOM updates triggered by the response) finish.
  *
  * Polls every 50ms. Returns true if idle was reached, false on timeout.
+ *
+ * Not a wait for one request picked out by its data: when the server changed
+ * the signature, that wait hung its caller (#1782).
  */
 export async function waitForAjaxIdle(
     timeoutMs: number = 8000,
@@ -329,10 +333,6 @@ export async function awaitServerSettleAfterPost(claimXhrDurationMs: number): Pr
     const settle = Math.max(POST_SETTLE_MIN_MS, Math.round(durationMs * POST_SETTLE_FACTOR));
     logHHAuto('[AjaxTracker] server-settle pause ' + settle + 'ms (claim ' + Math.round(durationMs) + 'ms)');
     await sleep(settle);
-}
-
-function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** Reset internal state and remove the prototype hook. Test-only. */

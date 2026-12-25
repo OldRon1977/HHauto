@@ -5,7 +5,7 @@
  * this.
  */
 import { RewardHelper } from "../../src/Helper/RewardHelper";
-import { TimeHelper } from "../../src/Helper/TimeHelper";
+import * as sleepModule from "../../src/core/sleep";
 import { kickAutoLoop } from "../../src/Service/AutoLoopKick";
 import { HHStoredVarPrefixKey, TK } from "../../src/config/StorageKeys";
 
@@ -26,7 +26,7 @@ describe("restarting the auto-loop after an action", () => {
         sessionStorage.clear();
         sessionStorage.setItem(HHStoredVarPrefixKey + TK.autoLoop, "false");
         localStorage.setItem(HHStoredVarPrefixKey + TK.autoLoopTimeMili, "1234");
-        jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+        jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
         jest.spyOn(RewardHelper, "closeRewardPopupIfAny").mockReturnValue(false);
         (kickAutoLoop as jest.Mock).mockClear();
     });

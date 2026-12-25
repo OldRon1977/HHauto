@@ -20,7 +20,7 @@
 import { PathOfAttraction } from "../../../src/Module/Events/PathOfAttraction";
 import { Harem } from "../../../src/Module/harem/Harem";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
-import { TimeHelper } from "../../../src/Helper/TimeHelper";
+import * as sleepModule from "../../../src/core/sleep";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { setTimer, Timers, getSecondsLeft } from "../../../src/core/timers/timers";
 import * as Log from "../../../src/core/log/log";
@@ -95,7 +95,7 @@ describe("PathOfAttraction -- #1846", () => {
         for (const name of Object.keys(Timers)) delete Timers[name];
         restoreLocation = MockHelper.snapshotLocation();
         MockHelper.mockDomain("www.hentaiheroes.com", "event.html", "tab=path_event_109");
-        jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+        jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
         // Stand-in for the click sequence, so no test ever drives the real
         // slot/confirm clicks. Spying on the popup closer is enough: it is the
         // step that would reload the page.

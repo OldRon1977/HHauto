@@ -17,9 +17,10 @@ import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { TimeHelper } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
+import { waitFor } from "../mechanics/waitFor";
 import { setTimer } from "../core/timers/timers";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { getPage } from "../game/PageHelper";
@@ -67,9 +68,9 @@ export class LabyrinthAuto {
             if (difficultyButton.length === 1) {
                 logHHAuto(`On Labyrinth entrance page, only one difficulty available, ${difficultyButton.text().trim()}, select it.`);
                 difficultyButton.trigger('click');
-                await TimeHelper.sleep(randomInterval(200, 400));
+                await sleep(randomInterval(200, 400));
                 $('#labyrinth_confirm_difficulty button.blue_button_L').trigger('click');
-                await TimeHelper.sleep(randomInterval(2000, 4000));
+                await sleep(randomInterval(2000, 4000));
                 return true;
             } else {
                 const chooseDifficulty = getStoredValue(HHStoredVarPrefixKey + SK.autoLabyDifficultyIndex) || LabyrinthAuto.EASY;
@@ -79,9 +80,9 @@ export class LabyrinthAuto {
                 if (buttonToSelect.length === 1) {
                     logHHAuto(`On Labyrinth entrance page, selecting ${difficultyToSelect} difficulty.`);
                     buttonToSelect.trigger('click');
-                    await TimeHelper.sleep(randomInterval(200, 400));
+                    await sleep(randomInterval(200, 400));
                     $('#labyrinth_confirm_difficulty button.blue_button_L').trigger('click');
-                    await TimeHelper.sleep(randomInterval(2000, 4000));
+                    await sleep(randomInterval(2000, 4000));
                     return true;
                 } else {
                     logHHAuto(`On Labyrinth entrance page, ${difficultyToSelect} difficulty not available, manual selection needed.`);
@@ -94,7 +95,7 @@ export class LabyrinthAuto {
         else if (page === ConfigHelper.getHHScriptVars("pagesIDLabyrinthPoolSelect")) {
             logHHAuto("On Labyrinthpool select.");
             $('button.blue_button_L[rel="labyrinth_auto_assign"]').trigger('click');
-            await TimeHelper.sleep(randomInterval(200, 400));
+            await sleep(randomInterval(200, 400));
             $('button.blue_button_L[rel="labyrinth_team_confirmation"]').trigger('click');
             return true;
         }
@@ -102,7 +103,7 @@ export class LabyrinthAuto {
             logHHAuto("On Labyrinth page.");
             // Back on the labyrinth: the team editor let us through.
             deleteStoredValue(HHStoredVarPrefixKey + TK.labyrinthEditorStuck);
-            await TimeHelper.sleep(randomInterval(500, 800));
+            await sleep(randomInterval(500, 800));
             if (this.closeRewards()) {
                 if (this.debugEnabled) logHHAuto('Some rewards popup closed');
             }
@@ -118,10 +119,10 @@ export class LabyrinthAuto {
                 const relicManager = new RelicManager();
                 await relicManager.selectRelic();
             }
-            await TimeHelper.sleep(randomInterval(500, 800));
+            await sleep(randomInterval(500, 800));
             if ($('.labChosen').length <= 0) {
                 Labyrinth.sim();
-                await TimeHelper.sleep(randomInterval(200, 400));
+                await sleep(randomInterval(200, 400));
                 if ($('.labChosen').length <= 0) {
                     logHHAuto("Issue to find labyrinth next step button, retry in 60secs.");
                     setTimer('nextLabyrinthTime', randomInterval(60, 70));
@@ -145,7 +146,7 @@ export class LabyrinthAuto {
                 // sweep_laby_floor. Measured with the server answering after
                 // 3 s: the confirm was looked for after a fixed 1-1.5 s, the
                 // preview opened later and stayed open with autoLoop off.
-                const confirmButton = await TimeHelper.waitFor(() => {
+                const confirmButton = await waitFor(() => {
                     const button = $("#labyrinth_sweeping_preview_popup #popup_confirm.blue_button_L:visible");
                     return button.length > 0 ? button : null;
                 }, AJAX_IDLE_TIMEOUT_MS);
@@ -156,22 +157,22 @@ export class LabyrinthAuto {
                     return true;
                 }
                 if (this.debugEnabled) logHHAuto("Confirm sweep.");
-                await TimeHelper.sleep(randomInterval(300, 600));
+                await sleep(randomInterval(300, 600));
                 confirmButton.trigger('click');
                 await waitForGameAnswer();
                 if (this.debugEnabled) logHHAuto("Close seep reward popup.");
-                const popupOpened = await TimeHelper.waitFor(() => this.closeRewards(), AJAX_IDLE_TIMEOUT_MS, 300);
+                const popupOpened = await waitFor(() => this.closeRewards(), AJAX_IDLE_TIMEOUT_MS, 300);
                 if (popupOpened) {
-                    await TimeHelper.sleep(randomInterval(800, 1300));
+                    await sleep(randomInterval(800, 1300));
                     return this.run(depth + 1);
                 }
             }else {
                 $('.labChosen').trigger('click');
-                await TimeHelper.sleep(randomInterval(500, 800));
+                await sleep(randomInterval(500, 800));
                 // Close reward popup or wait until it opens
                 for (let i = 0; i < 3; i++) {
                     const popupOpened = this.closeRewards();
-                    await TimeHelper.sleep(randomInterval(800, 1300));
+                    await sleep(randomInterval(800, 1300));
                     if (popupOpened) return this.run(depth + 1);
                 }
             }
@@ -210,15 +211,15 @@ export class LabyrinthAuto {
                 const customTeamBuilder = getStoredValue(HHStoredVarPrefixKey + SK.autoLabyCustomTeamBuilder) === "true";
                 if (customTeamBuilder) {
                     Labyrinth.moduleBuildTeam();
-                    await TimeHelper.sleep(randomInterval(200, 400));
+                    await sleep(randomInterval(200, 400));
 
                     await Labyrinth._buildTeam();
-                    await TimeHelper.sleep(randomInterval(200, 400));
+                    await sleep(randomInterval(200, 400));
                 } else {
                     $('#clear-team:enabled').trigger('click');
-                    await TimeHelper.sleep(randomInterval(200, 400));
+                    await sleep(randomInterval(200, 400));
                     $('#auto-fill-team:enabled').trigger('click');
-                    await TimeHelper.sleep(randomInterval(400, 800));
+                    await sleep(randomInterval(400, 800));
                 }
 
                 if (this.getNumberSelectedGirl() === 7) {

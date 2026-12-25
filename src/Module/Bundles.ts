@@ -10,9 +10,11 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
+import { waitFor } from "../mechanics/waitFor";
 import { AJAX_IDLE_TIMEOUT_MS } from "../game/ajaxTracker";
 import { setTimer } from "../core/timers/timers";
 import { resumeAutoLoop } from "../Service/AutoLoopResume";
@@ -190,8 +192,8 @@ export class Bundles {
                 // 1.4-1.8 s wait found no tabs, clicked the close cross before
                 // the popup existed, and the popup then stayed open over the
                 // page. Wait for the tabs, then look through them.
-                void TimeHelper.waitFor(() => $(bundleTabsListQuery, $(bundleTabsContainerQuery)).length > 0, AJAX_IDLE_TIMEOUT_MS)
-                    .then(() => TimeHelper.sleep(randomInterval(400, 700)))
+                void waitFor(() => $(bundleTabsListQuery, $(bundleTabsContainerQuery)).length > 0, AJAX_IDLE_TIMEOUT_MS)
+                    .then(() => sleep(randomInterval(400, 700)))
                     .then(switchToBundleTabs);
 
                 return true;

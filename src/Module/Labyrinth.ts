@@ -15,15 +15,16 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { readGirlSquad } from "../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { TimeHelper, convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
+import { convertTimeToInt, getTimeLeft } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { getSecondsLeft } from "../core/timers/timers";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../config/Images";
+import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
 import {
     buildPathsFromMatrix,
@@ -140,9 +141,9 @@ export class Labyrinth {
 
                 for (let i = 0; i < lowPowerGirls.length; i++) {
                     lowPowerGirls[i].trigger('click');
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
                     freeGirls[i].trigger('click');
-                    await TimeHelper.sleep(randomInterval(400, 700));
+                    await sleep(randomInterval(400, 700));
                 }
             } catch {
                 logHHAuto('Error during changing low power girls');
@@ -166,7 +167,7 @@ export class Labyrinth {
         // positions below; class swaps alone cannot guarantee a full team.
         if ($(Labyrinth.HAREM_SELECTED_GIRLS).length < 7) {
             $('#auto-fill-team:not([disabled])').trigger('click');
-            await TimeHelper.sleep(randomInterval(200, 500));
+            await sleep(randomInterval(200, 500));
         }
 
 
@@ -207,9 +208,9 @@ export class Labyrinth {
         const girl = $('.team-hexagon .team-member-container.selectable[data-team-member-position="' + girlPosition + '"]');
         if (girl.attr('data-girl-id') !== girlToBeSelected.attr('id_girl')) {
             girl.trigger('click');
-            await TimeHelper.sleep(randomInterval(400, 700));
+            await sleep(randomInterval(400, 700));
             girlToBeSelected.trigger('click');
-            await TimeHelper.sleep(randomInterval(400, 700));
+            await sleep(randomInterval(400, 700));
         }
     }
 

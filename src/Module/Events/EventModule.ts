@@ -9,7 +9,7 @@ import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../../config/Images";
+import { POWER_CALC_IMAGES } from "../../core/images";
 import { SK, TK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
 import { EventGirl } from "../../model/EventGirl";

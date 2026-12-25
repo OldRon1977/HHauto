@@ -37,7 +37,7 @@
  */
 import { LivelyScene } from "../../../src/Module/Events/LivelyScene";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
-import { TimeHelper } from "../../../src/Helper/TimeHelper";
+import * as sleepModule from "../../../src/core/sleep";
 import { RewardHelper } from "../../../src/Helper/RewardHelper";
 import { Timers } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
@@ -137,7 +137,7 @@ describe("LivelyScene -- #1857", () => {
         LivelyScene.collecting = false;
         restoreLocation = MockHelper.snapshotLocation();
         MockHelper.mockDomain("www.hentaiheroes.com", "event.html", `tab=${EVENT_ID}`);
-        jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+        jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
         // Closing the reward popup is the step that reloads the page: it marks
         // "a reward was claimed" without driving a real claim.
         claimSpy = jest.spyOn(RewardHelper, "closeReloadingRewardPopup").mockResolvedValue(undefined);

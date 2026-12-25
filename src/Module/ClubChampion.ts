@@ -12,8 +12,9 @@ import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
 import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { TimeHelper, convertTimeToInt } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
 import { toHHMMSS } from "../core/timers/duration";
 import { gotoPage } from "../game/PageNavigationService";
@@ -163,14 +164,14 @@ export class ClubChampion {
                             logHHAuto("Build team before start");
                             if ($("#updateChampTeamButton").length == 0) {
                                 Champion.moduleSimChampions();
-                                await TimeHelper.sleep(randomInterval(200, 500));
+                                await sleep(randomInterval(200, 500));
                             }
                             if ($("#updateChampTeamButton").attr("disabled") === "disabled") {
                                 logHHAuto('Cannot build team, no free draft available. Starting champion without building team');
                             } else {
                                 $("#updateChampTeamButton").trigger("click"); // Auto loop false
                                 setStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam, "club");
-                                await TimeHelper.sleep(randomInterval(2000, 5000));
+                                await sleep(randomInterval(2000, 5000));
                                 return true; // In next loop started after team build, start champ without building team again
                             }
                         }

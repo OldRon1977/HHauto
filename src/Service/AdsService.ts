@@ -30,9 +30,12 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { setTimer } from "../core/timers/timers";
 import { safeReload } from "../game/PageNavigationService";
-import { getPageWindowOpener, WindowOpener } from "../game/windowOpener";
+import { getPageWindowOpener } from "../game/windowOpener";
+import { captureOpenedWindow } from "../mechanics/captureOpenedWindow";
+import { waitFor } from "../mechanics/waitFor";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
@@ -57,36 +60,6 @@ const AD_BUTTON_SELECTOR = 'button[onclick*="redirectToCrosspromo"]';
 // The reward is confirmed back in the game tab with the OK button, marked by
 // the `confirm_blue_button` attribute (locale-independent, unlike its text).
 const AD_CONFIRM_SELECTOR = 'button[confirm_blue_button]';
-
-/**
- * Temporarily wrap `win.open`, run `clickFn` and return the captured window
- * handle. The game's cross-promo redirect does NOT open the ad tab
- * synchronously inside the click (it fires a tracking request first), so the
- * wrapper stays installed for up to `timeoutMs` and resolves as soon as the
- * first `open` call happens. The original `open` is ALWAYS restored
- * (try/finally), even if `clickFn` throws or the timeout expires, so no other
- * window.open user is affected. Pure/host-agnostic so it can be unit-tested
- * with a mock opener.
- */
-export async function captureOpenedWindow(win: WindowOpener, clickFn: () => void, timeoutMs = 8000, pollMs = 200): Promise<Window | null> {
-    let handle: Window | null = null;
-    const original = win.open;
-    win.open = function (this: unknown, ...args: unknown[]): Window | null {
-        const w = original.apply(win, args) as Window | null;
-        if (!handle) handle = w;
-        return w;
-    } as WindowOpener["open"];
-    try {
-        clickFn();
-        const deadline = nowMs() + timeoutMs;
-        while (!handle && nowMs() < deadline) {
-            await adsDelay(pollMs);
-        }
-    } finally {
-        win.open = original;
-    }
-    return handle;
-}
 
 /**
  * Find every reward-ad "Try it now" button currently in the DOM, visible or
@@ -136,10 +109,6 @@ export function isElementDisplayed(el: HTMLElement): boolean {
 export function findConfirmButton(): HTMLElement | null {
     const candidates = Array.from(document.querySelectorAll<HTMLElement>(AD_CONFIRM_SELECTOR));
     return candidates.find(isElementDisplayed) ?? null;
-}
-
-function adsDelay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export class AdsService {
@@ -232,13 +201,7 @@ export class AdsService {
      * the wait is generous.
      */
     static async waitForConfirmButton(timeoutMs = 60000, pollMs = 500): Promise<HTMLElement | null> {
-        const deadline = nowMs() + timeoutMs;
-        for (;;) {
-            const btn = findConfirmButton();
-            if (btn) return btn;
-            if (nowMs() >= deadline) return null;
-            await adsDelay(pollMs);
-        }
+        return waitFor(findConfirmButton, timeoutMs, pollMs);
     }
 
     /**
@@ -305,7 +268,7 @@ export class AdsService {
         });
 
         if (handle) {
-            await adsDelay(randomInterval(3000, 5000));
+            await sleep(randomInterval(3000, 5000));
             try {
                 handle.close();
             } catch (err) {

@@ -27,8 +27,9 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "./LanguageHelper";
 import { NumberHelper } from "./NumberHelper";
 import { getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { TimeHelper } from "./TimeHelper";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
+import { waitFor } from "../mechanics/waitFor";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
@@ -366,7 +367,7 @@ export class RewardHelper {
             buttons[0].click();
             buttons.shift();
             await waitForGameAnswer();
-            await TimeHelper.waitFor(() => RewardHelper.closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
+            await waitFor(() => RewardHelper.closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
             setTimeout(() => { RewardHelper.claimInTurn(buttons, onDone); }, randomInterval(300, 500));
         } else {
             onDone();
@@ -404,14 +405,14 @@ export class RewardHelper {
         let closed = false;
         for (let poll = 0; poll < RELOADING_POPUP_POLLS && !closed; poll++) {
             closed = !!RewardHelper.closeRewardPopupIfAny();
-            if (!closed) await TimeHelper.sleep(RELOADING_POPUP_POLL_MS);
+            if (!closed) await sleep(RELOADING_POPUP_POLL_MS);
         }
         if (!closed) {
             logHHAuto(`Reward popup did not appear within ${RELOADING_POPUP_POLLS * RELOADING_POPUP_POLL_MS / 1000}s, restarting the loop.`);
             resumeAutoLoop();
             return;
         }
-        await TimeHelper.sleep(RELOADING_POPUP_RELOAD_WAIT_MS);
+        await sleep(RELOADING_POPUP_RELOAD_WAIT_MS);
         logHHAuto("Page did not reload after the reward popup closed, reloading it.");
         safeReload();
     }

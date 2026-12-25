@@ -12,9 +12,10 @@ import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
-import { convertTimeToInt, TimeHelper } from "../Helper/TimeHelper";
+import { convertTimeToInt } from "../Helper/TimeHelper";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
+import { sleep } from "../core/sleep";
 import { getSecondsLeft, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import {
@@ -286,7 +287,7 @@ export class Champion {
 
                 if (getStoredValue(HHStoredVarPrefixKey+SK.autoBuildChampsTeam) === "true") {
                     logHHAuto('Auto team ended, sort girls after build');
-                    await TimeHelper.sleep(randomInterval(800, 1200));
+                    await sleep(randomInterval(800, 1200));
                     Champion.orderTeam(champTeam);
                 } else {
                     logHHAuto("Auto team ended, refresh page, restarting autoloop");
@@ -435,7 +436,7 @@ export class Champion {
                         logHHAuto('ERROR: Switch failed, try to continue');
                     }
                     $('div[id_girl]').removeClass('switching');
-                    await TimeHelper.sleep(randomInterval(800, 1200));
+                    await sleep(randomInterval(800, 1200));
                 } else {
                     logHHAuto('Girl already in the right position :' + girlId);
                 }
@@ -495,14 +496,14 @@ export class Champion {
                             logHHAuto("Build team before start");
                             if ($("#updateChampTeamButton").length == 0) {
                                 Champion.moduleSimChampions();
-                                await TimeHelper.sleep(randomInterval(200, 500));
+                                await sleep(randomInterval(200, 500));
                             }
                             if ($("#updateChampTeamButton").attr("disabled") === "disabled") {
                                 logHHAuto('Cannot build team, no free draft available. Starting champion without building team');
                             } else {
                                 $("#updateChampTeamButton").trigger("click"); // Auto loop false
                                 setStoredValue(HHStoredVarPrefixKey + TK.champBuildTeam, "champ_" + champTeamId);
-                                await TimeHelper.sleep(randomInterval(2000, 5000));
+                                await sleep(randomInterval(2000, 5000));
                                 return true; // In next loop started after team build, start champ without building team again
                             }
                         }

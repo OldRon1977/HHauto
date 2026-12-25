@@ -1,6 +1,6 @@
 import { getStoredValue } from "../../core/storage/storage";
-import { TimeHelper } from "../../Helper/TimeHelper";
 import { randomInterval } from "../../core/random";
+import { sleep } from "../../core/sleep";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 
@@ -32,9 +32,9 @@ export class HaremFilter {
 
     private async selectOption(selector:string, index:number) {
         $('.select-group.' + selector +' .selectric-wrapper .selectric').trigger('click');
-        await TimeHelper.sleep(randomInterval(200, 400)); // wait open
+        await sleep(randomInterval(200, 400)); // wait open
         $('.select-group.' + selector + ' .selectric-items li[data-index="' + index + '"]').trigger('click');
-        await TimeHelper.sleep(randomInterval(800, 1200)); // wait loading
+        await sleep(randomInterval(800, 1200)); // wait loading
     }
 
     async selectGirlRarity(rarityIndex: number = 1) {
@@ -74,12 +74,12 @@ export class HaremFilter {
         if (noShardButton.attr('selected') != null) {
             noShardButton.trigger('click');
         }
-        await TimeHelper.sleep(randomInterval(800, 1200)); // wait loading
+        await sleep(randomInterval(800, 1200)); // wait loading
     }
 
     async selectSkilledGirls(skillLevel: number = 1) {
         $('#skill-tier-select').val(skillLevel).trigger('change'); // Select girl with at least 1 skill
-        await TimeHelper.sleep(randomInterval(800, 1200)); // wait loading
+        await sleep(randomInterval(800, 1200)); // wait loading
     }
 
     async selectGirlFilters(girlType: string) {

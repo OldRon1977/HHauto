@@ -4,7 +4,7 @@ import {
 } from '../../src/Module/Pachinko';
 import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { RewardHelper } from '../../src/Helper/RewardHelper';
-import { TimeHelper } from '../../src/Helper/TimeHelper';
+import * as sleepModule from '../../src/core/sleep';
 import { getStoredValue, setStoredValue } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { TK } from '../../src/config/StorageKeys';
@@ -243,7 +243,7 @@ describe("Pachinko", function() {
       jest.useFakeTimers();
       // getFreePachinko awaits sleep(); resolve it instantly so the async flow
       // does not hang on fake timers. Only the final kick setTimeout is a timer.
-      jest.spyOn(TimeHelper, "sleep").mockResolvedValue(undefined as never);
+      jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
       jest.spyOn(RewardHelper, "closeRewardPopupIfAny").mockImplementation((() => {}) as never);
       gotoPageMock.mockClear();
     });
