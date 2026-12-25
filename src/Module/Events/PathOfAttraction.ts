@@ -20,7 +20,7 @@ import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
 import { getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
-import { resumeAutoLoop } from "../../Service/AutoLoopResume";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

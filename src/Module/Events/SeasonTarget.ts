@@ -41,7 +41,7 @@ import { getHHVars } from "../../game/gameVars";
 import { readPrices } from "../../game/pageData";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getStoredJSON, getStoredValue, deleteStoredValue, setStoredValue } from "../../core/storage/storage";
-import { kickAutoLoop } from "../../Service/AutoLoopKick";
+import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { pInfoRow } from "../../Utils/PInfoRow";

@@ -13,7 +13,8 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 // unlike the PlaceOfPower edge the note below describes.
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
-// Declares Temp_autoLoop, which many files still use by its key alone.
+// Declares Temp_autoLoop and Temp_autoLoopTimeMili, which many files still use
+// by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
 import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
@@ -590,7 +591,6 @@ defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, de
 defineState({ key: TK.dailyGoalsList, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.questRequirement, kind: "session", type: textType, default: "none" });
-defineState({ key: TK.autoLoopTimeMili, kind: "session", type: numberType, default: 1000, storage: "Storage()" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });

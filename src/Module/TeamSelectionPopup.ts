@@ -77,7 +77,7 @@
 //
 // Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
 //   BlessingForecast.ts, BlessingService.ts, SkillModelService.ts, BaseStatsService.ts,
-//   LeagueOpponentSnapshot.ts, TeamGearTieBreakService.ts, TraitMappings.ts, AutoLoopHold.ts,
+//   LeagueOpponentSnapshot.ts, TeamGearTieBreakService.ts, TraitMappings.ts, autoLoopHold.ts,
 //   WorkPause.ts
 // Used by: TeamModule.ts
 
@@ -98,8 +98,8 @@ import { TraitMappings } from '../Service/TraitMappings';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
 import type { GirlGearItem } from '../Service/TeamGearService';
-import { kickAutoLoop } from '../Service/AutoLoopKick';
-import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
+import { kickAutoLoop } from '../core/scheduler/autoLoopKick';
+import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
 import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { nowMs } from '../core/clock';

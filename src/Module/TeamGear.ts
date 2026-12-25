@@ -26,9 +26,9 @@ import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { getTextForUI } from '../Helper/LanguageHelper';
 import { randomInterval } from '../core/random';
 import { sleep } from '../core/sleep';
-import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
+import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
-import { kickAutoLoop } from '../Service/AutoLoopKick';
+import { kickAutoLoop } from '../core/scheduler/autoLoopKick';
 import { safeReload } from '../game/PageNavigationService';
 import {
     GIRL_GEAR_SLOTS,

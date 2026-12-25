@@ -1,6 +1,6 @@
-import { autoLoopHolder, holdAutoLoop, releaseAutoLoopHold } from '../../src/Service/AutoLoopHold';
+import { autoLoopHolder, holdAutoLoop, releaseAutoLoopHold } from '../../../src/core/scheduler/autoLoopHold';
 
-describe('AutoLoopHold', () => {
+describe('autoLoopHold', () => {
     afterEach(() => releaseAutoLoopHold());
 
     it('is free until someone holds it', () => {

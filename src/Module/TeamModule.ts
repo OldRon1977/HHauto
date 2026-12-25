@@ -38,7 +38,7 @@ import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { callGame, getHHAjax } from "../game/ajax";
 import { RESET_COST_PER_POINT, SkillModelService } from '../Service/SkillModelService';
-import { holdAutoLoop, releaseAutoLoopHold } from '../Service/AutoLoopHold';
+import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { KKTeamGirl } from "../game/types/KKTeamGirl";

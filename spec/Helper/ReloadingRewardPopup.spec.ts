@@ -16,7 +16,7 @@ import * as sleepModule from "../../src/core/sleep";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
 import { safeReload } from "../../src/game/PageNavigationService";
-import { kickAutoLoop } from "../../src/Service/AutoLoopKick";
+import { kickAutoLoop } from "../../src/core/scheduler/autoLoopKick";
 
 jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
@@ -25,7 +25,7 @@ jest.mock("../../src/game/PageNavigationService", () => ({
     addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-jest.mock("../../src/Service/AutoLoopKick", () => ({
+jest.mock("../../src/core/scheduler/autoLoopKick", () => ({
     kickAutoLoop: jest.fn(),
 }));
 

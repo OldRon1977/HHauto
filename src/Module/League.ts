@@ -28,7 +28,7 @@ import { checkTimer, setTimer } from "../core/timers/timers";
 import { pInfoRow } from "../Utils/PInfoRow";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { decideShouldFight, ShouldFightState, leaguePromotionCutoff } from './League.pure';
-import { kickAutoLoop } from "../Service/AutoLoopKick";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";

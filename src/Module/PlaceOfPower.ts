@@ -24,7 +24,7 @@ import {
     AJAX_IDLE_TIMEOUT_MS,
     AJAX_IDLE_SETTLE_MS,
 } from "../game/ajaxTracker";
-import { resumeAutoLoop } from "../Service/AutoLoopResume";
+import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { FeatureGate } from "../Service/FeatureGate";

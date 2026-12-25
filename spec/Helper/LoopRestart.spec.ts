@@ -6,7 +6,7 @@
  */
 import { RewardHelper } from "../../src/Helper/RewardHelper";
 import * as sleepModule from "../../src/core/sleep";
-import { kickAutoLoop } from "../../src/Service/AutoLoopKick";
+import { kickAutoLoop } from "../../src/core/scheduler/autoLoopKick";
 import { HHStoredVarPrefixKey, TK } from "../../src/config/StorageKeys";
 
 jest.mock("../../src/game/PageNavigationService", () => ({
@@ -16,7 +16,7 @@ jest.mock("../../src/game/PageNavigationService", () => ({
     addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-jest.mock("../../src/Service/AutoLoopKick", () => ({
+jest.mock("../../src/core/scheduler/autoLoopKick", () => ({
     kickAutoLoop: jest.fn(),
 }));
 

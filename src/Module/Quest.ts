@@ -16,7 +16,7 @@ import { parsePrice } from "../Helper/PriceHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
-import { kickAutoLoop } from "../Service/AutoLoopKick";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

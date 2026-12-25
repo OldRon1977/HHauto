@@ -16,7 +16,7 @@ import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipelin
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setPachinkoAutoLoopKick } from "./Module/Pachinko";
 import { setOnMissingHero } from "./game/HeroHelper";
-import { kickAutoLoop, setAutoLoopKick } from "./Service/AutoLoopKick";
+import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { setSetDefaultsRef } from "./Helper/StorageHelper";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
 import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";

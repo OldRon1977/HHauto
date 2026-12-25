@@ -18,7 +18,7 @@ import { getLimitTimeBeforeEnd, convertTimeToInt } from "../../Helper/TimeHelper
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../core/timers/timers";
-import { resumeAutoLoop } from "../../Service/AutoLoopResume";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { logHHAuto } from "../../core/log/log";
 import { FeatureGate } from "../../Service/FeatureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";

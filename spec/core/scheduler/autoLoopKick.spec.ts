@@ -1,4 +1,4 @@
-import { kickAutoLoop, setAutoLoopKick } from "../../src/Service/AutoLoopKick";
+import { kickAutoLoop, setAutoLoopKick } from "../../../src/core/scheduler/autoLoopKick";
 
 /**
  * The seam that keeps seven modules out of the import cycles: they used to
@@ -11,7 +11,7 @@ import { kickAutoLoop, setAutoLoopKick } from "../../src/Service/AutoLoopKick";
  * scheduled -- a kick scheduled during boot would otherwise run the noop
  * forever.
  */
-describe("AutoLoopKick", () => {
+describe("autoLoopKick", () => {
     beforeEach(() => {
         jest.useFakeTimers();
         setAutoLoopKick(() => {});

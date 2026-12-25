@@ -6,12 +6,12 @@
 // Buying stats is a sequential, recursive process (buy one increment, wait
 // for the answer, repeat) that only touches hero data.
 //
-// The loop is restarted through AutoLoopKick: a static import of
+// The loop is restarted through autoLoopKick: a static import of
 // Service/AutoLoop routed this file through 154 import cycles (ARCH-001).
 //
 // Used by: StartService.ts (stats), Booster.ts (boosters)
 import { addNutakuSession } from "../game/PageNavigationService";
-import { kickAutoLoop } from "../Service/AutoLoopKick";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax, watchForRefusal } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

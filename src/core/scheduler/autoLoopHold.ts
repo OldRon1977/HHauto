@@ -1,4 +1,4 @@
-// AutoLoopHold.ts -- Keep the auto-loop's actions out of a long calculation.
+// autoLoopHold.ts -- Keep the auto-loop's actions out of a long calculation.
 //
 // Setting `Temp_autoLoop` to "false" stops the loop from scheduling its next
 // tick, and nothing more: autoLoop() reads the flag only at its end. The tick
@@ -12,15 +12,15 @@
 // autoLoop() skips the action pipeline and the paranoia switch. It lives in
 // memory only, so a reload -- the page is gone anyway -- ends it.
 //
-// This file imports nothing, for the reason AutoLoopKick.ts gives: a leaf
+// This file imports nothing, for the reason autoLoopKick.ts gives: a leaf
 // cannot join an import cycle.
 //
 // The hold ends with the calculation. What has to outlive it -- reading and
 // applying the result, the reloads of Apply and Team gear, the runs over
 // other pages -- is WorkPause.ts.
 //
-// Used by: AutoLoop.ts and WorkPause.ts (read it), TeamSelectionPopup.ts and
-// TeamGear.ts (hold it)
+// Used by: AutoLoop.ts and WorkPause.ts (read it), TeamSelectionPopup.ts,
+//   TeamModule.ts and TeamGear.ts (hold it)
 
 let holder: string | null = null;
 

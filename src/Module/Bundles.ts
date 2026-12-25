@@ -17,7 +17,7 @@ import { sleep } from "../core/sleep";
 import { waitFor } from "../mechanics/waitFor";
 import { AJAX_IDLE_TIMEOUT_MS } from "../game/ajaxTracker";
 import { setTimer } from "../core/timers/timers";
-import { resumeAutoLoop } from "../Service/AutoLoopResume";
+import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

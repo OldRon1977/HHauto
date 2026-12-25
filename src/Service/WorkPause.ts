@@ -5,7 +5,7 @@
 // reloads), Team gear (it reloads again), Level-up gear, Level-up team or
 // Stuff Team (they leave for the upgrade, harem, girl and quest pages and
 // come back). Measured on a
-// live account (#1888): the in-memory hold of AutoLoopHold.ts covered the
+// live account (#1888): the in-memory hold of autoLoopHold.ts covered the
 // calculation itself, but one second after it ended a due League block left
 // edit-team, and Apply pressed a second later saved the team while the page
 // was already going -- the team fought without gear and skills. After every
@@ -45,8 +45,8 @@ import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { autoLoopHolder } from "./AutoLoopHold";
-import { kickAutoLoop } from "./AutoLoopKick";
+import { autoLoopHolder } from "../core/scheduler/autoLoopHold";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { GIRL_UPGRADE_PATH, UPGRADE_PATH } from "./EquipmentUpgradeService";
 import { gotoPage } from "../game/PageNavigationService";
 import { WORK_PAUSE_IDLE_MS, WorkPauseState, WorkZone, decideWorkPause } from "./WorkPause.pure";

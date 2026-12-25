@@ -1,4 +1,4 @@
-// AutoLoopKick.ts -- The one seam a module uses to restart the auto-loop
+// autoLoopKick.ts -- The one seam a module uses to restart the auto-loop
 // after it has switched it off for an action.
 //
 // A module that sets `Temp_autoLoop` to "false" for the length of an action
@@ -17,7 +17,7 @@
 // the storage read that supplies the delay, which is why the delay is the
 // caller's to pass.
 //
-// Used by: AutoLoopResume.ts, League.ts, Quest.ts, TeamSelectionPopup.ts,
+// Used by: autoLoopResume.ts, League.ts, Quest.ts, TeamSelectionPopup.ts,
 //   TeamGear.ts, SeasonTarget.ts, WorkPause.ts, HeroActions.ts; wired in
 //   index.ts
 

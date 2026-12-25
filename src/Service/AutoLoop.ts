@@ -48,7 +48,7 @@ import { setDefaults } from "./StartService";
 import { AutoLoopContext } from './AutoLoopContext';
 import { decideBurst } from './AutoLoop.pure';
 import { handlePageSpecific } from './AutoLoopPageHandlers';
-import { autoLoopHolder } from './AutoLoopHold';
+import { autoLoopHolder } from '../core/scheduler/autoLoopHold';
 import { workPauseHolds } from './WorkPause';
 
 
@@ -206,7 +206,7 @@ export async function autoLoop()
     }
     // A long calculation on the page (team selection) holds the actions: the
     // Temp_autoLoop flag only stops the NEXT tick from being scheduled, not
-    // this one (AutoLoopHold.ts).
+    // this one (autoLoopHold.ts).
     const heldBy = autoLoopHolder();
     if (burst && heldBy && nowMs() - lastMousePauseLog >= 2000) {
         lastMousePauseLog = nowMs();
