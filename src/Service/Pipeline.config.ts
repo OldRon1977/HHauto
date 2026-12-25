@@ -15,12 +15,12 @@ import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
+import { pantheon } from "../features/pantheon/feature";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
-import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
@@ -33,7 +33,6 @@ import { QuestHelper } from "../Module/Quest";
 import { Season } from "../Module/Events/Season";
 import { SultryMysteries } from "../Module/Events/SultryMysteries";
 import { PentaDrill } from "../Module/PentaDrill";
-import { Pantheon } from "../Module/Pantheon";
 import { PathOfValue } from "../Module/Events/PathOfValue";
 import { PathOfGlory } from "../Module/Events/PathOfGlory";
 import { BossBang } from "../Module/Events/BossBang";
@@ -1431,51 +1430,7 @@ const handlePentaDrill: HandlerConfig = {
   }],
 };
 
-const handlePantheon: HandlerConfig = {
-  name: 'handlePantheon',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    const autoPantheon = getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === 'true';
-    const dailyPantheon = isPantheonDailyGoal();
-    if (!autoPantheon && !dailyPantheon) return false;
-    if (!Pantheon.isEnabled()) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pantheon') return false;
-    if (!Pantheon.isTimeToFight() && !checkTimer('nextPantheonTime')) return false;
-    return true;
-  },
-  steps: [{
-    name: 'pantheonBattleOrTimer',
-    fn: async (ctx) => {
-      try {
-        if (Pantheon.isTimeToFight()) {
-          logHHAuto('Time to do Pantheon.');
-          Pantheon.run();
-          ctx.busy = true;
-          ctx.lastActionPerformed = 'pantheon';
-        } else if (checkTimer('nextPantheonTime')) {
-          if (getStoredValue(HHStoredVarPrefixKey + TK.PantheonHumanLikeRun) === 'true') {
-            setStoredValue(HHStoredVarPrefixKey + TK.PantheonHumanLikeRun, 'false');
-          }
-          if (getHHVars('Hero.energies.worship.next_refresh_ts') === 0) {
-            setTimer('nextPantheonTime', randomInterval(15 * 60, 17 * 60));
-          } else {
-            const next_refresh = getHHVars('Hero.energies.worship.next_refresh_ts');
-            setTimer('nextPantheonTime', randomInterval(next_refresh + 10, next_refresh + 180));
-          }
-          ctx.lastActionPerformed = 'none';
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePantheon = fromFeature(pantheon.block);
 
 const handleChampionTicket: HandlerConfig = {
   name: 'handleChampionTicket',

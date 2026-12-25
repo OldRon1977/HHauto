@@ -42,6 +42,16 @@ export function getHero():KKHero
 
 export type EnergyName = keyof KKHero["energies"];
 
+/** The points of an energy the player has. 0 when the page does not say. */
+export function readEnergy(energy: EnergyName): number {
+    return Number(getHHVars('Hero.energies.' + energy + '.amount'));
+}
+
+/** Seconds until an energy gets its next point, 0 while it is full; null when the page does not say. */
+export function readSecondsToNextEnergy(energy: EnergyName): number | null {
+    return getHHVars('Hero.energies.' + energy + '.next_refresh_ts');
+}
+
 /** Up to where an energy refills by itself; a monthly card raises it. 0 when the page does not say. */
 export function readEnergyCap(energy: EnergyName): number {
     return Number(getHHVars('Hero.energies.' + energy + '.max_regen_amount'));

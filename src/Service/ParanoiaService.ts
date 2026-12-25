@@ -20,7 +20,7 @@ import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
 import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
-import { Pantheon } from "../Module/Pantheon";
+import { readEnergy, readEnergyCap } from "../game/HeroHelper";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
@@ -126,8 +126,8 @@ export class ParanoiaService {
             }
             if (ConfigHelper.getHHScriptVars('isEnabledPantheon', false) && getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) === "true") {
                 maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.worship.next_refresh_ts'))) / Number(getHHVars('Hero.energies.worship.seconds_per_point')));
-                currentEnergy = Pantheon.getEnergy();
-                maxEnergy = Pantheon.getEnergyMax();
+                currentEnergy = readEnergy('worship');
+                maxEnergy = readEnergyCap('worship');
                 totalPointsEndParanoia = currentEnergy + maxPointsDuringParanoia;
                 //if point refreshed during paranoia would go above max
                 if (totalPointsEndParanoia >= maxEnergy) {

@@ -235,8 +235,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
-| `autoPantheonThreshold` | `Setting_autoPantheonThreshold` | `Storage()` | `Setting` | the threshold |
-| `autoPantheonRunThreshold` | `Setting_autoPantheonRunThreshold` | `Storage()` | `Setting` | the minimum runs |
 | `autoPantheonBoostedOnly` | `Setting_autoPantheonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 
 ### PentaDrill
@@ -565,11 +563,10 @@ shown in the info panel as "Auto-Mystery").
 | `SeasonHumanLikeRun` | `Temp_SeasonHumanLikeRun` | `sessionStorage` | `Temp` | human-like season |
 | `SeasonalEventEndDate` | `Temp_SeasonalEventEndDate` | `**--**` | `**--**` | the seasonal event end |
 
-### Pantheon / PentaDrill
+### PentaDrill
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `PantheonHumanLikeRun` | `Temp_PantheonHumanLikeRun` | `sessionStorage` | `Temp` | human-like pantheon |
 | `PentaDrillHumanLikeRun` | `Temp_PentaDrillHumanLikeRun` | `sessionStorage` | `Temp` | human-like penta |
 
 ### Place of Power

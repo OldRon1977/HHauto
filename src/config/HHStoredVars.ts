@@ -474,13 +474,6 @@ defineState({ key: SK.useX50Fights, kind: "setting", type: booleanType, default:
 defineState({ key: SK.useX50FightsAllowNormalEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
 defineState({
-    key: SK.autoPantheon, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextPantheonTime') },
-});
-defineState({ key: SK.autoPantheonThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoPantheonRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoPantheonBoostedOnly, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
     key: SK.autoLabyrinth, kind: "setting", type: booleanType, default: false,
     menu: { onNewValue: () => clearTimer('nextLabyrinthTime') },
 });
@@ -648,7 +641,6 @@ defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
-defineState({ key: TK.PantheonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });

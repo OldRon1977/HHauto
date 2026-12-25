@@ -15,7 +15,7 @@
 //
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
 import { nowMs } from "../core/clock";
-import type { TimerRow } from "../core/feature/defineFeature";
+import type { GetText, TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
@@ -28,14 +28,13 @@ import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
-import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
+import { pantheon } from "../features/pantheon/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LeagueHelper } from "../Module/League";
-import { Pantheon } from "../Module/Pantheon";
 import { PentaDrill } from "../Module/PentaDrill";
 import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
@@ -111,8 +110,10 @@ function isPathRunning(remainingTimer: string): boolean {
     return getTimer(remainingTimer) === -1 || getSecondsLeft(remainingTimer) > 0;
 }
 
+const getLabelText: GetText = (labelId) => getTextForUI(labelId, "elementText");
+
 function renderTimerRow(row: TimerRow): string {
-    return row.isShown() ? pInfoRow(getTextForUI(row.labelId, "elementText"), getTimeLeft(row.timer)) : '';
+    return row.isShown() ? pInfoRow(getLabelText(row.labelId), getTimeLeft(row.timer)) : '';
 }
 
 export function updateData() {
@@ -185,10 +186,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoClubChamp","elementText"), getTimeLeft('nextClubChampionTime'));
         }
-        if (ConfigHelper.getHHScriptVars('isEnabledPantheon', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoPantheon) == "true" || isPantheonDailyGoal() ))
-        {
-            Tegzd += Pantheon.getPinfo();
-        }
+        Tegzd += pantheon.renderStatusRows(getLabelText);
         if (Labyrinth.isEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.autoLabyrinth) =="true")
         {
             Tegzd += Labyrinth.getPinfo();

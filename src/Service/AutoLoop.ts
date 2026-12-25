@@ -32,7 +32,7 @@ import { PentaDrill } from '../Module/PentaDrill';
 import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
-import { Pantheon } from "../Module/Pantheon";
+import { readEnergy } from "../game/HeroHelper";
 import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
 import { checkAndClosePopup } from "../Utils/HHPopup";
@@ -92,7 +92,7 @@ function CheckSpentPoints()
     }
     if (ConfigHelper.getHHScriptVars('isEnabledPantheon',false))
     {
-        newValues['worship']=Pantheon.getEnergy();
+        newValues['worship']=readEnergy('worship');
     }
     if (ConfigHelper.getHHScriptVars('isEnabledPentaDrill',false))
     {

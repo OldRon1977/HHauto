@@ -24,6 +24,9 @@ export interface TimerRow {
     isShown: () => boolean;
 }
 
+/** The text of a label in the player's language, by its id in the language files. */
+export type GetText = (labelId: string) => string;
+
 export interface FeatureDeclaration {
     /** The name of the folder under features/. */
     id: string;
@@ -53,7 +56,7 @@ export interface FeatureDeclaration {
     onPage?: () => void;
     timerRow?: TimerRow;
     /** Further rows of the status panel as HTML, "" for none. */
-    renderStatusRows?: () => string;
+    renderStatusRows?: (getText: GetText) => string;
     /** Runs once per page load, on the pages the styles are for. */
     addStyles?: () => void;
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */

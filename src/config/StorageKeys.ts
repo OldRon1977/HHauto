@@ -107,8 +107,6 @@ export const SK = {
 
     // Pantheon
     autoPantheon: "Setting_autoPantheon",
-    autoPantheonThreshold: "Setting_autoPantheonThreshold",
-    autoPantheonRunThreshold: "Setting_autoPantheonRunThreshold",
     autoPantheonBoostedOnly: "Setting_autoPantheonBoostedOnly",
 
     // PentaDrill
@@ -371,8 +369,7 @@ export const TK = {
     SeasonHumanLikeRun: "Temp_SeasonHumanLikeRun",
     SeasonalEventEndDate: "Temp_SeasonalEventEndDate",
 
-    // Pantheon / PentaDrill
-    PantheonHumanLikeRun: "Temp_PantheonHumanLikeRun",
+    // PentaDrill
     PentaDrillHumanLikeRun: "Temp_PentaDrillHumanLikeRun",
 
     // Place of Power

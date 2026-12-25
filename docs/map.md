@@ -65,3 +65,17 @@ Lets the threshold settings go up to the energy caps a monthly card raises.
 Files: `decide.ts`, `feature.ts`, `read.ts`
 
 Stored values: none
+
+## pantheon
+
+Fights the temples of the pantheon while there is worship to spend.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPantheon` | setting |
+| `Setting_autoPantheonThreshold` | setting |
+| `Setting_autoPantheonRunThreshold` | setting |
+| `Setting_autoPantheonBoostedOnly` | setting |
+| `Temp_PantheonHumanLikeRun` | session |
