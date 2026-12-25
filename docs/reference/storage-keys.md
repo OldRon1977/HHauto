@@ -462,7 +462,6 @@ shown in the info panel as "Auto-Mystery").
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `HaremSize` | `Temp_HaremSize` | `localStorage` | `Temp` | the harem size (JSON: {count}) |
 | `filteredGirlsList` | `Temp_filteredGirlsList` | `sessionStorage` | `Temp` | the filtered girl list |
 | `haremGirlActions` | `Temp_haremGirlActions` | `sessionStorage` | `Temp` | active girl actions |
 | `haremGirlEnd` | `Temp_haremGirlEnd` | `sessionStorage` | `Temp` | the end of the girl action |

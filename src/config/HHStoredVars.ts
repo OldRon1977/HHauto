@@ -18,6 +18,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares the stored number of owned girls.
+import "../mechanics/haremSize";
 // Declares the switch and the list of the pantheon daily goal.
 import "../mechanics/pantheonDailyGoal";
 // Declares Temp_Debug, which many files still use by its key alone.
@@ -58,8 +60,6 @@ const trollCountsType = jsonType((value): value is (number | null)[] =>
     Array.isArray(value) && value.every((item) => item === null || typeof item === "number"));
 const boosterStatusType = jsonType((value): value is { normal: unknown[], mythic: unknown[] } =>
     isRecord(value) && Array.isArray(value.normal) && Array.isArray(value.mythic));
-const haremSizeType = jsonType((value): value is { count: number, count_date: number } =>
-    isRecord(value) && typeof value.count === "number" && typeof value.count_date === "number");
 // A Map, as ParanoiaService's replacer writes it.
 const paranoiaSpendingsType = jsonType((value): value is { dataType: "Map", value: unknown[] } =>
     isRecord(value) && value.dataType === "Map" && Array.isArray(value.value));
@@ -656,10 +656,6 @@ defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType
 defineState({ key: TK.PantheonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
-defineState({
-    key: TK.HaremSize, kind: "cache", type: haremSizeType, storage: "localStorage",
-    isValid: /{"count":(\d)+,"count_date":(\d)+}/,
-});
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });

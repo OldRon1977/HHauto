@@ -25,7 +25,7 @@ import { getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { logHHAuto } from "../../core/log/log";
-import { FeatureGate } from "../../Service/FeatureGate";
+import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { HHEvent, HHEventList } from "../../model/HHEvent";
@@ -63,7 +63,7 @@ export class PathOfAttraction {
      * dead end.
      */
     static isEnabled(): boolean {
-        return FeatureGate.isUnlocked('pathOfAttraction');
+        return isFeatureUnlocked('pathOfAttraction');
     }
 
     static rewardPairTierPath = "#nc-poa-tape-rewards .nc-poa-reward-pair .nc-poa-step-indicator";

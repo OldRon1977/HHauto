@@ -279,7 +279,6 @@ export const TK = {
     menuTab: "Temp_menuTab",
 
     // Harem
-    HaremSize: "Temp_HaremSize",
     filteredGirlsList: "Temp_filteredGirlsList",
     haremGirlActions: "Temp_haremGirlActions",
     haremGirlEnd: "Temp_haremGirlEnd",

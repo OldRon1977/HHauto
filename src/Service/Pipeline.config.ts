@@ -19,10 +19,10 @@ import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { dailyGoals } from "../features/dailyGoals/feature";
+import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
-import { Harem } from "../Module/harem/Harem";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { GenericBattle } from "../Module/GenericBattle";
@@ -701,11 +701,10 @@ const handleHaremSize: HandlerConfig = {
     // the account owned 13, and the weekly timer would have kept both features
     // shut for a week. Above the gate the number decides nothing, so the weekly
     // walk to the waifu page stands.
-    const cachedGirls = getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count: 0 }).count || 0;
-    const haremSizeExpiry = cachedGirls < ConfigHelper.getHHScriptVars('HaremSizeGate')
+    const haremSizeExpiry = readStoredHaremSize() < ConfigHelper.getHHScriptVars('HaremSizeGate')
       ? ConfigHelper.getHHScriptVars('HaremSizeGateExpirationSecs')
       : ConfigHelper.getHHScriptVars('HaremMaxSizeExpirationSecs');
-    if (!Harem.HaremSizeNeedsRefresh(haremSizeExpiry)) return false;
+    if (!isHaremSizeOlderThan(haremSizeExpiry)) return false;
     if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDWaifu')) return false;
     if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDEditTeam')) return false;
     if (ctx.lastActionPerformed !== 'none') return false;
@@ -1926,7 +1925,7 @@ const handleGoHome: HandlerConfig = {
 //  later handlers (handleTrollBattle, the collect handlers) read.
 //
 //  Producer/consumer chain in the upper block (slots 2-5):
-//   - slot 2 handleHaremSize: refreshes the TK.HaremSize cache (girl
+//   - slot 2 handleHaremSize: refreshes the stored harem size (girl
 //     count + timestamp) consumed by every battle handler's synergy
 //     and team-power calculation.
 //   - slot 3 handleSalary: cheap one-click action with no dependents,

@@ -27,7 +27,7 @@ import {
 import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
-import { FeatureGate } from "../Service/FeatureGate";
+import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 
@@ -45,7 +45,7 @@ export class PlaceOfPower {
         // is a "do not strand here" clause: a run that navigated there has
         // work to finish whatever the gate says.
         const onPowerplacePage = getPage() === ConfigHelper.getHHScriptVars("pagesIDPowerplacemain");
-        return FeatureGate.isUnlocked('placeOfPower')
+        return isFeatureUnlocked('placeOfPower')
             || (ConfigHelper.getHHScriptVars("isEnabledPowerPlaces", false) && onPowerplacePage);
     }
 

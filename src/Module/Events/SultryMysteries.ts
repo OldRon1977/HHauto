@@ -19,7 +19,7 @@ import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
-import { FeatureGate } from "../../Service/FeatureGate";
+import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { HHEvent, HHEventList } from "../../model/HHEvent";
@@ -52,7 +52,7 @@ export class SultryMysteries {
     static autoOpenRunning = false;
 
     static isEnabled(){
-        return FeatureGate.isUnlocked('sultryMysteries');
+        return isFeatureUnlocked('sultryMysteries');
     }
 
     static isAutoOpenEnabled(): boolean {

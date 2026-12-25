@@ -32,6 +32,7 @@ import {
 } from "../game/ajaxTracker";
 import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../core/pInfoRow";
+import { readStoredHaremSize } from "../mechanics/haremSize";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';
@@ -74,7 +75,7 @@ export class Troll {
      * run and any list is accepted, as before.
      *
      * On the waifu page the page's own list answers, and the size check does
-     * not apply to it: TK.HaremSize is counted from that list. A user log
+     * not apply to it: the stored size is counted from that list. A user log
      * showed why: on /waifu.html the size was cached as 24 from the page,
      * the list getGirlsList() handed over held 22, and with no stored
      * snapshot getTrollIdToFight reloaded the page every four seconds. Read
@@ -90,7 +91,7 @@ export class Troll {
         const trollGirlsID = ConfigHelper.getHHScriptVars("trollGirlsID");
         const sideTrollGirlsID = ConfigHelper.getHHScriptVars("sideTrollGirlsID");
         const trollWithGirls:number[] = [];
-        const knownHaremSize = getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count: 0 }).count || 0;
+        const knownHaremSize = readStoredHaremSize();
 
         if (waifuPageGirls === null && girlDictionary && girlDictionary.size > 0
             && knownHaremSize > 0 && girlDictionary.size < knownHaremSize) {

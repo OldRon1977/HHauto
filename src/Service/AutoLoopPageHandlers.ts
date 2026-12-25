@@ -47,6 +47,7 @@ import { Pachinko } from "../Module/Pachinko";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { Shop } from "../Module/Shop";
 import { TeamModule } from "../Module/TeamModule";
+import { updateHaremSize } from "../mechanics/haremSize";
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -251,7 +252,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDEditTeam"):
             TeamModule.moduleChangeTeam();
             Harem.moduleHaremExportGirlsData();
-            Harem.moduleHaremCountMax();
+            updateHaremSize();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDBattleTeams"):
             TeamModule.moduleTeamList();
@@ -259,11 +260,11 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             // buttons on the market page, which has no team data.
             EquipmentGear.recordTeamTheme();
             Harem.moduleHaremExportGirlsData();
-            Harem.moduleHaremCountMax();
+            updateHaremSize();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDWaifu"):
             Harem.moduleHaremExportGirlsData();
-            Harem.moduleHaremCountMax();
+            updateHaremSize();
             Harem.run = callItOnce(Harem.run);
             ctx.busy = await Harem.run();
             break;

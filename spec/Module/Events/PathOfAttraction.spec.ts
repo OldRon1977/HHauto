@@ -18,7 +18,6 @@
  *     any distance from the event end.
  */
 import { PathOfAttraction } from "../../../src/Module/Events/PathOfAttraction";
-import { Harem } from "../../../src/Module/harem/Harem";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import * as sleepModule from "../../../src/core/sleep";
 import * as rewardPopup from "../../../src/mechanics/rewardPopup";
@@ -26,6 +25,7 @@ import { setTimer, Timers, getSecondsLeft } from "../../../src/core/timers/timer
 import * as Log from "../../../src/core/log/log";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
+import { storeHaremSize } from "../../testHelpers/HaremSize";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import { EventModule } from "../../../src/Module/Events/EventModule";
 import { getStaleEventIDs } from "../../../src/Service/Pipeline.config";
@@ -269,7 +269,7 @@ describe("PathOfAttraction.parse -- the entry that survives the next tick", func
         // getEvent() asks PathOfAttraction.isEnabled() whether the account can
         // enter the event at all; without that, checkEvent short-circuits on
         // isEnabled and the assertions below would hold for the wrong reason.
-        jest.spyOn(Harem, "getGirlCount").mockReturnValue(13);
+        storeHaremSize(13);
         unsafeWindow.shared!.Hero = { infos: { questing: { id_world: 4 } } } as never;
         setSetting(SK.collectAllTimer, "12");
         setSetting(SK.autoPoACollectAll, "false");
@@ -398,32 +398,32 @@ describe("PathOfAttraction.isEnabled", function () {
     };
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        localStorage.clear();
     });
 
     it("is off below ten girls", function () {
-        jest.spyOn(Harem, 'getGirlCount').mockReturnValue(9);
+        storeHaremSize(9);
         setWorld(3);
 
         expect(PathOfAttraction.isEnabled()).toBe(false);
     });
 
     it("is off in world 1 even with enough girls", function () {
-        jest.spyOn(Harem, 'getGirlCount').mockReturnValue(25);
+        storeHaremSize(25);
         setWorld(1);
 
         expect(PathOfAttraction.isEnabled()).toBe(false);
     });
 
     it("is on at ten girls from world 2", function () {
-        jest.spyOn(Harem, 'getGirlCount').mockReturnValue(10);
+        storeHaremSize(10);
         setWorld(2);
 
         expect(PathOfAttraction.isEnabled()).toBe(true);
     });
 
     it("is off on an account with no girls at all", function () {
-        jest.spyOn(Harem, 'getGirlCount').mockReturnValue(0);
+        storeHaremSize(0);
         setWorld(3);
 
         expect(PathOfAttraction.isEnabled()).toBe(false);

@@ -9,7 +9,7 @@
 // goal; it then builds a ShouldFightState and delegates here.
 //
 // The level gate that used to live here as decideIsEnabled moved into the
-// shared table in Service/FeatureGate.ts -- it was the same "advertised by
+// shared table in mechanics/featureGate.ts -- it was the same "advertised by
 // the game AND level high enough" cascade seven other modules wrote out by
 // hand (ADR-012).
 

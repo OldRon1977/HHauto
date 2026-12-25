@@ -2,10 +2,10 @@ import { PlaceOfPower } from "../../src/Module/PlaceOfPower";
 import { setStoredValue, getStoredJSON } from "../../src/core/storage/storage";
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { TK } from "../../src/config/StorageKeys";
-import { Harem } from "../../src/Module/harem/Harem";
-import { FeatureGate } from "../../src/Service/FeatureGate";
+import { forgetReportedState, isFeatureUnlocked } from "../../src/mechanics/featureGate";
 import { ConfigHelper } from "../../src/game/ConfigHelper";
 import * as PageHelper from "../../src/game/PageHelper";
+import { storeHaremSize } from "../testHelpers/HaremSize";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 describe("PlaceOfPower", function () {
@@ -18,17 +18,17 @@ describe("PlaceOfPower", function () {
     // into the shared table (ADR-012): the clause that keeps a run which is
     // already standing on the Place of Power page from being sent away
     // mid-work. The condition itself, and the once-per-change notice that
-    // used to live here, are covered in spec/Service/FeatureGate.spec.ts.
+    // used to live here, are covered in spec/mechanics/featureGate.spec.ts.
     describe("standing on the page is not an unlock condition", function () {
         beforeEach(() => {
             MockHelper.mockDomain("www.hentaiheroes.com", "/pop.html");
-            FeatureGate.forgetReportedState();
-            jest.spyOn(Harem, "getGirlCount").mockReturnValue(3);
+            forgetReportedState();
+            storeHaremSize(3);
         });
 
         afterEach(() => {
             jest.restoreAllMocks();
-            FeatureGate.forgetReportedState();
+            forgetReportedState();
             document.body.innerHTML = "";
         });
 
@@ -36,7 +36,7 @@ describe("PlaceOfPower", function () {
             jest.spyOn(PageHelper, "getPage")
                 .mockReturnValue(ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"));
 
-            expect(FeatureGate.isUnlocked("placeOfPower")).toBe(false);
+            expect(isFeatureUnlocked("placeOfPower")).toBe(false);
             expect(PlaceOfPower.isEnabled()).toBe(true);
         });
 

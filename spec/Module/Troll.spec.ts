@@ -7,6 +7,7 @@ import { EventGirl } from '../../src/model/EventGirl';
 import { LoveRaid } from '../../src/model/LoveRaid';
 import { EventModule } from '../../src/Module/Events/EventModule';
 import { LoveRaidManager } from '../../src/Module/Events/LoveRaidManager';
+import { storeHaremSize } from '../testHelpers/HaremSize';
 import { MockHelper } from '../testHelpers/MockHelpers';
 import { getStoredValue } from '../../src/core/storage/storage';
 import type { KKHero } from '../../src/game/types/KKHero';
@@ -404,10 +405,6 @@ describe("Troll module", function () {
         // so a partial list reports the maximum for every troll. The home page
         // serves such a list and used to overwrite the correct count taken on
         // the harem page.
-        const cacheHaremSize = (count: number) =>
-            localStorage.setItem(
-                HHStoredVarPrefixKey + TK.HaremSize,
-                JSON.stringify({ count, count_date: Date.now() }));
         const dictionaryOf = (size: number, ownedIds: string[] = []) => {
             const map = new Map<string, { shards: number }>();
             ownedIds.forEach(id => map.set(id, { shards: 100 }));
@@ -416,20 +413,20 @@ describe("Troll module", function () {
         };
 
         it("refuses a list shorter than the cached harem size", function () {
-            cacheHaremSize(680);
+            storeHaremSize(680);
             jest.spyOn(Harem, 'getGirlsList').mockReturnValue(dictionaryOf(6));
 
             expect(Troll.getTrollWithGirls()).toEqual([]);
         });
 
         it("refuses an empty list", function () {
-            cacheHaremSize(680);
+            storeHaremSize(680);
 
             expect(Troll.getTrollWithGirls()).toEqual([]);
         });
 
         it("counts against a list that is at least the cached harem size", function () {
-            cacheHaremSize(10);
+            storeHaremSize(10);
             // The three main girls of troll 1 on hentaiheroes are 8, 9 and 10.
             jest.spyOn(Harem, 'getGirlsList').mockReturnValue(dictionaryOf(10, ['8', '9', '10']));
 
@@ -493,7 +490,7 @@ describe("Troll module", function () {
 
             it("counts from the page's own list, whatever getGirlsList() returns", function () {
                 MockHelper.mockPage('waifu');
-                cacheHaremSize(30);
+                storeHaremSize(30);
                 jest.spyOn(Harem, 'getGirlsList').mockReturnValue(dictionaryOf(6));
                 pageGlobals().girls_data_list = [
                     { id_girl: 8, shards: 100 }, { id_girl: 9, shards: 100 }, { id_girl: 10, shards: 100 },
@@ -508,7 +505,7 @@ describe("Troll module", function () {
 
             it("falls back to getGirlsList() and its size check when the page has no list", function () {
                 MockHelper.mockPage('waifu');
-                cacheHaremSize(30);
+                storeHaremSize(30);
                 jest.spyOn(Harem, 'getGirlsList').mockReturnValue(dictionaryOf(6));
 
                 expect(Troll.getTrollWithGirls()).toEqual([]);

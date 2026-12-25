@@ -4,7 +4,7 @@ import {
     GateRequirement,
     decideUnlocked,
     knownValue,
-} from "../../src/Service/FeatureGate.pure";
+} from "../../src/mechanics/featureGate.pure";
 
 /**
  * The decision behind every "has this account unlocked X" in the script.
@@ -82,7 +82,7 @@ describe("decideUnlocked -- the shared unlock cascade", () => {
 
     describe("a value that is no answer keeps the gate shut", () => {
         // The game hands these out unevenly: getLevel() is 0 before any page
-        // was parsed, getGirlCount() is 0 for "no source on this page", and
+        // was parsed, readGirlCount() is 0 for "no source on this page", and
         // id_world is undefined off the quest pages. Reading such a value as
         // a number is how v8.12.11 put 24 girls on an account owning 9.
         const noAnswers: Array<[string, unknown]> = [

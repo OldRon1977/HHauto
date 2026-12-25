@@ -20,7 +20,7 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
-import { FeatureGate } from "../Service/FeatureGate";
+import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { Booster } from "./Booster";
@@ -57,7 +57,7 @@ export class Pantheon {
     }
 
     static isEnabled(){
-        return FeatureGate.isUnlocked('pantheon');
+        return isFeatureUnlocked('pantheon');
     }
 
     static isTimeToFight(){

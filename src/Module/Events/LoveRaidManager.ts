@@ -312,7 +312,7 @@ export class LoveRaidManager {
         // No progress condition here on purpose. A level check against
         // LEVEL_MIN_POG sat commented out at the end of this line for long
         // enough that nobody could say whether it was ever meant to run --
-        // so it is not in the FeatureGate table either (ADR-012). Whether
+        // so it is not in the table of featureGate.ts either (ADR-012). Whether
         // Love Raids have a level threshold at all is unmeasured and written
         // down as such in docs/reference/adventure-quest-flow.md.
         return ConfigHelper.getHHScriptVars("isEnabledRaidOfLive", false);

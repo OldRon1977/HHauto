@@ -119,7 +119,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
     questRequirement: 'Temp_questRequirement',
     paranoiaQuestBlocked: 'Temp_paranoiaQuestBlocked',
     autoTrollBattleSaveQuest: 'Temp_autoTrollBattleSaveQuest',
-    HaremSize: 'Temp_HaremSize',
     battlePowerRequired: 'Temp_battlePowerRequired',
     TrollHumanLikeRun: 'Temp_TrollHumanLikeRun',
     bossBangTeamBuild: 'Temp_bossBangTeamBuild',
@@ -138,12 +137,11 @@ jest.mock('../../src/game/PageNavigationService', () => ({
 import { _resetQuestIdleCacheForTests, pipeline, getStaleEventIDs, pruneExpiredEvents } from '../../src/Service/Pipeline.config';
 import { Season } from '../../src/Module/Events/Season';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
-import { getStoredValue, setStoredValue, deleteStoredValue, getStoredJSON } from '../../src/core/storage/storage';
+import { getStoredValue, setStoredValue, deleteStoredValue } from '../../src/core/storage/storage';
 import { AutoLoopContext } from '../../src/core/scheduler/AutoLoopContext';
 const getStoredValueMock = getStoredValue as jest.Mock;
 const setStoredValueMock = setStoredValue as jest.Mock;
 const deleteStoredValueMock = deleteStoredValue as jest.Mock;
-const getStoredJSONMock = getStoredJSON as jest.Mock;
 
 function makeCtx(overrides: Partial<AutoLoopContext> = {}): AutoLoopContext {
   return {
@@ -650,15 +648,14 @@ describe('Pipeline.config', () => {
     const WEEK = 7 * 24 * HOUR;
 
     const cachedHarem = (count: number, ageSeconds: number) => {
-      getStoredJSONMock.mockImplementation((key: string, fallback: unknown) =>
-        key.endsWith('Temp_HaremSize')
-          ? { count, count_date: Date.now() - ageSeconds * 1000 }
-          : fallback);
+      const stored = JSON.stringify({ count, count_date: Date.now() - ageSeconds * 1000 });
+      getStoredValueMock.mockImplementation((key: string) => {
+        if (key.endsWith('Temp_autoLoop')) return 'true';
+        return key === 'HHAuto_Temp_HaremSize' ? stored : undefined;
+      });
     };
 
     beforeEach(() => {
-      getStoredValueMock.mockImplementation((key: string) =>
-        key.endsWith('Temp_autoLoop') ? 'true' : undefined);
       ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => {
         if (key === 'HaremSizeGate') return 10;
         if (key === 'HaremSizeGateExpirationSecs') return HOUR;
@@ -668,7 +665,6 @@ describe('Pipeline.config', () => {
     });
 
     afterEach(() => {
-      getStoredJSONMock.mockImplementation((_key: string, fallback: unknown) => fallback);
       ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
       getStoredValueMock.mockReset();
     });

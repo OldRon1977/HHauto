@@ -20,7 +20,7 @@ import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { debugDate } from "../../core/timers/duration";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
-import { FeatureGate } from "../../Service/FeatureGate";
+import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { EventModule } from "./EventModule";
@@ -42,7 +42,7 @@ export class PathOfValue {
         EventModule.displayGenericRemainingTime("#scriptPovTime", "path-of-valor", "HHAutoPoVTimer", "PoVRemainingTime", HHStoredVarPrefixKey+TK.PoVEndDate);
     }
     static isEnabled(){
-        return FeatureGate.isUnlocked('pathOfValor');
+        return isFeatureUnlocked('pathOfValor');
     }
     static getRewardButtonToCollect(): HTMLElement[] {
         const rewardsToCollect = getStoredArray<string>(HHStoredVarPrefixKey + SK.autoPoVCollectablesList);

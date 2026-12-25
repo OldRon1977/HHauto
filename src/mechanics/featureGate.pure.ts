@@ -1,20 +1,13 @@
-// FeatureGate.pure.ts -- Pure decision logic for "has this account unlocked
+// featureGate.pure.ts -- Pure decision logic for "has this account unlocked
 // feature X yet".
 //
 // Extracted so the decision can be unit-tested without ConfigHelper, the
 // Hero globals, storage or the DOM. Input = data, output = a verdict.
-// The impure adapter FeatureGate.ts holds the table of requirements, reads
-// the account state and delegates here.
+// The impure adapter featureGate.ts holds the table of requirements, reads
+// the account state and delegates here. Why one decision for all features:
+// ADR-012.
 //
-// Why this exists at all: eight modules answered the same question with
-// eight hand-written conditions, and they drifted. DoublePenetration named
-// "And 10 girls" in a comment and checked only the level; LoveRaidManager
-// carried its level check commented out; the ten-girl condition was written
-// as a literal in two places until v8.12.14 gave it a name. Two of the fixes
-// in the 8.12.9-8.12.18 run were faults in such a condition, not in the
-// feature behind it (ADR-012).
-//
-// Used by: FeatureGate.ts
+// Used by: featureGate.ts
 
 /**
  * What a feature needs before an account can use it.
@@ -61,7 +54,7 @@ export type GateVerdict = {
  * answer, and a gate must not open on one.
  *
  * The game hands these numbers out unevenly: `HeroHelper.getLevel()` reads 0
- * before any page has been parsed, `Harem.getGirlCount()` returns 0 both for
+ * before any page has been parsed, `readGirlCount()` returns 0 both for
  * "no girls" and for "no source on this page", and `id_world` is undefined
  * off the quest pages. Every one of those becomes 0 here, and 0 fails every
  * positive requirement. Measured cost of the opposite: with the girl count

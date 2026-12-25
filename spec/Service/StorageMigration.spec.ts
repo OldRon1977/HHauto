@@ -155,7 +155,7 @@ describe("storage migration -- getStoredJSON", () => {
 
     it("parses a well-formed JSON-object stored value", () => {
         // pick a key that accepts an object payload via the storage round-trip
-        const haremSizeKey = HHStoredVarPrefixKey + TK.HaremSize;
+        const haremSizeKey = "HHAuto_Temp_HaremSize";
         setStoredValue(haremSizeKey, JSON.stringify({ count: 1716, count_date: 1715000000 }));
         const result = getStoredJSON<{ count: number; count_date: number }>(haremSizeKey, { count: 0, count_date: 0 });
         expect(result).toEqual({ count: 1716, count_date: 1715000000 });

@@ -33,7 +33,7 @@ import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
 import { ParanoiaService } from "../Service/ParanoiaService";
 import { logHHAuto } from "../core/log/log";
-import { FeatureGate } from "../Service/FeatureGate";
+import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../core/images";
@@ -185,7 +185,7 @@ export class LeagueHelper {
     }
 
     static isEnabled(){
-        return FeatureGate.isUnlocked('league');
+        return isFeatureUnlocked('league');
     }
 
     static isAutoLeagueActivated(){

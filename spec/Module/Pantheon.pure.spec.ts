@@ -11,9 +11,9 @@ import {
  * humanLikeRun, the pantheon timer, paranoia spending, the booster
  * requirement, and the daily-goal override.
  *
- * The level gate that used to live here moved to FeatureGate.pure with the
+ * The level gate that used to live here moved to featureGate.pure with the
  * seven other modules that wrote out the same cascade -- its cases are in
- * spec/Service/FeatureGate.pure.spec.ts now (ADR-012).
+ * spec/mechanics/featureGate.pure.spec.ts now (ADR-012).
  *
  * Threshold contract preserved from the original code:
  *   - energy gate is strict (>) on both branches

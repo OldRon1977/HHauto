@@ -1,13 +1,12 @@
-// Harem.ts -- Harem management: girl list, filtering, and size tracking.
+// Harem.ts -- Harem management: girl list and filtering.
 //
 // The harem is the player's collection of girls, each with stats and upgrade
 // paths. This module provides the core harem functionality: loading the girl
-// list, filtering by various criteria, tracking harem size, and managing
-// the harem page UI interactions.
+// list, filtering by various criteria, and managing the harem page UI
+// interactions. The number of owned girls is in mechanics/haremSize.ts.
 //
 // Depends on: HaremGirl.ts (individual girl data)
-// Used by: Service/FeatureGate.ts (the girl count behind every ten-girl
-//   gate), Module/TeamModule.ts, Module/Troll.ts, Service/Pipeline.config.ts and others
+// Used by: Module/TeamModule.ts, Module/Troll.ts and others
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -83,7 +82,7 @@ export class Harem {
      *
      * getGirlsList() prefers OCD's stored map, which is only as fresh as OCD's
      * last pass over the harem. The waifu page lists the harem as the game has
-     * it now, and moduleHaremCountMax sizes TK.HaremSize from this very list --
+     * it now, and updateHaremSize counts the stored size from this very list --
      * so it is the one list that can be held against that size.
      */
     static getWaifuPageGirlsList(): GirlDictionary | null {
@@ -236,53 +235,6 @@ export class Harem {
             });
         }
         return filteredGirlsList;
-    }
-
-    /**
-     * How many girls the player owns. Feeds the ten-girl gate in
-     * PlaceOfPower.isEnabled and PathOfAttraction.isEnabled.
-     *
-     * `girlsDataList` used to answer whenever the cache was empty, and on the
-     * harem page that is the wrong quantity: measured 2026-09-09, it held 24
-     * entries on an account owning 9. Filtering them is not possible either --
-     * those records carry no `shards`, `level` or `graded`, only catalogue
-     * data, so a known girl is indistinguishable from an owned one there.
-     *
-     * Only the two pages that hand out full owned records may answer:
-     * `girls_data_list` on the waifu page (9 entries, every one `shards` 100)
-     * and `availableGirls` on the team-edit page. They are the same two
-     * moduleHaremCountMax caches from, and getGirlsList already picks its
-     * source the same way.
-     *
-     * Everything else falls through to the salary list and then to 0.
-     * Under-counting is the safe direction here: a feature that stays locked
-     * one refresh longer costs nothing, while a count that is too high sends
-     * the run to a page the account cannot use -- the dead end v8.12.8 closed
-     * for Path of Attraction.
-     */
-    static getGirlCount(): number  {
-        let girlCount = getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count: 0 }).count || 0;
-
-        if (girlCount === 0) {
-            const page = getPage();
-            let ownedList = null;
-            if (page === ConfigHelper.getHHScriptVars("pagesIDWaifu")) {
-                ownedList = getHHVars("girls_data_list", false);
-            } else if (page === ConfigHelper.getHHScriptVars("pagesIDEditTeam")) {
-                ownedList = getHHVars("availableGirls", false);
-            }
-            if (ownedList) {
-                girlCount = Object.values(ownedList).length;
-            }
-        }
-        if (girlCount === 0) {
-            const girlsListSec = getHHVars("shared.GirlSalaryManager.girlsListSec");
-            if (girlsListSec && girlsListSec.length > 0) {
-                girlCount = girlsListSec.length;
-            }
-        }
-
-        return girlCount;
     }
 
     static async run(): Promise<boolean>
@@ -621,35 +573,5 @@ export class Harem {
 
         GM_registerMenuCommand(getTextForUI('girlListMenu',"elementText"), openGirlMenu);
         $('#'+girlListMenuButtonId).on("click", openGirlMenu);
-    }
-   
-    static HaremSizeNeedsRefresh(inCustomExpi: number)
-    {
-        return getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count_date: 0 }).count_date < (nowMs() - inCustomExpi * 1000);
-    }
-
-    static moduleHaremCountMax()
-    {
-        const girlList = getHHVars('girls_data_list', false) || getHHVars('availableGirls', false)
-        if (girlList === null) return;
-
-        const count = Object.keys(girlList).length;
-        const cached = getStoredJSON(HHStoredVarPrefixKey + TK.HaremSize, { count: 0, count_date: 0 });
-        // The timer alone made a young harem invisible for a day. Measured
-        // 2026-09-09: the cache held 3 from that morning while the waifu page
-        // in front of it listed 13, and the ten-girl gate for Place of Power
-        // and Path of Attraction reads the cache first -- so an account that
-        // had already earned those features would have waited out the day.
-        //
-        // A count larger than the cached one is taken straight away. It cannot
-        // come from the truncated list that issue #1864 was about: that hazard
-        // is a list *shorter* than the harem overwriting a good snapshot, and
-        // a shorter list fails this test. Shrinking still waits for the timer.
-        if (Harem.HaremSizeNeedsRefresh(ConfigHelper.getHHScriptVars("HaremMinSizeExpirationSecs"))
-            || count > (cached.count || 0))
-        {
-            setStoredValue(HHStoredVarPrefixKey + TK.HaremSize, JSON.stringify({ count: count, count_date: nowMs()}));
-            logHHAuto("Harem size updated to : " + count);
-        }
     }
 }

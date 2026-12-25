@@ -22,7 +22,7 @@ import { randomInterval } from "../../core/random";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { logHHAuto } from "../../core/log/log";
-import { FeatureGate } from "../../Service/FeatureGate";
+import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { HHEvent, HHEventList } from "../../model/HHEvent";
@@ -34,8 +34,8 @@ export class DoublePenetration {
     static isEnabled() {
         // No ten-girl condition: whether the event needs ten girls is not
         // measured (an open question in docs/reference/adventure-quest-flow.md),
-        // and FeatureGate.GATES says the same.
-        return FeatureGate.isUnlocked('doublePenetration');
+        // and the table in mechanics/featureGate.ts says the same.
+        return isFeatureUnlocked('doublePenetration');
     }
 
     static parse(hhEvent: HHEvent, eventList: HHEventList, _hhEventData: HHEventData) {
