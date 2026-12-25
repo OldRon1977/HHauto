@@ -1,14 +1,23 @@
-// kobanReserve.ts -- the kobans the player wants to keep whatever is bought.
+// kobanReserve.ts -- whether kobans may be spent, and those the player wants to
+// keep whatever is bought.
 //
-// Declares the setting. config/HHStoredVars.ts loads this file, because the
-// market and the troll fights still use it by its key alone.
+// Declares both settings. config/HHStoredVars.ts loads this file, because
+// other files still use them by their keys alone.
 //
-// Whether kobans may be spent at all is not asked here: core/storage reads
-// every switch that spends them as off while Setting_spendKobans0 is.
+// canPayAboveReserve does not ask whether kobans may be spent: core/storage
+// reads every switch that spends them as off while Setting_spendKobans0 is.
 
 import { defineState } from "../core/state/defineState";
-import { numberType } from "../core/state/stateTypes";
+import { booleanType, numberType } from "../core/state/stateTypes";
 import { HeroHelper } from "../game/HeroHelper";
+
+export const spendingEnabled = defineState({
+    key: "Setting_spendKobans0",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
 
 export const kobanReserve = defineState({
     key: "Setting_kobanBank",

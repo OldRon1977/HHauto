@@ -39,7 +39,7 @@ import { loveRaids } from "../features/loveRaids/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
-import { SeasonTarget } from "../Module/Events/SeasonTarget";
+import { seasonTarget } from "../features/seasonTarget/feature";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LeagueHelper } from "../Module/League";
 import { pentaDrill } from "../features/pentaDrill/feature";
@@ -150,7 +150,7 @@ export function updateData() {
         }
         Tegzd += season.renderStatusRows(getLabelText);
         // A running season target shows its count whether autoSeason is on or not.
-        Tegzd += SeasonTarget.getPinfo();
+        Tegzd += seasonTarget.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(season.timerRow);
         Tegzd += pentaDrill.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(pentaDrill.timerRow);

@@ -31,6 +31,7 @@ import "../../src/features/pathOfValor/state";
 import "../../src/features/plusEvent/state";
 import "../../src/features/season/state";
 import "../../src/features/seasonal/state";
+import "../../src/features/seasonTarget/state";
 import "../../src/features/sultryMysteries/state";
 import "../../src/game/HeroHelper";
 import "../../src/game/PageHelper";

@@ -1,5 +1,7 @@
 // autoLoopSwitch.ts
 //
+// Setting_master: the player's switch for the whole script.
+//
 // Temp_autoLoop: whether the auto-loop schedules its next tick. A navigation
 // or an action that must not be interrupted switches it off, the loaded page
 // switches it on again. Temp_autoLoopTimeMili: the pause between two ticks.
@@ -13,6 +15,14 @@
 // off. The two agree once setDefaults has run.
 import { defineState } from "../state/defineState";
 import { booleanType, numberType } from "../state/stateTypes";
+
+export const masterEnabled = defineState({
+    key: "Setting_master",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
 
 export const autoLoopEnabled = defineState({
     key: "Temp_autoLoop",

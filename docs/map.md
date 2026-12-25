@@ -275,6 +275,16 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `
 | `Setting_autoSeasonCollectAll` | setting |
 | `Setting_autoSeasonCollectablesList` | setting |
 
+## seasonTarget
+
+Fights in the season until a number of wins or fights is reached.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Temp_seasonTarget` | session |
+
 ## seasonal
 
 Collects the tier rewards, rank rewards and free card of the seasonal event.

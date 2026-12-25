@@ -73,7 +73,7 @@ export function hideClaimedRewards(): void {
 
 /**
  * Below "Find Opponents", left-aligned with it. From the button's layout
- * box on every call, as SeasonTarget.addButton places its button, so a
+ * box on every call, as the season target places its button, so a
  * re-render of the page takes the recap along.
  */
 function placeRewardsBox(box: HTMLElement | undefined): void {

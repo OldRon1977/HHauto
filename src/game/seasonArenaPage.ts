@@ -5,9 +5,15 @@ import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "./ajax";
 import { getHero } from "./HeroHelper";
 import { safeReload } from "./PageNavigationService";
+import { queryStringGetParam } from "./UrlHelper";
 
 /** What the game charges for new opponents when the button does not say. */
 const DEFAULT_REFRESH_PRICE = 12;
+
+/** The opponent of the battle page (season-battle.html?id_opponent=...). */
+export function readFoughtOpponentId(): string | null {
+    return queryStringGetParam(window.location.search, "id_opponent");
+}
 
 export function findOpponentCard(id: number | string): JQuery<HTMLElement> {
     return $('.season_arena_opponent_container[data-opponent=' + id + ']');

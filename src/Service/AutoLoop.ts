@@ -10,7 +10,7 @@
 //   2. If active, reads the events on the page and hands the tick to the
 //      block scheduler (the pipeline in Pipeline.config.ts), which runs at
 //      most one block's step -- skipped while a POST is in flight. While a
-//      season target runs (SeasonTarget.ts) it gets the tick instead.
+//      season target runs (features/seasonTarget) it gets the tick instead.
 //   3. Runs the page handlers (AutoLoopPageHandlers) regardless of burst
 //   4. Manages paranoia flip if enabled
 //   5. Schedules the next iteration
@@ -26,6 +26,8 @@ import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { contest } from "../features/contest/feature";
+import { seasonTarget } from "../features/seasonTarget/feature";
+import { getTextForUI } from "../Helper/LanguageHelper";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
@@ -152,17 +154,6 @@ export function setBlockTick(fn: (ctx: AutoLoopContext) => Promise<void>): void 
     blockTick = fn;
 }
 
-// The season target (SeasonTargetRun.ts), handed in by index.ts the same way.
-export interface SeasonTargetPort {
-    isActive(): boolean;
-    tick(ctx: AutoLoopContext): Promise<boolean>;
-    suspendForRest(): void;
-}
-let seasonTarget: SeasonTargetPort | null = null;
-export function setSeasonTarget(port: SeasonTargetPort): void {
-    seasonTarget = port;
-}
-
 // Throttle for the mouse-pause log so the polled gate does not flood the log.
 let lastMousePauseLog = 0;
 
@@ -221,10 +212,10 @@ export async function autoLoop()
             ParanoiaService.clearParanoiaSpendings();
         }
         CheckSpentPoints();
-        if (seasonTarget?.isActive()) {
-            // A season target has the tick to itself (SeasonTarget.ts): no
-            // block, no contest timer, nothing else navigates until it ends.
-            if (!isPostInFlight()) await seasonTarget.tick(ctx);
+        if (seasonTarget.takeover.isActive()) {
+            // A season target has the tick to itself: no block, no contest
+            // timer, nothing else navigates until it ends.
+            if (!isPostInFlight()) await seasonTarget.takeover.tick(ctx, (labelId) => getTextForUI(labelId, "elementText"));
         } else {
         // undefined is kept as it is: the checks for "busy === false" below
         // tell it apart from false.
@@ -268,7 +259,7 @@ export async function autoLoop()
         if (checkTimer("paranoiaSwitch")) {
             // Going to rest sends the script home; a season target must not
             // read that as the player leaving the season.
-            if (burst) seasonTarget?.suspendForRest();
+            if (burst) seasonTarget.takeover.suspendForRest();
             ParanoiaService.flipParanoia();
         }
     }

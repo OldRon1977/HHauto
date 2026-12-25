@@ -6,8 +6,10 @@
 //
 // A field gets in here with the first feature that needs it, and with the
 // place that reads it. A field nobody reads would look like a working hook.
+import type { AutoLoopContext } from "../scheduler/AutoLoopContext";
 import type { ModuleHandlerDescriptor } from "../scheduler/ModuleHandlerDescriptor";
 import type { GetText } from "./GetText";
+import type { ScriptPopup } from "./ScriptPopup";
 
 export type { GetText };
 
@@ -58,6 +60,15 @@ export interface FeatureDeclaration {
      * true. The result is the busy state of the tick (AutoLoopContext).
      */
     onTick?: () => boolean | undefined;
+    /** While isActive, the feature gets the ticks in place of the blocks. */
+    takeover?: {
+        isActive: () => boolean;
+        tick: (context: AutoLoopContext, getText: GetText) => Promise<void>;
+        /** A paranoia rest is about to begin and will leave the page. */
+        suspendForRest: () => void;
+    };
+    /** Adds the button on the feature's page that the player starts it with. */
+    showStartButton?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup) => void;
     /**
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.

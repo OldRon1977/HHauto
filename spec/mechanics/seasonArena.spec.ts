@@ -24,7 +24,7 @@ function loadPage() {
     require("../../src/config/HHStoredVars");
     const { pipeline } = require("../../src/Service/Pipeline.config") as typeof import("../../src/Service/Pipeline.config");
     const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
-    const { SeasonTargetRun } = require("../../src/Module/Events/SeasonTargetRun") as typeof import("../../src/Module/Events/SeasonTargetRun");
+    const { seasonTarget } = require("../../src/features/seasonTarget/feature") as typeof import("../../src/features/seasonTarget/feature");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     /** Runs something that pauses between the opponents. */
     const settle = async <T>(work: Promise<T>) => {
@@ -34,7 +34,7 @@ function loadPage() {
     return {
         showPreview: () => settle(handlePageSpecific(makeContext())),
         fight: () => settle(pipeline.find(({ name }) => name === "handleSeason")!.steps[0].fn(makeContext())),
-        tickTarget: () => settle(SeasonTargetRun.tick(makeContext())),
+        tickTarget: () => settle(seasonTarget.takeover.tick(makeContext(), id => id)),
         ...timers,
     };
 }

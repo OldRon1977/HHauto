@@ -11,8 +11,7 @@
 
 import { registerEventKinds } from "./app/eventKinds";
 import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
-import { autoLoop, setBlockTick, setSeasonTarget } from "./Service/AutoLoop";
-import { SeasonTargetRun } from "./Module/Events/SeasonTargetRun";
+import { autoLoop, setBlockTick } from "./Service/AutoLoop";
 import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipeline";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setPachinkoAutoLoopKick } from "./Module/Pachinko";
@@ -50,9 +49,6 @@ setOnUnknownHost(showUnknownGamePopup);
 // a static AutoLoop->BlockPipeline import) to avoid an import cycle, in which
 // a cycle can hand a module an uninitialised binding at load.
 setBlockTick((ctx) => getBlockScheduler().tick(ctx));
-// The season target is handed in the same way, so that AutoLoop does not
-// import it.
-setSeasonTarget(SeasonTargetRun);
 // Wire the Block-Order popup's registry provider (avoids a static
 // PipelineOrderService->BlockPipeline import cycle).
 setPipelineRegistryProvider(buildRegistryAndOrder);

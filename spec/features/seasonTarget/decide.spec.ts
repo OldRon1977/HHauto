@@ -1,7 +1,7 @@
 import {
     chooseTargetOpponent, countFight, decideKiss, fightOutcome, isTargetReached, KissInput, mayCountFight, parseTarget,
     SeasonTargetPending, SeasonTargetState,
-} from '../../../src/Module/Events/SeasonTarget.pure';
+} from '../../../src/features/seasonTarget/decide';
 
 const pending: SeasonTargetPending = { opponentId: '1000', mojoBefore: 1641, kissBefore: 9, at: 1 };
 

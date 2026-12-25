@@ -43,7 +43,8 @@ import { pathOfAttraction } from "../features/pathOfAttraction/feature";
 import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
-import { SeasonTarget } from "../Module/Events/SeasonTarget";
+import { seasonTarget } from "../features/seasonTarget/feature";
+import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { Harem } from "../Module/harem/Harem";
@@ -130,7 +131,7 @@ function showDoublePenetrationPage(): void {
 
 export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
     // The result of a season target that ended follows the player to every page.
-    SeasonTarget.showResult();
+    seasonTarget.onPage((labelId) => getTextForUI(labelId, "elementText"));
     // The upgrade pages are matched on their path: the mythic one carries no
     // `page` attribute, so it never reaches the switch below. The run is a
     // no-op unless "Upgrade Gear" or "Level-up gear" filled a queue, so this
@@ -168,7 +169,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeason"):
-            SeasonTarget.addButton();
+            seasonTarget.showStartButton(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"),
+                { open: fillHHPopUp, close: maskHHPopUp });
             if (!seasonClaimedHidden)
             {
                 seasonClaimedHidden = true;

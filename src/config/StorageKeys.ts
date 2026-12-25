@@ -300,8 +300,6 @@ export const TK = {
     mouseLastActivity: "Temp_mouseLastActivity",
     // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
     workPause: "Temp_workPause",
-    // A season target runs: the pipeline waits, only season fights (SeasonTarget.ts)
-    seasonTarget: "Temp_seasonTarget",
     // Draws in a row against one labyrinth opponent, and the pause they caused (LabyrinthAuto.ts)
     labyrinthDraws: "Temp_labyrinthDraws",
     // The labyrinth team editor was reloaded because Validate stayed disabled (LabyrinthAuto.ts)

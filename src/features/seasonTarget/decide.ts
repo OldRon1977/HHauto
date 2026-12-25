@@ -1,10 +1,15 @@
-// SeasonTarget.pure.ts -- The season target's decisions, without storage, DOM
-// or clock: which opponent, whether a fight was won, whether to buy a kiss.
-//
-// The impure half (SeasonTarget.ts) reads the page and acts on the answers.
-// Why the target exists and how it is shaped is told there.
-//
-// Used by: SeasonTarget.ts, SeasonTargetRun.ts
+// decide.ts -- the season target's decisions, without storage, DOM or clock:
+// which opponent, whether a fight was won, whether to buy a kiss, how the
+// progress reads. The rules are in README.md.
+
+import type { GetText } from "../../core/feature/GetText";
+
+/** Why a target ends. */
+export type EndReason = 'reached' | 'noKisses' | 'spendOff' | 'reserve' | 'noOpponent' | 'unreadable'
+    | 'left' | 'foreignFight' | 'cancelled';
+
+/** An end the player did not cause; it leaves a result behind. */
+export type ResultReason = Exclude<EndReason, 'left' | 'foreignFight' | 'cancelled'>;
 
 /** Count wins, or count every fight won or lost. */
 export type SeasonTargetMode = 'wins' | 'fights';
@@ -34,7 +39,7 @@ export interface SeasonTargetState {
     suspended?: boolean;
     /** The target has ended for a reason the player did not cause; what is
      *  left is its result, shown until the player dismisses it. */
-    ended?: { reason: string; at: number };
+    ended?: { reason: ResultReason; at: number };
 }
 
 export const SEASON_TARGET_MAX = 999;
@@ -92,6 +97,14 @@ export function targetProgress(state: SeasonTargetState): number {
 
 export function isTargetReached(state: SeasonTargetState): boolean {
     return targetProgress(state) >= state.target;
+}
+
+/** "2/5 wins", for a fights target with the wins behind it. */
+export function describeProgress(state: SeasonTargetState, getText: GetText): string {
+    const unit = getText(state.mode === 'wins' ? 'seasonTargetWins' : 'seasonTargetFights');
+    let text = `${targetProgress(state)}/${state.target} ${unit}`;
+    if (state.mode === 'fights') text += ` (${state.wins} ${getText('seasonTargetWins')})`;
+    return text;
 }
 
 export interface TargetOpponent {
