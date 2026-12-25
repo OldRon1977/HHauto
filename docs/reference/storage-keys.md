@@ -37,6 +37,7 @@ read from the code.
 - `src/core/storage/storageSize.ts` -- how full the two web storages are
 - `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
 - `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
+- `src/features/<name>/state.ts` -- declares the values of one feature, also without constants; `docs/map.md` lists them
 - `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
 
 ### The prefix system
@@ -334,12 +335,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoDailyGoalsCollect` | `Setting_autoDailyGoalsCollect` | `Storage()` | `Setting` | collect goals |
 | `autoDailyGoalsCollectablesList` | `Setting_autoDailyGoalsCollectablesList` | `Storage()` | `Setting` | collectable goals |
 
-### Contest
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoContest` | `Setting_autoContest` | `Storage()` | `Setting` | contest enabled |
-
 ### Paranoia
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -452,7 +447,6 @@ shown in the info panel as "Auto-Mystery").
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `collectAllTimer` | `Setting_collectAllTimer` | `Storage()` | `Setting` | the collection timer |
 | `compactDailyGoals` | `Setting_compactDailyGoals` | `Storage()` | `Setting` | compact goals |
-| `compactEndedContests` | `Setting_compactEndedContests` | `Storage()` | `Setting` | compact contests |
 | `compactMissions` | `Setting_compactMissions` | `Storage()` | `Setting` | compact missions |
 | `compactPowerPlace` | `Setting_compactPowerPlace` | `Storage()` | `Setting` | compact PoP |
 | `invertMissions` | `Setting_invertMissions` | `Storage()` | `Setting` | invert the missions |

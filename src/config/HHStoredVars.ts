@@ -135,11 +135,6 @@ defineState({
     menu: { onNewValue: () => clearTimer('nextClubChampionTime') },
 });
 defineState({
-    key: SK.autoContest, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextContestCollectTime') },
-});
-defineState({ key: SK.compactEndedContests, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
     key: SK.autoExp, kind: "setting", type: numberType, default: 500000000,
     menu: { hasThousandsSeparators: true },
 });

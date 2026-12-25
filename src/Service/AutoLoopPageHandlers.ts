@@ -17,7 +17,7 @@ import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue } from "../core/storage/storage";
-import { checkTimer, getTimer } from "../core/timers/timers";
+import { checkTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
@@ -26,7 +26,7 @@ import { Booster } from "../Module/Booster";
 import { Champion } from "../Module/Champion";
 import { Club } from "../Module/Club";
 import { ClubChampion } from "../Module/ClubChampion";
-import { Contest } from "../Module/Contest";
+import { contest } from "../features/contest/feature";
 import { DailyGoals, DailyGoalsIcon } from "../Module/DailyGoals";
 import { EquipmentGear } from "../Module/EquipmentGear";
 import { DoublePenetration } from "../Module/Events/DoublePenetration";
@@ -274,10 +274,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDContests"):
             DailyGoals.parse = callItOnce(DailyGoals.parse);
             setTimeout(DailyGoals.parse, 500);
-            if (getTimer('nextContestTime') === -1) {
-                Contest.setTimers = callItOnce(Contest.setTimers);
-                Contest.setTimers();
-            }
+            contest.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPoV"):
             if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")

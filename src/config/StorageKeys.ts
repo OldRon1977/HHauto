@@ -181,9 +181,6 @@ export const SK = {
     autoDailyGoalsCollect: "Setting_autoDailyGoalsCollect",
     autoDailyGoalsCollectablesList: "Setting_autoDailyGoalsCollectablesList",
 
-    // Contest
-    autoContest: "Setting_autoContest",
-
     // Paranoia
     paranoia: "Setting_paranoia",
     paranoiaSettings: "Setting_paranoiaSettings",
@@ -260,7 +257,6 @@ export const SK = {
     mousePauseTimeout: "Setting_mousePauseTimeout",
     collectAllTimer: "Setting_collectAllTimer",
     compactDailyGoals: "Setting_compactDailyGoals",
-    compactEndedContests: "Setting_compactEndedContests",
     compactMissions: "Setting_compactMissions",
     compactPowerPlace: "Setting_compactPowerPlace",
     invertMissions: "Setting_invertMissions",

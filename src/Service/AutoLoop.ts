@@ -25,10 +25,10 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { canCollectCompetitionActive, contestWaitEnabled } from "../mechanics/contestWait";
+import { contest } from "../features/contest/feature";
+import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
-import { Contest } from "../Module/Contest";
 import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
@@ -37,7 +37,6 @@ import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
 import { checkAndClosePopup } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { updateData } from "./InfoService";
@@ -229,10 +228,9 @@ export async function autoLoop()
             // block, no contest timer, nothing else navigates until it ends.
             if (!isPostInFlight()) await seasonTarget.tick(ctx);
         } else {
-        if (contestWaitEnabled.read() && checkTimer('nextContestTime')) {
-            Contest.setTimers = callItOnce(Contest.setTimers);
-            ctx.busy = Contest.setTimers();
-        }
+        // undefined is kept as it is: the checks for "busy === false" below
+        // tell it apart from false.
+        if (contest.isTickDue()) ctx.busy = contest.onTick() as boolean;
         ctx.canCollectCompetitionActive = canCollectCompetitionActive();
 
         //if a new event is detected
@@ -252,7 +250,7 @@ export async function autoLoop()
         } else {
         // --- Block pipeline (every action runs here) ---
         // Only trigger the scheduler when nothing else started an action
-        // this tick (Contest.setTimers above can). Without this gate the
+        // this tick (contest.onTick above can). Without this gate the
         // pipeline runs preconditions and step.fn even when the
         // navigation mutex in PageNavigationService will swallow the
         // resulting gotoPage / safeReload call. The gate also prevents

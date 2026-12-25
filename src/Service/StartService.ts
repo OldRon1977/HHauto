@@ -38,7 +38,7 @@ import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { Booster } from "../Module/Booster";
 import { Club } from "../Module/Club";
-import { Contest } from "../Module/Contest";
+import { contest } from "../features/contest/feature";
 import { DailyGoals } from "../Module/DailyGoals";
 import { EventModule } from "../Module/Events/EventModule";
 import { LeagueHelper } from "../Module/League";
@@ -519,7 +519,7 @@ function start() {
     || getPage()==ConfigHelper.getHHScriptVars("pagesIDDailyGoals")
     )
     {
-        Contest.styles();
+        contest.addStyles();
         PlaceOfPower.styles();
         DailyGoals.styles();
         Missions.styles();

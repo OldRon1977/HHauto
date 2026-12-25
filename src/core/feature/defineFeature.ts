@@ -6,6 +6,23 @@
 //
 // A field gets in here with the first feature that needs it, and with the
 // place that reads it. A field nobody reads would look like a working hook.
+import type { ModuleHandlerDescriptor } from "../scheduler/ModuleHandlerDescriptor";
+
+/** A block of the pipeline with a single step. */
+export interface FeatureBlock extends ModuleHandlerDescriptor {
+    /** The block id. Stored in the player's block order: renaming it loses the position. */
+    id: string;
+    /** Cool-down between two runs, in ms. */
+    minIntervalMs: number;
+}
+
+/** A row of the status panel that shows when a timer runs out. */
+export interface TimerRow {
+    /** The id of the label in the language files. */
+    labelId: string;
+    timer: string;
+    isShown: () => boolean;
+}
 
 export interface FeatureDeclaration {
     /** The name of the folder under features/. */
@@ -18,6 +35,22 @@ export interface FeatureDeclaration {
      * that is not named keeps its pattern from config/InputPattern.ts.
      */
     readInputPatterns?: () => Record<string, string>;
+    /** Its place in the default order is in Service/Pipeline.config.ts. */
+    block?: FeatureBlock;
+    /** Whether onTick has to run. Asked on every tick on which the script may act. */
+    isTickDue?: () => boolean;
+    /**
+     * Runs before the blocks, which get their turn only when it does not return
+     * true. The result is the busy state of the tick (AutoLoopContext).
+     */
+    onTick?: () => boolean | undefined;
+    /** Runs on every tick on the feature's own page, also while the script is switched off. */
+    onPage?: () => void;
+    timerRow?: TimerRow;
+    /** Further rows of the status panel as HTML, "" for none. */
+    renderStatusRows?: () => string;
+    /** Runs once per page load, on the pages the styles are for. */
+    addStyles?: () => void;
 }
 
 /** Checks the manifest and returns it with its own type, so that a hook it has is not optional for the caller. */

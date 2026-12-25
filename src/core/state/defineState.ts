@@ -2,11 +2,11 @@
 //
 // Declares one stored value and returns the typed handle to it:
 //
-//   export const contestEnabled = defineState({
-//       key: SK.autoContest, kind: "setting", type: booleanType, default: false,
+//   export const contestCollectEnabled = defineState({
+//       key: "Setting_autoContest", kind: "setting", type: booleanType, default: false,
 //       menu: { onNewValue: () => clearTimer("nextContestCollectTime") },
 //   });
-//   if (contestEnabled.read()) ...
+//   if (contestCollectEnabled.read()) ...
 //
 // The declaration registers the value (stateRegistry.ts), so it cannot be
 // forgotten the way a bare key can. The key is the text in the player's

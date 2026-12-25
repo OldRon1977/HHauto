@@ -24,7 +24,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/s
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { TK } from "../config/StorageKeys";
 
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe1_iM197Xfq2kEKR2jBA64_r28BpOerTlMywVfMEmsvXvDMQ/formResponse';
 const GOOGLE_FORM_ENTRY = 'entry.875507092';
@@ -90,12 +90,14 @@ export class SurveyService {
         lines.push(`Date: ${new Date(nowMs()).toISOString().split('T')[0]}`);
         lines.push(`---`);
 
-        // Iterate all SK keys (user settings only)
-        for (const keyName of Object.keys(SK)) {
-            const storageKey = HHStoredVarPrefixKey + (SK as Record<string, string>)[keyName];
-            const varDef = (HHStoredVars as any)[storageKey];
-            if (!varDef || varDef.HHType !== "Setting") continue;
+        // Sorted, because the order of the registry follows the imports, and
+        // the hash of the export must not change with them.
+        const settingPrefix = HHStoredVarPrefixKey + "Setting_";
+        for (const storageKey of Object.keys(HHStoredVars).sort()) {
+            const varDef = HHStoredVars[storageKey];
+            if (varDef.HHType !== "Setting") continue;
 
+            const keyName = storageKey.slice(settingPrefix.length);
             const currentValue = getStoredValue(storageKey);
             const defaultValue = varDef.default;
             let status: string;

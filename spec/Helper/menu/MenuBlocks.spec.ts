@@ -6,7 +6,8 @@
 // narrower question the pure unit test cannot: are these the right names?
 
 import { HHStoredVarPrefixKey, HHStoredVars } from '../../../src/config/HHStoredVars';
-import { SK } from '../../../src/config/StorageKeys';
+// Declares switches itself; HHStoredVars does not import it for them.
+import '../../../src/features/contest/state';
 import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
 import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
 import { buildTestPorts } from './menuTestPorts';
@@ -29,7 +30,7 @@ describe('menu block definitions', () => {
     const allKeys = () => [...keysOf('data-block'), ...keysOf('data-requires'), ...keysOf('data-options')];
     /** The registry entry behind a switch id; the ids are the setting names. */
     const entryFor = (key: string) =>
-        HHStoredVars[HHStoredVarPrefixKey + (SK as Record<string, string>)[key]];
+        HHStoredVars[`${HHStoredVarPrefixKey}Setting_${key}`];
 
     it('has blocks to mark at all', () => {
         // A refactor that silently dropped every data-block would leave the

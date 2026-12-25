@@ -12,7 +12,7 @@ import { EventModule } from "../Module/Events/EventModule";
 import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { Contest } from "../Module/Contest";
+import { contest } from "../features/contest/feature";
 import { Missions } from "../Module/Missions";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
@@ -38,7 +38,6 @@ import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
-import { readHasContestsData } from "../game/pageData";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../Helper/TimeHelper";
@@ -54,6 +53,7 @@ import { LoveRaid } from "../model/LoveRaid";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
+import type { FeatureBlock } from "../core/feature/defineFeature";
 import { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
 import { ModuleHandlerDescriptor } from "../core/scheduler/ModuleHandlerDescriptor";
 import { shouldRunStandardHandler } from "./AutoLoop.pure";
@@ -194,6 +194,10 @@ function fromDescriptor(
       },
     }],
   };
+}
+
+function fromFeature(block: FeatureBlock): HandlerConfig {
+  return fromDescriptor(block, { minIntervalMs: block.minIntervalMs, handlerName: block.id });
 }
 
 // ---------------------------------------------------------------------------
@@ -567,14 +571,7 @@ const handleLoveRaid = fromDescriptor({
   execute: () => LoveRaidManager.parse(),
 }, { minIntervalMs: 5_000, handlerName: "handleLoveRaid" });
 
-const handleContest = fromDescriptor({
-  name: "Time to get contest rewards.",
-  action: "contest",
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledContest", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoContest) === "true"
-    && (checkTimer('nextContestCollectTime') || readHasContestsData() || Contest.getClaimsButton().length > 0),
-  execute: () => Contest.run(),
-}, { minIntervalMs: 5_000, handlerName: "handleContest" });
+const handleContest = fromFeature(contest.block);
 
 const handleMissions = fromDescriptor({
   name: "Time to do missions.",

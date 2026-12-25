@@ -15,15 +15,16 @@
 //
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
 import { nowMs } from "../core/clock";
+import type { TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../Helper/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { canCollectCompetitionActive, contestWaitEnabled } from "../mechanics/contestWait";
+import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";
-import { Contest } from "../Module/Contest";
+import { contest } from "../features/contest/feature";
 import { DailyGoals } from "../Module/DailyGoals";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
@@ -107,6 +108,10 @@ function isPathRunning(remainingTimer: string): boolean {
     return getTimer(remainingTimer) === -1 || getSecondsLeft(remainingTimer) > 0;
 }
 
+function renderTimerRow(row: TimerRow): string {
+    return row.isShown() ? pInfoRow(getTextForUI(row.labelId, "elementText"), getTimeLeft(row.timer)) : '';
+}
+
 export function updateData() {
     document.querySelectorAll("div#sMenu input[pattern]").forEach(currentInput =>
                                                                   {
@@ -119,8 +124,7 @@ export function updateData() {
     }
     if (getStoredValue(HHStoredVarPrefixKey+SK.showInfo) =="true") // && busy==false // && getPage()==ConfigHelper.getHHScriptVars("pagesIDHome")
     {
-        let contest = '';
-        if (!canCollectCompetitionActive()) contest = " : Wait for contest";
+        const trollSuffix = canCollectCompetitionActive() ? '' : " : Wait for contest";
         var Tegzd='';
         Tegzd+=(getStoredValue(HHStoredVarPrefixKey+SK.master) ==="true"?"<span style='color:LimeGreen'>HH auto ++ ON":"<span style='color:red'>HH auto ++ OFF")+'</span>';
         Tegzd += '<ul>';
@@ -139,12 +143,10 @@ export function updateData() {
         {
             Tegzd += pInfoRow(String(getStoredValue(HHStoredVarPrefixKey+TK.pinfo)), getTimeLeft('paranoiaSwitch'));
         }
-        if (contestWaitEnabled.read()) {
-            Tegzd += Contest.getPinfo();
-        }
+        Tegzd += contest.renderStatusRows();
         if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoTrollBattle) == "true")
         {
-            Tegzd += Troll.getPinfo(contest);
+            Tegzd += Troll.getPinfo(trollSuffix);
         }
         if (ConfigHelper.getHHScriptVars("isEnabledSalary",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSalary) =="true")
         {
@@ -212,10 +214,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoFreeBundles","elementText"), getTimeLeft('nextFreeBundlesCollectTime'));
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledContest",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoContest) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoContestCollect", "elementText"), getTimeLeft('nextContestCollectTime'));
-        }
+        Tegzd += renderTimerRow(contest.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledPowerPlaces",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlaces) =="true")
         {
             Tegzd += pInfoRow(getTextForUI("powerPlacesTitle","elementText"), getTimeLeft('minPowerPlacesTime'));
