@@ -17,7 +17,7 @@ import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
-import { LeagueHelper } from "../Module/League";
+import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { QuestHelper } from "../Module/Quest";
@@ -53,11 +53,11 @@ export class ParanoiaService {
         if (tempNextSwitch !== undefined && getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "true") {
             toNextSwitch = Number((Number(tempNextSwitch) - nowMs()) / 1000);
 
-            if (LeagueHelper.isAutoLeagueActivated()) {
+            if (getStoredValue(HHStoredVarPrefixKey + SK.autoLeagues) === "true" && isFeatureUnlocked('league')) {
                 if (!isSpendingBlocked("challenge")) {
                     maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.challenge.next_refresh_ts'))) / Number(getHHVars('Hero.energies.challenge.seconds_per_point')));
-                    currentEnergy = LeagueHelper.getEnergy();
-                    maxEnergy = LeagueHelper.getEnergyMax();
+                    currentEnergy = readEnergy('challenge');
+                    maxEnergy = readEnergyCap('challenge');
                     totalPointsEndParanoia = currentEnergy + maxPointsDuringParanoia;
                     //if point refreshed during paranoia would go above max
                     if (totalPointsEndParanoia >= maxEnergy) {

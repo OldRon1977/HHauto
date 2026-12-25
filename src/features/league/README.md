@@ -1,18 +1,43 @@
 # League
 
-The opponent list of the leaderboard page: chances on the fight buttons, sorting,
-hiding the beaten opponents, a link to the league team. The fight is in
-`Module/League.ts`.
+The league fight and the opponent list of the leaderboard page: chances on the
+fight buttons, sorting, hiding the beaten opponents, a link to the league team.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the settings of the list, the hiding choice, the stored opponents |
-| `read.ts` | open fights, simulation of an opponent, the stored list |
-| `decide.ts` | the expected league points, the order of the list |
-| `ui.ts` | chances on the fight buttons, the buttons above the list, styles |
+| `state.ts` | the settings, the running session, the hiding choice, the stored opponents |
+| `read.ts` | the fight conditions, the opponents, open fights, simulation, the stored list |
+| `decide.ts` | expected points, order of the list, limits of the leagues, number of fights |
+| `fight.ts` | the way to a fight, the fight, the waiting, the way back |
+| `ui.ts` | chances on the fight buttons, the buttons above the list, the status row, styles |
 | `feature.ts` | the manifest |
 
-The selectors are in `game/leaguePage.ts`.
+The selectors and the fight request are in `game/leaguePage.ts`.
+
+## Fight
+
+- The block has its own energy, so the trolls waiting for theirs does not stop
+  it (#1708).
+- Order on the leaderboard: collect the reward of a finished league, read the
+  opponents, check the limits, fight the first opponent.
+- "Sort by" sets which one is first: the order of the page, the power next to
+  26, or the most expected points. Once one simulation fails, the order of the
+  page counts.
+- Without an open fight it waits until 5 minutes before the end of the league.
+- Above the target league it stops while one fight could reach the points of
+  the first place that goes down. In the target league (not
+  the highest one) it stops while one fight could reach the points of the
+  places that go up; "Allow win" lifts the stop, but then only one fight is
+  made at a time. A stop lasts half an hour, above the target league in the
+  last hour 5 minutes, and lets the script rest.
+- All open fights against the opponent are made at once when the energy above
+  the threshold and the limit allow it.
+- The timer is set before the fight: a few seconds with energy left, else the
+  next point.
+- The block keeps its slot while no timer is set, except on the battle page.
+- A run begins at the run threshold; nothing ends it.
+
+## Opponent list
 
 - Everything is added once per page load, and only while the power calculation
   is switched on. The chances, "Refresh" and "Sort by score" also need the

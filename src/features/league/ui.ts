@@ -1,5 +1,5 @@
-// ui.ts -- what the script adds to the opponent list of the league: the chances
-// on the fight buttons and the buttons above the list.
+// ui.ts -- what the script shows for the league: the chances on the fight
+// buttons, the buttons above the opponent list, the status row.
 
 import { nowMs } from "../../core/clock";
 import type { GetText } from "../../core/feature/defineFeature";
@@ -20,10 +20,24 @@ import {
 } from "../../game/leaguePage";
 import type { KKLeagueOpponent } from "../../game/types/KKLeagueOpponent";
 import type { BDSMSimu } from "../../mechanics/BDSMSimu";
+import { renderEnergyRow } from "../../mechanics/energyRow";
 import { compareScores } from "./decide";
 import type { OpponentList, Score } from "./decide";
-import { countAvailableFights, readOpponentList, saveOpponentList, simulateOpponent } from "./read";
-import { beatenHidden, listPowerCalcEnabled } from "./state";
+import { countAvailableFights, isBoosterMissing, readOpponentList, saveOpponentList, simulateOpponent } from "./read";
+import { beatenHidden, leagueEnabled, listPowerCalcEnabled, runThreshold, threshold } from "./state";
+
+export function renderStatusRow(getText: GetText): string {
+    if (ConfigHelper.getHHScriptVars("isEnabledLeagues", false) !== true || !leagueEnabled.read()) return "";
+
+    return renderEnergyRow({
+        titleId: "autoLeaguesTitle",
+        energy: "challenge",
+        timer: "nextLeaguesTime",
+        threshold: threshold.read(),
+        runThreshold: runThreshold.read(),
+        isBoosterMissing: isBoosterMissing(),
+    }, getText);
+}
 
 // Once per page load, also when a run ends early.
 let isShown = false;

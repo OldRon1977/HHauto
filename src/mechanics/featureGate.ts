@@ -11,7 +11,7 @@
 // The decision itself lives in featureGate.pure.ts; this file resolves the
 // table against ConfigHelper and reads the account state.
 //
-// Used by: League.ts, features/pantheon, potionsPath.ts,
+// Used by: features/league, ParanoiaService.ts, features/pantheon, potionsPath.ts,
 //   features/sultryMysteries, features/pathOfAttraction,
 //   AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts
 //

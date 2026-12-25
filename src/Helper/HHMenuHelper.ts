@@ -26,7 +26,6 @@
 import { SCRIPT_MENU_ICON } from "../core/images";
 import { LABY_DIFFICULTY } from '../Module/LabyrinthDifficulty';
 import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
-import { LEAGUE_SORT } from '../Module/LeagueSortModes';
 import { Troll } from '../Module/Troll';
 import { readTrollRaids } from "../mechanics/loveRaids";
 import { logHHAuto } from "../core/log/log";
@@ -197,9 +196,10 @@ export class HHMenu {
 
     fillLeaguSortMenu() {
         var sortsOptions = <HTMLSelectElement>document.getElementById("autoLeaguesSortMode");
-        sortsOptions.add(this._createHtmlOption(LEAGUE_SORT.DISPLAYED, getTextForUI("autoLeaguesdisplayedOrder", "elementText")));
-        sortsOptions.add(this._createHtmlOption(LEAGUE_SORT.POWER, getTextForUI("autoLeaguesPower", "elementText")));
-        sortsOptions.add(this._createHtmlOption(LEAGUE_SORT.POWERCALC, getTextForUI("autoLeaguesPowerCalc", "elementText")));
+        // Stored is the index: the order is that of SORT_MODE in features/league/decide.ts.
+        sortsOptions.add(this._createHtmlOption('0', getTextForUI("autoLeaguesdisplayedOrder", "elementText")));
+        sortsOptions.add(this._createHtmlOption('1', getTextForUI("autoLeaguesPower", "elementText")));
+        sortsOptions.add(this._createHtmlOption('2', getTextForUI("autoLeaguesPowerCalc", "elementText")));
     }
 
     fillRaidStarsMenu() {

@@ -75,7 +75,7 @@ the query string -- see activities sub-tabs below.
   `pagesIDLabyrinthPoolSelect` are assigned twice in `HHEnvVariables.ts`, with
   the same values. No functional effect.
 - **A typo in a URL name:** the URL constant for LeaguePreBattle is called
-  `pagesURLLeaguPreBattle` (missing "e"). `League.ts` references exactly that
+  `pagesURLLeaguPreBattle` (missing "e"). `game/leaguePage.ts` references exactly that
   typo. When refactoring: correct code and docs everywhere at once, or not at
   all.
 

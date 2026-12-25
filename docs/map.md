@@ -120,12 +120,22 @@ Stored values: none
 
 ## league
 
-Shows the chances against the league opponents and sorts and filters their list.
+Fights in the league, shows the chances against the opponents and sorts and filters their list.
 
-Files: `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+Files: `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |
+| `Setting_autoLeagues` | setting |
+| `Setting_autoLeaguesAllowWinCurrent` | setting |
+| `Setting_autoLeaguesCollect` | setting |
+| `Setting_autoLeaguesBoostedOnly` | setting |
+| `Setting_autoLeaguesRunThreshold` | setting |
+| `Setting_autoLeaguesSelectedIndex` | setting |
+| `Setting_autoLeaguesSortIndex` | setting |
+| `Setting_autoLeaguesThreshold` | setting |
+| `Setting_autoLeaguesSecurityThreshold` | setting |
+| `Temp_LeagueHumanLikeRun` | session |
 | `Setting_leagueListDisplayPowerCalc` | setting |
 | `Setting_autoLeaguesForceOneFight` | setting |
 | `Temp_hideBeatenOppo` | session |

@@ -42,7 +42,7 @@ import { club } from "../features/club/feature";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
-import { LeagueHelper } from "../Module/League";
+import { league } from "../features/league/feature";
 import { Market } from "../Module/Market";
 import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
@@ -393,11 +393,7 @@ function start() {
     // one-time cleanup: remove this line once the release has gone out.
     localStorage.removeItem(HHStoredVarPrefixKey + 'Temp_MainAdventureWorldID');
 
-    if (getStoredValue(HHStoredVarPrefixKey + SK.leagueListDisplayPowerCalc) !== "true" && getStoredValue(HHStoredVarPrefixKey + SK.autoLeaguesSortIndex) !== LeagueHelper.SORT_POWERCALC)
-    {
-        // remove big var not removed from previous version
-        deleteStoredValue(HHStoredVarPrefixKey+TK.LeagueOpponentList);
-    }
+    league.onStart();
 
     $('.redirect.gay').hide();
     $('.redirect.comix').hide();

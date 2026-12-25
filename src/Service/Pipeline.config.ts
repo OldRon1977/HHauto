@@ -7,7 +7,7 @@
 // within the constraints BlockPipeline declares.
 //
 // Used by: BlockPipeline.ts (adapts these entries into Blocks)
-import { LeagueHelper } from "../Module/League";
+import { league } from "../features/league/feature";
 import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
 import { loveRaids } from "../features/loveRaids/feature";
@@ -39,11 +39,10 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
-import { checkTimer, setTimer } from "../core/timers/timers";
+import { checkTimer } from "../core/timers/timers";
 import { chooseEventToVisit } from "../mechanics/eventRegistry";
 import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
-import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
@@ -249,98 +248,7 @@ const handleEventParsing: HandlerConfig = {
   totalTimeoutMs: 20_000,
 };
 
-// ---------------------------------------------------------------------------
-//  Handler: handleLeague
-//  Wraps: LeagueHelper.isTimeToFight() + LeagueHelper.doLeagueBattle()
-// ---------------------------------------------------------------------------
-
-const handleLeague: HandlerConfig = {
-  name: 'handleLeague',
-  // Aligned with the short setTimer('nextLeaguesTime') value used in
-  // LeagueHelper.doLeagueBattle when energy remains after a batch.
-  // A larger block cool-down would silently extend the gap and
-  // defeat the purpose of the short setTimer (the user wants the bot
-  // to chain through all 15 battles, like a human emptying the league
-  // tab in one sitting).
-  minIntervalMs: 2_000,
-  atomic: true,
-  interruptible: 'never',
-  precondition: (ctx) => {
-    // Trigger logic in full -- every gate here, none left inside step.fn:
-    //
-    //   1. League auto-mode active and feature enabled at all?
-    //   2. Bot not currently mid-action on a different module (the
-    //      lastActionPerformed guard, kept out of step.fn so the chain does
-    //      not fire just to log a skip).
-    //   3. Either ready to fight (energy + threshold + booster check) OR
-    //      the cool-down timer has expired and the pInfo display still needs
-    //      a default timer value -- without it pInfo stays on 'No timer',
-    //      because every setTimer path sits behind a fight.
-    //
-    // handleLeague is deliberately NOT gated on trollWaitForEnergy (#1708):
-    // league uses challenge tokens, which have nothing to do with troll
-    // combativity. LeagueHelper.isTimeToFight() already checks challenge
-    // energy and minIntervalMs caps re-entry, so gating on the troll pool
-    // would block league fights the user has the energy for.
-    // handleEventParsing is gated separately -- at a 2 s cadence it is the
-    // one that drives the ping-pong (#1700).
-    if (!LeagueHelper.isAutoLeagueActivated()) return false;
-    const lastAction = ctx.lastActionPerformed;
-    if (lastAction !== 'none' && lastAction !== 'league') return false;
-    return LeagueHelper.isTimeToFight() || checkTimer('nextLeaguesTime');
-  },
-  steps: [
-    {
-      name: 'doLeagueBattleOrTimer',
-      fn: async (ctx): Promise<StepResult> => {
-        try {
-          if (LeagueHelper.isTimeToFight()) {
-            LeagueHelper.doLeagueBattle();
-            ctx.lastActionPerformed = 'league';
-            // Slot-hold (issue #1796): doLeagueBattle arms nextLeaguesTime on
-            // every stop decision (no power, no valid targets, demote guard,
-            // league end). No timer armed means the league session continues
-            // (a navigation home->leaderboard is under way) -- keep the run so
-            // no other block interleaves. checkTimer() is true while NO timer
-            // is pending.
-            //
-            // But NOT on the league-battle result page: there doLeagueBattle is
-            // a no-op that arms no timer, so checkTimer stays true and the hold
-            // would repeat forever, starving handleGenericBattle (later in the
-            // pipeline) which parses the result and navigates on -- the script
-            // then freezes on the result panel after one fight (#1796).
-            // handleSeason excludes its own battle page for the same reason.
-            if (checkTimer('nextLeaguesTime')
-                && ctx.currentPage !== ConfigHelper.getHHScriptVars('pagesIDLeagueBattle')) {
-              return { ok: true, repeat: true };
-            }
-            return { ok: true };
-          }
-          // Fight not possible right now (energy below threshold,
-          // booster missing, etc.). Refresh the cool-down timer so the
-          // pInfo display can show the next refresh time instead of
-          // 'No timer'. Default fallback when the game has not yet
-          // reported a next_refresh_ts is the same 15-17 min window
-          // doLeagueBattle uses for similar idle paths.
-          const next_refresh = Number(getHHVars('Hero.energies.challenge.next_refresh_ts'));
-          if (Number.isFinite(next_refresh) && next_refresh > 0) {
-            setTimer('nextLeaguesTime', randomInterval(next_refresh + 10, next_refresh + 180));
-          } else {
-            setTimer('nextLeaguesTime', randomInterval(15 * 60, 17 * 60));
-          }
-          return { ok: true };
-        } catch (err) {
-          return { ok: false, reason: String(err), retryable: true };
-        }
-      },
-      timeoutMs: 25_000,
-    },
-  ],
-  onFailure: async (_ctx, failedStep: string, reason: string): Promise<void> => {
-    logHHAuto('[Pipeline] handleLeague failed at ' + failedStep + ': ' + reason);
-  },
-  totalTimeoutMs: 30_000,
-};
+const handleLeague = fromFeature(league.block);
 
 // ---------------------------------------------------------------------------
 //  Handler: handleShop

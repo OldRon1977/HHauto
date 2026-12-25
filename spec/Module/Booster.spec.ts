@@ -58,6 +58,7 @@ describe("Booster", function() {
       expect(Booster.needBoosterStatusFromStore()).toBeTruthy();
     });
     it("autoLeaguesBoosted", function() {
+      require("../../src/features/league/state");
       localStorage.setItem(HHStoredVarPrefixKey+"Setting_autoLeaguesBoostedOnly", 'true');
       expect(Booster.needBoosterStatusFromStore()).toBeTruthy();
     });

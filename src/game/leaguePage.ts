@@ -1,4 +1,106 @@
-// leaguePage.ts -- the elements of the leaderboard page (leagues.html).
+// leaguePage.ts -- the elements of the leaderboard page (leagues.html), its
+// data, its address and the fight request.
+
+import { getHHAjax } from "./ajax";
+import { ConfigHelper } from "./ConfigHelper";
+import { getHHVars } from "./gameVars";
+import { addNutakuSession } from "./PageNavigationService";
+import { convertTimeToInt } from "./timerText";
+import type { KKLeagueOpponent } from "./types/KKLeagueOpponent";
+import { queryStringGetParam } from "./UrlHelper";
+
+const LEAGUE_ROWS = '.data-list .data-row.body-row';
+
+/** Seconds until the league ends, -1 when the page does not say. */
+export function readSecondsToLeagueEnd(): number {
+    const text = $('#leagues .league_end_in .timer span[rel="expires"]').text();
+    return text.length > 0 ? Number(convertTimeToInt(text)) : -1;
+}
+
+export function findRewardClaimButton(): JQuery<HTMLElement> {
+    return $('#leagues .forced_info button[rel="claim"]');
+}
+
+export function hasForcedInfo(): boolean {
+    return $('#leagues .forced_info').length > 0;
+}
+
+/** The players of the list, the hero included. */
+export function countLeagueRows(): number {
+    return $(LEAGUE_ROWS).length;
+}
+
+export function countRowLinks(): number {
+    return $(LEAGUE_ROWS + ' a').length;
+}
+
+/** The rows with a link to a fight: the id the link names and the name. */
+export function readOpponentRows(): { opponentId: string, nickname: string }[] {
+    return $(LEAGUE_ROWS).toArray().flatMap((row) => {
+        const link = $('a', $(row));
+        if (link.length === 0) return [];
+        const search = new URL(link.attr("href") as string, window.location.origin).search;
+        return [{
+            opponentId: queryStringGetParam(search, 'id_opponent') as string,
+            nickname: $('.nickname', $(row)).text(),
+        }];
+    });
+}
+
+export function readOwnPlace(): number {
+    return Number($(LEAGUE_ROWS + '.player-row .data-column[column="place"]').text());
+}
+
+function readPoints(column: JQuery<HTMLElement>): number {
+    return Number(column.text().replace(/\D/g, ''));
+}
+
+export function readOwnPoints(): number {
+    return readPoints($(LEAGUE_ROWS + '.player-row .data-column[column="player_league_points"]'));
+}
+
+/** The league points on a place, 0 when nobody is there. */
+export function readPointsAtPlace(place: number): number {
+    const cell = $(LEAGUE_ROWS + " .data-column[column='place']").filter(function () {
+        return Number($(this).text().trim()) === place;
+    });
+    return cell.length > 0 ? readPoints($(".data-column[column='player_league_points']", cell.parent())) : 0;
+}
+
+/** How many leagues there are. */
+export function countLeagues(): number {
+    return $("div.tier_icons img").length;
+}
+
+export function isNarrowScreen(): boolean {
+    return screen.width < 1026;
+}
+
+/** What the page's data says about the players of the league. */
+export function readPageOpponents(): KKLeagueOpponent[] | undefined {
+    return getHHVars("opponents_list") ?? undefined;
+}
+
+/** Gives the address of the page before a fight, as if the fight was started from there. */
+export function showPreBattleAddress(opponentId: number | string): void {
+    const address = ConfigHelper.getHHScriptVars("pagesURLLeaguPreBattle") + '?id_opponent=' + opponentId;
+    window.history.replaceState(null, '', addNutakuSession(address) as string);
+}
+
+export function showLeaderboardAddress(): void {
+    window.history.replaceState(null, '', addNutakuSession(ConfigHelper.getHHScriptVars("pagesURLLeaderboard")) as string);
+}
+
+/** Fights the opponent several times in one request. */
+export function sendFights(opponentId: number | string, count: number,
+    onDone: (data: { hero_changes: Record<string, unknown> }) => void): void {
+    const params = addNutakuSession({
+        action: "do_battles_leagues",
+        id_opponent: opponentId,
+        number_of_battles: count,
+    });
+    getHHAjax()!(params, onDone);
+}
 
 /**
  * Link to the team page for the league team.

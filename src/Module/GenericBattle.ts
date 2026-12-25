@@ -22,6 +22,7 @@ import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { readTrollRaids } from "../mechanics/loveRaids";
 import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
+import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { season } from "../features/season/feature";
 
@@ -38,10 +39,9 @@ export class GenericBattle {
             || getPage() === ConfigHelper.getHHScriptVars("pagesIDLabyrinthBattle") )
         {
             logHHAuto("On battle page.");
-            if (getPage() === ConfigHelper.getHHScriptVars("pagesIDLeagueBattle") && getStoredValue(HHStoredVarPrefixKey+SK.autoLeagues) === "true")
+            if (getPage() === ConfigHelper.getHHScriptVars("pagesIDLeagueBattle"))
             {
-                logHHAuto("Reloading after league fight.");
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDLeaderboard"),{},randomInterval(4000,5000));
+                league.leaveBattlePage();
             }
             else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDTrollBattle") )
             {

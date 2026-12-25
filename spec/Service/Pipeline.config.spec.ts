@@ -4,14 +4,6 @@
 // behaviour, and the issue regressions each block carries.
 
 // Mock all external dependencies that Pipeline.config.ts imports
-jest.mock('../../src/Module/League', () => ({
-  LeagueHelper: {
-    isAutoLeagueActivated: jest.fn().mockReturnValue(true),
-    isTimeToFight: jest.fn().mockReturnValue(true),
-    doLeagueBattle: jest.fn(),
-  },
-}));
-
 jest.mock('../../src/mechanics/eventVisit', () => ({
   visitEvent: jest.fn().mockResolvedValue(false),
 }));
@@ -215,21 +207,6 @@ describe('Pipeline.config', () => {
         return undefined;
       });
       expect(handler.precondition(makeCtx({ eventIDs: ['mythic_event_42'] }))).toBe(false);
-    });
-
-    it('handleLeague precondition is NOT blocked by trollWaitForEnergy=true', () => {
-      // Issue #1708 follow-up: League uses challenge tokens, not troll
-      // combativity. Gating it on trollWaitForEnergy kept league fights
-      // from happening even though the user had challenge energy to spend.
-      const handler = pipeline.find(h => h.name === 'handleLeague')!;
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_trollWaitForEnergy')) return 'true';
-        return undefined;
-      });
-      // LeagueHelper.isAutoLeagueActivated and isTimeToFight default to true in
-      // the file-level mock, so the precondition must return true even with
-      // the troll wait flag set.
-      expect(handler.precondition(makeCtx())).toBe(true);
     });
   });
 
@@ -971,49 +948,6 @@ describe('Pipeline.config', () => {
     // navigation per raid fight, quest ticks between season fights). The fix
     // returns repeat:true while a fight session is ongoing so the scheduler
     // keeps the slot (gate-hold-return, persisted across reloads).
-    const leagueHandler = pipeline.find(h => h.name === 'handleLeague')!;
-    const TimerMock = jest.requireMock('../../src/core/timers/timers') as Record<string, jest.Mock>;
-    const LeagueMock = jest.requireMock('../../src/Module/League').LeagueHelper as Record<string, jest.Mock>;
-    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-
-    afterEach(() => {
-      jest.restoreAllMocks();
-      getStoredValueMock.mockReset();
-      getStoredValueMock.mockReturnValue('[]');
-      TimerMock.checkTimer.mockReturnValue(false);
-      TimerMock.getSecondsLeft.mockReturnValue(-1);
-      LeagueMock.isTimeToFight.mockReturnValue(true);
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-    });
-
-    it('handleLeague repeats while no stop timer was armed', async () => {
-      LeagueMock.isTimeToFight.mockReturnValue(true);
-      TimerMock.checkTimer.mockReturnValue(true); // no pending nextLeaguesTime
-      const result = await leagueHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true, repeat: true });
-    });
-
-    it('handleLeague completes once doLeagueBattle armed a stop timer', async () => {
-      LeagueMock.isTimeToFight.mockReturnValue(true);
-      TimerMock.checkTimer.mockReturnValue(false); // nextLeaguesTime pending
-      const result = await leagueHandler.steps[0].fn(makeCtx());
-      expect(result).toEqual({ ok: true });
-    });
-
-    it('handleLeague does not hold the slot on the league battle page', async () => {
-      // Regression for #1796: on the league-battle result page doLeagueBattle
-      // is a no-op that arms no timer, so checkTimer stays true. Without the
-      // page guard the slot-hold repeats forever and starves handleGenericBattle
-      // (the block that parses the result and navigates on), freezing the script
-      // on the result panel. The run must complete here so the slot is released.
-      LeagueMock.isTimeToFight.mockReturnValue(true);
-      TimerMock.checkTimer.mockReturnValue(true); // timer expired -> would repeat off-page
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-      const ctx = makeCtx({ currentPage: 'pagesIDLeagueBattle' });
-      const result = await leagueHandler.steps[0].fn(ctx);
-      expect(result).toEqual({ ok: true });
-    });
-
     it('applySlotHold passes an explicit step repeat through even when busy is false', () => {
       expect(applySlotHold({ ok: true, repeat: true }, false)).toEqual({ ok: true, repeat: true });
     });

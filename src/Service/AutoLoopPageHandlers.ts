@@ -51,7 +51,7 @@ import { season } from "../features/season/feature";
 import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
 import { Labyrinth } from "../Module/Labyrinth";
-import { LeagueHelper } from "../Module/League";
+import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { Pachinko } from "../Module/Pachinko";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { Shop } from "../Module/Shop";
@@ -152,7 +152,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             // selection against the open opponents reads this snapshot on the
             // edit-team page, where opponents_list does not exist.
             if (!opponentSnapshotTaken) {
-                opponentSnapshotTaken = captureOpponentSnapshot(LeagueHelper.getLeagueEndTime());
+                opponentSnapshotTaken = captureOpponentSnapshot(readSecondsToLeagueEnd());
             }
             if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true")
             {

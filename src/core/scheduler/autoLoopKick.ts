@@ -17,7 +17,7 @@
 // the storage read that supplies the delay, which is why the delay is the
 // caller's to pass.
 //
-// Used by: autoLoopResume.ts, League.ts, Quest.ts, TeamSelectionPopup.ts,
+// Used by: autoLoopResume.ts, features/league, Quest.ts, TeamSelectionPopup.ts,
 //   TeamGear.ts, features/seasonTarget, WorkPause.ts, HeroActions.ts; wired in
 //   index.ts
 

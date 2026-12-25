@@ -41,7 +41,7 @@ import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
 import { Labyrinth } from "../Module/Labyrinth";
-import { LeagueHelper } from "../Module/League";
+import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
@@ -154,10 +154,7 @@ export function updateData() {
         Tegzd += renderTimerRow(season.timerRow);
         Tegzd += pentaDrill.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(pentaDrill.timerRow);
-        if (ConfigHelper.getHHScriptVars('isEnabledLeagues',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoLeagues) =="true")
-        {
-            Tegzd += LeagueHelper.getPinfo();
-        }
+        Tegzd += league.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(champion.timerRow);
         Tegzd += renderTimerRow(clubChampion.timerRow);
         Tegzd += pantheon.renderStatusRows(getLabelText);

@@ -136,28 +136,6 @@ defineState({
         },
     },
 });
-defineState({
-    key: SK.autoLeagues, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextLeaguesTime') },
-});
-defineState({ key: SK.autoLeaguesAllowWinCurrent, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoLeaguesCollect, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoLeaguesBoostedOnly, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoLeaguesRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({
-    key: SK.autoLeaguesSelectedIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
-    menu: { control: "selectedIndex", elementId: "autoLeaguesSelector" },
-});
-defineState({
-    key: SK.autoLeaguesSortIndex, kind: "setting", type: numberType, default: 1, isValid: /^[0-9]$/,
-    menu: {
-        control: "selectedIndex",
-        elementId: "autoLeaguesSortMode",
-        onNewValue: () => deleteStoredValue(HHStoredVarPrefixKey + TK.LeagueOpponentList),
-    },
-});
-defineState({ key: SK.autoLeaguesThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoLeaguesSecurityThreshold, kind: "setting", type: numberType, default: 40, menu: {} });
 defineState({ key: SK.compactPowerPlace, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoPowerPlaces, kind: "setting", type: booleanType, default: false,
@@ -423,7 +401,6 @@ defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType 
 defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
 defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
 defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });
-defineState({ key: TK.LeagueHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });

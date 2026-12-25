@@ -31,7 +31,6 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
-import { LeagueHelper } from "../Module/League";
 import { readEnergy } from "../game/HeroHelper";
 import { QuestHelper } from "../Module/Quest";
 import { Troll } from "../Module/Troll";
@@ -88,7 +87,7 @@ function CheckSpentPoints()
     }
     if (ConfigHelper.getHHScriptVars('isEnabledLeagues',false))
     {
-        newValues['challenge']=LeagueHelper.getEnergy();
+        newValues['challenge']=readEnergy('challenge');
     }
     if (ConfigHelper.getHHScriptVars('isEnabledPantheon',false))
     {

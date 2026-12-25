@@ -1,18 +1,95 @@
-// read.ts -- the open fights against an opponent, their simulation and the
-// stored list of simulated opponents.
+// read.ts -- what the fight depends on, the opponents of the page, the open
+// fights against one, their simulation and the stored list of simulated
+// opponents.
 
 import { nowMs } from "../../core/clock";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
+import { NumberHelper } from "../../core/NumberHelper";
+import { checkTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
+import { HeroHelper, readEnergy } from "../../game/HeroHelper";
+import { countLeagueRows, countRowLinks, readOpponentRows, readPageOpponents } from "../../game/leaguePage";
 import type { KKLeagueOpponent } from "../../game/types/KKLeagueOpponent";
 import { calculateBattleProbabilities, createBattlePlayers } from "../../mechanics/battleSimulation";
 import type { BDSMSimu } from "../../mechanics/BDSMSimu";
-import { calculateExpectedPoints } from "./decide";
-import type { OpponentList } from "./decide";
-import { oneFightEnabled, storedOpponents } from "./state";
+import type { EnergyFightConditions } from "../../mechanics/energyFight";
+import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
+import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
+import { calculateExpectedPoints, orderOpponents, SORT_MODE } from "./decide";
+import type { LeagueOpponent, OpponentList } from "./decide";
+import {
+    boostedOnlyEnabled, isRunOngoing, oneFightEnabled, runThreshold, sortMode, storedOpponents, threshold,
+} from "./state";
 
-export function countAvailableFights(opponent: KKLeagueOpponent): number {
+export function isBoosterMissing(): boolean {
+    return boostedOnlyEnabled.read() && !isAnyNormalBoosterActive();
+}
+
+export function readFightConditions(): EnergyFightConditions {
+    return {
+        energy: readEnergy("challenge"),
+        threshold: threshold.read(),
+        runThreshold: runThreshold.read(),
+        isRunOngoing: isRunOngoing.read() === true,
+        isTimerExpired: checkTimer("nextLeaguesTime"),
+        plannedSpending: readPlannedSpending("challenge"),
+        isBoosterMissing: isBoosterMissing(),
+    };
+}
+
+function findHeroFighter(pageOpponents: KKLeagueOpponent[] | undefined): unknown {
+    const heroFighter = pageOpponents?.find((el) => el.player.id_fighter == HeroHelper.getPlayerId())?.player;
+    if (!heroFighter) logHHAuto('Error, falback to not use powercalc');
+    return heroFighter;
+}
+
+/**
+ * The opponents of the page with an open fight, in the order the player has
+ * chosen. With the calculated points the stored list is used and written anew.
+ * Throws when an opponent is neither stored nor in the page's data.
+ */
+export function readOpponents(): LeagueOpponent[] {
+    const sort = sortMode.read();
+    if (debugEnabled.read()) logHHAuto(`Sorting method: ${sort}`);
+    logHHAuto('Number of player in league:' + countLeagueRows() + '. Number of opponent not fought in league:' + countRowLinks());
+
+    const isCalculated = sort === SORT_MODE.calculated;
+    const stored = isCalculated ? readOpponentList() : undefined;
+    const pageOpponents = readPageOpponents();
+    const heroFighter = isCalculated ? findHeroFighter(pageOpponents) : undefined;
+    let canSimulate = !!heroFighter;
+
+    const opponents = readOpponentRows().map(({ opponentId, nickname }): LeagueOpponent => {
+        // As texts: the link gives a text, the chances on the buttons store a number.
+        const known = stored?.opponentsList.find((el) => String(el.opponent_id) === opponentId);
+        if (known) return known;
+
+        const opponent = pageOpponents?.find((el) => String(el.player.id_fighter) === opponentId);
+        if (!opponent) throw new Error(`Opponent ${opponentId} is not in the page's data`);
+        let simu = {} as BDSMSimu;
+        let simuPoints = 0;
+        if (canSimulate) {
+            try {
+                simu = simulateOpponent(heroFighter, opponent);
+                simuPoints = Number(NumberHelper.nRounding(simu.expectedValue, 1, -1));
+            } catch {
+                logHHAuto("Error in simu for oppo " + opponentId + ", falback to not use powercalc");
+                canSimulate = false;
+            }
+        }
+        return { opponent_id: opponentId, nickname, power: opponent.power, simuPoints, simu };
+    });
+
+    const ordered = orderOpponents(opponents, canSimulate ? "points" : sort === SORT_MODE.power ? "power" : "page");
+    if (stored) {
+        logHHAuto('Save opponent list for later');
+        saveOpponentList({ expirationDate: stored.expirationDate, opponentsList: ordered });
+    }
+    return ordered;
+}
+
+export function countAvailableFights(opponent: KKLeagueOpponent | undefined): number {
     if (!opponent) return 0;
     if (oneFightEnabled.read()) return 1;
     // The JSON still carries match_history (a record keyed by id_fighter);

@@ -60,15 +60,7 @@ export const SK = {
 
     // League
     autoLeagues: "Setting_autoLeagues",
-    autoLeaguesCollect: "Setting_autoLeaguesCollect",
-    autoLeaguesThreshold: "Setting_autoLeaguesThreshold",
-    autoLeaguesSecurityThreshold: "Setting_autoLeaguesSecurityThreshold",
-    autoLeaguesRunThreshold: "Setting_autoLeaguesRunThreshold",
     autoLeaguesBoostedOnly: "Setting_autoLeaguesBoostedOnly",
-    autoLeaguesSelectedIndex: "Setting_autoLeaguesSelectedIndex",
-    autoLeaguesSortIndex: "Setting_autoLeaguesSortIndex",
-    autoLeaguesAllowWinCurrent: "Setting_autoLeaguesAllowWinCurrent",
-    leagueListDisplayPowerCalc: "Setting_leagueListDisplayPowerCalc",
 
     // Season
     autoSeason: "Setting_autoSeason",
@@ -263,7 +255,6 @@ export const TK = {
     raidGirls: "Temp_raidGirls",
 
     // League
-    LeagueHumanLikeRun: "Temp_LeagueHumanLikeRun",
     LeagueOpponentList: "Temp_LeagueOpponentList",
 
     // Place of Power
