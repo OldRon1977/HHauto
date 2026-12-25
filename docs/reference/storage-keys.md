@@ -381,12 +381,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoPoACollect` | `Setting_autoPoACollect` | `Storage()` | `Setting` | collect Path of Attraction |
 | `autoPoACollectAll` | `Setting_autoPoACollectAll` | `Storage()` | `Setting` | PoA all |
 | `autoPoACollectablesList` | `Setting_autoPoACollectablesList` | `Storage()` | `Setting` | PoA items |
-| `autoPoGCollect` | `Setting_autoPoGCollect` | `Storage()` | `Setting` | collect Path of Glory |
-| `autoPoGCollectAll` | `Setting_autoPoGCollectAll` | `Storage()` | `Setting` | PoG all |
-| `autoPoGCollectablesList` | `Setting_autoPoGCollectablesList` | `Storage()` | `Setting` | PoG items |
-| `autoPoVCollect` | `Setting_autoPoVCollect` | `Storage()` | `Setting` | collect Path of Valor |
-| `autoPoVCollectAll` | `Setting_autoPoVCollectAll` | `Storage()` | `Setting` | PoV all |
-| `autoPoVCollectablesList` | `Setting_autoPoVCollectablesList` | `Storage()` | `Setting` | PoV items |
 
 ### Love Raid
 
@@ -584,8 +578,6 @@ shown in the info panel as "Auto-Mystery").
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `PoAEndDate` | `Temp_PoAEndDate` | `localStorage` | `Temp` | the PoA end |
-| `PoGEndDate` | `Temp_PoGEndDate` | `localStorage` | `Temp` | the PoG end |
-| `PoVEndDate` | `Temp_PoVEndDate` | `localStorage` | `Temp` | the PoV end |
 
 ### Paranoia
 

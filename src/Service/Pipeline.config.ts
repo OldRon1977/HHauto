@@ -33,8 +33,8 @@ import { QuestHelper } from "../Module/Quest";
 import { Season } from "../Module/Events/Season";
 import { SultryMysteries } from "../Module/Events/SultryMysteries";
 import { PentaDrill } from "../Module/PentaDrill";
-import { PathOfValue } from "../Module/Events/PathOfValue";
-import { PathOfGlory } from "../Module/Events/PathOfGlory";
+import { pathOfValor } from "../features/pathOfValor/feature";
+import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { BossBang } from "../Module/Events/BossBang";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
@@ -1590,71 +1590,9 @@ const handleSeasonalEventCollect: HandlerConfig = {
   }],
 };
 
-const handlePoVCollect: HandlerConfig = {
-  name: 'handlePoVCollect',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!PathOfValue.isEnabled()) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pov') return false;
-    const collectGate = checkTimer('nextPoVCollectTime')
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoPoVCollect) === 'true'
-      && ctx.canCollectCompetitionActive;
-    const collectAllGate = getStoredValue(HHStoredVarPrefixKey + SK.autoPoVCollectAll) === 'true'
-      && checkTimer('nextPoVCollectAllTime')
-      && (getTimer('PoVRemainingTime') === -1 || getSecondsLeft('PoVRemainingTime') < getLimitTimeBeforeEnd());
-    return collectGate || collectAllGate;
-  },
-  steps: [{
-    name: 'collectPoV',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to go and check Path of Valor for collecting reward.');
-        ctx.busy = PathOfValue.goAndCollect();
-        ctx.lastActionPerformed = 'pov';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePoVCollect = fromFeature(pathOfValor.block);
 
-const handlePoGCollect: HandlerConfig = {
-  name: 'handlePoGCollect',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!PathOfGlory.isEnabled()) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pog') return false;
-    const collectGate = checkTimer('nextPoGCollectTime')
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoPoGCollect) === 'true'
-      && ctx.canCollectCompetitionActive;
-    const collectAllGate = getStoredValue(HHStoredVarPrefixKey + SK.autoPoGCollectAll) === 'true'
-      && checkTimer('nextPoGCollectAllTime')
-      && (getTimer('PoGRemainingTime') === -1 || getSecondsLeft('PoGRemainingTime') < getLimitTimeBeforeEnd());
-    return collectGate || collectAllGate;
-  },
-  steps: [{
-    name: 'collectPoG',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to go and check Path of Glory for collecting reward.');
-        ctx.busy = PathOfGlory.goAndCollect();
-        ctx.lastActionPerformed = 'pog';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePoGCollect = fromFeature(pathOfGlory.block);
 
 const handleSalary: HandlerConfig = {
   name: 'handleSalary',

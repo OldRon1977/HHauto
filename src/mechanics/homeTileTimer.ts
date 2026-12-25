@@ -1,6 +1,6 @@
 // homeTileTimer.ts -- the time left of an event, on its tile of the home page.
 //
-// Used by: PathOfValue.ts, PathOfGlory.ts, Season.ts
+// Used by: potionsPath.ts, Season.ts
 
 import { nowMs } from "../core/clock";
 import { getTimer, setTimer } from "../core/timers/timers";

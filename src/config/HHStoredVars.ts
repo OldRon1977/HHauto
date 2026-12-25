@@ -504,28 +504,6 @@ defineState({
 defineState({ key: SK.autoSeasonalEventCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoSeasonalEventCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({
-    key: SK.autoPoVCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoPoVCollectablesList);
-            clearTimer('nextPoVCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoPoVCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPoVCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({
-    key: SK.autoPoGCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoPoGCollectablesList);
-            clearTimer('nextPoGCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoPoGCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPoGCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({
     key: SK.autoPoACollect, kind: "setting", type: booleanType, default: false,
     menu: {
         onSwitchedOn: () => {
@@ -642,8 +620,6 @@ defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-export const povEndAtSeconds = defineState({ key: TK.PoVEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-export const pogEndAtSeconds = defineState({ key: TK.PoGEndDate, kind: "cache", type: numberType, storage: "localStorage" });
 // The manual collect-all of Path of Attraction and Lively Scene goes on
 // after each claim's reload. These two live in localStorage, so a sweep
 // started in one tab also carries on in another and after a browser restart;

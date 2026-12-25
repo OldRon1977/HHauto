@@ -79,3 +79,29 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoPantheonRunThreshold` | setting |
 | `Setting_autoPantheonBoostedOnly` | setting |
 | `Temp_PantheonHumanLikeRun` | session |
+
+## pathOfGlory
+
+Collects the rewards of Path of Glory.
+
+Files: `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPoGCollect` | setting |
+| `Setting_autoPoGCollectAll` | setting |
+| `Setting_autoPoGCollectablesList` | setting |
+| `Temp_PoGEndDate` | cache |
+
+## pathOfValor
+
+Collects the rewards of Path of Valor.
+
+Files: `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPoVCollect` | setting |
+| `Setting_autoPoVCollectAll` | setting |
+| `Setting_autoPoVCollectablesList` | setting |
+| `Temp_PoVEndDate` | cache |

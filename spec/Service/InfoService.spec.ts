@@ -63,7 +63,7 @@ describe("InfoService: event rows only while the event runs", function () {
     });
 
     it("hides the path of valor row once its end has passed, and keeps it while the end is unknown", function () {
-        setting(SK.autoPoVCollectAll, 'true');
+        setting('Setting_autoPoVCollectAll', 'true');
         setTimer('nextPoVCollectAllTime', 3600);
         const label = getTextForUI("pinfoPoVCollect", "elementText");
 

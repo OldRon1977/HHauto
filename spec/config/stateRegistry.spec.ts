@@ -18,6 +18,8 @@ import "../../src/features/contest/state";
 import "../../src/features/dailyGoals/state";
 import "../../src/features/missions/state";
 import "../../src/features/pantheon/state";
+import "../../src/features/pathOfGlory/state";
+import "../../src/features/pathOfValor/state";
 import "../../src/game/HeroHelper";
 import "../../src/game/PageHelper";
 import "../../src/game/PageNavigationService";

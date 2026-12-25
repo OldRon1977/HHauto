@@ -2,6 +2,8 @@
 // Path of Glory (path-of-glory.html). The game draws both with the same markup
 // (potions_paths.js); only the id of the container differs.
 
+import { ConfigHelper } from "./ConfigHelper";
+
 export type PotionsPathTab = "pov_tab_container" | "pog_tab_container";
 
 /** Where the game says whether the pass is owned. The pass+ includes the pass. */
@@ -29,6 +31,11 @@ export function findTiersToClaim(tab: PotionsPathTab): HTMLElement[] {
 
 export function findTierClaimButton(tier: HTMLElement): HTMLElement {
     return $("button[rel='claim']", tier)[0];
+}
+
+/** The button that claims every reward at once. */
+export function findClaimAllButtons(): JQuery<HTMLElement> {
+    return $(ConfigHelper.getHHScriptVars("selectorClaimAllRewards"));
 }
 
 /** The tiers with a reward to claim, on whichever of the two pages is open. */

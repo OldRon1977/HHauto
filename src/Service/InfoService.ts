@@ -23,12 +23,14 @@ import { getPage } from "../game/PageHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
-import { getSecondsLeft, getTimer } from "../core/timers/timers";
+import { getTimer } from "../core/timers/timers";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { pantheon } from "../features/pantheon/feature";
+import { pathOfGlory } from "../features/pathOfGlory/feature";
+import { pathOfValor } from "../features/pathOfValor/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
 import { Season } from "../Module/Events/Season";
@@ -103,11 +105,6 @@ export function isBossBangRunning(): boolean {
     const eventList = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.eventsList, {});
     return Object.values(eventList).some(event => event?.type === 'bossBang' && !event.isCompleted
         && !(Number(event.seconds_before_end) < nowMs()));
-}
-// PoV / PoG: their end is known once their page was read; an unknown end
-// counts as running.
-function isPathRunning(remainingTimer: string): boolean {
-    return getTimer(remainingTimer) === -1 || getSecondsLeft(remainingTimer) > 0;
 }
 
 const getLabelText: GetText = (labelId) => getTextForUI(labelId, "elementText");
@@ -246,14 +243,8 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoSeasonalEvent","elementText"), getTimeLeft('nextSeasonalEventCollectAllTime'));
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledPoV",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPoVCollectAll) === "true" && getTimer('nextPoVCollectAllTime') !== -1 && isPathRunning('PoVRemainingTime'))
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoPoVCollect","elementText"), getTimeLeft('nextPoVCollectAllTime'));
-        }
-        if (ConfigHelper.getHHScriptVars("isEnabledPoG",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPoGCollectAll) === "true" && getTimer('nextPoGCollectAllTime') !== -1 && isPathRunning('PoGRemainingTime'))
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoPoGCollect","elementText"), getTimeLeft('nextPoGCollectAllTime'));
-        }
+        Tegzd += renderTimerRow(pathOfValor.timerRow);
+        Tegzd += renderTimerRow(pathOfGlory.timerRow);
         if (getStoredValue(HHStoredVarPrefixKey+TK.haveAff))
         {
             Tegzd += pInfoRow(getTextForUI("pinfoAffOwned","elementText"), NumberHelper.add1000sSeparator(getStoredValue(HHStoredVarPrefixKey+TK.haveAff)));

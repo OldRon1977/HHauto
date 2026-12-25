@@ -1,5 +1,5 @@
-import { PathOfGlory } from "../../../src/Module/Events/PathOfGlory";
-import { PathOfValue } from "../../../src/Module/Events/PathOfValue";
+import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
+import { pathOfValor } from "../../../src/features/pathOfValor/feature";
 import { Season } from "../../../src/Module/Events/Season";
 import { SeasonalEvent } from "../../../src/Module/Events/Seasonal";
 import { PentaDrill } from "../../../src/Module/PentaDrill";
@@ -48,24 +48,24 @@ const MODULES: ModuleUnderTest[] = [
     {
         label: 'Path of Valor',
         page: 'pagesIDPoV',
-        run: () => PathOfValue.goAndCollect(),
+        run: () => pathOfValor.block.execute(),
         remainingTimer: 'PoVRemainingTime',
         collectTimer: 'nextPoVCollectTime',
         collectAllTimer: 'nextPoVCollectAllTime',
-        collectSetting: SK.autoPoVCollect,
-        collectAllSetting: SK.autoPoVCollectAll,
+        collectSetting: 'Setting_autoPoVCollect',
+        collectAllSetting: 'Setting_autoPoVCollectAll',
         nothingLog: 'No Path of Valor reward to collect.',
         sweepLog: 'Going to collect all POV item at once.',
     },
     {
         label: 'Path of Glory',
         page: 'pagesIDPoG',
-        run: () => PathOfGlory.goAndCollect(),
+        run: () => pathOfGlory.block.execute(),
         remainingTimer: 'PoGRemainingTime',
         collectTimer: 'nextPoGCollectTime',
         collectAllTimer: 'nextPoGCollectAllTime',
-        collectSetting: SK.autoPoGCollect,
-        collectAllSetting: SK.autoPoGCollectAll,
+        collectSetting: 'Setting_autoPoGCollect',
+        collectAllSetting: 'Setting_autoPoGCollectAll',
         nothingLog: 'No Path of Glory reward to collect.',
         sweepLog: 'Going to collect all POG item at once.',
     },

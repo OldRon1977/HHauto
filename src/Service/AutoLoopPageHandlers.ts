@@ -34,8 +34,8 @@ import { EventModule } from "../Module/Events/EventModule";
 import { LivelyScene } from "../Module/Events/LivelyScene";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { PathOfAttraction } from "../Module/Events/PathOfAttraction";
-import { PathOfGlory } from "../Module/Events/PathOfGlory";
-import { PathOfValue } from "../Module/Events/PathOfValue";
+import { pathOfGlory } from "../features/pathOfGlory/feature";
+import { pathOfValor } from "../features/pathOfValor/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
@@ -218,8 +218,8 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHome"):
             setTimeout(Season.displayRemainingTime,500);
-            setTimeout(PathOfValue.displayRemainingTime,500);
-            setTimeout(PathOfGlory.displayRemainingTime,500);
+            setTimeout(pathOfValor.addMarks,500);
+            setTimeout(pathOfGlory.addMarks,500);
             EventModule.showCompletedEvent = callItOnce(EventModule.showCompletedEvent);
             setTimeout(EventModule.showCompletedEvent,500);
             Spreadsheet.run = callItOnce(Spreadsheet.run);
@@ -278,8 +278,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             {
                 hideClaimedTiers();
             }
-            PathOfValue.getRemainingTime = callItOnce(PathOfValue.getRemainingTime);
-            PathOfValue.getRemainingTime();
+            pathOfValor.onPage();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
                 showPotionsPathRecap(getTextForUI('rewardsToCollectTitle', "elementText"));
@@ -290,8 +289,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             {
                 hideClaimedTiers();
             }
-            PathOfGlory.getRemainingTime = callItOnce(PathOfGlory.getRemainingTime);
-            PathOfGlory.getRemainingTime();
+            pathOfGlory.onPage();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
                 showPotionsPathRecap(getTextForUI('rewardsToCollectTitle', "elementText"));

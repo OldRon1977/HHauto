@@ -210,12 +210,6 @@ export const SK = {
     autoPoACollect: "Setting_autoPoACollect",
     autoPoACollectAll: "Setting_autoPoACollectAll",
     autoPoACollectablesList: "Setting_autoPoACollectablesList",
-    autoPoGCollect: "Setting_autoPoGCollect",
-    autoPoGCollectAll: "Setting_autoPoGCollectAll",
-    autoPoGCollectablesList: "Setting_autoPoGCollectablesList",
-    autoPoVCollect: "Setting_autoPoVCollect",
-    autoPoVCollectAll: "Setting_autoPoVCollectAll",
-    autoPoVCollectablesList: "Setting_autoPoVCollectablesList",
 
     // Love Raid
     autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",
@@ -380,8 +374,6 @@ export const TK = {
 
     // Path Events
     PoAEndDate: "Temp_PoAEndDate",
-    PoGEndDate: "Temp_PoGEndDate",
-    PoVEndDate: "Temp_PoVEndDate",
 
     // Paranoia
     NextSwitch: "Temp_NextSwitch",

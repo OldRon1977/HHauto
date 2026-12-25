@@ -1,11 +1,13 @@
-// Declares the daily goals' list; a key that is not declared is not written.
+// Declare the lists of these features; a key that is not declared is not written.
 import '../../src/features/dailyGoals/state';
+import '../../src/features/pathOfGlory/state';
+import '../../src/features/pathOfValor/state';
 import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
 import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK } from '../../src/config/StorageKeys';
 
-const POV = HHStoredVarPrefixKey + SK.autoPoVCollectablesList;
+const POV = HHStoredVarPrefixKey + "Setting_autoPoVCollectablesList";
 const SEASON = HHStoredVarPrefixKey + SK.autoSeasonCollectablesList;
 const DAILY = HHStoredVarPrefixKey + "Setting_autoDailyGoalsCollectablesList";
 const SULTRY = HHStoredVarPrefixKey + SK.sultryMysteriesAutoOpenCollectablesList;

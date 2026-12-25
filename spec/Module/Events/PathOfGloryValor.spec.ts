@@ -1,9 +1,8 @@
-import { PathOfGlory } from "../../../src/Module/Events/PathOfGlory";
-import { PathOfValue } from "../../../src/Module/Events/PathOfValue";
+import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
+import { pathOfValor } from "../../../src/features/pathOfValor/feature";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { SK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
@@ -50,37 +49,34 @@ type PathUnderTest = {
     container: string;
     endKey: string;
     collectList: string;
-    pick: () => HTMLElement[];
 };
 
 const PATHS: PathUnderTest[] = [
     {
         label: 'Path of Glory',
         page: 'pagesIDPoG',
-        run: () => PathOfGlory.goAndCollect(),
+        run: () => pathOfGlory.block.execute(),
         remainingTimer: 'PoGRemainingTime',
         collectAllTimer: 'nextPoGCollectAllTime',
-        collectSetting: SK.autoPoGCollect,
-        collectAllSetting: SK.autoPoGCollectAll,
+        collectSetting: 'Setting_autoPoGCollect',
+        collectAllSetting: 'Setting_autoPoGCollectAll',
         routineLog: 'Checking Path of Glory for collectable rewards.',
         container: 'pog_tab_container',
         endKey: 'Temp_PoGEndDate',
-        collectList: SK.autoPoGCollectablesList,
-        pick: () => PathOfGlory.getRewardButtonToCollect(),
+        collectList: 'Setting_autoPoGCollectablesList',
     },
     {
         label: 'Path of Valor',
         page: 'pagesIDPoV',
-        run: () => PathOfValue.goAndCollect(),
+        run: () => pathOfValor.block.execute(),
         remainingTimer: 'PoVRemainingTime',
         collectAllTimer: 'nextPoVCollectAllTime',
-        collectSetting: SK.autoPoVCollect,
-        collectAllSetting: SK.autoPoVCollectAll,
+        collectSetting: 'Setting_autoPoVCollect',
+        collectAllSetting: 'Setting_autoPoVCollectAll',
         routineLog: 'Checking Path of Valor for collectable rewards.',
         container: 'pov_tab_container',
         endKey: 'Temp_PoVEndDate',
-        collectList: SK.autoPoVCollectablesList,
-        pick: () => PathOfValue.getRewardButtonToCollect(),
+        collectList: 'Setting_autoPoVCollectablesList',
     },
 ];
 
@@ -88,6 +84,18 @@ const HOURS_BEFORE_END = 12;
 
 describe.each(PATHS)("$label -- collecting", (path) => {
     let logged: string[];
+
+    const tier = (nb: number, state: string, type: string) =>
+        `<div class="potions-paths-tier ${state}"><div class="free-slot"><div class="slot slot_${type}"></div></div>`
+        + `<button rel="claim" tier="${nb}"></button></div>`;
+
+    const showTiers = (tiers: string) => {
+        document.body.innerHTML = `<div id="${path.container}">`
+            + '<div class="potions-paths-first-row"><div class="potions-paths-timer"><span rel="expires">2h 30m</span></div></div>'
+            + '<div class="potions-paths-second-row"><div class="potions-paths-central-section">'
+            + tiers
+            + '</div></div></div>';
+    };
 
     beforeEach(() => {
         MockHelper.mockDomain('www.hentaiheroes.com', '/event.html');
@@ -128,19 +136,16 @@ describe.each(PATHS)("$label -- collecting", (path) => {
                 let pending = false;
                 let accepted = 0;
                 let ignored = 0;
-                const buttons = [1, 2, 3].map((tier) => {
-                    const b = document.createElement('button');
-                    b.setAttribute('tier', String(tier));
-                    b.addEventListener('click', () => {
+                showTiers(tier(1, 'unclaimed', 'gems') + tier(2, 'unclaimed', 'gems') + tier(3, 'unclaimed', 'gems'));
+                localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
+                document.querySelectorAll('button[rel="claim"]').forEach((button) => {
+                    button.addEventListener('click', () => {
                         if (pending) { ignored++; return; }
                         pending = true;
                         accepted++;
                         setTimeout(() => { pending = false; }, 3000);
                     });
-                    return b;
                 });
-                const target = path.label === 'Path of Glory' ? PathOfGlory : PathOfValue;
-                jest.spyOn(target, 'getRewardButtonToCollect').mockReturnValue(buttons);
                 jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockImplementation(async () => {
                     while (pending) await new Promise(r => setTimeout(r, 50));
                     return true;
@@ -158,16 +163,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
     });
 
     describe("reading the page", () => {
-        const showPage = () => {
-            const tier = (nb: number, state: string, type: string) =>
-                `<div class="potions-paths-tier ${state}"><div class="free-slot"><div class="slot slot_${type}"></div></div>`
-                + `<button rel="claim" tier="${nb}"></button></div>`;
-            document.body.innerHTML = `<div id="${path.container}">`
-                + '<div class="potions-paths-first-row"><div class="potions-paths-timer"><span rel="expires">2h 30m</span></div></div>'
-                + '<div class="potions-paths-second-row"><div class="potions-paths-central-section">'
-                + tier(1, 'claimed', 'gems') + tier(2, 'unclaimed', 'gems') + tier(3, 'unclaimed', 'ticket')
-                + '</div></div></div>';
-        };
+        const showPage = () => showTiers(
+            tier(1, 'claimed', 'gems') + tier(2, 'unclaimed', 'gems') + tier(3, 'unclaimed', 'ticket'));
 
         it("remembers when the path ends", () => {
             jest.useFakeTimers();
@@ -183,10 +180,25 @@ describe.each(PATHS)("$label -- collecting", (path) => {
             }
         });
 
-        it("picks the open tiers whose reward is on the collect list", () => {
-            showPage();
-            localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
-            expect(path.pick().map(button => button.getAttribute('tier'))).toEqual(['2']);
+        it("claims the open tiers whose reward is on the collect list", async () => {
+            jest.useFakeTimers();
+            try {
+                showPage();
+                localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'true');
+                localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
+                const clicked: string[] = [];
+                document.querySelectorAll('button[rel="claim"]').forEach((button) => {
+                    button.addEventListener('click', () => clicked.push(button.getAttribute('tier')!));
+                });
+                jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockResolvedValue(true);
+
+                path.run();
+                await jest.advanceTimersByTimeAsync(15_000);
+
+                expect(clicked).toEqual(['2']);
+            } finally {
+                jest.useRealTimers();
+            }
         });
     });
 
