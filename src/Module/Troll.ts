@@ -7,7 +7,7 @@
 // fight rewards. The event targets come from mechanics/eventGirls.ts, the
 // love-raid targets from mechanics/loveRaids.ts.
 //
-// Depends on: EventModule.ts (event routing), Harem, Booster
+// Depends on: mechanics/eventVisit.ts (event routing), Harem, Booster
 // Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -41,7 +41,8 @@ import { isEventActive } from "../mechanics/eventRegistry";
 import type { LoveRaid } from '../game/LoveRaid';
 import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
 import { Booster } from './Booster';
-import { EventModule } from "./Events/EventModule";
+import { clearEventData } from "../mechanics/eventCleanup";
+import { visitEvent } from "../mechanics/eventVisit";
 import { Harem } from "./harem/Harem";
 
 export class Troll {
@@ -381,7 +382,7 @@ export class Troll {
         if(eventGirl && isEventActive(eventGirl.event_id)) {
             return eventGirl.troll_id;
         }else {
-            if(eventGirl) EventModule.clearEventData(eventGirl.event_id);
+            if(eventGirl) clearEventData(eventGirl.event_id);
             logHHAuto("Event troll completed, clear event and get new troll ID");
             return Troll.getTrollIdToFight();
         }
@@ -735,7 +736,7 @@ export class Troll {
                     if (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + eventMythicGirl.girl_id))
                     {
                         logHHAuto(`Seems ${eventMythicGirl.name} is no more available at troll ${Troll.getTrollName(TTF)}. Going to event page.`);
-                        EventModule.parseEventPage(eventMythicGirl.event_id);
+                        visitEvent(eventMythicGirl.event_id);
                         return true;
                     }
                 }
@@ -744,7 +745,7 @@ export class Troll {
                     eventTrollGirl = eventGirl;
                     if (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + eventGirl.girl_id)) {
                         logHHAuto(`Seems ${eventGirl.name} is no more available at troll ${Troll.getTrollName(TTF)}. Going to event page.`);
-                        EventModule.parseEventPage(eventGirl.event_id);
+                        visitEvent(eventGirl.event_id);
                         return true;
                     }
                 }

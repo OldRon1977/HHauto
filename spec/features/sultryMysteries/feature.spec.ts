@@ -1,4 +1,5 @@
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // Sultry Mysteries through its callers: the event parser, the event's "worth a
@@ -137,16 +138,17 @@ function loadScript() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
-    const { EventModule } = require("../../../src/Module/Events/EventModule") as typeof import("../../../src/Module/Events/EventModule");
+    const events = loadEventScript();
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const block = pipeline.find(({ name }) => name === "handleSultryMysteries")!;
     return {
         timers,
-        parse: () => EventModule.parseEventPage(),
-        getEvent: () => EventModule.getEvent(EVENT_ID),
-        checkEvent: () => EventModule.checkEvent(EVENT_ID),
-        clearEventData: () => EventModule.clearEventData("event_1"),
+        parse: () => events.visitEvent(),
+        isReadable: () => events.isEventReadable(EVENT_ID),
+        isVisitWanted: () => events.isEventVisitWanted(EVENT_ID),
+        isVisitDue: () => events.isEventVisitDue(EVENT_ID),
+        clearEventData: () => events.clearEventData("event_1"),
         isReady: (changes?: Partial<AutoLoopContext>) => block.precondition(makeContext(changes)),
         run: async () => {
             const context = makeContext();
@@ -306,13 +308,13 @@ describe("Sultry Mysteries", () => {
 
         it("makes the event page due once it has changed", async () => {
             register();
-            const { checkEvent, timers } = loadScript();
+            const { isVisitDue, timers } = loadScript();
             timers.setTimer("eventSultryMysteryShopRefresh", 60);
-            expect(checkEvent()).toBe(false);
+            expect(isVisitDue()).toBe(false);
 
             await jest.advanceTimersByTimeAsync(61000);
 
-            expect(checkEvent()).toBe(true);
+            expect(isVisitDue()).toBe(true);
         });
     });
 
@@ -327,10 +329,10 @@ describe("Sultry Mysteries", () => {
         ])("with $keys at level $level is wanted: $isWanted", ({ keys, level, isWanted }) => {
             MockHelper.mockHeroLevel(level);
             switchOn(...keys);
-            const { getEvent } = loadScript();
+            const { isReadable, isVisitWanted } = loadScript();
 
-            expect(getEvent().isSultryMysteriesEvent).toBe(isWanted);
-            expect(getEvent().isEnabled).toBe(isWanted);
+            expect(isReadable()).toBe(isWanted);
+            expect(isVisitWanted()).toBe(isWanted);
         });
 
         it.each([

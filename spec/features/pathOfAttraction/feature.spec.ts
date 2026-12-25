@@ -1,3 +1,4 @@
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { storeHaremSize } from "../../testHelpers/HaremSize";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
@@ -103,14 +104,15 @@ function loadScript() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
-    const { EventModule } = require("../../../src/Module/Events/EventModule") as typeof import("../../../src/Module/Events/EventModule");
+    const { isEventReadable, isEventVisitDue, isEventVisitWanted, visitEvent } = loadEventScript();
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     timers.setTimers({});
     return {
         timers,
-        parse: () => EventModule.parseEventPage(),
-        getEvent: (id: string) => EventModule.getEvent(id),
-        checkEvent: (id: string) => EventModule.checkEvent(id),
+        parse: () => visitEvent(),
+        isEventReadable,
+        isEventVisitWanted,
+        isEventVisitDue,
         handlePage: (page = "event") =>
             handlePageSpecific({ currentPage: page, lastActionPerformed: "none" } as unknown as AutoLoopContext),
     };
@@ -205,7 +207,7 @@ describe("Path of Attraction", () => {
         it("books an hour on a page without a countdown, and looks again inside it", async () => {
             showPage({ countdown: null });
             switchOn(COLLECT);
-            const { parse, checkEvent, timers } = loadScript();
+            const { parse, isEventVisitDue, timers } = loadScript();
             const { readStaleEventIds } = require("../../../src/mechanics/eventRegistry") as typeof import("../../../src/mechanics/eventRegistry");
 
             await parse();
@@ -219,7 +221,7 @@ describe("Path of Attraction", () => {
             // What handleEventParsing asks on every tick; it drops expired entries.
             readStaleEventIds(NOW + 1000);
             expect(storedEntry()).toBeDefined();
-            expect(checkEvent(EVENT_ID)).toBe(false);
+            expect(isEventVisitDue(EVENT_ID)).toBe(false);
         });
 
         it("counts 15 to 17 minutes for a countdown that cannot be read", async () => {
@@ -292,11 +294,11 @@ describe("Path of Attraction", () => {
             { keys: [MANUAL], isEnabled: true },
         ])("is $isEnabled with the switches $keys", ({ keys, isEnabled }) => {
             switchOn(...keys);
-            const { getEvent } = loadScript();
+            const { isEventReadable, isEventVisitWanted } = loadScript();
 
-            // The type flag stands without a switch: the page's own buttons need it.
-            expect(getEvent(EVENT_ID).isPoa).toBe(true);
-            expect(getEvent(EVENT_ID).isEnabled).toBe(isEnabled);
+            // Read without a switch as well: the page's own buttons need it.
+            expect(isEventReadable(EVENT_ID)).toBe(true);
+            expect(isEventVisitWanted(EVENT_ID)).toBe(isEnabled);
         });
 
         // The game's own words on the locked page: "at least on the Second
@@ -309,10 +311,10 @@ describe("Path of Attraction", () => {
         ])("is $isOpen with $girls girls in world $world", ({ girls, world, isOpen }) => {
             setAccount(girls, world);
             switchOn(COLLECT, COLLECT_ALL, MANUAL);
-            const { getEvent } = loadScript();
+            const { isEventReadable, isEventVisitWanted } = loadScript();
 
-            expect(getEvent(EVENT_ID).isPoa).toBe(isOpen);
-            expect(getEvent(EVENT_ID).isEnabled).toBe(isOpen);
+            expect(isEventReadable(EVENT_ID)).toBe(isOpen);
+            expect(isEventVisitWanted(EVENT_ID)).toBe(isOpen);
         });
     });
 

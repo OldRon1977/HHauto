@@ -1,7 +1,9 @@
 import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
 import { getSecondsLeft, setTimers } from "../../src/core/timers/timers";
-import { EventModule } from "../../src/Module/Events/EventModule";
+import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
+
+const { visitEvent } = loadEventScript();
 
 const CONTESTS = [
     { name: "Cumback Contest", eventId: "cumback_contest_1", type: "cumback", timer: "eventCumbackGoing" },
@@ -51,7 +53,7 @@ describe.each(CONTESTS)("$name", (contest) => {
     });
 
     it("takes the end of the event from the countdown", async () => {
-        await EventModule.parseEventPage();
+        await visitEvent();
 
         // 2 * 3600 + 30 * 60 = 9000
         expect(getSecondsLeft(contest.timer)).toBe(9000);
@@ -67,7 +69,7 @@ describe.each(CONTESTS)("$name", (contest) => {
     it("runs the timer to the next visit on a tab without a countdown", async () => {
         showEventTab();
 
-        await EventModule.parseEventPage();
+        await visitEvent();
 
         expect(getSecondsLeft(contest.timer)).toBe(3800);
         // 960 s, between 15 and 17 minutes
@@ -82,13 +84,13 @@ describe.each(CONTESTS)("$name", (contest) => {
     ])("is completed=$isCompleted with girls at $shards shards", async ({ shards, isCompleted }) => {
         setEventData(...shards);
 
-        await EventModule.parseEventPage();
+        await visitEvent();
 
         expect(storedEntry().isCompleted).toBe(isCompleted);
     });
 
     it("is completed without event data", async () => {
-        await EventModule.parseEventPage();
+        await visitEvent();
 
         expect(storedEntry().isCompleted).toBe(true);
     });
@@ -96,7 +98,7 @@ describe.each(CONTESTS)("$name", (contest) => {
     it("rejects event data without girls and lists nothing", async () => {
         unsafeWindow.event_data = {} as unknown as typeof unsafeWindow.event_data;
 
-        await expect(EventModule.parseEventPage()).rejects.toThrow(TypeError);
+        await expect(visitEvent()).rejects.toThrow(TypeError);
 
         expect(storedEntry()).toBeUndefined();
     });

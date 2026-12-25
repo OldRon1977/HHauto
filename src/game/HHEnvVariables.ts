@@ -45,13 +45,6 @@ for (const i in HHKnownEnvironnements)
     HHEnvVariables[HHKnownEnvironnements[i].name].baseImgPath = baseImgPath;
 }
 
-HHEnvVariables["global"].eventIDReg = "event_";
-HHEnvVariables["global"].mythicEventIDReg = "mythic_event_";
-HHEnvVariables["global"].bossBangEventIDReg = "boss_bang_event_";
-HHEnvVariables["global"].sultryMysteriesEventIDReg = "sm_event_";
-HHEnvVariables["global"].doublePenetrationEventIDReg = "dp_event_";
-HHEnvVariables["global"].poaEventIDReg = "path_event_";
-HHEnvVariables["global"].livelySceneEventIDReg = "lively_scene_event_";
 HHEnvVariables["global"].girlToolTipData = "data-new-girl-tooltip";
 HHEnvVariables["global"].dailyRewardNotifRequest = "#contains_all header .currency .daily-reward-notif";
 HHEnvVariables["global"].IDpanelEditTeam = "#edit-team-page"

@@ -1,4 +1,5 @@
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // Boss Bang through its callers: the event parser, the event's "worth a visit"
@@ -121,7 +122,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const ajaxTracker = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
-    const { EventModule } = require("../../../src/Module/Events/EventModule") as typeof import("../../../src/Module/Events/EventModule");
+    const events = loadEventScript();
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const findBlock = (id: string) => pipeline.find(({ name }) => name === id)!;
@@ -138,9 +139,9 @@ function loadScript() {
     return {
         timers,
         ajaxTracker,
-        parse: () => EventModule.parseEventPage(),
-        getEvent: () => EventModule.getEvent(EVENT_ID),
-        clearEventData: () => EventModule.clearEventData("event_1"),
+        parse: () => events.visitEvent(),
+        isVisitWanted: () => events.isEventVisitWanted(EVENT_ID),
+        clearEventData: () => events.clearEventData("event_1"),
         isParseReady: (changes?: Partial<AutoLoopContext>) => parseBlock.precondition(makeContext(changes)),
         runParse: (changes?: Partial<AutoLoopContext>) => runBlock(parseBlock, changes),
         isReady: (changes?: Partial<AutoLoopContext>) => fightBlock.precondition(makeContext(changes)),
@@ -262,10 +263,9 @@ describe("Boss Bang", () => {
         it.each([true, false])("is wanted with the switch: %s", (isOn) => {
             localStorage.setItem(ENABLED, String(isOn));
             register();
-            const { getEvent, clearEventData } = loadScript();
+            const { isVisitWanted, clearEventData } = loadScript();
 
-            expect(getEvent().isBossBangEvent).toBe(isOn);
-            expect(getEvent().isEnabled).toBe(isOn);
+            expect(isVisitWanted()).toBe(isOn);
             clearEventData();
             expect(storedEntry() !== undefined).toBe(isOn);
         });

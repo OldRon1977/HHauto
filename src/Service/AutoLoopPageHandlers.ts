@@ -33,7 +33,9 @@ import { eventMarks } from "../features/eventMarks/feature";
 import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { logHHAuto } from "../core/log/log";
-import { EventModule } from "../Module/Events/EventModule";
+import { readDisplayedEventId } from "../game/eventPage";
+import { findEventKind, isEventReadable } from "../mechanics/eventKinds";
+import { visitEvent } from "../mechanics/eventVisit";
 import { livelyScene } from "../features/livelyScene/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { pathOfAttraction } from "../features/pathOfAttraction/feature";
@@ -206,19 +208,18 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEvent"):
-            const eventID = EventModule.getDisplayedIdEventPage(false);
+            const eventID = readDisplayedEventId();
             if (eventID !== '') {
                 if (getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) === "true" || getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true")
                 {
-                    // parseEventPage is idempotent within a page-load via the
-                    // 'parsed' attribute on #contains_all #events, so calling it
-                    // unconditionally here is safe; a second call also
-                    // short-circuits when checkEvent(eventID) returns false.
-                    EventModule.parseEventPage(eventID);
+                    // Reads a tab once per page load and again only when it is
+                    // due, so calling it on every tick is safe.
+                    visitEvent(eventID);
                     eventMarks.onPage((labelId) => getTextForUI(labelId, "elementText"));
                 }
 
-                if (EventModule.getEvent(eventID).isPoa)
+                const kind = findEventKind(eventID);
+                if (kind === pathOfAttraction.event && isEventReadable(kind))
                 {
                     drawPathOfAttractionPage();
                     if (!pathOfAttractionShown)
@@ -232,13 +233,13 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 // No ten-girl condition: whether the event needs ten girls is
                 // not measured (an open question in
                 // docs/reference/adventure-quest-flow.md).
-                if (EventModule.getEvent(eventID).isDPEvent && isFeatureUnlocked('doublePenetration') && !doublePenetrationShown)
+                if (kind === doublePenetration.event && isFeatureUnlocked('doublePenetration') && !doublePenetrationShown)
                 {
                     doublePenetrationShown = true;
                     showDoublePenetrationPage();
                 }
 
-                if (EventModule.getEvent(eventID).isLivelyScene && ConfigHelper.getHHScriptVars("isEnabledLivelySceneEvent", false) && !livelySceneShown)
+                if (kind === livelyScene.event && ConfigHelper.getHHScriptVars("isEnabledLivelySceneEvent", false) && !livelySceneShown)
                 {
                     livelySceneShown = true;
                     // Not awaited: a failure ends this run and not the tick.

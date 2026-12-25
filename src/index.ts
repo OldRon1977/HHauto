@@ -9,6 +9,7 @@
 // which waits for the game's hero data with a bounded retry and reload and
 // then sets up the menu, timers and auto-loop.
 
+import { registerEventKinds } from "./app/eventKinds";
 import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
 import { autoLoop, setBlockTick, setSeasonTarget } from "./Service/AutoLoop";
 import { SeasonTargetRun } from "./Module/Events/SeasonTargetRun";
@@ -76,5 +77,7 @@ function wireMenuPorts() {
     });
 }
 wireMenuPorts();
+// mechanics/ visits and reads the events but does not import their features.
+registerEventKinds();
 
 hardened_start();

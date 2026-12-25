@@ -9,8 +9,8 @@ block.
 | `feature.ts` | the manifest: the name of the end timer |
 
 The flow is `readGirlContestEntry` in `mechanics/girlContest.ts`, shared with
-Cumback Contest. `EventModule.parseEventPage` calls it through `readEventEntry`
-and stores the entry.
+Cumback Contest. `visitEvent` (`mechanics/eventVisit.ts`) calls it through the
+manifest and stores the entry.
 
 - Without a countdown on the tab the timer runs until the next visit, and the
   event counts as ending in 15 to 17 minutes.

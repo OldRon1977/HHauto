@@ -34,7 +34,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { readEventChampionGirls } from "../mechanics/eventGirls";
 import { ChampionModel } from "../model/Champion";
 import { decideNextChampionTime, isEventGirlAvailableOnLockedStage } from './Champion.pure';
-import { EventModule } from "./Events/EventModule";
+import { visitEvent } from "../mechanics/eventVisit";
 import { QuestHelper } from "./Quest";
 
 export class Champion {
@@ -576,7 +576,7 @@ export class Champion {
                             if (! autoChampGirlOnChamp)
                             {
                                 logHHAuto("Seems Girl is no more available at Champion "+Number(i+1)+". Going to event page.");
-                                EventModule.parseEventPage(autoChampGirlsEventsID);
+                                visitEvent(autoChampGirlsEventsID);
                                 return true;
                             }
                         }

@@ -11,6 +11,14 @@ export function findEventCountdown(eventId: string): JQuery<HTMLElement> {
     return $(`#contains_all #homepage .event-widget a[href*="${eventId}"] .timer p`);
 }
 
+/** The widgets of one kind of event, by the rel attribute of their links. A name can be missing. */
+export function readEventWidgets(kind: string): { eventId: string; name: string }[] {
+    return $(`#contains_all #homepage .event-widget a[rel="${kind}"]:not([href="#"])`).toArray().map((link) => ({
+        eventId: queryStringGetParam(new URL(link.getAttribute("href") || '', window.location.origin).search, 'tab') || '',
+        name: $(link).children().first().text(),
+    }));
+}
+
 /** The ids of the events with a widget, or undefined when the page did not build the widget area. */
 export function readShownEventIds(): string[] | undefined {
     if ($('#contains_all #homepage .event-widget').length <= 0) return undefined;

@@ -25,9 +25,29 @@ export function hasGirlMark(): boolean {
     return $('.HHEventPriority').length > 0;
 }
 
+const readTabId = (href: string | null | undefined): string =>
+    href ? queryStringGetParam(new URL(href, window.location.origin).search, 'tab') || '' : '';
+
 /** The id of the open event tab, "" when the page names none. */
 export function readDisplayedEventId(): string {
-    const eventHref = $("#contains_all #events .events-list .event-title.active").attr("href");
-    if (!eventHref) return '';
-    return queryStringGetParam(new URL(eventHref, window.location.origin).search, 'tab') || '';
+    return readTabId($("#contains_all #events .events-list .event-title.active").attr("href"));
+}
+
+/** The ids of the tabs that are not open. */
+export function readOtherEventIds(): string[] {
+    return $('.events-list a.event-title:not(.active)').toArray()
+        .map((link) => readTabId(link.getAttribute("href")))
+        .filter((id) => id !== '');
+}
+
+// The mark is on the page itself, so it lasts exactly as long as the page.
+const READ_MARK = 'parsed';
+
+/** Whether the script has read this page already (markEventPageRead). */
+export function isEventPageRead(): boolean {
+    return $("#contains_all #events").attr(READ_MARK) !== undefined;
+}
+
+export function markEventPageRead(): void {
+    $("#contains_all #events").attr(READ_MARK, 'true');
 }

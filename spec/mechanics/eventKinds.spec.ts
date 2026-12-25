@@ -1,10 +1,14 @@
-import { getTimer, setTimer, setTimers } from "../../../src/core/timers/timers";
-import { EventModule } from '../../../src/Module/Events/EventModule';
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { isEventActive, readRunningEventIds } from "../../../src/mechanics/eventRegistry";
-import { MockHelper } from "../../testHelpers/MockHelpers";
+import { getTimer, setTimer, setTimers } from "../../src/core/timers/timers";
+import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
+import { isEventActive, readRunningEventIds } from "../../src/mechanics/eventRegistry";
+import { loadEventScript } from "../testHelpers/EventScript";
+import { MockHelper } from "../testHelpers/MockHelpers";
 
-describe("Event Module", function() {
+const {
+    checkNavigationAnswer, isEventVisitDue, isEventVisitWanted, readEventType, scanForDueEvents,
+} = loadEventScript();
+
+describe("the kinds of events", function() {
     const HTML_START = `<!DOCTYPE html><div id="hh_hentai" page="event"><p>Hello world</p></div>`;
 
     function createEventTab(eventId: string) {
@@ -41,18 +45,9 @@ describe("Event Module", function() {
     
 
 
-    // getDisplayedIdEventPage: the three tests that stood here built the
-    // #contains_all #events .events-list .event-title.active markup
-    // themselves and then asserted the selector that reads it. Whether the
-    // event tab still carries those classes is checked in
-    // scripts/live-check (spec triage 2026-08).
-
-
-    // Measured 2026-09-11: with every auto* switch off except autoQuest the
-    // run still went to a Path of Attraction, because getEvent counted it as
-    // enabled on the unlock alone. The collect-only event types now need one
-    // of their collect switches, or a pending manual collect-all.
-    describe("getEvent: which collect-only events are worth a visit", function () {
+    // An event the script only collects on needs one of its collect switches,
+    // or a pending manual collect-all; being unlocked is not enough.
+    describe("isEventVisitWanted: which collect-only events are worth a visit", function () {
         const setting = (key: string, value: string) => localStorage.setItem(HHStoredVarPrefixKey + key, value);
         afterEach(() => {
             jest.restoreAllMocks();
@@ -63,12 +58,12 @@ describe("Event Module", function() {
         });
 
         it("Double Penetration and Lively Scene need their collect switch", function () {
-            expect(EventModule.getEvent('dp_event_7').isEnabled).toBe(false);
+            expect(isEventVisitWanted('dp_event_7')).toBe(false);
             setting("Setting_autodpEventCollect", 'true');
-            expect(EventModule.getEvent('dp_event_7').isEnabled).toBe(true);
-            expect(EventModule.getEvent('lively_scene_event_3').isEnabled).toBe(false);
+            expect(isEventVisitWanted('dp_event_7')).toBe(true);
+            expect(isEventVisitWanted('lively_scene_event_3')).toBe(false);
             setting("Setting_autoLivelySceneEventCollectAll", 'true');
-            expect(EventModule.getEvent('lively_scene_event_3').isEnabled).toBe(true);
+            expect(isEventVisitWanted('lively_scene_event_3')).toBe(true);
         });
     });
 
@@ -101,52 +96,54 @@ describe("Event Module", function() {
     });
 
 
-    describe("getEventType", function () {
+    describe("the type of an event by its id", function () {
         it("default", function () {
-            expect(EventModule.getEventType('event_x')).toBe('event');
-            expect(EventModule.getEventType('mythic_event_x')).toBe('mythic');
-            expect(EventModule.getEventType('boss_bang_event_x')).toBe('bossBang');
-            expect(EventModule.getEventType('sm_event_x')).toBe('sultryMysteries');
-            expect(EventModule.getEventType('dp_event_x')).toBe('doublePenetration');
-            expect(EventModule.getEventType('path_event_x')).toBe('poa');
-            expect(EventModule.getEventType('cumback_contest_x')).toBe('cumback');
-            expect(EventModule.getEventType('legendary_contest_x')).toBe('');
-            expect(EventModule.getEventType('dpg_event_x')).toBe('');
+            expect(readEventType('event_x')).toBe('event');
+            expect(readEventType('mythic_event_x')).toBe('mythic');
+            expect(readEventType('boss_bang_event_x')).toBe('bossBang');
+            expect(readEventType('sm_event_x')).toBe('sultryMysteries');
+            expect(readEventType('dp_event_x')).toBe('doublePenetration');
+            expect(readEventType('path_event_x')).toBe('poa');
+            expect(readEventType('cumback_contest_x')).toBe('cumback');
+            expect(readEventType('kinky_event_x')).toBe('kinky');
+            expect(readEventType('lively_scene_event_x')).toBe('livelyscene');
+            expect(readEventType('legendary_contest_x')).toBeUndefined();
+            expect(readEventType('dpg_event_x')).toBeUndefined();
         });
         it("numbers", function () {
-            expect(EventModule.getEventType('event_1')).toBe('event');
-            expect(EventModule.getEventType('event_99999999999999999999999999999999999999999999')).toBe('event');
+            expect(readEventType('event_1')).toBe('event');
+            expect(readEventType('event_99999999999999999999999999999999999999999999')).toBe('event');
         });
     });
 
 
-    describe("checkEvent", function () {
+    describe("isEventVisitDue", function () {
 
         beforeEach(() => {
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", JSON.stringify({}))
         });
 
         it("default", function () {
-            expect(EventModule.checkEvent('')).toBeFalsy();
-            expect(EventModule.checkEvent('event_666')).toBeFalsy();
-            expect(EventModule.checkEvent('mythic_event_99')).toBeFalsy();
-            expect(EventModule.checkEvent('IDK_event_555')).toBeFalsy();
+            expect(isEventVisitDue('')).toBeFalsy();
+            expect(isEventVisitDue('event_666')).toBeFalsy();
+            expect(isEventVisitDue('mythic_event_99')).toBeFalsy();
+            expect(isEventVisitDue('IDK_event_555')).toBeFalsy();
         });
 
         it("plusEvent activated and no event stored", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            expect(EventModule.checkEvent('')).toBeFalsy();
-            expect(EventModule.checkEvent('event_666')).toBeTruthy();
-            expect(EventModule.checkEvent('mythic_event_99')).toBeFalsy();
-            expect(EventModule.checkEvent('IDK_event_555')).toBeFalsy();
+            expect(isEventVisitDue('')).toBeFalsy();
+            expect(isEventVisitDue('event_666')).toBeTruthy();
+            expect(isEventVisitDue('mythic_event_99')).toBeFalsy();
+            expect(isEventVisitDue('IDK_event_555')).toBeFalsy();
         });
 
         it("mythic activated and no event stored", function () {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-            expect(EventModule.checkEvent('')).toBeFalsy();
-            expect(EventModule.checkEvent('event_666')).toBeFalsy();
-            expect(EventModule.checkEvent('mythic_event_99')).toBeTruthy();
-            expect(EventModule.checkEvent('IDK_event_555')).toBeFalsy();
+            expect(isEventVisitDue('')).toBeFalsy();
+            expect(isEventVisitDue('event_666')).toBeFalsy();
+            expect(isEventVisitDue('mythic_event_99')).toBeTruthy();
+            expect(isEventVisitDue('IDK_event_555')).toBeFalsy();
         });
 
         it("Event completed", function () {
@@ -154,9 +151,9 @@ describe("Event Module", function() {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
 
-            expect(EventModule.checkEvent('')).toBeFalsy();
-            expect(EventModule.checkEvent('event_666')).toBeTruthy();
-            expect(EventModule.checkEvent('mythic_event_99')).toBeFalsy();
+            expect(isEventVisitDue('')).toBeFalsy();
+            expect(isEventVisitDue('event_666')).toBeTruthy();
+            expect(isEventVisitDue('mythic_event_99')).toBeFalsy();
         });
 
         it("Need refresh", function () {
@@ -164,9 +161,9 @@ describe("Event Module", function() {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
 
-            expect(EventModule.checkEvent('')).toBeFalsy();
-            expect(EventModule.checkEvent('event_666')).toBeFalsy();
-            expect(EventModule.checkEvent('mythic_event_99')).toBeTruthy();
+            expect(isEventVisitDue('')).toBeFalsy();
+            expect(isEventVisitDue('event_666')).toBeFalsy();
+            expect(isEventVisitDue('mythic_event_99')).toBeTruthy();
         });
 
         it("Mythic next wave", function () {
@@ -174,15 +171,15 @@ describe("Event Module", function() {
             setTimers({ "eventMythicNextWave": pastTime});
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
-            expect(EventModule.checkEvent('mythic_event_99')).toBeTruthy();
+            expect(isEventVisitDue('mythic_event_99')).toBeTruthy();
         });
     });
 
 
-    describe("parsePageForEventId", function () {
+    describe("scanForDueEvents", function () {
 
         it("default", function () {
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual([]);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -190,7 +187,7 @@ describe("Event Module", function() {
         it("No more event active but some saved", function () {
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual([]);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -199,7 +196,7 @@ describe("Event Module", function() {
             createEventTab('666');
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'false');
 
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual([]);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -209,7 +206,7 @@ describe("Event Module", function() {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_99":{"id":"event_99","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_666', 'event_0']);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -219,7 +216,7 @@ describe("Event Module", function() {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_0']);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -229,7 +226,7 @@ describe("Event Module", function() {
             localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
             sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
 
-            const { eventIDs, bossBangEventIDs } = EventModule.parsePageForEventId();
+            const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_666', 'event_0']);
             expect(bossBangEventIDs).toEqual([]);
         });
@@ -267,7 +264,7 @@ describe("Event Module", function() {
         it("an entry the home page no longer shows is dropped there, whatever its stored end says", function () {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(['legendary_contest_78']);
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(sessionStorage.getItem(LIST)).toBeNull();
             expect(readRunningEventIds('sultryMysteries')).toEqual([]);
         });
@@ -275,21 +272,21 @@ describe("Event Module", function() {
         it("an entry the home page shows stays", function () {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(['sm_event_49']);
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 
         it("a home page without the widget area decides nothing", function () {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(null);
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 
         it("an expired entry is dropped on any page, not only on home", function () {
             sessionStorage.setItem(LIST, sm(pastTime));
             createEventTab('666');
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(sessionStorage.getItem(LIST)).toBeNull();
         });
 
@@ -303,7 +300,7 @@ describe("Event Module", function() {
                 sessionStorage.setItem(LIST, sm(nextTime));
                 asked('sm_event_49');
                 home(['legendary_contest_78']);
-                EventModule.checkNavigationAnswer(LOAD);
+                checkNavigationAnswer(LOAD);
                 expect(sessionStorage.getItem(LIST)).toBeNull();
                 expect(sessionStorage.getItem(NAV)).toBeNull();
 
@@ -311,7 +308,7 @@ describe("Event Module", function() {
                 document.body.innerHTML = HTML_START + `<div id="contains_all"><div id="events"><div class="events-list">
                     <a class="event-title active" href="/event.html?tab=event_1">A</a>
                     <a class="event-title" href="/event.html?tab=sm_event_49">B</a></div></div></div>`;
-                const { eventIDs } = EventModule.parsePageForEventId();
+                const { eventIDs } = scanForDueEvents();
                 expect(eventIDs).not.toContain('sm_event_49');
             });
 
@@ -319,11 +316,11 @@ describe("Event Module", function() {
                 sessionStorage.setItem(LIST, `{"event_7":{"id":"event_7","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
                 asked('event_7');
                 home(['event_7']);
-                EventModule.checkNavigationAnswer(LOAD);
+                checkNavigationAnswer(LOAD);
                 expect(sessionStorage.getItem(GONE)).not.toBeNull();
 
                 localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-                const { eventIDs } = EventModule.parsePageForEventId();
+                const { eventIDs } = scanForDueEvents();
                 expect(eventIDs).toContain('event_7');
                 expect(JSON.parse(sessionStorage.getItem(GONE) || '{}')).toEqual({});
             });
@@ -332,7 +329,7 @@ describe("Event Module", function() {
                 sessionStorage.setItem(LIST, sm(nextTime));
                 asked('sm_event_49');
                 createEventTab('666');
-                EventModule.checkNavigationAnswer(LOAD);
+                checkNavigationAnswer(LOAD);
                 expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
                 expect(sessionStorage.getItem(GONE)).toBeNull();
             });
@@ -341,14 +338,14 @@ describe("Event Module", function() {
                 sessionStorage.setItem(GONE, JSON.stringify({ event_666: LOAD }));
                 createEventTab('666');
                 localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-                const { eventIDs } = EventModule.parsePageForEventId();
+                const { eventIDs } = scanForDueEvents();
                 expect(eventIDs).toContain('event_666');
             });
         });
     });
 
     describe("boss bang timer cleanup on the home page", function () {
-        // The home page is what carries the event widgets; parsePageForEventId
+        // The home page is what carries the event widgets; scanForDueEvents
         // only evaluates the widget queries there.
         const HOME_START = `<!DOCTYPE html><div id="hh_hentai" page="home"><p>Hello world</p></div>`;
 
@@ -364,7 +361,7 @@ describe("Event Module", function() {
             setTimer('nextBossBangTime', 1);
             setTimer('eventBossBangGoing', 1);
 
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
 
             expect(getTimer('nextBossBangTime')).toEqual(-1);
             expect(getTimer('eventBossBangGoing')).toEqual(-1);
@@ -376,7 +373,7 @@ describe("Event Module", function() {
                 'Setting_autoSeasonalEventCollect', 'Setting_autoSeasonalEventCollectAll'];
             keys.forEach(key => localStorage.setItem(HHStoredVarPrefixKey + key, 'true'));
 
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
 
             keys.forEach(key => expect(localStorage.getItem(HHStoredVarPrefixKey + key)).toEqual('true'));
         });
@@ -386,7 +383,7 @@ describe("Event Module", function() {
             setTimer('nextBossBangTime', 3600);
             setTimer('eventBossBangGoing', 3600);
 
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
 
             expect(getTimer('nextBossBangTime')).not.toEqual(-1);
             expect(getTimer('eventBossBangGoing')).not.toEqual(-1);
@@ -398,7 +395,7 @@ describe("Event Module", function() {
             setTimer('nextPoGCollectAllTime', 1);
             setTimer('nextSeasonalEventCollectAllTime', 1);
 
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
 
             expect(getTimer('nextPoVCollectAllTime')).not.toEqual(-1);
             expect(getTimer('nextPoGCollectAllTime')).not.toEqual(-1);

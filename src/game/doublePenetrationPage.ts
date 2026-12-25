@@ -1,8 +1,6 @@
 // doublePenetrationPage.ts -- the elements of the Double Penetration tab of
 // the event page (event.html).
 
-import { ConfigHelper } from "./ConfigHelper";
-
 /**
  * Where the game says whether the pass is owned. Double Penetration has no
  * global of its own in the game's script that could be checked, so only its
@@ -24,9 +22,11 @@ export const DOUBLE_PENETRATION_HALVES = {
     paid: ".paid-slot .slot,.paid-slot .slot_girl_shards",
 } as const;
 
+export const DOUBLE_PENETRATION_ID_PREFIX = "dp_event_";
+
 /** Whether the address names a Double Penetration tab. */
 export function isDoublePenetrationAddress(): boolean {
-    return window.location.search.includes("tab=" + ConfigHelper.getHHScriptVars('doublePenetrationEventIDReg'));
+    return window.location.search.includes("tab=" + DOUBLE_PENETRATION_ID_PREFIX);
 }
 
 /** The tiers with a claim button on show. */

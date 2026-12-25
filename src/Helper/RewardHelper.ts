@@ -20,7 +20,8 @@ import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { EventModule } from "../Module/Events/EventModule";
+import { isEventVisitDue } from "../mechanics/eventKinds";
+import { visitEvent } from "../mechanics/eventVisit";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -130,22 +131,22 @@ export class RewardHelper {
             if (eventGirl?.girl_id) storeEventGirl(eventGirl);
             if (eventMythicGirl?.girl_id) storeEventGirl(eventMythicGirl);
             if (renewEvent !== ""
-                || eventGirl?.girl_id && EventModule.checkEvent(eventGirl.event_id)
-                || eventMythicGirl?.girl_id && EventModule.checkEvent(eventMythicGirl.event_id)
+                || eventGirl?.girl_id && isEventVisitDue(eventGirl.event_id)
+                || eventMythicGirl?.girl_id && isEventVisitDue(eventMythicGirl.event_id)
             )
             {
                 clearTimeout(inCaseTimer);
                 logHHAuto(`Need to check back event page: '${renewEvent}' or '${eventGirl?.event_id ?? ''}' or '${eventMythicGirl?.event_id ?? ''}' `);
                 if (renewEvent !== "")
                 {
-                    EventModule.parseEventPage(renewEvent);
+                    visitEvent(renewEvent);
                 }
-                else if (eventMythicGirl?.girl_id && EventModule.checkEvent(eventMythicGirl.event_id))
+                else if (eventMythicGirl?.girl_id && isEventVisitDue(eventMythicGirl.event_id))
                 {
-                    EventModule.parseEventPage(eventMythicGirl.event_id);
+                    visitEvent(eventMythicGirl.event_id);
                 }
-                else if (eventGirl?.girl_id && EventModule.checkEvent(eventGirl.event_id)) {
-                    EventModule.parseEventPage(eventGirl.event_id);
+                else if (eventGirl?.girl_id && isEventVisitDue(eventGirl.event_id)) {
+                    visitEvent(eventGirl.event_id);
                 }
                 return;
             } else if (loveRaidGirlWon) {

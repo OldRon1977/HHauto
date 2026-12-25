@@ -15,8 +15,8 @@ collects the event chest.
 The chest button is found in `game/plusEventPage.ts`. The event switch and the
 wish for skins are in `mechanics/eventGirls.ts`, because the troll fights and
 the boosters depend on them too. The chest switch concerns only this feature and
-is in `state.ts`. `EventModule.parseEventPage` calls the manifest, stores the
-entry and the girls, and puts the trolls into the player's order.
+is in `state.ts`. `visitEvent` (`mechanics/eventVisit.ts`) calls the manifest,
+stores the entry and the girls, and puts the trolls into the player's order.
 
 - `eventGoing` runs to the end of the event; the troll fights ask for it. On a
   page without a countdown it runs until the next visit.

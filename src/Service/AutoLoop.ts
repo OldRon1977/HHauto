@@ -29,7 +29,7 @@ import { contest } from "../features/contest/feature";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { PentaDrill } from '../Module/PentaDrill';
-import { EventModule } from "../Module/Events/EventModule";
+import { scanForDueEvents } from "../mechanics/eventScan";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
 import { readEnergy } from "../game/HeroHelper";
@@ -234,7 +234,7 @@ export async function autoLoop()
         ctx.canCollectCompetitionActive = canCollectCompetitionActive();
 
         //if a new event is detected
-        const {eventIDs, bossBangEventIDs} = EventModule.parsePageForEventId();
+        const {eventIDs, bossBangEventIDs} = scanForDueEvents();
         ctx.eventIDs = eventIDs;
         ctx.bossBangEventIDs = bossBangEventIDs;
 

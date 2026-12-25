@@ -71,22 +71,11 @@ export interface FeatureDeclaration {
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */
     addMarks?: (getTooltip: GetText) => void;
     /**
-     * For a feature that is an event: its entry in the list of running events,
-     * read from the open event page. The exact types are in
-     * mechanics/eventRegistry.ts, which core must not know; defineFeature keeps
-     * them for the caller.
+     * For a feature that is an event: how the script recognises, visits and
+     * reads it. An EventKind of mechanics/eventKinds.ts, which core must not
+     * know. app/eventKinds.ts lists the features with one.
      */
-    readEventEntry?: (...args: never[]) => object;
-    /** For an event with girls on trolls or champions: those to fight for now. Asked right after readEventEntry, with its entry. */
-    readEventGirls?: (...args: never[]) => object[];
-    /**
-     * Runs right after the entry is in the list of events and before the list
-     * is stored; starts collecting on the open page. The feature gets the entry
-     * if it needs it.
-     */
-    onEventRead?: (...args: never[]) => void;
-    /** For an event: whether a switch makes a visit worth it. */
-    isVisitWanted?: () => boolean;
+    event?: object;
     /** Adds the shortcuts to the Club Champion on the feature's page. */
     showClubChampionButtons?: (getText: GetText) => void;
     /** Adds the "Collect all" button on the feature's page, whatever the display settings say. */

@@ -1,4 +1,5 @@
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // What the script draws on the event page and on the event widgets of the home
@@ -13,6 +14,7 @@ const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 function loadScript() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
+    loadEventScript();
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     return {
         handlePage: (page: string) =>

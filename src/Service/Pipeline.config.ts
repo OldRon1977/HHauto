@@ -8,7 +8,6 @@
 //
 // Used by: BlockPipeline.ts (adapts these entries into Blocks)
 import { LeagueHelper } from "../Module/League";
-import { EventModule } from "../Module/Events/EventModule";
 import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
 import { loveRaids } from "../features/loveRaids/feature";
@@ -36,15 +35,14 @@ import { PentaDrill } from "../Module/PentaDrill";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
-import { isBossBangTabOpen } from "../game/bossBangPage";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { readDisplayedEventId } from "../game/eventPage";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
-import { chooseEventToVisit, readEventList } from "../mechanics/eventRegistry";
+import { chooseEventToVisit } from "../mechanics/eventRegistry";
+import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
@@ -205,7 +203,7 @@ function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopCont
 
 // ---------------------------------------------------------------------------
 //  Handler: handleEventParsing
-//  Wraps: EventModule.parseEventPage()
+//  Wraps: visitEvent()
 // ---------------------------------------------------------------------------
 
 const handleEventParsing: HandlerConfig = {
@@ -224,10 +222,10 @@ const handleEventParsing: HandlerConfig = {
     // loop between event.html and leagues.html.
     if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) === 'true') return false;
 
-    // ctx.eventIDs holds the ids the page scan found
-    // (EventModule.parsePageForEventId) and only those for which
-    // EventModule.checkEvent() is true. Once visited, the event is in the
-    // list and is due only when its entry says so -- no per-tick ping-pong.
+    // ctx.eventIDs holds the ids the page scan found (scanForDueEvents) and
+    // only those for which isEventVisitDue() is true. Once visited, the event
+    // is in the list and is due only when its entry says so -- no per-tick
+    // ping-pong.
     return chooseEventToVisit(ctx.eventIDs) !== undefined;
   },
   steps: [
@@ -239,7 +237,7 @@ const handleEventParsing: HandlerConfig = {
           if (!target) {
             return { ok: true }; // nothing to parse
           }
-          await EventModule.parseEventPage(target);
+          await visitEvent(target);
           return { ok: true };
         } catch (err) {
           return { ok: false, reason: String(err), retryable: true };
@@ -1452,49 +1450,14 @@ const handleSalary: HandlerConfig = {
   }],
 };
 
-const handleBossBangParse: HandlerConfig = {
-  name: 'handleBossBangParse',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledBossBangEvent', false) !== true) return false;
-    if (!bossBang.isVisitWanted()) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'event') return false;
-    const onEvent = ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDEvent');
-    const hasParseTarget = ctx.bossBangEventIDs.length > 0 && !onEvent;
-    // An open Boss Bang tab the event list does not know yet. Only the Boss
-    // Bang tab: '#boss_bang .completed-event' counts 0 on every other event
-    // tab as well.
-    let unparsedOnTab = false;
-    if (isBossBangTabOpen()) {
-      const shownId = readDisplayedEventId();
-      unparsedOnTab = shownId !== '' && !Object.prototype.hasOwnProperty.call(readEventList(), shownId);
-    }
-    return hasParseTarget || unparsedOnTab;
-  },
-  steps: [{
-    name: 'parseBossBang',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Going to parse boss bang event.');
-        ctx.busy = await EventModule.parseEventPage(ctx.bossBangEventIDs[0]);
-        ctx.lastActionPerformed = 'event';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleBossBangParse = fromFeature(bossBang.blocks.read);
 
 // A block of its own, not a tail of the event parser; it needs the entry that
 // handleEventParsing stores and therefore stands after it in the order.
 const handleSultryMysteries = fromFeature(sultryMysteries.block);
 
 // While the event goes on the step is busy, and applySlotHold repeats the run.
-const handleBossBangFight = fromFeature(bossBang.block);
+const handleBossBangFight = fromFeature(bossBang.blocks.play);
 
 const handleGoHome: HandlerConfig = {
   name: 'handleGoHome',

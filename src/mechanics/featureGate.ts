@@ -12,8 +12,8 @@
 // table against ConfigHelper and reads the account state.
 //
 // Used by: League.ts, features/pantheon, potionsPath.ts,
-//   features/sultryMysteries, AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts,
-//   EventModule.ts (Path of Attraction)
+//   features/sultryMysteries, features/pathOfAttraction,
+//   AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md
 import { logHHAuto } from "../core/log/log";

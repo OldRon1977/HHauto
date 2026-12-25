@@ -11,8 +11,8 @@ names the girl for the troll fights; it does not fight itself.
 
 The shard panel is read in `game/mythicEventPage.ts`. The switch and the wish
 for skins are in `mechanics/eventGirls.ts`, because the troll fights and the
-boosters depend on them too. `EventModule.parseEventPage` calls the manifest and
-stores the entry and the girls.
+boosters depend on them too. `visitEvent` (`mechanics/eventVisit.ts`) calls the
+manifest and stores the entry and the girls.
 
 - An expired `eventMythicNextWave` sends the script to the event page. Every
   visit ends that timer, whatever the page shows, or the page would be loaded

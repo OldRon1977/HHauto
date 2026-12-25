@@ -620,7 +620,6 @@ code access at all; they were removed the same day:
 | SK.autoTrollMythicByPassThreshold | no | a parked feature: a commented-out block in `ParanoiaService.ts`, with the i18n entries in de/en/es commented out as well (version marker 5.6.24) |
 | TK.trollToFight | no | an orphan, no occurrence besides the definition |
 | TK.fought | yes | the registration only, nothing else |
-| TK.EventFightsBeforeRefresh | no | a parked feature: commented out in `RewardHelper.ts` and `EventModule.ts` (twice) |
 | TK.LeagueSavedData | yes | the registration only, nothing else |
 | TK.LeagueTempOpponentList | no | an orphan |
 | TK.leaguesTarget | no | an orphan |

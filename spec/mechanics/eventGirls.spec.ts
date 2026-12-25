@@ -1,3 +1,4 @@
+import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // The stored event girls through their callers: the event parser, the cleanup
@@ -26,9 +27,9 @@ const makeGirl = (girl_id: number, event_id: string, changes: object = {}) => ({
 function loadScript() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { EventModule } = require("../../src/Module/Events/EventModule") as typeof import("../../src/Module/Events/EventModule");
+    const { clearEventData, visitEvent } = loadEventScript();
     const { RewardHelper } = require("../../src/Helper/RewardHelper") as typeof import("../../src/Helper/RewardHelper");
-    return { EventModule, RewardHelper };
+    return { clearEventData, visitEvent, RewardHelper };
 }
 
 describe("Stored event girls", () => {
@@ -66,7 +67,7 @@ describe("Stored event girls", () => {
             store(GIRL, makeGirl(1, "event_1"));
             store(MYTHIC_GIRL, makeGirl(7, "event_2", { is_mythic: true }));
 
-            loadScript().EventModule.clearEventData("event_1");
+            loadScript().clearEventData("event_1");
 
             expect(storedIds(GIRLS)).toEqual([2]);
             expect(storedIds(CHAMPION_GIRLS)).toEqual([5]);
@@ -79,7 +80,7 @@ describe("Stored event girls", () => {
             store(GIRL, makeGirl(2, "event_2"));
             store(MYTHIC_GIRL, makeGirl(7, "event_3", { is_mythic: true }));
 
-            loadScript().EventModule.clearEventData("event_1");
+            loadScript().clearEventData("event_1");
 
             expect(stored(GIRL)).toMatchObject({ girl_id: 2 });
             expect(sessionStorage.getItem(MYTHIC_GIRL)).toBeNull();
@@ -88,7 +89,7 @@ describe("Stored event girls", () => {
         it("removes a list that is left without a girl", () => {
             store(EVENTS, { event_4: makeEntry("event_4") });
 
-            loadScript().EventModule.clearEventData("event_1");
+            loadScript().clearEventData("event_1");
 
             expect(sessionStorage.getItem(GIRLS)).toBeNull();
             expect(sessionStorage.getItem(CHAMPION_GIRLS)).toBeNull();
@@ -98,7 +99,7 @@ describe("Stored event girls", () => {
             store(GIRL, makeGirl(1, "event_1"));
             store(MYTHIC_GIRL, makeGirl(7, "event_3", { is_mythic: true }));
 
-            loadScript().EventModule.clearEventData("event_9");
+            loadScript().clearEventData("event_9");
 
             for (const key of [GIRLS, GIRL, MYTHIC_GIRL, CHAMPION_GIRLS]) {
                 expect(sessionStorage.getItem(key)).toBeNull();
@@ -129,7 +130,7 @@ describe("Stored event girls", () => {
                 { id_girl: 4, name: "Girl 4", shards: 40, source: atChampion(3) },
             );
 
-            await loadScript().EventModule.parseEventPage();
+            await loadScript().visitEvent();
 
             // Troll 5 comes before troll 2, troll 7 is not in the player's order.
             expect(storedIds(GIRLS)).toEqual([2, 1]);
@@ -143,7 +144,7 @@ describe("Stored event girls", () => {
             store(GIRLS, [makeGirl(7, "mythic_event_2", { is_mythic: true, troll_id: 2 })]);
             setGirls({ id_girl: 2, name: "Girl 2", shards: 20, source: atTroll(5) });
 
-            await loadScript().EventModule.parseEventPage();
+            await loadScript().visitEvent();
 
             expect(storedIds(GIRLS)).toEqual([7, 2]);
             expect(stored(MYTHIC_GIRL)).toMatchObject({ girl_id: 7 });
@@ -156,7 +157,7 @@ describe("Stored event girls", () => {
             store(GIRL, makeGirl(1, "event_1"));
             setGirls({ id_girl: 1, name: "Girl 1", shards: 100, source: atTroll(2) });
 
-            await loadScript().EventModule.parseEventPage();
+            await loadScript().visitEvent();
 
             expect(sessionStorage.getItem(GIRLS)).toBeNull();
             expect(sessionStorage.getItem(GIRL)).toBeNull();

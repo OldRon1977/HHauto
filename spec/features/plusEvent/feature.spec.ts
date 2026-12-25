@@ -1,4 +1,5 @@
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // The regular event through its callers: the event parser, the event's "worth a
@@ -57,14 +58,15 @@ function loadScript() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
-    const { EventModule } = require("../../../src/Module/Events/EventModule") as typeof import("../../../src/Module/Events/EventModule");
+    const events = loadEventScript();
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const context = { busy: false, currentPower: 0, eventIDs: [], bossBangEventIDs: [], currentPage: "home" } as unknown as AutoLoopContext;
     return {
         timers,
-        parse: () => EventModule.parseEventPage(),
-        getEvent: () => EventModule.getEvent(EVENT_ID),
-        clearEventData: () => EventModule.clearEventData("event_1"),
+        parse: () => events.visitEvent(),
+        readType: () => events.readEventType(EVENT_ID),
+        isVisitWanted: () => events.isEventVisitWanted(EVENT_ID),
+        clearEventData: () => events.clearEventData("event_1"),
         isParseReady: () => pipeline.find(({ name }) => name === "handleEventParsing")!.precondition(context),
     };
 }
@@ -268,7 +270,10 @@ describe("Regular event", () => {
         beforeEach(() => localStorage.setItem(ENABLED, "false"));
 
         it("is known but not worth a visit", () => {
-            expect(loadScript().getEvent()).toMatchObject({ eventTypeKnown: true, eventType: "event", isPlusEvent: false, isEnabled: false });
+            const { readType, isVisitWanted } = loadScript();
+
+            expect(readType()).toBe("event");
+            expect(isVisitWanted()).toBe(false);
         });
 
         it("is not read from the open page", async () => {
@@ -297,10 +302,10 @@ describe("Regular event", () => {
 
     it("is worth a visit and stays in the list with the switch on", () => {
         register();
-        const { getEvent, clearEventData, timers } = loadScript();
+        const { isVisitWanted, clearEventData, timers } = loadScript();
         timers.setTimer(END, 600);
 
-        expect(getEvent()).toMatchObject({ isPlusEvent: true, isPlusEventMythic: false, isEnabled: true });
+        expect(isVisitWanted()).toBe(true);
         clearEventData();
 
         expect(storedEntry()).toBeDefined();

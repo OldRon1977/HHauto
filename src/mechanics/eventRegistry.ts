@@ -1,8 +1,8 @@
 // eventRegistry.ts -- the list of the running events the script knows.
 //
 // The registry is the list handleEventParsing walks to pick the next event
-// page to visit: one entry per event id. EventModule fills it: on a visit it
-// asks the module of the open event for the entry. What a single event needs
+// page to visit: one entry per event id. eventVisit.ts fills it: on a visit it
+// asks the feature of the open event for the entry. What a single event needs
 // of the list stands here, below all of them.
 //
 // Declares the list and the ids the game refused. config/HHStoredVars.ts loads
@@ -124,7 +124,7 @@ export function isEventActive(eventId: string): boolean {
  * storage. The game has replaced or removed the tab of such an event, so no
  * visit can refresh the entry: it would stay due forever and
  * handleEventParsing would reload in a loop (#1738). An entry without a
- * readable end stays, parseEventPage deals with it on the next visit.
+ * readable end stays, visitEvent deals with it on the next visit.
  */
 function dropExpiredEvents(list: EventList, now: number): void {
     const expired = expiredIds(list, now);
@@ -141,7 +141,7 @@ function dropExpiredEvents(list: EventList, now: number): void {
  *
  * Only the mythic wave timer counts here. The mythic event clears it on every
  * visit, so it cannot call for a second one. The collect and shop timers that
- * EventModule.checkEvent also looks at stay expired while their setting is
+ * isEventVisitDue also looks at stay expired while their setting is
  * off, and would reload the event page on every tick.
  *
  * A stored list that cannot be read yields one made-up id, so that the caller
@@ -187,7 +187,7 @@ export function chooseEventToVisit(seenIds: string[]): string | undefined {
  * its next pass -- no extra navigation.
  *
  * A no-op for an event that is not in the registry: the entry is created by
- * parseEventPage, and an id that is not there yet gets visited anyway
+ * visitEvent, and an id that is not there yet gets visited anyway
  * (chooseEventToVisit).
  */
 export function markEventStale(eventId: string): void {

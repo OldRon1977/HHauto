@@ -1,3 +1,4 @@
+import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
 
@@ -88,13 +89,13 @@ function loadScript() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
-    const { EventModule } = require("../../../src/Module/Events/EventModule") as typeof import("../../../src/Module/Events/EventModule");
+    const { isEventVisitWanted, visitEvent } = loadEventScript();
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     timers.setTimers({});
     return {
         timers,
-        parse: () => EventModule.parseEventPage(),
-        getEvent: (id: string) => EventModule.getEvent(id),
+        parse: () => visitEvent(),
+        isEventVisitWanted,
         handlePage: () => handlePageSpecific({ currentPage: "event", lastActionPerformed: "none" } as unknown as AutoLoopContext),
     };
 }
@@ -310,9 +311,7 @@ describe("Lively Scene", () => {
             { keys: [MANUAL], isEnabled: true },
         ])("is $isEnabled with the switches $keys", ({ keys, isEnabled }) => {
             switchOn(...keys);
-            const { getEvent } = loadScript();
-
-            expect(getEvent(EVENT_ID).isEnabled).toBe(isEnabled);
+            expect(loadScript().isEventVisitWanted(EVENT_ID)).toBe(isEnabled);
         });
     });
 

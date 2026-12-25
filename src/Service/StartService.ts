@@ -41,7 +41,7 @@ import { Booster } from "../Module/Booster";
 import { club } from "../features/club/feature";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
-import { EventModule } from "../Module/Events/EventModule";
+import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { LeagueHelper } from "../Module/League";
 import { Market } from "../Module/Market";
 import { missions } from "../features/missions/feature";
@@ -740,7 +740,7 @@ function start() {
     }
 
     // Did the game serve the event tab the last navigation asked for (#1925)?
-    EventModule.checkNavigationAnswer();
+    checkNavigationAnswer();
     watchHistoryRestore();
 
     // Version-gated popups: show but don't block autoLoop

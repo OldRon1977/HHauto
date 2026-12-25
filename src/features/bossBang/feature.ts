@@ -5,12 +5,40 @@ import type { AutoLoopContext } from "../../core/scheduler/AutoLoopContext";
 import { checkTimer, getTimer } from "../../core/timers/timers";
 import { findChestButtons, findRewardPopupButton, isBattlePage, isBossBangTabOpen, isTeamPage } from "../../game/bossBangPage";
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { readRunningEventIds } from "../../mechanics/eventRegistry";
+import { readDisplayedEventId } from "../../game/eventPage";
+import type { EventKind } from "../../mechanics/eventKinds";
+import { readEventList, readRunningEventIds } from "../../mechanics/eventRegistry";
+import { visitEvent } from "../../mechanics/eventVisit";
 import { takeStep } from "./act";
 import { isBuildingTeam, isEventRunning, isMarkedCompleted, readEventEntry, readStep, readTargetEventId } from "./read";
 import { bossBangEnabled } from "./state";
 
+const event: EventKind = {
+    type: "bossBang",
+    idPrefix: "boss_bang_event_",
+    isVisitWanted: () => bossBangEnabled.read(),
+    isIgnoredUnlessWanted: true,
+    // nextBossBangTime is a back-off for a step that cannot go on, and nothing
+    // sets it again once the event is gone. The status panel would go on
+    // saying "Time's up!" for an event that does not exist.
+    timersOverWithEvent: ["nextBossBangTime", "eventBossBangGoing"],
+    readEntry: readEventEntry,
+};
+
 const isInGame = () => ConfigHelper.getHHScriptVars("isEnabledBossBangEvent", false) === true;
+
+/** The open tab is a Boss Bang the event list does not know yet. */
+function isOpenTabUnread(): boolean {
+    if (!isBossBangTabOpen()) return false;
+    const eventId = readDisplayedEventId();
+    return eventId !== '' && !Object.prototype.hasOwnProperty.call(readEventList(), eventId);
+}
+
+function isVisitDue(context: AutoLoopContext): boolean {
+    if (!isInGame() || !bossBangEnabled.read()) return false;
+    const isOnEventPage = context.currentPage === ConfigHelper.getHHScriptVars("pagesIDEvent");
+    return (context.bossBangEventIDs.length > 0 && !isOnEventPage) || isOpenTabUnread();
+}
 
 /**
  * Asked again after every reload while the block holds the slot, so it has to
@@ -40,16 +68,26 @@ function isStepDue(context: AutoLoopContext): boolean {
 export const bossBang = defineFeature({
     id: "bossBang",
     summary: "Plays the Boss Bang event: builds the five teams, fights and claims the chests.",
-    block: {
-        id: "handleBossBangFight",
-        minIntervalMs: 5_000,
-        name: "Time to go on with the Boss Bang.",
-        action: "bossBang",
-        isReady: isStepDue,
-        execute: (context: AutoLoopContext) => takeStep(context.bossBangEventIDs[0]),
+    event,
+    blocks: {
+        read: {
+            id: "handleBossBangParse",
+            minIntervalMs: 5_000,
+            name: "Going to parse boss bang event.",
+            action: "event",
+            requiresAutoLoop: false,
+            isReady: isVisitDue,
+            execute: (context: AutoLoopContext) => visitEvent(context.bossBangEventIDs[0]),
+        },
+        play: {
+            id: "handleBossBangFight",
+            minIntervalMs: 5_000,
+            name: "Time to go on with the Boss Bang.",
+            action: "bossBang",
+            isReady: isStepDue,
+            execute: (context: AutoLoopContext) => takeStep(context.bossBangEventIDs[0]),
+        },
     },
-    readEventEntry,
-    isVisitWanted: () => bossBangEnabled.read(),
     timerRow: {
         labelId: "pinfoBossBang",
         timer: "nextBossBangTime",

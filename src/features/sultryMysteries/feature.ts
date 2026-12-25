@@ -2,6 +2,7 @@
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer } from "../../core/timers/timers";
+import type { EventKind } from "../../mechanics/eventKinds";
 import { readRunningEventIds } from "../../mechanics/eventRegistry";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { isWorkingGrid, refreshShop, workGrid } from "./act";
@@ -9,9 +10,27 @@ import { readEventEntry } from "./read";
 import { autoOpenEnabled, shopRefreshEnabled } from "./state";
 import { renderTimerRows } from "./ui";
 
+const event: EventKind = {
+    type: "sultryMysteries",
+    idPrefix: "sm_event_",
+    isVisitWanted: () => shopRefreshEnabled.read() || autoOpenEnabled.read(),
+    isIgnoredUnlessWanted: true,
+    isUnlocked: () => isFeatureUnlocked("sultryMysteries"),
+    // Not eventSultryMysteryAutoOpen: the block works the grid and navigates
+    // itself. Re-reading the event page for as long as that timer sat expired
+    // started one click chain per tick.
+    dueTimer: "eventSultryMysteryShopRefresh",
+    // The keys are reset at the end of the event, so a pending check of them
+    // is meaningless.
+    timersOverWithEvent: ["eventSultryMysteryShopRefresh", "eventSultryMysteryAutoOpen"],
+    readEntry: readEventEntry,
+    onRead: refreshShop,
+};
+
 export const sultryMysteries = defineFeature({
     id: "sultryMysteries",
     summary: "Opens the grid of the Sultry Mysteries event and watches its shop.",
+    event,
     block: {
         id: "handleSultryMysteries",
         minIntervalMs: 5_000,
@@ -27,8 +46,5 @@ export const sultryMysteries = defineFeature({
             return eventId ? workGrid(eventId) : false;
         },
     },
-    readEventEntry,
-    onEventRead: refreshShop,
-    isVisitWanted: () => shopRefreshEnabled.read() || autoOpenEnabled.read(),
     renderStatusRows: renderTimerRows,
 });

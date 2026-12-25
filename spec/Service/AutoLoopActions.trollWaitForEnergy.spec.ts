@@ -50,12 +50,6 @@ jest.mock("../../src/Module/Troll", () => ({
     },
 }));
 
-jest.mock("../../src/Module/Events/EventModule", () => ({
-    EventModule: {
-        parsePageForEventId: jest.fn().mockReturnValue({ eventIDs: [], bossBangEventIDs: [] }),
-    },
-}));
-
 jest.mock("../../src/Service/AutoLoop", () => ({
     isAutoLoopActive: jest.fn().mockReturnValue(true),
 }));

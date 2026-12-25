@@ -92,6 +92,18 @@ export function readEventTrollGirls(): StoredEventGirl[] {
     return trollGirls.read() ?? [];
 }
 
+/**
+ * The mythic girls first, then the others, each in the player's order of the
+ * trolls. A girl at a troll the player left out is dropped, a mythic one is not.
+ */
+export function sortByTrollOrder(girls: StoredEventGirl[]): StoredEventGirl[] {
+    const order = eventTrollOrder.read();
+    const rank = (girl: StoredEventGirl) => order.indexOf(String(girl.troll_id)) - (girl.is_mythic ? order.length : 0);
+    return girls
+        .filter((girl) => girl.is_mythic || order.includes(String(girl.troll_id)))
+        .sort((a, b) => rank(a) - rank(b));
+}
+
 export function storeEventTrollGirls(girls: StoredEventGirl[]): void {
     trollGirls.write(girls);
 }

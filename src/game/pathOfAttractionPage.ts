@@ -2,7 +2,6 @@
 // event page (event.html) and of the page of its own (pagesIDPoA). A tier of
 // the tab is a pair of a free and a pass half.
 
-import { ConfigHelper } from "./ConfigHelper";
 import { readRewardType } from "./rewardSlot";
 
 /**
@@ -35,9 +34,11 @@ export interface PathOfAttractionSlot {
     slot: JQuery<HTMLElement>;
 }
 
+export const PATH_OF_ATTRACTION_ID_PREFIX = "path_event_";
+
 /** Whether the address names a Path of Attraction tab. */
 export function isPathOfAttractionAddress(): boolean {
-    return window.location.search.includes("tab=" + ConfigHelper.getHHScriptVars('poaEventIDReg'));
+    return window.location.search.includes("tab=" + PATH_OF_ATTRACTION_ID_PREFIX);
 }
 
 /** The text of the countdown, null on a page without the element. */

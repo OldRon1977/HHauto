@@ -1,7 +1,9 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { getTimer, setTimer } from "../../src/core/timers/timers";
-import { EventModule } from "../../src/Module/Events/EventModule";
+import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
+
+const { clearEventData, scanForDueEvents } = loadEventScript();
 
 const EVENTS = PREFIX + "Temp_eventsList";
 const NOW = new Date("2026-03-01T12:00:00Z").getTime();
@@ -48,11 +50,11 @@ describe("tidying the event list", () => {
         ["sultryMysteries", ["Setting_sultryMysteriesEventRefreshShop", "Setting_sultryMysteriesAutoOpen"]],
     ])("drops an event of type %s once its switches are off", (type, switches) => {
         storeEvents({ id: "first", type }, { id: "other", type: "poa" });
-        EventModule.clearEventData("");
+        clearEventData("");
         expect(storedEventIds()).toEqual(["first", "other"]);
 
         for (const key of switches) localStorage.setItem(PREFIX + key, "false");
-        EventModule.clearEventData("");
+        clearEventData("");
         expect(storedEventIds()).toEqual(["other"]);
     });
 
@@ -62,7 +64,7 @@ describe("tidying the event list", () => {
             { id: "ends_now", type: "poa", seconds_before_end: NOW },
             { id: "unknown", type: "poa", seconds_before_end: "soon" },
         );
-        EventModule.clearEventData("");
+        clearEventData("");
         expect(storedEventIds()).toEqual(["ends_now", "unknown"]);
     });
 
@@ -76,13 +78,13 @@ describe("tidying the event list", () => {
 
         it("keeps the mythic ones while an unfinished mythic event is listed", () => {
             storeEvents({ id: "mythic_event_1", type: "mythic", isMythic: true });
-            EventModule.clearEventData("");
+            clearEventData("");
             expect(runningTimers()).toEqual(["eventMythicNextWave", "eventMythicGoing"]);
         });
 
         it("keeps the regular one while any other unfinished event is listed", () => {
             storeEvents({ id: "path_event_1", type: "poa" });
-            EventModule.clearEventData("");
+            clearEventData("");
             expect(runningTimers()).toEqual(["eventGoing"]);
         });
 
@@ -91,7 +93,7 @@ describe("tidying the event list", () => {
                 { id: "mythic_event_1", type: "mythic", isMythic: true, isCompleted: true },
                 { id: "event_1", type: "event", isCompleted: true },
             );
-            EventModule.clearEventData("");
+            clearEventData("");
             expect(runningTimers()).toEqual([]);
             expect(storedEventIds()).toEqual(["mythic_event_1", "event_1"]);
         });
@@ -113,13 +115,13 @@ describe("tidying the event list", () => {
 
         it("keeps an event the page does not show after going back", () => {
             mockNavigationType("back_forward");
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(storedEventIds()).toEqual(["path_event_1"]);
         });
 
         it("drops it on a page that was loaded", () => {
             mockNavigationType("navigate");
-            EventModule.parsePageForEventId();
+            scanForDueEvents();
             expect(storedEventIds()).toEqual([]);
         });
     });

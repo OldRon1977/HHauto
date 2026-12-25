@@ -28,5 +28,5 @@ The selectors and the measured markup are in `game/bossBangPage.ts`.
 - A finished event is marked as completed in the event list, or the list would
   keep sending the script back.
 - A step that cannot go on sets `nextBossBangTime`; the status panel shows it.
-- The block `handleBossBangParse`, which opens the tab and reads the entry,
-  stays in `Service/Pipeline.config.ts` because it calls `EventModule`.
+- Two blocks: `handleBossBangParse` opens the tab and reads the entry
+  (`mechanics/eventVisit.ts`), `handleBossBangFight` takes the steps.
