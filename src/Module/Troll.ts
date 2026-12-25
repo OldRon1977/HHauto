@@ -4,8 +4,8 @@
 // Trolls are PvE bosses that cost fight energy to battle. This module manages
 // troll fight scheduling, selects which troll to fight (including event-specific
 // trolls during mythic events), tracks energy regeneration, and processes
-// fight rewards. The event and love-raid targets come from EventModule and
-// LoveRaidManager.
+// fight rewards. The event targets come from mechanics/eventGirls.ts, the
+// love-raid targets from LoveRaidManager.
 //
 // Depends on: EventModule.ts and LoveRaidManager.ts (event routing), Harem, Booster
 // Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Service/AutoLoop.ts and others
@@ -35,7 +35,8 @@ import { pInfoRow } from "../core/pInfoRow";
 import { readStoredHaremSize } from "../mechanics/haremSize";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from '../game/EventGirl';
+import type { StoredEventGirl } from '../game/EventGirl';
+import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { LoveRaid } from '../model/LoveRaid';
 import { Booster } from './Booster';
 import { EventModule } from "./Events/EventModule";
@@ -375,7 +376,7 @@ export class Troll {
         return mainTroll;
     }
 
-    static getTrollIdFromEvent(eventGirl:EventGirl){
+    static getTrollIdFromEvent(eventGirl:StoredEventGirl){
         if(eventGirl && EventModule.isEventActive(eventGirl.event_id)) {
             return eventGirl.troll_id;
         }else {
@@ -403,8 +404,8 @@ export class Troll {
 
         let TTF: number = 0;
         const lastTrollIdAvailable = Troll.getLastTrollIdAvailable(logging);
-        const eventGirl = EventModule.getEventGirl();
-        const eventMythicGirl = EventModule.getEventMythicGirl();
+        const eventGirl = readEventGirl();
+        const eventMythicGirl = readMythicEventGirl();
         const allTrollRaids:LoveRaid[] = LoveRaidManager.isAnyActivated() ? LoveRaidManager.getTrollRaids() : [];
         const raidStarsRaids:LoveRaid[] = LoveRaidManager.filterByRaidStars(allTrollRaids);
         // +Raid: user-selected girl bypasses grade filter, auto-mode ("first") respects it
@@ -601,8 +602,8 @@ export class Troll {
         var currentPower = Troll.getEnergy();
         if(currentPower < 1)
         {
-            const eventGirl = EventModule.getEventGirl();
-            const eventMythicGirl = EventModule.getEventMythicGirl();
+            const eventGirl = readEventGirl();
+            const eventMythicGirl = readMythicEventGirl();
             const allTrollRaids = LoveRaidManager.isAnyActivated() ? LoveRaidManager.getTrollRaids() : [];
             const raidStarsFiltered = LoveRaidManager.filterByRaidStars(allTrollRaids);
             const raidStarsRaid: LoveRaid | undefined = LoveRaidManager.getRaidStarsRaidToFight(raidStarsFiltered);
@@ -726,9 +727,9 @@ export class Troll {
             //check if girl still available at troll in case of event
             if (TTF !== null)
             {
-                let eventTrollGirl: EventGirl | undefined;
-                const eventGirl = EventModule.getEventGirl();
-                const eventMythicGirl = EventModule.getEventMythicGirl();
+                let eventTrollGirl: StoredEventGirl | undefined;
+                const eventGirl = readEventGirl();
+                const eventMythicGirl = readMythicEventGirl();
                 let loveRaid: LoveRaid | null | undefined = null;
                 const rewardGirlz = $("#pre-battle .oponnent-panel .opponent_rewards .rewards_list .slot.girl_ico[data-rewards]");
                 const trollGirlRewards = rewardGirlz.attr('data-rewards') || '';
@@ -768,7 +769,7 @@ export class Troll {
                         return;
                     }
                 }
-                const canBuyFightsResult = Troll.canBuyFight(eventTrollGirl as EventGirl);
+                const canBuyFightsResult = Troll.canBuyFight(eventTrollGirl as StoredEventGirl);
                 if (
                     (canBuyFightsResult.canBuy && currentPower === 0)
                     ||
@@ -1117,7 +1118,7 @@ export class Troll {
         return result;
     }
 
-    static canBuyFight(eventGirl:EventGirl, logging=true)
+    static canBuyFight(eventGirl:StoredEventGirl, logging=true)
     {
         const type="fight";
         const hero=getHero();

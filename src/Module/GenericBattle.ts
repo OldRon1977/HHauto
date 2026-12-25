@@ -18,11 +18,10 @@ import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from "../game/EventGirl";
+import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
 import { PentaDrill } from "./PentaDrill";
-import { EventModule } from "./Events/EventModule";
 import { LoveRaidManager } from "./Events/LoveRaidManager";
 
 export class GenericBattle {
@@ -52,8 +51,8 @@ export class GenericBattle {
                     setStoredValue(HHStoredVarPrefixKey+TK.autoTrollBattleSaveQuest, "false");
                 }
 
-                const eventGirl: EventGirl = EventModule.getEventGirl();
-                const eventMythicGirl: EventGirl = EventModule.getEventMythicGirl();
+                const eventGirl = readEventGirl();
+                const eventMythicGirl = readMythicEventGirl();
                 if(
                     getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && eventGirl?.girl_id && !eventGirl?.is_mythic
                     || 

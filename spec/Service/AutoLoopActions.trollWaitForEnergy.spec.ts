@@ -52,8 +52,6 @@ jest.mock("../../src/Module/Troll", () => ({
 
 jest.mock("../../src/Module/Events/EventModule", () => ({
     EventModule: {
-        getEventGirl: jest.fn().mockReturnValue({}),
-        getEventMythicGirl: jest.fn().mockReturnValue({}),
         parsePageForEventId: jest.fn().mockReturnValue({ eventIDs: [], bossBangEventIDs: [] }),
     },
 }));
@@ -104,7 +102,6 @@ jest.mock("../../src/config/StorageKeys", () => ({
 
 import { pipeline, _resetTrollIdleCacheForTests } from "../../src/Service/Pipeline.config";
 import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
-import { EventModule } from "../../src/Module/Events/EventModule";
 import { Troll } from "../../src/Module/Troll";
 import { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 
@@ -119,7 +116,6 @@ async function handleTrollBattle(ctx: AutoLoopContext): Promise<void> {
 
 const getStoredValueMock = getStoredValue as jest.Mock;
 const setStoredValueMock = setStoredValue as jest.Mock;
-const getEventGirlMock = EventModule.getEventGirl as jest.Mock;
 
 function makeCtx(overrides: Partial<AutoLoopContext> = {}): AutoLoopContext {
     return {
@@ -138,7 +134,6 @@ describe("handleTrollBattle wait-marker (issue #1708)", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         getStoredValueMock.mockReturnValue("false");
-        getEventGirlMock.mockReturnValue({});
         _resetTrollIdleCacheForTests();
     });
 
@@ -197,7 +192,6 @@ describe("handleTrollBattle precondition: an idle block does not start", () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        getEventGirlMock.mockReturnValue({});
         _resetTrollIdleCacheForTests();
     });
 
@@ -219,17 +213,16 @@ describe("handleTrollBattle precondition: an idle block does not start", () => {
 
     it("asks once, with logging, why no fight was bought when the energy runs out (#1962)", () => {
         const girl = { girl_id: 1, is_mythic: true };
-        (EventModule.getEventMythicGirl as jest.Mock).mockReturnValue(girl);
+        const stored = { "Temp_autoLoop": "true", "Setting_plusEventMythic": "true", "Temp_eventMythicGirl": JSON.stringify(girl) };
         const loggedCalls = () => (Troll.canBuyFight as jest.Mock).mock.calls.filter(([, logging]) => logging !== false);
-        settings({ "Temp_autoLoop": "true", "Setting_plusEventMythic": "true" });
+        settings(stored);
         expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
         expect(loggedCalls()).toEqual([[girl]]);
 
-        settings({ "Temp_autoLoop": "true", "Setting_plusEventMythic": "true", "Temp_trollWaitForEnergy": "true" });
+        settings({ ...stored, "Temp_trollWaitForEnergy": "true" });
         _resetTrollIdleCacheForTests();
         expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
         expect(loggedCalls()).toHaveLength(1);
-        (EventModule.getEventMythicGirl as jest.Mock).mockReturnValue({});
     });
 
     it("ends a human-like run when it goes idle", () => {
@@ -242,8 +235,9 @@ describe("handleTrollBattle precondition: an idle block does not start", () => {
     it("keeps an idle answer for a few seconds instead of re-deciding on every tick", () => {
         settings({ "Temp_autoLoop": "true", "Setting_autoTrollBattle": "true", "Setting_autoTrollThreshold": "10", "Temp_battlePowerRequired": "0" });
         expect(precondition(makeCtx({ currentPower: 5 }))).toBe(false);
-        const reads = getEventGirlMock.mock.calls.length;
+        const countGirlReads = () => getStoredValueMock.mock.calls.filter(([key]) => key === "HHAuto_Temp_eventGirl").length;
+        expect(countGirlReads()).toBe(1);
         expect(precondition(makeCtx({ currentPower: 5 }))).toBe(false);
-        expect(getEventGirlMock.mock.calls.length).toBe(reads);
+        expect(countGirlReads()).toBe(1);
     });
 });

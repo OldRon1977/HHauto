@@ -303,12 +303,8 @@ export const TK = {
     lastActionPerformed: "Temp_lastActionPerformed",
 
     // Events
-    eventGirl: "Temp_eventGirl",
-    eventMythicGirl: "Temp_eventMythicGirl",
-    eventsGirlz: "Temp_eventsGirlz",
     eventsList: "Temp_eventsList",
     lastNavTarget: "Temp_lastNavTarget",        // session: {page,tab,at} the last navigation sent (#1925)
-    autoChampsEventGirls: "Temp_autoChampsEventGirls",
     loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
 

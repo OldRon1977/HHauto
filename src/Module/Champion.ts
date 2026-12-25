@@ -11,7 +11,7 @@ import { getHHVars } from "../game/gameVars";
 import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
-import { getStoredJSON, getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
+import { getStoredValue, setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
@@ -31,6 +31,7 @@ import { getHHAjax } from "../game/ajax";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
+import { readEventChampionGirls } from "../mechanics/eventGirls";
 import { ChampionModel } from "../model/Champion";
 import { decideNextChampionTime, isEventGirlAvailableOnLockedStage } from './Champion.pure';
 import { EventModule } from "./Events/EventModule";
@@ -330,7 +331,7 @@ export class Champion {
         const Filter = (getStoredValue(HHStoredVarPrefixKey+SK.autoChampsFilter)||'').split(';').map((s: string)=>Number(s));
         const championMap: ChampionModel[] = [];
         const autoChampsForceStartEventGirl = getStoredValue(HHStoredVarPrefixKey + SK.autoChampsForceStartEventGirl) === "true";
-        const autoChampsEventGirls = getStoredJSON<any[]>(HHStoredVarPrefixKey + TK.autoChampsEventGirls, []);
+        const autoChampsEventGirls = readEventChampionGirls();
         const championWithEventGirl = autoChampsEventGirls.map(a => Number(a.champ_id));
         $('span.stage-bar-tier').each(function(i, tier){    
             const champion = new ChampionModel(i, (tier.getAttribute("hh_title")||'').split('/')[0].replace(/[^0-9]/gi, ''), Filter.includes(i+1));
@@ -531,7 +532,7 @@ export class Champion {
 
             const championMap = Champion.getChampionListFromMap();
             const autoChampsForceStartEventGirl = getStoredValue(HHStoredVarPrefixKey+SK.autoChampsForceStartEventGirl) === "true";
-            const autoChampsEventGirls = getStoredJSON<any[]>(HHStoredVarPrefixKey+TK.autoChampsEventGirls, []);
+            const autoChampsEventGirls = readEventChampionGirls();
             const autoChampsForceStart = getStoredValue(HHStoredVarPrefixKey+SK.autoChampsForceStart) === "true";
 
             for (let i=0;i<championMap.length;i++)

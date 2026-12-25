@@ -17,7 +17,6 @@ import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
-import { EventModule } from "../Module/Events/EventModule";
 import { Season } from "../Module/Events/Season";
 import { LeagueHelper } from "../Module/League";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
@@ -27,7 +26,7 @@ import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from "../game/EventGirl";
+import { readMythicEventGirl } from "../mechanics/eventGirls";
 import { getBurst } from "./AutoLoop";
 import { gotoPage } from "../game/PageNavigationService";
 
@@ -170,7 +169,7 @@ export class ParanoiaService {
 
             //bypass Paranoia if ongoing mythic
             if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollMythicByPassParanoia) === "true") {
-                const eventMythicGirl: EventGirl = EventModule.getEventMythicGirl();
+                const eventMythicGirl = readMythicEventGirl();
                 if (eventMythicGirl.girl_id && eventMythicGirl.is_mythic) {
                     //mythic onGoing and still have some fight above threshold
                     if (Troll.getEnergy() > 0)

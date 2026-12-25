@@ -471,12 +471,8 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `eventGirl` | `Temp_eventGirl` | `sessionStorage` | `Temp` | the current event girl |
-| `eventMythicGirl` | `Temp_eventMythicGirl` | `sessionStorage` | `Temp` | the mythic event girl |
-| `eventsGirlz` | `Temp_eventsGirlz` | `sessionStorage` | `Temp` | event girls (JSON) |
 | `eventsList` | `Temp_eventsList` | `sessionStorage` | `Temp` | active events |
 | `lastNavTarget` | `Temp_lastNavTarget` | `sessionStorage` | `Temp` | the page id, the `tab` argument and the time of the last navigation the script sent; the next page load compares it with where it landed |
-| `autoChampsEventGirls` | `Temp_autoChampsEventGirls` | `sessionStorage` | `Temp` | champion event girls |
 | `loveRaids` | `Temp_loveRaids` | `sessionStorage` | `Temp` | love raid data |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
 

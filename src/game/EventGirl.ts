@@ -6,6 +6,9 @@ import { logHHAuto } from "../core/log/log";
 import { KKEventGirl } from "./types/KKEventGirl";
 import { queryStringGetParam } from "./UrlHelper";
 
+/** An event girl read back from the storage: her fields, without the methods. */
+export type StoredEventGirl = Omit<EventGirl, "isOnTroll" | "isOnChampion" | "parseSource" | "toString">;
+
 export class EventGirl {
     girl_id: number;
     troll_id: number;

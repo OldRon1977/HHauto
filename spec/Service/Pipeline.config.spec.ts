@@ -15,8 +15,6 @@ jest.mock('../../src/Module/League', () => ({
 jest.mock('../../src/Module/Events/EventModule', () => ({
   EventModule: {
     parseEventPage: jest.fn().mockResolvedValue(false),
-    getEventGirl: jest.fn().mockReturnValue({}),
-    getEventMythicGirl: jest.fn().mockReturnValue({}),
   },
 }));
 

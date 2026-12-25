@@ -1,11 +1,15 @@
 // eventGirls.ts -- which girls of an event the player wants to fight for.
 //
-// Declares the settings behind it. They stand here and not in a feature because
-// the troll fights and the boosters depend on them as well; those still read
-// them by their keys. config/HHStoredVars.ts loads this file, so
-// that they are registered whoever else imports it.
+// Declares the settings behind it and the girls the event pages named. They
+// stand here and not in a feature because the troll and champion fights and
+// the boosters depend on them as well; the settings are still read by their
+// keys there. config/HHStoredVars.ts loads this file, so that they are
+// registered whoever else imports it.
+import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
-import { booleanType, listType } from "../core/state/stateTypes";
+import type { State } from "../core/state/defineState";
+import { booleanType, isRecord, jsonType, listType } from "../core/state/stateTypes";
+import type { StoredEventGirl } from "../game/EventGirl";
 import type { KKEventGirl } from "../game/types/KKEventGirl";
 import { isStillWorthFighting } from "./girlSkins.pure";
 
@@ -35,10 +39,75 @@ export const eventTrollOrder = defineState({
     menu: {},
 });
 
+// Only the outer shape is checked. The fields can be missing: troll_id is not
+// stored for a girl at a champion, nor champ_id for one at a troll.
+const girlType = jsonType((value): value is StoredEventGirl => isRecord(value));
+const girlListType = jsonType((value): value is StoredEventGirl[] =>
+    Array.isArray(value) && value.every(isRecord));
+
+const trollGirls = defineState({ key: "Temp_eventsGirlz", kind: "cache", type: girlListType });
+const championGirls = defineState({ key: "Temp_autoChampsEventGirls", kind: "cache", type: girlListType });
+const girlToFight = defineState({ key: "Temp_eventGirl", kind: "cache", type: girlType });
+const mythicGirlToFight = defineState({ key: "Temp_eventMythicGirl", kind: "cache", type: girlType });
+
+/** The two girls the troll fights aim at, for a caller that changes or drops them. */
+export const girlsToFight: readonly State<StoredEventGirl | undefined>[] = [mythicGirlToFight, girlToFight];
+
 /**
  * Whether there is still something to win with this girl: herself, or a skin
  * the player wants. A girl you already own can still owe you one (#1842).
  */
 export function isEventGirlWanted(girl: KKEventGirl): boolean {
     return isStillWorthFighting(girl.shards, girlSkinsEnabled.read(), girl);
+}
+
+/** The girl of a regular event to fight for. Without one an object without fields: check girl_id. */
+export function readEventGirl(): StoredEventGirl {
+    return girlToFight.read() ?? {} as StoredEventGirl;
+}
+
+/** The same for the mythic event. */
+export function readMythicEventGirl(): StoredEventGirl {
+    return mythicGirlToFight.read() ?? {} as StoredEventGirl;
+}
+
+/** Make her the girl to fight for, of the mythic or of the regular event. */
+export function storeEventGirl(girl: StoredEventGirl): void {
+    logHHAuto("ET: " + Number(girl.troll_id));
+    (girl.is_mythic ? mythicGirlToFight : girlToFight).write(girl);
+}
+
+/** Every girl to be won at a troll, the most important one first. */
+export function readEventTrollGirls(): StoredEventGirl[] {
+    return trollGirls.read() ?? [];
+}
+
+export function storeEventTrollGirls(girls: StoredEventGirl[]): void {
+    trollGirls.write(girls);
+}
+
+/** Every girl to be won at a champion. */
+export function readEventChampionGirls(): StoredEventGirl[] {
+    return championGirls.read() ?? [];
+}
+
+export function storeEventChampionGirls(girls: StoredEventGirl[]): void {
+    championGirls.write(girls);
+}
+
+export function forgetEventGirls(): void {
+    for (const state of [trollGirls, championGirls, girlToFight, mythicGirlToFight]) state.clear();
+}
+
+/** Forget the girls of every event that isOver names. */
+export function dropEventGirls(isOver: (eventId: string) => boolean): void {
+    for (const list of [championGirls, trollGirls]) {
+        const left = (list.read() ?? []).filter((girl) => !isOver(girl.event_id));
+        if (left.length === 0) list.clear();
+        else list.write(left);
+    }
+    for (const slot of girlsToFight) {
+        const girl = slot.read();
+        if (girl && isOver(girl.event_id)) slot.clear();
+    }
 }

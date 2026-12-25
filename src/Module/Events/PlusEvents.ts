@@ -13,7 +13,7 @@ import { randomInterval } from "../../core/random";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK } from "../../config/StorageKeys";
-import { EventGirl } from "../../game/EventGirl";
+import { EventGirl, StoredEventGirl } from "../../game/EventGirl";
 import { createEventEntry, EventList, EventRef, startEventEndTimer } from "../../mechanics/eventRegistry";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
@@ -21,7 +21,7 @@ import { EventModule } from "./EventModule";
 import { isStillWorthFighting } from "../../mechanics/girlSkins.pure";
 
 export class PlusEvent {
-    static parse(hhEvent: EventRef, eventList: EventList, hhEventData: HHEventData, eventsGirlz: EventGirl[], eventChamps: EventGirl[]) {
+    static parse(hhEvent: EventRef, eventList: EventList, hhEventData: HHEventData, eventsGirlz: StoredEventGirl[], eventChamps: StoredEventGirl[]) {
         const eventID = hhEvent.eventId;
         const Priority: string[] = (getStoredValue(HHStoredVarPrefixKey + SK.eventTrollOrder) || '').split(";");
         const refreshTimer = randomInterval(3600, 4000);

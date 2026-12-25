@@ -514,15 +514,16 @@ describe("Troll module", function () {
     });
 
     describe("getTrollIdToFight", function () {
+        const storeGirl = (key: string, girl: object) =>
+            sessionStorage.setItem(HHStoredVarPrefixKey + key, JSON.stringify(girl));
+
         beforeEach(() => {
             unsafeWindow.shared!.Hero!.infos = {
                 level: 500,
                 questing: { id_world: 5, choices_adventure: 0 },
                 hc_confirm: false
             };
-            // Mock event functions to return empty/no-event defaults
-            jest.spyOn(EventModule, 'getEventGirl').mockReturnValue({} as EventGirl);
-            jest.spyOn(EventModule, 'getEventMythicGirl').mockReturnValue({} as EventGirl);
+            // No event girl is stored.
             jest.spyOn(LoveRaidManager, 'isAnyActivated').mockReturnValue(false);
             jest.spyOn(LoveRaidManager, 'isActivated').mockReturnValue(false);
             jest.spyOn(LoveRaidManager, 'filterByRaidStars').mockReturnValue([]);
@@ -612,11 +613,10 @@ describe("Troll module", function () {
         });
 
         it("returns event troll when plusEvent enabled and event active", function () {
-            const eventGirl = {
+            storeGirl('Temp_eventGirl', {
                 girl_id: 123, is_mythic: false, shards: 50,
                 troll_id: 3, event_id: 'event_123'
-            } as EventGirl;
-            jest.spyOn(EventModule, 'getEventGirl').mockReturnValue(eventGirl);
+            });
             jest.spyOn(EventModule, 'isEventActive').mockReturnValue(true);
 
             localStorage.setItem(HHStoredVarPrefixKey + SK.plusEvent, 'true');
@@ -628,16 +628,14 @@ describe("Troll module", function () {
         });
 
         it("mythic event has priority over normal event", function () {
-            const eventGirl = {
+            storeGirl('Temp_eventGirl', {
                 girl_id: 123, is_mythic: false, shards: 50,
                 troll_id: 3, event_id: 'event_123'
-            } as EventGirl;
-            const mythicGirl = {
+            });
+            storeGirl('Temp_eventMythicGirl', {
                 girl_id: 456, is_mythic: true, shards: 30,
                 troll_id: 2, event_id: 'event_456'
-            } as EventGirl;
-            jest.spyOn(EventModule, 'getEventGirl').mockReturnValue(eventGirl);
-            jest.spyOn(EventModule, 'getEventMythicGirl').mockReturnValue(mythicGirl);
+            });
             jest.spyOn(EventModule, 'isEventActive').mockReturnValue(true);
 
             localStorage.setItem(HHStoredVarPrefixKey + SK.plusEvent, 'true');

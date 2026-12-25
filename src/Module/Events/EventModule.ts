@@ -2,16 +2,15 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { readCurrentEvent, readEventData } from "../../game/pageData";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../../core/storage/storage";
+import { getStoredValue } from "../../core/storage/storage";
 import { checkTimerMustExist, clearTimer, getTimer } from "../../core/timers/timers";
 import { queryStringGetParam } from "../../game/UrlHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { POWER_CALC_IMAGES } from "../../core/images";
-import { SK, TK } from "../../config/StorageKeys";
+import { SK } from "../../config/StorageKeys";
 import { nowMs } from "../../core/clock";
-import { EventGirl } from "../../game/EventGirl";
 import { HHEvent } from "../../model/HHEvent";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
@@ -19,7 +18,8 @@ import { bossBang } from "../../features/bossBang/feature";
 import { cumbackContests } from "../../features/cumbackContests/feature";
 import { doublePenetration } from "../../features/doublePenetration/feature";
 import { readDisplayedEventId } from "../../game/eventPage";
-import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
+import { dropEventGirls, forgetEventGirls, readEventChampionGirls, readEventTrollGirls, storeEventChampionGirls, storeEventGirl, storeEventTrollGirls } from "../../mechanics/eventGirls";
+import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { livelyScene } from "../../features/livelyScene/feature";
 import { mythicEvent } from "../../features/mythicEvent/feature";
@@ -37,10 +37,6 @@ export class EventModule {
     static clearEventData(inEventID:string)
     {
         const eventList = readEventList();
-        let eventsGirlz: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.eventsGirlz, []);
-        const eventGirl = EventModule.getEventGirl();
-        const eventMythicGirl = EventModule.getEventMythicGirl();
-        let eventChamps:EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.autoChampsEventGirls, []);
         let hasMythic = false;
         let hasEvent = false;
         for (const prop of Object.keys(eventList))
@@ -94,62 +90,11 @@ export class EventModule {
         }
         if (Object.keys(eventList).length === 0)
         {
-            sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventsGirlz);
-            sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventGirl);
-            sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventMythicGirl);
-            sessionStorage.removeItem(HHStoredVarPrefixKey+TK.autoChampsEventGirls);
+            forgetEventGirls();
         }
         else
         {
-            eventChamps = eventChamps.filter(function (a) {
-                if ( !eventList.hasOwnProperty(a.event_id) || a.event_id === inEventID)
-                {
-                    return false;
-                }
-                else
-                {
-                    return true;
-                }
-            });
-
-            if(Object.keys(eventChamps).length === 0)
-            {
-                sessionStorage.removeItem(HHStoredVarPrefixKey+TK.autoChampsEventGirls);
-            }
-            else
-            {
-                setStoredValue(HHStoredVarPrefixKey+TK.autoChampsEventGirls, JSON.stringify(eventChamps));
-            }
-
-
-            eventsGirlz = eventsGirlz.filter(function (a) {
-                if ( !eventList.hasOwnProperty(a.event_id) || a.event_id === inEventID)
-                {
-                    return false;
-                }
-                else
-                {
-                    return true;
-                }
-            });
-            if(Object.keys(eventsGirlz).length === 0)
-            {
-                sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventsGirlz);
-            }
-            else
-            {
-                setStoredValue(HHStoredVarPrefixKey+TK.eventsGirlz, JSON.stringify(eventsGirlz));
-            }
-
-            if (!eventList.hasOwnProperty(eventGirl.event_id) || eventGirl.event_id ===inEventID)
-            {
-                sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventGirl);
-            }
-
-            if (!eventList.hasOwnProperty(eventMythicGirl.event_id) || eventMythicGirl.event_id === inEventID)
-            {
-                sessionStorage.removeItem(HHStoredVarPrefixKey+TK.eventMythicGirl);
-            }
+            dropEventGirls((eventId) => !eventList.hasOwnProperty(eventId) || eventId === inEventID);
         }
         storeEventList(eventList);
     }
@@ -235,8 +180,8 @@ export class EventModule {
             logHHAuto(`On event page : ${eventID} (${hhEventData?.event_name || ''})`);
             EventModule.clearEventData(eventID);
             const eventList = readEventList();
-            let eventsGirlz: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.eventsGirlz, []);
-            const eventChamps: EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.autoChampsEventGirls, []);
+            let eventsGirlz = readEventTrollGirls();
+            const eventChamps = readEventChampionGirls();
             const Priority: string[] =(getStoredValue(HHStoredVarPrefixKey+SK.eventTrollOrder) || '').split(";");
             if ((hhEvent.isPlusEvent || hhEvent.isPlusEventMythic) && !hhEventData) {
                 logHHAuto("Error getting current event Data from HH.");
@@ -328,12 +273,12 @@ export class EventModule {
                         });
                     }
 
-                    setStoredValue(HHStoredVarPrefixKey+TK.eventsGirlz, JSON.stringify(eventsGirlz));
-                    EventModule.saveEventGirl(eventsGirlz[0]);
+                    storeEventTrollGirls(eventsGirlz);
+                    storeEventGirl(eventsGirlz[0]);
                 }
                 if (eventChamps.length>0)
                 {
-                    setStoredValue(HHStoredVarPrefixKey+TK.autoChampsEventGirls, JSON.stringify(eventChamps));
+                    storeEventChampionGirls(eventChamps);
                 }
                 queryEventTabCheck[0].setAttribute('parsed', 'true');
             }
@@ -379,33 +324,6 @@ export class EventModule {
             }
             return true;
         }
-    }
-
-    static saveEventGirl(eventGirlz: EventGirl){
-        var chosenTroll = Number(eventGirlz.troll_id)
-        logHHAuto("ET: " + chosenTroll);
-        if (!eventGirlz.is_mythic) {
-            setStoredValue(HHStoredVarPrefixKey + TK.eventGirl, JSON.stringify(eventGirlz));
-        } else {
-            setStoredValue(HHStoredVarPrefixKey + TK.eventMythicGirl, JSON.stringify(eventGirlz));
-        }
-    }
-
-    static getEventGirl(): EventGirl{
-        return getStoredJSON<EventGirl>(HHStoredVarPrefixKey + TK.eventGirl, {} as EventGirl)
-    }
-
-    /**
-     * Mark one event as due for a re-read (#1843). The registry write itself
-     * lives in mechanics/eventRegistry.ts so features can reach it without
-     * importing this module, which imports them.
-     */
-    static markEventStale(eventId: string): void {
-        markStaleInRegistry(eventId);
-    }
-
-    static getEventMythicGirl(): EventGirl{
-        return getStoredJSON<EventGirl>(HHStoredVarPrefixKey + TK.eventMythicGirl, {} as EventGirl)
     }
 
     static getEventType(inEventID:string){
@@ -660,8 +578,8 @@ export class EventModule {
         const baseQuery:string = "#events .scroll-area .nc-event-list-reward-container .nc-event-list-reward";
         EventModule.displayPrioInDailyMissionGirl(baseQuery);
 
-        const eventGirlz:EventGirl[]=getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.eventsGirlz, []);
-        const eventChamps:EventGirl[] = getStoredJSON<EventGirl[]>(HHStoredVarPrefixKey+TK.autoChampsEventGirls, []);
+        const eventGirlz = readEventTrollGirls();
+        const eventChamps = readEventChampionGirls();
         if ( eventGirlz.length >0 || eventChamps.length >0)
         {
             var girl;

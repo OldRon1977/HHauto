@@ -22,7 +22,7 @@ import "../mechanics/collectAllWindow";
 import "../mechanics/contestWait";
 // Declares the stored list of equipped boosters.
 import "../mechanics/equippedBoosters";
-// Declares which event girls the player fights for.
+// Declares which event girls the player fights for, and the girls found.
 import "../mechanics/eventGirls";
 // Declares the list of the running events and the ids the game refused.
 import "../mechanics/eventRegistry";
@@ -38,7 +38,7 @@ import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, listType, nullableType, numberType, oneOfType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -52,8 +52,6 @@ function cleanTempPopToStart() {
     deleteStoredValue(HHStoredVarPrefixKey + TK.PopToStart);
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === "object" && value !== null && !Array.isArray(value);
 const objectType = jsonType(isRecord);
 const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
 const stringRecordType = jsonType((value): value is Record<string, string> =>
@@ -510,10 +508,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.loveRaids, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.eventsGirlz, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.eventGirl, kind: "cache", type: objectType });
-defineState({ key: TK.eventMythicGirl, kind: "cache", type: objectType });
-defineState({ key: TK.autoChampsEventGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.champBuildTeam, kind: "session", type: textType });
 defineState({ key: TK.clubChampLimitReached, kind: "session", type: booleanType, default: false });

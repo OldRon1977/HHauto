@@ -13,10 +13,11 @@ import { closeGamePopup } from "../mechanics/gamePopup";
 import { waitFor } from "../mechanics/waitFor";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { EventGirl } from '../game/EventGirl';
+import type { StoredEventGirl } from '../game/EventGirl';
+import { girlsToFight, readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
+import { markEventStale } from "../mechanics/eventRegistry";
 import { LoveRaid } from '../model/LoveRaid';
 import { MYTHIC_CODE_RE } from "./Booster.pure";
-import { EventModule } from "./Events/EventModule";
 import { isSkinPhase, raidShardTotalAfterFight, shardTotalAfterFight, ShardDrop } from "../mechanics/girlSkins.pure";
 import { LoveRaidManager } from "./Events/LoveRaidManager";
 
@@ -207,7 +208,7 @@ export class Booster {
                             const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
                             const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
                             const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-                            if (activatedEvent && EventModule.getEventGirl()?.girl_id || activatedMythic && EventModule.getEventMythicGirl().is_mythic || activatedLoveRaid && LoveRaidManager.getRaidToFight()?.girl_to_win) {
+                            if (activatedEvent && readEventGirl().girl_id || activatedMythic && readMythicEventGirl().is_mythic || activatedLoveRaid && LoveRaidManager.getRaidToFight()?.girl_to_win) {
                                 if (isMultibattle) {
                                     // TODO go to market if sandalwood not ended, continue. If ended, buy a new one
                                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
@@ -946,7 +947,7 @@ export class Booster {
         return Booster.getBoosterByIdentifier(Booster.SANDALWOOD_IDENTIFIER);
     }
 
-    static needSandalWoodEquipped(nextTrollChoosen: number, eventMythicGirl: EventGirl = null as any, loveRaid: LoveRaid = null as any): boolean {
+    static needSandalWoodEquipped(nextTrollChoosen: number, eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any): boolean {
         const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
         const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
         const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
@@ -975,7 +976,7 @@ export class Booster {
         }
         if (activatedMythic) {
             if(!eventMythicGirl) {
-                eventMythicGirl = EventModule.getEventMythicGirl();
+                eventMythicGirl = readMythicEventGirl();
             }
             needForMythic = Booster.needSandalWoodMythic(nextTrollChoosen, eventMythicGirl);
 
@@ -1094,9 +1095,9 @@ export class Booster {
         return Number(getStoredValue(HHStoredVarPrefixKey + SK.sandalwoodMinShardsThreshold)) || 0;
     }
 
-    static needSandalWoodEvent(nextTrollChoosen: number, eventGirl: EventGirl = null as any): boolean {
+    static needSandalWoodEvent(nextTrollChoosen: number, eventGirl: StoredEventGirl = null as any): boolean {
         if (!eventGirl) {
-            eventGirl = EventModule.getEventGirl();
+            eventGirl = readEventGirl();
         }
         if (!eventGirl?.girl_id || eventGirl.is_mythic) return false;
         const activated = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
@@ -1123,17 +1124,15 @@ export class Booster {
     static updateEventGirlShards(response: { rewards?: { data?: { shards?: readonly ShardDrop[] } } }): void {
         const drops = response?.rewards?.data?.shards;
         if (!Array.isArray(drops) || drops.length === 0) return;
-        for (const [key, girl] of [
-            [TK.eventMythicGirl, EventModule.getEventMythicGirl()],
-            [TK.eventGirl, EventModule.getEventGirl()],
-        ] as [string, EventGirl][]) {
+        for (const slot of girlsToFight) {
+            const girl = slot.read();
             if (!girl?.girl_id) continue;
             const before = Number(girl.shards);
             const after = shardTotalAfterFight(drops, before);
             if (after === null) continue;
             if (after !== before) {
                 girl.shards = after;
-                setStoredValue(HHStoredVarPrefixKey + key, JSON.stringify(girl));
+                slot.write(girl);
                 logHHAuto(`[SKIN] girl ${girl.girl_id} shards ${before} -> ${after}`);
             }
             if (after < 100) continue;
@@ -1141,12 +1140,12 @@ export class Booster {
             if (isSkinPhase(after, getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === 'true')) {
                 // Keep fighting, but only the event page knows whether a skin
                 // is still outstanding -- the stored girl carries no skin data.
-                EventModule.markEventStale(girl.event_id);
+                markEventStale(girl.event_id);
                 logHHAuto(`[SKIN] girl ${girl.girl_id} complete, re-checking event ${girl.event_id} for skins`);
             } else {
                 // Nothing left to win here. Drop the target now instead of
                 // waiting for the next event-page visit (#1843).
-                sessionStorage.removeItem(HHStoredVarPrefixKey + key);
+                slot.clear();
                 logHHAuto(`[SKIN] girl ${girl.girl_id} complete, dropping her as a fight target`);
             }
         }
@@ -1233,7 +1232,7 @@ export class Booster {
         return true;
     }
 
-    static needSandalWoodMythic(nextTrollChoosen: number, eventMythicGirl: EventGirl = null as any): boolean {
+    static needSandalWoodMythic(nextTrollChoosen: number, eventMythicGirl: StoredEventGirl = null as any): boolean {
         const activated = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
         const correctTrollTargetted = eventMythicGirl.is_mythic === true && eventMythicGirl.troll_id == nextTrollChoosen;
         // Skin phase: the girl is done and we only keep fighting for her skin.
@@ -1255,7 +1254,7 @@ export class Booster {
         const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
         const activatedLoveRaid = LoveRaidManager.isAnyActivated() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
         logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: activatedEvent=${activatedEvent}, activatedMythic=${activatedMythic}, activatedLoveRaid=${activatedLoveRaid}`);
-        let eventMythicGirl: EventGirl = null as any, loveRaid: LoveRaid = null as any;
+        let eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any;
         let needForEvent = false, needForMythic = false, needForLoveRaid = false;
         if (activatedEvent) {
             needForEvent = Booster.needSandalWoodEvent(nextTrollChoosen);
@@ -1265,7 +1264,7 @@ export class Booster {
         }
         if (activatedMythic) {
             if (!eventMythicGirl) {
-                eventMythicGirl = EventModule.getEventMythicGirl();
+                eventMythicGirl = readMythicEventGirl();
             }
             needForMythic = Booster.needSandalWoodMythic(nextTrollChoosen, eventMythicGirl);
             if (needForMythic) {

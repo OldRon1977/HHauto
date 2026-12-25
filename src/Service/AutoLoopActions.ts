@@ -8,7 +8,7 @@ import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { getStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { EventGirl } from '../game/EventGirl';
+import type { StoredEventGirl } from '../game/EventGirl';
 import { LoveRaid } from '../model/LoveRaid';
 
 /**
@@ -41,8 +41,8 @@ import { LoveRaid } from '../model/LoveRaid';
  * 3 cases). New paths must be added to both specs.
  */
 export function wouldFightWithPower(
-    eventGirl: EventGirl,
-    eventMythicGirl: EventGirl,
+    eventGirl: StoredEventGirl,
+    eventMythicGirl: StoredEventGirl,
     raidStarsRaid: LoveRaid | undefined,
     loveRaid: LoveRaid | undefined,
 ): boolean {

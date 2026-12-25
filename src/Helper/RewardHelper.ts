@@ -18,7 +18,7 @@
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getStoredJSON, setStoredValue } from "../core/storage/storage";
+import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
@@ -26,7 +26,7 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { EventGirl } from '../game/EventGirl';
+import { readEventGirl, readEventTrollGirls, readMythicEventGirl, storeEventGirl, storeEventTrollGirls } from "../mechanics/eventGirls";
 
 export class RewardHelper {
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
@@ -43,10 +43,10 @@ export class RewardHelper {
         const inCaseTimer = setTimeout(function(){gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));}, 60000); //in case of issue
         function parseReward()
         {
-            const eventsGirlz: EventGirl[] = getStoredJSON(HHStoredVarPrefixKey + TK.eventsGirlz, []);
-            const eventGirl: EventGirl = EventModule.getEventGirl();
-            const eventMythicGirl: EventGirl = EventModule.getEventMythicGirl();
-            if (!eventsGirlz || eventsGirlz.length == 0)
+            const eventsGirlz = readEventTrollGirls();
+            const eventGirl = readEventGirl();
+            const eventMythicGirl = readMythicEventGirl();
+            if (eventsGirlz.length == 0)
             {
                 return -1;
             }
@@ -125,9 +125,9 @@ export class RewardHelper {
             if (needLoveRaidUpdate) {
                 LoveRaidManager.saveLoveRaids(loveRaid);
             }
-            setStoredValue(HHStoredVarPrefixKey+TK.eventsGirlz, JSON.stringify(eventsGirlz));
-            if (eventGirl?.girl_id) EventModule.saveEventGirl(eventGirl);
-            if (eventMythicGirl?.girl_id) EventModule.saveEventGirl(eventMythicGirl);
+            storeEventTrollGirls(eventsGirlz);
+            if (eventGirl?.girl_id) storeEventGirl(eventGirl);
+            if (eventMythicGirl?.girl_id) storeEventGirl(eventMythicGirl);
             if (renewEvent !== ""
                 || eventGirl?.girl_id && EventModule.checkEvent(eventGirl.event_id)
                 || eventMythicGirl?.girl_id && EventModule.checkEvent(eventMythicGirl.event_id)
