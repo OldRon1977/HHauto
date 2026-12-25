@@ -24,10 +24,12 @@
 // The PoA/DP blocker is a class (nc-poa-tape-blocker); no element carries
 // it as an id.
 //
-// Depends on: gameVars (the game's globals)
+// The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
+// the globals and selectors of each track.
+//
 // Used by: RewardHelper, Seasonal, PathOfValue, PathOfGlory, Season,
 //          PentaDrill, PathOfAttraction, DoublePenetration, EventModule
-import { getHHVars } from "../game/gameVars";
+import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {
@@ -55,16 +57,6 @@ export class PassHelper {
     } as const;
 
     static ownsPass(source: keyof typeof PassHelper.PASS_SOURCES): boolean {
-        const { globals, purchase } = PassHelper.PASS_SOURCES[source];
-        let known = false;
-        for (const name of globals) {
-            const value = getHHVars(name, false);
-            if (value === null || value === undefined) continue;
-            known = true;
-            if (value === true || Number(value) === 1) return true;
-        }
-        if (known) return false;
-        // The game hides it with .hide(), an inline display:none.
-        return $(purchase).filter((_, e) => (e as HTMLElement).style.display !== 'none').length === 0;
+        return ownsPass(PassHelper.PASS_SOURCES[source]);
     }
 }

@@ -1,12 +1,9 @@
 // RewardHelper.ts
 //
-// Detects, classifies, and renders in-game reward slots. The game
-// displays rewards in DOM elements with CSS classes like "slot_soft_currency"
-// or data attributes. This helper inspects those elements to determine
-// the reward type (girl shards, currency, energy, equipment, etc.) and
-// quantity, then can render summary HTML for the HHAuto overlay. The type
-// is also what the collect lists are matched against: a tier is collected
-// only when the type of each of its slots is ticked.
+// Counts and renders in-game rewards: the quantity in a reward slot, the sum
+// per type over the tiers still to claim, and the summary HTML for the HHAuto
+// overlay. The type of a slot is read by game/rewardSlot.ts; choosing and
+// claiming tiers is mechanics/rewardTrack.ts.
 //
 // Also handles the post-battle reward popup: after a troll fight that
 // drops girl shards, ObserveAndGetGirlRewards() uses a MutationObserver
@@ -19,8 +16,7 @@
 //
 // Used by: Event modules (progress tracking), PlaceOfPower, Season,
 //          Troll module (post-fight navigation)
-import { gotoPage, safeReload } from "../game/PageNavigationService";
-import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
+import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { parsePrice } from "./PriceHelper";
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -28,107 +24,18 @@ import { getTextForUI } from "./LanguageHelper";
 import { NumberHelper } from "./NumberHelper";
 import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { sleep } from "../core/sleep";
-import { waitFor } from "../mechanics/waitFor";
 import { EventModule } from "../Module/Events/EventModule";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { readMegaEventTheme } from "../game/pageData";
+import { readRewardType } from "../game/rewardSlot";
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
-import { waitForGameAnswer } from "../game/ajaxTracker";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';
 import { PassHelper } from "./PassHelper";
 
-// closeReloadingRewardPopup: polls rather than a deadline, so a test with a
-// stubbed sleep runs a bounded number of rounds.
-const RELOADING_POPUP_POLL_MS = 250;
-const RELOADING_POPUP_POLLS = 60;
-const RELOADING_POPUP_RELOAD_WAIT_MS = 10000;
-// claimInTurn: how long to look for the reward popup once the claim has been
-// answered. Measured on the test account: the popup was up 14-38 ms after the
-// answer (Seasonal, Penta Drill); a refused claim brings none.
-const CLAIM_POPUP_WAIT_MS = 2000;
-
 export class RewardHelper {
-    static getRewardTypeBySlot(inSlot: any): string
-    {
-        let reward = "undetected";
-        if (inSlot && inSlot.className?.indexOf('slot') >= 0)
-        {
-            if (inSlot.getAttribute("cur") !== null)
-            {
-                reward = inSlot.getAttribute("cur");
-            }
-            else if (inSlot.className.indexOf('slot_avatar') >= 0)
-            {
-                if (inSlot.className.indexOf('girl_ico') >= 0)
-                {
-                    reward = 'girl_shards';
-                }
-                else
-                {
-                    reward = 'avatar';
-                }
-            }
-            else if (inSlot.className.indexOf('girl-shards-slot') >= 0 || inSlot.className.indexOf('slot_girl_shards') >= 0)
-            {
-                reward = 'girl_shards';
-            }
-            else if (inSlot.className.indexOf('slot_random_girl') >= 0)
-            {
-                reward = 'random_girl_shards';
-            }
-            // Rarity is a bare class next to the type ("mythic slot_item" is a
-            // mythic booster, "slot_scrolls_mythic" mythic bulbs), so the
-            // type checks must not read it. Random equipment is the exception:
-            // there the rarity decides, mythic counts as "mythic", every other
-            // rarity as "equipment".
-            else if (inSlot.className.indexOf('slot_scrolls_') >= 0)
-            {
-                reward = 'scrolls';
-            }
-            else if (inSlot.className.indexOf('random_equipment') >= 0 || inSlot.className.indexOf('slot_mythic_equipment') >= 0)
-            {
-                reward = /(^| )mythic( |$)|slot_mythic_equipment/.test(inSlot.className) ? 'mythic' : 'equipment';
-            }
-            else if (inSlot.className.indexOf('slot_seasonal_event_cash') >= 0)
-            {
-                reward = 'event_cash';
-            }
-            else if (inSlot.className.indexOf('slot_progressions') >= 0)
-            {
-                reward = 'progressions';
-            }
-            else if (inSlot.className.indexOf('slot_lively_scene') >= 0)
-            {
-                reward = 'lively_scene';
-            }
-            // Items carry their type in data-d, e.g.
-            // {"item":{"id_item":"323","type":"potion","identifier":"XP4","rarity":"legendary",...},"quantity":"1"}
-            else if (inSlot.getAttribute("data-d") !== null && $(inSlot).data("d"))
-            {
-                const objectData = $(inSlot).data("d");
-                reward = objectData.item.type;
-            }else{
-                const possibleRewards = ConfigHelper.getHHScriptVars("possibleRewardsList");
-                for (const currentRewards of Object.keys(possibleRewards))
-                {
-                    if (inSlot.className.indexOf('slot_'+currentRewards) >= 0)
-                    {
-                        reward = currentRewards;
-                    }
-                }
-            }
-        }
-        else if (inSlot && inSlot.className?.indexOf('shards_girl_ico') >= 0)
-        {
-            reward = 'girl_shards';
-        }
-        return reward;
-    }
-
     static getRewardTypeByData(inData:any)
     {
         let reward = "undetected";
@@ -188,32 +95,6 @@ export class RewardHelper {
         return RewardHelper.computeRewardsCount(arrayz, halves.free, PassHelper.ownsPass('potionsPath') ? halves.paid : "");
     }
 
-    /**
-     * Whether a tier whose one claim button takes both halves is to be
-     * collected: every slot of every open half must be on the collect list.
-     * A tier with no open half that can be read is left alone.
-     */
-    static pickTier(tier: HTMLElement, halves: { free: string, paid: string }, ownsPass: boolean,
-                    rewardsToCollect: string[], collectAnyway: boolean, tierNb: string | null): boolean {
-        const freeSlots = $(halves.free, tier).toArray();
-        const paidSlots = ownsPass && halves.paid ? $(halves.paid, tier).toArray() : [];
-        const parts = [freeSlots.length ? "free" : "", paidSlots.length ? "paid" : ""].filter(Boolean).join(" + ");
-        if (collectAnyway) {
-            logHHAuto("Adding for collection tier (" + (parts || "all") + ") : " + tierNb);
-            return true;
-        }
-        if (!parts) {
-            logHHAuto("Can't add tier " + tierNb + " as no open reward was found in it");
-            return false;
-        }
-        const types = freeSlots.concat(paidSlots).map(slot => RewardHelper.getRewardTypeBySlot(slot));
-        if (types.every(type => rewardsToCollect.includes(type))) {
-            logHHAuto("Adding for collection tier (" + parts + ") : " + tierNb + " (" + types.join(", ") + ")");
-            return true;
-        }
-        logHHAuto("Can't add tier " + tierNb + " as not every reward of its " + parts + " half is to be collected (" + types.join(", ") + ")");
-        return false;
-    }
     static computeRewardsCount(arrayz: any, freeSlotSelectors: string, paidSlotSelectors: string):Map<string,number> {
         const rewardCountByType:Map<string,number> = new Map();
         var rewardType:string, rewardSlot:any, rewardAmount:number;
@@ -226,7 +107,7 @@ export class RewardHelper {
                 [freeSlotSelectors, paidSlotSelectors].forEach((selector) => {
                     rewardSlot = $(selector,arrayz[slotIndex]);
                     if(rewardSlot.length > 0) {
-                        rewardType = RewardHelper.getRewardTypeBySlot(rewardSlot[0]);
+                        rewardType = readRewardType(rewardSlot[0]);
                         rewardAmount = RewardHelper.getRewardQuantityByType(rewardType, rewardSlot[0]);
                         if(rewardCountByType.hasOwnProperty(rewardType)) {
                             (rewardCountByType as any)[rewardType] = (rewardCountByType as any)[rewardType] + rewardAmount;
@@ -347,74 +228,9 @@ export class RewardHelper {
             RewardHelper.displayRewardsDiv(target, hhRewardId, rewardCountByType);
         }
     }
-    /**
-     * Claim the given tier buttons one after another, then call onDone.
-     *
-     * The game ignores a claim click while the previous claim is unanswered:
-     * with the server answering after 3 s, one request went out for five
-     * tiers and the rest stayed open (measured on Path of Valor). So each
-     * click waits for its answer, then closes the reward popup the answer
-     * opens, and only then claims the next tier. A popup looked for at a
-     * fixed time after the click was missed on a slow server and stayed over
-     * the page after the last claim (#1931).
-     *
-     * Path of Valor, Path of Glory, the Seasonal event, Penta Drill and
-     * Double Penetration claim this way.
-     */
-    static async claimInTurn(buttons: HTMLElement[], onDone: () => void): Promise<void> {
-        if (buttons.length > 0) {
-            logHHAuto("Collecting tier : " + buttons[0].getAttribute('tier'));
-            buttons[0].click();
-            buttons.shift();
-            await waitForGameAnswer();
-            await waitFor(() => RewardHelper.closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
-            setTimeout(() => { RewardHelper.claimInTurn(buttons, onDone); }, randomInterval(300, 500));
-        } else {
-            onDone();
-        }
-    }
-
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
     static closeRewardPopupIfAny(logging=true, popupId='') {
         return closeRewardPopupIfAny(logging, popupId);
-    }
-
-    /**
-     * Close the reward popup of a claim whose close reloads the page, and make
-     * sure the run goes on when it does not.
-     *
-     * Path of Attraction and Lively Scene hand the game's popup
-     * `redirectUrl = location.href`: closing it reloads the page, and the
-     * reload is what continues the sweep. Both switch autoLoop off for the
-     * claim, so a popup the script never closes leaves nothing running -- no
-     * tick, no reload, until the player reloads by hand (#1908).
-     *
-     * The popup follows the claim's AJAX answer. Measured on the PoA page
-     * with the answer held back 3.5 s: the popup came at about 4 s, after both
-     * of the fixed-time looks the collector used to take (300-800 ms and
-     * 1.3-2.3 s after the click), and the page stood still for the 75 s
-     * watched. So the popup is waited for, up to the same 15 s the AJAX-idle
-     * wait allows a slow claim.
-     *
-     * No popup within that: autoLoop goes back on and the next tick decides.
-     * Popup closed but the page still here after the reload wait: reload it
-     * the way the game would have. Neither path reloads without a popup, so
-     * a claim that keeps failing cannot turn into a reload loop.
-     */
-    static async closeReloadingRewardPopup(): Promise<void> {
-        let closed = false;
-        for (let poll = 0; poll < RELOADING_POPUP_POLLS && !closed; poll++) {
-            closed = !!RewardHelper.closeRewardPopupIfAny();
-            if (!closed) await sleep(RELOADING_POPUP_POLL_MS);
-        }
-        if (!closed) {
-            logHHAuto(`Reward popup did not appear within ${RELOADING_POPUP_POLLS * RELOADING_POPUP_POLL_MS / 1000}s, restarting the loop.`);
-            resumeAutoLoop();
-            return;
-        }
-        await sleep(RELOADING_POPUP_RELOAD_WAIT_MS);
-        logHHAuto("Page did not reload after the reward popup closed, reloading it.");
-        safeReload();
     }
 
     /** closeGirlRewardPopupIfAny of mechanics/rewardPopup.ts. */

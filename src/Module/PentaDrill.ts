@@ -14,6 +14,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { readPentaDrillData, readPentaDrillOpponents } from "../game/pageData";
 import { RewardHelper } from "../Helper/RewardHelper";
+import { claimInTurn, pickTier } from "../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../core/storage/storage";
 import { getLimitTimeBeforeEnd, collectAllDelay, getTimeLeft } from "../Helper/TimeHelper";
 import { randomInterval } from "../core/random";
@@ -270,14 +271,14 @@ export class PentaDrill {
 
                 for (let currentTier = 0; currentTier < listPentaDrillTiersToClaim.length; currentTier++) {
                     const currentButton = $("button[rel='claim']", listPentaDrillTiersToClaim[currentTier])[0];
-                    if (RewardHelper.pickTier(listPentaDrillTiersToClaim[currentTier], halves, isPassPaid, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
+                    if (pickTier(listPentaDrillTiersToClaim[currentTier], halves, isPassPaid, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
                         buttonsToCollect.push(currentButton);
                     }
                 }
 
                 if (buttonsToCollect.length >0)
                 {
-                    RewardHelper.claimInTurn(buttonsToCollect, () => {
+                    claimInTurn(buttonsToCollect, () => {
                         logHHAuto("PentaDrill collection finished.");
                         setTimer('nextPentaDrillCollectTime', ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60, 180));
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));

@@ -19,6 +19,7 @@ import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../Helper/NumberHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
+import { readRewardType } from "../../game/rewardSlot";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { getLimitTimeBeforeEnd, collectAllDelay, getTimeLeft } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -656,7 +657,7 @@ export class Season {
                 logHHAuto('Found ' + listSeasonTiersToClaim.length + ' rewards available for collection before filtering');
                 for (let currentReward = 0 ; currentReward < listSeasonTiersToClaim.length ; currentReward++)
                 {
-                    const currentRewardSlot = RewardHelper.getRewardTypeBySlot($(".slot, .shards_girl_ico",listSeasonTiersToClaim[currentReward])[0]);
+                    const currentRewardSlot = readRewardType($(".slot, .shards_girl_ico",listSeasonTiersToClaim[currentReward])[0]);
                     const currentTier = $(".tier_number",$(listSeasonTiersToClaim[currentReward]).parent())[0].innerText;
                     if (rewardsToCollect.includes(currentRewardSlot))
                     {
@@ -683,7 +684,7 @@ export class Season {
                             if (inHasSelected)
                             {
                                 const rewardPlaceHolder = $("#preview_placeholder .reward_wrapper.reward_is_claimable, #preview_placeholder .reward_wrapper.reward_is_next");
-                                const currentSelectedRewardType = RewardHelper.getRewardTypeBySlot($(".slot, .shards_girl_ico",rewardPlaceHolder)[0]);
+                                const currentSelectedRewardType = readRewardType($(".slot, .shards_girl_ico",rewardPlaceHolder)[0]);
                                 const currentTier = $("#preview_tier")[0].innerText.split(" ")[1];
                                 if (
                                     rewardPlaceHolder.length >0

@@ -1,10 +1,4 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
-import { RewardHelper } from '../../src/Helper/RewardHelper';
-import { logHHAuto } from '../../src/core/log/log';
-
-jest.mock("../../src/core/log/log", () => ({
-    logHHAuto: jest.fn(),
-}));
 
 const win = unsafeWindow as unknown as Record<string, unknown>;
 const GLOBALS = ['hero_has_mega_pass', 'owned_passes', 'season_has_pass', 'penta_drill_data', 'bonus_rewards_unlocked'];
@@ -66,42 +60,5 @@ describe("PassHelper.ownsPass", function () {
         expect(PassHelper.ownsPass('doublePenetration')).toBe(false);
         document.body.innerHTML = '<div id="dp-content"></div>';
         expect(PassHelper.ownsPass('doublePenetration')).toBe(true);
-    });
-});
-
-describe("RewardHelper.pickTier", function () {
-    const halves = { free: ".free.open .slot", paid: ".paid.open .slot" };
-    function tier(free: string, paid: string[]): HTMLElement {
-        const el = document.createElement('div');
-        el.innerHTML = `<div class="free ${free ? "open" : ""}"><div class="slot slot_${free || "gems"}"></div></div>`
-            + `<div class="paid open">${paid.map(t => `<div class="slot slot_${t}"></div>`).join("")}</div>`;
-        return el;
-    }
-    beforeEach(() => (logHHAuto as jest.Mock).mockClear());
-
-    it("takes a tier when every slot of every open half is on the list", function () {
-        expect(RewardHelper.pickTier(tier("gems", ["orbs"]), halves, true, ["gems", "orbs"], false, "1")).toBe(true);
-    });
-
-    it("leaves it when one slot of an open half is not on the list", function () {
-        expect(RewardHelper.pickTier(tier("gems", ["orbs"]), halves, true, ["gems"], false, "1")).toBe(false);
-        expect(RewardHelper.pickTier(tier("gems", ["orbs", "scrolls_rare"]), halves, true, ["gems", "orbs"], false, "1")).toBe(false);
-    });
-
-    it("ignores the pass half without the pass", function () {
-        expect(RewardHelper.pickTier(tier("gems", ["orbs"]), halves, false, ["gems"], false, "1")).toBe(true);
-    });
-
-    it("decides on the pass half alone once the free half is claimed", function () {
-        expect(RewardHelper.pickTier(tier("", ["orbs"]), halves, true, ["orbs"], false, "1")).toBe(true);
-        expect(RewardHelper.pickTier(tier("", ["orbs"]), halves, true, ["gems"], false, "1")).toBe(false);
-    });
-
-    it("leaves a tier with no open half it can read", function () {
-        expect(RewardHelper.pickTier(tier("", ["orbs"]), halves, false, ["gems", "orbs"], false, "1")).toBe(false);
-    });
-
-    it("takes every tier when collecting all", function () {
-        expect(RewardHelper.pickTier(tier("gems", ["orbs"]), halves, true, [], true, "1")).toBe(true);
     });
 });

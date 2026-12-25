@@ -11,7 +11,7 @@
 // navigation that follows: docs/reference/mechanics-catalogue.md, section 8.
 //
 // Used by: Bundles.ts, PathOfAttraction.ts, DoublePenetration.ts,
-//   RewardHelper.ts, PlaceOfPower.ts
+//   rewardPopup.ts, PlaceOfPower.ts
 import { getStoredValue } from "../storage/storage";
 import { kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, autoLoopIntervalMs } from "./autoLoopSwitch";

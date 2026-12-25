@@ -38,7 +38,7 @@
 import { LivelyScene } from "../../../src/Module/Events/LivelyScene";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import * as sleepModule from "../../../src/core/sleep";
-import { RewardHelper } from "../../../src/Helper/RewardHelper";
+import * as rewardPopup from "../../../src/mechanics/rewardPopup";
 import { Timers } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
 import { SK, TK } from "../../../src/config/StorageKeys";
@@ -140,7 +140,7 @@ describe("LivelyScene -- #1857", () => {
         jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
         // Closing the reward popup is the step that reloads the page: it marks
         // "a reward was claimed" without driving a real claim.
-        claimSpy = jest.spyOn(RewardHelper, "closeReloadingRewardPopup").mockResolvedValue(undefined);
+        claimSpy = jest.spyOn(rewardPopup, "closeReloadingRewardPopup").mockResolvedValue(undefined);
         setSetting(SK.showRewardsRecap, "false");
         setSetting(SK.collectAllTimer, "12");
         setSetting(SK.autoLivelySceneEventCollect, "false");

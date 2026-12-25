@@ -2,6 +2,7 @@ import {
     RewardHelper
 } from '../../src/Helper/RewardHelper';
 import { ConfigHelper } from '../../src/game/ConfigHelper';
+import { readRewardType } from '../../src/game/rewardSlot';
 
 type SlotSample = { type: string, html: string };
 
@@ -65,26 +66,26 @@ const toElement = (html: string) => {
  */
 describe("RewardHelper", function() {
 
-    describe("getRewardTypeBySlot", function() {
+    describe("readRewardType", function() {
         it("returns 'undetected' for a missing element and for one with no reward class", function() {
-            expect(RewardHelper.getRewardTypeBySlot(undefined)).toBe('undetected');
+            expect(readRewardType(undefined)).toBe('undetected');
             const elem = document.createElement('div');
-            expect(RewardHelper.getRewardTypeBySlot(elem)).toBe('undetected');
+            expect(readRewardType(elem)).toBe('undetected');
         });
     });
 
-    describe("getRewardTypeBySlot on reward-path slots", function() {
+    describe("readRewardType on reward-path slots", function() {
         it.each(slotSamples.map(s => [s.type, s.html.slice(0, 70), s] as const))("%s: %s", (_type, _html, sample) => {
-            expect(RewardHelper.getRewardTypeBySlot(toElement(sample.html))).toBe(sample.type);
+            expect(readRewardType(toElement(sample.html))).toBe(sample.type);
         });
 
         it("reads a mythic booster by its data, not by its rarity class", function() {
-            expect(RewardHelper.getRewardTypeBySlot(toElement(MYTHIC_BOOSTER.html))).toBe('booster');
+            expect(readRewardType(toElement(MYTHIC_BOOSTER.html))).toBe('booster');
         });
 
         it("tells mythic random equipment from the other rarities", function() {
-            expect(RewardHelper.getRewardTypeBySlot(toElement('<div class="slot size_xs mythic random_equipment mythic"></div>'))).toBe('mythic');
-            expect(RewardHelper.getRewardTypeBySlot(toElement('<div class="slot size_xs legendary random_equipment legendary"></div>'))).toBe('equipment');
+            expect(readRewardType(toElement('<div class="slot size_xs mythic random_equipment mythic"></div>'))).toBe('mythic');
+            expect(readRewardType(toElement('<div class="slot size_xs legendary random_equipment legendary"></div>'))).toBe('equipment');
         });
 
         it("every sample type is one the collect popup offers", function() {

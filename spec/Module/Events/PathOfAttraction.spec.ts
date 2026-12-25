@@ -21,7 +21,7 @@ import { PathOfAttraction } from "../../../src/Module/Events/PathOfAttraction";
 import { Harem } from "../../../src/Module/harem/Harem";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import * as sleepModule from "../../../src/core/sleep";
-import { RewardHelper } from "../../../src/Helper/RewardHelper";
+import * as rewardPopup from "../../../src/mechanics/rewardPopup";
 import { setTimer, Timers, getSecondsLeft } from "../../../src/core/timers/timers";
 import * as Log from "../../../src/core/log/log";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
@@ -99,7 +99,7 @@ describe("PathOfAttraction -- #1846", () => {
         // Stand-in for the click sequence, so no test ever drives the real
         // slot/confirm clicks. Spying on the popup closer is enough: it is the
         // step that would reload the page.
-        getRewardSpy = jest.spyOn(RewardHelper, "closeReloadingRewardPopup").mockResolvedValue(undefined);
+        getRewardSpy = jest.spyOn(rewardPopup, "closeReloadingRewardPopup").mockResolvedValue(undefined);
         setSetting(SK.showClubButtonInPoa, "false");
         setSetting(SK.collectAllTimer, "12");
         setSetting(TK.poaManualCollectAll, "false");

@@ -12,6 +12,7 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
+import { closeReloadingRewardPopup } from "../../mechanics/rewardPopup";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -179,7 +180,7 @@ export class LivelyScene {
                             // pieces and cannot become a reload loop (#1738).
                             markEventStale(queryStringGetParam(window.location.search, 'tab') || '');
                             claimed = true;
-                            await RewardHelper.closeReloadingRewardPopup();
+                            await closeReloadingRewardPopup();
                             return true;
                         }
                     }

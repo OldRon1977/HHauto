@@ -10,7 +10,7 @@
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
-import { RewardHelper } from "../../Helper/RewardHelper";
+import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -52,7 +52,7 @@ export class PathOfGlory {
         const ownsPass = PassHelper.ownsPass('potionsPath');
         for (let currentTier = 0; currentTier < listPoGTiersToClaim.length; currentTier++) {
             const currentButton: HTMLElement = $("button[rel='claim']", listPoGTiersToClaim[currentTier])[0];
-            if (RewardHelper.pickTier(listPoGTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
+            if (pickTier(listPoGTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
                 buttonsToCollect.push(currentButton);
             }
         }
@@ -110,7 +110,7 @@ export class PathOfGlory {
 
                 if (buttonsToCollect.length >0)
                 {
-                    RewardHelper.claimInTurn(buttonsToCollect, () => {
+                    claimInTurn(buttonsToCollect, () => {
                         logHHAuto("Path of Glory collection finished.");
                         setTimer('nextPoGCollectTime',ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180));
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));

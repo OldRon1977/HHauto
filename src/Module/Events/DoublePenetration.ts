@@ -13,6 +13,7 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
+import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { getLimitTimeBeforeEnd, convertTimeToInt } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -82,7 +83,7 @@ export class DoublePenetration {
                 {
                     const currentButton = $("button[rel='reward-claim']", listDpEventTiersToClaim[currentTier])[0];
                     const currentTierNb = currentButton.getAttribute("tier");
-                    if (RewardHelper.pickTier(listDpEventTiersToClaim[currentTier], PassHelper.TRACK_HALVES.doublePenetration, isPassPaid, rewardsToCollect, needToCollectAll || manualCollectAll, currentTierNb))
+                    if (pickTier(listDpEventTiersToClaim[currentTier], PassHelper.TRACK_HALVES.doublePenetration, isPassPaid, rewardsToCollect, needToCollectAll || manualCollectAll, currentTierNb))
                     {
                         buttonsToCollect.push(currentButton);
                     }
@@ -90,7 +91,7 @@ export class DoublePenetration {
 
                 if (buttonsToCollect.length >0)
                 {
-                    RewardHelper.claimInTurn(buttonsToCollect, () => {
+                    claimInTurn(buttonsToCollect, () => {
                         logHHAuto("Double penetration collection finished.");
                         setTimer('nextDpEventCollectTime',ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180));
                         resumeAutoLoop();

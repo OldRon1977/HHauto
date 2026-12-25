@@ -13,6 +13,8 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
 import { RewardHelper } from "../../Helper/RewardHelper";
+import { readRewardType } from "../../game/rewardSlot";
+import { closeReloadingRewardPopup } from "../../mechanics/rewardPopup";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt, getLimitTimeBeforeEnd } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -243,7 +245,7 @@ export class PathOfAttraction {
         {
             const currentRewardTierNb = listPoATiersToClaim[currentTier].getAttribute("data-nc-reward-id");
             const slotElement = $('.slot',listPoATiersToClaim[currentTier]);
-            const slotType = RewardHelper.getRewardTypeBySlot(slotElement[0]);
+            const slotType = readRewardType(slotElement[0]);
             rewards[currentRewardTierNb as any] = new PoaReward(Number(currentRewardTierNb), slotType, slotElement);
         }
         return rewards;
@@ -295,7 +297,7 @@ export class PathOfAttraction {
                 reward.slot.trigger('click');
                 await sleep(randomInterval(300,800));
                 $(PathOfAttraction.getRewardButtonPath).trigger('click');
-                await RewardHelper.closeReloadingRewardPopup();
+                await closeReloadingRewardPopup();
             }
 
             logHHAuto("numberTiers: " +  numberTiers);

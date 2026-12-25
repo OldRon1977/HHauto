@@ -1,5 +1,5 @@
-import { RewardHelper } from "../../src/Helper/RewardHelper";
 import * as AjaxTracker from "../../src/game/ajaxTracker";
+import { claimInTurn, pickTier } from "../../src/mechanics/rewardTrack";
 
 jest.mock("../../src/core/log/log", () => ({
     logHHAuto: jest.fn(),
@@ -12,7 +12,7 @@ jest.mock("../../src/core/log/log", () => ({
  * page. claimInTurn waits for the claim's answer, then for the popup, and
  * closes it before the next claim.
  */
-describe("RewardHelper.claimInTurn", () => {
+describe("claimInTurn", () => {
     // jsdom has no layout, so jQuery's :visible never matches there.
     const pseudos = ($.expr as unknown as { pseudos: Record<string, unknown> }).pseudos;
     const visible = pseudos.visible;
@@ -63,7 +63,7 @@ describe("RewardHelper.claimInTurn", () => {
         const { buttons, log } = slowTiers(3, 3000);
         const done = jest.fn();
 
-        RewardHelper.claimInTurn(buttons, done);
+        claimInTurn(buttons, done);
         await jest.advanceTimersByTimeAsync(20_000);
 
         expect(log).toEqual(['claim 1', 'close 1', 'claim 2', 'close 2', 'claim 3', 'close 3']);
@@ -83,10 +83,46 @@ describe("RewardHelper.claimInTurn", () => {
         jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockResolvedValue(true);
         const done = jest.fn();
 
-        RewardHelper.claimInTurn(buttons, done);
+        claimInTurn(buttons, done);
         await jest.advanceTimersByTimeAsync(10_000);
 
         expect(clicks).toEqual(['1', '2']);
         expect(done).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("pickTier", () => {
+    const halves = { free: ".free.open .slot", paid: ".paid.open .slot" };
+    function tier(free: string, paid: string[]): HTMLElement {
+        const el = document.createElement('div');
+        el.innerHTML = `<div class="free ${free ? "open" : ""}"><div class="slot slot_${free || "gems"}"></div></div>`
+            + `<div class="paid open">${paid.map(t => `<div class="slot slot_${t}"></div>`).join("")}</div>`;
+        return el;
+    }
+
+    it("takes a tier when every slot of every open half is on the list", () => {
+        expect(pickTier(tier("gems", ["orbs"]), halves, true, ["gems", "orbs"], false, "1")).toBe(true);
+    });
+
+    it("leaves it when one slot of an open half is not on the list", () => {
+        expect(pickTier(tier("gems", ["orbs"]), halves, true, ["gems"], false, "1")).toBe(false);
+        expect(pickTier(tier("gems", ["orbs", "scrolls_rare"]), halves, true, ["gems", "orbs"], false, "1")).toBe(false);
+    });
+
+    it("ignores the pass half without the pass", () => {
+        expect(pickTier(tier("gems", ["orbs"]), halves, false, ["gems"], false, "1")).toBe(true);
+    });
+
+    it("decides on the pass half alone once the free half is claimed", () => {
+        expect(pickTier(tier("", ["orbs"]), halves, true, ["orbs"], false, "1")).toBe(true);
+        expect(pickTier(tier("", ["orbs"]), halves, true, ["gems"], false, "1")).toBe(false);
+    });
+
+    it("leaves a tier with no open half it can read", () => {
+        expect(pickTier(tier("", ["orbs"]), halves, false, ["gems", "orbs"], false, "1")).toBe(false);
+    });
+
+    it("takes every tier when collecting all", () => {
+        expect(pickTier(tier("gems", ["orbs"]), halves, true, [], true, "1")).toBe(true);
     });
 });

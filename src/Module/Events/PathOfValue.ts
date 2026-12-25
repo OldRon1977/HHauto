@@ -5,13 +5,12 @@
 // collects the claimable tiers the collect list allows, and sweeps everything
 // in the final window when "Collect all" is on.
 //
-// Depends on: RewardHelper (reward parsing)
 // Used by: AutoLoopPageHandlers.ts (the event page) and Pipeline.config.ts
 //          (the collect block)
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
-import { RewardHelper } from "../../Helper/RewardHelper";
+import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
 import { convertTimeToInt, getLimitTimeBeforeEnd, collectAllDelay } from "../../Helper/TimeHelper";
 import { nowMs } from "../../core/clock";
@@ -53,7 +52,7 @@ export class PathOfValue {
         const ownsPass = PassHelper.ownsPass('potionsPath');
         for (let currentTier = 0; currentTier < listPoVTiersToClaim.length; currentTier++) {
             const currentButton: HTMLElement = $("button[rel='claim']", listPoVTiersToClaim[currentTier])[0];
-            if (RewardHelper.pickTier(listPoVTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
+            if (pickTier(listPoVTiersToClaim[currentTier], halves, ownsPass, rewardsToCollect, false, currentButton.getAttribute("tier"))) {
                 buttonsToCollect.push(currentButton);
             }
         }
@@ -104,7 +103,7 @@ export class PathOfValue {
 
                 if (buttonsToCollect.length >0)
                 {
-                    RewardHelper.claimInTurn(buttonsToCollect, () => {
+                    claimInTurn(buttonsToCollect, () => {
                         logHHAuto("Path of Valor collection finished.");
                         setTimer('nextPoVCollectTime',ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180));
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
