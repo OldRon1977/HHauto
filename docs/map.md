@@ -2,6 +2,17 @@
 
 Generated from `src/features/` by `npm run check:map -- --update`. Do not edit by hand.
 
+## bundles
+
+Claims the free bundles of the shop.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoFreeBundlesCollect` | setting |
+| `Setting_autoFreeBundlesCollectablesList` | setting |
+
 ## contest
 
 Claims the rewards of ended contests and keeps the times of the running and the next one.

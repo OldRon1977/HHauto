@@ -258,7 +258,7 @@ export function debugDeleteTempVars()
 // picks from a pool of its own -- "progressions" means keys there -- so its
 // list takes no part in "copy to all".
 const GENERIC_COLLECT_LISTS = [
-    SK.autoSeasonCollectablesList, SK.autoPentaDrillCollectablesList, SK.autoFreeBundlesCollectablesList,
+    SK.autoSeasonCollectablesList, SK.autoPentaDrillCollectablesList, "Setting_autoFreeBundlesCollectablesList",
     SK.autodpEventCollectablesList, SK.autoLivelySceneEventCollectablesList, SK.autoSeasonalEventCollectablesList,
     SK.autoPoVCollectablesList, SK.autoPoGCollectablesList, SK.autoPoACollectablesList, SK.autoDailyGoalsCollectablesList,
 ].map(key => HHStoredVarPrefixKey + key);

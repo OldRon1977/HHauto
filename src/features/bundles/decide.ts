@@ -1,23 +1,11 @@
-// Bundles.pure.ts -- Pure decision logic for the free-bundle collector.
+// decide.ts -- when to look for free bundles again, from the countdowns of the
+// shop popup.
 //
-// Extracted from Bundles.getExpiryTime so the 24-hour threshold check
-// can be unit-tested without DOM access, jQuery, or randomInterval.
-//
-// The impure adapter Bundles.getExpiryTime scrapes the popup timer(s)
-// from the DOM and falls back to maxCollectionDelay + jitter when no
-// timer is found, or when the scraped value is at or above the
-// 24-hour cap. That cap is NOT a "this looks like garbage" check --
-// live measurement confirmed values well past 24h are
-// ordinary bundle durations (a period_deal timer read 1454400s, ~16.8
-// days, in one run). The cap exists so the next free-bundle check
-// still happens within maxCollectionDelay instead of waiting out the
-// full bundle duration; classifyExpiryTime lets the caller log that
-// case as routine rather than as an error. This module also exposes
-// the pure helpers used to reduce several scraped timers to one value
-// (minScrapedSeconds) and to strip the locale prose ("Expires in ")
-// off the scraped text before it reaches convertTimeToInt
-// (extractTimerText). The fallback value itself is computed by the
-// adapter and passed in.
+// The 24-hour cap is NOT a "this looks like garbage" check -- live measurement
+// confirmed values well past 24h are ordinary bundle durations (a period_deal
+// timer read 1454400s, ~16.8 days, in one run). The cap exists so the next
+// free-bundle check still happens within maxCollectionDelay instead of waiting
+// out the full bundle duration.
 
 export type ExpiryTimeState = {
     /**
@@ -26,22 +14,17 @@ export type ExpiryTimeState = {
      */
     scrapedSeconds: number | null;
     /**
-     * Pre-computed fallback seconds (maxCollectionDelay + jitter from
-     * the impure adapter). Used both when the timer is missing and
-     * when the scraped value is at-or-above the 24-hour cap.
+     * Pre-computed fallback seconds (maxCollectionDelay + jitter). Used both
+     * when the timer is missing and when the scraped value is at-or-above the
+     * 24-hour cap.
      */
     fallbackSeconds: number;
 };
 
 /**
- * The expiry decision behind Bundles.getExpiryTime:
- *
- *   if scrapedSeconds === null            -> fallbackSeconds
- *   if scrapedSeconds >= 24 * 3600        -> fallbackSeconds
- *   otherwise                              -> scrapedSeconds
- *
- * The 24-hour boundary is strict: exactly 24 * 3600 falls through to the
- * fallback branch.
+ *   scrapedSeconds === null        -> fallbackSeconds
+ *   scrapedSeconds >= 24 * 3600    -> fallbackSeconds
+ *   otherwise                      -> scrapedSeconds
  */
 export function decideExpiryTime(state: ExpiryTimeState): number {
     if (state.scrapedSeconds === null) return state.fallbackSeconds;
@@ -56,8 +39,7 @@ export function decideExpiryTime(state: ExpiryTimeState): number {
  *   'missing' -- no timer was scraped at all, i.e. an actual read
  *                failure (selector drift, popup not open, ...).
  *   'capped'  -- a timer WAS read successfully, it's just a routine
- *                long-running bundle (>= 24h) that gets capped so the
- *                next check still happens within maxCollectionDelay.
+ *                long-running bundle (>= 24h) that gets capped.
  *   'scraped' -- the scraped value was used as-is, no fallback.
  *
  * Only 'missing' warrants an ERROR log; 'capped' is normal operation.

@@ -228,10 +228,6 @@ export const SK = {
     autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
 
-    // Bundles
-    autoFreeBundlesCollect: "Setting_autoFreeBundlesCollect",
-    autoFreeBundlesCollectablesList: "Setting_autoFreeBundlesCollectablesList",
-
     // Sultry Mysteries
     sultryMysteriesEventRefreshShop: "Setting_sultryMysteriesEventRefreshShop",
     sultryMysteriesAutoOpen: "Setting_sultryMysteriesAutoOpen",

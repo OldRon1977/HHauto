@@ -24,7 +24,8 @@ import { clearTimer } from "../core/timers/timers";
 import { configureStorage, deleteStoredValue } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../core/state/stateTypes";
+import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, stringListType, textType } from "../core/state/stateTypes";
+import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
 // Local copy of PlaceOfPower.cleanTempPopToStart: deletes the temporary POP
@@ -41,8 +42,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 const objectType = jsonType(isRecord);
 const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
-const stringListType = jsonType((value): value is string[] =>
-    Array.isArray(value) && value.every((item) => typeof item === "string"));
 const stringRecordType = jsonType((value): value is Record<string, string> =>
     isRecord(value) && Object.values(value).every((item) => typeof item === "string"));
 const numberRecordType = jsonType((value): value is Record<string, number> =>
@@ -79,6 +78,7 @@ configureStorage({
     // Usually the largest temp value after the log, and rebuilt on the league page.
     dropWhenFullKeys: [HHStoredVarPrefixKey + TK.LeagueOpponentList],
 });
+setCollectChoicePopup((listKey, labelId) => getAndStoreCollectPreferences(listKey, getTextForUI(labelId, "elementText")));
 
 //Settings Vars
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
@@ -292,16 +292,6 @@ defineState({ key: SK.buyCombat, kind: "setting", type: booleanType, default: fa
 defineState({ key: SK.buyCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
 defineState({ key: SK.buyMythicCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.buyMythicCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
-defineState({
-    key: SK.autoFreeBundlesCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoFreeBundlesCollectablesList, getTextForUI("menuDailyCollectableText","elementText"));
-            clearTimer('nextFreeBundlesCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoFreeBundlesCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
 defineState({

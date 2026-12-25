@@ -4,15 +4,14 @@ import {
     decideExpiryTime,
     extractTimerText,
     minScrapedSeconds,
-} from "../../src/Module/Bundles.pure";
+} from "../../../src/features/bundles/decide";
 
 /**
- * Pure-function tests for the bundle expiry-time decision.
+ * When the free bundles are looked for again.
  *
- * decideExpiryTime returns the deterministic seconds value the
- * impure adapter then hands to setTimer. The 24-hour boundary is
- * strict (the original code reads `if (freeBundleTimer < 24 * 3600)`)
- * and exactly 24 * 3600 falls through to the fallback branch.
+ * decideExpiryTime returns the seconds value that goes to setTimer. The
+ * 24-hour boundary is strict: exactly 24 * 3600 falls through to the
+ * fallback.
  */
 describe("decideExpiryTime", () => {
     const buildState = (

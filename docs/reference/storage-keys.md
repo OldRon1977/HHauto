@@ -404,13 +404,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoLoveRaidSelectedIndex` | `Setting_autoLoveRaidSelectedIndex` | `Storage()` | `Setting` | the love raid selection |
 | `plusLoveRaidMythic` | `Setting_autoLoveRaidMythicOnly` | `Storage()` | `Setting` | the raid stars selection: `off`, `exact3`, `min3` or `exact5` (the registry's `isValid`, default `off`); `StartService` maps older values onto those at the start. Measured 2026-09-11: the profile holds `off`. The comment on the constant ("0=off, 3, 5, 6") is outdated |
 
-### Bundles
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoFreeBundlesCollect` | `Setting_autoFreeBundlesCollect` | `Storage()` | `Setting` | free bundles |
-| `autoFreeBundlesCollectablesList` | `Setting_autoFreeBundlesCollectablesList` | `Storage()` | `Setting` | bundle items |
-
 ### Sultry Mysteries
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -748,7 +741,7 @@ search walks into:
 1. **Commented-out code does not count as access.** Without stripping comments,
    parked features falsely look alive.
 2. **`HHStoredVars.ts` itself has to be searched.** It holds `events` handlers
-   with real writes -- that is how `SK.autoFreeBundlesCollectablesList` is
+   with real writes -- that is how `SK.autoSeasonCollectablesList` is
    written, for example.
 3. **`setMenuValues` / `getMenuValues` iterate over the whole registry** and
    read or write every entry with `storage` and `HHType`. A registered key is

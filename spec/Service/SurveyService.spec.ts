@@ -1,3 +1,4 @@
+import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
 import "../../src/features/missions/state";
 import { SurveyService } from "../../src/Service/SurveyService";

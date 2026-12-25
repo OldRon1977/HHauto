@@ -24,6 +24,7 @@ import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/s
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getSecondsLeft, getTimer } from "../core/timers/timers";
+import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { DailyGoals } from "../Module/DailyGoals";
@@ -208,10 +209,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("pinfoDailyGoals","elementText"), getTimeLeft('nextDailyGoalsCollectTime'));
         }
-        if (ConfigHelper.getHHScriptVars("isEnabledFreeBundles",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoFreeBundlesCollect) === "true" && getTimer('nextFreeBundlesCollectTime') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoFreeBundles","elementText"), getTimeLeft('nextFreeBundlesCollectTime'));
-        }
+        Tegzd += renderTimerRow(bundles.timerRow);
         Tegzd += renderTimerRow(contest.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledPowerPlaces",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlaces) =="true")
         {

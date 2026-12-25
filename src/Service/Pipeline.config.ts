@@ -12,12 +12,12 @@ import { EventModule } from "../Module/Events/EventModule";
 import { Shop } from "../Module/Shop";
 import { Booster } from "../Module/Booster";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
+import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { Champion } from "../Module/Champion";
 import { ClubChampion } from "../Module/ClubChampion";
 import { SeasonalEvent } from "../Module/Events/Seasonal";
-import { Bundles } from "../Module/Bundles";
 import { DailyGoals } from "../Module/DailyGoals";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
@@ -660,15 +660,7 @@ const handleSeasonalRankCollect = fromDescriptor({
   execute: () => SeasonalEvent.goAndCollectMegaEventRankRewards(),
 }, { minIntervalMs: 5_000, handlerName: "handleSeasonalRankCollect" });
 
-const handleFreeBundles = fromDescriptor({
-  name: "Time to go and check Free Bundles for collecting reward.",
-  action: "bundle",
-  requiresCompetition: true,
-  isReady: () => ConfigHelper.getHHScriptVars("isEnabledFreeBundles", false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoFreeBundlesCollect) === "true"
-    && checkTimer('nextFreeBundlesCollectTime'),
-  execute: () => { Bundles.goAndCollectFreeBundles(); },
-}, { minIntervalMs: 5_000, handlerName: "handleFreeBundles" });
+const handleFreeBundles = fromFeature(bundles.block);
 
 const handleDailyGoals = fromDescriptor({
   name: "Time to go and check daily Goals for collecting reward.",
