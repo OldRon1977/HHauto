@@ -32,6 +32,14 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoContest` | setting |
 | `Setting_compactEndedContests` | setting |
 
+## cumbackContests
+
+Keeps track of the end of the Cumback Contest and whether its girls are won.
+
+Files: `feature.ts`
+
+Stored values: none
+
 ## dailyGoals
 
 Claims the chests of the daily goals and marks an open pantheon goal.
@@ -43,6 +51,14 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoDailyGoalsCollect` | setting |
 | `Setting_autoDailyGoalsCollectablesList` | setting |
 | `Setting_compactDailyGoals` | setting |
+
+## kinkyCumpetition
+
+Keeps track of the end of the Kinky Cumpetition and whether its girls are won.
+
+Files: `feature.ts`
+
+Stored values: none
 
 ## missions
 

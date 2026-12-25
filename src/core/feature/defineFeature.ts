@@ -70,6 +70,13 @@ export interface FeatureDeclaration {
     addStyles?: () => void;
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */
     addMarks?: () => void;
+    /**
+     * For a feature that is an event: its entry in the list of running events,
+     * read from the open event page. The exact types are in
+     * mechanics/eventRegistry.ts, which core must not know; defineFeature keeps
+     * them for the caller.
+     */
+    readEventEntry?: (...args: never[]) => object;
 }
 
 /** Checks the manifest and returns it with its own type, so that a hook it has is not optional for the caller. */

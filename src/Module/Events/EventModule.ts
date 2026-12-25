@@ -16,11 +16,11 @@ import { HHEvent } from "../../model/HHEvent";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
 import { BossBang } from "./BossBang";
-import { CumbackContests } from "./CumbackContests";
+import { cumbackContests } from "../../features/cumbackContests/feature";
 import { DoublePenetration } from "./DoublePenetration";
 import { readDisplayedEventId } from "../../game/eventPage";
 import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
-import { KinkyCumpetition } from "./KinkyCumpetition";
+import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { LivelyScene } from "./LivelyScene";
 import { MythicEvent } from "./MythicEvent";
 import { PathOfAttraction } from "./PathOfAttraction";
@@ -279,12 +279,12 @@ export class EventModule {
             if (hhEvent.isCumback)
             {
                 logHHAuto("On going cumback contest event.");
-                CumbackContests.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = cumbackContests.readEventEntry(hhEvent, hhEventData);
             }
             if (hhEvent.isKinky)
             {
                 logHHAuto("On going kinky cumpetition event.");
-                KinkyCumpetition.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = kinkyCumpetition.readEventEntry(hhEvent, hhEventData);
             }
             storeEventList(eventList);
             eventsGirlz = eventsGirlz.filter(function (a) {
