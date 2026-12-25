@@ -1,9 +1,5 @@
-// SultryMysteries.pure.ts -- Pure remaining-time resolution for the Sultry
-// Mysteries event.
-//
-// Extracted from SultryMysteries.parse so the "where does the event's
-// remaining time come from" decision can be unit-tested without DOM
-// access or game globals.
+// decide.ts -- where the remaining time of Sultry Mysteries comes from, and the
+// next step on its grid.
 //
 // On /event.html the grid tab is shown by default, and the countdown
 // selector ('#contains_all #events .nc-panel .timer span[rel="expires"]')
@@ -16,10 +12,12 @@
 // regardless of which tab is active, so that is tried first. The DOM
 // value is kept as a fallback for older/other game variants, and a
 // caller-supplied default covers the case where neither source is
-// available -- resolveSultryMysteriesSecondsLeft never returns a value
-// derived from an empty/missing reading.
+// available -- chooseSecondsToEnd never returns a value derived from an
+// empty/missing reading.
 
-export function resolveSultryMysteriesSecondsLeft(
+import type { GridSquare, RewardsList } from "../../game/sultryMysteriesPage";
+
+export function chooseSecondsToEnd(
     hhVarSecondsUntilEnd: unknown,
     domSecondsLeft: number | null,
     defaultSeconds: number,
@@ -55,29 +53,16 @@ export function resolveSultryMysteriesSecondsLeft(
 // alone unlocks a regenerate. The remaining "O" squares follow in
 // ascending order when the reward goal has not been met yet.
 
-const SM_GRID_COLUMNS = 6;
+const GRID_COLUMNS = 6;
 
-export interface SmGridSquare {
-    id_square: number;
-    is_opened?: boolean;
-    reward_index?: number | string;
-}
-
-interface SmRewardEntry {
-    rewards?: Array<{ type?: string }>;
-}
-
-/** rewards_list: reward index (1-based, as a string key) -> reward entry. */
-export type SmRewardsList = Record<string, SmRewardEntry>;
-
-export type SmAction =
+export type GridAction =
     | { kind: "regenerate" }
     | { kind: "open"; idSquare: number }
     | { kind: "wait"; reason: "no_keys" | "grid_complete" };
 
-export interface SmState {
-    grid: SmGridSquare[];
-    rewardsList: SmRewardsList;
+export interface GridState {
+    grid: GridSquare[];
+    rewardsList: RewardsList;
     /** Reward types the user ticked in the collectables popup. Empty = no goal. */
     selectedTypes: string[];
     keys: number;
@@ -85,7 +70,7 @@ export interface SmState {
 }
 
 /** True for the "X" squares of the checkerboard (first wave). */
-export function isFirstWaveSquare(idSquare: number, columns: number = SM_GRID_COLUMNS): boolean {
+export function isFirstWaveSquare(idSquare: number, columns: number = GRID_COLUMNS): boolean {
     const row = Math.ceil(idSquare / columns);
     const column = ((idSquare - 1) % columns) + 1;
     return (row + column) % 2 === 0;
@@ -97,7 +82,7 @@ export function isFirstWaveSquare(idSquare: number, columns: number = SM_GRID_CO
  * Already-opened squares are skipped, so a half-played grid is picked up
  * where it was left.
  */
-export function smOpeningOrder(grid: SmGridSquare[], columns: number = SM_GRID_COLUMNS): number[] {
+export function calculateOpeningOrder(grid: GridSquare[], columns: number = GRID_COLUMNS): number[] {
     const locked = (grid || [])
         .filter((square) => square && !square.is_opened && Number.isFinite(Number(square.id_square)))
         .map((square) => Number(square.id_square))
@@ -109,7 +94,7 @@ export function smOpeningOrder(grid: SmGridSquare[], columns: number = SM_GRID_C
 }
 
 /** Reward indexes revealed so far, as numbers. */
-function openedRewardIndexes(grid: SmGridSquare[]): Set<number> {
+function openedRewardIndexes(grid: GridSquare[]): Set<number> {
     const opened = new Set<number>();
     for (const square of grid || []) {
         if (square && square.is_opened) {
@@ -120,7 +105,7 @@ function openedRewardIndexes(grid: SmGridSquare[]): Set<number> {
     return opened;
 }
 
-export interface SmTypeProgress {
+export interface TypeProgress {
     type: string;
     total: number;
     found: number;
@@ -132,11 +117,11 @@ export interface SmTypeProgress {
  * rather than fixed numbers, because a regenerated grid may be composed
  * differently.
  */
-export function smSelectedTypesProgress(
-    rewardsList: SmRewardsList,
-    grid: SmGridSquare[],
+export function calculateProgress(
+    rewardsList: RewardsList,
+    grid: GridSquare[],
     selectedTypes: string[],
-): SmTypeProgress[] {
+): TypeProgress[] {
     const opened = openedRewardIndexes(grid);
     return (selectedTypes || []).map((type) => {
         let total = 0;
@@ -155,15 +140,15 @@ export function smSelectedTypesProgress(
  * selection is complete by definition -- the user then only gets the
  * "open 15, regenerate, repeat until out of keys" behaviour.
  */
-export function smSelectionComplete(
-    rewardsList: SmRewardsList,
-    grid: SmGridSquare[],
+export function isGoalReached(
+    rewardsList: RewardsList,
+    grid: GridSquare[],
     selectedTypes: string[],
 ): boolean {
-    return smSelectedTypesProgress(rewardsList, grid, selectedTypes).every((progress) => progress.found >= progress.total);
+    return calculateProgress(rewardsList, grid, selectedTypes).every((progress) => progress.found >= progress.total);
 }
 
-export function smOpenedCount(grid: SmGridSquare[]): number {
+export function countOpenSquares(grid: GridSquare[]): number {
     return (grid || []).filter((square) => square && square.is_opened).length;
 }
 
@@ -178,14 +163,14 @@ export function smOpenedCount(grid: SmGridSquare[]): number {
  * square with zero keys makes the game open its "get more keys" popup
  * (koban purchase), so the caller must never click on a "no_keys" wait.
  */
-export function smNextAction(state: SmState): SmAction {
+export function chooseNextAction(state: GridState): GridAction {
     const grid = state.grid || [];
-    const canRegenerate = smOpenedCount(grid) >= state.squaresRequiredForRefresh;
-    if (canRegenerate && smSelectionComplete(state.rewardsList, grid, state.selectedTypes)) {
+    const canRegenerate = countOpenSquares(grid) >= state.squaresRequiredForRefresh;
+    if (canRegenerate && isGoalReached(state.rewardsList, grid, state.selectedTypes)) {
         return { kind: "regenerate" };
     }
 
-    const nextSquare = smOpeningOrder(grid)[0];
+    const nextSquare = calculateOpeningOrder(grid)[0];
     if (nextSquare === undefined) {
         // Whole board open but the goal still unmet: nothing left to do here.
         return canRegenerate ? { kind: "regenerate" } : { kind: "wait", reason: "grid_complete" };

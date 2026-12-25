@@ -356,19 +356,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoLoveRaidSelectedIndex` | `Setting_autoLoveRaidSelectedIndex` | `Storage()` | `Setting` | the love raid selection |
 | `plusLoveRaidMythic` | `Setting_autoLoveRaidMythicOnly` | `Storage()` | `Setting` | the raid stars selection: `off`, `exact3`, `min3` or `exact5` (the registry's `isValid`, default `off`); `StartService` maps older values onto those at the start. Measured 2026-09-11: the profile holds `off`. The comment on the constant ("0=off, 3, 5, 6") is outdated |
 
-### Sultry Mysteries
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `sultryMysteriesEventRefreshShop` | `Setting_sultryMysteriesEventRefreshShop` | `Storage()` | `Setting` | the sultry mysteries shop |
-| `sultryMysteriesAutoOpen` | `Setting_sultryMysteriesAutoOpen` | `Storage()` | `Setting` | auto mystery: open grid fields (v8.6.0) |
-| `sultryMysteriesAutoOpenCollectablesList` | `Setting_sultryMysteriesAutoOpenCollectablesList` | `Storage()` | `Setting` (Array) | reward types that must be found before a reroll (v8.6.0) |
-
-Timers: `eventSultryMysteryGoing` (the event's remaining time),
-`eventSultryMysteryShopRefresh` (the next shop restock),
-`eventSultryMysteryAutoOpen` (the next key check, 1 h after the keys ran out --
-shown in the info panel as "Auto-Mystery").
-
 ### Display / UI
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -495,7 +482,6 @@ shown in the info panel as "Auto-Mystery").
 | `loveRaids` | `Temp_loveRaids` | `sessionStorage` | `Temp` | love raid data |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
 | `bossBangTeamBuild` | `Temp_bossBangTeamBuild` | `sessionStorage` | `Temp` | when the Boss Bang run opened the team page (ms epoch); the run only validates a team on a page it opened itself, for ten minutes |
-| `smStaleGridReload` | `Temp_smStaleGridReload` | `sessionStorage` | `Temp` | when Sultry Mysteries last reloaded the event page because a square did not open (ms epoch); a second refusal within two minutes pauses the grid |
 
 ### Champion
 

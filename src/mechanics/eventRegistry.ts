@@ -89,6 +89,27 @@ export function startEventEndTimer(timer: string, secondsToRefresh: number): num
 }
 
 /**
+ * The registered, unfinished events of one type that are still running:
+ * not past their stored end, not refused by the game (#1925). The blocks
+ * that navigate to an event tab ask this in their precondition, and the
+ * scheduler re-asks it on every continuation -- an entry that outlived its
+ * event kept a held run navigating to a dead tab for hours.
+ */
+export function readRunningEventIds(type: string): string[] {
+    const eventIDs: string[] = [];
+    const list = readEventList();
+    const now = nowMs();
+    const expired = new Set(expiredIds(list, now));
+    for (const eventID of Object.keys(list)) {
+        if (list[eventID]["type"] === type && !list[eventID]["isCompleted"]
+            && !expired.has(eventID) && !isEventGone(eventID)) {
+            eventIDs.push(eventID);
+        }
+    }
+    return eventIDs;
+}
+
+/**
  * Mark one event as due for a re-read (#1843).
  *
  * handleEventParsing picks up any event whose next_refresh has passed, so

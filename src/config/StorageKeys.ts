@@ -194,11 +194,6 @@ export const SK = {
     autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
 
-    // Sultry Mysteries
-    sultryMysteriesEventRefreshShop: "Setting_sultryMysteriesEventRefreshShop",
-    sultryMysteriesAutoOpen: "Setting_sultryMysteriesAutoOpen",
-    sultryMysteriesAutoOpenCollectablesList: "Setting_sultryMysteriesAutoOpenCollectablesList",
-
     // Display / UI
     showInfo: "Setting_showInfo",
     showInfoLeft: "Setting_showInfoLeft",
@@ -319,7 +314,6 @@ export const TK = {
     loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
     bossBangTeamBuild: "Temp_bossBangTeamBuild",
-    smStaleGridReload: "Temp_smStaleGridReload",
 
     // Champion
     champBuildTeam: "Temp_champBuildTeam",

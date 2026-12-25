@@ -19,14 +19,14 @@ import { BossBang } from "./BossBang";
 import { cumbackContests } from "../../features/cumbackContests/feature";
 import { doublePenetration } from "../../features/doublePenetration/feature";
 import { readDisplayedEventId } from "../../game/eventPage";
-import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
+import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, readRunningEventIds, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { livelyScene } from "../../features/livelyScene/feature";
 import { MythicEvent } from "./MythicEvent";
 import { pathOfAttraction } from "../../features/pathOfAttraction/feature";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { PlusEvent } from "./PlusEvents";
-import { SultryMysteries } from "./SultryMysteries";
+import { sultryMysteries } from "../../features/sultryMysteries/feature";
 
 export class EventModule {
     /**
@@ -62,7 +62,7 @@ export class EventModule {
                 ||
                 (eventList[prop]["type"] === 'bossBang' && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) !=="true")
                 ||
-                (eventList[prop]["type"] === 'sultryMysteries' && getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesEventRefreshShop) !=="true" && getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesAutoOpen) !=="true")
+                (eventList[prop]["type"] === 'sultryMysteries' && !sultryMysteries.isVisitWanted())
             )
             {
                 delete eventList[prop];
@@ -260,7 +260,8 @@ export class EventModule {
             if (hhEvent.isSultryMysteriesEvent)
             {
                 logHHAuto("On going sultry mysteries event.");
-                SultryMysteries.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = sultryMysteries.readEventEntry(hhEvent);
+                sultryMysteries.onEventRead();
             }
             if (hhEvent.isLivelyScene)
             {
@@ -423,7 +424,7 @@ export class EventModule {
         const isPlusEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('eventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) ==="true";
         const isPlusEventMythic = inEventID.startsWith(ConfigHelper.getHHScriptVars('mythicEventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true";
         const isBossBangEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('bossBangEventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) ==="true";
-        const isSultryMysteriesEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('sultryMysteriesEventIDReg')) && (getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesEventRefreshShop) === "true" || getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesAutoOpen) === "true") && SultryMysteries.isEnabled();
+        const isSultryMysteriesEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('sultryMysteriesEventIDReg')) && sultryMysteries.isVisitWanted() && isFeatureUnlocked('sultryMysteries');
         const isDPEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('doublePenetrationEventIDReg'));
         // The account must be able to enter the event, not just have it in
         // the list. The locked tab still renders and getDisplayedIdEventPage()
@@ -461,26 +462,8 @@ export class EventModule {
         }
     }
 
-    /**
-     * The registered, unfinished events of one type that are still running:
-     * not past their stored end, not refused by the game (#1925). The blocks
-     * that navigate to an event tab ask this in their precondition, and the
-     * scheduler re-asks it on every continuation -- an entry that outlived its
-     * event kept a held run navigating to a dead tab for hours.
-     */
     static getEventIDsByType(inType:string):string[] {
-        const eventIDs:string[] = [];
-        const eventList = readEventList();
-        const now = nowMs();
-        const expired = new Set(expiredIds(eventList, now));
-        for (const eventID of Object.keys(eventList))
-        {
-            if (eventList[eventID]["type"] === inType && !eventList[eventID]["isCompleted"]
-                && !expired.has(eventID) && !isEventGone(eventID)) {
-                eventIDs.push(eventID);
-            }
-        }
-        return eventIDs;
+        return readRunningEventIds(inType);
     }
 
     /**

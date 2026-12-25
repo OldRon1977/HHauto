@@ -31,7 +31,7 @@ import { Troll } from "../Module/Troll";
 import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
 import { Season } from "../Module/Events/Season";
-import { SultryMysteries } from "../Module/Events/SultryMysteries";
+import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { PentaDrill } from "../Module/PentaDrill";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
@@ -1614,49 +1614,9 @@ const handleBossBangParse: HandlerConfig = {
   }],
 };
 
-/**
- * Auto-Mystery: work the Sultry Mysteries grid.
- *
- * Its own block rather than a tail call inside SultryMysteries.parse, so it
- * shows up in the Block Order UI and can be prioritised like every other
- * feature. Riding on handleEventParsing also meant a fresh click chain was
- * started on every tick that re-parsed the event page.
- *
- * The event id comes from the event registry that handleEventParsing fills,
- * so this block runs after it in the default order (and needs it to have run
- * at least once, which the registry entry expresses on its own).
- */
-const handleSultryMysteries: HandlerConfig = {
-  name: 'handleSultryMysteries',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!SultryMysteries.isAutoOpenEnabled()) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'sultryMysteries') return false;
-    if (!checkTimer('eventSultryMysteryAutoOpen')) return false;
-    // Already working the board: keep the slot so nothing navigates away
-    // between two opened squares.
-    if (SultryMysteries.autoOpenRunning) return true;
-    return EventModule.getEventIDsByType('sultryMysteries').length > 0;
-  },
-  steps: [{
-    name: 'autoMystery',
-    fn: async (ctx) => {
-      try {
-        const eventID = EventModule.getEventIDsByType('sultryMysteries')[0];
-        if (!eventID) return { ok: true, done: true };
-        ctx.busy = SultryMysteries.autoOpenGrid(eventID);
-        ctx.lastActionPerformed = 'sultryMysteries';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+// A block of its own, not a tail of the event parser; it needs the entry that
+// handleEventParsing stores and therefore stands after it in the order.
+const handleSultryMysteries = fromFeature(sultryMysteries.block);
 
 const handleBossBangFight: HandlerConfig = {
   name: 'handleBossBangFight',

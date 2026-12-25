@@ -3,6 +3,7 @@ import '../../src/features/dailyGoals/state';
 import '../../src/features/pathOfGlory/state';
 import '../../src/features/pathOfValor/state';
 import '../../src/features/seasonal/state';
+import '../../src/features/sultryMysteries/state';
 import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
 import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
@@ -11,7 +12,7 @@ import { SK } from '../../src/config/StorageKeys';
 const POV = HHStoredVarPrefixKey + "Setting_autoPoVCollectablesList";
 const SEASON = HHStoredVarPrefixKey + SK.autoSeasonCollectablesList;
 const DAILY = HHStoredVarPrefixKey + "Setting_autoDailyGoalsCollectablesList";
-const SULTRY = HHStoredVarPrefixKey + SK.sultryMysteriesAutoOpenCollectablesList;
+const SULTRY = HHStoredVarPrefixKey + "Setting_sultryMysteriesAutoOpenCollectablesList";
 
 const popup = () => document.querySelector('#HHAutoPopupGlobalPopup.menuCollectable')!;
 const box = (id: string) => popup().querySelector<HTMLInputElement>('input#' + id)!;

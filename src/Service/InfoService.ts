@@ -34,6 +34,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { seasonal } from "../features/seasonal/feature";
+import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { Labyrinth } from "../Module/Labyrinth";
@@ -227,14 +228,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("mythicGirlNext","elementText"), getTimeLeft('eventMythicNextWave'));
         }
-        if (getTimer('eventSultryMysteryShopRefresh') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("sultryMysteriesEventRefreshShopNext","elementText"), getTimeLeft('eventSultryMysteryShopRefresh'));
-        }
-        if (getTimer('eventSultryMysteryAutoOpen') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("sultryMysteriesAutoOpenNext","elementText"), getTimeLeft('eventSultryMysteryAutoOpen'));
-        }
+        Tegzd += sultryMysteries.renderStatusRows(getLabelText);
         if (ConfigHelper.getHHScriptVars("isEnabledBossBangEvent",false) && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) === "true" && getTimer('nextBossBangTime') !== -1 && isBossBangRunning())
         {
             Tegzd += pInfoRow(getTextForUI("pinfoBossBang","elementText"), getTimeLeft('nextBossBangTime'));

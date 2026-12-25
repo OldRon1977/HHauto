@@ -173,3 +173,16 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoSeasonalEventCollectAll` | setting |
 | `Setting_autoSeasonalEventCollectablesList` | setting |
 | `Setting_autoSeasonalBuyFreeCard` | setting |
+
+## sultryMysteries
+
+Opens the grid of the Sultry Mysteries event and watches its shop.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_sultryMysteriesEventRefreshShop` | setting |
+| `Setting_sultryMysteriesAutoOpen` | setting |
+| `Setting_sultryMysteriesAutoOpenCollectablesList` | setting |
+| `Temp_smStaleGridReload` | session |

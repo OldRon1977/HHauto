@@ -83,7 +83,7 @@ configureStorage({
     // Usually the largest temp value after the log, and rebuilt on the league page.
     dropWhenFullKeys: [HHStoredVarPrefixKey + TK.LeagueOpponentList],
 });
-setCollectChoicePopup((listKey, labelId) => getAndStoreCollectPreferences(listKey, getTextForUI(labelId, "elementText")));
+setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectPreferences(listKey, getTextForUI(labelId, "elementText"), rewardsListName));
 
 //Settings Vars
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
@@ -390,17 +390,6 @@ defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, d
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.bossBangEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.bossBangMinTeam, kind: "setting", type: numberType, default: 5, menu: {} });
-defineState({ key: SK.sultryMysteriesEventRefreshShop, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.sultryMysteriesAutoOpen, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.sultryMysteriesAutoOpenCollectablesList, getTextForUI("sultryMysteriesAutoOpenCollectableText","elementText"), "sultryMysteriesRewardsList");
-            clearTimer('eventSultryMysteryAutoOpen');
-        },
-    },
-});
-defineState({ key: SK.sultryMysteriesAutoOpenCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({ key: SK.collectEventChest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
@@ -560,7 +549,6 @@ defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
 defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
-defineState({ key: TK.smStaleGridReload, kind: "session", type: numberType });
 defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
 defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
 defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });
