@@ -86,6 +86,13 @@ export interface FeatureDeclaration {
     isVisitWanted?: () => boolean;
     /** Adds the shortcuts to the Club Champion on the feature's page. */
     showClubChampionButtons?: (getText: GetText) => void;
+    /** Adds the "Collect all" button on the feature's page, whatever the display settings say. */
+    showCollectAllButton?: (getText: GetText, getTooltip: GetText) => void;
+    /**
+     * Runs once per page load on the feature's own page; goes on with a sweep
+     * that the reload after a claim has interrupted.
+     */
+    resumeCollecting?: () => Promise<void>;
 }
 
 /** Checks the manifest and returns it with its own type, so that a hook it has is not optional for the caller. */

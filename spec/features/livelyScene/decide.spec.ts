@@ -4,21 +4,13 @@ import {
     SelectClaimableState,
     decideCollectTrigger,
     selectClaimablePieces,
-} from "../../../src/Module/Events/LivelyScene.pure";
+} from "../../../src/features/livelyScene/decide";
 
 /**
- * Pure-function tests for the Lively Scene event.
- *
- * decideCollectTrigger covers the three-branch OR cascade in
- * LivelyScene.parse (autoCollect / manualCollectAll /
- * end-of-event sweep). selectClaimablePieces covers the puzzle-piece
- * filter in LivelyScene.parseClaimableRewards (unlock-and-not-claimed
- * gate plus the per-piece eligibility cascade).
- *
- * Threshold contracts preserved from the original code:
- *   - end-of-event branch is strict (<): remainingTime exactly equal
- *     to limitBeforeEnd does NOT trigger autoCollectAll
- *   - && binds tighter than || in both decisions
+ * The two decisions of Lively Scene: whether to collect at all
+ * (auto-collect, a manual sweep, or "collect all" in the final window)
+ * and which unlocked, unclaimed pieces to take. The final window is
+ * strict: remainingTime equal to limitBeforeEnd is still outside.
  */
 describe("decideCollectTrigger", () => {
     const buildState = (

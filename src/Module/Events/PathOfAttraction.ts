@@ -75,7 +75,7 @@ export class PathOfAttraction {
      * Stand-in remaining time for a PoA whose end is not readable, in seconds.
      *
      * Same value the other event modules fall back to when their timer element
-     * carries no text (features/doublePenetration, LivelyScene, SultryMysteries). PoA
+     * carries no text (features/doublePenetration, features/livelyScene, SultryMysteries). PoA
      * had no fallback because it reads its timer through getSecondsLeft, which
      * answers 0 for "no timer stored" as well as for "expired" (#1846).
      */
@@ -141,7 +141,7 @@ export class PathOfAttraction {
         // through a producer that can legitimately emit 0. An unreadable timer
         // therefore books the bounded fallback instead, and the next refresh is
         // kept inside that window so the entry is re-parsed before it expires
-        // (the rule LivelyScene follows for the same reason, #1857).
+        // (the rule features/livelyScene follows for the same reason, #1857).
         const endIsKnown = poAEnd > 0;
         const secondsBeforeEnd = endIsKnown ? poAEnd : PathOfAttraction.unknownRemainingTimeSecs;
         if (!endIsKnown) {

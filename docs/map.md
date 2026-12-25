@@ -72,6 +72,19 @@ Files: `feature.ts`
 
 Stored values: none
 
+## livelyScene
+
+Collects the rewards of the Lively Scene event.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoLivelySceneEventCollect` | setting |
+| `Setting_autoLivelySceneEventCollectablesList` | setting |
+| `Setting_autoLivelySceneEventCollectAll` | setting |
+| `Temp_lseManualCollectAll` | persistent |
+
 ## missions
 
 Starts missions, claims their rewards and keeps the time at which to come back.

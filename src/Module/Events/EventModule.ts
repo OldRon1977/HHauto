@@ -21,7 +21,7 @@ import { doublePenetration } from "../../features/doublePenetration/feature";
 import { readDisplayedEventId } from "../../game/eventPage";
 import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
-import { LivelyScene } from "./LivelyScene";
+import { livelyScene } from "../../features/livelyScene/feature";
 import { MythicEvent } from "./MythicEvent";
 import { PathOfAttraction } from "./PathOfAttraction";
 import { PlusEvent } from "./PlusEvents";
@@ -264,7 +264,8 @@ export class EventModule {
             if (hhEvent.isLivelyScene)
             {
                 logHHAuto("On going lively scene event.");
-                LivelyScene.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = livelyScene.readEventEntry(hhEvent);
+                livelyScene.onEventRead();
             }
             if (hhEvent.isDPEvent)
             {
@@ -392,8 +393,8 @@ export class EventModule {
 
     /**
      * Mark one event as due for a re-read (#1843). The registry write itself
-     * lives in mechanics/eventRegistry.ts so LivelyScene can reach it without
-     * importing this module, which imports LivelyScene.
+     * lives in mechanics/eventRegistry.ts so features can reach it without
+     * importing this module, which imports them.
      */
     static markEventStale(eventId: string): void {
         markStaleInRegistry(eventId);
@@ -439,7 +440,7 @@ export class EventModule {
         // as they are: on the event page itself the buttons are still drawn.
         const on = (key: string) => getStoredValue(HHStoredVarPrefixKey + key) === "true";
         const wantsDP = doublePenetration.isVisitWanted();
-        const wantsLivelyScene = on(SK.autoLivelySceneEventCollect) || on(SK.autoLivelySceneEventCollectAll) || on(TK.lseManualCollectAll);
+        const wantsLivelyScene = livelyScene.isVisitWanted();
         const wantsPoa = on(SK.autoPoACollect) || on(SK.autoPoACollectAll) || on(TK.poaManualCollectAll);
         return {
             eventTypeKnown: eventType !== '',

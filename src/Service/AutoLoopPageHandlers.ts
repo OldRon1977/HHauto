@@ -6,7 +6,7 @@
 // Most of it enriches the page -- reward recaps, opponent info, timers,
 // power calc, the gear and sell tools -- and parses what the page shows.
 // Some of it acts: the event pages resume a collect sweep a reload
-// interrupted (Path of Attraction, Lively Scene run()),
+// interrupted (Path of Attraction run(), features/livelyScene),
 // the harem tools (Harem.run, HaremGirl.run) and the queued mythic upgrade
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
@@ -34,7 +34,7 @@ import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { logHHAuto } from "../core/log/log";
 import { EventModule } from "../Module/Events/EventModule";
-import { LivelyScene } from "../Module/Events/LivelyScene";
+import { livelyScene } from "../features/livelyScene/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
 import { PathOfAttraction } from "../Module/Events/PathOfAttraction";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
@@ -66,6 +66,19 @@ let seasonArenaPreviewShown = false;
 let opponentSnapshotTaken = false;
 // Same lifetime: the Double Penetration tab is drawn once per page load.
 let doublePenetrationShown = false;
+// Same lifetime: the Lively Scene tab is drawn and its sweep resumed once per page load.
+let livelySceneShown = false;
+
+async function runLivelyScenePage(): Promise<void> {
+    livelyScene.showCollectAllButton(
+        (labelId) => getTextForUI(labelId, "elementText"),
+        (labelId) => getTextForUI(labelId, "tooltip"));
+    if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
+    {
+        livelyScene.showOpenRewards();
+    }
+    await livelyScene.resumeCollecting();
+}
 
 function showDoublePenetrationPage(): void {
     if (!isDoublePenetrationAddress()) return;
@@ -197,10 +210,11 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                     showDoublePenetrationPage();
                 }
 
-                if (EventModule.getEvent(eventID).isLivelyScene && LivelyScene.isEnabled())
+                if (EventModule.getEvent(eventID).isLivelyScene && ConfigHelper.getHHScriptVars("isEnabledLivelySceneEvent", false) && !livelySceneShown)
                 {
-                    LivelyScene.run = callItOnce(LivelyScene.run);
-                    LivelyScene.run();
+                    livelySceneShown = true;
+                    // Not awaited: a failure ends this run and not the tick.
+                    runLivelyScenePage();
                 }
             }
             break;

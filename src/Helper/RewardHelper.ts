@@ -13,8 +13,8 @@
 // the game after the battle animation. Polling would be wasteful and
 // unreliable; observing attribute changes catches it immediately.
 //
-// Used by: GenericBattle (post-fight navigation), LivelyScene (icons), and the
-//          modules that close a reward popup
+// Used by: GenericBattle (post-fight navigation) and the modules that close a
+//          reward popup
 import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -29,25 +29,6 @@ import { TK } from "../config/StorageKeys";
 import { EventGirl } from '../model/EventGirl';
 
 export class RewardHelper {
-    static getRewardsIconHref(rewardType: string) {
-        let html = '';
-        if (rewardType) {
-            switch (rewardType) {
-                case 'girl_shards': html += '/images/pictures/design/shards.png' ; break;
-                case 'energy_kiss': html += '/images/pictures/design/ic_kiss.png'; break;
-                case 'energy_quest': html += '/images/pictures/design/ic_energy_quest.png'; break;
-                case 'energy_fight': html += '/images/pictures/design/ic_energy_fight.png'; break;
-                case 'energy_drill': html += '/images/penta_drill/penta_drill.png'; break;
-                case 'xp': html += ''; break;
-                case 'soft_currency': html += '/images/pictures/design/ic_topbar_soft_currency.png'; break;
-                case 'hard_currency': html += '/images/pictures/design/ic_topbar_hard_currency.png'; break;
-                case 'event_cash': html += ''; break;
-                case 'ticket': html += '/images//pictures/design/champion_ticket.png'; break;
-                default:
-            }
-        }
-        return html;
-    }
     /** closeRewardPopupIfAny of mechanics/rewardPopup.ts; kept here so spies on RewardHelper see the call. */
     static closeRewardPopupIfAny(logging=true, popupId='') {
         return closeRewardPopupIfAny(logging, popupId);

@@ -4,12 +4,29 @@
 // element with classes like "slot_soft_currency" or with the item in data-d.
 // The type is what the collect lists are matched against.
 //
+// Also names the game's picture of a reward type.
+//
 // Used by: rewardTrack.ts, rewardsRecap.ts, Season.ts, PathOfAttraction.ts,
-//          features/dailyGoals
+//          features/dailyGoals, features/livelyScene (pictures)
 
 import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
 import { parsePrice } from "./PriceHelper";
+
+/** The path of the game's picture for a reward type, "" for a type without one. */
+export function getRewardIconPath(rewardType: string): string {
+    switch (rewardType) {
+        case 'girl_shards': return '/images/pictures/design/shards.png';
+        case 'energy_kiss': return '/images/pictures/design/ic_kiss.png';
+        case 'energy_quest': return '/images/pictures/design/ic_energy_quest.png';
+        case 'energy_fight': return '/images/pictures/design/ic_energy_fight.png';
+        case 'energy_drill': return '/images/penta_drill/penta_drill.png';
+        case 'soft_currency': return '/images/pictures/design/ic_topbar_soft_currency.png';
+        case 'hard_currency': return '/images/pictures/design/ic_topbar_hard_currency.png';
+        case 'ticket': return '/images//pictures/design/champion_ticket.png';
+        default: return '';
+    }
+}
 
 /** How much of its reward type a slot element holds; 0 for a type that is not known. */
 export function readRewardQuantity(rewardType: string, slot: HTMLElement): number {

@@ -388,17 +388,6 @@ defineState({ key: SK.plusEvent, kind: "setting", type: booleanType, default: fa
 defineState({ key: SK.plusEventMythic, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoLivelySceneEventCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoLivelySceneEventCollectablesList);
-            clearTimer('nextLivelySceneEventCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoLivelySceneEventCollectablesList, kind: "setting", type: collectablesType, default: [] });
-defineState({ key: SK.autoLivelySceneEventCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.bossBangEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.bossBangMinTeam, kind: "setting", type: numberType, default: 5, menu: {} });
 defineState({ key: SK.sultryMysteriesEventRefreshShop, kind: "setting", type: booleanType, default: false, menu: {} });
@@ -594,12 +583,11 @@ defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-// The manual collect-all of Path of Attraction and Lively Scene goes on
-// after each claim's reload. These two live in localStorage, so a sweep
-// started in one tab also carries on in another and after a browser restart;
-// they are set to "false" when the sweep ends, not deleted.
+// The manual collect-all of Path of Attraction goes on after each claim's
+// reload. It lives in localStorage, so a sweep started in one tab also carries
+// on in another and after a browser restart; it is set to "false" when the
+// sweep ends, not deleted.
 defineState({ key: TK.poaManualCollectAll, kind: "persistent", type: booleanType, default: false });
-defineState({ key: TK.lseManualCollectAll, kind: "persistent", type: booleanType, default: false });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });

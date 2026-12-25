@@ -349,14 +349,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `bossBangMinTeam` | `Setting_bossBangMinTeam` | `Storage()` | `Setting` | boss bang team to fight with first: 1 goes 1 to 5, any other number goes down from there |
 | `collectEventChest` | `Setting_collectEventChest` | `Storage()` | `Setting` | collect the event chest |
 
-### Lively Scene Event
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoLivelySceneEventCollect` | `Setting_autoLivelySceneEventCollect` | `Storage()` | `Setting` | collect the lively scene |
-| `autoLivelySceneEventCollectAll` | `Setting_autoLivelySceneEventCollectAll` | `Storage()` | `Setting` | lively collect all |
-| `autoLivelySceneEventCollectablesList` | `Setting_autoLivelySceneEventCollectablesList` | `Storage()` | `Setting` | lively items |
-
 ### Path Events
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -511,7 +503,6 @@ shown in the info panel as "Auto-Mystery").
 | `loveRaids` | `Temp_loveRaids` | `sessionStorage` | `Temp` | love raid data |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
 | `bossBangTeamBuild` | `Temp_bossBangTeamBuild` | `sessionStorage` | `Temp` | when the Boss Bang run opened the team page (ms epoch); the run only validates a team on a page it opened itself, for ten minutes |
-| `lseManualCollectAll` | `Temp_lseManualCollectAll` | `localStorage` | `Temp` | collect LSE manually |
 | `poaManualCollectAll` | `Temp_poaManualCollectAll` | `localStorage` | `Temp` | collect PoA manually |
 | `smStaleGridReload` | `Temp_smStaleGridReload` | `sessionStorage` | `Temp` | when Sultry Mysteries last reloaded the event page because a square did not open (ms epoch); a second refusal within two minutes pauses the grid |
 

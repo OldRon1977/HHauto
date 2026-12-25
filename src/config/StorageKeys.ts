@@ -190,11 +190,6 @@ export const SK = {
     bossBangMinTeam: "Setting_bossBangMinTeam",
     collectEventChest: "Setting_collectEventChest",
 
-    // Lively Scene Event
-    autoLivelySceneEventCollect: "Setting_autoLivelySceneEventCollect",
-    autoLivelySceneEventCollectAll: "Setting_autoLivelySceneEventCollectAll",
-    autoLivelySceneEventCollectablesList: "Setting_autoLivelySceneEventCollectablesList",
-
     // Path Events
     autoPoACollect: "Setting_autoPoACollect",
     autoPoACollectAll: "Setting_autoPoACollectAll",
@@ -241,7 +236,7 @@ export const SK = {
 // has to go on -- follows one rule: set it before the action that leaves the
 // page, and clear it on the new page once that page shows the work done, not
 // when the action is sent. A flag cleared on the old page is gone before the
-// new page can read it. Examples: poaManualCollectAll, lseManualCollectAll,
+// new page can read it. Examples: poaManualCollectAll, Temp_lseManualCollectAll,
 // gearReopenArmorTab, questNextWorld (docs/reference/mechanics-catalogue.md,
 // section 1). Such a key goes to sessionStorage unless it has to outlive the
 // tab.
@@ -329,7 +324,6 @@ export const TK = {
     loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
     bossBangTeamBuild: "Temp_bossBangTeamBuild",
-    lseManualCollectAll: "Temp_lseManualCollectAll",
     poaManualCollectAll: "Temp_poaManualCollectAll",
     smStaleGridReload: "Temp_smStaleGridReload",
 
