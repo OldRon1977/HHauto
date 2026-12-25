@@ -6,7 +6,7 @@
 //
 // Also names the game's picture of a reward type.
 //
-// Used by: rewardTrack.ts, rewardsRecap.ts, Season.ts, pathOfAttractionPage.ts,
+// Used by: rewardTrack.ts, rewardsRecap.ts, features/season, pathOfAttractionPage.ts,
 //          features/dailyGoals, features/livelyScene (pictures)
 
 import { logHHAuto } from "../core/log/log";

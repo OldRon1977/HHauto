@@ -37,6 +37,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { seasonal } from "../features/seasonal/feature";
+import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
@@ -154,10 +155,7 @@ export function updateData() {
         }
         // A running season target shows its count whether autoSeason is on or not.
         Tegzd += SeasonTarget.getPinfo();
-        if (ConfigHelper.getHHScriptVars('isEnabledSeason',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonCollectAll) === "true" && getTimer('nextSeasonCollectAllTime') !== -1)
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoSeasonCollect","elementText"), getTimeLeft('nextSeasonCollectAllTime'));
-        }
+        Tegzd += renderTimerRow(season.timerRow);
         Tegzd += pentaDrill.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(pentaDrill.timerRow);
         if (ConfigHelper.getHHScriptVars('isEnabledLeagues',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoLeagues) =="true")

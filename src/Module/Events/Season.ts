@@ -1,30 +1,25 @@
-// Season.ts -- Season (Kiss) game mode: automated fights, opponent selection,
-// and energy tracking.
+// Season.ts -- the fight of the Season (Kiss) game mode: opponent selection,
+// energy tracking and fight automation.
 //
 // The Season (also known as Kiss) mode is a PvP competition with its own
 // energy system and ranking. This module selects opponents based on win
-// probability (using BDSM calculations), manages season-specific energy,
-// tracks timers, and handles fight automation within the seasonal ladder.
+// probability (using BDSM calculations), manages season-specific energy
+// and handles fight automation within the seasonal ladder. Collecting and
+// showing its tier rewards is features/season.
 //
 // Depends on: mechanics/seasonArena.ts (the opponents), Season.pure.ts (parsing)
 // Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getHHVars } from "../../game/gameVars";
-import { readArenaOpponents, readSeasonSecondsLeft } from "../../game/pageData";
+import { readArenaOpponents } from "../../game/pageData";
 import { findOpponentCard, readFightAddress, readOpponentName } from "../../game/seasonArenaPage";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
-import { showTimeLeftOnHomeTile } from "../../mechanics/homeTileTimer";
-import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
-import { readRewardType } from "../../game/rewardSlot";
-import { getStoredValue, getStoredArray, setStoredValue } from "../../core/storage/storage";
-import { getLimitTimeBeforeEnd, collectAllDelay } from "../../mechanics/collectAllWindow";
+import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { getTimeLeft } from "../../mechanics/timeLeft";
-import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
-import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
-import { debugDate } from "../../core/timers/duration";
+import { checkTimer, setTimer } from "../../core/timers/timers";
 import { pInfoRow } from "../../core/pInfoRow";
 import { addNutakuSession, gotoPage, safeNavigateHref } from "../../game/PageNavigationService";
 import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
@@ -37,34 +32,10 @@ import { safeJsonParse } from "../../core/json";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { isBlockedOnlyByMissingBooster, seasonGirlReward, SeasonGirlReward } from "./Season.pure";
-import { PassHelper } from "../../Helper/PassHelper";
 
 export class Season {
     static LAST_SEASON_LEVEL = 63;
     static MIN_MOJO_FIGHT = 8;
-    static getRemainingTime(){
-        const seasonTimer = readSeasonSecondsLeft();
-
-        // eslint-disable-next-line eqeqeq -- intentional loose != to catch both null and undefined from the game global
-        if ( seasonTimer != undefined && (getSecondsLeft("SeasonRemainingTime") === 0 || getStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate) === undefined) )
-        {
-            setTimer("SeasonRemainingTime",seasonTimer);
-            // SeasonEndDate is a SECONDS epoch. showTimeLeftOnHomeTile relies on
-            // this unit (see readEndAtSeconds there) -- do not switch to ms.
-            setStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate,Math.ceil(nowMs()/1000)+seasonTimer);
-        }
-    }
-    static displayRemainingTime()
-    {
-        showTimeLeftOnHomeTile({
-            tile: "season",
-            badgeId: "HHAutoSeasonTimer",
-            otherBadgeId: "scriptSeasonTime",
-            timer: "SeasonRemainingTime",
-            readEndAtSeconds: () => getStoredValue(HHStoredVarPrefixKey+TK.SeasonEndDate),
-        });
-    }
-
     static getEnergy() {
         return Number(getHHVars('Hero.energies.kiss.amount'));
     }
@@ -442,231 +413,7 @@ export class Season {
         }
     }
 
-    /**
-     * The unclaimed-rewards recap on the season page (#1801). It used to sit
-     * anchored at its bottom edge and grew upwards with every row of reward
-     * types: measured at 1440 px, two rows end below "Find Opponents", a
-     * third covers the button. It now hangs from the button's lower edge,
-     * folded to its title, and opens downwards while the mouse is over it.
-     */
-    static displayRewardsDiv() {
-        try{
-            const target = $('.seasons_controls_holder_global');
-            const hhRewardId = 'HHSeasonRewards';
-            if ($('#' + hhRewardId).length <= 0) {
-                const rewardCountByType = Season.getNotClaimedRewards();
-                showRewardsRecap(target, hhRewardId, rewardCountByType, getTextForUI('rewardsToCollectTitle', "elementText"));
-                const types = $('#' + hhRewardId + ' .slot').length;
-                if (types > 0) $('#' + hhRewardId + ' h1').append(` (${types})`);
-            }
-            Season.placeRewardsDiv(document.getElementById(hhRewardId));
-        } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            const errName = err instanceof Error ? err.name : 'Error';
-            logHHAuto(`ERROR in display Season rewards: ${errName}, ${message}`);
-        }
-    }
-
-    /**
-     * Below "Find Opponents", left-aligned with it. From the button's layout
-     * box on every call, as SeasonTarget.addButton places its button, so a
-     * re-render of the page takes the recap along.
-     */
-    static placeRewardsDiv(box: HTMLElement | null) {
-        const findOpponents = $('.seasons_controls_holder a[href*="season-arena"] .blue_button_L').get(0) as HTMLElement | undefined;
-        const container = box?.offsetParent;
-        if (!box || !findOpponents || !container) return;
-        let top = findOpponents.offsetHeight;
-        let left = 0;
-        let el: Element | null = findOpponents;
-        while (el instanceof HTMLElement && el !== container) {
-            top += el.offsetTop;
-            left += el.offsetLeft;
-            el = el.offsetParent;
-        }
-        if (el !== container) return;
-        box.style.top = (top + 6) + 'px';
-        box.style.left = left + 'px';
-    }
-
-    static getNotClaimedRewards() {
-        const arrayz = $('.rewards_pair');
-        const halves = PassHelper.TRACK_HALVES.season;
-        return countOpenRewards(arrayz, halves.free, PassHelper.ownsPass('season') ? halves.paid : "");
-    }
-
-    static goAndCollect()
-    {
-        const rewardsToCollect = getStoredArray<string>(HHStoredVarPrefixKey+SK.autoSeasonCollectablesList);
-
-        if (getPage() === ConfigHelper.getHHScriptVars("pagesIDSeason"))
-        {
-            Season.getRemainingTime();
-            const seasonEnd = getSecondsLeft("SeasonRemainingTime");
-            logHHAuto("Season end in " + debugDate(seasonEnd));
-
-            // With a known remaining time inside the final window the sweep runs
-            // on every visit; the collect-all timer only schedules the script's own
-            // visit. The collect round used to arrive seconds before that timer ran
-            // out and push it back 6 h. An unknown or expired end (0) keeps the
-            // timer, as before.
-            if ((seasonEnd > 0 || checkTimer('nextSeasonCollectAllTime')) && seasonEnd < getLimitTimeBeforeEnd() && getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonCollectAll) === "true")
-            {
-                if($(ConfigHelper.getHHScriptVars("selectorClaimAllRewards")).length > 0)
-                {
-                    logHHAuto("Going to collect all Season item at once.");
-                    setTimeout(function (){
-                        $(ConfigHelper.getHHScriptVars("selectorClaimAllRewards"))[0].click();
-                        setTimer('nextSeasonCollectAllTime', collectAllDelay(ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180), seasonEnd)); // Add timer to check again later if there is new items to collect
-                        setTimeout(function (){gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));},500);
-                    },500);
-                    return true;
-                }
-                else
-                {
-                    setTimer('nextSeasonCollectAllTime', collectAllDelay(ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180), seasonEnd));
-                }
-            }
-            if (checkTimer('nextSeasonCollectTime') && getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonCollect) === "true")
-            {
-                logHHAuto("Going to collect Season.");
-                logHHAuto("setting autoloop to false");
-                setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
-
-                // Each reward claims on its own here. Without the pass the
-                // pass rewards read claimable too (measured), so only the free
-                // ones are taken.
-                const limitClassPass = PassHelper.ownsPass('season') ? "" : ".free_reward";
-
-                const buttonsToCollect:{reward: string; button: HTMLElement; tier: string; paid: boolean}[] = [];
-                const listSeasonTiersToClaim = $("#seasons_tab_container .rewards_pair .reward_wrapper.reward_is_claimable"+limitClassPass);
-                logHHAuto('Found ' + listSeasonTiersToClaim.length + ' rewards available for collection before filtering');
-                for (let currentReward = 0 ; currentReward < listSeasonTiersToClaim.length ; currentReward++)
-                {
-                    const currentRewardSlot = readRewardType($(".slot, .shards_girl_ico",listSeasonTiersToClaim[currentReward])[0]);
-                    const currentTier = $(".tier_number",$(listSeasonTiersToClaim[currentReward]).parent())[0].innerText;
-                    if (rewardsToCollect.includes(currentRewardSlot))
-                    {
-                        if (listSeasonTiersToClaim[currentReward].className.indexOf('pass-reward') > 0)
-                        {
-                            logHHAuto("Adding for collection tier n°"+currentTier+" reward (paid) : "+currentRewardSlot);
-                            buttonsToCollect.push({reward : currentRewardSlot, button : listSeasonTiersToClaim[currentReward], tier : currentTier, paid:true});
-                        }
-                        else
-                        {
-                            logHHAuto("Adding for collection n°"+currentTier+" reward (free) : "+currentRewardSlot);
-                            buttonsToCollect.push({reward : currentRewardSlot, button : listSeasonTiersToClaim[currentReward], tier : currentTier, paid:false});
-                        }
-                    }
-                }
-
-                if (buttonsToCollect.length >0)
-                {
-                    function collectSeasonRewards(inHasSelected = false)
-                    {
-                        if (buttonsToCollect.length >0)
-                        {
-                            const currentToCollect = buttonsToCollect[0];
-                            if (inHasSelected)
-                            {
-                                const rewardPlaceHolder = $("#preview_placeholder .reward_wrapper.reward_is_claimable, #preview_placeholder .reward_wrapper.reward_is_next");
-                                const currentSelectedRewardType = readRewardType($(".slot, .shards_girl_ico",rewardPlaceHolder)[0]);
-                                const currentTier = $("#preview_tier")[0].innerText.split(" ")[1];
-                                if (
-                                    rewardPlaceHolder.length >0
-                                    && rewardsToCollect.includes(currentSelectedRewardType)
-                                    && currentSelectedRewardType === currentToCollect.reward
-                                    && currentTier === currentToCollect.tier
-                                )
-                                {
-                                    logHHAuto("Collecting tier n°"+currentToCollect.tier+" : "+currentSelectedRewardType);
-                                    setTimeout(function (){$("#claim_btn_s")[0].click();},500);
-                                }
-                                else
-                                {
-                                    logHHAuto(`Issue collecting n°${currentToCollect.tier} : ${currentToCollect.reward} : \n`
-                                            +`rewardPlaceHolder.length : ${rewardPlaceHolder.length}\n`
-                                            +`rewardsToCollect.includes(currentSelectedRewardType) : ${rewardsToCollect.includes(currentSelectedRewardType)}\n`
-                                            +`currentSelectedRewardType : ${currentSelectedRewardType} / currentToCollect.reward : ${currentToCollect.reward} => ${currentSelectedRewardType === currentToCollect.reward}\n`
-                                            +`currentTier : ${currentTier} / currentToCollect.tier : ${currentToCollect.tier} => ${currentTier === currentToCollect.tier}`);
-
-                                    logHHAuto("Proceeding with next one.");
-                                }
-
-                                buttonsToCollect.shift();
-                                setTimeout(collectSeasonRewards,1000);
-                                return;
-                            }
-                            else
-                            {
-                                logHHAuto("Selecting reward n°"+currentToCollect.tier+" : "+currentToCollect.reward);
-                                currentToCollect.button.click();
-                                setTimeout(function () {collectSeasonRewards(true);}, randomInterval(300, 500));
-                            }
-                        }
-                        else
-                        {
-                            logHHAuto("Season collection finished.");
-                            setTimer('nextSeasonCollectTime',ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180));
-                            gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-                        }
-                    }
-                    collectSeasonRewards();
-                    return true;
-                }
-                else
-                {
-                    logHHAuto("No season collection to do.");
-                    setTimer('nextSeasonCollectTime',ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180));
-                    setTimer('nextSeasonCollectAllTime', collectAllDelay(ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60,180), seasonEnd));
-                    gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-                    return false;
-                }
-            }
-            return false;
-        }
-        else
-        {
-            logHHAuto("Switching to Season Rewards screen.");
-            gotoPage(ConfigHelper.getHHScriptVars("pagesIDSeason"));
-            return true;
-        }
-    }
-    static styles() {
-        if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")
-        {
-            Season.maskReward();
-        }
-    }
-
     static stylesBattle() {
         addArenaStyle();
-    }
-    static maskReward()
-    {
-        if($('.HHaHidden').length > 0 || $('.script-hide-claimed').length > 0  /*OCD*/) {
-            return;
-        }
-        var arrayz;
-        var nbReward;
-        let modified=false;
-        arrayz = $('.rewards_pair:not([style*="display:none"]):not([style*="display: none"])');
-        nbReward = PassHelper.ownsPass('season') ? 2 : 1;
-
-        var obj;
-        if (arrayz.length > 0) {
-            for (var i2 = arrayz.length - 1; i2 >= 0; i2--) {
-                obj = $(arrayz[i2]).find('.tick_s:not([style*="display:none"]):not([style*="display: none"])');
-                if (obj.length >= nbReward) {
-                    arrayz[i2].style.display = "none";
-                    $(arrayz[i2]).addClass('HHaHidden');
-                    modified = true;
-                }
-            }
-        }
-        if (modified)
-        {
-            $('.rewards_seasons_row').css('width', 'max-content');
-        }
     }
 }

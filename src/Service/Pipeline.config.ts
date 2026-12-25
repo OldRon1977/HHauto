@@ -18,6 +18,7 @@ import { pantheon } from "../features/pantheon/feature";
 import { champion } from "../features/champion/feature";
 import { clubChampion } from "../features/clubChampion/feature";
 import { seasonal } from "../features/seasonal/feature";
+import { season } from "../features/season/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "../mechanics/paranoiaSpendings";
@@ -39,8 +40,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
-import { checkTimer, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
-import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
+import { checkTimer, setTimer, getSecondsLeft } from "../core/timers/timers";
 import { chooseEventToVisit } from "../mechanics/eventRegistry";
 import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
@@ -1238,38 +1238,7 @@ const handlePantheon = fromFeature(pantheon.block);
 const handleChampionTicket = fromFeature(champion.blocks.buyTicket, () =>
   QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)));
 
-const handleSeasonCollect: HandlerConfig = {
-  name: 'handleSeasonCollect',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledSeason', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'season') return false;
-    const collectGate = checkTimer('nextSeasonCollectTime')
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonCollect) === 'true'
-      && ctx.canCollectCompetitionActive;
-    const collectAllGate = getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonCollectAll) === 'true'
-      && checkTimer('nextSeasonCollectAllTime')
-      && (getTimer('SeasonRemainingTime') === -1 || getSecondsLeft('SeasonRemainingTime') < getLimitTimeBeforeEnd());
-    return collectGate || collectAllGate;
-  },
-  steps: [{
-    name: 'collectSeason',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to go and check Season for collecting reward.');
-        ctx.busy = Season.goAndCollect();
-        ctx.lastActionPerformed = 'season';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleSeasonCollect = fromFeature(season.blocks.collect);
 
 const handlePentaDrillCollect = fromFeature(pentaDrill.blocks.collect);
 

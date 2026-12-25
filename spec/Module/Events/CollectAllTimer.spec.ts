@@ -1,12 +1,11 @@
 import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
 import { pathOfValor } from "../../../src/features/pathOfValor/feature";
-import { Season } from "../../../src/Module/Events/Season";
+import { season } from "../../../src/features/season/feature";
 import { seasonal } from "../../../src/features/seasonal/feature";
 import { pentaDrill } from "../../../src/features/pentaDrill/feature";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { SK } from "../../../src/config/StorageKeys";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
@@ -72,12 +71,12 @@ const MODULES: ModuleUnderTest[] = [
     {
         label: 'Season',
         page: 'pagesIDSeason',
-        run: () => Season.goAndCollect(),
+        run: () => season.blocks.collect.execute(),
         remainingTimer: 'SeasonRemainingTime',
         collectTimer: 'nextSeasonCollectTime',
         collectAllTimer: 'nextSeasonCollectAllTime',
-        collectSetting: SK.autoSeasonCollect,
-        collectAllSetting: SK.autoSeasonCollectAll,
+        collectSetting: 'Setting_autoSeasonCollect',
+        collectAllSetting: 'Setting_autoSeasonCollectAll',
         nothingLog: 'No season collection to do.',
         sweepLog: 'Going to collect all Season item at once.',
     },

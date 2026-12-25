@@ -1,14 +1,14 @@
-import { PassHelper } from '../../src/Helper/PassHelper';
 import { DOUBLE_PENETRATION_PASS } from '../../src/game/doublePenetrationPage';
 import { PATH_OF_ATTRACTION_PASS } from '../../src/game/pathOfAttractionPage';
 import { PENTA_DRILL_PASS } from '../../src/game/pentaDrillPage';
+import { SEASON_PASS } from '../../src/game/seasonPage';
 import { SEASONAL_PASS } from '../../src/game/seasonalPage';
 import { ownsPass } from '../../src/mechanics/rewardTrack';
 
 const win = unsafeWindow as unknown as Record<string, unknown>;
 const GLOBALS = ['hero_has_mega_pass', 'season_has_pass', 'penta_drill_data', 'bonus_rewards_unlocked'];
 
-describe("PassHelper.ownsPass", function () {
+describe("ownsPass", function () {
     afterEach(() => {
         document.body.innerHTML = '';
         GLOBALS.forEach(name => { delete win[name]; });
@@ -25,9 +25,9 @@ describe("PassHelper.ownsPass", function () {
 
     it("takes a boolean global as well as 0/1", function () {
         win.season_has_pass = true;
-        expect(PassHelper.ownsPass('season')).toBe(true);
+        expect(ownsPass(SEASON_PASS)).toBe(true);
         win.season_has_pass = false;
-        expect(PassHelper.ownsPass('season')).toBe(false);
+        expect(ownsPass(SEASON_PASS)).toBe(false);
     });
 
     it("reads a nested global", function () {
@@ -39,14 +39,14 @@ describe("PassHelper.ownsPass", function () {
 
     it("without the global, a shown purchase element means no pass", function () {
         document.body.innerHTML = '<div id="gsp_btn_holder"></div>';
-        expect(PassHelper.ownsPass('season')).toBe(false);
+        expect(ownsPass(SEASON_PASS)).toBe(false);
     });
 
     it("without the global, a hidden or missing purchase element means the pass", function () {
         document.body.innerHTML = '<div id="gsp_btn_holder" style="display: none;"></div>';
-        expect(PassHelper.ownsPass('season')).toBe(true);
+        expect(ownsPass(SEASON_PASS)).toBe(true);
         document.body.innerHTML = '';
-        expect(PassHelper.ownsPass('season')).toBe(true);
+        expect(ownsPass(SEASON_PASS)).toBe(true);
     });
 
     it("finds the PoA and DP blocker by its class", function () {

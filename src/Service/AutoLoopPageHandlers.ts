@@ -47,6 +47,7 @@ import { pathOfValor } from "../features/pathOfValor/feature";
 import { Season } from "../Module/Events/Season";
 import { SeasonTarget } from "../Module/Events/SeasonTarget";
 import { seasonal } from "../features/seasonal/feature";
+import { season } from "../features/season/feature";
 import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
 import { Labyrinth } from "../Module/Labyrinth";
@@ -77,6 +78,8 @@ let livelySceneShown = false;
 let pathOfAttractionShown = false;
 // Same lifetime: the completed events are marked on the home page once per page load.
 let completedEventsMarked = false;
+// Same lifetime: the claimed season tiers are hidden once per page load.
+let seasonClaimedHidden = false;
 
 /** Runs on every tick: draws what is missing and hides what has been claimed since. */
 function drawPathOfAttractionPage(): void {
@@ -182,13 +185,18 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDSeason"):
             SeasonTarget.addButton();
-            Season.styles = callItOnce(Season.styles);
-            Season.styles();
-            Season.getRemainingTime = callItOnce(Season.getRemainingTime);
-            Season.getRemainingTime();
+            if (!seasonClaimedHidden)
+            {
+                seasonClaimedHidden = true;
+                if (getStoredValue(HHStoredVarPrefixKey+SK.AllMaskRewards) === "true")
+                {
+                    season.hideClaimedRewards();
+                }
+            }
+            season.onPage();
             if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
             {
-                Season.displayRewardsDiv();
+                season.showOpenRewards((labelId) => getTextForUI(labelId, "elementText"));
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"):
@@ -280,7 +288,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHome"):
-            setTimeout(Season.displayRemainingTime,500);
+            setTimeout(season.addMarks,500);
             setTimeout(pathOfValor.addMarks,500);
             setTimeout(pathOfGlory.addMarks,500);
             if (!completedEventsMarked)

@@ -196,9 +196,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoSeasonThreshold` | `Setting_autoSeasonThreshold` | `Storage()` | `Setting` | the win chance threshold |
 | `autoSeasonRunThreshold` | `Setting_autoSeasonRunThreshold` | `Storage()` | `Setting` | the minimum runs |
 | `autoSeasonBoostedOnly` | `Setting_autoSeasonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
-| `autoSeasonCollect` | `Setting_autoSeasonCollect` | `Storage()` | `Setting` | collect rewards |
-| `autoSeasonCollectAll` | `Setting_autoSeasonCollectAll` | `Storage()` | `Setting` | all rewards |
-| `autoSeasonCollectablesList` | `Setting_autoSeasonCollectablesList` | `Storage()` | `Setting` | collectable items |
 | `autoSeasonFocus` | `Setting_autoSeasonIgnoreNoGirls` | `Storage()` | `Setting` | the season focus (off/girl/girlAndSkin) |
 | `autoSeasonSkipLowMojo` | `Setting_autoSeasonSkipLowMojo` | `Storage()` | `Setting` | skip low mojo |
 | `autoSeasonPreferLowMojo` | `Setting_autoSeasonPreferLowMojo` | `Storage()` | `Setting` | pick the opponent with the least mojo |
@@ -446,7 +443,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `SeasonEndDate` | `Temp_SeasonEndDate` | `**--**` | `**--**` | the season end |
 | `SeasonHumanLikeRun` | `Temp_SeasonHumanLikeRun` | `sessionStorage` | `Temp` | human-like season |
 
 ### Place of Power
@@ -546,7 +542,7 @@ storage" and be part of the JSON settings export (`extractHHVars` filters by
 
 ## Known unregistered keys
 
-The following 7 constants are defined in `StorageKeys.ts` but NOT registered in `HHStoredVars.ts` (cross-checked 2026-09-11 against 8.13.1). Reading returns `undefined`, writing is dropped:
+The following 6 constants are defined in `StorageKeys.ts` but NOT registered in `HHStoredVars.ts` (cross-checked 2026-09-11 against 8.13.1). Reading returns `undefined`, writing is dropped:
 
 **SK:**
 - `SK.PoAMaskRewards`
@@ -557,7 +553,6 @@ The following 7 constants are defined in `StorageKeys.ts` but NOT registered in 
 
 **TK:**
 - `TK.haremGirlSpent`
-- `TK.SeasonEndDate`
 
 
 ## Dead keys (cleanup candidates)
@@ -588,8 +583,8 @@ search walks into:
 1. **Commented-out code does not count as access.** Without stripping comments,
    parked features falsely look alive.
 2. **`HHStoredVars.ts` itself has to be searched.** It holds `events` handlers
-   with real writes -- that is how `SK.autoSeasonCollectablesList` is
-   written, for example.
+   with real writes -- that is how `TK.PopToStart` is
+   deleted, for example.
 3. **`setMenuValues` / `getMenuValues` iterate over the whole registry** and
    read or write every entry with `storage` and `HHType`. A registered key is
    therefore touched on every menu operation, even when no feature code knows

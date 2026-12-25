@@ -29,6 +29,7 @@ import "../../src/features/pentaDrill/state";
 import "../../src/features/pathOfGlory/state";
 import "../../src/features/pathOfValor/state";
 import "../../src/features/plusEvent/state";
+import "../../src/features/season/state";
 import "../../src/features/seasonal/state";
 import "../../src/features/sultryMysteries/state";
 import "../../src/game/HeroHelper";

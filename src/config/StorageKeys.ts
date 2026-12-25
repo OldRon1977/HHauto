@@ -76,9 +76,6 @@ export const SK = {
     autoSeasonThreshold: "Setting_autoSeasonThreshold",
     autoSeasonRunThreshold: "Setting_autoSeasonRunThreshold",
     autoSeasonBoostedOnly: "Setting_autoSeasonBoostedOnly",
-    autoSeasonCollect: "Setting_autoSeasonCollect",
-    autoSeasonCollectAll: "Setting_autoSeasonCollectAll",
-    autoSeasonCollectablesList: "Setting_autoSeasonCollectablesList",
     autoSeasonFocus: "Setting_autoSeasonIgnoreNoGirls", // now stores a focus mode (off|girl|girlAndSkin) instead of boolean
     autoSeasonSkipLowMojo: "Setting_autoSeasonSkipLowMojo",
     autoSeasonPreferLowMojo: "Setting_autoSeasonPreferLowMojo",
@@ -283,7 +280,6 @@ export const TK = {
     hideBeatenOppo: "Temp_hideBeatenOppo",
 
     // Season
-    SeasonEndDate: "Temp_SeasonEndDate",
     SeasonHumanLikeRun: "Temp_SeasonHumanLikeRun",
 
     // Place of Power

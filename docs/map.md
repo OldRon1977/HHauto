@@ -251,6 +251,18 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`
 | --- | --- |
 | `Setting_collectEventChest` | setting |
 
+## season
+
+Collects the tier rewards of the season.
+
+Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoSeasonCollect` | setting |
+| `Setting_autoSeasonCollectAll` | setting |
+| `Setting_autoSeasonCollectablesList` | setting |
+
 ## seasonal
 
 Collects the tier rewards, rank rewards and free card of the seasonal event.

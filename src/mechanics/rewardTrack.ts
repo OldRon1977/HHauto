@@ -8,7 +8,7 @@
 //
 // The selectors and globals of a track come from the caller.
 //
-// Used by: PassHelper.ts, potionsPath.ts, features/seasonal, features/pentaDrill,
+// Used by: potionsPath.ts, features/seasonal, features/season, features/pentaDrill,
 //          features/doublePenetration, features/pathOfAttraction
 
 import { logHHAuto } from "../core/log/log";
@@ -39,7 +39,12 @@ const CLAIM_POPUP_WAIT_MS = 2000;
 /**
  * Whether the pass is owned. Any global that is set decides; only where all
  * are missing does the purchase element: the game shows it while the pass is
- * not owned, so absent or hidden means owned.
+ * not owned and hides or removes it after a purchase on the page, so absent
+ * or hidden means owned.
+ *
+ * The state class of the pass row cannot stand for ownership: without a pass
+ * the pass half reads claimable on several tracks (measured). It counts as
+ * open only when the pass is owned and its state says open.
  */
 export function ownsPass({ globals, purchase }: PassSource): boolean {
     let known = false;

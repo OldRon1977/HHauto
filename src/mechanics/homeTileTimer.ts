@@ -1,6 +1,6 @@
 // homeTileTimer.ts -- the time left of an event, on its tile of the home page.
 //
-// Used by: potionsPath.ts, Season.ts
+// Used by: potionsPath.ts, features/season
 
 import { nowMs } from "../core/clock";
 import { getTimer, setTimer } from "../core/timers/timers";
@@ -19,15 +19,15 @@ export interface HomeTileTimer {
     /**
      * The stored end of the event, for a page load on which the timer is
      * missing. In SECONDS since 1970, not in ms: anything else sets a wildly
-     * wrong timer.
+     * wrong timer. Left out where no end is stored.
      */
-    readEndAtSeconds: () => number | undefined;
+    readEndAtSeconds?: () => number | undefined;
 }
 
 /** Shows the time left on the tile. Without a timer, sets it from the stored end; the next call shows it. */
 export function showTimeLeftOnHomeTile({ tile, badgeId, otherBadgeId, timer, readEndAtSeconds }: HomeTileTimer): void {
     if (getTimer(timer) === -1) {
-        const endAtSeconds = readEndAtSeconds();
+        const endAtSeconds = readEndAtSeconds?.();
         if (endAtSeconds !== undefined) setTimer(timer, endAtSeconds - nowMs() / 1000);
         return;
     }

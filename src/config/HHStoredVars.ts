@@ -68,8 +68,6 @@ const stringRecordType = jsonType((value): value is Record<string, string> =>
     isRecord(value) && Object.values(value).every((item) => typeof item === "string"));
 const numberRecordType = jsonType((value): value is Record<string, number> =>
     isRecord(value) && Object.values(value).every((item) => typeof item === "number"));
-// The reward kinds the player ticked in a collectables popup.
-const collectablesType = stringListType;
 // The player's own defaults: stored text by full key.
 const userDefaultsType = stringRecordType;
 
@@ -213,21 +211,10 @@ defineState({
     menu: { onNewValue: () => clearTimer('nextSeasonTime') },
 });
 defineState({
-    key: SK.autoSeasonCollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoSeasonCollectablesList);
-            clearTimer('nextSeasonCollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoSeasonCollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
     key: SK.autoSeasonFocus, kind: "setting", type: oneOfType("off", "girl", "girlAndSkin"), default: "off",
     menu: { elementId: "seasonFocusSelector" },
 });
 defineState({ key: SK.seasonDisplayPowerCalc, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoSeasonCollectablesList, kind: "setting", type: collectablesType, default: [] });
 defineState({ key: SK.autoSeasonThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoSeasonRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoSeasonMaxTier, kind: "setting", type: booleanType, default: false, menu: {} });

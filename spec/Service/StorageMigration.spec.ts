@@ -1,3 +1,5 @@
+// Declares the season collect list; a key that is not declared is not written.
+import '../../src/features/season/state';
 import { isJSON } from '../../src/Utils/Utils';
 import { safeJsonParse } from '../../src/core/json';
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/core/storage/storage";
@@ -123,7 +125,7 @@ describe("storage migration -- isJSON", () => {
 });
 
 describe("storage migration -- getStoredJSON", () => {
-    const KEY = HHStoredVarPrefixKey + SK.autoSeasonCollectablesList;
+    const KEY = HHStoredVarPrefixKey + "Setting_autoSeasonCollectablesList";
 
     beforeEach(() => {
         localStorage.clear();
@@ -177,7 +179,7 @@ describe("storage migration -- stored value shapes", () => {
         ["boolean", "localStorage", SK.master, "true", true],
         ["integer", "localStorage", SK.autoAff, "123000000", 123000000],
         ["semicolon list", "localStorage", SK.autoEquipBoostersSlots, "B1;B2;B4", ["fallback"]],
-        ["empty JSON array", "localStorage", SK.autoSeasonCollectablesList, "[]", []],
+        ["empty JSON array", "localStorage", "Setting_autoSeasonCollectablesList", "[]", []],
         ["paranoia settings", "localStorage", SK.paranoiaSettings, PARANOIA, ["fallback"]],
         ["sessionStorage entry", "sessionStorage", TK.sandalwoodMaxUsages, "7", 7],
     ])("reads a %s back unchanged", (_shape, bucket, name, stored, json) => {
