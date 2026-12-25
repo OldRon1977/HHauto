@@ -26,6 +26,7 @@ const gates = {
     'gm-grants': 'npm run -s check:gm-grants',
     docs: 'npm run -s check:docs',
     headers: 'npm run -s check:headers',
+    map: 'npm run -s check:map',
     'player-data': 'npm run -s check:player-data',
     ...(quick ? {} : { 'test 1/3': jest(1), 'test 2/3': jest(2), 'test 3/3': jest(3), build: 'npm run -s build' }),
 };

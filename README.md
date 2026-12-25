@@ -85,6 +85,7 @@ npm run deps:toplevel-key
 npm run check:gm-grants
 npm run check:docs
 npm run check:headers
+npm run check:map
 npm run check:player-data
 npm run build            # HHAuto.user.js belongs in the same commit
 ```
