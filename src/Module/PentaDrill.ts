@@ -6,7 +6,7 @@
 // and collects milestone rewards. Handles the time-limited nature of Penta
 // Drill events.
 //
-// Used by: Module/GenericBattle.ts, Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts and others
+// Used by: Module/GenericBattle.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";

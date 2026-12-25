@@ -44,7 +44,7 @@ import { EventModule } from "../Module/Events/EventModule";
 import { LeagueHelper } from "../Module/League";
 import { Market } from "../Module/Market";
 import { Missions } from "../Module/Missions";
-import { MonthlyCards } from "../Module/MonthlyCard";
+import { monthlyCard } from "../features/monthlyCard/feature";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { Troll } from "../Module/Troll";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
@@ -53,6 +53,7 @@ import { logHHAuto } from "../core/log/log";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
 import { myfileLoad_onChange, replaceCheatClick } from "../Utils/Utils";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
+import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK, TK } from "../config/StorageKeys";
 import { AdsService } from './AdsService';
 import { autoLoop, getBurst } from "./AutoLoop";
@@ -374,7 +375,7 @@ function start() {
 
     StartService.checkVersion();
     Club.checkClubStatus();
-    MonthlyCards.updateInputPattern();
+    Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
     replaceCheatClick();
     migrateHHVars();
     // A log written by 8.10.46 or older lives in the same tab as the reload

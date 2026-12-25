@@ -8,7 +8,7 @@
 //
 // Depends on: BDSMHelper (win probability), Season.pure.ts (parsing),
 //             EventModule.ts (event detection)
-// Used by: Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
+// Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
 import { BDSMHelper, calculateBattleProbabilities } from "../../Helper/BDSMHelper";
 import { ConfigHelper } from "../../game/ConfigHelper";

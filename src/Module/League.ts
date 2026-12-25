@@ -7,7 +7,7 @@
 // in the UI. Supports both regular and boosted fights.
 //
 // Depends on: BDSMHelper and BDSMSimu (win probability), League.pure.ts (fight decision, promotion zone)
-// Used by: Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
+// Used by: Service/AutoLoop.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts and others
 //
 import { BDSMHelper, calculateBattleProbabilities } from "../Helper/BDSMHelper";
 import { getGoToChangeTeamButton } from "../Helper/ButtonHelper";

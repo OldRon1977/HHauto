@@ -5,7 +5,7 @@
 // paranoia) and walks to the next temple's fight, with its cooldown timer.
 //
 // Depends on: Pantheon.pure.ts (the fight decision), ParanoiaService, Booster
-// Used by: Module/MonthlyCard.ts, Service/AutoLoop.ts, Service/InfoService.ts, Service/ParanoiaService.ts and others
+// Used by: Service/AutoLoop.ts, Service/InfoService.ts, Service/ParanoiaService.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";

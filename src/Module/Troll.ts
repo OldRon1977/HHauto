@@ -8,7 +8,7 @@
 // LoveRaidManager.
 //
 // Depends on: EventModule.ts and LoveRaidManager.ts (event routing), Harem, Booster
-// Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Module/MonthlyCard.ts, Service/AutoLoop.ts and others
+// Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Service/AutoLoop.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHero, HeroHelper } from "../game/HeroHelper";
