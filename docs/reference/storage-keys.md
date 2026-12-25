@@ -345,8 +345,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `plusLoveRaid` | `Setting_plusLoveRaid` | `Storage()` | `Setting` | love raid |
 | `autoTrollLoveRaidByPassThreshold` | `Setting_autoTrollLoveRaidByPassThreshold` | `Storage()` | `Setting` | the love raid bypass |
 | `plusEventLoveRaidSandalWood` | `Setting_plusEventLoveRaidSandalWood` | `Storage()` | `Setting` | love raid Sandalwood |
-| `bossBangEvent` | `Setting_bossBangEvent` | `Storage()` | `Setting` | boss bang |
-| `bossBangMinTeam` | `Setting_bossBangMinTeam` | `Storage()` | `Setting` | boss bang team to fight with first: 1 goes 1 to 5, any other number goes down from there |
 | `collectEventChest` | `Setting_collectEventChest` | `Storage()` | `Setting` | collect the event chest |
 
 ### Love Raid
@@ -481,7 +479,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoChampsEventGirls` | `Temp_autoChampsEventGirls` | `sessionStorage` | `Temp` | champion event girls |
 | `loveRaids` | `Temp_loveRaids` | `sessionStorage` | `Temp` | love raid data |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
-| `bossBangTeamBuild` | `Temp_bossBangTeamBuild` | `sessionStorage` | `Temp` | when the Boss Bang run opened the team page (ms epoch); the run only validates a team on a page it opened itself, for ten minutes |
 
 ### Champion
 

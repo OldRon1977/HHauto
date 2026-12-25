@@ -388,8 +388,6 @@ defineState({ key: SK.plusEvent, kind: "setting", type: booleanType, default: fa
 defineState({ key: SK.plusEventMythic, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.bossBangEvent, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.bossBangMinTeam, kind: "setting", type: numberType, default: 5, menu: {} });
 defineState({ key: SK.collectEventChest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
@@ -548,7 +546,6 @@ defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
-defineState({ key: TK.bossBangTeamBuild, kind: "session", type: numberType });
 defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
 defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
 defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });

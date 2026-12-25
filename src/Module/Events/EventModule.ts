@@ -15,11 +15,11 @@ import { EventGirl } from "../../model/EventGirl";
 import { HHEvent } from "../../model/HHEvent";
 import { HHEventData } from "../../game/types/HHEventData";
 import { KKEventGirl } from "../../game/types/KKEventGirl";
-import { BossBang } from "./BossBang";
+import { bossBang } from "../../features/bossBang/feature";
 import { cumbackContests } from "../../features/cumbackContests/feature";
 import { doublePenetration } from "../../features/doublePenetration/feature";
 import { readDisplayedEventId } from "../../game/eventPage";
-import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, readRunningEventIds, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
+import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGone, markEventGone, markEventStale as markStaleInRegistry, readEventList, readNavTarget, removeEventEntry, storeEventList, wasSentAway } from "../../mechanics/eventRegistry";
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { livelyScene } from "../../features/livelyScene/feature";
 import { MythicEvent } from "./MythicEvent";
@@ -60,7 +60,7 @@ export class EventModule {
                 ||
                 (eventList[prop]["type"] === 'event' && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) !=="true")
                 ||
-                (eventList[prop]["type"] === 'bossBang' && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) !=="true")
+                (eventList[prop]["type"] === 'bossBang' && !bossBang.isVisitWanted())
                 ||
                 (eventList[prop]["type"] === 'sultryMysteries' && !sultryMysteries.isVisitWanted())
             )
@@ -255,7 +255,7 @@ export class EventModule {
             if (hhEvent.isBossBangEvent)
             {
                 logHHAuto("On going bossBang event, parsing...");
-                BossBang.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = bossBang.readEventEntry(hhEvent);
             }
             if (hhEvent.isSultryMysteriesEvent)
             {
@@ -423,7 +423,7 @@ export class EventModule {
         const eventType = EventModule.getEventType(inEventID);
         const isPlusEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('eventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) ==="true";
         const isPlusEventMythic = inEventID.startsWith(ConfigHelper.getHHScriptVars('mythicEventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true";
-        const isBossBangEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('bossBangEventIDReg')) && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) ==="true";
+        const isBossBangEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('bossBangEventIDReg')) && bossBang.isVisitWanted();
         const isSultryMysteriesEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('sultryMysteriesEventIDReg')) && sultryMysteries.isVisitWanted() && isFeatureUnlocked('sultryMysteries');
         const isDPEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('doublePenetrationEventIDReg'));
         // The account must be able to enter the event, not just have it in
@@ -460,10 +460,6 @@ export class EventModule {
             isEnabled: isPlusEvent || isPlusEventMythic || isBossBangEvent || isSultryMysteriesEvent
                 || (isDPEvent && wantsDP) || (isPoa && wantsPoa) || (isLivelyScene && wantsLivelyScene)
         }
-    }
-
-    static getEventIDsByType(inType:string):string[] {
-        return readRunningEventIds(inType);
     }
 
     /**

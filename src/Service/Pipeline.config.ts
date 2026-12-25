@@ -35,13 +35,16 @@ import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { PentaDrill } from "../Module/PentaDrill";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
-import { BossBang } from "../Module/Events/BossBang";
+import { bossBang } from "../features/bossBang/feature";
+import { isBossBangTabOpen } from "../game/bossBangPage";
 import { ConfigHelper } from "../game/ConfigHelper";
+import { readDisplayedEventId } from "../game/eventPage";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
+import { readEventList } from "../mechanics/eventRegistry";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
@@ -176,7 +179,7 @@ function fromDescriptor(
         requiresAutoLoop: descriptor.requiresAutoLoop,
         requiresCompetition: descriptor.requiresCompetition,
         handlerAction: descriptor.action,
-        isReady: descriptor.isReady(),
+        isReady: descriptor.isReady(ctx),
       });
     },
     steps: [{
@@ -184,7 +187,7 @@ function fromDescriptor(
       fn: async (ctx): Promise<StepResult> => {
         try {
           logHHAuto(descriptor.name);
-          const result = await descriptor.execute();
+          const result = await descriptor.execute(ctx);
           ctx.busy = typeof result === 'boolean' ? result : true;
           ctx.lastActionPerformed = descriptor.action;
           return { ok: true };
@@ -1584,7 +1587,7 @@ const handleBossBangParse: HandlerConfig = {
   precondition: (ctx) => {
     if (ctx.busy) return false;
     if (ConfigHelper.getHHScriptVars('isEnabledBossBangEvent', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.bossBangEvent) !== 'true') return false;
+    if (!bossBang.isVisitWanted()) return false;
     if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'event') return false;
     const onEvent = ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDEvent');
     const hasParseTarget = ctx.bossBangEventIDs.length > 0 && !onEvent;
@@ -1592,10 +1595,9 @@ const handleBossBangParse: HandlerConfig = {
     // Bang tab: '#boss_bang .completed-event' counts 0 on every other event
     // tab as well.
     let unparsedOnTab = false;
-    if (BossBang.isOnEventTab()) {
-      const shownId = EventModule.getDisplayedIdEventPage(false);
-      const eventList = getStoredJSON<Record<string, unknown>>(HHStoredVarPrefixKey + TK.eventsList, {});
-      unparsedOnTab = shownId !== '' && !Object.prototype.hasOwnProperty.call(eventList, shownId);
+    if (isBossBangTabOpen()) {
+      const shownId = readDisplayedEventId();
+      unparsedOnTab = shownId !== '' && !Object.prototype.hasOwnProperty.call(readEventList(), shownId);
     }
     return hasParseTarget || unparsedOnTab;
   },
@@ -1618,67 +1620,8 @@ const handleBossBangParse: HandlerConfig = {
 // handleEventParsing stores and therefore stands after it in the order.
 const handleSultryMysteries = fromFeature(sultryMysteries.block);
 
-const handleBossBangFight: HandlerConfig = {
-  name: 'handleBossBangFight',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledBossBangEvent', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'bossBang') return false;
-    // Boss Bang runs build -> fight -> claim (BossBang.ts). Each step leaves
-    // the slot held (busy -> repeat), and this re-check runs after every
-    // reload, so it has to say yes on every page of a running event.
-    const onTab = BossBang.isOnEventTab();
-    // Claiming is gated on the feature only, not on the fight setting or the
-    // back-off timer: a user may have switched fighting off by then, and the
-    // chests are lost with the event.
-    if (onTab && ($(BossBang.PROGRESS_REWARD_SELECTOR).length > 0 || $(BossBang.REWARD_POPUP_OK_SELECTOR).length > 0)) return true;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.bossBangEvent) !== 'true') return false;
-    // The battle page fights on load; its result popup leads back to the event.
-    if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDBossBang')) return true;
-    // The team page only when this block opened it: a player building a team
-    // there by hand must not have it validated for them.
-    if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDAddBossBangTeam')) return BossBang.isBuildingTeam();
-    if (!checkTimer('nextBossBangTime')) return false;
-    if (onTab) {
-      const step = BossBang.nextStep();
-      // A finished event once more, so the step can mark it completed;
-      // otherwise the event list keeps sending the run back here.
-      return step === 'build' || step === 'fight' || !BossBang.isMarkedCompleted(BossBang.targetEventID());
-    }
-    // From any other page: an event that is known and not finished. The home
-    // widget list (ctx.bossBangEventIDs) only carries events that are due for
-    // a re-parse, so it alone would leave a parsed event untouched for an hour.
-    return ctx.bossBangEventIDs.length > 0 || EventModule.getEventIDsByType('bossBang').length > 0;
-  },
-  steps: [{
-    name: 'fightBossBang',
-    fn: async (ctx) => {
-      try {
-        const fightEnabled = getStoredValue(HHStoredVarPrefixKey + SK.bossBangEvent) === 'true';
-        if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDBossBang')) {
-          ctx.busy = await BossBang.battlePageStep();
-        } else if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDAddBossBangTeam')) {
-          ctx.busy = await BossBang.buildTeamStep();
-        } else if (BossBang.isOnEventTab()) {
-          ctx.busy = await BossBang.workEventPage(fightEnabled);
-        } else {
-          ctx.busy = BossBang.goToEvent(BossBang.targetEventID(ctx.bossBangEventIDs[0]));
-        }
-        // busy -> applySlotHold repeats the run, so no other block navigates
-        // away between two fights. The step leaves autoLoop on 'true';
-        // flipping it would make BlockScheduler.tick discard the held run.
-        ctx.lastActionPerformed = 'bossBang';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+// While the event goes on the step is busy, and applySlotHold repeats the run.
+const handleBossBangFight = fromFeature(bossBang.block);
 
 const handleGoHome: HandlerConfig = {
   name: 'handleGoHome',

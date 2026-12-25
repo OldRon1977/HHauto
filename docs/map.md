@@ -2,6 +2,18 @@
 
 Generated from `src/features/` by `npm run check:map -- --update`. Do not edit by hand.
 
+## bossBang
+
+Plays the Boss Bang event: builds the five teams, fights and claims the chests.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_bossBangEvent` | setting |
+| `Setting_bossBangMinTeam` | setting |
+| `Temp_bossBangTeamBuild` | session |
+
 ## bundles
 
 Claims the free bundles of the shop.

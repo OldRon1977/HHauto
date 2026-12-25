@@ -11,10 +11,10 @@
 //
 // updateData() is called every loop iteration to refresh the display
 // with current timer values and module states. A row for an event shows
-// only while that event runs.
+// only while that event runs: outside it the row could only say "Time's up!"
+// or n/a, and its switch stays on for the next event.
 //
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
-import { nowMs } from "../core/clock";
 import type { GetText, TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
@@ -22,9 +22,9 @@ import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
-import { readEventList } from "../mechanics/eventRegistry";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
+import { bossBang } from "../features/bossBang/feature";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
@@ -97,15 +97,6 @@ export function createPInfo():JQuery<HTMLElement> {
                     +'}');
     }
     return pInfo;
-}
-
-// An event row belongs in the panel only while its event runs. Outside it the
-// row could only say "Time's up!" or n/a, and its switch stays on for the
-// next event.
-// Boss bang: an event parsed from the page, not yet beaten, not yet over.
-export function isBossBangRunning(): boolean {
-    return Object.values(readEventList()).some(event => event?.type === 'bossBang' && !event.isCompleted
-        && !(Number(event.seconds_before_end) < nowMs()));
 }
 
 const getLabelText: GetText = (labelId) => getTextForUI(labelId, "elementText");
@@ -229,10 +220,7 @@ export function updateData() {
             Tegzd += pInfoRow(getTextForUI("mythicGirlNext","elementText"), getTimeLeft('eventMythicNextWave'));
         }
         Tegzd += sultryMysteries.renderStatusRows(getLabelText);
-        if (ConfigHelper.getHHScriptVars("isEnabledBossBangEvent",false) && getStoredValue(HHStoredVarPrefixKey+SK.bossBangEvent) === "true" && getTimer('nextBossBangTime') !== -1 && isBossBangRunning())
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoBossBang","elementText"), getTimeLeft('nextBossBangTime'));
-        }
+        Tegzd += renderTimerRow(bossBang.timerRow);
         Tegzd += renderTimerRow(seasonal.timerRow);
         Tegzd += renderTimerRow(pathOfValor.timerRow);
         Tegzd += renderTimerRow(pathOfGlory.timerRow);

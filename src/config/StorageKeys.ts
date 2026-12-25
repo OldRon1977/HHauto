@@ -186,8 +186,6 @@ export const SK = {
     plusLoveRaid: "Setting_plusLoveRaid",
     autoTrollLoveRaidByPassThreshold: "Setting_autoTrollLoveRaidByPassThreshold",
     plusEventLoveRaidSandalWood: "Setting_plusEventLoveRaidSandalWood",
-    bossBangEvent: "Setting_bossBangEvent",
-    bossBangMinTeam: "Setting_bossBangMinTeam",
     collectEventChest: "Setting_collectEventChest",
 
     // Love Raid
@@ -313,7 +311,6 @@ export const TK = {
     autoChampsEventGirls: "Temp_autoChampsEventGirls",
     loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
-    bossBangTeamBuild: "Temp_bossBangTeamBuild",
 
     // Champion
     champBuildTeam: "Temp_champBuildTeam",

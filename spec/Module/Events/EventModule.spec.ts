@@ -1,6 +1,7 @@
 import { getTimer, setTimer, setTimers } from "../../../src/core/timers/timers";
 import { EventModule } from '../../../src/Module/Events/EventModule';
 import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import { readRunningEventIds } from "../../../src/mechanics/eventRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 describe("Event Module", function() {
@@ -260,7 +261,7 @@ describe("Event Module", function() {
 
         it("the case from the report: an entry past its end is no Sultry Mysteries event any more", function () {
             sessionStorage.setItem(LIST, sm(pastTime));
-            expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual([]);
+            expect(readRunningEventIds('sultryMysteries')).toEqual([]);
         });
 
         it("an entry the home page no longer shows is dropped there, whatever its stored end says", function () {
@@ -268,14 +269,14 @@ describe("Event Module", function() {
             home(['legendary_contest_78']);
             EventModule.parsePageForEventId();
             expect(sessionStorage.getItem(LIST)).toBeNull();
-            expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual([]);
+            expect(readRunningEventIds('sultryMysteries')).toEqual([]);
         });
 
         it("an entry the home page shows stays", function () {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(['sm_event_49']);
             EventModule.parsePageForEventId();
-            expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual(['sm_event_49']);
+            expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 
         it("a home page restored from the browser history decides nothing", function () {
@@ -284,14 +285,14 @@ describe("Event Module", function() {
             const spy = jest.spyOn(EventModule, 'pageFromHistory').mockReturnValue(true);
             EventModule.parsePageForEventId();
             spy.mockRestore();
-            expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual(['sm_event_49']);
+            expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 
         it("a home page without the widget area decides nothing", function () {
             sessionStorage.setItem(LIST, sm(nextTime));
             home(null);
             EventModule.parsePageForEventId();
-            expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual(['sm_event_49']);
+            expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
         });
 
         it("an expired entry is dropped on any page, not only on home", function () {
@@ -341,7 +342,7 @@ describe("Event Module", function() {
                 asked('sm_event_49');
                 createEventTab('666');
                 EventModule.checkNavigationAnswer(LOAD);
-                expect(EventModule.getEventIDsByType('sultryMysteries')).toEqual(['sm_event_49']);
+                expect(readRunningEventIds('sultryMysteries')).toEqual(['sm_event_49']);
                 expect(sessionStorage.getItem(GONE)).toBeNull();
             });
 

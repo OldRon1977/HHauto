@@ -13,6 +13,7 @@
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
 import { SK, TK } from "../../src/config/StorageKeys";
 // These declare a value themselves; HHStoredVars does not import them for it.
+import "../../src/features/bossBang/state";
 import "../../src/features/bundles/state";
 import "../../src/features/contest/state";
 import "../../src/features/dailyGoals/state";
