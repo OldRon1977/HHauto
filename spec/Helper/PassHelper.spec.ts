@@ -1,5 +1,6 @@
 import { PassHelper } from '../../src/Helper/PassHelper';
 import { DOUBLE_PENETRATION_PASS } from '../../src/game/doublePenetrationPage';
+import { PATH_OF_ATTRACTION_PASS } from '../../src/game/pathOfAttractionPage';
 import { SEASONAL_PASS } from '../../src/game/seasonalPage';
 import { ownsPass } from '../../src/mechanics/rewardTrack';
 
@@ -49,7 +50,7 @@ describe("PassHelper.ownsPass", function () {
 
     it("finds the PoA and DP blocker by its class", function () {
         document.body.innerHTML = '<div class="scroll-area poa"><div class="nc-poa-tape-blocker poa-event"></div></div>';
-        expect(PassHelper.ownsPass('pathOfAttraction')).toBe(false);
+        expect(ownsPass(PATH_OF_ATTRACTION_PASS)).toBe(false);
         document.body.innerHTML = '<div id="dp-content"><div class="nc-poa-tape-blocker"></div></div>';
         expect(ownsPass(DOUBLE_PENETRATION_PASS)).toBe(false);
         document.body.innerHTML = '<div id="dp-content"></div>';

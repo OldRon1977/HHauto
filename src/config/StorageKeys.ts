@@ -190,11 +190,6 @@ export const SK = {
     bossBangMinTeam: "Setting_bossBangMinTeam",
     collectEventChest: "Setting_collectEventChest",
 
-    // Path Events
-    autoPoACollect: "Setting_autoPoACollect",
-    autoPoACollectAll: "Setting_autoPoACollectAll",
-    autoPoACollectablesList: "Setting_autoPoACollectablesList",
-
     // Love Raid
     autoLoveRaidSelectedIndex: "Setting_autoLoveRaidSelectedIndex",
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
@@ -236,7 +231,7 @@ export const SK = {
 // has to go on -- follows one rule: set it before the action that leaves the
 // page, and clear it on the new page once that page shows the work done, not
 // when the action is sent. A flag cleared on the old page is gone before the
-// new page can read it. Examples: poaManualCollectAll, Temp_lseManualCollectAll,
+// new page can read it. Examples: Temp_poaManualCollectAll, Temp_lseManualCollectAll,
 // gearReopenArmorTab, questNextWorld (docs/reference/mechanics-catalogue.md,
 // section 1). Such a key goes to sessionStorage unless it has to outlive the
 // tab.
@@ -324,7 +319,6 @@ export const TK = {
     loveRaids: "Temp_loveRaids",
     raidGirls: "Temp_raidGirls",
     bossBangTeamBuild: "Temp_bossBangTeamBuild",
-    poaManualCollectAll: "Temp_poaManualCollectAll",
     smStaleGridReload: "Temp_smStaleGridReload",
 
     // Champion
@@ -352,9 +346,6 @@ export const TK = {
     PopUnableToStart: "Temp_PopUnableToStart",
     Totalpops: "Temp_Totalpops",
     currentlyAvailablePops: "Temp_currentlyAvailablePops",
-
-    // Path Events
-    PoAEndDate: "Temp_PoAEndDate",
 
     // Paranoia
     NextSwitch: "Temp_NextSwitch",

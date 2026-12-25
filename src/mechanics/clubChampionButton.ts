@@ -1,7 +1,7 @@
 // clubChampionButton.ts -- the button the script adds to event pages as a
 // shortcut to the Club Champion.
 //
-// Used by: PathOfAttraction.ts, features/doublePenetration
+// Used by: features/pathOfAttraction, features/doublePenetration
 
 import { ConfigHelper } from "../game/ConfigHelper";
 

@@ -6,7 +6,7 @@
 // Most of it enriches the page -- reward recaps, opponent info, timers,
 // power calc, the gear and sell tools -- and parses what the page shows.
 // Some of it acts: the event pages resume a collect sweep a reload
-// interrupted (Path of Attraction run(), features/livelyScene),
+// interrupted (features/pathOfAttraction, features/livelyScene),
 // the harem tools (Harem.run, HaremGirl.run) and the queued mythic upgrade
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
@@ -36,7 +36,8 @@ import { logHHAuto } from "../core/log/log";
 import { EventModule } from "../Module/Events/EventModule";
 import { livelyScene } from "../features/livelyScene/feature";
 import { LoveRaidManager } from "../Module/Events/LoveRaidManager";
-import { PathOfAttraction } from "../Module/Events/PathOfAttraction";
+import { pathOfAttraction } from "../features/pathOfAttraction/feature";
+import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { Season } from "../Module/Events/Season";
@@ -68,6 +69,36 @@ let opponentSnapshotTaken = false;
 let doublePenetrationShown = false;
 // Same lifetime: the Lively Scene tab is drawn and its sweep resumed once per page load.
 let livelySceneShown = false;
+// Same lifetime: the Path of Attraction sweep is resumed once per page load.
+let pathOfAttractionShown = false;
+
+/** Runs on every tick: draws what is missing and hides what has been claimed since. */
+function drawPathOfAttractionPage(): void {
+    if (getStoredValue(HHStoredVarPrefixKey+SK.AllMaskRewards) === "true")
+    {
+        setTimeout(pathOfAttraction.hideClaimedRewards, 500);
+    }
+    if (getStoredValue(HHStoredVarPrefixKey+SK.showRewardsRecap) === "true")
+    {
+        pathOfAttraction.showOpenRewards((labelId) => getTextForUI(labelId, "elementText"));
+    }
+    pathOfAttraction.showCollectAllButton(
+        (labelId) => getTextForUI(labelId, "elementText"),
+        (labelId) => getTextForUI(labelId, "tooltip"));
+}
+
+async function runPathOfAttractionPage(): Promise<void> {
+    if (!isPathOfAttractionAddress()) return;
+    logHHAuto("On path of attraction event.");
+    // The shortcut to the club champion is a display choice and gates nothing
+    // but itself: collecting does not hang on it (#1816).
+    if (ConfigHelper.getHHScriptVars("isEnabledClubChamp", false)
+        && getStoredValue(HHStoredVarPrefixKey+SK.showClubButtonInPoa) === "true")
+    {
+        pathOfAttraction.showClubChampionButtons((labelId) => getTextForUI(labelId, "elementText"));
+    }
+    await pathOfAttraction.resumeCollecting();
+}
 
 async function runLivelyScenePage(): Promise<void> {
     livelyScene.showCollectAllButton(
@@ -188,17 +219,13 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
 
                 if (EventModule.getEvent(eventID).isPoa)
                 {
-                    PathOfAttraction.styles();
-                    // run() is the auto-collect and is reached independently of
-                    // showClubButtonInPoa (#1816), which is a display option for
-                    // a shortcut button: gating the collect on it would switch
-                    // off Path of Attraction collecting with the button. The
-                    // Collect all button calls goAndCollect directly, which is
-                    // exactly the "works when I press it, never on its own"
-                    // report. The club button decides only about itself,
-                    // inside run().
-                    PathOfAttraction.run = callItOnce(PathOfAttraction.run);
-                    PathOfAttraction.run();
+                    drawPathOfAttractionPage();
+                    if (!pathOfAttractionShown)
+                    {
+                        pathOfAttractionShown = true;
+                        // Not awaited: a failure ends this run and not the tick.
+                        runPathOfAttractionPage();
+                    }
                 }
 
                 // No ten-girl condition: whether the event needs ten girls is
@@ -227,7 +254,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDPoA"):
             if (getStoredValue(HHStoredVarPrefixKey +SK.AllMaskRewards) === "true")
             {
-                setTimeout(PathOfAttraction.runOld,500);
+                setTimeout(pathOfAttraction.hideClaimedRewards, 500);
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"):

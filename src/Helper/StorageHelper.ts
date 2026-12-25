@@ -260,7 +260,7 @@ export function debugDeleteTempVars()
 const GENERIC_COLLECT_LISTS = [
     SK.autoSeasonCollectablesList, SK.autoPentaDrillCollectablesList, "Setting_autoFreeBundlesCollectablesList",
     "Setting_autodpEventCollectablesList", "Setting_autoLivelySceneEventCollectablesList", "Setting_autoSeasonalEventCollectablesList",
-    "Setting_autoPoVCollectablesList", "Setting_autoPoGCollectablesList", SK.autoPoACollectablesList, "Setting_autoDailyGoalsCollectablesList",
+    "Setting_autoPoVCollectablesList", "Setting_autoPoGCollectablesList", "Setting_autoPoACollectablesList", "Setting_autoDailyGoalsCollectablesList",
 ].map(key => HHStoredVarPrefixKey + key);
 
 export function getAndStoreCollectPreferences(inVarName: string, inPopUpText = getTextForUI("menuCollectableText","elementText"), inRewardsListName = "possibleRewardsList")

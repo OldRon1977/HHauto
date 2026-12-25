@@ -9,7 +9,7 @@
 // The selectors and globals of a track come from the caller.
 //
 // Used by: PassHelper.ts, potionsPath.ts, features/seasonal, PentaDrill.ts,
-//          features/doublePenetration
+//          features/doublePenetration, features/pathOfAttraction
 
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";

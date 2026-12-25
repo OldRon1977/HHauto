@@ -13,7 +13,7 @@
 //
 // Used by: League.ts, features/pantheon, potionsPath.ts,
 //   SultryMysteries.ts, AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts,
-//   PathOfAttraction.ts
+//   EventModule.ts (Path of Attraction)
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md
 import { logHHAuto } from "../core/log/log";

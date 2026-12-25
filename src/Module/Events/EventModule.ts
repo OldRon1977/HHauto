@@ -23,7 +23,8 @@ import { absentFromHome, clearNavTarget, expiredIds, forgetEventGone, isEventGon
 import { kinkyCumpetition } from "../../features/kinkyCumpetition/feature";
 import { livelyScene } from "../../features/livelyScene/feature";
 import { MythicEvent } from "./MythicEvent";
-import { PathOfAttraction } from "./PathOfAttraction";
+import { pathOfAttraction } from "../../features/pathOfAttraction/feature";
+import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { PlusEvent } from "./PlusEvents";
 import { SultryMysteries } from "./SultryMysteries";
 
@@ -276,7 +277,7 @@ export class EventModule {
             if (hhEvent.isPoa)
             {
                 logHHAuto("On going path of Attraction event.");
-                PathOfAttraction.parse(hhEvent, eventList, hhEventData);
+                eventList[hhEvent.eventId] = pathOfAttraction.readEventEntry(hhEvent);
             }
             if (hhEvent.isCumback)
             {
@@ -425,9 +426,10 @@ export class EventModule {
         const isSultryMysteriesEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('sultryMysteriesEventIDReg')) && (getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesEventRefreshShop) === "true" || getStoredValue(HHStoredVarPrefixKey+SK.sultryMysteriesAutoOpen) === "true") && SultryMysteries.isEnabled();
         const isDPEvent = inEventID.startsWith(ConfigHelper.getHHScriptVars('doublePenetrationEventIDReg'));
         // The account must be able to enter the event, not just have it in
-        // the list. Mirrors isSultryMysteriesEvent, which asks its module the
-        // same way.
-        const isPoa = inEventID.startsWith(ConfigHelper.getHHScriptVars('poaEventIDReg')) && PathOfAttraction.isEnabled();
+        // the list. The locked tab still renders and getDisplayedIdEventPage()
+        // returns its id, so without this the run cannot get away from that
+        // page.
+        const isPoa = inEventID.startsWith(ConfigHelper.getHHScriptVars('poaEventIDReg')) && isFeatureUnlocked('pathOfAttraction');
         const isLivelyScene = inEventID.startsWith(ConfigHelper.getHHScriptVars('livelySceneEventIDReg'));
         const isCumback = "cumback" === eventType;
         const isKinky = "kinky" === eventType;
@@ -438,10 +440,9 @@ export class EventModule {
         // 2026-09-11, with every auto* switch off except autoQuest, the run
         // went to a Path of Attraction twelve seconds in. The type flags stay
         // as they are: on the event page itself the buttons are still drawn.
-        const on = (key: string) => getStoredValue(HHStoredVarPrefixKey + key) === "true";
         const wantsDP = doublePenetration.isVisitWanted();
         const wantsLivelyScene = livelyScene.isVisitWanted();
-        const wantsPoa = on(SK.autoPoACollect) || on(SK.autoPoACollectAll) || on(TK.poaManualCollectAll);
+        const wantsPoa = pathOfAttraction.isVisitWanted();
         return {
             eventTypeKnown: eventType !== '',
             eventId: inEventID,

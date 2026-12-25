@@ -18,24 +18,21 @@
 // it only while the pass is not owned (seasonal.js, season.js,
 // penta_drill.js, the PoA chunk), and after a purchase on the page it
 // hides or removes it -- so absent means owned, and a hidden one does not
-// count. PoA's bonus_rewards_unlocked is read from the game's script, not
-// measured (no PoA ran).
-// The PoA blocker is a class (nc-poa-tape-blocker); no element carries it
-// as an id.
+// count.
 //
 // The check itself is ownsPass in mechanics/rewardTrack.ts; this file holds
 // the globals and selectors of each track, those of PoV and PoG are in
 // game/potionsPathPage.ts, those of the Seasonal event in game/seasonalPage.ts,
-// those of Double Penetration in game/doublePenetrationPage.ts.
+// those of Double Penetration in game/doublePenetrationPage.ts, those of Path
+// of Attraction in game/pathOfAttractionPage.ts.
 //
-// Used by: Season, PentaDrill, PathOfAttraction
+// Used by: Season, PentaDrill
 import { ownsPass } from "../mechanics/rewardTrack";
 
 export class PassHelper {
     static readonly PASS_SOURCES = {
         season:            { globals: ['season_has_pass'], purchase: '#gsp_btn_holder' },
         pentaDrill:        { globals: ['penta_drill_data.progression.has_pass'], purchase: '#get_penta_pass_btn' },
-        pathOfAttraction:  { globals: ['bonus_rewards_unlocked'], purchase: '.scroll-area.poa .nc-poa-tape-blocker' },
     } as const;
 
     // Slots of the halves still to claim, inside one tier. The pass half

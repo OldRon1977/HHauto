@@ -16,7 +16,7 @@
 // takes any `.blue_button_L`, not only a button. Moving them here would
 // change what they click.
 //
-// Used by: rewardTrack.ts, RewardHelper.ts, PathOfAttraction.ts,
+// Used by: rewardTrack.ts, RewardHelper.ts, features/pathOfAttraction/act.ts,
 //   features/bundles/act.ts, features/livelyScene/act.ts, features/seasonal/act.ts
 import { logHHAuto } from "../core/log/log";
 import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";

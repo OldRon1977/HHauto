@@ -15,7 +15,6 @@
  */
 import { myfileLoad_onReaderLoad } from "../../src/Utils/Utils";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
-import { SK } from "../../src/config/StorageKeys";
 
 jest.mock("../../src/game/PageNavigationService", () => ({
     safeReload: jest.fn(),
@@ -24,7 +23,7 @@ jest.mock("../../src/game/PageNavigationService", () => ({
     addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-const LIST_KEY = HHStoredVarPrefixKey + SK.autoPoACollectablesList;
+const LIST_KEY = HHStoredVarPrefixKey + "Setting_autoPoACollectablesList";
 const TIMER_KEY = HHStoredVarPrefixKey + "Setting_collectAllTimer";
 
 function load(settings: Record<string, unknown>): void {

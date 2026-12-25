@@ -121,6 +121,20 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoPantheonBoostedOnly` | setting |
 | `Temp_PantheonHumanLikeRun` | session |
 
+## pathOfAttraction
+
+Collects the reward tiers of the Path of Attraction event.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPoACollect` | setting |
+| `Setting_autoPoACollectablesList` | setting |
+| `Setting_autoPoACollectAll` | setting |
+| `Temp_poaManualCollectAll` | persistent |
+| `Temp_PoAEndDate` | cache |
+
 ## pathOfGlory
 
 Collects the rewards of Path of Glory.

@@ -678,7 +678,7 @@ const handleHaremSize: HandlerConfig = {
     if (ctx.busy) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
     // Below the ten-girl gate the count is a decision -- PlaceOfPower.isEnabled
-    // and PathOfAttraction.isEnabled read it -- and a young account crosses it
+    // and the Path of Attraction gate read it -- and a young account crosses it
     // in hours, while nothing else on the run's path carries the girl list.
     // Measured 2026-09-09: the cached count held 3 for a whole session while
     // the account owned 13, and the weekly timer would have kept both features

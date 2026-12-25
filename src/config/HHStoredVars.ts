@@ -468,17 +468,6 @@ defineState({
     key: SK.autoLabyDifficultyIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
     menu: { control: "selectedIndex", elementId: "autoLabyDifficulty" },
 });
-defineState({
-    key: SK.autoPoACollect, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            getAndStoreCollectPreferences(HHStoredVarPrefixKey + SK.autoPoACollectablesList);
-            clearTimer('nextPoACollectTime');
-        },
-    },
-});
-defineState({ key: SK.autoPoACollectAll, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPoACollectablesList, kind: "setting", type: collectablesType, default: [] });
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
@@ -582,12 +571,6 @@ defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SeasonHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.PentaDrillHumanLikeRun, kind: "session", type: booleanType });
-defineState({ key: TK.PoAEndDate, kind: "cache", type: numberType, storage: "localStorage" });
-// The manual collect-all of Path of Attraction goes on after each claim's
-// reload. It lives in localStorage, so a sweep started in one tab also carries
-// on in another and after a browser restart; it is set to "false" when the
-// sweep ends, not deleted.
-defineState({ key: TK.poaManualCollectAll, kind: "persistent", type: booleanType, default: false });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });
