@@ -206,7 +206,7 @@ describe("Path of Attraction", () => {
             showPage({ countdown: null });
             switchOn(COLLECT);
             const { parse, checkEvent, timers } = loadScript();
-            const { getStaleEventIDs } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+            const { readStaleEventIds } = require("../../../src/mechanics/eventRegistry") as typeof import("../../../src/mechanics/eventRegistry");
 
             await parse();
 
@@ -217,7 +217,7 @@ describe("Path of Attraction", () => {
             expect(storedEntry().next_refresh).toBe(NOW + 1800000);
 
             // What handleEventParsing asks on every tick; it drops expired entries.
-            getStaleEventIDs(NOW + 1000);
+            readStaleEventIds(NOW + 1000);
             expect(storedEntry()).toBeDefined();
             expect(checkEvent(EVENT_ID)).toBe(false);
         });

@@ -300,7 +300,6 @@ export const TK = {
     lastActionPerformed: "Temp_lastActionPerformed",
 
     // Events
-    eventsList: "Temp_eventsList",
     lastNavTarget: "Temp_lastNavTarget",        // session: {page,tab,at} the last navigation sent (#1925)
     raidGirls: "Temp_raidGirls",
 

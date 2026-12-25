@@ -47,7 +47,7 @@ export class EventModule {
             // instead of relying on number<Date valueOf() coercion, which a
             // refactor or an undefined field can silently break. A non-finite
             // value is treated as "not yet expired" here (left in place),
-            // matching pruneExpiredEvents -- parseEventPage cleans those up.
+            // matching expiredIds -- parseEventPage cleans those up.
             const secondsBeforeEnd = Number(eventList[prop]["seconds_before_end"]);
             if (
                 (Number.isFinite(secondsBeforeEnd) && secondsBeforeEnd < nowMs())
@@ -308,8 +308,8 @@ export class EventModule {
                 // reached, and the loop runs forever.
                 //
                 // Drop the registry entry directly here so the next
-                // tick's getStaleEventIDs() does not pick it again.
-                // Pipeline.config.ts pruneExpiredEvents handles this
+                // tick's readStaleEventIds() does not pick it again.
+                // That function drops expired entries itself
                 // before the trigger fires; this branch is the
                 // belt-and-braces guard for direct callers.
                 try {

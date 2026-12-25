@@ -23,7 +23,7 @@ export function readSecondsToEnd(): number {
 export function readEventEntry(event: EventRef): EventEntry {
     const secondsToEnd = readSecondsToEnd();
     // An event that ends before its own next_refresh is never looked at again:
-    // pruneExpiredEvents drops the entry as expired first. The next visit stays
+    // readStaleEventIds drops the entry as expired first. The next visit stays
     // inside the event, so rewards that unlock in the last hour are still
     // reached (#1857).
     const secondsToRefresh = Math.min(randomInterval(3600, 4000), Math.max(Math.floor(secondsToEnd / 2), 60));

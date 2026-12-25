@@ -26,7 +26,7 @@ export function readEventEntry(event: EventRef, eventData: HHEventData | undefin
     const secondsToRefresh = randomInterval(3600, 4000);
 
     // An expired wave timer is what sends handleEventParsing here
-    // (getStaleEventIDs). It ends with this visit, whatever the page
+    // (readStaleEventIds). It ends with this visit, whatever the page
     // shows; the page sets the next one below.
     clearTimer('eventMythicNextWave');
 

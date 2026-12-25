@@ -468,7 +468,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `eventsList` | `Temp_eventsList` | `sessionStorage` | `Temp` | active events |
 | `lastNavTarget` | `Temp_lastNavTarget` | `sessionStorage` | `Temp` | the page id, the `tab` argument and the time of the last navigation the script sent; the next page load compares it with where it landed |
 | `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
 

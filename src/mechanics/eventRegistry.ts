@@ -10,11 +10,13 @@
 import { nowMs } from "../core/clock";
 import { defineState } from "../core/state/defineState";
 import { jsonType } from "../core/state/stateTypes";
-import { setTimer } from "../core/timers/timers";
+import { getStoredValue } from "../core/storage/storage";
+import { checkTimerMustExist, setTimer } from "../core/timers/timers";
 import { readEventEndText } from "../game/eventPage";
 import { lastNavTarget } from "../game/PageNavigationService";
 import type { NavTarget } from "../game/PageNavigationService";
 import { convertTimeToInt } from "../game/timerText";
+import { mythicEventEnabled } from "./eventGirls";
 
 /** The event a module is asked to look at. */
 export interface EventRef {
@@ -110,6 +112,66 @@ export function readRunningEventIds(type: string): string[] {
 }
 
 /**
+ * Drops the entries whose stored end has passed, from the list and from the
+ * storage. The game has replaced or removed the tab of such an event, so no
+ * visit can refresh the entry: it would stay due forever and
+ * handleEventParsing would reload in a loop (#1738). An entry without a
+ * readable end stays, parseEventPage deals with it on the next visit.
+ */
+function dropExpiredEvents(list: EventList, now: number): void {
+    const expired = expiredIds(list, now);
+    if (expired.length === 0) return;
+    for (const id of expired) delete list[id];
+    storeEventList(list);
+}
+
+/**
+ * The unfinished events due for another visit: next_refresh has passed or
+ * cannot be read, or it is a mythic event whose next wave is due -- the girl
+ * is back on her troll then, and next_refresh can still be an hour away.
+ * Expired entries are dropped first (dropExpiredEvents).
+ *
+ * Only the mythic wave timer counts here. The mythic event clears it on every
+ * visit, so it cannot call for a second one. The collect and shop timers that
+ * EventModule.checkEvent also looks at stay expired while their setting is
+ * off, and would reload the event page on every tick.
+ *
+ * A stored list that cannot be read yields one made-up id, so that the caller
+ * still visits the event page, which stores the list anew.
+ */
+export function readStaleEventIds(now: number = nowMs()): string[] {
+    const list = eventList.read();
+    if (!list) return getStoredValue(eventList.key) ? ["__parse_error__"] : [];
+    dropExpiredEvents(list, now);
+    const isMythicWaveDue = mythicEventEnabled.read() && checkTimerMustExist("eventMythicNextWave");
+    return Object.keys(list).filter((id) => {
+        const entry = list[id];
+        if (!entry || entry.isCompleted) return false;
+        if (entry.isMythic && isMythicWaveDue) return true;
+        const nextRefresh = Number(entry.next_refresh);
+        return !Number.isFinite(nextRefresh) || nextRefresh <= now;
+    });
+}
+
+/**
+ * The event to visit next, or undefined: a due one of the list first, else
+ * one of the ids seen on the page that the list does not know yet. The latter
+ * is the first visit of an event that has just started. Without it nothing
+ * would read the page until the player opens it, and a mythic event would
+ * never set eventMythicGoing, which the mythic fights wait for.
+ *
+ * The block asks this for its precondition and for its step. Both must agree:
+ * visiting any other event leaves the due one due, and the block runs again
+ * on every tick (#1673).
+ */
+export function chooseEventToVisit(seenIds: string[]): string | undefined {
+    const staleIds = readStaleEventIds();
+    if (staleIds.length > 0) return staleIds[0];
+    const list = readEventList();
+    return seenIds.find((id) => !Object.prototype.hasOwnProperty.call(list, id));
+}
+
+/**
  * Mark one event as due for a re-read (#1843).
  *
  * handleEventParsing picks up any event whose next_refresh has passed, so
@@ -118,7 +180,7 @@ export function readRunningEventIds(type: string): string[] {
  *
  * A no-op for an event that is not in the registry: the entry is created by
  * parseEventPage, and an id that is not there yet gets visited anyway
- * (getEventIDsToVisit).
+ * (chooseEventToVisit).
  */
 export function markEventStale(eventId: string): void {
     if (!eventId) return;

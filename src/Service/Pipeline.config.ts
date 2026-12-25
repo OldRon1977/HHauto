@@ -42,9 +42,9 @@ import { readDisplayedEventId } from "../game/eventPage";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
-import { checkTimer, checkTimerMustExist, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
+import { checkTimer, setTimer, getTimer, getSecondsLeft } from "../core/timers/timers";
 import { getLimitTimeBeforeEnd } from "../mechanics/collectAllWindow";
-import { readEventList } from "../mechanics/eventRegistry";
+import { chooseEventToVisit, readEventList } from "../mechanics/eventRegistry";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { AdsService } from "./AdsService";
@@ -208,28 +208,6 @@ function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopCont
 //  Wraps: EventModule.parseEventPage()
 // ---------------------------------------------------------------------------
 
-/**
- * Event ids the home-page scan (parsePageForEventId, stored on ctx.eventIDs)
- * found but that are NOT yet in the registry. These are freshly started
- * events on their first visit: getStaleEventIDs() is registry-only and would
- * miss them, so without this the event page is never visited and event-parse
- * side effects (e.g. eventMythicGoing for the mythic fight) never run until
- * the user opens the page manually. Once parsed, the entry is registered and
- * the normal stale path takes over.
- */
-function getEventIDsToVisit(ctx: AutoLoopContext): string[] {
-  const ids = ctx.eventIDs || [];
-  if (ids.length === 0) return [];
-  try {
-    const storedList = getStoredValue(HHStoredVarPrefixKey + TK.eventsList);
-    const eventList = storedList ? JSON.parse(storedList) : {};
-    return ids.filter(id => !Object.prototype.hasOwnProperty.call(eventList, id));
-  } catch {
-    // Unreadable registry: treat every discovered id as needing a visit.
-    return ids;
-  }
-}
-
 const handleEventParsing: HandlerConfig = {
   name: 'handleEventParsing',
   minIntervalMs: 2_000,
@@ -246,33 +224,18 @@ const handleEventParsing: HandlerConfig = {
     // loop between event.html and leagues.html.
     if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) === 'true') return false;
 
-    // Trigger if at least one stale registry event exists, OR if the
-    // home-page scan (EventModule.parsePageForEventId -> ctx.eventIDs)
-    // found an enabled event that is not yet in the registry. The latter
-    // is the FIRST visit of a freshly started event: it has no registry
-    // entry yet, so getStaleEventIDs() (registry-only) returns nothing and
-    // the event page would never be visited -- which is exactly why a
-    // live mythic event did not start fighting until the user opened the
-    // event page manually (it sets eventMythicGoing, the timer the mythic
-    // fight in handleTrollBattle gates on). ctx.eventIDs only contains
-    // ids for which EventModule.checkEvent() is true (enabled + stale or
-    // brand-new), so once parsed the entry lands in the registry and the
-    // normal stale mechanism takes over -- no per-tick ping-pong.
-    if (getStaleEventIDs().length > 0) return true;
-    return getEventIDsToVisit(ctx).length > 0;
+    // ctx.eventIDs holds the ids the page scan found
+    // (EventModule.parsePageForEventId) and only those for which
+    // EventModule.checkEvent() is true. Once visited, the event is in the
+    // list and is due only when its entry says so -- no per-tick ping-pong.
+    return chooseEventToVisit(ctx.eventIDs) !== undefined;
   },
   steps: [
     {
       name: 'parseEvents',
       fn: async (ctx): Promise<StepResult> => {
         try {
-          // precondition + fn must agree on the selection: parsing any
-          // non-stale event would leave the original stale event untouched,
-          // so the precondition would keep firing on the next tick (issue
-          // #1673). Prefer a stale registry event; fall back to a freshly
-          // discovered (not-yet-registered) event id from the home-page scan.
-          const staleIDs = getStaleEventIDs();
-          const target = staleIDs.length > 0 ? staleIDs[0] : getEventIDsToVisit(ctx)[0];
+          const target = chooseEventToVisit(ctx.eventIDs);
           if (!target) {
             return { ok: true }; // nothing to parse
           }
@@ -287,86 +250,6 @@ const handleEventParsing: HandlerConfig = {
   ],
   totalTimeoutMs: 20_000,
 };
-
-/**
- * Return the IDs of all unfinished events whose `next_refresh` is missing,
- * non-finite, or already in the past, plus a mythic event whose next wave is
- * due: the girl is back on her troll then, and next_refresh can still be an
- * hour away. Exported for direct unit testing in Pipeline.config.spec.ts.
- *
- * Only the mythic wave timer counts here. The mythic event clears it on every
- * visit, so it cannot call for a second one. The collect and shop timers that
- * EventModule.checkEvent also looks at stay expired while their setting is
- * off, and would reload the event page on every tick.
- *
- * On an unexpected storage shape this returns a single sentinel ID, so the
- * caller still triggers a parse cycle.
- *
- * Expired-event side effect: entries whose `seconds_before_end` is in the
- * past are events the game does not host any more. parseEventPage cannot refresh
- * them (the in-game tab has been replaced by a successor or removed
- * entirely), so they would stay stale forever and drive
- * handleEventParsing into a permanent reload loop (#1738).
- * pruneExpiredEvents() removes them from the registry
- * BEFORE this filter runs so the loop terminates and storage stays
- * bounded.
- */
-export function getStaleEventIDs(now: number = nowMs()): string[] {
-  try {
-    const storedList = getStoredValue(HHStoredVarPrefixKey + TK.eventsList);
-    const eventList = storedList ? JSON.parse(storedList) : {};
-    pruneExpiredEvents(eventList, now);
-    const mythicWaveDue = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true'
-      && checkTimerMustExist('eventMythicNextWave');
-    return Object.keys(eventList).filter(id => {
-      const ev = eventList[id];
-      if (!ev || ev.isCompleted) return false;
-      if (ev.isMythic && mythicWaveDue) return true;
-      const nextRefresh = Number(ev.next_refresh);
-      return !Number.isFinite(nextRefresh) || nextRefresh <= now;
-    });
-  } catch {
-    // Unexpected storage shape: pretend a parse is needed so we don't
-    // accidentally skip a refresh cycle. The actual parseEventPage call
-    // tolerates an empty/garbage tab via its own "global" fallback.
-    return ['__parse_error__'];
-  }
-}
-
-/**
- * Drop event registry entries whose game-side end has already passed
- * (`seconds_before_end <= now`). Such entries cannot be refreshed by
- * parseEventPage (the in-game tab is gone), so leaving them in the
- * registry would keep handleEventParsing.precondition firing forever
- * (issue #1738).
- *
- * Mutates the input map AND persists the pruned shape so the next
- * read sees the cleaned state. Exported for direct unit testing in
- * Pipeline.config.spec.ts.
- *
- * Defensive: an entry without `seconds_before_end`, or with a
- * non-finite value, is left in place. parseEventPage handles those
- * via its existing "ERROR: No event Id found" path on the next visit.
- */
-export function pruneExpiredEvents(eventList: Record<string, any>, now: number): void {
-  let mutated = false;
-  for (const id of Object.keys(eventList)) {
-    const ev = eventList[id];
-    if (!ev) continue;
-    const end = Number(ev.seconds_before_end);
-    if (Number.isFinite(end) && end <= now) {
-      delete eventList[id];
-      mutated = true;
-    }
-  }
-  if (mutated) {
-    if (Object.keys(eventList).length === 0) {
-      deleteStoredValue(HHStoredVarPrefixKey + TK.eventsList);
-    } else {
-      setStoredValue(HHStoredVarPrefixKey + TK.eventsList, JSON.stringify(eventList));
-    }
-  }
-}
 
 // ---------------------------------------------------------------------------
 //  Handler: handleLeague

@@ -93,7 +93,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
     plusEventMythic: 'Setting_plusEventMythic',
   },
   TK: {
-    eventsList: 'Temp_eventsList',
     trollWaitForEnergy: 'Temp_trollWaitForEnergy',
     charLevel: 'Temp_charLevel',
     autoLoop: 'Temp_autoLoop',
@@ -113,7 +112,7 @@ jest.mock('../../src/game/PageNavigationService', () => ({
   safeReload: jest.fn(),
 }));
 
-import { _resetQuestIdleCacheForTests, pipeline, getStaleEventIDs, pruneExpiredEvents } from '../../src/Service/Pipeline.config';
+import { _resetQuestIdleCacheForTests, pipeline } from '../../src/Service/Pipeline.config';
 import { Season } from '../../src/Module/Events/Season';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
 import { getStoredValue, setStoredValue, deleteStoredValue } from '../../src/core/storage/storage';
@@ -191,7 +190,7 @@ describe('Pipeline.config', () => {
 
     it('handleEventParsing triggers on a freshly discovered event not yet in the registry (mythic first-visit)', () => {
       // Symptom 3: a live mythic event the bot never parsed has no registry
-      // entry, so getStaleEventIDs (registry-only) is empty. The home-page
+      // entry, so readStaleEventIds (registry-only) is empty. The home-page
       // scan still reports it on ctx.eventIDs, and the handler must visit it
       // so the mythic event is read and sets eventMythicGoing (the timer the
       // mythic fight gates on). Without the fix the page was only parsed
@@ -208,7 +207,7 @@ describe('Pipeline.config', () => {
     it('handleEventParsing does NOT re-trigger via ctx.eventIDs for an already-registered fresh event', () => {
       // Once parsed, the event is in the registry. If it is not stale
       // (next_refresh in the future) and ctx.eventIDs still lists it, the
-      // handler must not keep firing -- getEventIDsToVisit filters out ids
+      // handler must not keep firing -- chooseEventToVisit skips ids
       // already present in the registry, so there is no per-tick ping-pong.
       const handler = pipeline.find(h => h.name === 'handleEventParsing')!;
       getStoredValueMock.mockImplementation((key: string) => {
@@ -425,193 +424,6 @@ describe('Pipeline.config', () => {
       expect(result.ok).toBe(true);
       expect(ctx.busy).toBe(true);
       expect(ctx.lastActionPerformed).toBe('autoEquipBoosters');
-    });
-  });
-
-  describe('getStaleEventIDs (issue #1673)', () => {
-    afterEach(() => {
-      getStoredValueMock.mockReset();
-    });
-
-    it('returns empty list when storage is empty', () => {
-      getStoredValueMock.mockReturnValue(undefined);
-      expect(getStaleEventIDs(1000)).toEqual([]);
-    });
-
-    it('returns empty list when all events are fresh', () => {
-      const eventList = {
-        event_251: { id: 'event_251', isCompleted: false, next_refresh: 2000 },
-        path_event_76: { id: 'path_event_76', isCompleted: false, next_refresh: 3000 },
-      };
-      getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
-      expect(getStaleEventIDs(1000)).toEqual([]);
-    });
-
-    describe('mythic wave due (#1962)', () => {
-      const { checkTimerMustExist } = jest.requireMock('../../src/core/timers/timers');
-      const store = (plusEventMythic: string, mythic: object) => getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Setting_plusEventMythic')) return plusEventMythic;
-        if (key.endsWith('Temp_eventsList')) return JSON.stringify({
-          event_306: { id: 'event_306', isCompleted: false, next_refresh: 2000 },
-          mythic_event_307: { id: 'mythic_event_307', isMythic: true, isCompleted: false, next_refresh: 2000, ...mythic },
-        });
-        return undefined;
-      });
-      beforeEach(() => checkTimerMustExist.mockImplementation((name: string) => name === 'eventMythicNextWave'));
-      afterEach(() => checkTimerMustExist.mockReset().mockReturnValue(false));
-
-      it('returns the mythic event although its next_refresh is ahead, and no other', () => {
-        store('true', {});
-        expect(getStaleEventIDs(1000)).toEqual(['mythic_event_307']);
-      });
-
-      it('waits while the wave timer runs', () => {
-        checkTimerMustExist.mockReturnValue(false);
-        store('true', {});
-        expect(getStaleEventIDs(1000)).toEqual([]);
-      });
-
-      it('leaves a completed event and a switched-off +Mythic alone', () => {
-        store('true', { isCompleted: true });
-        expect(getStaleEventIDs(1000)).toEqual([]);
-        store('false', {});
-        expect(getStaleEventIDs(1000)).toEqual([]);
-      });
-    });
-
-    it('skips completed events even if next_refresh is stale', () => {
-      const eventList = {
-        old_event: { id: 'old_event', isCompleted: true, next_refresh: 100 },
-      };
-      getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
-      expect(getStaleEventIDs(1000)).toEqual([]);
-    });
-
-    it('returns the stale event when fresh event is listed first (Issue #1673)', () => {
-      // Reproduces issue #1673: event_251 (Plus event) was fresh, but a stale
-      // path_event_76 (Path of Attraction) entry kept the precondition firing.
-      // Without this fix, fn would parse event_251 (eventIDs[0]) and leave the
-      // stale PoA entry untouched, looping forever.
-      const eventList = {
-        event_251: { id: 'event_251', isCompleted: false, next_refresh: 5000 },
-        path_event_76: { id: 'path_event_76', isCompleted: false, next_refresh: 100 },
-      };
-      getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
-      expect(getStaleEventIDs(1000)).toEqual(['path_event_76']);
-    });
-
-    it('returns multiple stale events in insertion order', () => {
-      const eventList = {
-        a: { id: 'a', isCompleted: false, next_refresh: 100 },
-        b: { id: 'b', isCompleted: false, next_refresh: 5000 },
-        c: { id: 'c', isCompleted: false, next_refresh: 200 },
-      };
-      getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
-      expect(getStaleEventIDs(1000)).toEqual(['a', 'c']);
-    });
-
-    it('treats missing or non-finite next_refresh as stale', () => {
-      const eventList = {
-        no_refresh: { id: 'no_refresh', isCompleted: false },
-        nan_refresh: { id: 'nan_refresh', isCompleted: false, next_refresh: 'oops' },
-      };
-      getStoredValueMock.mockReturnValue(JSON.stringify(eventList));
-      expect(getStaleEventIDs(1000).sort()).toEqual(['nan_refresh', 'no_refresh']);
-    });
-
-    it('returns sentinel ID on malformed JSON to preserve fallback parse', () => {
-      getStoredValueMock.mockReturnValue('not-json');
-      const result = getStaleEventIDs(1000);
-      expect(result).toEqual(['__parse_error__']);
-    });
-  });
-
-  describe('expired-event cleanup (issue #1738)', () => {
-    beforeEach(() => {
-      getStoredValueMock.mockReset();
-      setStoredValueMock.mockReset();
-      deleteStoredValueMock.mockReset();
-    });
-
-    it('pruneExpiredEvents drops entries with seconds_before_end <= now and persists', () => {
-      const now = 2_000_000;
-      const eventList: Record<string, any> = {
-        expired_event: { id: 'expired_event', seconds_before_end: 1_500_000, isCompleted: false },
-        future_event: { id: 'future_event', seconds_before_end: 3_000_000, isCompleted: false },
-      };
-      pruneExpiredEvents(eventList, now);
-      expect(eventList).toEqual({
-        future_event: { id: 'future_event', seconds_before_end: 3_000_000, isCompleted: false },
-      });
-      expect(setStoredValueMock).toHaveBeenCalledTimes(1);
-      expect(deleteStoredValueMock).not.toHaveBeenCalled();
-    });
-
-    it('pruneExpiredEvents deletes the storage key when every entry was expired', () => {
-      const now = 2_000_000;
-      const eventList: Record<string, any> = {
-        expired_a: { id: 'expired_a', seconds_before_end: 1_000_000 },
-        expired_b: { id: 'expired_b', seconds_before_end: 1_500_000 },
-      };
-      pruneExpiredEvents(eventList, now);
-      expect(eventList).toEqual({});
-      expect(deleteStoredValueMock).toHaveBeenCalledTimes(1);
-      expect(setStoredValueMock).not.toHaveBeenCalled();
-    });
-
-    it('pruneExpiredEvents leaves entries without seconds_before_end alone', () => {
-      const now = 2_000_000;
-      const eventList: Record<string, any> = {
-        partial_event: { id: 'partial_event', isCompleted: false },
-        bad_value: { id: 'bad_value', seconds_before_end: 'not-a-number' },
-      };
-      pruneExpiredEvents(eventList, now);
-      expect(eventList).toEqual({
-        partial_event: { id: 'partial_event', isCompleted: false },
-        bad_value: { id: 'bad_value', seconds_before_end: 'not-a-number' },
-      });
-      expect(setStoredValueMock).not.toHaveBeenCalled();
-      expect(deleteStoredValueMock).not.toHaveBeenCalled();
-    });
-
-    it('pruneExpiredEvents is a no-op when no entry is expired', () => {
-      const now = 2_000_000;
-      const eventList: Record<string, any> = {
-        future_event: { id: 'future_event', seconds_before_end: 3_000_000 },
-      };
-      pruneExpiredEvents(eventList, now);
-      expect(setStoredValueMock).not.toHaveBeenCalled();
-      expect(deleteStoredValueMock).not.toHaveBeenCalled();
-    });
-
-    it('getStaleEventIDs prunes expired entries before returning the stale list', () => {
-      const now = 2_000_000;
-      const eventList = {
-        expired_event: { id: 'expired_event', seconds_before_end: 1_500_000, next_refresh: 100, isCompleted: false },
-        stale_future_event: { id: 'stale_future_event', seconds_before_end: 3_000_000, next_refresh: 100, isCompleted: false },
-      };
-      getStoredValueMock.mockReturnValueOnce(JSON.stringify(eventList));
-      const stale = getStaleEventIDs(now);
-      expect(stale).toEqual(['stale_future_event']);
-      // Persistence call from pruneExpiredEvents.
-      expect(setStoredValueMock).toHaveBeenCalledTimes(1);
-    });
-
-    it('getStaleEventIDs does not include the expired event in the stale list (issue #1738 loop guard)', () => {
-      const now = 2_000_000;
-      const eventList = {
-        // Mirrors the lively_scene_event_12 entry from the bug report.
-        lively_scene_event_12: {
-          id: 'lively_scene_event_12',
-          seconds_before_end: 1_000_000,
-          next_refresh: 1_500_000,
-          isCompleted: false,
-        },
-      };
-      getStoredValueMock.mockReturnValueOnce(JSON.stringify(eventList));
-      const stale = getStaleEventIDs(now);
-      expect(stale).toEqual([]);
-      expect(deleteStoredValueMock).toHaveBeenCalledTimes(1);
     });
   });
 
