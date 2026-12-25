@@ -1,4 +1,5 @@
-import { TeamSelectionService, SnapshotOpponent, FighterData } from '../../src/Service/TeamSelectionService';
+import { FighterData, SnapshotOpponent } from '../../src/mechanics/leagueOpponents';
+import { TeamSelectionService } from '../../src/Service/TeamSelectionService';
 import { ElementType, GirlData } from '../../src/Service/TeamScoringService';
 
 const noHarem = (over: Partial<Record<ElementType, number>> = {}): Record<ElementType, number> =>
@@ -126,19 +127,6 @@ describe('TeamSelectionService.pairReplacements', () => {
 
     it('is empty when the hexagons are not a full team', () => {
         expect(TeamSelectionService.pairReplacements([1, 2, 3, 4, 5, 6, 7], [1, 2, 3], () => g(1))).toEqual([]);
-    });
-});
-
-describe('TeamSelectionService.openFights', () => {
-    it('counts the null entries of match_history, three per opponent', () => {
-        expect(TeamSelectionService.openFights([null, null, null])).toBe(3);
-        expect(TeamSelectionService.openFights([{ w: 1 }, null, null])).toBe(2);
-        expect(TeamSelectionService.openFights([{ w: 1 }, { w: 0 }, { w: 1 }])).toBe(0);
-    });
-
-    it('reads a missing history as no open fight', () => {
-        expect(TeamSelectionService.openFights(undefined)).toBe(0);
-        expect(TeamSelectionService.openFights(null)).toBe(0);
     });
 });
 

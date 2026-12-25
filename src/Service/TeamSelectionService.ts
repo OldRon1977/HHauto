@@ -44,11 +44,13 @@
 // calculate: without their gear and skills (BaseStatsService), fully
 // developed, or with next week's blessings.
 //
-// Depends on: mechanics/battleSimulation.ts (league fight simulation), TeamEvaluationService.ts (synergies)
+// Depends on: mechanics/battleSimulation.ts (league fight simulation),
+//   mechanics/leagueOpponents.ts (the open opponents), TeamEvaluationService.ts (synergies)
 // Used by: TeamSelectionPopup.ts
 
 import { nowMs } from '../core/clock';
 import { calculateBattleProbabilities, createBattlePlayers } from '../mechanics/battleSimulation';
+import { FighterData, FIGHTS_PER_OPPONENT, SkillTiers, SnapshotOpponent } from '../mechanics/leagueOpponents';
 import { TeamCaracs, TeamEvaluationService, ElementCounts } from './TeamEvaluationService';
 import { ElementType, GirlData, TeamScoringService } from './TeamScoringService';
 
@@ -70,9 +72,6 @@ export const SAME_SCORE = 1e-6;
 /** Swap partners tried per position around the stat-sum pick. */
 export const SWAP_ALTERNATIVES = 15;
 
-/** A league opponent can be fought this many times per league week. */
-export const FIGHTS_PER_OPPONENT = 3;
-
 const ELEMENTS: ElementType[] = ['fire', 'water', 'nature', 'stone', 'sun', 'darkness', 'light', 'psychic'];
 
 /** Element whose team synergy multiplies each stat (game `synergies` payload). */
@@ -85,29 +84,6 @@ const STAT_SYNERGY: Record<keyof TeamCaracs, ElementType> = {
 
 /** Calibration teams the game calculates for the team model. */
 export const CALIBRATION_TEAMS = 10;
-
-/** Skill tiers as the game sends them, reduced to the points used. */
-export type SkillTiers = Record<string, { skill_points_used?: number } | undefined>;
-
-/** One side of a league fight in the shape createBattlePlayers reads. */
-export interface FighterData {
-    damage: number;
-    defense: number;
-    remaining_ego: number;
-    chance: number;
-    nickname?: string;
-    team: {
-        theme_elements: { type: string }[];
-        synergies: { element: { type: string }; bonus_multiplier: number }[];
-        girls: { skill_tiers_info: SkillTiers; girl: { element_data: { type: string } } }[];
-    };
-}
-
-/** What the simulator needs from one opponent, nothing more. */
-export interface SnapshotOpponent {
-    openFights: number;
-    player: FighterData;
-}
 
 /** Per stat: stat = (a + b x carac sum) x (1 + synergy); harmony has no slope. */
 export interface TeamStatModel {
@@ -279,19 +255,6 @@ export class TeamSelectionService {
             }
         }
         return out;
-    }
-
-    /**
-     * Open fights against one opponent: the `null` entries of his
-     * match_history record. Counted here rather than through
-     * LeagueHelper.numberOfFightAvailable, which answers 1 for every
-     * opponent while autoLeaguesForceOneFight is on -- right for the fight
-     * loop, wrong for a count.
-     */
-    static openFights(history: unknown[] | undefined | null): number {
-        if (!Array.isArray(history)) return 0;
-        const open = history.filter(entry => entry === null || entry === undefined).length;
-        return Math.max(0, Math.min(FIGHTS_PER_OPPONENT, open));
     }
 
     /** Element histogram of the girls. */

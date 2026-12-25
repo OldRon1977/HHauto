@@ -35,6 +35,8 @@ import "../mechanics/eventRegistry";
 import "../mechanics/haremSize";
 // Declares whether kobans may be spent and how many are never spent.
 import "../mechanics/kobanReserve";
+// Declares the league opponents kept for the team selection.
+import "../mechanics/leagueOpponents";
 // Declares the stored love raids and the settings that choose between them.
 import "../mechanics/loveRaids";
 // Declares the switch and the list of the pantheon daily goal.
@@ -413,12 +415,6 @@ defineState({ key: TK.haveExp, kind: "cache", type: numberType });
 defineState({ key: TK.haveBooster, kind: "cache", type: numberRecordType });
 defineState({ key: TK.hideBeatenOppo, kind: "session", type: numberType, default: 0, storage: "Storage()" });
 defineState({ key: TK.LeagueOpponentList, kind: "cache", type: objectType });
-// localStorage: written on the league page, read on the edit-team page -- two
-// separate visits, possibly in two tabs.
-defineState({
-    key: TK.leagueOpponentSnapshot, kind: "cache", type: nullableType(objectType), default: null,
-    storage: "localStorage",
-});
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.

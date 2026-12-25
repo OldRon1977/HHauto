@@ -77,7 +77,7 @@
 //
 // Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
 //   BlessingForecast.ts, BlessingService.ts, SkillModelService.ts, BaseStatsService.ts,
-//   LeagueOpponentSnapshot.ts, TeamGearTieBreakService.ts, TraitMappings.ts, autoLoopHold.ts,
+//   leagueOpponents.ts, TeamGearTieBreakService.ts, TraitMappings.ts, autoLoopHold.ts,
 //   WorkPause.ts
 // Used by: TeamModule.ts
 
@@ -90,7 +90,7 @@ import { BlessingForecast, BlessingsResponse, ForecastCondition, RawGirl } from 
 import { BaseStatsService, Definition } from '../Service/BaseStatsService';
 import { BlessingService } from '../Service/BlessingService';
 import { SkillHorizon, SkillModelService } from '../Service/SkillModelService';
-import { LeagueOpponentSnapshot, OpponentSnapshot } from '../Service/LeagueOpponentSnapshot';
+import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { TeamBuilderService } from '../Service/TeamBuilderService';
 import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { GirlData, PlayerClass, TeamScoringService } from '../Service/TeamScoringService';
@@ -607,7 +607,7 @@ export class TeamSelectionPopup {
         let snap: OpponentSnapshot | null = null;
         let info = '';
         if (r.scoring === 'opponents') {
-            snap = LeagueOpponentSnapshot.load();
+            snap = readOpponentSnapshot();
             if (!snap || snap.opponents.every(o => o.openFights === 0)) {
                 TeamSelectionPopup.out(r.id, `<span class="tsWarn">${getTextForUI('teamSelNoSnapshot', 'elementText')}</span>`);
                 return;

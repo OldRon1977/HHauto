@@ -20,7 +20,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
-import { LeagueOpponentSnapshot } from './LeagueOpponentSnapshot';
+import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { Booster } from "../Module/Booster";
 import { champion } from "../features/champion/feature";
 import { club } from "../features/club/feature";
@@ -151,7 +151,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             // selection against the open opponents reads this snapshot on the
             // edit-team page, where opponents_list does not exist.
             if (!opponentSnapshotTaken) {
-                opponentSnapshotTaken = LeagueOpponentSnapshot.capture(LeagueHelper.getLeagueEndTime());
+                opponentSnapshotTaken = captureOpponentSnapshot(LeagueHelper.getLeagueEndTime());
             }
             if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true")
             {
