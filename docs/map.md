@@ -122,13 +122,16 @@ Stored values: none
 
 Walks through the labyrinth and fights there.
 
-Files: `board.ts`, `decide.ts`, `draws.ts`, `feature.ts`, `plannedPath.ts`, `relics.ts`, `state.ts`, `teamEditor.ts`, `validateTeam.ts`
+Files: `block.ts`, `board.ts`, `decide.ts`, `drawPause.ts`, `draws.ts`, `entrance.ts`, `feature.ts`, `plannedPath.ts`, `relics.ts`, `state.ts`, `teamEditor.ts`, `ui.ts`, `validateTeam.ts`, `walk.ts`
 
 | Stored value | Kind |
 | --- | --- |
 | `Setting_autoLabyrinth` | setting |
 | `Setting_autoLabyPath` | setting |
+| `Setting_autoLabyDifficultyIndex` | setting |
+| `Setting_autoLabySweep` | setting |
 | `Setting_autoLabyCustomTeamBuilder` | setting |
+| `Temp_labyrinthDraws` | session |
 | `Temp_labyrinthEditorStuck` | session |
 
 ## league

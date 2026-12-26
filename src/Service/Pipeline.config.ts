@@ -22,8 +22,7 @@ import { season } from "../features/season/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { isAnyQuestEnabled, questThreshold } from "../mechanics/questNeeds";
-import { Labyrinth } from "../Module/Labyrinth";
-import { LabyrinthAuto } from "../Module/LabyrinthAuto";
+import { labyrinth } from "../features/labyrinth/feature";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
@@ -413,15 +412,7 @@ const handleFreeBundles = fromFeature(bundles.block);
 
 const handleDailyGoals = fromFeature(dailyGoals.block);
 
-const handleLabyrinth = fromDescriptor({
-  name: "Time to check on labyrinth.",
-  action: "labyrinth",
-  requiresCompetition: true,
-  isReady: () => getStoredValue(HHStoredVarPrefixKey + SK.autoLabyrinth) === "true"
-    && Labyrinth.isEnabled()
-    && checkTimer('nextLabyrinthTime'),
-  execute: () => (new LabyrinthAuto).run(),
-}, { minIntervalMs: 5_000, handlerName: "handleLabyrinth" });
+const handleLabyrinth = fromFeature(labyrinth.block);
 
 // ---------------------------------------------------------------------------
 //  Handlers that do not fit the fromDescriptor shape. Each one

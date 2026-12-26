@@ -5,19 +5,17 @@
 // purple button beside a blue `#redirect-to-harem`, and the blue one would
 // leave the page for the harem.
 //
-// RewardHelper keeps static methods that hand over to these, so the specs that
-// spy on RewardHelper see every call.
-//
 // Three modules close the popup with code of their own, and each does
 // something these functions do not: Quest clicks the first blue or purple
 // button, Sultry Mysteries clicks a blue redirect-to-harem as well, Boss Bang
 // takes any `.blue_button_L`, not only a button. Moving them here would
 // change what they click.
 //
-// Used by: rewardTrack.ts, RewardHelper.ts, features/pathOfAttraction/act.ts,
+// Used by: rewardTrack.ts, features/pathOfAttraction/act.ts,
 //   features/bundles/act.ts, features/livelyScene/act.ts, features/seasonal/act.ts,
 //   features/pachinko/act.ts, features/pachinko/orbRun.ts,
-//   features/placeOfPower/collect.ts, features/labyrinth/relics.ts
+//   features/placeOfPower/collect.ts, features/labyrinth/relics.ts,
+//   features/labyrinth/walk.ts
 import { logHHAuto } from "../core/log/log";
 import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { sleep } from "../core/sleep";

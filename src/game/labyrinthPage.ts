@@ -1,7 +1,9 @@
 // labyrinthPage.ts -- the elements of the labyrinth page (labyrinth.html): the
-// board of the current floor and the relic choice.
+// board of the current floor, the sweep, the relic choice and the notice of a
+// cleared labyrinth.
 
 import { logHHAuto } from "../core/log/log";
+import { convertTimeToInt } from "./timerText";
 
 /** One hex as the page shows it. */
 export interface LabyBoardHex {
@@ -63,9 +65,43 @@ export function isLabyrinthCleared(): boolean {
     return $('.cleared-labyrinth-container').length > 0;
 }
 
+/** Like isLabyrinthCleared, but only while the player sees the notice. */
+export function isClearedNoticeVisible(): boolean {
+    return $('.cleared-labyrinth-container:visible').length > 0;
+}
+
+/** Seconds until the next labyrinth opens, undefined when the notice shows no timer. */
+export function readSecondsToReset(): number | undefined {
+    const timer = $('.cleared-labyrinth-container:visible .labyrinth-timer span[rel=expires]');
+    return timer.length > 0 ? convertTimeToInt(timer.text()) : undefined;
+}
+
+/** The button that sweeps the floor; empty while the floor cannot be swept. */
+export function findSweepButton(): JQuery<HTMLElement> {
+    return $('#sweeping-floor:not([disabled])');
+}
+
+/** The button in the preview of a sweep, null until the preview is open. */
+export function findSweepConfirmButton(): JQuery<HTMLElement> | null {
+    const button = $('#labyrinth_sweeping_preview_popup #popup_confirm.blue_button_L:visible');
+    return button.length > 0 ? button : null;
+}
+
 /** The arrow the script puts on the hex it chooses. */
 export function findChosenArrow(): JQuery<HTMLElement> {
     return $('.labChosen');
+}
+
+/** The opponent on the hex with the arrow; null when the arrow is missing or on another hex. */
+export function readChosenOpponent(): { target: string; power: number } | null {
+    const hex = findChosenArrow().first().closest('.hex-container');
+    const button = $('.clickable-hex', hex).first();
+    if (hex.length === 0 || !(button.attr('hex_type') || '').includes('opponent_')) return null;
+    const row = hex.closest('.row-hex-container').attr('id') || '';
+    return {
+        target: `${readFloorNumber()}/${row}/${button.attr('hex_id') || ''}`,
+        power: Number($('.opponent-power .opponent-power-text', hex).attr('data-power')) || 0,
+    };
 }
 
 /** What can be clicked on a hex; empty when the hex cannot be entered. */
@@ -111,6 +147,11 @@ export function readRelicCards(): RelicCard[] {
 
 export function isRelicChoiceOpen(): boolean {
     return $('#labyrinth_reward_popup .relic-container').length > 0;
+}
+
+/** False once the claim has taken the buttons away, though the popup may still show the relics. */
+export function canClaimRelic(): boolean {
+    return $('#labyrinth_reward_popup .relic-container .claim-relic-btn').length > 0;
 }
 
 /** The mark the script puts on the relic it chooses. */

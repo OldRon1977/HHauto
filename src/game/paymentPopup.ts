@@ -17,7 +17,7 @@ const FREE_BUTTONS = "#common-popups .payments-wrapper .bundle .bundle-offer-pri
 // `.period_deal` names a *tab* in the payment-tabs bar, not an ancestor of the
 // timer -- the timer lives under whichever `.content-container` is currently
 // shown for the active tab (mirrors the `:visible` pattern
-// Labyrinth.getResetTime uses for its own reset timer).
+// readSecondsToReset (labyrinthPage.ts) uses for its own reset timer).
 const VISIBLE_TIMERS = "#popup-payment-container .content-container:visible .shop-timer span[rel=expires]";
 
 /** The "+" beside the currencies in the header. */

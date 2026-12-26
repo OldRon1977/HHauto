@@ -219,17 +219,12 @@ defineState({
 });
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
-defineState({ key: SK.autoLabySweep, kind: "setting", type: booleanType, default: false, menu: {} });
 // Retired "Hard mode" switch, replaced by the "Most red" path. Registered
 // only so that the migration in StartService can read and delete the stored
 // value (getStoredValue and deleteStoredValue ignore unregistered keys).
 // Without a default and a menu entry, setDefaults does not recreate it -- the
 // same pattern as maxBooster.
 defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
-defineState({
-    key: SK.autoLabyDifficultyIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
-    menu: { control: "selectedIndex", elementId: "autoLabyDifficulty" },
-});
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
@@ -309,9 +304,6 @@ defineState({ key: TK.mouseLastActivity, kind: "session", type: numberType });
 // sessionStorage: it has to survive the reloads of Apply, Team gear and the
 // gear equip, and belongs to the tab the player works in.
 defineState({ key: TK.workPause, kind: "session", type: objectType });
-// Draws in a row against one labyrinth opponent (LabyrinthAuto.ts).
-// sessionStorage, beside the timer it sets (HHAuto_Temp_Timers).
-defineState({ key: TK.labyrinthDraws, kind: "session", type: objectType });
 
 defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
 

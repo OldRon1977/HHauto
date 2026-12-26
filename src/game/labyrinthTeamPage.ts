@@ -1,9 +1,12 @@
 // labyrinthTeamPage.ts -- the elements of the labyrinth team editor
-// (edit-labyrinth-team.html) and the answer to saving the team.
+// (edit-labyrinth-team.html), the answer to saving the team, and the
+// pre-battle page (labyrinth-pre-battle.html?id_opponent=...), which shows the
+// same team.
 
 import { safeJsonParse } from "../core/json";
 import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
+import { queryStringGetParam } from "./UrlHelper";
 
 /** What the tooltip of a harem girl says, as far as the script reads it. */
 interface GirlTooltipData {
@@ -49,6 +52,16 @@ export function countSelectedHaremGirls(): number {
 /** The places of the team that hold a girl; also on the pre-battle page. */
 export function countTeamGirls(): number {
     return $(`${TEAM_PLACES}[data-girl-id]`).length;
+}
+
+/** The fight button of the pre-battle page. */
+export function findFightButton(): JQuery<HTMLElement> {
+    return $('#pre-battle .buttons-container .blue_button_L');
+}
+
+/** The opponent of the pre-battle page. */
+export function readOpponentId(): string | null {
+    return queryStringGetParam(window.location.search, 'id_opponent');
 }
 
 export function findTeamPlace(position: number): JQuery<HTMLElement> {

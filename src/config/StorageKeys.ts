@@ -53,11 +53,8 @@ export const SK = {
     autoPantheonBoostedOnly: "Setting_autoPantheonBoostedOnly",
 
     // Labyrinth
-    autoLabyrinth: "Setting_autoLabyrinth",
-    autoLabySweep: "Setting_autoLabySweep",
     autoLabyPath: "Setting_autoLabyPath",
     autoLabyHard: "Setting_autoLabyHard",
-    autoLabyDifficultyIndex: "Setting_autoLabyDifficultyIndex",
 
     // Shop / Market
     autoAff: "Setting_autoAff",
@@ -226,8 +223,6 @@ export const TK = {
     mouseLastActivity: "Temp_mouseLastActivity",
     // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
     workPause: "Temp_workPause",
-    // Draws in a row against one labyrinth opponent, and the pause they caused (LabyrinthAuto.ts)
-    labyrinthDraws: "Temp_labyrinthDraws",
 
     // Pipeline scheduler
     pipelineLastRunAt: "Temp_pipelineLastRunAt",

@@ -40,7 +40,7 @@ import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
-import { Labyrinth } from "../Module/Labyrinth";
+import { labyrinth } from "../features/labyrinth/feature";
 import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { troll } from "../features/troll/feature";
@@ -154,10 +154,7 @@ export function updateData() {
         Tegzd += renderTimerRow(champion.timerRow);
         Tegzd += renderTimerRow(clubChampion.timerRow);
         Tegzd += pantheon.renderStatusRows(getLabelText);
-        if (Labyrinth.isEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.autoLabyrinth) =="true")
-        {
-            Tegzd += Labyrinth.getPinfo();
-        }
+        Tegzd += labyrinth.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(loveRaids.timerRow);
         if (ConfigHelper.getHHScriptVars("isEnabledShop",false) && getStoredValue(HHStoredVarPrefixKey+SK.updateMarket) =="true")
         {
