@@ -46,6 +46,7 @@ import { nowMs } from "../core/clock";
 import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
+import { chooseEventFightPurchase, chooseRaidFightPurchase } from "../mechanics/fightPurchase";
 import { chooseRaid, chooseStarRaid, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -623,26 +624,26 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
     || (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true' && ctx.currentPower > 0 && readPlannedSpending('fight') > 0)
     || (
       (eventMythicGirl.girl_id && eventMythicGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true')
-      && (ctx.currentPower > 0 || Troll.canBuyFight(eventMythicGirl, false).canBuy)
+      && (ctx.currentPower > 0 || chooseEventFightPurchase(eventMythicGirl, false))
     )
     || (
       (raidStarsRaid?.id_girl)
       && (
         getStoredValue(HHStoredVarPrefixKey + SK.autoTrollLoveRaidByPassThreshold) === 'true'
-          ? (ctx.currentPower > 0 || Troll.canBuyFightForRaid(raidStarsRaid, false).canBuy)
-          : (energyAboveThreshold || Troll.canBuyFightForRaid(raidStarsRaid, false).canBuy)
+          ? (ctx.currentPower > 0 || chooseRaidFightPurchase(raidStarsRaid, false))
+          : (energyAboveThreshold || chooseRaidFightPurchase(raidStarsRaid, false))
       )
     )
     || (
       (eventGirl.girl_id && !eventGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === 'true')
-      && (energyAboveThreshold || Troll.canBuyFight(eventGirl, false).canBuy)
+      && (energyAboveThreshold || chooseEventFightPurchase(eventGirl, false))
     )
     || (
       (loveRaid?.id_girl)
       && (
         getStoredValue(HHStoredVarPrefixKey + SK.autoTrollLoveRaidByPassThreshold) === 'true'
-          ? (ctx.currentPower > 0 || Troll.canBuyFightForRaid(loveRaid, false).canBuy)
-          : (energyAboveThreshold || Troll.canBuyFightForRaid(loveRaid, false).canBuy)
+          ? (ctx.currentPower > 0 || chooseRaidFightPurchase(loveRaid, false))
+          : (energyAboveThreshold || chooseRaidFightPurchase(loveRaid, false))
       )
     );
 
@@ -650,10 +651,10 @@ function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
   const waitForEnergy = !shouldFight && ctx.currentPower === 0
     && wouldFightWithPower(eventGirl, eventMythicGirl, raidStarsRaid, loveRaid);
   const logRefusedPurchase = () => {
-    if (eventMythicGirl.girl_id) Troll.canBuyFight(eventMythicGirl);
-    if (eventGirl.girl_id) Troll.canBuyFight(eventGirl);
-    if (raidStarsRaid?.id_girl) Troll.canBuyFightForRaid(raidStarsRaid);
-    if (loveRaid?.id_girl && loveRaid.id_girl !== raidStarsRaid?.id_girl) Troll.canBuyFightForRaid(loveRaid);
+    if (eventMythicGirl.girl_id) chooseEventFightPurchase(eventMythicGirl);
+    if (eventGirl.girl_id) chooseEventFightPurchase(eventGirl);
+    if (raidStarsRaid?.id_girl) chooseRaidFightPurchase(raidStarsRaid);
+    if (loveRaid?.id_girl && loveRaid.id_girl !== raidStarsRaid?.id_girl) chooseRaidFightPurchase(loveRaid);
   };
   return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun, logRefusedPurchase };
 }

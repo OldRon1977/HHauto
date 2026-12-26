@@ -26,6 +26,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { readMythicEventGirl } from "../mechanics/eventGirls";
+import { chooseEventFightPurchase } from "../mechanics/fightPurchase";
 import { getBurst } from "./AutoLoop";
 import { gotoPage } from "../game/PageNavigationService";
 
@@ -179,7 +180,7 @@ export class ParanoiaService {
                     }
 
                     //mythic ongoing and can buyCombat
-                    if (Troll.canBuyFight(eventMythicGirl).canBuy && Troll.getEnergy() == 0) {
+                    if (chooseEventFightPurchase(eventMythicGirl)) {
 
                         logHHAuto("Forced bypass Paranoia for mythic (can buy).");
                         setTimer('paranoiaSwitch', 60);

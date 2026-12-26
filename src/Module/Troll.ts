@@ -6,20 +6,20 @@
 // trolls during mythic events), tracks energy regeneration, and processes
 // fight rewards. The event targets come from mechanics/eventGirls.ts, the
 // love-raid targets from mechanics/loveRaids.ts. Which trolls are open is
-// answered in mechanics/trolls.ts.
+// answered in mechanics/trolls.ts, whether fights are bought in
+// mechanics/fightPurchase.ts.
 //
 // Depends on: mechanics/eventVisit.ts (event routing), Harem, Booster
 // Used by: Service/AutoLoop.ts, Service/Pipeline.config.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHero, HeroHelper } from "../game/HeroHelper";
+import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars, setHHVars } from "../game/gameVars";
-import { readPrices } from "../game/pageData";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../core/timers/timers";
+import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
 import { nowMs } from "../core/clock";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../game/PageNavigationService";
@@ -39,6 +39,7 @@ import { SK, TK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { isEventActive } from "../mechanics/eventRegistry";
+import { buyFights, chooseEventFightPurchase, chooseRaidFightPurchase } from "../mechanics/fightPurchase";
 import type { LoveRaid } from '../game/LoveRaid';
 import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
 import { findLastTroll, getTrollName, isMainAdventure, isSideTroll, isTrollAvailable, readTrollAnswer } from "../mechanics/trolls";
@@ -402,8 +403,8 @@ export class Troll {
             const raidStarsRaid = chooseStarRaid();
             const loveRaid = isLoveRaidEnabled() ? chooseRaid() : undefined;
             if (
-                !Troll.canBuyFight(eventGirl, false).canBuy && !Troll.canBuyFight(eventMythicGirl, false).canBuy &&
-                !Troll.canBuyFightForRaid(loveRaid, false).canBuy && !Troll.canBuyFightForRaid(raidStarsRaid, false).canBuy)
+                !chooseEventFightPurchase(eventGirl, false) && !chooseEventFightPurchase(eventMythicGirl, false) &&
+                !chooseRaidFightPurchase(loveRaid, false) && !chooseRaidFightPurchase(raidStarsRaid, false))
             {
                 return false;
             }
@@ -560,30 +561,10 @@ export class Troll {
                         return;
                     }
                 }
-                const canBuyFightsResult = Troll.canBuyFight(eventTrollGirl as StoredEventGirl);
-                if (
-                    (canBuyFightsResult.canBuy && currentPower === 0)
-                    ||
-                    (
-                        canBuyFightsResult.canBuy
-                        && currentPower < 50
-                        && canBuyFightsResult.max === 50
-                        && getStoredValue(HHStoredVarPrefixKey+SK.useX50Fights) === "true"
-                        && (eventTrollGirl?.is_mythic || getStoredValue(HHStoredVarPrefixKey+SK.useX50FightsAllowNormalEvent) === "true")
-                        && TTF === eventTrollGirl?.troll_id
-                    )
-                    ||
-                    (
-                        canBuyFightsResult.canBuy
-                        && currentPower < 10
-                        && canBuyFightsResult.max === 20
-                        && getStoredValue(HHStoredVarPrefixKey + SK.useX10Fights) === "true"
-                        && (eventTrollGirl?.is_mythic || getStoredValue(HHStoredVarPrefixKey+SK.useX10FightsAllowNormalEvent) === "true")
-                        && TTF === eventTrollGirl?.troll_id
-                    )
-                )
+                const eventPurchase = eventTrollGirl && chooseEventFightPurchase(eventTrollGirl);
+                if (eventPurchase)
                 {
-                    Troll.RechargeCombat(canBuyFightsResult);
+                    buyFights(eventPurchase);
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle"),{id_opponent:TTF});
                     return true;
                 }
@@ -596,30 +577,10 @@ export class Troll {
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDLoveRaid"));
                         return true;
                     }
-                    const canBuyFightsResultLoveRaid = Troll.canBuyFightForRaid(loveRaid);
-                    if (
-                        (canBuyFightsResultLoveRaid.canBuy && currentPower === 0)
-                        ||
-                        (
-                            canBuyFightsResultLoveRaid.canBuy
-                            && currentPower < 50
-                            && canBuyFightsResultLoveRaid.max === 50
-                            && getStoredValue(HHStoredVarPrefixKey + SK.useX50Fights) === "true"
-                            && getStoredValue(HHStoredVarPrefixKey + SK.useX50FightsAllowNormalEvent) === "true"
-                            && TTF === loveRaid?.trollId
-                        )
-                        ||
-                        (
-                            canBuyFightsResultLoveRaid.canBuy
-                            && currentPower < 10
-                            && canBuyFightsResultLoveRaid.max === 20
-                            && getStoredValue(HHStoredVarPrefixKey + SK.useX10Fights) === "true"
-                            && getStoredValue(HHStoredVarPrefixKey + SK.useX10FightsAllowNormalEvent) === "true"
-                            && TTF === loveRaid?.trollId
-                        )
-                    )
+                    const raidPurchase = chooseRaidFightPurchase(loveRaid);
+                    if (raidPurchase)
                     {
-                        Troll.RechargeCombat(canBuyFightsResultLoveRaid);
+                        buyFights(raidPurchase);
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle"), { id_opponent: TTF });
                         return true;
                     }
@@ -639,10 +600,7 @@ export class Troll {
                     const remainingLoveRaidShards: number = loveRaid ? Number(100 - loveRaid?.girl_shards) : 0;
                     const remainingShards = remainingEventShards + remainingLoveRaidShards; // If Troll have both
                     const bypassThreshold = (
-                        (eventTrollGirl?.is_mythic
-                        && canBuyFightsResult.canBuy
-                        ) // eventGirl available and buy comb true
-                        || (eventTrollGirl?.is_mythic && getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true"
+                        (eventTrollGirl?.is_mythic && getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true"
                         )
                         || (loveRaid?.girl_to_win && getStoredValue(HHStoredVarPrefixKey+SK.autoTrollLoveRaidByPassThreshold) === "true"
                         )
@@ -818,177 +776,4 @@ export class Troll {
         return;
     }
 
-    static RechargeCombat(canBuyResult:{canBuy:boolean, price:number, max:number, toBuy:number, event_mythic:string, type:string})
-    {
-        const Hero=getHero();
-
-        if (canBuyResult.canBuy)
-        {
-            logHHAuto('Recharging '+canBuyResult.toBuy+' fights for '+canBuyResult.price+' kobans.');
-            const hcConfirmValue = getHHVars('Hero.infos.hc_confirm');
-            setHHVars('Hero.infos.hc_confirm',true);
-            // We have the power.
-            Hero.recharge($("button.orange_text_button.manual-recharge"), canBuyResult.type, canBuyResult.toBuy, canBuyResult.price);
-            setHHVars('Hero.infos.hc_confirm',hcConfirmValue);
-            logHHAuto('Recharged up to '+canBuyResult.max+' fights for '+canBuyResult.price+' kobans.');
-        }
-    }
-
-    
-    /**
-     * Shared core for canBuyFight / canBuyFightForRaid.
-     * Each public wrapper computes its strategy-specific buy amounts, the
-     * activation predicate and the x50 gate, then delegates the common
-     * shard/energy gate, x50-vs-x20 decision, koban check, logging and result
-     * assembly here. Behavior-preserving: the raid path keeps its historical
-     * max(=20)/toBuy(=eventAutoBuy) mismatch through separate maxx20 and
-     * x20BuyAmount params.
-     */
-    private static evaluateFightPurchase(p: {
-        shards: number | undefined;
-        currentFight: number;
-        pricePerFight: number;
-        activated: boolean;
-        eventMythic: string;
-        maxx50: number;
-        maxx20: number;
-        x20BuyAmount: number;
-        x50Allowed: boolean;
-        logging: boolean;
-    })
-    {
-        const result = {canBuy:false, price:0, max:0, toBuy:0, event_mythic:"false", type:"fight"};
-
-        // #1565: only buy when energy is empty (0) and girl not yet won (shards < 100)
-        if (Number.isInteger(p.shards) && p.currentFight === 0 && (p.shards as number) < 100)
-        {
-            if (!p.activated)
-            {
-                return result;
-            }
-            result.event_mythic = p.eventMythic;
-
-            const remainingShards = Number(100 - (p.shards as number));
-            const minShardsx50 = getStoredValue(HHStoredVarPrefixKey + SK.minShardsX50);
-            if
-                (
-                    minShardsx50 !== undefined && Number.isInteger(Number(minShardsx50)) && remainingShards >= Number(minShardsx50)
-                    && HeroHelper.getKoban()>= (p.pricePerFight * p.maxx50)+Number(getStoredValue(HHStoredVarPrefixKey+SK.kobanBank))
-                    && getStoredValue(HHStoredVarPrefixKey+SK.useX50Fights) === "true"
-                    && p.currentFight < p.maxx50
-                    && p.x50Allowed
-                )
-            {
-                result.max = p.maxx50;
-                result.canBuy = true;
-                result.price = p.pricePerFight * p.maxx50;
-                result.toBuy = p.maxx50;
-            }
-            else
-            {
-
-                if (p.logging && getStoredValue(HHStoredVarPrefixKey+SK.useX50Fights) === "true")
-                {
-                    logHHAuto(`Unable to recharge up to ${p.maxx50} for ${p.pricePerFight * p.maxx50} kobans : current energy : ${p.currentFight}, remaining shards : ${remainingShards}/${getStoredValue(HHStoredVarPrefixKey + SK.minShardsX50)}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
-                }
-                if (HeroHelper.getKoban()>=(p.pricePerFight * p.x20BuyAmount)+Number(getStoredValue(HHStoredVarPrefixKey+SK.kobanBank)))
-                {
-                    result.max = p.maxx20;
-                    result.canBuy = true;
-                    result.price = p.pricePerFight * p.x20BuyAmount;
-                    result.toBuy = p.x20BuyAmount;
-                }
-                else if (p.logging)
-                {
-                    logHHAuto(`Unable to recharge up to ${p.x20BuyAmount} for ${p.pricePerFight * p.x20BuyAmount} kobans : current energy : ${p.currentFight}, kobans : ${HeroHelper.getKoban()}, Kobans Bank : ${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    static canBuyFight(eventGirl:StoredEventGirl, logging=true)
-    {
-        const type="fight";
-        const hero=getHero();
-        const MAX_BUY = 200;
-        const currentFight = Troll.getEnergy();
-        const eventAutoBuy =  Math.min(Number(getStoredValue(HHStoredVarPrefixKey+SK.autoBuyTrollNumber))       || 20, MAX_BUY-currentFight);
-        const mythicAutoBuy = Math.min(Number(getStoredValue(HHStoredVarPrefixKey+SK.autoBuyMythicTrollNumber)) || 20, MAX_BUY-currentFight);
-        const pricePerFight = hero.energies[type].seconds_per_point * (readPrices()![type + '_cost_per_minute'] / 60);
-
-        let activated = false;
-        let eventMythic = "false";
-        if (
-            (
-                getStoredValue(HHStoredVarPrefixKey+SK.buyCombat) ==="true"
-                && getStoredValue(HHStoredVarPrefixKey+SK.plusEvent) ==="true"
-                && getSecondsLeft("eventGoing") !== 0
-                && (Number(getStoredValue(HHStoredVarPrefixKey+SK.buyCombTimer)) === 0 || getSecondsLeft("eventGoing") <= Number(getStoredValue(HHStoredVarPrefixKey+SK.buyCombTimer)) * 3600)
-                && eventGirl?.girl_id && !eventGirl?.is_mythic
-            )
-            ||
-            (
-                getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythic) ==="true"
-                && getStoredValue(HHStoredVarPrefixKey+SK.buyMythicCombat) === "true"
-                && getSecondsLeft("eventMythicGoing") !== 0
-                && (Number(getStoredValue(HHStoredVarPrefixKey+SK.buyMythicCombTimer)) === 0 || getSecondsLeft("eventMythicGoing") <= Number(getStoredValue(HHStoredVarPrefixKey+SK.buyMythicCombTimer)) * 3600)
-                && eventGirl?.is_mythic
-            )
-        )
-        {
-            activated = true;
-            eventMythic = eventGirl.is_mythic.toString();
-        }
-
-        const maxx50 = eventMythic === "true" ? Math.max(50, mythicAutoBuy) : Math.max(50, eventAutoBuy);
-        const maxx20 = eventMythic === "true" ? mythicAutoBuy : eventAutoBuy;
-
-        return Troll.evaluateFightPurchase({
-            shards: eventGirl?.shards,
-            currentFight,
-            pricePerFight,
-            activated,
-            eventMythic,
-            maxx50,
-            maxx20,
-            x20BuyAmount: maxx20,
-            x50Allowed: (eventMythic === "true" || getStoredValue(HHStoredVarPrefixKey+SK.useX50FightsAllowNormalEvent) === "true"),
-            logging,
-        });
-    }
-
-    static canBuyFightForRaid(raid:LoveRaid | undefined, logging=true)
-    {
-        const type="fight";
-        const hero=getHero();
-        const MAX_BUY = 200;
-        const maxx20 = 20;
-        const currentFight = Troll.getEnergy();
-        const eventAutoBuy = Math.min(Number(getStoredValue(HHStoredVarPrefixKey + SK.autoBuyLoveRaidTrollNumber)) || maxx20, MAX_BUY - currentFight);
-        const maxx50 = Math.max(50, eventAutoBuy);
-        const pricePerFight = hero.energies[type].seconds_per_point * (readPrices()![type + '_cost_per_minute'] / 60);
-
-        const activated = !!(
-            getStoredValue(HHStoredVarPrefixKey + SK.buyLoveRaidCombat) === "true"
-            && isAnyLoveRaidEnabled()
-            && raid
-            && raid.seconds_until_event_end > 0
-            && raid.id_girl
-        );
-
-        return Troll.evaluateFightPurchase({
-            shards: raid?.girl_shards,
-            currentFight,
-            pricePerFight,
-            activated,
-            eventMythic: "false",
-            maxx50,
-            maxx20,
-            x20BuyAmount: eventAutoBuy,
-            x50Allowed: true,
-            logging,
-        });
-    }
 }

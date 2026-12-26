@@ -163,14 +163,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `minShardsX50` | `Setting_minShardsX50` | `Storage()` | `Setting` | the minimum shards for x50 |
 | `sandalwoodMinShardsThreshold` | `Setting_sandalwoodMinShardsThreshold` | `Storage()` | `Setting` | the Sandalwood minimum shard threshold (since v7.35.x it replaces the four old keys `sandalwoodShardsX10Limit`, `sandalwoodShardsX1Limit`, `sandalwoodDosesX10Limit`, `sandalwoodDosesX1Limit`; the old keys are gone from the code as of v7.35.10) |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
-| `buyCombat` | `Setting_buyCombat` | `Storage()` | `Setting` | buy fight energy |
-| `buyCombTimer` | `Setting_buyCombTimer` | `Storage()` | `Setting` | the purchase timer |
-| `buyMythicCombat` | `Setting_buyMythicCombat` | `Storage()` | `Setting` | buy mythic fight energy |
-| `buyMythicCombTimer` | `Setting_buyMythicCombTimer` | `Storage()` | `Setting` | the mythic purchase timer |
-| `buyLoveRaidCombat` | `Setting_buyLoveRaidCombat` | `Storage()` | `Setting` | buy love raid energy |
-| `autoBuyTrollNumber` | `Setting_autoBuyTrollNumber` | `Storage()` | `Setting` | auto-buy troll count |
-| `autoBuyMythicTrollNumber` | `Setting_autoBuyMythicTrollNumber` | `Storage()` | `Setting` | auto-buy mythic count |
-| `autoBuyLoveRaidTrollNumber` | `Setting_autoBuyLoveRaidTrollNumber` | `Storage()` | `Setting` | auto-buy love raid count |
 
 ### League
 

@@ -49,14 +49,6 @@ export const SK = {
     minShardsX50: "Setting_minShardsX50",
     sandalwoodMinShardsThreshold: "Setting_sandalwoodMinShardsThreshold",
     kobanBank: "Setting_kobanBank",
-    buyCombat: "Setting_buyCombat",
-    buyCombTimer: "Setting_buyCombTimer",
-    buyMythicCombat: "Setting_buyMythicCombat",
-    buyMythicCombTimer: "Setting_buyMythicCombTimer",
-    buyLoveRaidCombat: "Setting_buyLoveRaidCombat",
-    autoBuyTrollNumber: "Setting_autoBuyTrollNumber",
-    autoBuyMythicTrollNumber: "Setting_autoBuyMythicTrollNumber",
-    autoBuyLoveRaidTrollNumber: "Setting_autoBuyLoveRaidTrollNumber",
 
     // League
     autoLeagues: "Setting_autoLeagues",

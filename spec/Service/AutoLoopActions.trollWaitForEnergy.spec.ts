@@ -43,10 +43,14 @@ jest.mock("../../src/Module/Troll", () => ({
     Troll: {
         isTrollFightActivated: jest.fn().mockReturnValue(true),
         doBossBattle: jest.fn(),
-        canBuyFight: jest.fn().mockReturnValue({ canBuy: false }),
-        canBuyFightForRaid: jest.fn().mockReturnValue({ canBuy: false }),
         getTrollIdToFight: jest.fn().mockReturnValue(undefined),
     },
+}));
+
+// No fight can be bought.
+jest.mock("../../src/mechanics/fightPurchase", () => ({
+    chooseEventFightPurchase: jest.fn(),
+    chooseRaidFightPurchase: jest.fn(),
 }));
 
 jest.mock("../../src/Service/AutoLoop", () => ({
@@ -83,7 +87,7 @@ jest.mock("../../src/config/StorageKeys", () => ({
 
 import { pipeline, _resetTrollIdleCacheForTests } from "../../src/Service/Pipeline.config";
 import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
-import { Troll } from "../../src/Module/Troll";
+import { chooseEventFightPurchase } from "../../src/mechanics/fightPurchase";
 import { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 
 // handleTrollBattle lives in Pipeline.config.ts, so the spec exercises its
@@ -195,7 +199,7 @@ describe("handleTrollBattle precondition: an idle block does not start", () => {
     it("asks once, with logging, why no fight was bought when the energy runs out (#1962)", () => {
         const girl = { girl_id: 1, is_mythic: true };
         const stored = { "Temp_autoLoop": "true", "Setting_plusEventMythic": "true", "Temp_eventMythicGirl": JSON.stringify(girl) };
-        const loggedCalls = () => (Troll.canBuyFight as jest.Mock).mock.calls.filter(([, logging]) => logging !== false);
+        const loggedCalls = () => (chooseEventFightPurchase as jest.Mock).mock.calls.filter(([, logging]) => logging !== false);
         settings(stored);
         expect(precondition(makeCtx({ currentPower: 0 }))).toBe(false);
         expect(loggedCalls()).toEqual([[girl]]);

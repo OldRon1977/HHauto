@@ -31,6 +31,8 @@ import "../mechanics/equippedBoosters";
 import "../mechanics/eventGirls";
 // Declares the list of the running events and the ids the game refused.
 import "../mechanics/eventRegistry";
+// Declares when and how many fights are bought, and x50 fights.
+import "../mechanics/fightPurchase";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
 // Declares whether kobans may be spent and how many are never spent.
@@ -196,14 +198,8 @@ defineState({
 });
 defineState({ key: SK.autoTrollThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.autoTrollRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.buyCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({ key: SK.buyCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
-defineState({ key: SK.buyMythicCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({ key: SK.buyMythicCombTimer, kind: "setting", type: numberType, default: 16, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
-defineState({ key: SK.autoBuyTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
-defineState({ key: SK.autoBuyMythicTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({
     key: SK.maxAff, kind: "setting", type: numberType, default: 50000,
     menu: { hasThousandsSeparators: true },
@@ -227,7 +223,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.minShardsX10, kind: "setting", type: numberType, default: 10, isValid: /^(\d)+$/, menu: {} });
-defineState({ key: SK.minShardsX50, kind: "setting", type: numberType, default: 50, menu: {} });
 defineState({ key: SK.sandalwoodMinShardsThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
@@ -259,8 +254,6 @@ defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, 
 // Sandalwood switches cover the girl phase; this one covers what comes after.
 defineState({ key: SK.plusSkinSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoTrollLoveRaidByPassThreshold, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.buyLoveRaidCombat, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({ key: SK.autoBuyLoveRaidTrollNumber, kind: "setting", type: listType, default: ["20"], menu: {} });
 defineState({ key: SK.plusEventLoveRaidSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
@@ -300,8 +293,6 @@ defineState({
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.useX10Fights, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
 defineState({ key: SK.useX10FightsAllowNormalEvent, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.useX50Fights, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({ key: SK.useX50FightsAllowNormalEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
 defineState({
     key: SK.autoLabyrinth, kind: "setting", type: booleanType, default: false,
