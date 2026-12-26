@@ -4,8 +4,10 @@
 // its slot builder and its armor inventory. These call into the game or change
 // its data, so they are not among the plain readers of pageData.ts.
 //
-// Also the slots of the equipped boosters, the request that equips one and the
-// requests that buy from the shop.
+// Also the slots of the equipped boosters, the request that equips one, the
+// requests that buy from the shop and the request for the next page of the
+// armor inventory.
+import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "./ajax";
 import { addNutakuSession } from "./PageNavigationService";
 
@@ -115,4 +117,50 @@ export function createMarketSlots(): { buildItemHtml(item: unknown): string } | 
 /** Adds loaded items to the page's armor inventory, when it has one. */
 export function appendToArmorInventory(items: unknown[]): void {
     unsafeWindow.player_inventory?.armor?.push(...items);
+}
+
+/**
+ * Whether the market loads the next page when its list is scrolled down.
+ * The game's shop.js registers that handler after it has built its bulk
+ * sell buttons, and throws there when the button text is missing in the
+ * player's language (Hentai Heroes in French): the page then has no
+ * handler at all. True when it cannot be told, so that no page is
+ * requested twice.
+ */
+export function isArmorLoadedOnScroll(): boolean {
+    const list = document.querySelector('#player-inventory.armor');
+    if (!list) return true;
+    const handlers = countGameHandlers(list, 'scroll');
+    return handlers === null || handlers > 0;
+}
+
+/** The id the next inventory page is asked with: the last item of the current one. */
+export function lastArmorId(items: unknown): string | null {
+    const last = Array.isArray(items) ? items[items.length - 1] as { id_member_armor?: string | number } | undefined : undefined;
+    return last?.id_member_armor ? String(last.id_member_armor) : null;
+}
+
+/**
+ * Load one inventory page the way the game's own scroll handler does:
+ * same request, same slot markup, both lists of the page.
+ */
+export function requestArmorPage(cursor: string, onPage: (nextCursor: string) => void): void {
+    const ajax = getHHAjax();
+    const slots = ajax ? createMarketSlots() : null;
+    if (!ajax || !slots)
+    {
+        logHHAuto('The market offers no way to load the next items.');
+        return;
+    }
+    ajax({ action: 'market_get_armor', id_member_armor: cursor }, (data: { items?: unknown[] }) => {
+        const next = lastArmorId(data?.items);
+        if (next === null) return;
+        const items = data.items as unknown[];
+        const html = items.map(item => slots.buildItemHtml(item)).join('');
+        const lists = $('#player-inventory-armor, #player-inventory.armor');
+        lists.find('.empty').remove();
+        lists.append(html);
+        appendToArmorInventory(items);
+        onPage(next);
+    });
 }

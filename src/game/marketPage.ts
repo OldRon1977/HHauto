@@ -45,6 +45,43 @@ export function findArmorSlots(): JQuery<HTMLElement> {
     return $('#player-inventory.armor .slot:not(.empty)');
 }
 
+/**
+ * Items the amount to load is compared with. The market sends every
+ * mythic item with the page (hundreds on an old account) and pages only
+ * the others, 100 at a time; mythics are never sold here, so counting
+ * them would end the loading before it starts. Locked items count: the
+ * amount is the size of the inventory to load, not what is left to sell.
+ */
+export function countPagedArmorSlots(): number {
+    return $('#player-inventory.armor .slot:not(.empty):not(.mythic)').length;
+}
+
+/** Brings the armor list to its end, where the market's scroll handler loads the next page. */
+export function scrollArmorListToEnd(): void {
+    const scroll = $("#player-inventory.armor")[0];
+    // The market loads the next page from its own scroll handler,
+    // and only when the list is scrolled to the bottom. Setting
+    // scrollTop fires that event only when the value changes: a list
+    // too short to scroll -- few items left after a sale, or the
+    // locked ones masked -- or one already at the bottom gets no
+    // event, and loading stopped there. Then the event is sent here;
+    // when scrollTop does change, the browser sends it, and sending it
+    // as well would load the same page twice.
+    const bottom = scroll.scrollHeight-scroll.offsetHeight;
+    if (Math.round(scroll.scrollTop) === Math.round(bottom))
+    {
+        $(scroll).trigger('scroll');
+    }
+    else
+    {
+        scroll.scrollTop = bottom;
+    }
+}
+
+export function scrollArmorListToTop(): void {
+    $("#player-inventory.armor")[0].scrollTop = 0;
+}
+
 /** The armor slots the player has selected. */
 export function findSelectedArmorSlots(): JQuery<HTMLElement> {
     return $('#player-inventory.armor .slot.selected');

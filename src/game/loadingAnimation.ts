@@ -3,7 +3,7 @@
 // The game's loading animation (shared.animations.loadingAnimation), which the
 // script silences while it loads many pages in a row.
 //
-// Used by: Shop.ts
+// Used by: features/market/sellLoading.ts
 
 /**
  * Keeps the game's start and stop as they are now. mute() replaces both with

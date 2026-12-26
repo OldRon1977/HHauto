@@ -1,7 +1,7 @@
 // Shop.ts -- The manual sell tools of the market page.
 //
-// Draws the sell dialog on the page (moduleShopActions), loads the inventory
-// for it and runs the sale. The visit of the market, the buying, and the locks,
+// Draws the sell dialog on the page (moduleShopActions) and runs the sale. The
+// visit of the market, the buying, and the loading of the inventory, locks,
 // presets and table of the dialog are in features/market.
 //
 // Used by: Service/AutoLoopPageHandlers.ts
@@ -11,17 +11,14 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../game/ajax";
-import { captureLoadingAnimation } from "../game/loadingAnimation";
-import { appendToArmorInventory, countGameHandlers, createMarketSlots } from "../game/market";
-import { readArmorInventory } from "../game/pageData";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { TK } from "../config/StorageKeys";
-import { findArmorSlots } from "../game/marketPage";
+import type { GetText } from "../core/feature/GetText";
+import { createInventoryLoading } from "../features/market/sellLoading";
 import { applyStoredLocks, findSellableSlots, toggleLockedVisibility, toggleSelectedLock } from "../features/market/sellLocks";
-import { armorIdFromSlotData, parseSellMaxItems, pruneLockOverrides, readSellPresets, storeSellPresets } from "../features/market/sellPresets";
+import { readSellPresets, storeSellPresets } from "../features/market/sellPresets";
 import { drawSellTable } from "../features/market/sellTable";
 
 // The data-d of an armor slot; only the fields this module reads. The carac fields are addressed by a name built at runtime ('carac' + class),
@@ -30,70 +27,10 @@ type ArmorSlotData = { id_equip: string; subtype: number } & Record<string, unkn
 
 export class Shop {
 
-    /**
-     * Items the amount to load is compared with. The market sends every
-     * mythic item with the page (hundreds on an old account) and pages only
-     * the others, 100 at a time; mythics are never sold here, so counting
-     * them would end the loading before it starts. Locked items count: the
-     * amount is the size of the inventory to load, not what is left to sell.
-     */
-    static countLoadedItems(): number
-    {
-        return $('#player-inventory.armor .slot:not(.empty):not(.mythic)').length;
-    }
-
-    /**
-     * Whether the market loads the next page when its list is scrolled down.
-     * The game's shop.js registers that handler after it has built its bulk
-     * sell buttons, and throws there when the button text is missing in the
-     * player's language (Hentai Heroes in French): the page then has no
-     * handler at all. True when it cannot be told, so that no page is
-     * requested twice.
-     */
-    static marketLoadsOnScroll(): boolean
-    {
-        const list = document.querySelector('#player-inventory.armor');
-        if (!list) return true;
-        const handlers = countGameHandlers(list, 'scroll');
-        return handlers === null || handlers > 0;
-    }
-
-    /** The id the next inventory page is asked with: the last item of the current one. */
-    static lastArmorId(items: unknown): string | null
-    {
-        const last = Array.isArray(items) ? items[items.length - 1] as { id_member_armor?: string | number } | undefined : undefined;
-        return last?.id_member_armor ? String(last.id_member_armor) : null;
-    }
-
-    /**
-     * Load one inventory page the way the game's own scroll handler does:
-     * same request, same slot markup, both lists of the page.
-     */
-    static requestArmorPage(cursor: string, onPage: (nextCursor: string) => void): void
-    {
-        const ajax = getHHAjax();
-        const slots = ajax ? createMarketSlots() : null;
-        if (!ajax || !slots)
-        {
-            logHHAuto('The market offers no way to load the next items.');
-            return;
-        }
-        ajax({ action: 'market_get_armor', id_member_armor: cursor }, (data: { items?: unknown[] }) => {
-            const next = Shop.lastArmorId(data?.items);
-            if (next === null) return;
-            const items = data.items as unknown[];
-            const html = items.map(item => slots.buildItemHtml(item)).join('');
-            const lists = $('#player-inventory-armor, #player-inventory.armor');
-            lists.find('.empty').remove();
-            lists.append(html);
-            appendToArmorInventory(items);
-            onPage(next);
-        });
-    }
-
     static moduleShopActions()
     {
-        const drawTable = () => drawSellTable((id) => getTextForUI(id, "elementText"));
+        const getText: GetText = (id) => getTextForUI(id, "elementText");
+        const drawTable = () => drawSellTable(getText);
         appendMenuSell();
 
         /**
@@ -112,19 +49,6 @@ export class Shop {
             }
         }
     
-        let menuSellStop = false;
-        var allLoaded = false;
-        let menuSellMaxItems = Number.POSITIVE_INFINITY;
-        // Answers to market_get_armor so far, and whether the last request
-        // for a page got none (see fetchAllArmorItems).
-        let armorPagesAnswered = 0;
-        let loadStalled = false;
-        let loadRun = 0;
-        let fetchStarted = false;
-        // Only used when the market does not load on scroll itself.
-        let armorCursor = Shop.lastArmorId(readArmorInventory());
-        //ugly hack
-        const loadingAnimation = captureLoadingAnimation();
         function appendMenuSell()
         {
             const menuID = "SellDialog"
@@ -134,7 +58,8 @@ export class Shop {
                 {
                     try
                     {
-                        $(document).off('ajaxComplete',checkAjaxComplete);
+                        // The ajaxComplete listener of the removed dialog stays
+                        // bound: it ends a loading that is still running.
                         for (const menu of ["menuSell", "menuSellLock", "menuSellMaskLocked"])
                         {
                             const GMMenuID = GM_registerMenuCommand(getTextForUI(menu,"elementText"), function(){});
@@ -199,6 +124,7 @@ export class Shop {
             +  '</div>'
             + '<menu> <label style="margin-left:800px" class="myButton" id="menuSellCancel">'+getTextForUI("OptionCancel","elementText")+'</label></menu></form></dialog>'
     
+            const loading = createInventoryLoading(getText);
             initMenuSell();
             initMenuSellLock();
             initMenuSellMaskLocked();
@@ -206,7 +132,7 @@ export class Shop {
             GM_registerMenuCommand(getTextForUI("menuSell","elementText"), displayMenuSell);
             GM_registerMenuCommand(getTextForUI("menuSellLock","elementText"), toggleSelectedLock);
             GM_registerMenuCommand(getTextForUI("menuSellMaskLocked","elementText"), toggleLockedVisibility);
-            $(document).on('ajaxComplete',checkAjaxComplete);
+            $(document).on('ajaxComplete', loading.onInventoryAnswer);
     
             function initMenuSell()
             {
@@ -228,12 +154,12 @@ export class Shop {
                 $("#SellDialogClose").on("click", closeSellDialog);
                 $("#menuSellStop").on("click", function(){
                     this.style.display = "none";
-                    menuSellStop = true;
+                    loading.stop();
                 });
-    
-                $("#menuSellLoad").on("click", startLoading);
+
+                $("#menuSellLoad").on("click", loading.start);
                 $("#menuSellMaxItems").on("keydown", function(e){
-                    if (e.key === "Enter") { e.preventDefault(); startLoading(); }
+                    if (e.key === "Enter") { e.preventDefault(); loading.start(); }
                 });
                 $("#menuSellNumber").on("keydown", function(e){
                     if (e.key === "Enter") e.preventDefault();
@@ -280,31 +206,6 @@ export class Shop {
                 (<HTMLInputElement>document.getElementById("menuSellMaxItems")).focus();
             }
 
-            function startLoading()
-            {
-                const field = <HTMLInputElement>document.getElementById("menuSellMaxItems");
-                const max = parseSellMaxItems(field.value);
-                if (max === null || fetchStarted)
-                {
-                    field.focus();
-                    return;
-                }
-                const prefs = readSellPresets();
-                prefs.maxItems = field.value.trim();
-                storeSellPresets(prefs);
-                menuSellMaxItems = max;
-                logHHAuto(`Going to load ${menuSellMaxItems} items`);
-                $("#menuSellStop").css("display","block");
-                $("#menuSellHide").css("display","none");
-
-                menuSellStop = false;
-                loadStalled = false;
-                loadRun++;
-                fetchStarted = true;
-                loadingAnimation.mute();
-                fetchAllArmorItems();
-            }
-    
             function initMenuSellMaskLocked()
             {
                 $('#player-inventory.armor').append(menuSellMaskLocked);
@@ -318,104 +219,6 @@ export class Shop {
             }
         }
     
-        function checkAjaxComplete(event: JQuery.TriggeredEvent, request: JQuery.jqXHR, settings: JQuery.AjaxSettings){
-            const sentData = typeof settings.data === 'string' ? settings.data : '';
-            const match = sentData.match(/action=market_get_armor&id_member_armor=(\d+)/);
-            if (match === null) return;
-            allLoaded = request.responseJSON.items.length === 0 && request.responseJSON.success; // No more to load
-            armorPagesAnswered++;
-            applyStoredLocks();
-            if (fetchStarted)
-            {
-                setTimeout(fetchAllArmorItems, randomInterval(800,1600));
-            }
-        }
-    
-        function fetchAllArmorItems()
-        {
-          try {
-            const oldCount = Shop.countLoadedItems();
-            $("#menuSellCurrentCount").html(findSellableSlots().length +'');
-            if (allLoaded) {
-                logHHAuto(`No more items to load, currently: ${oldCount}/${menuSellMaxItems}`);
-            }else if (loadStalled) {
-                logHHAuto(`The market loaded no more items, currently: ${oldCount}/${menuSellMaxItems}`);
-            }else{
-                logHHAuto(`Loading items, currently: ${oldCount}/${menuSellMaxItems}`);
-            }
-            const scroll = $("#player-inventory.armor")[0];
-            const SellDialog = <HTMLDialogElement>document.getElementById("SellDialog");
-            if (menuSellStop || allLoaded || loadStalled || oldCount >= menuSellMaxItems || !SellDialog.open)
-            {
-                $("#menuSellStop").css("display","none");
-                loadingAnimation.restore();
-                fetchStarted = false;
-                scroll.scrollTop = 0;
-                if (allLoaded)
-                {
-                    // The whole inventory is on the page: exceptions of sold
-                    // items can go.
-                    const prefs = readSellPresets();
-                    const ids: string[] = [];
-                    findArmorSlots().each(function(){ const id = armorIdFromSlotData(this.getAttribute('data-d') || ''); if (id !== null) ids.push(id); });
-                    const pruned = pruneLockOverrides(prefs.lockOverrides, ids);
-                    if (Object.keys(pruned).length !== Object.keys(prefs.lockOverrides).length)
-                    {
-                        prefs.lockOverrides = pruned;
-                        storeSellPresets(prefs);
-                    }
-                }
-                if (SellDialog.open)
-                {
-                    $("#menuSellHide").css("display","block");
-                    drawTable();
-                }
-                else
-                {
-                    logHHAuto('Sell Dialog closed, stopping');
-                }
-                return;
-            }
-            // The market loads the next page from its own scroll handler,
-            // and only when the list is scrolled to the bottom. Setting
-            // scrollTop fires that event only when the value changes: a list
-            // too short to scroll -- few items left after a sale, or the
-            // locked ones masked -- or one already at the bottom gets no
-            // event, and loading stopped there. Then the event is sent here;
-            // when scrollTop does change, the browser sends it, and sending it
-            // as well would load the same page twice.
-            const bottom = scroll.scrollHeight-scroll.offsetHeight;
-            if (!Shop.marketLoadsOnScroll())
-            {
-                if (armorCursor !== null) Shop.requestArmorPage(armorCursor, next => { armorCursor = next; });
-            }
-            else if (Math.round(scroll.scrollTop) === Math.round(bottom))
-            {
-                $(scroll).trigger('scroll');
-            }
-            else
-            {
-                scroll.scrollTop = bottom;
-            }
-            // No answer from the market at all: end the loading with what is
-            // on the page instead of waiting with the Stop button forever.
-            const answeredBefore = armorPagesAnswered;
-            const run = loadRun;
-            setTimeout(function(){
-                if (fetchStarted && run === loadRun && armorPagesAnswered === answeredBefore)
-                {
-                    loadStalled = true;
-                    fetchAllArmorItems();
-                }
-            }, 8000);
-          } catch (err) {
-                logHHAuto('Error during armor item fetch, restoring animations: ' + err);
-                loadingAnimation.restore();
-                fetchStarted = false;
-                $("#menuSellStop").css("display","none");
-          }
-        }
-
         function sellArmorEnded() {
             $("#menuSellHide").css("display","block");
             // Re-enable autoLoop. The next tick is triggered by the

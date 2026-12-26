@@ -475,8 +475,8 @@ export class EquipmentGear {
      * the rest come from `market_get_armor`, which takes the last id seen.
      *
      * The response is `{items: [...], success: true}` with an empty `items`
-     * marking the end of the list -- the same contract Shop.ts's
-     * `checkAjaxComplete` already relies on. Anything else aborts loudly:
+     * marking the end of the list -- the same contract
+     * `onInventoryAnswer` (features/market/sellLoading.ts) relies on. Anything else aborts loudly:
      * an optimiser that silently sees a third of the inventory would
      * quietly equip the wrong items.
      */

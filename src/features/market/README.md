@@ -13,13 +13,14 @@ books for money.
 | `sellPresets.ts` | the amounts and locks of the sell dialog: reading, storing, the rules |
 | `sellLocks.ts` | the locks on the inventory slots, Lock, Mask, the sellable slots |
 | `sellTable.ts` | the table of the sell dialog and what a click in it does |
+| `sellLoading.ts` | the loading of the inventory for the sell dialog |
 | `ui.ts` | the two rows of the status panel |
 | `feature.ts` | the manifest |
 
 The offer of the shop and the owned boosters are in
 `mechanics/boosterInventory.ts`, the readers of the page in
-`game/marketPage.ts`, the requests in `game/market.ts`. The sell dialog, the
-loading of the inventory for it and the sale are in `Module/Shop.ts`.
+`game/marketPage.ts`, the requests in `game/market.ts`. The sell dialog and the
+sale are in `Module/Shop.ts`.
 
 ## Rules
 
@@ -52,6 +53,15 @@ Purchases:
   money reserve of the books, buying one gift that of the gifts.
 - The level at the last visit set to 0 asks for a new visit: without a stored
   offer, after an error, and when buying a whole shelf leaves it empty.
+
+Loading for the sell dialog:
+
+- The amount counts the loaded pieces, locked ones included, mythic ones not.
+- The next page follows 0.8 to 1.6 s after an answer.
+- After 8 s without an answer the loading ends with what is on the page.
+- A page is asked for by scrolling the list to its end or, at the end already,
+  by sending the scroll event, never both.
+- The script sends its own request only when the game has no scroll handler.
 
 Locks of the sell dialog:
 
