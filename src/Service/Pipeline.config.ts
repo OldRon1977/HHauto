@@ -26,7 +26,7 @@ import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
-import { GenericBattle } from "../Module/GenericBattle";
+import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
 import { troll } from "../features/troll/feature";
@@ -535,30 +535,6 @@ const handlePlaceOfPower: HandlerConfig = {
   }],
 };
 
-/**
- * Battle-result pages handled by handleGenericBattle (GenericBattle.doBattle).
- * On these pages the post-fight reward popup must be parsed
- * (mechanics/trollRewards.ts) so girl/raid shard progress is written
- * back to storage. handleTrollBattle runs earlier in the pipeline and must yield
- * these pages -- otherwise takeFightStep() navigates away ("Navigating to chosen
- * Troll") before the reward is read, the raid girl's shard count never reaches
- * 100, and chooseRaid never forgets the choice: an endless troll fight loop on
- * an already-won raid girl (issue #1740).
- */
-function isGenericBattleResultPage(currentPage: string): boolean {
-  const battlePages = [
-    ConfigHelper.getHHScriptVars('pagesIDLeagueBattle'),
-    ConfigHelper.getHHScriptVars('pagesIDTrollBattle'),
-    ConfigHelper.getHHScriptVars('pagesIDSeasonBattle'),
-    // pvp-arena: the page the game shows season fights on since July 2026.
-    ConfigHelper.getHHScriptVars('pagesIDPvpArena'),
-    ConfigHelper.getHHScriptVars('pagesIDPentaDrillBattle'),
-    ConfigHelper.getHHScriptVars('pagesIDPantheonBattle'),
-    ConfigHelper.getHHScriptVars('pagesIDLabyrinthBattle'),
-  ];
-  return battlePages.includes(currentPage);
-}
-
 const handleGenericBattle: HandlerConfig = {
   name: 'handleGenericBattle',
   minIntervalMs: 2_000,
@@ -568,14 +544,14 @@ const handleGenericBattle: HandlerConfig = {
     if (ctx.busy) return false;
     if (!ctx.canCollectCompetitionActive) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    return isGenericBattleResultPage(ctx.currentPage);
+    return isBattlePage(ctx.currentPage);
   },
   steps: [{
     name: 'doBattle',
     fn: async (ctx) => {
       try {
         ctx.busy = true;
-        GenericBattle.doBattle();
+        leaveBattlePage(ctx.currentPage);
         return { ok: true };
       } catch (err) {
         return { ok: false, reason: String(err), retryable: true };
@@ -584,7 +560,9 @@ const handleGenericBattle: HandlerConfig = {
   }],
 };
 
-const handleTrollBattle = fromFeature(troll.block, (ctx) => !isGenericBattleResultPage(ctx.currentPage));
+// Comes before handleGenericBattle and has to leave it the pages after a fight
+// (app/battlePages.ts, #1740).
+const handleTrollBattle = fromFeature(troll.block, (ctx) => !isBattlePage(ctx.currentPage));
 
 const handlePachinko: HandlerConfig = {
   name: 'handlePachinko',
@@ -753,7 +731,7 @@ const handleQuest: HandlerConfig = {
             // 'false' made it a one-shot, and a fight that did not happen
             // (no energy, a target that could not be resolved) left the quest
             // waiting on a battle nobody would start again. The flag is
-            // cleared by GenericBattle once the fight has been fought.
+            // cleared on the battle page once the fight has been fought.
             if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) !== 'true') {
               ctx.busy = await troll.takeFightStep();
             }

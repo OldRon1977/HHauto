@@ -4,7 +4,7 @@ import { defineFeature } from "../../core/feature/defineFeature";
 import { checkTimer } from "../../core/timers/timers";
 import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { isPantheonDailyGoal } from "../../mechanics/pantheonDailyGoal";
-import { fightOrWait } from "./act";
+import { fightOrWait, returnToPantheon } from "./act";
 import { isTimeToFight } from "./decide";
 import { readFightConditions } from "./read";
 import { pantheonEnabled } from "./state";
@@ -24,5 +24,6 @@ export const pantheon = defineFeature({
             && (checkTimer("nextPantheonTime") || isTimeToFight(readFightConditions())),
         execute: fightOrWait,
     },
+    leaveBattlePage: returnToPantheon,
     renderStatusRows: renderStatusRow,
 });

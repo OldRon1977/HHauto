@@ -30,7 +30,7 @@ function loadPage() {
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const { applySlotHold } = require("../../../src/Service/BlockPipeline") as typeof import("../../../src/Service/BlockPipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
-    const { GenericBattle } = require("../../../src/Module/GenericBattle") as typeof import("../../../src/Module/GenericBattle");
+    const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
     const { ParanoiaService } = require("../../../src/Service/ParanoiaService") as typeof import("../../../src/Service/ParanoiaService");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
@@ -47,7 +47,7 @@ function loadPage() {
             const held = applySlotHold(result, context.busy, isLoopHeld());
             return { isOk: result.ok, isHeld: held.ok && held.repeat === true, isIdle: context.busy === false };
         },
-        leaveBattle: () => GenericBattle.doBattle(),
+        leaveBattle: () => leaveBattlePage("league-battle"),
         planSpendings: () => ParanoiaService.setParanoiaSpendings(),
         setAutoLoopKick,
         /** Seconds until the next look. */

@@ -37,13 +37,13 @@ function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
     const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
-    const { GenericBattle } = require("../../src/Module/GenericBattle") as typeof import("../../src/Module/GenericBattle");
+    const { leaveBattlePage } = require("../../src/app/battlePages") as typeof import("../../src/app/battlePages");
     const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
     const { Booster } = require("../../src/Module/Booster") as typeof import("../../src/Module/Booster");
     const { isPostInFlight } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     registerEventKinds();
     return {
-        leaveBattle: () => GenericBattle.doBattle(),
+        leaveBattle: () => leaveBattlePage("troll-battle"),
         fight: troll.takeFightStep,
         listen: () => Booster.collectBoostersFromAjaxResponses(),
         isPostInFlight,

@@ -118,6 +118,16 @@ Files: `feature.ts`
 
 Stored values: none
 
+## labyrinth
+
+Walks through the labyrinth and fights there.
+
+Files: `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoLabyrinth` | setting |
+
 ## league
 
 Fights in the league, shows the chances against the opponents and sorts and filters their list.
@@ -338,7 +348,7 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 Chooses the troll to fight, for an event, a love raid, a quest or by the player's choice, and fights it.
 
-Files: `block.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
+Files: `afterFight.ts`, `block.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |

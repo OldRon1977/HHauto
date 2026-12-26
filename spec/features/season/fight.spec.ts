@@ -28,7 +28,8 @@ function loadPage() {
     const { applySlotHold } = require("../../../src/Service/BlockPipeline") as typeof import("../../../src/Service/BlockPipeline");
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
-    const { GenericBattle } = require("../../../src/Module/GenericBattle") as typeof import("../../../src/Module/GenericBattle");
+    const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
+    const { getPage } = require("../../../src/game/PageHelper") as typeof import("../../../src/game/PageHelper");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const block = pipeline.find(({ name }) => name === "handleSeason")!;
     /** Runs something that pauses between the opponents. */
@@ -50,7 +51,7 @@ function loadPage() {
         },
         showPreview: (lastActionPerformed: string) =>
             settle(handlePageSpecific(makeContext({ currentPage: "season_arena", lastActionPerformed }))),
-        leaveBattle: () => GenericBattle.doBattle(),
+        leaveBattle: () => leaveBattlePage(getPage()),
         /** Whole seconds until the next look; a run itself takes up to 0.1 s. */
         readWait: () => Math.round((timers.getTimer("nextSeasonTime") - Date.now()) / 1000),
         /** The row of the status panel about the fights. */

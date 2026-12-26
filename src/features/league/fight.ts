@@ -182,7 +182,7 @@ function fightOnLeaderboard(): void {
 function takeFightStep(): void {
     try {
         const currentPage = getPage();
-        // On the battle page GenericBattle handles the result.
+        // The battle page belongs to handleGenericBattle.
         if (currentPage === page("pagesIDLeagueBattle")) return;
         if (currentPage === page("pagesIDLeaderboard")) {
             fightOnLeaderboard();

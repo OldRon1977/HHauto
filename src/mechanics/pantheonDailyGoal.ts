@@ -1,8 +1,8 @@
 // pantheonDailyGoal.ts
 //
 // The daily goal for pantheon fights: while one is open, the Pantheon is fought
-// for it. Pantheon, GenericBattle, InfoService and the pipeline ask for it, so
-// it stands here and not in the daily goals feature, which only fills the list.
+// for it. The pantheon asks for it, so it stands here and not in the daily goals
+// feature, which only fills the list.
 //
 // Declares the switch and the list. config/HHStoredVars.ts loads this file,
 // so that they are registered whoever else imports it.

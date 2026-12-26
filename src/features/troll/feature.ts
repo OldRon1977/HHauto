@@ -1,6 +1,7 @@
 // feature.ts -- manifest of the troll fights. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
+import { leaveBattlePage } from "./afterFight";
 import { fightOrRest, isFightReady, RECHECK_MS } from "./block";
 import { takeFightStep } from "./fight";
 import { renderStatusRows } from "./ui";
@@ -20,5 +21,6 @@ export const troll = defineFeature({
         execute: fightOrRest,
     },
     takeFightStep,
+    leaveBattlePage,
     renderStatusRows,
 });

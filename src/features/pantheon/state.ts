@@ -4,7 +4,7 @@ import { defineState } from "../../core/state/defineState";
 import { booleanType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
 
-/** GenericBattle and ParanoiaService read it by its key. */
+/** ParanoiaService reads it by its key. */
 export const pantheonEnabled = defineState({
     key: "Setting_autoPantheon",
     kind: "setting",

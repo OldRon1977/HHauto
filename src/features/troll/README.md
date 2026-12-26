@@ -10,6 +10,7 @@ Chooses the troll to fight and fights it.
 | `decide.ts` | whether to fight now |
 | `target.ts` | which troll to fight |
 | `fight.ts` | the way to the troll and the fight on its page |
+| `afterFight.ts` | the way back from the battle page |
 | `ui.ts` | the status rows |
 | `feature.ts` | the manifest; the quest fights through its `takeFightStep` |
 
@@ -34,7 +35,8 @@ run going on it has to reach the run threshold as well.
 Rules around it:
 
 - The pages after a battle belong to `handleGenericBattle`, which reads the
-  reward; that condition is in `Service/Pipeline.config.ts` (#1740).
+  reward; that condition is in `Service/Pipeline.config.ts`, the list of the
+  pages in `app/battlePages.ts` (#1740).
 - While the quest saves fight energy, the step switches troll battles off
   instead of fighting for them.
 - Without a fight the block does not start. It ends a run and marks whether only
@@ -81,6 +83,15 @@ On the page of the troll, the first of these that applies:
 - An emptied field for the missing shards means no x10 or x50.
 - Without a button for the fight the switch for troll battles goes off, and that
   of the quest as well when it needs a battle.
+
+## After the fight
+
+- A fight against the last open troll is the battle the quest was waiting for.
+- While an event or mythic girl is wanted, the script waits for the reward and
+  goes on from there (`mechanics/trollRewards.ts`).
+- With a raid at this troll the reward is read too, but the script goes back to
+  the troll after 2 to 4 seconds, whether the reward has shown by then or not.
+- Otherwise it goes back to the troll, or home when the address names none.
 
 ## Girls left
 

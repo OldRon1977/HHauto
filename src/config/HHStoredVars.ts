@@ -276,10 +276,6 @@ defineState({
 });
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
-defineState({
-    key: SK.autoLabyrinth, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextLabyrinthTime') },
-});
 defineState({ key: SK.autoLabySweep, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoLabyCustomTeamBuilder, kind: "setting", type: booleanType, default: false, menu: {} });
 // Retired "Hard mode" switch, replaced by the "Most red" path. Registered

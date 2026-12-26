@@ -18,8 +18,8 @@ The selectors are in `game/pentaDrillPage.ts`; when to fight is
 `nextPentaDrillTime` runs until the next drill.
 
 - A fight takes three pages, one per run of the block: the arena, the
-  opponent's pre-battle page, and the battle. `Module/GenericBattle.ts` leads
-  back to the arena after it, after "PD Delay" seconds and up to 3 more.
+  opponent's pre-battle page, and the battle. After it `handleGenericBattle`
+  leads back to the arena, after "PD Delay" seconds and up to 3 more.
 - The script fights the opponent with the lowest total power.
 - With a run threshold the script saves drills up to it and then fights down to
   the threshold.

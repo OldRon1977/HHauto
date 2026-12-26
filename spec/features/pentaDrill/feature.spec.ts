@@ -24,7 +24,7 @@ function loadPage() {
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
-    const { GenericBattle } = require("../../../src/Module/GenericBattle") as typeof import("../../../src/Module/GenericBattle");
+    const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const useBlock = (id: string) => {
         const block = pipeline.find(({ name }) => name === id)!;
@@ -41,7 +41,7 @@ function loadPage() {
         fight: useBlock("handlePentaDrill"),
         collect: useBlock("handlePentaDrillCollect"),
         handlePage: (currentPage: string) => handlePageSpecific(makeContext({ currentPage })),
-        leaveBattle: () => GenericBattle.doBattle(),
+        leaveBattle: () => leaveBattlePage("penta-drill-battle"),
         /** The rows of the status panel that are about the penta drill. */
         renderRows: () => {
             $("#pInfo").remove();

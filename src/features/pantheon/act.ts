@@ -9,7 +9,7 @@ import { getPage } from "../../game/PageHelper";
 import { gotoPage } from "../../game/PageNavigationService";
 import { findFightButton, readChosenTempleId, readNextTempleId } from "../../game/pantheonPage";
 import { waitForEnergy } from "../../mechanics/energyTimer";
-import { incrementPantheonDailyGoal } from "../../mechanics/pantheonDailyGoal";
+import { incrementPantheonDailyGoal, isPantheonDailyGoal } from "../../mechanics/pantheonDailyGoal";
 import { isTimeToFight } from "./decide";
 import { readFightConditions } from "./read";
 import { isRunOngoing, pantheonEnabled, worshipRunThreshold } from "./state";
@@ -59,6 +59,12 @@ function fight(): void {
         logHHAuto("Switching to pantheon screen.");
         gotoPage(ConfigHelper.getHHScriptVars("pagesIDPantheon"));
     }
+}
+
+export function returnToPantheon(): void {
+    if (!pantheonEnabled.read() && !isPantheonDailyGoal()) return;
+    logHHAuto("Go back to Pantheon arena after Pantheon temple.");
+    gotoPage(ConfigHelper.getHHScriptVars("pagesIDPantheon"), {}, randomInterval(2000, 4000));
 }
 
 /** Returns whether the script is busy: it is on its way to a fight. */

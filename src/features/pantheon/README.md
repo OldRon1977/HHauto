@@ -14,8 +14,8 @@ Fights the temples of the pantheon while there is worship to spend.
 `nextPantheonTime` runs until the next point of worship.
 
 - A fight takes three pages, one per run of the block: the pantheon, the
-  temple's pre-battle page, and the battle. `Module/GenericBattle.ts` leads back
-  to the pantheon after it.
+  temple's pre-battle page, and the battle. After it `handleGenericBattle` leads
+  back to the pantheon, unless the switch is off and no daily goal is open.
 - With a run threshold the script saves worship up to it and then fights down
   to the threshold.
 - A daily goal is fought for while the switch is off, and without a booster.
