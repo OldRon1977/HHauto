@@ -66,14 +66,6 @@ export const SK = {
     autoLabyDifficultyIndex: "Setting_autoLabyDifficultyIndex",
     autoLabyCustomTeamBuilder: "Setting_autoLabyCustomTeamBuilder",
 
-    // Place of Power
-    autoPowerPlaces: "Setting_autoPowerPlaces",
-    autoPowerPlacesAll: "Setting_autoPowerPlacesAll",
-    autoPowerPlacesIndexFilter: "Setting_autoPowerPlacesIndexFilter",
-    autoPowerPlacesInverted: "Setting_autoPowerPlacesInverted",
-    autoPowerPlacesPrecision: "Setting_autoPowerPlacesPrecision",
-    autoPowerPlacesWaitMax: "Setting_autoPowerPlacesWaitMax",
-
     // Shop / Market
     autoAff: "Setting_autoAff",
     autoAffW: "Setting_autoAffW",
@@ -127,7 +119,6 @@ export const SK = {
     autoAdsClick: "Setting_autoAdsClick",
     mousePause: "Setting_mousePause",
     mousePauseTimeout: "Setting_mousePauseTimeout",
-    compactPowerPlace: "Setting_compactPowerPlace",
     saveDefaults: "Setting_saveDefaults",
     pipelineDiagnose: "Setting_pipelineDiagnose",  // [PIPE] verbose diagnostic logging toggle
 
@@ -224,13 +215,6 @@ export const TK = {
 
     // League
     LeagueOpponentList: "Temp_LeagueOpponentList",
-
-    // Place of Power
-    PopToStart: "Temp_PopToStart",
-    PopTargeted: "Temp_PopTargeted",
-    PopUnableToStart: "Temp_PopUnableToStart",
-    Totalpops: "Temp_Totalpops",
-    currentlyAvailablePops: "Temp_currentlyAvailablePops",
 
     // Paranoia
     NextSwitch: "Temp_NextSwitch",

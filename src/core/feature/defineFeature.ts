@@ -86,6 +86,8 @@ export interface FeatureDeclaration {
     leaveBattlePage?: () => void;
     /** Further rows of the status panel as HTML, "" for none. */
     renderStatusRows?: (getText: GetText) => string;
+    /** Runs before a paranoia rest begins. */
+    beforeRest?: () => void;
     /** Runs once per page load, on the pages the styles are for. */
     addStyles?: () => void;
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */

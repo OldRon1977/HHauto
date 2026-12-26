@@ -56,7 +56,7 @@ import { HaremGirl } from "../Module/harem/HaremGirl";
 import { Labyrinth } from "../Module/Labyrinth";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
-import { PlaceOfPower } from "../Module/PlaceOfPower";
+import { placeOfPower } from "../features/placeOfPower/feature";
 import { Shop } from "../Module/Shop";
 import { TeamModule } from "../Module/TeamModule";
 import { updateHaremSize } from "../mechanics/haremSize";
@@ -263,7 +263,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"):
-            PlaceOfPower.moduleDisplayPopID();
+            placeOfPower.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDDailyGoals"):
         case ConfigHelper.getHHScriptVars("pagesIDMissions"):

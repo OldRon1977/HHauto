@@ -5,12 +5,15 @@
 // module detects which PoPs are currently active, navigates to them, and
 // collects available rewards on a timed schedule.
 //
-// Used by: Service/AutoLoopPageHandlers.ts, Service/ParanoiaService.ts, Service/Pipeline.config.ts, Service/StartService.ts
+// The stored values, the choice of girls and the display are in
+// features/placeOfPower.
+//
+// Used by: Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage, getPopFallbackIndex } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredValue, getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
@@ -29,17 +32,26 @@ import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { TK } from "../config/StorageKeys";
+import { debugEnabled } from "../core/log/debugMode";
+import { readPowerNeededText, readSelectableGirls } from "../game/placeOfPowerPage";
+import { chooseGirls, isStayTooLong, parsePowerNeeded, scoreTeam } from "../features/placeOfPower/decide";
+import {
+    allPlacesEnabled,
+    availablePlaces,
+    forgetStartList,
+    invertedOrderEnabled,
+    placeCount,
+    placeFilter,
+    placesToStart,
+    placesUnableToStart,
+    powerPlacesEnabled,
+    precisionEnabled,
+    targetedPlace,
+    waitForLastEnabled,
+} from "../features/placeOfPower/state";
 
 export class PlaceOfPower {
-    static moduleDisplayPopID()
-    {
-        if ($('.HHPopIDs').length  > 0) {return}
-        $('div.pop_list div[pop_id]').each(function() {
-            $(this).prepend('<div class="HHPopIDs">'+$(this).attr('pop_id')+'</div>');
-        });
-    }
-
     static isEnabled() {
         // Standing on the Place of Power page is not an unlock condition, it
         // is a "do not strand here" clause: a run that navigated there has
@@ -50,111 +62,23 @@ export class PlaceOfPower {
     }
 
     static isActivated() {
-        return PlaceOfPower.isEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.autoPowerPlaces) === "true";
+        return PlaceOfPower.isEnabled() && powerPlacesEnabled.read();
     }
 
-    static styles(){
-        if(getStoredValue(HHStoredVarPrefixKey+SK.compactPowerPlace) === "true")
-        {
-            const popPagePath = '#pop #pop_info .pop_list';
-            const popBtnPath = popPagePath +' .pop-action-btn';
-            const popContainerPath = popPagePath + ' .pop_list_scrolling_area .pop_thumb_container';
-        
-            const popButtonStyles = function()
-            {
-                GM_addStyle( popBtnPath + ' .pop-auto-assign-all, ' + popBtnPath + ' .pop-claim-all {'
-                    + 'min-width: auto !important;'
-                    + 'height: 26px;'
-                    + 'flex-direction: inherit;'
-                    + 'column-gap: 12px;'
-                    + 'display: inline-flex;'
-                +'}');
-        
-                GM_addStyle( popBtnPath + ' .battle-action-button .action-cost {'
-                    + 'width:auto;'
-                +'}');
-        
-                GM_addStyle(popBtnPath + ' .pop-claim-all .action-cost {'
-                    + 'display: flex;'
-                +'}');
-        
-                GM_addStyle(popBtnPath + ' .pop-claim-all .action-cost .hc-cost {'
-                    + 'display: flex;'
-                    + 'align-items: center;'
-                +'}');
-            }
-        
-            const popStyles = function()
-            {
-                GM_addStyle(popContainerPath + ' {'
-                    + 'margin:2px;'
-                    + 'width: 135px;'
-                    + 'min-height: 130px;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb > button {'
-                    + 'width: 128px;'
-                    + 'height: 25px;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb > .pop_thumb_title {'
-                    + 'display: none;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb_expanded,' + popContainerPath + ' .pop_thumb_active {'
-                    + 'height: 130px;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb img {'
-                    + 'width: 100%;'
-                    + 'height: auto;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb > .pop_thumb_progress_bar {'
-                    + 'width: 128px;'
-                    + 'height: 30px;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb > .pop_thumb_space {'
-                    + 'height: 30px;'
-                +'}');
-        
-                GM_addStyle(popContainerPath + ' .pop_thumb > .pop_thumb_progress_bar .hh_bar > .backbar {'
-                    + 'width: 123px !important;'
-                +'}');
-            }
-            popButtonStyles();
-            popStyles();
-        }
-    }
     static addPopToUnableToStart(popIndex: any, message: string){
-        var popUnableToStart = getStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart) ?? "";
+        const popUnableToStart = placesUnableToStart.read() ?? [];
         logHHAuto(message);
-        if (popUnableToStart === "")
-        {
-            setStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart, String(popIndex));
-        }
-        else
-        {
-            setStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart, popUnableToStart+";"+String(popIndex));
-        }
-    }
-    static cleanTempPopToStart()
-    {
-        deleteStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart);
-        deleteStoredValue(HHStoredVarPrefixKey+TK.PopToStart);
+        placesUnableToStart.write([...popUnableToStart, String(popIndex)]);
     }
     static removePopFromPopToStart(index: number | string)
     {
-        const popToStart: number[] = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
-        // Coerce both sides to Number for the comparison: the storage round-
-        // trip can turn the index into a string when callers pass through
-        // setStoredValue/getStoredValue, while popToStart is JSON-parsed
-        // back to numbers. Strict-equality across the mixed types would
-        // never match and the entry would never be removed.
+        const popToStart = placesToStart.read() ?? [];
+        // Coerce to Number: callers pass the index as a string, popToStart
+        // holds numbers. Strict equality across the mixed types would never
+        // match and the entry would never be removed.
         const indexNum = Number(index);
         const newPopToStart = popToStart.filter(p => p !== indexNum);
-        setStoredValue(HHStoredVarPrefixKey + TK.PopToStart, JSON.stringify(newPopToStart));
+        placesToStart.write(newPopToStart);
     }
 
     static async collectAndUpdate()
@@ -183,10 +107,10 @@ export class PlaceOfPower {
             setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
             logHHAuto("setting autoloop to false");
 
-            setStoredValue(HHStoredVarPrefixKey+TK.Totalpops, $("div.pop_list div[pop_id]").length); //Count how many different POPs there are and store them locally
-            logHHAuto("totalpops : "+getStoredValue(HHStoredVarPrefixKey+TK.Totalpops));
+            placeCount.write($("div.pop_list div[pop_id]").length); //Count how many different POPs there are and store them locally
+            logHHAuto("totalpops : "+placeCount.read());
             var newFilter="";
-            if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesInverted) === "true")
+            if (invertedOrderEnabled.read())
             {
                 // starting from last one.
                 $("div.pop_list div[pop_id]").each(function(){newFilter=';'+$(this).attr('pop_id')+newFilter;});
@@ -195,11 +119,11 @@ export class PlaceOfPower {
             {
                 $("div.pop_list div[pop_id]").each(function(){newFilter=newFilter+';'+$(this).attr('pop_id');});
             }
-            if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesAll) === "true")
+            if (allPlacesEnabled.read())
             {
-                setStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesIndexFilter, newFilter.substring(1));
+                placeFilter.write(newFilter.substring(1).split(";"));
             }
-            setStoredValue(HHStoredVarPrefixKey+TK.currentlyAvailablePops,newFilter.substring(1))
+            availablePlaces.write(newFilter.substring(1).split(";"));
             //collect all
             const buttonClaimQuery = "button[rel='pop_thumb_claim'].purple_button_L:visible";
             if ($(buttonClaimQuery).length >0)
@@ -262,10 +186,8 @@ export class PlaceOfPower {
 
 
 
-            const filteredPopsStr = getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesIndexFilter);
-            var filteredPops = filteredPopsStr ? filteredPopsStr.split(";") : [];
-            const popUnableToStartStr = getStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart);
-            var popUnableToStart = popUnableToStartStr ? popUnableToStartStr.split(";") : [];
+            var filteredPops = placeFilter.read();
+            var popUnableToStart = placesUnableToStart.read() ?? [];
             var PopToStart:number[]=[];
             $("div.pop_thumb[status='pending_reward']").each(function()
                                                             {
@@ -292,7 +214,7 @@ export class PlaceOfPower {
             popListRemaining.each(function() {
                 const $elem=$(this);
                 currIndex = $elem.parents('.pop_thumb_expanded').attr('pop_id');
-                if (filteredPops.includes(currIndex) && ! popUnableToStart.includes(currIndex))
+                if (filteredPops.includes(currIndex!) && ! popUnableToStart.includes(currIndex!))
                 {
                     currTime=convertTimeToInt($elem.text());
                     if (minTime === -1 || currTime === -1 || minTime>currTime)
@@ -316,7 +238,7 @@ export class PlaceOfPower {
                     // than a longer wait is intended.)
                     setTimer('minPowerPlacesTime',randomInterval(20*60, 25*60));
                 }
-                else if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesWaitMax) === "true" && maxTime != -1)
+                else if (waitForLastEnabled.read() && maxTime != -1)
                 {
                     setTimer('minPowerPlacesTime',Number(maxTime) + randomInterval(2*60, 5*60));
                 }
@@ -346,27 +268,13 @@ export class PlaceOfPower {
             });
             if (PopToStart.length === 0)
             {
-                deleteStoredValue(HHStoredVarPrefixKey+TK.PopUnableToStart);
+                placesUnableToStart.clear();
             }
             logHHAuto("build popToStart : "+PopToStart);
-            setStoredValue(HHStoredVarPrefixKey+TK.PopToStart, JSON.stringify(PopToStart));
+            placesToStart.write(PopToStart);
             resumeAutoLoop();
             return false;
         }
-    }
-
-    
-    static girlPower(powerRemaining:number, girlList:{id: number; power: number}[], selectedGirls:{id: number; power: number}[]):{id: number; power: number}[] {
-        const subList = girlList;
-        if (subList.length>0){
-            const currentGirl = subList.pop()!;
-            if(currentGirl.power <= powerRemaining) {
-                selectedGirls.push(currentGirl);
-                powerRemaining -= currentGirl.power;
-            };
-            selectedGirls = PlaceOfPower.girlPower(powerRemaining, subList, selectedGirls);
-        };
-        return selectedGirls;
     }
 
     // returns boolean to set busy
@@ -379,12 +287,11 @@ export class PlaceOfPower {
             // strictly as stored, it never matched, and a locked PoP kept the
             // bot in an endless "Navigating to powerplaceN page" loop (#1598).
             // Matched, the index goes onto the unable-to-start list.
-            const storedPopTarget = getStoredValue(HHStoredVarPrefixKey + TK.PopTargeted);
-            const storedPopTargetNum = storedPopTarget !== undefined ? Number(storedPopTarget) : NaN;
+            const storedPopTargetNum = targetedPlace.read() ?? NaN;
             if (!isNaN(storedPopTargetNum) && index === storedPopTargetNum) {
                 PlaceOfPower.addPopToUnableToStart(index, "Navigation to powerplace" + index + " page failed back to home page.");
                 PlaceOfPower.removePopFromPopToStart(index);
-                deleteStoredValue(HHStoredVarPrefixKey + TK.PopTargeted);
+                targetedPlace.clear();
             } else {
                 logHHAuto("Navigating to powerplace" + index + " page.");
                 // The Place-of-Power query param is `pop_id`, not `index`
@@ -392,15 +299,14 @@ export class PlaceOfPower {
                 // targeted POP does not load, and the second phase
                 // (visit -> auto-assign -> start) never runs.
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDActivities"), { tab: "pop", pop_id: index });
-                setStoredValue(HHStoredVarPrefixKey + TK.PopTargeted, index);
+                targetedPlace.write(index);
             }
             return true;  // busy: the page is changing, the scheduler comes back next tick
         }
         else
         {
             logHHAuto("On powerplace"+index+" page.");
-            deleteStoredValue(HHStoredVarPrefixKey + TK.PopTargeted);
-            const debugEnabled = getStoredValue(HHStoredVarPrefixKey+TK.Debug)==='true';
+            targetedPlace.clear();
 
             //getting reward in case failed on main page
             var querySelectorText = "button[rel='pop_claim']:not([style*='display:none']):not([style*='display: none'])";
@@ -409,9 +315,9 @@ export class PlaceOfPower {
                 $(querySelectorText).trigger("click");
                 logHHAuto("Claimed powerplace"+index);
                 await sleep(randomInterval(200, 500));
-                if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesAll) !== "true")
+                if (!allPlacesEnabled.read())
                 {
-                    PlaceOfPower.cleanTempPopToStart();
+                    forgetStartList();
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"));
                     return true;
                 }
@@ -425,7 +331,7 @@ export class PlaceOfPower {
             }
 
 
-            if (getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlacesPrecision) === "true") {
+            if (precisionEnabled.read()) {
                 if (document.getElementsByClassName("acting-power-text").length>0) {
                     PlaceOfPower.selectGirls()
                     await sleep(randomInterval(200, 500));
@@ -435,15 +341,10 @@ export class PlaceOfPower {
                     if (document.getElementsByClassName("pop_remaining")[0].children.length>0) {
                         const remainText = (<HTMLElement>document.getElementsByClassName("pop_remaining")[0].children[0]).innerText
                         logHHAuto("PoP remainText: " + remainText);
-                        if (debugEnabled) logHHAuto("PoP acting-power-text: " + $('.acting-power-text').text());
-                        const hasRemainDays = remainText.includes("d");
-                        // If for some reason we cannot parse the text, set time too high to start
-                        // This may cause undesirable loops but for now is considered better than having girls stuck in PoP for days
-                        const remainHours = remainText.indexOf("h")?parseInt(remainText.substring(remainText.indexOf("h")-2, remainText.indexOf("h"))):9;
-                        const remainMins = remainText.indexOf("m")?parseInt(remainText.substring(remainText.indexOf("m")-2, remainText.indexOf("m"))):59;
+                        if (debugEnabled.read()) logHHAuto("PoP acting-power-text: " + $('.acting-power-text').text());
 
                         // If we weren't able to get under 9.5 hours, skip
-                        if ((hasRemainDays) || (remainHours > 9) || ((remainHours == 9) && (remainMins > 30))) {
+                        if (isStayTooLong(remainText)) {
                             PlaceOfPower.addPopToUnableToStart(index,"Unable to start Pop "+index+" too much time remaining.");
                             PlaceOfPower.removePopFromPopToStart(index);
                             return false;
@@ -508,95 +409,33 @@ export class PlaceOfPower {
         }
     }
 
-    static getPowerNeeded():number
-    {
-        const powerElement = document.getElementsByClassName("acting-power-text");
-        let powerText:string|number = (<HTMLElement>powerElement[0]).innerText;
-
-        powerText = powerText.substring(powerText.indexOf("/")+1);
-        if (powerText.includes("k") || powerText.includes("K")) {
-            powerText = Math.round(parseFloat(powerText) * 1000);
-        } else if (powerText.includes("m") || powerText.includes("M")) {
-            powerText = Math.round(parseFloat(powerText) * 1000000);
-        } else {
-            powerText = parseInt(powerText)
-        }
-        return powerText;
-    }
-
     static selectGirls()
     {
-
         // How much power is needed
-        const powerNeeded = PlaceOfPower.getPowerNeeded();
+        const powerNeeded = parsePowerNeeded(readPowerNeededText());
 
         // Goal is to select girls which add to required power without going over
         // Once completed, the start goes ahead if the time stays under 9.5
         // hours (checked in doPowerPlacesStuff).
-        const girlsList:{id: number; power: number}[] = [];
-        if (document.querySelectorAll('[girl]').length>0) {
-            const availGirls = document.querySelectorAll('[girl]');
-            availGirls.forEach(girl=>{
-                const girlObj = {
-                    id : parseInt((girl.attributes as any)["girl"].value),
-                    power : parseInt((girl.attributes as any)["skill"].value)
-                }
-                girlsList.push(girlObj);
+        const selectable = readSelectableGirls();
+        if (selectable.length === 0) return;
+        const girls = selectable.map(({ id, power }) => ({ id, power }));
+        girls.sort((a,b) => {
+            return a.power - b.power;
+        });
 
-            });
-            girlsList.sort((a,b) => {
-                return a.power - b.power;
-            });
-
-            const chosenTeam = PlaceOfPower.chooseGirlsTeam(powerNeeded, girlsList);
-            availGirls.forEach(availGirlElement => {
-                const availGirl = <HTMLElement> availGirlElement;
-                chosenTeam.forEach(chosenGirl => {
-                    if (parseInt((availGirl.attributes as any)["girl"].value) == chosenGirl.id) {
-                        availGirl.click();
-                    };
-                });
-            });
-        };
-    }
-
-    static chooseGirlsTeam(powerText:number, girlsList:{id: number; power: number}[])
-    {
-        //Debug can be enabled by setting sessionStorage "HHAuto_Temp_Debug" to "true" in the browser console (a localStorage value is not read)
-        const debugEnabled = getStoredValue(HHStoredVarPrefixKey+TK.Debug)==='true';
+        // Debug is switched on with sessionStorage "HHAuto_Temp_Debug" = "true" in the browser console
+        const debug = debugEnabled.read();
         let startTime = 0;
-        if (debugEnabled) {
+        if (debug) {
             logHHAuto("PoP debug is enabled");
-            logHHAuto("PoP power needed:" + powerText);
+            logHHAuto("PoP power needed:" + powerNeeded);
             startTime = performance.now();
         }
 
-        const girlOptions:{id: number; power: number}[][] = [];
+        const chosenTeam = chooseGirls(powerNeeded, girls);
 
-        for (let i = girlsList.length - 1; i >= 0; i--) {
-            const loopGirls = girlsList.slice(0, i + 1);
-            const loopPower = powerText;
-            const loopOptions = PlaceOfPower.girlPower(loopPower, loopGirls, []);
-            girlOptions.push(loopOptions);
-        };
-
-        let teamScore = 0;
-        let chosenTeam:{id: number; power: number}[] = [];
-        girlOptions.forEach((theseGirls) => {
-            let thisPower = 0;
-            theseGirls.forEach((girl) => {
-                thisPower += girl.power;
-            });
-            // Give the team a score to try and use more efficient teams (ie: fewer girls) instead of just the fastest
-            const xValue = thisPower / powerText;
-            const thisScore = Math.min(1, ((xValue) * ((1 / Math.sqrt(theseGirls.length))+0.28)));
-            if (thisScore > teamScore) {
-                teamScore = thisScore;
-                chosenTeam = theseGirls;
-            };
-        });
-
-        if (debugEnabled) {
+        if (debug) {
             const endTime = performance.now();
             logHHAuto("PoP precision: calculating this team took "+ (endTime-startTime) +"ms");
             let teamPower = 0;
@@ -604,9 +443,16 @@ export class PlaceOfPower {
                 teamPower += girl.power;
             });
             logHHAuto("PoP teamPower:" + teamPower);
-            logHHAuto("PoP teamScore:" + teamScore);
+            logHHAuto("PoP teamScore:" + (chosenTeam.length > 0 ? scoreTeam(powerNeeded, chosenTeam) : 0));
             logHHAuto("PoP chosenTeam ("+chosenTeam.length+" girls):" + JSON.stringify(chosenTeam));
         }
-        return chosenTeam;
+
+        selectable.forEach(girl => {
+            chosenTeam.forEach(chosenGirl => {
+                if (girl.id == chosenGirl.id) {
+                    girl.click();
+                };
+            });
+        });
     }
 }

@@ -195,17 +195,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoLabyDifficultyIndex` | `Setting_autoLabyDifficultyIndex` | `Storage()` | `Setting` | the difficulty index |
 | `autoLabyCustomTeamBuilder` | `Setting_autoLabyCustomTeamBuilder` | `Storage()` | `Setting` | the custom team builder |
 
-### Place of Power
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoPowerPlaces` | `Setting_autoPowerPlaces` | `Storage()` | `Setting` | PoP enabled |
-| `autoPowerPlacesAll` | `Setting_autoPowerPlacesAll` | `Storage()` | `Setting` | all PoP |
-| `autoPowerPlacesIndexFilter` | `Setting_autoPowerPlacesIndexFilter` | `Storage()` | `Setting` | the index filter |
-| `autoPowerPlacesInverted` | `Setting_autoPowerPlacesInverted` | `Storage()` | `Setting` | inverted |
-| `autoPowerPlacesPrecision` | `Setting_autoPowerPlacesPrecision` | `Storage()` | `Setting` | precision |
-| `autoPowerPlacesWaitMax` | `Setting_autoPowerPlacesWaitMax` | `Storage()` | `Setting` | the maximum wait |
-
 ### Shop / Market
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -278,7 +267,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoAdsClick` | `Setting_autoAdsClick` | `Storage()` | `Setting` | click and confirm the reward ads on the home page |
 | `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
-| `compactPowerPlace` | `Setting_compactPowerPlace` | `Storage()` | `Setting` | compact PoP |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 | `pipelineDiagnose` | `Setting_pipelineDiagnose` | `localStorage` | `Setting` | extra `[PIPE]` details per step in the log (off by default) |
 
@@ -383,16 +371,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `LeagueOpponentList` | `Temp_LeagueOpponentList` | `sessionStorage` | `Temp` | the opponent list |
-
-### Place of Power
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `PopToStart` | `Temp_PopToStart` | `sessionStorage` | `Temp` | PoP to start |
-| `PopTargeted` | `Temp_PopTargeted` | `sessionStorage` | `Temp` | the targeted PoP |
-| `PopUnableToStart` | `Temp_PopUnableToStart` | `sessionStorage` | `Temp` | PoP that cannot be started |
-| `Totalpops` | `Temp_Totalpops` | `sessionStorage` | `Temp` | PoP in total |
-| `currentlyAvailablePops` | `Temp_currentlyAvailablePops` | `sessionStorage` | `Temp` | available PoP |
 
 ### Paranoia
 
@@ -518,9 +496,9 @@ search walks into:
 
 1. **Commented-out code does not count as access.** Without stripping comments,
    parked features falsely look alive.
-2. **`HHStoredVars.ts` itself has to be searched.** It holds `events` handlers
-   with real writes -- that is how `TK.PopToStart` is
-   deleted, for example.
+2. **The declarations have to be searched too.** `HHStoredVars.ts` and the
+   `state.ts` of a feature hold callbacks with real writes -- that is how
+   `Temp_PopToStart` is deleted, for example.
 3. **`setMenuValues` / `getMenuValues` iterate over the whole registry** and
    read or write every entry with `storage` and `HHType`. A registered key is
    therefore touched on every menu operation, even when no feature code knows

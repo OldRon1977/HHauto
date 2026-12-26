@@ -26,6 +26,7 @@ import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
+import { placeFilter, placesToStart } from "../features/placeOfPower/state";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { pachinko } from "../features/pachinko/feature";
 import { QuestHelper } from "../Module/Quest";
@@ -486,7 +487,7 @@ const handlePlaceOfPower: HandlerConfig = {
     if (!PlaceOfPower.isActivated()) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
     if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pop') return false;
-    const popToStart = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
+    const popToStart = placesToStart.read() ?? [];
     if (popToStart.length === 0 && !checkTimer('minPowerPlacesTime')) return false;
     return true;
   },
@@ -494,32 +495,30 @@ const handlePlaceOfPower: HandlerConfig = {
     name: 'doPoP',
     fn: async (ctx) => {
       try {
-        let popToStart = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
-        const popToStartExist = getStoredValue(HHStoredVarPrefixKey + TK.PopToStart) ? true : false;
-        if (!popToStartExist) {
+        if (placesToStart.read() === undefined) {
           logHHAuto('Go and collect pop');
           ctx.busy = await PlaceOfPower.collectAndUpdate();
         }
-        const indexes = (getStoredValue(HHStoredVarPrefixKey + SK.autoPowerPlacesIndexFilter) as string).split(';');
-        popToStart = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
+        const indexes = placeFilter.read();
+        let popToStart = placesToStart.read() ?? [];
         for (const pop of popToStart) {
           if (ctx.busy === false && !indexes.includes(String(pop))) {
             logHHAuto('PoP is no longer in list :' + pop + ' removing it from start list.');
             PlaceOfPower.removePopFromPopToStart(pop);
           }
         }
-        popToStart = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
+        popToStart = placesToStart.read() ?? [];
         for (const index of indexes) {
-          if (ctx.busy === false && (popToStart as number[]).includes(Number(index))) {
+          if (ctx.busy === false && popToStart.includes(Number(index))) {
             logHHAuto('Time to do PowerPlace' + index + '.');
             ctx.busy = await PlaceOfPower.doPowerPlacesStuff(index);
             ctx.lastActionPerformed = 'pop';
           }
         }
         if (ctx.busy === false) {
-          popToStart = getStoredJSON(HHStoredVarPrefixKey + TK.PopToStart, []);
+          popToStart = placesToStart.read() ?? [];
           if (popToStart.length === 0) {
-            deleteStoredValue(HHStoredVarPrefixKey + TK.PopToStart);
+            placesToStart.clear();
             ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
             // Nothing left to start: the walk home is the end of this block,
             // not a step of it. Say so, or the slot-hold rule holds the run

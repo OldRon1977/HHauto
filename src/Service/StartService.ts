@@ -46,7 +46,7 @@ import { league } from "../features/league/feature";
 import { Market } from "../Module/Market";
 import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
-import { PlaceOfPower } from "../Module/PlaceOfPower";
+import { placeOfPower } from "../features/placeOfPower/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { importLegacyLog } from "../core/log/logStore";
@@ -516,7 +516,7 @@ function start() {
     )
     {
         contest.addStyles();
-        PlaceOfPower.styles();
+        placeOfPower.addStyles();
         dailyGoals.addStyles();
         setTimeout(dailyGoals.addMarks, 500);
         missions.addStyles();

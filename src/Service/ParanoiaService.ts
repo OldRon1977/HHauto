@@ -19,7 +19,7 @@ import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
-import { PlaceOfPower } from "../Module/PlaceOfPower";
+import { placeOfPower } from "../features/placeOfPower/feature";
 import { QuestHelper } from "../Module/Quest";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -197,7 +197,7 @@ export class ParanoiaService {
 
             if (remainingSpending === 0 || getStoredValue(HHStoredVarPrefixKey + SK.paranoiaSpendsBefore) === "false") {
                 ParanoiaService.clearParanoiaSpendings();
-                PlaceOfPower.cleanTempPopToStart();
+                placeOfPower.beforeRest();
                 //going into hiding
                 setStoredValue(HHStoredVarPrefixKey + TK.burst, "false");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));

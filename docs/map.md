@@ -284,6 +284,27 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoPentaDrillBoostedOnly` | setting |
 | `Temp_PentaDrillHumanLikeRun` | session |
 
+## placeOfPower
+
+Collects the rewards of the places of power and sends girls to them again.
+
+Files: `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoPowerPlaces` | setting |
+| `Setting_autoPowerPlacesAll` | setting |
+| `Setting_autoPowerPlacesIndexFilter` | setting |
+| `Setting_autoPowerPlacesInverted` | setting |
+| `Setting_autoPowerPlacesPrecision` | setting |
+| `Setting_autoPowerPlacesWaitMax` | setting |
+| `Setting_compactPowerPlace` | setting |
+| `Temp_PopToStart` | session |
+| `Temp_PopTargeted` | session |
+| `Temp_PopUnableToStart` | session |
+| `Temp_Totalpops` | cache |
+| `Temp_currentlyAvailablePops` | cache |
+
 ## plusEvent
 
 Names the girls of the regular event for the troll and champion fights and collects its chest.

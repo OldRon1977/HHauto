@@ -34,6 +34,7 @@ import { pachinko } from "../features/pachinko/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
+import { placeOfPower } from "../features/placeOfPower/feature";
 import { loveRaids } from "../features/loveRaids/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
@@ -170,10 +171,7 @@ export function updateData() {
         Tegzd += renderTimerRow(dailyGoals.timerRow);
         Tegzd += renderTimerRow(bundles.timerRow);
         Tegzd += renderTimerRow(contest.timerRow);
-        if (ConfigHelper.getHHScriptVars("isEnabledPowerPlaces",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoPowerPlaces) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("powerPlacesTitle","elementText"), getTimeLeft('minPowerPlacesTime'));
-        }
+        Tegzd += renderTimerRow(placeOfPower.timerRow);
         Tegzd += pachinko.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(mythicEvent.timerRow);
         Tegzd += sultryMysteries.renderStatusRows(getLabelText);

@@ -9,8 +9,7 @@
 // spec/config/stateRegistry.spec.ts holds every entry in place.
 import { getTextForUI } from "../Helper/LanguageHelper";
 // A dependency-free leaf, so this stays within ADR-008 rule 2 ("extract shared
-// constants into dependency-free leaf modules") and adds no import cycle --
-// unlike the PlaceOfPower edge the note below describes.
+// constants into dependency-free leaf modules") and adds no import cycle.
 import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
@@ -60,22 +59,12 @@ import "../mechanics/trolls";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
-import { configureStorage, deleteStoredValue } from "../core/storage/storage";
+import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
 import { booleanType, isRecord, jsonType, listType, nullableType, numberType, oneOfType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
-
-// Local copy of PlaceOfPower.cleanTempPopToStart: deletes the temporary POP
-// scheduling state so it is rebuilt after a PoP setting change. Importing
-// PlaceOfPower here put a Module import into this config file and routed 253
-// of the 348 baseline import cycles through the HHStoredVars -> PlaceOfPower
-// edge (ARCH-001). Config must not depend on Modules.
-function cleanTempPopToStart() {
-    deleteStoredValue(HHStoredVarPrefixKey + TK.PopUnableToStart);
-    deleteStoredValue(HHStoredVarPrefixKey + TK.PopToStart);
-}
 
 const objectType = jsonType(isRecord);
 const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
@@ -135,37 +124,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.autoExpW, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.compactPowerPlace, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoPowerPlaces, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onNewValue: () => {
-            clearTimer('minPowerPlacesTime');
-            cleanTempPopToStart();
-        },
-    },
-});
-defineState({
-    key: SK.autoPowerPlacesAll, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onNewValue: () => {
-            clearTimer('minPowerPlacesTime');
-            cleanTempPopToStart();
-        },
-    },
-});
-defineState({ key: SK.autoPowerPlacesPrecision, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPowerPlacesInverted, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoPowerPlacesWaitMax, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoPowerPlacesIndexFilter, kind: "setting", type: listType, default: ["1", "2", "3"],
-    menu: {
-        onNewValue: () => {
-            clearTimer('minPowerPlacesTime');
-            cleanTempPopToStart();
-        },
-    },
-});
 defineState({ key: SK.autoSideQuest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoQuestThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({
@@ -346,12 +304,7 @@ defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.
 defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
-defineState({ key: TK.PopTargeted, kind: "session", type: numberType });
-defineState({ key: TK.PopToStart, kind: "session", type: listOfUnknownType });
-defineState({ key: TK.PopUnableToStart, kind: "session", type: listType });
 defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
-defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
-defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });

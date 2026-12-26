@@ -25,6 +25,7 @@ import '../../../src/features/pathOfAttraction/state';
 import '../../../src/features/pentaDrill/state';
 import '../../../src/features/pathOfGlory/state';
 import '../../../src/features/pathOfValor/state';
+import '../../../src/features/placeOfPower/state';
 import '../../../src/features/plusEvent/state';
 import '../../../src/features/season/state';
 import '../../../src/features/seasonal/state';
