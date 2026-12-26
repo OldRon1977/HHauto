@@ -138,9 +138,9 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 
 ## haremList
 
-Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls and exports the girls as CSV.
+Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls, exports the girls as CSV and gets scrolls back for a team run.
 
-Files: `act.ts`, `feature.ts`, `girlExport.ts`, `girlImages.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `feature.ts`, `girlExport.ts`, `girlImages.ts`, `state.ts`, `teamScrolls.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |

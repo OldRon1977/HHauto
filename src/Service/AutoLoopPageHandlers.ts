@@ -7,7 +7,7 @@
 // power calc, the gear and sell tools -- and parses what the page shows.
 // Some of it acts: the event pages resume a collect sweep a reload
 // interrupted (features/pathOfAttraction, features/livelyScene),
-// the harem tools (Harem.run, HaremGirl.run) and the queued mythic upgrade
+// the harem tools (features/haremList, HaremGirl.run) and the queued mythic upgrade
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
 //
@@ -52,7 +52,6 @@ import type { ScriptPopup } from "../core/feature/ScriptPopup";
 import { fillHHPopUp, isDisplayedHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
-import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
 import { haremList } from "../features/haremList/feature";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
@@ -82,6 +81,9 @@ let completedEventsMarked = false;
 let seasonClaimedHidden = false;
 // Same lifetime: the home page ends a run of the harem tools once per page load.
 let haremToolRunEnded = false;
+// Same lifetime: a team run of the harem tools is continued once per page load.
+const continueTeamRunOnce = callItOnce(() => haremList.continueTeamRun(
+    (text, seconds) => HaremGirl.HaremDisplayGirlPopup(HaremGirl.SKILLS_TYPE, text, seconds)));
 
 const scriptPopup: ScriptPopup = {
     open: fillHHPopUp,
@@ -322,8 +324,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"),
                 scriptPopup);
-            Harem.run = callItOnce(Harem.run);
-            ctx.busy = await Harem.run();
+            ctx.busy = await continueTeamRunOnce();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDGirlPage"):
             // Where the game lands after a girl item reached level 10; a
@@ -361,8 +362,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"));
             updateHaremSize();
-            Harem.run = callItOnce(Harem.run);
-            ctx.busy = await Harem.run();
+            ctx.busy = await continueTeamRunOnce();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDContests"):
             setTimeout(dailyGoals.onPage, 500);

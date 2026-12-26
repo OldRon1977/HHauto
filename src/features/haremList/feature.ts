@@ -8,11 +8,12 @@ import { openGirlPage, startListRun } from "./act";
 import { addExportButton } from "./girlExport";
 import { showMissingGirlImages } from "./girlImages";
 import { missingGirlImagesEnabled } from "./state";
+import { continueTeamRun } from "./teamScrolls";
 import { addFillCommands, addGirlPageLink, addRunMenu } from "./ui";
 
 export const haremList = defineFeature({
     id: "haremList",
-    summary: "Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls and exports the girls as CSV.",
+    summary: "Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls, exports the girls as CSV and gets scrolls back for a team run.",
     /** On every tick on the harem page. */
     showTools: (getText: GetText, getTooltip: GetText, popup: ScriptPopup) => {
         addFillCommands(getText, startListRun);
@@ -24,4 +25,6 @@ export const haremList = defineFeature({
     },
     /** On the pages with the filter of the girls. */
     showExportButton: addExportButton,
+    /** On the waifu page and the harem page: the first steps of a team run. */
+    continueTeamRun,
 });

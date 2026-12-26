@@ -11,10 +11,12 @@ and waifu pages the CSV export.
 | `ui.ts` | the link, the run menu, the commands of the userscript manager |
 | `girlImages.ts` | the images of a missing girl |
 | `girlExport.ts` | the export button and the CSV file |
+| `teamScrolls.ts` | the first steps of "Stuff Team": getting scrolls back |
 | `feature.ts` | the manifest |
 
 The selectors and readers of the harem page are in `game/haremPage.ts`, those of
-the export in `game/girlLists.ts`. The switch for the harem tools is in
+the export in `game/girlLists.ts`, the spent scrolls and the reset of a girl's
+skills in `game/girlSkills.ts`. The switch for the harem tools is in
 `mechanics/haremToolRun.ts`, because the girl page reads it too. A list run goes
 on on the girl page, in `Module/harem/HaremGirl.ts`.
 
@@ -26,5 +28,12 @@ on on the girl page, in `Module/harem/HaremGirl.ts`.
 - The link to the girl's page is hidden for a girl the player does not own.
 - The two fill commands of the userscript manager are there also while the
   harem tools are off.
+- "Stuff Team" first notes on the waifu page the scrolls spent on each girl, then
+  resets girls on the harem page until the team has the scrolls it needs, from
+  mythic to common and only in the rarities the player chose. Girls of the team
+  keep their skills. A reset that would go below the money to keep is left out,
+  a cheaper girl may still follow.
+- A failed reset ends the resets, not the run: it goes on to the first girl of
+  the team.
 - The export ends at the first girl with missing data: the file keeps what was
   built up to the missing field.

@@ -8,7 +8,7 @@
 // Declares the values. config/HHStoredVars.ts loads this file, so that they are
 // registered whoever else imports them.
 //
-// Used by: Module/harem/Harem.ts, Module/harem/HaremGirl.ts,
+// Used by: Module/harem/HaremGirl.ts,
 //          Module/TeamModule.ts, Service/WorkPause.ts,
 //          Service/AutoLoopPageHandlers.ts, features/haremList
 import { logHHAuto } from "../core/log/log";
