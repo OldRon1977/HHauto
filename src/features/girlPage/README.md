@@ -1,7 +1,7 @@
 # Girl page
 
-What the harem tools do on the page of a single girl. The menu with which the
-player starts them there is in `Module/harem/HaremGirl.ts`.
+What the harem tools do on the page of a single girl, and the menu with which
+the player starts them there.
 
 | File | Content |
 | --- | --- |
@@ -18,7 +18,7 @@ player starts them there is in `Module/harem/HaremGirl.ts`.
 | `grades.ts` | fills her affection, goes to the quest of the grade and pays there |
 | `skills.ts` | buys skill levels: all of them, or those of one skill |
 | `gear.ts` | the best piece for each gear slot |
-| `ui.ts` | the button beside each skill |
+| `ui.ts` | the menu of the girl, the question for the level, the button beside each skill |
 | `feature.ts` | the manifest |
 
 The selectors are in `game/girlPage.ts` and, for the quest of a grade, in
@@ -35,6 +35,13 @@ what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
 - The message counts 5 seconds for each girl that is left. Closing it ends the run.
 - The run for one girl gives books only if the next 50 levels stay within the level
   the player has entered, 750 at most.
+
+## Menu
+
+- The command for giving books is only in the userscript manager while the gems
+  suffice for the next awakening. The button of the menu does not ask for that.
+- Enter starts the books like the button. Its listener stays for the life of the
+  page and is added each time the level is asked for.
 
 ## Tabs
 

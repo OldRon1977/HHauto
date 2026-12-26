@@ -17,6 +17,11 @@ export function hasGemsToAwaken(girl: KKHaremGirl): boolean {
     return countGems(girl) >= girl.awakening_costs;
 }
 
+/** For the log. */
+export function describeGems(girl: KKHaremGirl): string {
+    return `Number of gem needed in next awakening : ${girl.awakening_costs} / Gem in stock : ${countGems(girl)}`;
+}
+
 /** Opens the popup when the button is there and the gems suffice. */
 function openAwakening(girl: KKHaremGirl): boolean {
     const button = findAwakenButton();

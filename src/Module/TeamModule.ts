@@ -44,11 +44,43 @@ import { KKTeamGirl } from "../game/types/KKTeamGirl";
 import { TeamData } from "../mechanics/TeamData";
 import {
     markToolAction, stuffTeamSettings, toolAction, toolMode, toolMoneyAtStart, toolPaysLastGrade, toolTeam,
+    type ToolAction,
 } from "../mechanics/haremToolRun";
-import { HaremGirl } from "./harem/HaremGirl";
+
+const AFFECTION: ToolAction = "affection";
+const LEVEL_UP: ToolAction = "levelup";
+const SKILLS: ToolAction = "skills";
 
 /** The level every girl can reach, whatever the hero's level. */
 const GIRL_MAX_LEVEL = 750;
+
+/** Scrolls for all skills of a girl, the main girl's fifth tier included, by rarity and number of grades. */
+const SCROLLS_UP_TO_TIER_5: Record<string, number> = {
+    'mythic_6': 31,
+    'legendary_5': 27,
+    'legendary_3': 19,
+    'epic_5': 25,
+    'epic_3': 18,
+    'rare_5': 21,
+    'rare_3': 16,
+    'common_5': 19,
+    'common_3': 15,
+    'common_1': 9,
+};
+
+/** The same for the other girls, who go up to the fourth tier. */
+const SCROLLS_UP_TO_TIER_4: Record<string, number> = {
+    'mythic_6': 26,
+    'legendary_5': 23,
+    'legendary_3': 19,
+    'epic_5': 22,
+    'epic_3': 18,
+    'rare_5': 19,
+    'rare_3': 16,
+    'common_5': 18,
+    'common_3': 15,
+    'common_1': 9,
+};
 
 export class TeamModule {
 
@@ -350,7 +382,7 @@ export class TeamModule {
             logHHAuto('Team settings: ' + JSON.stringify(teamSettings));
             
             toolTeam.write(team);
-            toolAction.write(HaremGirl.SKILLS_TYPE);
+            toolAction.write(SKILLS);
             toolMode.write('team');
             stuffTeamSettings.write(teamSettings);
             markToolAction();
@@ -398,7 +430,7 @@ export class TeamModule {
         logHHAuto('Level-up team: ' + girls.map(g => `${g.name} (${g.id_girl}) level ${g.level}, grade ${g.graded}/${g.nb_grades}`).join(', '));
 
         toolTeam.write(team);
-        toolAction.write(HaremGirl.LEVEL_UP_TYPE);
+        toolAction.write(LEVEL_UP);
         toolMode.write('team');
         // Every grade, the last one included (the harem's "Upgrade max").
         toolPaysLastGrade.write(true);
@@ -406,7 +438,7 @@ export class TeamModule {
         markToolAction();
         setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
         startWorkPause('team');
-        gotoPage('/girl/' + team.girlIds[0], { resource: HaremGirl.AFFECTION_TYPE });
+        gotoPage('/girl/' + team.girlIds[0], { resource: AFFECTION });
         return true;
     }
 
@@ -418,10 +450,10 @@ export class TeamModule {
             const skills: any[] = Object.values(girl.skill_tiers_info);
             usedScrolls += Number(skills.reduce((accumulator, skill) => accumulator + (skill.skill_points_used || 0), 0));
         }
-        let fullNeededScrolls = girls.length * (HaremGirl.SCROLLS_NEED_4 as Record<string, number>)[rarity + '_' + nbGrades];
+        let fullNeededScrolls = girls.length * SCROLLS_UP_TO_TIER_4[rarity + '_' + nbGrades];
 
         if (mainGirl.girl.rarity === rarity && mainGirl.girl.nb_grades == nbGrades) {
-            fullNeededScrolls += (HaremGirl.SCROLLS_NEED_5 as Record<string, number>)[rarity + '_' + nbGrades];
+            fullNeededScrolls += SCROLLS_UP_TO_TIER_5[rarity + '_' + nbGrades];
             const skills: any[] = Object.values(mainGirl.skill_tiers_info);
             usedScrolls += Number(skills.reduce((accumulator, skill) => accumulator + (skill.skill_points_used || 0), 0));
         }

@@ -52,7 +52,6 @@ import type { ScriptPopup } from "../core/feature/ScriptPopup";
 import { fillHHPopUp, isDisplayedHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
-import { HaremGirl } from "../Module/harem/HaremGirl";
 import { girlPage } from "../features/girlPage/feature";
 import { haremList } from "../features/haremList/feature";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
@@ -99,6 +98,12 @@ const scriptPopup: ScriptPopup = {
     close: maskHHPopUp,
     isOpen: () => Boolean(isDisplayedHHPopUp()),
 };
+
+// Same lifetime: the menu of a girl is added once per page load.
+const showGirlMenuOnce = callItOnce(() => girlPage.showMenu(
+    (labelId) => getTextForUI(labelId, "elementText"),
+    (labelId) => getTextForUI(labelId, "tooltip"),
+    scriptPopup));
 
 /** Runs on every tick: draws what is missing and hides what has been claimed since. */
 function drawPathOfAttractionPage(): void {
@@ -339,8 +344,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             // Where the game lands after a girl item reached level 10; a
             // no-op unless Level-up gear left a queue.
             gear.continueGirlUpgrade(workPauseControl);
-            HaremGirl.moduleHaremGirl = callItOnce(HaremGirl.moduleHaremGirl);
-            HaremGirl.moduleHaremGirl();
+            showGirlMenuOnce();
             girlPage.showSkillButtons(
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"));
@@ -426,7 +430,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDQuest"):
             const haremItem = toolAction.read();
             const haremGirlMode = toolMode.read();
-            if(haremGirlMode && (haremItem === HaremGirl.AFFECTION_TYPE || haremItem === HaremGirl.LEVEL_UP_TYPE)) {
+            if(haremGirlMode && (haremItem === "affection" || haremItem === "levelup")) {
                 ctx.busy = payGradeQuestOnce();
             }
             break;

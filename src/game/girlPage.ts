@@ -9,6 +9,10 @@ export function clickTab(tab: string): void {
     $(`#girl-leveler-tabs .switch-tab[data-tab="${tab}"]`).trigger('click');
 }
 
+export function addBesideTabs(html: string): void {
+    $('#girl-leveler-tabs').append(html);
+}
+
 export function isTabShown(tab: string): boolean {
     return $('#' + tab).is(':visible');
 }
