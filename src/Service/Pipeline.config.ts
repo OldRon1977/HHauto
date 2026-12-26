@@ -27,7 +27,6 @@ import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { GenericBattle } from "../Module/GenericBattle";
-import { Troll } from "../Module/Troll";
 import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
 import { troll } from "../features/troll/feature";
@@ -46,9 +45,6 @@ import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
 import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
-import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
-import { chooseEventFightPurchase, chooseRaidFightPurchase } from "../mechanics/fightPurchase";
-import { chooseRaid, chooseStarRaid, isLoveRaidEnabled } from "../mechanics/loveRaids";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
@@ -56,7 +52,6 @@ import type { FeatureBlock } from "../core/feature/defineFeature";
 import { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
 import { ModuleHandlerDescriptor } from "../core/scheduler/ModuleHandlerDescriptor";
 import { shouldRunStandardHandler } from "./AutoLoop.pure";
-import { wouldFightWithPower } from "./AutoLoopActions";
 
 /**
  * How a handler was meant to respond to higher-priority interrupts
@@ -175,7 +170,8 @@ function fromDescriptor(
         requiresAutoLoop: descriptor.requiresAutoLoop,
         requiresCompetition: descriptor.requiresCompetition,
         handlerAction: descriptor.action,
-        isReady: descriptor.isReady(ctx),
+        continuesAfter: descriptor.continuesAfter,
+        isReady: () => descriptor.isReady(ctx),
       });
     },
     steps: [{
@@ -543,11 +539,11 @@ const handlePlaceOfPower: HandlerConfig = {
  * Battle-result pages handled by handleGenericBattle (GenericBattle.doBattle).
  * On these pages the post-fight reward popup must be parsed
  * (mechanics/trollRewards.ts) so girl/raid shard progress is written
- * back to storage. handleTrollBattle runs earlier in the pipeline and has no
- * page guard, so it must explicitly yield these pages -- otherwise takeFightStep()
- * navigates away ("Navigating to chosen Troll") before the reward is read, the
- * raid girl's shard count never reaches 100, and getRaidToFight never clears the
- * selector: an endless troll fight loop on an already-won raid girl (issue #1740).
+ * back to storage. handleTrollBattle runs earlier in the pipeline and must yield
+ * these pages -- otherwise takeFightStep() navigates away ("Navigating to chosen
+ * Troll") before the reward is read, the raid girl's shard count never reaches
+ * 100, and chooseRaid never forgets the choice: an endless troll fight loop on
+ * an already-won raid girl (issue #1740).
  */
 function isGenericBattleResultPage(currentPage: string): boolean {
   const battlePages = [
@@ -588,175 +584,7 @@ const handleGenericBattle: HandlerConfig = {
   }],
 };
 
-/**
- * What handleTrollBattle would do this tick: fight, or nothing. Reads the
- * settings, the energy, the event and raid girls; writes nothing. Used by the
- * precondition, so an idle block is not started at all, and again by the step,
- * which acts on a fresh answer.
- */
-interface TrollDecision {
-  shouldFight: boolean;
-  /** No fight only for lack of energy: what the wait-marker records. */
-  waitForEnergy: boolean;
-  threshold: number;
-  runThreshold: number;
-  humanLikeRun: boolean;
-  /** Says in the log why fights are not bought, where buying them is on. */
-  logRefusedPurchase: () => void;
-}
-
-function decideTrollFight(ctx: AutoLoopContext): TrollDecision {
-  const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollThreshold)) || 0;
-  const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollRunThreshold)) || 0;
-  const humanLikeRun = getStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun) === 'true';
-  const energyAboveThreshold = humanLikeRun && ctx.currentPower > threshold || ctx.currentPower > Math.max(threshold, runThreshold - 1);
-  const eventGirl = readEventGirl();
-  const eventMythicGirl = readMythicEventGirl();
-  const raidStarsRaid = chooseStarRaid();
-  const loveRaid = isLoveRaidEnabled() ? chooseRaid() : undefined;
-
-  const shouldFight =
-    (
-      getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true'
-      && ctx.currentPower >= Number(getStoredValue(HHStoredVarPrefixKey + TK.battlePowerRequired))
-      && ctx.currentPower > 0
-      && (energyAboveThreshold || getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest) === 'true')
-    )
-    || (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true' && ctx.currentPower > 0 && readPlannedSpending('fight') > 0)
-    || (
-      (eventMythicGirl.girl_id && eventMythicGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === 'true')
-      && (ctx.currentPower > 0 || chooseEventFightPurchase(eventMythicGirl, false))
-    )
-    || (
-      (raidStarsRaid?.id_girl)
-      && (
-        getStoredValue(HHStoredVarPrefixKey + SK.autoTrollLoveRaidByPassThreshold) === 'true'
-          ? (ctx.currentPower > 0 || chooseRaidFightPurchase(raidStarsRaid, false))
-          : (energyAboveThreshold || chooseRaidFightPurchase(raidStarsRaid, false))
-      )
-    )
-    || (
-      (eventGirl.girl_id && !eventGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === 'true')
-      && (energyAboveThreshold || chooseEventFightPurchase(eventGirl, false))
-    )
-    || (
-      (loveRaid?.id_girl)
-      && (
-        getStoredValue(HHStoredVarPrefixKey + SK.autoTrollLoveRaidByPassThreshold) === 'true'
-          ? (ctx.currentPower > 0 || chooseRaidFightPurchase(loveRaid, false))
-          : (energyAboveThreshold || chooseRaidFightPurchase(loveRaid, false))
-      )
-    );
-
-
-  const waitForEnergy = !shouldFight && ctx.currentPower === 0
-    && wouldFightWithPower(eventGirl, eventMythicGirl, raidStarsRaid, loveRaid);
-  const logRefusedPurchase = () => {
-    if (eventMythicGirl.girl_id) chooseEventFightPurchase(eventMythicGirl);
-    if (eventGirl.girl_id) chooseEventFightPurchase(eventGirl);
-    if (raidStarsRaid?.id_girl) chooseRaidFightPurchase(raidStarsRaid);
-    if (loveRaid?.id_girl && loveRaid.id_girl !== raidStarsRaid?.id_girl) chooseRaidFightPurchase(loveRaid);
-  };
-  return { shouldFight: Boolean(shouldFight), waitForEnergy, threshold, runThreshold, humanLikeRun, logRefusedPurchase };
-}
-
-/**
- * The idle half of handleTrollBattle: record the wait-marker and end a
- * human-like run. Writes only what changed -- the precondition calls this on
- * every tick the block stays idle.
- */
-function applyIdleTrollMarkers(decision: TrollDecision): void {
-  const marker = decision.waitForEnergy ? 'true' : 'false';
-  if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) !== marker) {
-    setStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy, marker);
-    if (decision.waitForEnergy) {
-      logHHAuto('Troll fight pending: waiting for energy refill.');
-      decision.logRefusedPurchase();
-    }
-  }
-  if (getStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun) === 'true') {
-    setStoredValue(HHStoredVarPrefixKey + TK.TrollHumanLikeRun, 'false');
-  }
-}
-
-// An idle answer is kept for the block's minIntervalMs, so the decision is not
-// recomputed more often than the block used to run; a fight is never delayed.
-const TROLL_IDLE_RECHECK_MS = 4_000;
-let trollIdleUntil = 0;
-
-/** Tests only: forget the cached idle answer. */
-export function _resetTrollIdleCacheForTests(): void { trollIdleUntil = 0; }
-
-const handleTrollBattle: HandlerConfig = {
-  name: 'handleTrollBattle',
-  // The precondition asks whether there is a fight to do (decideTrollFight)
-  // and keeps the block from starting when there is not. Before, the block
-  // started every 4 s on a live session only to find the energy below the
-  // threshold and no event or raid girl: about 9,000 idle runs in twelve
-  // hours, two thirds of the debug log, measured on two user logs. The idle
-  // side effects (wait-marker, end of a human-like run) are written by the
-  // precondition instead (applyIdleTrollMarkers).
-  minIntervalMs: 4_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (!Troll.isTrollFightActivated()) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    // Yield battle-result pages to handleGenericBattle so the post-fight reward
-    // popup is parsed and raid girl shards are written back (issue #1740).
-    if (isGenericBattleResultPage(ctx.currentPage)) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'troll' && ctx.lastActionPerformed !== 'quest') return false;
-    if (nowMs() < trollIdleUntil) return false;
-    const decision = decideTrollFight(ctx);
-    if (!decision.shouldFight) {
-      applyIdleTrollMarkers(decision);
-      trollIdleUntil = nowMs() + TROLL_IDLE_RECHECK_MS;
-      return false;
-    }
-    return true;
-  },
-  steps: [{
-    name: 'trollBattleOrWait',
-    fn: async (ctx) => {
-      try {
-        // Always clear the troll wait-marker up-front (issue #1708 / #1700).
-        // Only the wait-branch below sets it back to "true" when this tick
-        // decides to wait for an energy refill. Doing the clear unconditionally
-        // avoids a stale marker when the user disables auto-troll mid-wait.
-        setStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy, 'false');
-
-        const decision = decideTrollFight(ctx);
-        const { shouldFight, threshold, runThreshold, humanLikeRun } = decision;
-
-        if (shouldFight) {
-          logHHAuto('Troll:', { threshold: threshold, runThreshold: runThreshold, TrollHumanLikeRun: humanLikeRun });
-          setStoredValue(HHStoredVarPrefixKey + TK.battlePowerRequired, '0');
-          ctx.busy = true;
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) !== 'true' || (getStoredValue(HHStoredVarPrefixKey + TK.questRequirement) as string)[0] !== 'P') {
-            ctx.busy = await troll.takeFightStep();
-            if (ctx.busy) ctx.lastActionPerformed = 'troll';
-          } else if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true') {
-            logHHAuto('AutoBattle disabled for power collection for AutoQuest.');
-            (document.getElementById('autoTrollBattle') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle, 'false');
-            ctx.busy = false;
-          } else {
-            ctx.busy = await troll.takeFightStep();
-            if (ctx.busy) ctx.lastActionPerformed = 'troll';
-          }
-        } else {
-          applyIdleTrollMarkers(decision);
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
-
+const handleTrollBattle = fromFeature(troll.block, (ctx) => !isGenericBattleResultPage(ctx.currentPage));
 
 const handlePachinko: HandlerConfig = {
   name: 'handlePachinko',
@@ -918,8 +746,8 @@ const handleQuest: HandlerConfig = {
               logHHAuto('prepare to save one battle for quest');
               setStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest, 'true');
             }
-            // With autoTrollBattle off, handleTrollBattle never fights -- every
-            // branch of its shouldFight is gated on that switch. This call is
+            // With autoTrollBattle off, handleTrollBattle does not fight for the
+            // quest (isBattleDue in features/troll/decide.ts). This call is
             // the only one that runs the quest's battle, so it has to survive
             // the flag being set: gating it on autoTrollBattleSaveQuest ===
             // 'false' made it a one-shot, and a fight that did not happen

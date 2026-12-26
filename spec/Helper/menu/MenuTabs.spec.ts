@@ -114,8 +114,8 @@ describe('refreshMenuState', () => {
     });
 
     it('does not call a working configuration a conflict (#1842)', () => {
-        // +Mythic fights on its own: Troll.isTrollFightActivated() and
-        // wouldFightWithPower() are OR chains, so Auto troll battle being off
+        // +Mythic fights on its own: one switch is reason enough for a fight
+        // (spec/features/troll/block.spec.ts), so Auto troll battle being off
         // says nothing about it. Marking this amber told a user his correct
         // setup was broken.
         set('plusEventMythic', true);

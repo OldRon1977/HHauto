@@ -46,8 +46,8 @@ export interface BlockDef {
      * Switches elsewhere that must ALSO be on or nothing happens here.
      *
      * No block declares one. The event-troll, mythic and love-raid blocks do
-     * not qualify, although they look like it: `Troll.isTrollFightActivated()`
-     * and `wouldFightWithPower()` are OR chains, so each of those switches
+     * not qualify, although they look like it: in features/troll/block.ts any
+     * one of those switches is reason enough (isActivated), so each of them
      * makes the script fight on its own, and marking them would call a working
      * configuration a conflict (#1842). Kept because the concept is right
      * where it does

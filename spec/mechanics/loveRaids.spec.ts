@@ -1,7 +1,6 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { HHMenu } from "../../src/Helper/HHMenuHelper";
 import { chooseTroll } from "../../src/features/troll/target";
-import { wouldFightWithPower } from "../../src/Service/AutoLoopActions";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // The stored love raids and the choice between them, through their callers: the
@@ -105,18 +104,6 @@ describe("Stored love raids", () => {
 
             expect(chooseTroll()).toBe(troll);
         });
-    });
-
-    it.each([
-        { title: "the chosen raid", enabled: "true", isChosen: true, expected: true },
-        { title: "a girl with the wanted stars", enabled: "true", isChosen: false, expected: true },
-        { title: "neither while love raids are off", enabled: "false", isChosen: true, expected: false },
-    ])("waits for energy to fight for $title", ({ enabled, isChosen, expected }) => {
-        MockHelper.mockSetting("plusLoveRaid", enabled);
-        const noGirl = {} as Parameters<typeof wouldFightWithPower>[0];
-        const raid = AT_TROLL_3 as unknown as Parameters<typeof wouldFightWithPower>[2];
-
-        expect(wouldFightWithPower(noGirl, noGirl, isChosen ? undefined : raid, isChosen ? raid : undefined)).toBe(expected);
     });
 
     it("offers the raids at open trolls in the menu", () => {

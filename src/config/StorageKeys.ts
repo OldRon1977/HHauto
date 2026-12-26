@@ -36,8 +36,6 @@ export const SK = {
 
     // Troll
     autoTrollBattle: "Setting_autoTrollBattle",
-    autoTrollThreshold: "Setting_autoTrollThreshold",
-    autoTrollRunThreshold: "Setting_autoTrollRunThreshold",
     autoTrollMythicByPassParanoia: "Setting_autoTrollMythicByPassParanoia",
     eventTrollOrder: "Setting_eventTrollOrder",
     kobanBank: "Setting_kobanBank",
@@ -115,7 +113,6 @@ export const SK = {
     // Boosters / Events
     plusEvent: "Setting_plusEvent",
     plusEventMythic: "Setting_plusEventMythic",
-    autoTrollLoveRaidByPassThreshold: "Setting_autoTrollLoveRaidByPassThreshold",
 
     // Love Raid
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
@@ -213,7 +210,6 @@ export const TK = {
     boosterIdMap: "Temp_boosterIdMap",
 
     // Troll
-    TrollHumanLikeRun: "Temp_TrollHumanLikeRun",
     TrollInvalid: "Temp_TrollInvalid",
     autoTrollBattleSaveQuest: "Temp_autoTrollBattleSaveQuest",
 
@@ -222,7 +218,6 @@ export const TK = {
     SideAdventureWorldID: "Temp_SideAdventureWorldID",
 
     // Battle
-    battlePowerRequired: "Temp_battlePowerRequired",
     burst: "Temp_burst",
     lastActionPerformed: "Temp_lastActionPerformed",
 
@@ -285,9 +280,6 @@ export const TK = {
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
     pipelineLogContext: "Temp_pipelineLogContext",  // local: non-rotating log context block
 
-    // Troll wait-marker (issue #1708): set when handleTrollBattle is
-    // waiting for energy refill but a battle path WOULD fire if power
-    // were available. Read by handleEventParsing and handleLeague to
-    // suppress their navigations during that wait. Per-tab session.
+    // isWaitingForEnergy in features/troll/state.ts; handleEventParsing reads it.
     trollWaitForEnergy: "Temp_trollWaitForEnergy",
 } as const;

@@ -1,12 +1,13 @@
 # Troll
 
-Chooses the troll to fight and fights it. When to fight is still in
-`decideTrollFight` of `Service/Pipeline.config.ts`.
+Chooses the troll to fight and fights it.
 
 | File | Content |
 | --- | --- |
 | `state.ts` | the switch, the choice of the troll, the thresholds, x10 fights, the girls left by troll |
 | `read.ts` | counts the girls left to win at each troll |
+| `block.ts` | when the block starts, its step, what it stores while there is no fight |
+| `decide.ts` | whether to fight now |
 | `target.ts` | which troll to fight |
 | `fight.ts` | the way to the troll and the fight on its page |
 | `ui.ts` | the status rows |
@@ -16,6 +17,28 @@ Which trolls are open is in `mechanics/trolls.ts`, the page of a troll in
 `game/trollPage.ts`, the girl lists in `game/girlLists.ts`, what the quest needs
 in `mechanics/questNeeds.ts`, the x50 settings and the purchase of fights in
 `mechanics/fightPurchase.ts`, what follows a fight in `mechanics/trollRewards.ts`.
+
+## When
+
+Any of these is enough. "Spare energy" is energy above the threshold; without a
+run going on it has to reach the run threshold as well.
+
+- Troll battles are on, and there is spare energy, or the quest needs a battle.
+  Not with less energy than a fight was missing before.
+- Troll battles are on, and energy is to be spent before the rest.
+- A mythic girl is wanted, and there is any energy.
+- An event or raid girl is wanted, and there is spare energy. A setting lets the
+  raid girls use all of it.
+- A girl is wanted, and fights can be bought for her.
+
+Rules around it:
+
+- The pages after a battle belong to `handleGenericBattle`, which reads the
+  reward; that condition is in `Service/Pipeline.config.ts` (#1740).
+- While the quest saves fight energy, the step switches troll battles off
+  instead of fighting for them.
+- Without a fight the block does not start. It ends a run and marks whether only
+  the energy is missing (`isWaitingForEnergy`), and asks again after 4 seconds.
 
 ## Which troll
 

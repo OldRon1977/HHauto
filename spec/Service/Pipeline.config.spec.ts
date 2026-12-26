@@ -35,12 +35,10 @@ jest.mock('../../src/Module/Quest', () => ({
   },
 }));
 
-jest.mock('../../src/Module/Troll', () => ({
-  Troll: {},
-}));
-
+// The block of the feature is in spec/features/troll/block.spec.ts.
 jest.mock('../../src/features/troll/feature', () => ({
   troll: {
+    block: { id: 'handleTrollBattle', minIntervalMs: 0, name: '', action: 'troll', isReady: () => false, execute: () => false },
     takeFightStep: jest.fn().mockResolvedValue(false),
   },
 }));
@@ -92,8 +90,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
     autoLoop: 'Temp_autoLoop',
     questRequirement: 'Temp_questRequirement',
     autoTrollBattleSaveQuest: 'Temp_autoTrollBattleSaveQuest',
-    battlePowerRequired: 'Temp_battlePowerRequired',
-    TrollHumanLikeRun: 'Temp_TrollHumanLikeRun',
   },
 }));
 
@@ -542,8 +538,8 @@ describe('Pipeline.config', () => {
     // quest step demanded a battle, this branch armed
     // autoTrollBattleSaveQuest and fired once, the fight did not happen, and
     // the branch never ran again -- the marker it had just set was its own
-    // gate. handleTrollBattle cannot pick it up either: every arm of its
-    // shouldFight requires autoTrollBattle. Twelve minutes of empty ticks
+    // gate. handleTrollBattle cannot pick it up either: for the quest it only
+    // fights with autoTrollBattle on. Twelve minutes of empty ticks
     // followed.
     describe('a quest step that demands a battle, with troll farming off', () => {
         const TrollMock = jest.requireMock('../../src/features/troll/feature').troll as Record<string, jest.Mock>;
@@ -809,18 +805,10 @@ describe('Pipeline.config', () => {
   });
 
   describe('battle-result page guard (issue #1740)', () => {
-    // Regression for issue #1740: handleGenericBattle (which parses the
-    // post-fight reward popup and writes raid girl shards back to storage) runs
-    // AFTER handleTrollBattle in the pipeline. Without a page guard on
-    // handleTrollBattle it wins the tick on the troll-battle result page and
-    // navigates away before the reward is read. The raid
-    // girl's shard count never reached 100, so getRaidToFight never cleared the
-    // selector and the bot fought the same raid troll forever. The fix gives
-    // handleTrollBattle the same battle-result-page guard handleGenericBattle
-    // already has, so it yields those pages.
-    const trollHandler = pipeline.find(h => h.name === 'handleTrollBattle')!;
+    // handleGenericBattle reads the reward of a fight. That handleTrollBattle,
+    // which comes before it, yields these pages is in
+    // spec/features/troll/block.spec.ts.
     const genericHandler = pipeline.find(h => h.name === 'handleGenericBattle')!;
-    const TrollMock = jest.requireMock('../../src/Module/Troll').Troll as Record<string, jest.Mock>;
     const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
     const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
 
@@ -829,7 +817,6 @@ describe('Pipeline.config', () => {
       getStoredValueMock.mockImplementation((key: string) => key.endsWith('Temp_autoLoop') ? 'true' : undefined);
       // Make page-ID lookups echo the key so currentPage can match exactly.
       ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-      TrollMock.isTrollFightActivated = jest.fn().mockReturnValue(true);
     });
 
     afterEach(() => {
@@ -844,27 +831,8 @@ describe('Pipeline.config', () => {
       expect(idxGeneric).toBeGreaterThan(idxTroll);
     });
 
-    it('handleTrollBattle precondition returns false on the troll-battle result page', () => {
-      const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: 'pagesIDTrollBattle' });
-      expect(trollHandler.precondition(ctx)).toBe(false);
-    });
-
-    it('handleGenericBattle precondition returns true on the troll-battle result page', () => {
-      const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: 'pagesIDTrollBattle' });
-      expect(genericHandler.precondition(ctx)).toBe(true);
-    });
-
-    it('handleTrollBattle precondition still passes on a non-battle page (e.g. pre-battle)', () => {
-      // The precondition also asks whether there is a fight to do, so give it one.
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_autoLoop') || key.endsWith('Setting_autoTrollBattle')) return 'true';
-        if (key.endsWith('Temp_battlePowerRequired')) return '0';
-        return undefined;
-      });
-      const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: 'troll-pre-battle.html', currentPower: 20 });
-      expect(trollHandler.precondition(ctx)).toBe(true);
-    });
-
+    // pvp-arena: season fights end there since July 2026. A page missing in
+    // this list is never left by the script.
     it.each([
       'pagesIDLeagueBattle',
       'pagesIDTrollBattle',
@@ -873,16 +841,8 @@ describe('Pipeline.config', () => {
       'pagesIDPentaDrillBattle',
       'pagesIDPantheonBattle',
       'pagesIDLabyrinthBattle',
-    ])('handleTrollBattle yields battle-result page %s', (page) => {
+    ])('handleGenericBattle takes battle-result page %s', (page) => {
       const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: page });
-      expect(trollHandler.precondition(ctx)).toBe(false);
-    });
-
-    it('handleGenericBattle precondition returns true on the new pvp-arena result page', () => {
-      // The game moved season fights to /pvp-arena.html (July 2026). Without
-      // this page in the battle-result list the script never takes over after
-      // a season fight (no skip, no confirm, no return to the arena).
-      const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: 'pagesIDPvpArena' });
       expect(genericHandler.precondition(ctx)).toBe(true);
     });
   });

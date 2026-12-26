@@ -395,7 +395,6 @@ defineState({ key: TK.questEndSeen, kind: "session", type: questEndType });
 defineState({ key: TK.questNextWorld, kind: "cache", type: numberType });
 
 defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
-defineState({ key: TK.trollWaitForEnergy, kind: "session", type: booleanType });
 
 // Pipeline-block architecture
 defineState({ key: TK.activeBlockRun, kind: "session", type: objectType });

@@ -150,8 +150,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoTrollBattle` | `Setting_autoTrollBattle` | `Storage()` | `Setting` | troll fights enabled |
-| `autoTrollThreshold` | `Setting_autoTrollThreshold` | `Storage()` | `Setting` | the minimum energy threshold |
-| `autoTrollRunThreshold` | `Setting_autoTrollRunThreshold` | `Storage()` | `Setting` | the minimum runs |
 | `autoTrollMythicByPassParanoia` | `Setting_autoTrollMythicByPassParanoia` | `Storage()` | `Setting` | mythic ignores paranoia |
 | `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
@@ -265,7 +263,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `plusEvent` | `Setting_plusEvent` | `Storage()` | `Setting` | event enabled |
 | `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
-| `autoTrollLoveRaidByPassThreshold` | `Setting_autoTrollLoveRaidByPassThreshold` | `Storage()` | `Setting` | the love raid bypass |
 
 ### Love Raid
 
@@ -363,7 +360,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `TrollHumanLikeRun` | `Temp_TrollHumanLikeRun` | `sessionStorage` | `Temp` | human-like troll runs |
 | `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | read and written by nothing |
 | `autoTrollBattleSaveQuest` | `Temp_autoTrollBattleSaveQuest` | `sessionStorage` | `Temp` | the quest save |
 
@@ -378,7 +374,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `battlePowerRequired` | `Temp_battlePowerRequired` | `sessionStorage` | `Temp` | the power needed |
 | `burst` | `Temp_burst` | `sessionStorage` | `Temp` | burst mode |
 | `lastActionPerformed` | `Temp_lastActionPerformed` | `sessionStorage` | `Temp` | the last action |
 
@@ -469,7 +464,7 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `trollWaitForEnergy` | `Temp_trollWaitForEnergy` | `sessionStorage` | `Temp` | set when `handleTrollBattle` waits for energy while a fight path would fire; `handleEventParsing` and `handleLeague` then suppress their navigation. Per tab. |
+| `trollWaitForEnergy` | `Temp_trollWaitForEnergy` | `sessionStorage` | `Temp` | set when `handleTrollBattle` waits for energy while a fight path would fire; `handleEventParsing` then does not navigate. Per tab. |
 
 ### Settings-Menue (Layout, ab 8.10.0)
 

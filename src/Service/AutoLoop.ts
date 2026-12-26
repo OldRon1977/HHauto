@@ -162,10 +162,6 @@ export async function autoLoop()
     {
         setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
     }
-    if (getStoredValue(HHStoredVarPrefixKey+TK.battlePowerRequired) === undefined)
-    {
-        setStoredValue(HHStoredVarPrefixKey+TK.battlePowerRequired, "0");
-    }
 
     const currentPower = readEnergy('fight');
 

@@ -60,7 +60,7 @@ describe("shouldRunStandardHandler", () => {
         requiresAutoLoop: undefined,
         requiresCompetition: undefined,
         handlerAction: "myhandler",
-        isReady: true,
+        isReady: () => true,
         ...overrides,
     });
 
@@ -115,7 +115,24 @@ describe("shouldRunStandardHandler", () => {
     });
 
     it("returns false when isReady is false (descriptor guard)", () => {
-        expect(shouldRunStandardHandler(guard({ isReady: false }))).toBe(false);
+        expect(shouldRunStandardHandler(guard({ isReady: () => false }))).toBe(false);
+    });
+
+    it.each([
+        { ctxBusy: true },
+        { autoLoopActive: false },
+        { requiresCompetition: true },
+        { lastActionPerformed: "otherAction" },
+    ])("does not ask the handler while something else is in the way: %j", (inTheWay) => {
+        const isReady = jest.fn(() => true);
+        expect(shouldRunStandardHandler(guard({ ...inTheWay, isReady }))).toBe(false);
+        expect(isReady).not.toHaveBeenCalled();
+    });
+
+    it("goes on after the actions the handler names, and only after those", () => {
+        const continuesAfter = ["otherAction"];
+        expect(shouldRunStandardHandler(guard({ lastActionPerformed: "otherAction", continuesAfter }))).toBe(true);
+        expect(shouldRunStandardHandler(guard({ lastActionPerformed: "thirdAction", continuesAfter }))).toBe(false);
     });
 
     it("evaluates guards in the original order: ctxBusy beats autoLoopActive", () => {

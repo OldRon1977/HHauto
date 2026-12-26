@@ -103,6 +103,16 @@ export const missingEnergy = defineState({
     default: 0,
 });
 
+/**
+ * There would be a fight if there was energy. Meanwhile the pipeline does not
+ * visit events: it would go to the event page again on every tick (#1700).
+ */
+export const isWaitingForEnergy = defineState({
+    key: "Temp_trollWaitForEnergy",
+    kind: "session",
+    type: booleanType,
+});
+
 /** How many girls are left to win at each troll, troll 1 first. A slot nobody has filled is null. */
 export const girlsLeftByTroll = defineState({
     key: "Temp_trollWithGirls",

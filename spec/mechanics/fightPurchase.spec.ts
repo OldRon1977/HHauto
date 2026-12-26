@@ -1,11 +1,10 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { setTimers } from "../../src/core/timers/timers";
 import { troll } from "../../src/features/troll/feature";
-import { _resetTrollIdleCacheForTests, pipeline } from "../../src/Service/Pipeline.config";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // Buying fights for kobans, through its callers: the fight on the pre-battle
-// page buys them, the pipeline asks beforehand whether it could.
+// page buys them, the block asks beforehand whether it could.
 
 const TROLL = 3;
 const NOW = new Date("2026-12-26T12:00:00Z").getTime();
@@ -87,6 +86,7 @@ function fight(): unknown[] {
 const bought = (amount: number, price: number) => [["fight", amount, price, true]];
 
 describe("Buying fights", () => {
+    let elapsedMs = 0;
     const restoreLocation = MockHelper.snapshotLocation();
 
     beforeEach(() => {
@@ -96,7 +96,6 @@ describe("Buying fights", () => {
         sessionStorage.clear();
         setTimers({});
         sessionStorage.setItem(PREFIX + "Temp_autoLoop", "true");
-        _resetTrollIdleCacheForTests();
     });
 
     afterEach(() => {
@@ -148,8 +147,10 @@ describe("Buying fights", () => {
 
         it("is a reason to start the fight without energy", () => {
             const canStart = () => {
-                _resetTrollIdleCacheForTests();
-                return pipeline.find((block) => block.name === "handleTrollBattle")!.precondition({
+                // The block keeps an idle answer for four seconds, across tests too.
+                elapsedMs += 5000;
+                jest.setSystemTime(NOW + elapsedMs);
+                return troll.block.isReady({
                     busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
                     eventIDs: [], bossBangEventIDs: [], currentPage: "home",
                 });

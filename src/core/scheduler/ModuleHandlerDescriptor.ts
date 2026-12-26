@@ -19,7 +19,12 @@ export interface ModuleHandlerDescriptor {
     name: string;
     /** Value for ctx.lastActionPerformed when this handler runs */
     action: string;
-    /** Guard: all conditions that must be true for this handler to execute. Only reads the context. */
+    /** Actions of other handlers after which this one may go on as after its own. */
+    continuesAfter?: readonly string[];
+    /**
+     * Guard: all conditions that must be true for this handler to execute. Only reads the context.
+     * Asked last, only when nothing else is in the way.
+     */
     isReady(context: AutoLoopContext): boolean;
     /** The actual module call. Only reads the context; the caller writes the result into it. */
     execute(context: AutoLoopContext, getText: GetText, getTooltip: GetText): BlockResult | Promise<BlockResult>;
