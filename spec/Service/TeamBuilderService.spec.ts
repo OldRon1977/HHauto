@@ -1,7 +1,8 @@
 // Spec-driven team builder tests.
 
 import { TeamBuilderService } from '../../src/Service/TeamBuilderService';
-import { GirlData, ElementType, RarityType } from '../../src/Service/TeamScoringService';
+import type { GirlData, RarityType } from '../../src/features/team/teamGirl';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 
 let nextId = 1;
 

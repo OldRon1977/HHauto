@@ -1,9 +1,6 @@
-import {
-    TeamScoringService,
-    GirlData,
-    ElementType,
-    RarityType,
-} from '../../src/Service/TeamScoringService';
+import { filterEligible, leaderPriority, sumCaracs, tier3Category } from '../../../src/features/team/girlRating';
+import type { GirlData, RarityType } from '../../../src/features/team/teamGirl';
+import type { ElementType } from '../../../src/game/types/FighterTypes';
 
 let nextId = 1;
 
@@ -27,12 +24,12 @@ function girl(overrides: Partial<GirlData> = {}): GirlData {
 
 beforeEach(() => { nextId = 1; });
 
-describe('TeamScoringService', () => {
+describe('girlRating', () => {
 
-    describe('caracsSum', () => {
+    describe('sumCaracs', () => {
         it('reads carac1+carac2+carac3 directly when caracs sub-object is missing', () => {
             const g = girl({ carac1: 100, carac2: 200, carac3: 300 });
-            expect(TeamScoringService.caracsSum(g)).toBe(600);
+            expect(sumCaracs(g)).toBe(600);
         });
 
         it('prefers caracs sub-object when both are present (game-authoritative path)', () => {
@@ -40,7 +37,7 @@ describe('TeamScoringService', () => {
                 carac1: 100, carac2: 200, carac3: 300,
                 caracs: { carac1: 500, carac2: 600, carac3: 700 },
             });
-            expect(TeamScoringService.caracsSum(g)).toBe(1800);
+            expect(sumCaracs(g)).toBe(1800);
         });
     });
 
@@ -53,7 +50,7 @@ describe('TeamScoringService', () => {
                 girl({ id_girl: 4, rarity: 'epic' }),
                 girl({ id_girl: 5, rarity: 'common' }),
             ];
-            const out = TeamScoringService.filterEligible(pool);
+            const out = filterEligible(pool);
             expect(out.map(g => g.id_girl).sort()).toEqual([1, 2]);
         });
 
@@ -63,43 +60,43 @@ describe('TeamScoringService', () => {
                 girl({ id_girl: 2, rarity: 'mythic', nb_grades: 6, class: 2 }),
                 girl({ id_girl: 3, rarity: 'mythic', nb_grades: 6, class: 3 }),
             ];
-            expect(TeamScoringService.filterEligible(pool)).toHaveLength(3);
+            expect(filterEligible(pool)).toHaveLength(3);
         });
     });
 
-    describe('getTier3Category', () => {
+    describe('tier3Category', () => {
         it('maps element pairs to their shared trait category', () => {
-            expect(TeamScoringService.getTier3Category('darkness')).toBe('eyeColor');
-            expect(TeamScoringService.getTier3Category('fire')).toBe('eyeColor');
-            expect(TeamScoringService.getTier3Category('light')).toBe('hairColor');
-            expect(TeamScoringService.getTier3Category('nature')).toBe('hairColor');
-            expect(TeamScoringService.getTier3Category('stone')).toBe('zodiac');
-            expect(TeamScoringService.getTier3Category('psychic')).toBe('zodiac');
-            expect(TeamScoringService.getTier3Category('water')).toBe('position');
-            expect(TeamScoringService.getTier3Category('sun')).toBe('position');
+            expect(tier3Category('darkness')).toBe('eyeColor');
+            expect(tier3Category('fire')).toBe('eyeColor');
+            expect(tier3Category('light')).toBe('hairColor');
+            expect(tier3Category('nature')).toBe('hairColor');
+            expect(tier3Category('stone')).toBe('zodiac');
+            expect(tier3Category('psychic')).toBe('zodiac');
+            expect(tier3Category('water')).toBe('position');
+            expect(tier3Category('sun')).toBe('position');
         });
     });
 
-    describe('getTier5Skill priority order Shield > Stun > Execute > Reflect', () => {
+    describe('leaderPriority order Shield > Stun > Execute > Reflect', () => {
         it('returns Shield (priority 4) for light and stone', () => {
-            expect(TeamScoringService.getTier5Skill('light').priority).toBe(4);
-            expect(TeamScoringService.getTier5Skill('stone').priority).toBe(4);
+            expect(leaderPriority('light')).toBe(4);
+            expect(leaderPriority('stone')).toBe(4);
         });
         it('returns Stun (priority 3) for sun and darkness', () => {
-            expect(TeamScoringService.getTier5Skill('sun').priority).toBe(3);
-            expect(TeamScoringService.getTier5Skill('darkness').priority).toBe(3);
+            expect(leaderPriority('sun')).toBe(3);
+            expect(leaderPriority('darkness')).toBe(3);
         });
         it('returns Execute (priority 2) for fire and water', () => {
-            expect(TeamScoringService.getTier5Skill('fire').priority).toBe(2);
-            expect(TeamScoringService.getTier5Skill('water').priority).toBe(2);
+            expect(leaderPriority('fire')).toBe(2);
+            expect(leaderPriority('water')).toBe(2);
         });
         it('returns Reflect (priority 1) for psychic and nature', () => {
-            expect(TeamScoringService.getTier5Skill('psychic').priority).toBe(1);
-            expect(TeamScoringService.getTier5Skill('nature').priority).toBe(1);
+            expect(leaderPriority('psychic')).toBe(1);
+            expect(leaderPriority('nature')).toBe(1);
         });
     });
 
-    // getElementPowerCoeff: the removed test wrote the measured constant
-    // table from TeamScoringService back at itself. The values are only
+    // elementPower: the removed test wrote the measured constant
+    // table from girlRating.ts back at itself. The values are only
     // provable against the running game (spec triage 2026-08).
 });

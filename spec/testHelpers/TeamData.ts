@@ -2,7 +2,7 @@
 // battle and gear theme tests. All values are invented; the bonus identifiers
 // are the game's own constants.
 
-import type { ElementType } from '../../src/Service/TeamScoringService';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 
 export interface RawSynergy {
     element: { type: ElementType };

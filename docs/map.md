@@ -486,7 +486,7 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 Keeps the blessings of the week, which the team selection weighs.
 
-Files: `act.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `feature.ts`, `state.ts`, `traits.ts`
+Files: `act.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `feature.ts`, `girlRating.ts`, `skillModel.ts`, `state.ts`, `teamGirl.ts`, `traits.ts`
 
 | Stored value | Kind |
 | --- | --- |

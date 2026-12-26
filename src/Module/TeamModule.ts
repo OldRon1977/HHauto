@@ -27,11 +27,12 @@ import { gear } from '../features/gear/feature';
 import { startWorkPause, workPauseControl } from '../Service/WorkPause';
 import type { GirlGearItem } from '../game/girlArmor';
 import type { TeamGearGirl, TeamGearMode } from '../mechanics/teamGearPlan';
-import { GirlData, ElementType, RarityType } from '../Service/TeamScoringService';
+import type { GirlData, RarityType } from '../features/team/teamGirl';
+import type { ElementType } from '../game/types/FighterTypes';
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { callGame, getHHAjax } from "../game/ajax";
-import { RESET_COST_PER_POINT, SkillModelService } from '../Service/SkillModelService';
+import { prepareSummary, RESET_COST_PER_POINT } from '../features/team/skillModel';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
@@ -226,13 +227,13 @@ export class TeamModule {
      * girl's skills, so the team calculation compares the girls on what they
      * are and not on what they hold -- gear and bulbs move to the new team
      * afterwards (Best gear, Stuff Team). The rubrics add the skills Stuff
-     * Team will give (SkillModelService). A reset costs money (RESET_COST_PER_POINT
+     * Team will give (features/team/skillModel.ts). A reset costs money (RESET_COST_PER_POINT
      * per point), never kobans; girls whose reset would take the money below
      * the limit keep their skills.
      */
     static buildPrepareCalcPopUp() {
         const available = getHHVars('availableGirls', false);
-        const summary = SkillModelService.prepareSummary(Array.isArray(available) ? available : []);
+        const summary = prepareSummary(Array.isArray(available) ? available : []);
         const cost = summary.points * RESET_COST_PER_POINT;
         const menu = `<div style="padding:5px; display:flex;flex-direction:column;gap:6px;font-size:15px; max-width:560px" class="HHAutoScriptMenu">
             <div class="rowLine"><p id="prepareCalcWarning" style="color: red; font-weight: bold; border: 2px solid red; padding: 6px;">${getTextForUI("prepareCalcWarning", "elementText")}</p></div>

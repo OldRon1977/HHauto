@@ -17,12 +17,9 @@
 //      caracs_sum).
 
 import { ActiveBlessing, calculateBlessingMultiplier, detectActiveBlessings, readTraitField } from '../features/team/blessings';
-import {
-    TeamScoringService,
-    GirlData,
-    ElementType,
-    TraitCategory,
-} from './TeamScoringService';
+import { elementPower, filterEligible, leaderPriority, sumCaracs, tier3Category, tier3Trait } from '../features/team/girlRating';
+import type { GirlData, TraitCategory } from '../features/team/teamGirl';
+import type { ElementType } from '../game/types/FighterTypes';
 
 const TEAM_SIZE = 7;
 const POS_2_TO_7 = 6;
@@ -72,10 +69,10 @@ const MAX_RANKED_CANDIDATES = 8;
 
 /** Strongest caracs_sum first; on a tie the higher element coefficient. */
 function byScore(a: GirlData, b: GirlData): number {
-    const delta = TeamScoringService.caracsSum(b) - TeamScoringService.caracsSum(a);
+    const delta = sumCaracs(b) - sumCaracs(a);
     if (delta !== 0) return delta;
-    return TeamScoringService.getElementPowerCoeff(b.element)
-         - TeamScoringService.getElementPowerCoeff(a.element);
+    return elementPower(b.element)
+         - elementPower(a.element);
 }
 
 export class TeamBuilderService {
@@ -92,7 +89,7 @@ export class TeamBuilderService {
      * sum are dropped: no synergy can make up that much.
      */
     static buildTeamCandidates(allGirls: GirlData[]): GirlData[][] {
-        const eligible = TeamScoringService.filterEligible(allGirls);
+        const eligible = filterEligible(allGirls);
         if (eligible.length === 0) return [];
 
         const candidates = eligible.length < TEAM_SIZE
@@ -151,7 +148,7 @@ export class TeamBuilderService {
 
         return teams
             .filter((team): team is GirlData[] => team !== null)
-            .map(team => ({ team, score: team.reduce((s, g) => s + TeamScoringService.caracsSum(g), 0) }));
+            .map(team => ({ team, score: team.reduce((s, g) => s + sumCaracs(g), 0) }));
     }
 
     // ---- Theme candidates ----------------------------------------------
@@ -301,8 +298,8 @@ export class TeamBuilderService {
             elementCounts.set(g.element, (elementCounts.get(g.element) || 0) + 1);
         }
         const [winner] = [...elementCounts.entries()].sort((a, b) => b[1] - a[1]
-            || TeamScoringService.getElementPowerCoeff(b[0]) - TeamScoringService.getElementPowerCoeff(a[0]))[0];
-        const category = TeamScoringService.getTier3Category(winner);
+            || elementPower(b[0]) - elementPower(a[0]))[0];
+        const category = tier3Category(winner);
         return { category, value: '', elements: ELEMENT_PAIRS_BY_CATEGORY[category] };
     }
 
@@ -310,7 +307,7 @@ export class TeamBuilderService {
     private static largestTraitGroup(girls: GirlData[]): { value: string; count: number } | null {
         const counts = new Map<string, number>();
         for (const g of girls) {
-            const value = TeamScoringService.getTraitValue(g);
+            const value = tier3Trait(g);
             if (value) counts.set(value, (counts.get(value) || 0) + 1);
         }
         let top: { value: string; count: number } | null = null;
@@ -336,7 +333,7 @@ export class TeamBuilderService {
      */
     private static selectBestCandidate(candidates: CandidateTeam[]): CandidateTeam {
         const tier5 = (c: CandidateTeam): number =>
-            TeamScoringService.getTier5Skill(c.team[0].element).priority;
+            leaderPriority(c.team[0].element);
 
         const maxScore = candidates.reduce((m, c) => Math.max(m, c.score), -Infinity);
         const denom = Math.abs(maxScore) || 1;
@@ -360,14 +357,14 @@ export class TeamBuilderService {
         const subGroups = new Map<string, GirlData[]>();
         for (const g of pool) {
             if (g.id_girl === leaderId || !cluster.elements.includes(g.element)) continue;
-            const key = TeamScoringService.getTraitValue(g) ?? '__notrait__';
+            const key = tier3Trait(g) ?? '__notrait__';
             const group = subGroups.get(key);
             if (group) group.push(g);
             else subGroups.set(key, [g]);
         }
 
         const topCoeff = (girls: GirlData[]): number =>
-            Math.max(...girls.map(g => TeamScoringService.getElementPowerCoeff(g.element)));
+            Math.max(...girls.map(g => elementPower(g.element)));
         return [...subGroups.entries()]
             .sort(([keyA, a], [keyB, b]) => {
                 if (keyA === cluster.value) return -1;
@@ -396,11 +393,11 @@ export class TeamBuilderService {
      */
     private static pickLeader(candidates: GirlData[], cluster: TeamCluster | null): GirlData {
         const isMythic = (g: GirlData): number => Number(g.rarity === 'mythic');
-        const tier5 = (g: GirlData): number => TeamScoringService.getTier5Skill(g.element).priority;
+        const tier5 = (g: GirlData): number => leaderPriority(g.element);
         const isInPair = (g: GirlData): number => Number(!!cluster?.elements.includes(g.element));
         const hasTrait = (g: GirlData): number => Number(!!cluster
-            && TeamScoringService.getTier3Category(g.element) === cluster.category
-            && TeamScoringService.getTraitValue(g) === cluster.value);
+            && tier3Category(g.element) === cluster.category
+            && tier3Trait(g) === cluster.value);
         const isBlessed = (g: GirlData): number => Number(calculateBlessingMultiplier(g) > 1);
 
         return [...candidates].sort((a, b) =>

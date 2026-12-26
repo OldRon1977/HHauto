@@ -52,7 +52,9 @@ import { nowMs } from '../core/clock';
 import { calculateBattleProbabilities, createBattlePlayers } from '../mechanics/battleSimulation';
 import { FighterData, FIGHTS_PER_OPPONENT, SkillTiers, SnapshotOpponent } from '../mechanics/leagueOpponents';
 import { TeamCaracs, TeamEvaluationService, ElementCounts } from './TeamEvaluationService';
-import { ElementType, GirlData, TeamScoringService } from './TeamScoringService';
+import { sumCaracs } from '../features/team/girlRating';
+import type { GirlData } from '../features/team/teamGirl';
+import type { ElementType } from '../game/types/FighterTypes';
 
 /** Girls per team. */
 const TEAM_SIZE = 7;
@@ -157,7 +159,7 @@ export class TeamSelectionService {
         }
         const elements = [...byElement.keys()];
         for (const list of byElement.values()) {
-            list.sort((a, b) => TeamScoringService.caracsSum(b) - TeamScoringService.caracsSum(a));
+            list.sort((a, b) => sumCaracs(b) - sumCaracs(a));
         }
         const out: number[][] = [];
         const counts: number[] = new Array(elements.length).fill(0);
@@ -166,7 +168,7 @@ export class TeamSelectionService {
                 if (left > byElement.get(elements[index])!.length) return;
                 counts[index] = left;
                 const girls = elements.flatMap((e, i) => byElement.get(e)!.slice(0, counts[i]))
-                    .sort((a, b) => TeamScoringService.caracsSum(b) - TeamScoringService.caracsSum(a));
+                    .sort((a, b) => sumCaracs(b) - sumCaracs(a));
                 out.push([leaderId, ...girls.map(g => g.id_girl)]);
                 return;
             }
@@ -243,7 +245,7 @@ export class TeamSelectionService {
         const inTeam = new Set(base);
         const partners = pool
             .filter(g => !inTeam.has(g.id_girl))
-            .sort((a, b) => TeamScoringService.caracsSum(b) - TeamScoringService.caracsSum(a))
+            .sort((a, b) => sumCaracs(b) - sumCaracs(a))
             .slice(0, alternatives)
             .map(g => g.id_girl);
         const out: number[][] = [];
@@ -385,7 +387,7 @@ export class TeamSelectionService {
      */
     static calibrationTeams(pool: GirlData[], count: number = CALIBRATION_TEAMS): number[][] {
         if (pool.length < 7) return [];
-        const sorted = [...pool].sort((a, b) => TeamScoringService.caracsSum(b) - TeamScoringService.caracsSum(a)).slice(0, 120);
+        const sorted = [...pool].sort((a, b) => sumCaracs(b) - sumCaracs(a)).slice(0, 120);
         const ids = sorted.map(g => g.id_girl);
         const teams: number[][] = [ids.slice(0, 7), ids.slice(-7)];
         let seed = 12345;
@@ -503,6 +505,6 @@ export class TeamSelectionService {
 
     /** Sum of carac1..3 over the girls. */
     static caracSum(girls: GirlData[]): number {
-        return girls.reduce((sum, g) => sum + TeamScoringService.caracsSum(g), 0);
+        return girls.reduce((sum, g) => sum + sumCaracs(g), 0);
     }
 }

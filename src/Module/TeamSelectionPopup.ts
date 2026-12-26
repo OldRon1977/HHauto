@@ -31,7 +31,7 @@
 // Unequip & Unskill would leave her (BaseStatsService, calculated -- nothing
 // is reset), and then with what Stuff Team gives her: Tier 2 in her caracs,
 // Tier 3 in the team's damage, Tier 4/5 in the fight simulation
-// (SkillModelService). Today's rubrics count the tiers her level and grades
+// (features/team/skillModel.ts). Today's rubrics count the tiers her level and grades
 // unlock today, the "possibly best" ones every tier at level 750. Read from
 // the game's caracs instead, the team that holds the gear and the skills
 // wins every calculation again -- measured, it returned the equipped team.
@@ -76,7 +76,7 @@
 // import TeamModule (which opens it).
 //
 // Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
-//   features/team (blessingForecast.ts, blessings.ts, traits.ts), SkillModelService.ts,
+//   features/team (blessingForecast.ts, blessings.ts, girlRating.ts, skillModel.ts, traits.ts),
 //   BaseStatsService.ts, leagueOpponents.ts, TeamGearTieBreakService.ts, autoLoopHold.ts,
 //   WorkPause.ts
 // Used by: TeamModule.ts
@@ -90,11 +90,12 @@ import { calculateBlessingMultiplier } from '../features/team/blessings';
 import { traitLine } from '../features/team/traits';
 import type { BlessingsResponse } from '../game/girlBlessings';
 import { BaseStatsService, Definition } from '../Service/BaseStatsService';
-import { SkillHorizon, SkillModelService } from '../Service/SkillModelService';
+import { filterEligible, leaderPriority, sumCaracs } from '../features/team/girlRating';
+import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoints, tier3Bonus, withTier2 } from '../features/team/skillModel';
+import type { GirlData } from '../features/team/teamGirl';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { TeamBuilderService } from '../Service/TeamBuilderService';
 import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
-import { GirlData, TeamScoringService } from '../Service/TeamScoringService';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
 import type { GirlGearItem } from '../game/girlArmor';
@@ -358,7 +359,7 @@ export class TeamSelectionPopup {
             return sum + (Array.isArray(armor) ? armor.length : (armor ? Object.keys(armor).length : 0));
         }, 0);
         $('#hhTsGearState').html(getTextForUI('teamSelGearState', 'elementText').replace('{pieces}', String(pieces)));
-        const prep = SkillModelService.prepareSummary(raw);
+        const prep = prepareSummary(raw);
         $('#hhTsPrepState').html(getTextForUI('prepareCalcState', 'elementText')
             .replace('{gear}', String(prep.withGear)).replace('{skills}', String(prep.withSkills)));
         $('#hhTsSavedState').html(TeamSelectionPopup.hexagonsMatchSaved()
@@ -431,7 +432,7 @@ export class TeamSelectionPopup {
             samples.push({
                 sum: TeamSelectionService.caracSum(members),
                 counts: TeamSelectionService.countElements(members),
-                tier3: SkillModelService.tier3Bonus(members, g => SkillModelService.currentPoints(g, 3)),
+                tier3: tier3Bonus(members, g => currentPoints(g, 3)),
                 caracs: result.caracs,
             });
             await new Promise(r => setTimeout(r, MEASURE_DELAY_MS));
@@ -451,7 +452,7 @@ export class TeamSelectionPopup {
         if (TeamSelectionPopup.definitions) return TeamSelectionPopup.definitions;
         const a = TeamSelectionPopup.actions!;
         const raw = TeamSelectionPopup.rawGirls();
-        const eligible = new Set(TeamScoringService.filterEligible(raw.map(g => a.mapGirl(g))).map(g => g.id_girl));
+        const eligible = new Set(filterEligible(raw.map(g => a.mapGirl(g))).map(g => g.id_girl));
         const needed = BaseStatsService.needingDefinition(raw.filter(g => eligible.has(Number(g.id_girl))));
         const defs = await BaseStatsService.loadDefinitions(needed,
             page => TeamSelectionPopup.out(id, getTextForUI('teamSelReadingHarem', 'elementText').replace('{page}', String(page))));
@@ -464,7 +465,7 @@ export class TeamSelectionPopup {
         const built = TeamBuilderService.buildTeamCandidates(girls).map(team => team.map(g => g.id_girl));
         if (built.length === 0) return [];
         const base = built[0];
-        const pool = TeamScoringService.filterEligible(girls);
+        const pool = filterEligible(girls);
         const all = [
             ...built,
             ...TeamSelectionService.buildSwapNeighbours(base, pool),
@@ -482,7 +483,7 @@ export class TeamSelectionPopup {
     /** Append the teams the swap search ends on to `teams` (see evaluate). */
     private static async addSwapSearch(r: Rubric, teams: number[][], hexagons: number[], girls: GirlData[],
         effective: (ids: number[]) => number): Promise<void> {
-        const pool = TeamScoringService.filterEligible(girls);
+        const pool = filterEligible(girls);
         const inPool = new Set(pool.map(g => g.id_girl));
         let top: number[] | null = null;
         let topScore = -Infinity;
@@ -497,8 +498,8 @@ export class TeamSelectionPopup {
         for (const start of starts) {
             const head = pool.find(g => g.id_girl === start[0]);
             if (!head) continue;
-            const tier5 = TeamScoringService.getTier5Skill(head.element).priority;
-            const leaders = pool.filter(g => g.rarity === head.rarity && TeamScoringService.getTier5Skill(g.element).priority === tier5)
+            const tier5 = leaderPriority(head.element);
+            const leaders = pool.filter(g => g.rarity === head.rarity && leaderPriority(g.element) === tier5)
                 .map(g => g.id_girl);
             const found = await TeamSelectionService.improveBySwaps(start, ids, leaders, effective);
             const key = TeamSelectionService.teamKey(found.ids);
@@ -554,7 +555,7 @@ export class TeamSelectionPopup {
             info = next.info;
         }
         const base = raw.map(g => a.mapGirl(g));
-        const evaluated = base.map(g => SkillModelService.withTier2(g, horizon, calculateBlessingMultiplier(g, 'league')));
+        const evaluated = base.map(g => withTier2(g, horizon, calculateBlessingMultiplier(g, 'league')));
         return { base, evaluated, info };
     }
 
@@ -658,7 +659,7 @@ export class TeamSelectionPopup {
         const statsOf = (ids: number[]): TeamCaracs => {
             const evaluated = pick(evaluatedById, ids);
             const base = pick(baseById, ids);
-            const tier3 = SkillModelService.tier3Bonus(base, g => SkillModelService.targetPoints(g, 3, horizon));
+            const tier3 = tier3Bonus(base, g => targetPoints(g, 3, horizon));
             return TeamSelectionService.modelCaracs(model, TeamSelectionService.caracSum(evaluated), TeamSelectionService.countElements(evaluated), tier3, harem);
         };
         const inputsOf = (ids: number[]): TeamInputs => {
@@ -667,7 +668,7 @@ export class TeamSelectionPopup {
             return {
                 sum: TeamSelectionService.caracSum(evaluated),
                 counts: TeamSelectionService.countElements(evaluated),
-                tier3: SkillModelService.tier3Bonus(base, g => SkillModelService.targetPoints(g, 3, horizon)),
+                tier3: tier3Bonus(base, g => targetPoints(g, 3, horizon)),
             };
         };
         const score = async (ids: number[]): Promise<RubricResult> => {
@@ -677,7 +678,7 @@ export class TeamSelectionPopup {
                 return { ids, caracs, score: TeamEvaluationService.computeEffectivePower(caracs, TeamSelectionService.countElements(teamGirls), harem), detail: '' };
             }
             const baseGirls = TeamSelectionPopup.girlsById(pool.base, ids);
-            const tiers = SkillModelService.fightSkillTiers(baseGirls, horizon);
+            const tiers = fightSkillTiers(baseGirls, horizon);
             const fighters = teamGirls.map((g, i) => ({ ...g, skill_tiers_info: tiers[i] }));
             const s = await TeamSelectionService.scoreAgainstOpponentsSliced(TeamSelectionService.buildHeroFighter(caracs, fighters, harem), snap!.opponents);
             return { ids, caracs, score: s.points, detail: `${(s.winChance * 100).toFixed(1)} %` };
@@ -739,15 +740,15 @@ export class TeamSelectionPopup {
         }
         TeamSelectionPopup.results[r.id] = best!;
         const breakdown = (from: TeamInputs, to: TeamInputs) => TeamSelectionService.breakdown(model, harem, from, to);
-        const eligible = TeamScoringService.filterEligible(pool.evaluated);
+        const eligible = filterEligible(pool.evaluated);
         const head = pool.evaluated.find(g => g.id_girl === best!.ids[0]);
-        const tier5 = head ? TeamScoringService.getTier5Skill(head.element).priority : null;
+        const tier5 = head ? leaderPriority(head.element) : null;
         TeamSelectionPopup.whyNot[r.id] = {
             best: best!,
             girls: pool.evaluated,
             eligible: new Set(eligible.map(g => g.id_girl)),
             leaders: new Set(eligible.filter(g => head && g.rarity === head.rarity
-                && TeamScoringService.getTier5Skill(g.element).priority === tier5).map(g => g.id_girl)),
+                && leaderPriority(g.element) === tier5).map(g => g.id_girl)),
             inputsOf,
             score,
             breakdown,
@@ -961,7 +962,7 @@ export class TeamSelectionPopup {
             const top = rows.reduce((a, b) => (rank(b) > rank(a) ? b : a), rows[0]);
             const head = getTextForUI('teamSelWhyHead', 'elementText')
                 .replace('{name}', girl.name).replace('{element}', girl.element).replace('{rarity}', girl.rarity)
-                .replace('{stats}', Math.round(TeamScoringService.caracsSum(girl)).toLocaleString());
+                .replace('{stats}', Math.round(sumCaracs(girl)).toLocaleString());
             const lines = rows.map(x => {
                 const text = TeamSelectionPopup.breakdownText('teamSelWhyRow', x.b).replace('{girl}', nameOf(ctx.best.ids[x.pos]));
                 const points = x.points === null ? '' : ' &middot; ' + getTextForUI('teamSelWhyPoints', 'elementText')

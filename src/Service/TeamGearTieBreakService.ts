@@ -28,15 +28,16 @@
 // The objective is planTeamGear's own: the count of resonance matches, then
 // the sum of their bonus percent. The leader stays.
 //
-// Depends on: mechanics/teamGearPlan.ts, TeamScoringService.ts, TeamSelectionService.ts,
-//   SkillModelService.ts
+// Depends on: mechanics/teamGearPlan.ts, features/team (girlRating.ts, skillModel.ts),
+//   TeamSelectionService.ts
 // Used by: Module/TeamSelectionPopup.ts
 
 import type { GirlGearItem } from '../game/girlArmor';
 import { TeamGearGirl, TeamGearMode, planTeamGear } from '../mechanics/teamGearPlan';
-import { GirlData, TeamScoringService } from './TeamScoringService';
+import { filterEligible, sumCaracs, tier3Trait } from '../features/team/girlRating';
+import { SkillHorizon, targetPoints, tier3Bonus } from '../features/team/skillModel';
+import type { GirlData } from '../features/team/teamGirl';
 import { SAME_SCORE, TeamSelectionService } from './TeamSelectionService';
-import { SkillHorizon, SkillModelService } from './SkillModelService';
 
 /** The girls of one rubric, as TeamSelectionPopup scores them. */
 export interface TieBreakPool {
@@ -91,7 +92,7 @@ export class TeamGearTieBreakService {
         return {
             sum: TeamSelectionService.caracSum(evaluated),
             counts: JSON.stringify(TeamSelectionService.countElements(evaluated)),
-            tier3: SkillModelService.tier3Bonus(base, g => SkillModelService.targetPoints(g, 3, horizon)),
+            tier3: tier3Bonus(base, g => targetPoints(g, 3, horizon)),
         };
     }
 
@@ -110,19 +111,19 @@ export class TeamGearTieBreakService {
         const x = pool.evaluated.find(g => g.id_girl === ids[position]);
         const xb = pool.base.find(g => g.id_girl === ids[position]);
         if (!x || !xb) return [];
-        const xSum = TeamScoringService.caracsSum(x);
-        const xTrait = TeamScoringService.getTraitValue(xb);
-        const xPoints = SkillModelService.targetPoints(xb, 3, horizon);
+        const xSum = sumCaracs(x);
+        const xTrait = tier3Trait(xb);
+        const xPoints = targetPoints(xb, 3, horizon);
         const baseById = new Map(pool.base.map(g => [g.id_girl, g] as [number, GirlData]));
-        return TeamScoringService.filterEligible(pool.evaluated)
+        return filterEligible(pool.evaluated)
             .filter(y => !ids.includes(y.id_girl)
                 && y.element === x.element
                 && y.rarity === x.rarity
-                && Math.abs(TeamScoringService.caracsSum(y) - xSum) <= SAME_SCORE * Math.max(1, xSum))
+                && Math.abs(sumCaracs(y) - xSum) <= SAME_SCORE * Math.max(1, xSum))
             .filter(y => {
                 const yb = baseById.get(y.id_girl);
-                return !!yb && TeamScoringService.getTraitValue(yb) === xTrait
-                    && SkillModelService.targetPoints(yb, 3, horizon) === xPoints;
+                return !!yb && tier3Trait(yb) === xTrait
+                    && targetPoints(yb, 3, horizon) === xPoints;
             })
             .map(y => y.id_girl);
     }

@@ -40,7 +40,7 @@
 import { getHHVars } from '../game/gameVars';
 import { logHHAuto } from '../core/log/log';
 import { callGame } from '../game/ajax';
-import { ElementType } from './TeamScoringService';
+import type { ElementType } from '../game/types/FighterTypes';
 
 /** Team-side synergy bonus per girl of that element (game payload). */
 const SYNERGY_PER_GIRL: Record<ElementType, number> = {

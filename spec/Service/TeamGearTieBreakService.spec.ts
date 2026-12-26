@@ -1,6 +1,6 @@
 import type { GirlGearItem } from '../../src/game/girlArmor';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakPool } from '../../src/Service/TeamGearTieBreakService';
-import { GirlData } from '../../src/Service/TeamScoringService';
+import type { GirlData } from '../../src/features/team/teamGirl';
 
 // Fire girls: their Tier-3 trait is the eye colour, so the favourite
 // position (figure) can differ between two girls the team model sees alike.

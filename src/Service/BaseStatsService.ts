@@ -20,7 +20,7 @@
 // Definitions never change for a girl, so they are kept in storage and
 // fetched once.
 //
-// Depends on: features/team/blessings.ts (league multiplier), SkillModelService.ts (Tier 2), ajax.ts (callGame)
+// Depends on: features/team/blessings.ts (league multiplier), features/team/skillModel.ts (Tier 2), ajax.ts (callGame)
 // Used by: TeamSelectionPopup.ts
 
 import { getStoredJSON, setStoredValue } from '../core/storage/storage';
@@ -29,7 +29,7 @@ import { TK } from '../config/StorageKeys';
 import { logHHAuto } from '../core/log/log';
 import { callGame } from '../game/ajax';
 import { calculateBlessingMultiplier } from '../features/team/blessings';
-import { SkillModelService } from './SkillModelService';
+import { withoutTier2 } from '../features/team/skillModel';
 
 export type Definition = [number, number, number];
 
@@ -101,14 +101,14 @@ export class BaseStatsService {
 
     /**
      * A girl's definition, read back from her caracs; Tier 2 is taken out
-     * first (SkillModelService.withoutTier2). Null for a girl with gear.
+     * first (withoutTier2 in features/team/skillModel.ts). Null for a girl with gear.
      */
     static definitionFromCaracs(raw: BaseRawGirl): Definition | null {
         if (!BaseStatsService.isReadable(raw)) return null;
         const blessing = calculateBlessingMultiplier(raw, 'league');
         const f = BaseStatsService.levelFactor(Number(raw.level) || 0, Number(raw.graded) || 0) * blessing;
         if (!(f > 0)) return null;
-        const c = SkillModelService.withoutTier2(BaseStatsService.caracsOf(raw), Number(raw.class),
+        const c = withoutTier2(BaseStatsService.caracsOf(raw), Number(raw.class),
             BaseStatsService.tierPoints(raw, 2), blessing);
         if (!c) return null;
         return [c.carac1 / f, c.carac2 / f, c.carac3 / f];

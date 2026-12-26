@@ -1,8 +1,9 @@
 # Team
 
-What the team selection knows about the girls: the blessings of the week and the
-names of their traits. The team builder itself is in
-`Service/TeamBuilderService.ts`, its popup in `Module/TeamSelectionPopup.ts`.
+What the team selection knows about the girls: the blessings of the week, the
+names of their traits, their rating and their skill tiers. The team builder
+itself is in `Service/TeamBuilderService.ts`, its popup in
+`Module/TeamSelectionPopup.ts`.
 
 | File | Content |
 | --- | --- |
@@ -11,6 +12,9 @@ names of their traits. The team builder itself is in
 | `blessings.ts` | blessing multiplier and blessings from the fields of the girls |
 | `blessingForecast.ts` | the blessings of the coming week, matched to the girls |
 | `traits.ts` | the line of traits under a proposed girl |
+| `teamGirl.ts` | types: the girl as the team selection reads her |
+| `girlRating.ts` | carac sum, eligible pool, Tier-3 trait, leader priority, element coefficient |
+| `skillModel.ts` | the skill tiers the team calculation counts |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
@@ -24,3 +28,11 @@ The request itself is in `game/girlBlessings.ts`.
 - The Role blessing applies in the Love Labyrinth only (`pvp_v4`), the league
   set (`pvp_v3`) does not contain it.
 - A colour blessing counts colour 1 or colour 2.
+- Only mythic girls and 5-star legendary girls are eligible for a team.
+- The Tier-3 trait category follows from the element pair: eye colour
+  (darkness, fire), hair colour (light, nature), zodiac (stone, psychic),
+  position (water, sun).
+- The leader pick ranks the Tier-5 skills Shield > Stun > Execute > Reflect.
+- Every candidate is scored with the skills Stuff Team gives her, or with the
+  points she holds if those are more. The measurements behind the formulas are
+  in the header of `skillModel.ts`.

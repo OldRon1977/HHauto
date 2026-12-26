@@ -11,7 +11,8 @@
 
 import { TeamBuilderService } from '../../src/Service/TeamBuilderService';
 import { calculateBlessingMultiplier, detectActiveBlessings } from '../../src/features/team/blessings';
-import { ElementType, GirlData, RarityType } from '../../src/Service/TeamScoringService';
+import type { GirlData, RarityType } from '../../src/features/team/teamGirl';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 import { BlessingRule, buildPool, PoolGirl } from '../testHelpers/GirlPool';
 
 const BELIER = '\u2648\ufe0e B\u00e9lier';

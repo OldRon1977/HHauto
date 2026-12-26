@@ -1,6 +1,7 @@
 import { FighterData, SnapshotOpponent } from '../../src/mechanics/leagueOpponents';
 import { TeamSelectionService } from '../../src/Service/TeamSelectionService';
-import { ElementType, GirlData } from '../../src/Service/TeamScoringService';
+import type { GirlData } from '../../src/features/team/teamGirl';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 
 const noHarem = (over: Partial<Record<ElementType, number>> = {}): Record<ElementType, number> =>
     ({ fire: 0, water: 0, nature: 0, stone: 0, sun: 0, darkness: 0, light: 0, psychic: 0, ...over });

@@ -3,7 +3,8 @@
 // blessing rules the way the game does and returns GirlData. It computes no
 // expected value -- the tests carry their own arithmetic.
 
-import type { ElementType, GirlData, RarityType } from '../../src/Service/TeamScoringService';
+import type { GirlData, RarityType } from '../../src/features/team/teamGirl';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 
 export interface PoolGirl {
     name: string;

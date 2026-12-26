@@ -53,7 +53,7 @@ describe('BaseStatsService', () => {
 
 describe('BaseStatsService -- Tier 2 taken out of the caracs', () => {
     // Class 1, nine Tier-2 points: +5 x 70 x blessing on carac2 and carac3,
-    // +4 % on carac1 (SkillModelService.withTier2).
+    // +4 % on carac1 (withTier2 in features/team/skillModel.ts).
     const t2 = raw({ class: 1, skill_tiers_info: tiers(6, 9, 4, 4, 0),
         caracs: { carac1: 55 * F * 1.04, carac2: 40 * F + 350 * 1.5625, carac3: 20 * F + 350 * 1.5625 } });
 

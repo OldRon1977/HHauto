@@ -9,7 +9,7 @@
 // power. These fixtures pin that the ranking metric reproduces that order.
 
 import { TeamEvaluationService } from '../../src/Service/TeamEvaluationService';
-import { ElementType } from '../../src/Service/TeamScoringService';
+import type { ElementType } from '../../src/game/types/FighterTypes';
 
 // Live harem shares of this account (fully built harem).
 const HAREM: Record<ElementType, number> = {
