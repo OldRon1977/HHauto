@@ -62,7 +62,6 @@ export const SK = {
 
     // Harem
     showHaremTools: "Setting_showHaremTools",
-    showHaremSkillsButtons: "Setting_showHaremSkillsButtons",
 
     // Paranoia
     paranoia: "Setting_paranoia",

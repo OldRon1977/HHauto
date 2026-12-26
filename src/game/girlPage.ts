@@ -1,8 +1,59 @@
-// girlPage.ts -- the page of a girl (/girl/<id>): her gear slots and the
-// inventory beside them. The slots are only there on the equipment tab.
+// girlPage.ts -- the page of a girl (/girl/<id>): its tabs, her skills, her gear
+// slots and the inventory beside them. The slots are only there on the equipment tab.
 
 import { safeJsonParse } from "../core/json";
 import type { GirlGearItem } from "./girlArmor";
+
+export function clickTab(tab: string): void {
+    $(`#girl-leveler-tabs .switch-tab[data-tab="${tab}"]`).trigger('click');
+}
+
+export function isTabShown(tab: string): boolean {
+    return $('#' + tab).is(':visible');
+}
+
+/** Whether the game has drawn the data of the tab. With the answer to the tab's
+ *  request it draws the progress bar of the gift and book tabs and fills in the
+ *  scroll count of the skills tab. Any other tab counts as filled. */
+export function isTabFilled(tab: string): boolean {
+    if (tab === 'affection' || tab === 'experience') {
+        return $(`#${tab} .girl-resource-section .bar-section`).length > 0;
+    }
+    return tab !== 'skills' || readAvailableScrolls().trim() !== '';
+}
+
+/** The text of the skills tab; empty until the game has filled it in. */
+export function readAvailableScrolls(): string {
+    return $('.main-skill-block .available-resources .resource-value').text();
+}
+
+const ENABLED_UPGRADE_BUTTON = 'button.blue_button_L:not([disabled])';
+
+/** The game's "+" of every skill that can be raised. */
+export function findSkillUpgradeButtons(): JQuery<HTMLElement> {
+    return $(`#skills .skill-upgrade ${ENABLED_UPGRADE_BUTTON}`);
+}
+
+/** The game's "+" of the skill, without an id of the first one that can be raised. */
+export function findSkillUpgradeButton(skillId?: number | string): HTMLElement | undefined {
+    if (skillId === undefined) return findSkillUpgradeButtons()[0];
+    return $(`#skills .skill-upgrade .skill-upgrade-row[skill-id='${skillId}'] ${ENABLED_UPGRADE_BUTTON}`)[0];
+}
+
+/** The skill of the row the element is in; -1 without one. */
+export function readSkillId(element: HTMLElement): number {
+    return Number($(element).parents('.skill-upgrade-row').attr('skill-id') || -1);
+}
+
+/** Appends to the row of every skill that can be raised. */
+export function addToRaisableSkills(html: string): void {
+    $('.skill-upgrade-row').has(ENABLED_UPGRADE_BUTTON).append(html);
+}
+
+/** The script's own buttons in the rows of the skills. */
+export function findOwnSkillButtons(): JQuery<HTMLElement> {
+    return $('.hhsingleskill');
+}
 
 /** A piece as its slot on the page describes it. */
 export interface ShownGear extends GirlGearItem {

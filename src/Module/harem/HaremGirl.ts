@@ -18,9 +18,9 @@ import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
 import { waitForPopupButton, waitForPopupClosed } from "../../mechanics/gamePopup";
-import { openTab } from "../../mechanics/openTab";
 import { waitFor } from "../../mechanics/waitFor";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
+import { clickTab, readAvailableScrolls } from "../../game/girlPage";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
 import { readGemsAmount, readGirlIdOnPage, readGirlOnPage } from "../../game/pageData";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
@@ -69,9 +69,6 @@ export class HaremGirl {
         'common_1': 9
     }
 
-    static SKILL_BUTTON_SELECTOR = "#skills .skill-upgrade button.blue_button_L:not([disabled])";
-    static SKILL_ORDER_PRIO = [2,5,4,8];
-
     static getCurrentGirl(): KKHaremGirl {
         // Only called on harem pages where the game defines window.girl.
         return readGirlOnPage()!;
@@ -85,62 +82,18 @@ export class HaremGirl {
         return $('#girl-leveler-max-out-all-levels-'+haremItem+':not([disabled])');
     }
 
-    static switchTabs(haremItem: string){
-        $('#girl-leveler-tabs .switch-tab[data-tab="' + haremItem + '"]').trigger('click');
-    }
-
-    // The girl page loads its data by AJAX: the gift or book inventory
-    // (girl_items_inventory) whenever a leveler tab is clicked, the skill
-    // list (girl_skills_list), the prices of a max-out popup
-    // (get_girl_max_out_items) after its button is clicked, and every skill
-    // upgrade gets its own answer. Measured on the test account with a
-    // delayed answer (#1915): reading the page after a fixed pause skipped
-    // girls whose max-out buttons were not enabled yet, looked for the cash
-    // button of a payment popup that was still loading -- the popup then
-    // stayed open and the run stood still -- and sent 25 skill upgrades for
-    // 10 scrolls. Every step therefore waits for the game, bounded by
-    // GAME_DATA_TIMEOUT_MS.
+    // The girl page loads the prices of a max-out popup by AJAX
+    // (get_girl_max_out_items) after its button is clicked. Measured on the
+    // test account with a delayed answer (#1915): after a fixed pause the
+    // script looked for the cash button of a payment popup that was still
+    // loading -- the popup then stayed open and the run stood still. Every
+    // step therefore waits for the game, bounded by GAME_DATA_TIMEOUT_MS.
     static GAME_DATA_TIMEOUT_MS = AJAX_IDLE_TIMEOUT_MS;
 
     /** AjaxTracker.waitForGameAnswer with this module's budget, which the
      *  specs lower to keep the timeout paths fast. */
     static waitForGameData(): Promise<boolean> {
         return waitForGameAnswer(HaremGirl.GAME_DATA_TIMEOUT_MS);
-    }
-
-    /**
-     * True once the game has rendered a tab's data. The game draws the
-     * progress bar of the gift and book tabs, and fills the scroll count of
-     * the skills tab, in the answer to the tab's request.
-     */
-    static isTabLoaded(haremItem: string): boolean {
-        if (haremItem === HaremGirl.AFFECTION_TYPE || haremItem === HaremGirl.EXPERIENCE_TYPE) {
-            return $('#' + haremItem + ' .girl-resource-section .bar-section').length > 0;
-        }
-        if (haremItem === HaremGirl.SKILLS_TYPE) {
-            return $('.main-skill-block .available-resources .resource-value').text().trim() !== '';
-        }
-        return true;
-    }
-
-    // The game requests a tab's data on every activation until the first
-    // answer is in (girl_leveler.js: `if(!m.gifts)` / `if(m.skills)`), and
-    // renders it once per answer. A click on the shown tab while its request
-    // is still running therefore draws the star bar twice -- measured with a
-    // delayed inventory and no script: 2 requests, 2 bars; a click after the
-    // answer sends nothing. The page's own first request is also invisible
-    // to the AjaxTracker. So a tab that is already shown is not clicked
-    // again; the wait is for its rendered data.
-    static async openTab(haremItem: string): Promise<boolean> {
-        const loaded = await openTab(haremItem,
-            () => $('#' + haremItem).is(':visible'),
-            () => HaremGirl.switchTabs(haremItem),
-            () => HaremGirl.isTabLoaded(haremItem),
-            HaremGirl.GAME_DATA_TIMEOUT_MS);
-        if (!loaded) return false;
-        // Rendering also enables the buttons; let follow-up requests settle.
-        await HaremGirl.waitForGameData();
-        return true;
     }
 
     static CONFIRM_MAX_OUT_SELECTOR = '#girl_max_out_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
@@ -395,7 +348,7 @@ export class HaremGirl {
     
     static async giveHaremGirlItem(haremItem:string){
         const selectedGirl = HaremGirl.getCurrentGirl();
-        await HaremGirl.openTab(haremItem);
+        await girlPage.openTab(haremItem);
         const userHaremGirlLimit = Math.min(Number((<HTMLInputElement>document.getElementById("menuExpLevel")).value), 750);
 
         if((Number(selectedGirl.level) + 50) <= Number(userHaremGirlLimit)) {
@@ -426,7 +379,7 @@ export class HaremGirl {
     static async fillAllAffection() {
         const haremItem = HaremGirl.AFFECTION_TYPE;
         const selectedGirl: KKHaremGirl = HaremGirl.getCurrentGirl();
-        await HaremGirl.openTab(haremItem);
+        await girlPage.openTab(haremItem);
         const haremGirlPayLast = toolPaysLastGrade.read() === true;
         const canGiftGirl = selectedGirl.nb_grades > selectedGirl.graded;
         const lastGirlGrad = selectedGirl.nb_grades <= (selectedGirl.graded+1);
@@ -466,7 +419,7 @@ export class HaremGirl {
     static async fillAllExperience() {
         const haremItem = HaremGirl.EXPERIENCE_TYPE;
         const selectedGirl: KKHaremGirl = HaremGirl.getCurrentGirl();
-        await HaremGirl.openTab(haremItem);
+        await girlPage.openTab(haremItem);
         const maxOutAllButton = HaremGirl.getMaxOutAllButton(haremItem);
 
         if (maxOutAllButton.length > 0) {
@@ -529,7 +482,7 @@ export class HaremGirl {
             $('#'+menuIDXp+'Button').on("click", function()
             {
                 maskHHPopUp();
-                HaremGirl.switchTabs(HaremGirl.EXPERIENCE_TYPE);
+                clickTab(HaremGirl.EXPERIENCE_TYPE);
                 HaremGirl.displayExpMenu(HaremGirl.EXPERIENCE_TYPE);
             });
 
@@ -553,8 +506,8 @@ export class HaremGirl {
 
             $('#' + menuIDMaxSkill + 'Button').on("click", async () => {
                 maskHHPopUp();
-                await HaremGirl.openTab(HaremGirl.SKILLS_TYPE);
-                HaremGirl.fullSkillsUpgrade();
+                await girlPage.openTab(HaremGirl.SKILLS_TYPE);
+                girlPage.upgradeSkills();
             });
         };
         $('#girl-leveler-tabs').append(girlMenuButton);
@@ -661,32 +614,6 @@ export class HaremGirl {
         }
     }
 
-    static showSkillButtons() {
-        const showSkillButtons = getStoredValue(HHStoredVarPrefixKey + SK.showHaremSkillsButtons) === "true";
-        if (showSkillButtons && $('.hhsingleskill').length <= 0) {
-            $('.skill-upgrade-row ').each((index, row) => {
-                const rowHasButton = $('button.blue_button_L:not([disabled])', $(row)).length > 0;
-                const rowHasHHButton = $('.hhsingleskill', $(row)).length > 0;
-
-                if (rowHasButton && !rowHasHHButton) {
-                    $(row).append('<div class="tooltipHH">'
-                        + '<span class="tooltipHHtext">' + getTextForUI('haremGirlUpSkill', "tooltip") + '</span>'
-                        + '<label style="font-size: initial;" class="myButton hhsingleskill">' + getTextForUI('haremGirlUpSkill', "elementText")
-                        + '</label></div>');
-                }
-            });
-
-            $('.hhsingleskill').on("click", function () {
-                const skillId = $(this).parents('.skill-upgrade-row').attr('skill-id');
-                HaremGirl.singleSkillsUpgrade(skillId as string);
-            });
-
-            $(HaremGirl.SKILL_BUTTON_SELECTOR).on("click", function () {
-                setTimeout(() => { HaremGirl.showSkillButtons() }, 500);
-            });
-        }
-    }
-
     static async run(): Promise<boolean> {
         try {
             const haremItem = toolAction.read();
@@ -711,7 +638,7 @@ export class HaremGirl {
             {
                 if (haremItem === HaremGirl.EXPERIENCE_TYPE && haremGirlLimit && (Number(girl.level) + 50) <= Number(haremGirlLimit)) {
                     logHHAuto("haremGirlLimit: " + haremGirlLimit);
-                    await HaremGirl.openTab(haremItem);
+                    await girlPage.openTab(haremItem);
                     HaremGirl.HaremDisplayGirlPopup(haremItem, girl.name + ' ' + girl.Xp.cur + "xp, level " + girl.level + "/" + haremGirlLimit, (1) * 5, haremGirlSpent);
                     if ((Number(girl.level) + 50) >= Number(haremGirlLimit)) {
                         await HaremGirl.maxOutButtonAndConfirm(haremItem, girl);
@@ -774,13 +701,13 @@ export class HaremGirl {
                 } else if (haremItem === HaremGirl.SKILLS_TYPE) {
                     HaremGirl.HaremDisplayGirlPopup(haremItem, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
 
-                    await HaremGirl.openTab(HaremGirl.SKILLS_TYPE);
+                    await girlPage.openTab(HaremGirl.SKILLS_TYPE);
 
-                    logHHAuto('Upgrade skills, Scroll available: ' + $('.main-skill-block .available-resources .resource-value').text());
-                    await HaremGirl.fullSkillsUpgrade();
+                    logHHAuto('Upgrade skills, Scroll available: ' + readAvailableScrolls());
+                    await girlPage.upgradeSkills();
                     await sleep(randomInterval(400, 700));
                 } else {
-                    await HaremGirl.openTab(haremItem);
+                    await girlPage.openTab(haremItem);
                     const canMaxOut = HaremGirl.getMaxOutButton(haremItem).length > 0;
                     if (nextGirlId < 0) girlListProgress += lastGirlListProgress;
                     if (canMaxOut) {
@@ -848,7 +775,7 @@ export class HaremGirl {
                     // Level-up stays disabled with books in the inventory.
                     // The awakening reloads the page, which runs this again.
                     if (Number(girl.level) >= Number(girl.level_cap) && Number(girl.level) < 750) {
-                        await HaremGirl.openTab(HaremGirl.EXPERIENCE_TYPE);
+                        await girlPage.openTab(HaremGirl.EXPERIENCE_TYPE);
                         if (await HaremGirl.awakGirlAndWait(girl)) return true;
                     }
                     await HaremGirl.fillAllExperience();
@@ -857,7 +784,7 @@ export class HaremGirl {
 
 
                 if (upgradeEquipment) {
-                    HaremGirl.switchTabs(HaremGirl.EQUIPMENT_TYPE);
+                    clickTab(HaremGirl.EQUIPMENT_TYPE);
                     await sleep(randomInterval(400, 700));
 
                     HaremGirl.HaremDisplayGirlPopup(HaremGirl.EQUIPMENT_TYPE, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
@@ -868,12 +795,12 @@ export class HaremGirl {
                     await girlPage.equipBestGear(girl);
                 }
                 if (upgradeSkill) {
-                    await HaremGirl.openTab(HaremGirl.SKILLS_TYPE);
+                    await girlPage.openTab(HaremGirl.SKILLS_TYPE);
 
                     HaremGirl.HaremDisplayGirlPopup(HaremGirl.SKILLS_TYPE, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
 
-                    logHHAuto('Upgrade skills, Scroll available: ' + $('.main-skill-block .available-resources .resource-value').text());
-                    await HaremGirl.fullSkillsUpgrade(girlPosInList === 0 ? 5 : 4);
+                    logHHAuto('Upgrade skills, Scroll available: ' + readAvailableScrolls());
+                    await girlPage.upgradeSkills(girlPosInList === 0 ? 5 : 4);
                     await sleep(randomInterval(400, 700));
                 }
                 
@@ -912,51 +839,6 @@ export class HaremGirl {
             return false;
         }
         return false;
-    }
-
-    static async singleSkillsUpgrade(skillId: string): Promise<void> {
-        logHHAuto('Upgrade skill ' + skillId);
-        try {
-            const skillButton = $(`#skills .skill-upgrade .skill-upgrade-row[skill-id='${skillId}'] button.blue_button_L:not([disabled])`).first();
-            if (skillButton.length > 0) {
-                skillButton.trigger('click');
-                // The button stays enabled until the answer is in; a second
-                // click before that buys a level the skill may not have left.
-                await HaremGirl.waitForGameData();
-                await sleep(randomInterval(200, 400));
-                return await HaremGirl.singleSkillsUpgrade(skillId);
-            }
-        } catch {
-            logHHAuto("Can't remove popup_message_harem");
-        }
-        setTimeout(() => { HaremGirl.showSkillButtons() }, 200);
-        return Promise.resolve();
-    }
-
-    static async fullSkillsUpgrade(maxTier=5): Promise<void> {
-        try {
-            let skillButton:JQuery<HTMLElement> | null = null;
-            for(let i=0; i< HaremGirl.SKILL_ORDER_PRIO.length; i++) {
-                skillButton = $(`#skills .skill-upgrade [skill-id='${HaremGirl.SKILL_ORDER_PRIO[i]}'] button.blue_button_L:not([disabled])`).first();
-                if (skillButton.length > 0) break; // break loop at first found skill to upgrade
-            }
-            if (!skillButton || skillButton.length === 0) {
-                skillButton = $(HaremGirl.SKILL_BUTTON_SELECTOR).first();
-            }
-            if(skillButton.length > 0) {
-                const skillId = Number(skillButton.parents('.skill-upgrade-row').attr('skill-id') || -1);
-                if(maxTier === 4 && skillId > 10) {
-                    return Promise.resolve();
-                }
-                skillButton.trigger('click');
-                await HaremGirl.waitForGameData();
-                await sleep(randomInterval(200, 400));
-                return await HaremGirl.fullSkillsUpgrade(maxTier);
-            }
-        } catch {
-            logHHAuto("Can't remove popup_message_harem");
-        }
-        return Promise.resolve();
     }
 
     static HaremDisplayGirlPopup(haremItem: any, haremText: any, remainingTime: any, cost=0)

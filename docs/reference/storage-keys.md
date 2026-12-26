@@ -194,7 +194,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
-| `showHaremSkillsButtons` | `Setting_showHaremSkillsButtons` | `Storage()` | `Setting` | skill buttons |
 
 ### Paranoia
 

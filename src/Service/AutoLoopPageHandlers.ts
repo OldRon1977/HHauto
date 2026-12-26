@@ -53,6 +53,7 @@ import { fillHHPopUp, isDisplayedHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { HaremGirl } from "../Module/harem/HaremGirl";
+import { girlPage } from "../features/girlPage/feature";
 import { haremList } from "../features/haremList/feature";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
@@ -332,7 +333,9 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             gear.continueGirlUpgrade(workPauseControl);
             HaremGirl.moduleHaremGirl = callItOnce(HaremGirl.moduleHaremGirl);
             HaremGirl.moduleHaremGirl();
-            HaremGirl.showSkillButtons();
+            girlPage.showSkillButtons(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"));
             HaremGirl.run = callItOnce(HaremGirl.run);
             ctx.busy = await HaremGirl.run();
             break;

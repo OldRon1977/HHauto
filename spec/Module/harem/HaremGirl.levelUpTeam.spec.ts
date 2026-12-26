@@ -146,7 +146,7 @@ describe("HaremGirl: Level-up team run", function () {
         startRun([11, 12]);
         onGirl(11, 3, 3);
         (unsafeWindow.girl as unknown as { level: number }).level = 350;
-        jest.spyOn(HaremGirl, 'openTab').mockResolvedValue(true);
+        $('#hh_hentai').append('<div id="experience"><div class="girl-resource-section"><div class="bar-section"></div></div></div>');
         const awaken = jest.spyOn(HaremGirl, 'awakGirlAndWait').mockResolvedValue(true);
         const experience = jest.spyOn(HaremGirl, 'fillAllExperience').mockResolvedValue(true);
 
@@ -192,6 +192,7 @@ describe("HaremGirl: Max Grade-up with too little money", function () {
     it("closes the popup with No instead of paying, then gives the gifts she can take", async function () {
         // Measured: 27,000,000 asked with 8.7 M owned, cash button enabled.
         document.body.innerHTML = `<div id="hh_hentai"></div>
+            <div id="affection"><div class="girl-resource-section"><div class="bar-section"></div></div></div>
             <button id="girl-leveler-max-out-all-levels-affection">Max Grade-up</button>
             <button id="girl-leveler-max-out-affection">Max out</button>`;
         let cash = 0;
@@ -207,7 +208,6 @@ describe("HaremGirl: Max Grade-up with too little money", function () {
         });
         unsafeWindow.girl = { name: 'GIRL', id_girl: 1, graded: 3, nb_grades: 5 } as unknown as KKHaremGirl;
         setStoredValue(toolPaysLastGrade.key, 'true');
-        jest.spyOn(HaremGirl, 'openTab').mockResolvedValue(true);
         const single = jest.spyOn(HaremGirl, 'maxOutButtonAndConfirm').mockResolvedValue(true);
         jest.spyOn(HaremGirl, 'goToGirlQuest').mockReturnValue(true);
 

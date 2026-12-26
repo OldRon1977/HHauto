@@ -138,11 +138,13 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 
 ## girlPage
 
-Works on a girl on her own page: puts the best gear of the inventory on her.
+Works on a girl on her own page: puts the best gear of the inventory on her and raises her skills.
 
-Files: `feature.ts`, `gear.ts`
+Files: `feature.ts`, `gear.ts`, `skills.ts`, `state.ts`, `tabs.ts`, `ui.ts`
 
-Stored values: none
+| Stored value | Kind |
+| --- | --- |
+| `Setting_showHaremSkillsButtons` | setting |
 
 ## haremList
 

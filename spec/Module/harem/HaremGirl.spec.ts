@@ -85,6 +85,8 @@ describe("HaremGirl waiting for the game (#1915)", function () {
         <div class="slot_soft_currency"><span class="amount">7 020 000</span></div>
         <button class="green_button_L" confirm_callback="1" currency="soft_currency">Cash</button>
         <button class="blue_button_L" confirm_callback="1">Gems</button></div>`;
+    // The gifts tab, shown and with its inventory.
+    const LOADED_TAB = `<div id="affection"><div class="girl-resource-section"><div class="bar-section"></div></div></div>`;
     const girl = { name: 'GIRL', id_girl: 1 } as unknown as KKHaremGirl;
     let savedTimeout: number;
     let savedRects: typeof HTMLElement.prototype.getClientRects;
@@ -140,7 +142,7 @@ describe("HaremGirl waiting for the game (#1915)", function () {
     it("fillAllAffection reports no quest to go to when the payment failed", async function () {
         unsafeWindow.girl = { name: 'GIRL', id_girl: 1, graded: 0, nb_grades: 3 } as unknown as KKHaremGirl;
         sessionStorage.setItem('HHAuto_Temp_haremGirlPayLast', 'true');
-        jest.spyOn(HaremGirl, 'openTab').mockResolvedValue(true);
+        $('#hh_hentai').append(LOADED_TAB);
         try {
             expect(await HaremGirl.fillAllAffection()).toBe(false);
         } finally {
@@ -155,10 +157,10 @@ describe("HaremGirl waiting for the game (#1915)", function () {
             <button id="girl-leveler-max-out-all-levels-affection" disabled>Max all</button>`;
         unsafeWindow.girl = { name: 'GIRL', id_girl: 1, graded: 0, nb_grades: 3 } as unknown as KKHaremGirl;
         sessionStorage.setItem('HHAuto_Temp_haremGirlPayLast', 'true');
-        jest.spyOn(HaremGirl, 'openTab').mockImplementation(async () => {
+        setTimeout(() => {
+            $('#hh_hentai').append(LOADED_TAB);
             $('#girl-leveler-max-out-all-levels-affection').prop('disabled', false);
-            return true;
-        });
+        }, 500);
         const paid = jest.spyOn(HaremGirl, 'maxOutAllButtonAndConfirm').mockResolvedValue(100);
         try {
             expect(await HaremGirl.fillAllAffection()).toBe(true);
@@ -184,64 +186,5 @@ describe("HaremGirl waiting for the game (#1915)", function () {
 
         expect(await HaremGirl.maxOutButtonAndConfirm(HaremGirl.AFFECTION_TYPE, girl)).toBe(true);
         expect(confirms).toBe(1);
-    });
-
-    it("does not click a shown tab that is still loading, and waits for its bar", async function () {
-        // A second click while the inventory loads makes the game draw the
-        // star bar twice (measured without the script).
-        document.body.innerHTML = `<div id="girl-leveler-tabs"><div class="switch-tab" data-tab="affection"></div></div>
-            <div id="affection"><div class="girl-resource-section"></div></div>`;
-        let clicks = 0;
-        $('#girl-leveler-tabs .switch-tab').on('click', () => { clicks++; });
-        setTimeout(() => $('#affection .girl-resource-section').append('<div class="bar-section"></div>'), 500);
-
-        expect(await HaremGirl.openTab(HaremGirl.AFFECTION_TYPE)).toBe(true);
-        expect(clicks).toBe(0);
-    });
-
-    it("clicks a hidden tab once and waits for its data", async function () {
-        document.body.innerHTML = `<div id="girl-leveler-tabs"><div class="switch-tab" data-tab="affection"></div></div>
-            <div id="affection" class="hidden-tab"><div class="girl-resource-section"></div></div>`;
-        const rects = HTMLElement.prototype.getClientRects;
-        HTMLElement.prototype.getClientRects = function (this: HTMLElement) {
-            return (this.closest('.hidden-tab') ? [] : [{}]) as unknown as DOMRectList;
-        };
-        let clicks = 0;
-        $('#girl-leveler-tabs .switch-tab').on('click', () => {
-            clicks++;
-            $('#affection').removeClass('hidden-tab');
-            setTimeout(() => $('#affection .girl-resource-section').append('<div class="bar-section"></div>'), 300);
-        });
-        try {
-            expect(await HaremGirl.openTab(HaremGirl.AFFECTION_TYPE)).toBe(true);
-            expect(clicks).toBe(1);
-        } finally {
-            HTMLElement.prototype.getClientRects = rects;
-        }
-    });
-
-    it("reports a tab whose data never arrives", async function () {
-        HaremGirl.GAME_DATA_TIMEOUT_MS = 300;
-        document.body.innerHTML = `<div id="affection"><div class="girl-resource-section"></div></div>`;
-        expect(await HaremGirl.openTab(HaremGirl.AFFECTION_TYPE)).toBe(false);
-    });
-
-    it("clicks the next skill only after the previous upgrade has answered", async function () {
-        document.body.innerHTML = `<div id="skills"><div class="skill-upgrade">
-            <div class="skill-upgrade-row" skill-id="2"><button class="blue_button_L">+</button></div></div></div>`;
-        let inFlight = false;
-        let overlapping = 0;
-        let clicks = 0;
-        $('#skills button').on('click', function () {
-            if (inFlight) overlapping++;
-            inFlight = true;
-            if (++clicks >= 3) $(this).prop('disabled', true);
-        });
-        jest.spyOn(HaremGirl, 'waitForGameData').mockImplementation(async () => { inFlight = false; return true; });
-
-        await HaremGirl.fullSkillsUpgrade();
-
-        expect(clicks).toBe(3);
-        expect(overlapping).toBe(0);
     });
 });

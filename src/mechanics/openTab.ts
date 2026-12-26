@@ -2,7 +2,7 @@
 //
 // Opening a tab of the game and waiting for its data.
 //
-// Used by: HaremGirl.ts
+// Used by: features/girlPage
 
 import { logHHAuto } from "../core/log/log";
 import { waitFor } from "./waitFor";
