@@ -230,8 +230,8 @@ export class EquipmentGear {
 
         // The player's own inventory has its own tab strip
         // (.my-hero-switch-tab: booster / armor / player-stats), separate
-        // from the merchant's five .market-menu-switch-tab tabs that Shop.ts
-        // reads. The tab type is the gate.
+        // from the merchant's five .market-menu-switch-tab tabs that
+        // readOpenTab (game/marketPage.ts) reads. The tab type is the gate.
         if ($('.my-hero-switch-tab.active[type="armor"]').length === 0) {
             $('#HHGearButtons').remove();
             return;
@@ -1484,8 +1484,7 @@ export class EquipmentGear {
 
 /** Same markup hhButton produces, built here so this module does not have to
  *  import HHMenuHelper -- that import closes an AutoLoopPageHandlers cycle
- *  (docs/decisions/ADR-008-import-cycle-reduction.md). Shop.ts inlines its
- *  market buttons for the same reason. */
+ *  (docs/decisions/ADR-008-import-cycle-reduction.md). */
 function gearButton(id: string): string {
     return `<div class="tooltipHH">`
         + `<span class="tooltipHHtext">${getTextForUI(id, "tooltip")}</span>`

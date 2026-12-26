@@ -3,6 +3,7 @@
 import { defineFeature } from "../../core/feature/defineFeature";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { buyFromOffer } from "./act";
+import { showSellTools } from "./sellDialog";
 import { marketUpdateEnabled } from "./state";
 import { renderStatusRows } from "./ui";
 import { createBlock, readUnknownMarket } from "./visit";
@@ -19,4 +20,5 @@ export const market = defineFeature({
         isShown: () => Boolean(ConfigHelper.getHHScriptVars("isEnabledShop", false)) && marketUpdateEnabled.read(),
     },
     renderStatusRows,
+    showSellTools,
 });

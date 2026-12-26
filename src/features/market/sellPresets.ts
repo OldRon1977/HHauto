@@ -24,6 +24,7 @@ export type SellPresets = {
 
 /** "all" (any case) or digits; the same rule the input field shows red against. */
 export const SELL_MAX_ITEMS_PATTERN = "[Aa][Ll][Ll]|[0-9]+";
+export const SELL_NUMBER_PATTERN = "[0-9]+";
 
 /** Amount of inventory to load: Infinity for "all", null when unreadable. */
 export function parseSellMaxItems(raw: string): number | null {

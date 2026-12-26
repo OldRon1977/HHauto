@@ -57,7 +57,6 @@ import { HaremGirl } from "../Module/harem/HaremGirl";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
-import { Shop } from "../Module/Shop";
 import { TeamModule } from "../Module/TeamModule";
 import { updateHaremSize } from "../mechanics/haremSize";
 import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath";
@@ -272,7 +271,9 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDShop"):
             if (getStoredValue(HHStoredVarPrefixKey+SK.showMarketTools) === "true")
             {
-                Shop.moduleShopActions();
+                market.showSellTools(
+                    (labelId) => getTextForUI(labelId, "elementText"),
+                    (labelId) => getTextForUI(labelId, "tooltip"));
                 // Same gate as the sell tools: both live on the armor tab of
                 // the market and are manual, player-triggered actions.
                 EquipmentGear.moduleGearActions();

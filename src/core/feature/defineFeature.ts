@@ -77,6 +77,11 @@ export interface FeatureDeclaration {
     /** Adds the button on the feature's page that the player starts it with. */
     showStartButton?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup) => void;
     /**
+     * Runs on every tick on the market page while the player has the market
+     * tools switched on; the caller reads the setting.
+     */
+    showSellTools?: (getText: GetText, getTooltip: GetText) => void;
+    /**
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.
      */

@@ -92,6 +92,30 @@ export function findLockedArmorSlots(): JQuery<HTMLElement> {
     return $('#player-inventory.armor .slot[menuSellLocked]');
 }
 
+/** The type of the open tab of the market, null without an open one. */
+export function readOpenTab(): string | null {
+    return $('section #shops #tabs-switcher .market-menu-switch-tab.active').attr("type") ?? null;
+}
+
+/** The armor inventory of the player; empty while another inventory is shown. */
+export function findArmorList(): JQuery<HTMLElement> {
+    return $('#player-inventory.armor');
+}
+
+export function scrollInventoryToTop(): void {
+    $('#player-inventory').animate({scrollTop: 0});
+}
+
+/** Sells the selected item with the button of the open tab. */
+export function clickSell(): void {
+    $('#shops .menu-switch-tab-content.active button.green_text_button[rel=sell]').click();
+}
+
+/** The class the page shows next to the equipped items. */
+export function readShownClass(): string | undefined {
+    return $('#equiped > div.icon.class_change_btn').attr('carac');
+}
+
 /** 0 without a countdown. */
 export function readSecondsToNextOffer(): number {
     const text = $('.shop div.shop_count span[rel="expires"]').first().text();

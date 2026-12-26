@@ -14,13 +14,15 @@ books for money.
 | `sellLocks.ts` | the locks on the inventory slots, Lock, Mask, the sellable slots |
 | `sellTable.ts` | the table of the sell dialog and what a click in it does |
 | `sellLoading.ts` | the loading of the inventory for the sell dialog |
+| `sellDialog.ts` | the buttons Sell, Lock and Mask on the armor tab and the sell dialog |
+| `sale.ts` | the sale, piece after piece |
+| `setPieces.ts` | which legendary pieces the sale may take |
 | `ui.ts` | the two rows of the status panel |
 | `feature.ts` | the manifest |
 
 The offer of the shop and the owned boosters are in
 `mechanics/boosterInventory.ts`, the readers of the page in
-`game/marketPage.ts`, the requests in `game/market.ts`. The sell dialog and the
-sale are in `Module/Shop.ts`.
+`game/marketPage.ts`, the requests in `game/market.ts`.
 
 ## Rules
 
@@ -70,3 +72,15 @@ Locks of the sell dialog:
 - The Lock button stores an exception per piece, which wins over the rule.
 - A click on a cell, row or column header decides for all loaded pieces in it
   and drops their exceptions.
+
+Sale:
+
+- One step every 0.3 to 0.7 s: select a piece, sell it, select the next. The
+  auto-loop rests meanwhile.
+- Locked and mythic pieces are never sold, legendary ones after all others.
+- Of the sets EQ-LE-04, 05, 06 and the one of the hero's class the best piece
+  per slot type stays: by endurance, chance and twice the stat of the class. The
+  set and the slot type are read at the top of `data-d`; a piece that carries
+  its set inside `item` belongs to no set here and is sold.
+- It ends at the amount, without sellable pieces, when the market has loaded
+  more meanwhile, on another tab or when the dialog is closed.

@@ -10,7 +10,7 @@
 //
 // Reading and writing a single value is core/storage/storage.ts.
 //
-// Used by: StartService (menu buttons, start), DebugLogExport, Shop, HHStoredVars.
+// Used by: StartService (menu buttons, start), DebugLogExport, HHStoredVars.
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";

@@ -4,7 +4,7 @@
 
 import { MYTHIC_LIST_PATTERN } from "../Module/Booster.pure";
 import { BUY_LIST_PATTERN } from "../features/market/buyList";
-import { SELL_MAX_ITEMS_PATTERN } from "../features/market/sellPresets";
+import { SELL_MAX_ITEMS_PATTERN, SELL_NUMBER_PATTERN } from "../features/market/sellPresets";
 
 const thousandsSeparator = (11111).toLocaleString().replace(/1+/g, '');
 
@@ -45,7 +45,7 @@ export const HHAuto_inputPattern = {
     autoPowerPlacesIndexFilter:"[1-9][0-9]{0,1}(;[1-9][0-9]{0,1})*",
     autoChampsFilter:"[1-6](;[1-6])*",
     autoChampsTeamLoop:"[1-9][0-9]|[1-9]",
-    menuSellNumber:"[0-9]+",
+    menuSellNumber:SELL_NUMBER_PATTERN,
     menuSellMaxItems:SELL_MAX_ITEMS_PATTERN,
     autoClubChampMax:"[0-9]+",
     menuExpLevel:"[1-4]?[0-9]?[0-9]",
