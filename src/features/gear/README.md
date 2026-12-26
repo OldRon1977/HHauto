@@ -1,8 +1,8 @@
 # Gear
 
 Picks, equips and levels the hero's equipment on the market, and marks the
-mythics worth keeping. "Level-up gear" on the team page levels the team girls'
-worn mythics by the same rules.
+mythics worth keeping. On the team page "Best gear" and "Possibly best gear"
+equip the team girls, and "Level-up gear" levels their worn mythics.
 
 | File | Content |
 | --- | --- |
@@ -18,7 +18,9 @@ worn mythics by the same rules.
 | `ui.ts` | the button on the market's armor tab, its menu, opening the tab after a reload |
 | `bestGear.ts` | "Current Best Gear" and "Possible Best Gear": gather, plan, preview |
 | `act.ts` | puts the plan on, one request at a time, then reloads |
-| `popup.ts`, `labels.ts`, `describe.ts` | the popup, the names of slots and tiers, a plan in the log |
+| `teamGearPreview.ts` | "Best gear" and "Possibly best gear" of the team: read, plan, preview |
+| `teamGearRun.ts` | puts the team's plan on, hands items from girl to girl, then reloads |
+| `popup.ts`, `labels.ts`, `describe.ts` | the popup of the hero's tools and of "Level-up gear", the names of slots and tiers, a plan in the log |
 | `runAlone.ts` | lets only one gear tool run at a time |
 | `state.ts` | the swaps for a rollback, the wish to open the armor tab, the pieces marked to keep, the queues of the two upgrade runs |
 | `feature.ts` | the manifest |
@@ -27,7 +29,10 @@ The item is parsed in `game/armor.ts`, the worn items, the inventory, its
 slots on the market and the equip request are in `game/heroArmor.ts`, the tabs
 of My Hero in `game/myHeroTabs.ts`. The upgrade pages (addresses, printed
 requirement, material list, buttons) are in `game/gearUpgradePage.ts`, the
-stored theme is in `mechanics/teamTheme.ts`. The work pause comes from the
+stored theme is in `mechanics/teamTheme.ts`. The girls' equipment (inventory,
+equip and unequip requests) is in `game/girlArmor.ts`, who of the team gets
+which item in `mechanics/teamGearPlan.ts`, because the team selection plans
+with it too. The work pause comes from the
 caller as `WorkPauseControl`; `Service/WorkPause.ts` reads the two queues by
 their keys.
 
@@ -41,6 +46,10 @@ their keys.
   part of it would equip the wrong items.
 - The ids of worn items and of the inventory overlap. An item is only known by
   its id together with where it is.
+- Every move gives a girl's item a new id. An item that goes from one girl to
+  another is equipped under the id from the answer that freed it.
+- An item of a girl outside the team is taken off her only when the team gets
+  it.
 - One mythic per slot and element is kept, the player's own class first.
 - Only worn mythics are levelled, and mythics are never material. What a level
   costs and which material goes in is left to the game.

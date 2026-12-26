@@ -3,12 +3,19 @@
 
 import { logHHAuto } from "../../core/log/log";
 import type { ArmorItem } from "../../game/armor";
+import type { GirlGearItem } from "../../game/girlArmor";
 import type { TeamTheme } from "../../mechanics/teamTheme";
 import type { GearMode, GearPlan } from "./decide";
 import { SLOT_NAMES, TIER_NAMES } from "./labels";
 
 export function describeItem(item: ArmorItem): string {
     return `${item.name} (${item.rarity} lvl${item.level}, id ${item.id_member_armor})`;
+}
+
+/** A piece of girl equipment, "-" for none. */
+export function describeGirlItem(item: GirlGearItem | null): string {
+    if (!item) return '-';
+    return `${item.rarity} L${item.level} ${item.skin?.name ?? ''}`.trim();
 }
 
 export function formatSigned(value: number): string {

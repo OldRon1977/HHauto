@@ -1,40 +1,10 @@
-// HaremGirl.pure.ts -- Pure equipment scoring/comparison helpers.
+// girlItemScore.ts -- what a piece of girl equipment is worth to a girl: the
+// stat sum and the resonance matches.
 //
-// The resonance and stat-sum logic of HaremGirl.optimizeEquipmentSlots,
-// unit-testable without DOM, jQuery, or globals. HaremGirl imports scoreItem
-// and isBetter, TeamGearService (Best gear / Possibly best gear) scoreItem;
-// findBestItem has no caller.
-//
-// The data shape is intentionally loose -- the game API uses untyped JSON --
-// and the keys this file reads are documented on the types.
-import { KKHaremGirl } from "../../game/types/KKHaremGirl";
-
-/**
- * Subset of an inventory item that the score uses.
- *
- * - caracs: stat block; caracN keys feed both caracSum and the secondary
- *   tiebreaker. damage/defense/ego only feed caracSum.
- * - resonance_bonuses: an object keyed by class/element/figure with an
- *   `identifier` field; an array (instead of object) means "no bonuses"
- *   in the game data and is treated as zero matches.
- */
-export type EquipmentItem = {
-    caracs: {
-        carac1?: number;
-        carac2?: number;
-        carac3?: number;
-        damage?: number;
-        defense?: number;
-        ego?: number;
-    };
-    resonance_bonuses?:
-        | {
-              class?: { identifier: string | number };
-              element?: { identifier: string | number };
-              figure?: { identifier: string | number };
-          }
-        | unknown[];
-};
+// Used by: Module/harem/HaremGirl.ts (scoreItem, isBetter), teamGearPlan.ts
+// (scoreItem). findBestItem has no caller.
+import type { EquipmentItem } from "../game/girlArmor";
+import type { KKHaremGirl } from "../game/types/KKHaremGirl";
 
 /** What the score reads from the wearer: the three resonance axes. */
 export type EquipmentWearer = Pick<KKHaremGirl, 'class' | 'element' | 'figure'>;

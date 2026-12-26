@@ -7,7 +7,7 @@
 // Swapping one of them for another leaves every input of the team model
 // unchanged -- the stat sum, the element counts, the Tier-3 bonus -- and so
 // the score. Which of them is picked was left to candidate order. Here it is
-// the one for which Best gear (TeamGearService.planTeamGear) hands out the
+// the one for which Best gear (mechanics/teamGearPlan.ts) hands out the
 // most resonance matches.
 //
 // Measured on one account: in one week the positions 6 and 7 had five to six
@@ -28,11 +28,12 @@
 // The objective is planTeamGear's own: the count of resonance matches, then
 // the sum of their bonus percent. The leader stays.
 //
-// Depends on: TeamGearService.ts, TeamScoringService.ts, TeamSelectionService.ts,
+// Depends on: mechanics/teamGearPlan.ts, TeamScoringService.ts, TeamSelectionService.ts,
 //   SkillModelService.ts
 // Used by: Module/TeamSelectionPopup.ts
 
-import { GirlGearItem, TeamGearGirl, TeamGearMode, planTeamGear } from './TeamGearService';
+import type { GirlGearItem } from '../game/girlArmor';
+import { TeamGearGirl, TeamGearMode, planTeamGear } from '../mechanics/teamGearPlan';
 import { GirlData, TeamScoringService } from './TeamScoringService';
 import { SAME_SCORE, TeamSelectionService } from './TeamSelectionService';
 import { SkillHorizon, SkillModelService } from './SkillModelService';

@@ -1,19 +1,8 @@
-import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
-import {
-    EquipmentItem,
-    findBestItem,
-    isBetter,
-    scoreItem,
-} from "../../../src/Module/harem/HaremGirl.pure";
+import type { EquipmentItem } from "../../src/game/girlArmor";
+import type { KKHaremGirl } from "../../src/game/types/KKHaremGirl";
+import { findBestItem, isBetter, scoreItem } from "../../src/mechanics/girlItemScore";
 
-/**
- * Pure-function tests for the equipment scoring trio.
- *
- * The original implementation lived as three private static methods on
- * HaremGirl. They were not unit-tested at all; this spec is the first
- * coverage of the resonance-bonus and tiebreaker logic.
- */
-describe("HaremGirl pure equipment helpers", () => {
+describe("girlItemScore", () => {
     const girl = (overrides: Partial<KKHaremGirl> = {}): KKHaremGirl =>
         ({
             class: 1,

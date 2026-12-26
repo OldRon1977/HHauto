@@ -1,18 +1,18 @@
-// TeamGearService.ts -- Pure planning for "Best gear" and "Possibly best
+// teamGearPlan.ts -- Pure planning for "Best gear" and "Possibly best
 // gear": which item each team girl should wear in each of her six slots.
 //
 // The whole team is planned at once, slot by slot. For one slot the pool is
 // every item in the inventory plus what any girl wears there -- the team girls
 // and every other girl of the harem. An item a girl outside the team wears
-// is taken off her only when the plan gives it to the team (TeamGear.execute),
-// so the rest of the harem keeps its gear, which Unequip All would take off
-// every girl. Two rules decide, in this order:
+// is taken off her only when the plan gives it to the team
+// (features/gear/teamGearRun.ts), so the rest of the harem keeps its gear,
+// which Unequip All would take off every girl. Two rules decide, in this order:
 //
 //   1. The stats go down the team in order. The girl in position 1 gets an
 //      item of the highest stat sum in the pool, position 2 the next, and so
 //      on -- so the girls get L10 mythics in team order, as many as there
 //      are, and when they run out the later girls get legendaries, epics.
-//      The stat sum is scoreItem's (HaremGirl.pure): all six stats added
+//      The stat sum is scoreItem's (girlItemScore.ts): all six stats added
 //      up. Within one rarity and level every item has the same sum
 //      (measured: every L10 mythic 1545), so rule 1 fixes which rarity and
 //      level each girl gets.
@@ -40,34 +40,17 @@
 // mythic look 5 points better than a real L10 one. Every other rarity counts
 // as it is: nothing in the script levels it.
 //
-// Used by: Module/TeamGear.ts
+// Used by: features/gear (the two buttons), Service/TeamGearTieBreakService.ts
 
-import { EquipmentItem, EquipmentScore, EquipmentWearer, scoreItem } from '../Module/harem/HaremGirl.pure';
+import { GIRL_GEAR_MAX_LEVEL } from '../game/gearUpgradePage';
+import { GIRL_GEAR_SLOTS } from '../game/girlArmor';
+import type { EquipmentItem, GirlGearItem } from '../game/girlArmor';
+import { scoreItem } from './girlItemScore';
+import type { EquipmentScore, EquipmentWearer } from './girlItemScore';
 
 export type TeamGearMode = 'best' | 'possible';
 
-/** Level-up gear's cap on girl items (upgradeable_item_max_level). */
-const GIRL_GEAR_CAP = 10;
-
-export const GIRL_GEAR_SLOTS = [1, 2, 3, 4, 5, 6] as const;
-
 type Stats = EquipmentItem['caracs'];
-
-/** One piece of girl equipment as the game sends it. The inventory list
- *  (girl_equipment_list) and the worn armor (availableGirls[].armor) share
- *  these fields; only the id differs. */
-export interface GirlGearItem extends EquipmentItem {
-    /** Inventory item. */
-    id_girl_armor?: number | string;
-    /** Worn item. */
-    id_girl_armor_equipped?: number | string;
-    slot_index: number | string;
-    level: number | string;
-    rarity: string;
-    /** Base stats: the shown stats are these times the level, rounded. */
-    armor?: Stats;
-    skin?: { name?: string };
-}
 
 export interface TeamGearGirl extends EquipmentWearer {
     id_girl: number;
@@ -112,13 +95,13 @@ export interface GirlPlan {
  */
 export function rankedItem(item: GirlGearItem, mode: TeamGearMode): GirlGearItem {
     const level = Number(item.level);
-    if (mode !== 'possible' || item.rarity !== 'mythic' || !(level > 0) || level >= GIRL_GEAR_CAP) return item;
+    if (mode !== 'possible' || item.rarity !== 'mythic' || !(level > 0) || level >= GIRL_GEAR_MAX_LEVEL) return item;
     const base = item.armor;
     const at10 = (key: keyof Stats): number | undefined => {
         const b = base?.[key];
-        if (typeof b === 'number') return Math.round(b * GIRL_GEAR_CAP);
+        if (typeof b === 'number') return Math.round(b * GIRL_GEAR_MAX_LEVEL);
         const shown = item.caracs?.[key];
-        return shown === undefined ? undefined : shown * GIRL_GEAR_CAP / level;
+        return shown === undefined ? undefined : shown * GIRL_GEAR_MAX_LEVEL / level;
     };
     return {
         ...item,

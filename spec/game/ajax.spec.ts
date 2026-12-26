@@ -1,16 +1,14 @@
 /**
  * onAjaxResponse, callGame and watchForRefusal, and the two timed calls built
  * on callGame: the answer on success, null on the error callback, on a throw
- * and after their timeout -- 20 s for TeamGear, 15 s for the team measurement.
+ * and after their timeout -- 20 s for the girls' equipment, 15 s for the team measurement.
  */
 import { callGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
-import { TeamGear } from "../../src/Module/TeamGear";
+import { equipGirlArmor } from "../../src/game/girlArmor";
 import { TeamEvaluationService } from "../../src/Service/TeamEvaluationService";
 
 type Ajax = (params: Record<string, unknown>, ok: (data: unknown) => void, err?: () => void) => void;
 const general = (unsafeWindow.shared as unknown as { general: { hh_ajax?: Ajax } }).general;
-const teamGearCall = (params: Record<string, unknown>): Promise<unknown> =>
-    (TeamGear as unknown as { call: (p: Record<string, unknown>) => Promise<unknown> }).call(params);
 
 describe("onAjaxResponse", () => {
     const answer = (data: string, responseText: string): void => {
@@ -98,31 +96,31 @@ describe("timed game calls", () => {
         jest.useRealTimers();
     });
 
-    describe("TeamGear.call", () => {
-        it("resolves with the answer", async () => {
-            general.hh_ajax = (_p, ok) => ok({ success: true, n: 1 });
-            await expect(teamGearCall({ action: 'x' })).resolves.toEqual({ success: true, n: 1 });
+    describe("equipGirlArmor", () => {
+        it("resolves with the new id of the piece that came off", async () => {
+            general.hh_ajax = (_p, ok) => ok({ success: true, equipped_armor: {}, unequipped_armor: { id_girl_armor: '9' } });
+            await expect(equipGirlArmor(1000, 5)).resolves.toEqual({ releasedId: 9 });
         });
         it("null on the error callback", async () => {
             general.hh_ajax = (_p, _ok, err) => err && err();
-            await expect(teamGearCall({ action: 'x' })).resolves.toBeNull();
+            await expect(equipGirlArmor(1000, 5)).resolves.toBeNull();
         });
         it("null when hh_ajax throws", async () => {
             general.hh_ajax = () => { throw new Error('boom'); };
-            await expect(teamGearCall({ action: 'x' })).resolves.toBeNull();
+            await expect(equipGirlArmor(1000, 5)).resolves.toBeNull();
         });
         it("null after 20 s without an answer, not before", async () => {
             jest.useFakeTimers();
             general.hh_ajax = () => { /* never answers */ };
             let result: unknown = 'pending';
-            teamGearCall({ action: 'x' }).then((r) => { result = r; });
+            equipGirlArmor(1000, 5).then((r) => { result = r; });
             await jest.advanceTimersByTimeAsync(19_999);
             expect(result).toBe('pending');
             await jest.advanceTimersByTimeAsync(1);
             expect(result).toBeNull();
         });
         it("null without hh_ajax", async () => {
-            await expect(teamGearCall({ action: 'x' })).resolves.toBeNull();
+            await expect(equipGirlArmor(1000, 5)).resolves.toBeNull();
         });
     });
 

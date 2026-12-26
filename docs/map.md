@@ -124,9 +124,9 @@ Files: `feature.ts`, `state.ts`, `ui.ts`
 
 ## gear
 
-Picks, equips and levels the hero's equipment and marks the mythics worth keeping.
+Picks, equips and levels the equipment of the hero and the team girls and marks the mythics worth keeping.
 
-Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.ts`, `keepMarks.ts`, `labels.ts`, `levelItem.ts`, `popup.ts`, `resonance.ts`, `runAlone.ts`, `state.ts`, `theme.ts`, `ui.ts`, `upgrade.ts`, `upgradePlan.ts`, `upgradeRun.ts`
+Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.ts`, `keepMarks.ts`, `labels.ts`, `levelItem.ts`, `popup.ts`, `resonance.ts`, `runAlone.ts`, `state.ts`, `teamGearPreview.ts`, `teamGearRun.ts`, `theme.ts`, `ui.ts`, `upgrade.ts`, `upgradePlan.ts`, `upgradeRun.ts`
 
 | Stored value | Kind |
 | --- | --- |

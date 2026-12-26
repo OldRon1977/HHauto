@@ -5,12 +5,11 @@
 // popup behind it (TeamSelectionPopup) its actions: read the hexagons and
 // the saved team, save a team in place, Unequip All, Prepare for Calculation
 // (gear off and skills reset for every girl), Level-up team (grades
-// and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear and Possibly best gear (run
-// by TeamGear), Level-up gear (the girls' worn mythics, run by
-// features/gear). The team list (teams.html) gets only the scroll hint; its
-// former Unequip All / Equip Teams / Stuff Team buttons are gone, the popup
-// does all of it. setTopTeam and assignTopTeam, the team workflow before the
-// popup, have no caller any more.
+// and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear,
+// Possibly best gear and Level-up gear (features/gear). The team list
+// (teams.html) gets only the scroll hint; the popup does all of the rest.
+// setTopTeam and assignTopTeam, the team workflow before the popup, have no
+// caller any more.
 //
 // Used by: AutoLoopPageHandlers.ts (team building on the fight pages)
 //
@@ -30,8 +29,8 @@ import { TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { gear } from '../features/gear/feature';
 import { startWorkPause, workPauseControl } from '../Service/WorkPause';
-import { TeamGear } from './TeamGear';
-import type { GirlGearItem, TeamGearGirl } from '../Service/TeamGearService';
+import type { GirlGearItem } from '../game/girlArmor';
+import type { TeamGearGirl, TeamGearMode } from '../mechanics/teamGearPlan';
 import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamScoringService';
 import { TraitMappings } from '../Service/TraitMappings';
 import { fillHHPopUp } from "../Utils/HHPopup";
@@ -334,7 +333,7 @@ export class TeamModule {
         fillHHPopUp("stuffTeamMenu", getTextForUI("StuffTeam", "elementText"), stuffTeamMenu);
 
         // Skills only. The gear moved to the Team gear block of the team
-        // selection popup (TeamGear, Level-up gear), which plans the whole
+        // selection popup (features/gear), which plans the whole
         // team at once instead of girl by girl on the girl page.
         $("#stuffTeamSubmit").on("click", function() {
             logHHAuto('Stuff from edit team');
@@ -584,6 +583,11 @@ export class TeamModule {
         // From here on the player works on the team; the pipeline waits
         // until they leave or stop (WorkPause.ts).
         startWorkPause('team');
+        const getText = (labelId: string) => getTextForUI(labelId, 'elementText');
+        const previewGear = (mode: TeamGearMode) => {
+            void gear.previewTeamGear(mode, TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear(),
+                getText, { open: fillHHPopUp }, workPauseControl);
+        };
         TeamSelectionPopup.open({
             mapGirl: raw => TeamModule.mapAvailableGirl(raw),
             getHexagonIds: () => TeamModule.getEditTeamGirlIds(),
@@ -611,19 +615,19 @@ export class TeamModule {
             prepareCalc: () => TeamModule.buildPrepareCalcPopUp(),
             levelUpTeam: () => TeamModule.levelUpTeam(),
             stuffTeam: () => TeamModule.buildStuffTeamSelectPopUp(),
-            bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
-            possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
+            bestGear: () => previewGear('best'),
+            possibleGear: () => previewGear('possible'),
             levelUpGear: () => gear.previewGirlUpgrade(
                 TeamModule.getHexagonGirlsWithGear(),
-                (labelId) => getTextForUI(labelId, 'elementText'),
+                getText,
                 (labelId) => getTextForUI(labelId, 'tooltip'),
                 { open: fillHHPopUp },
                 workPauseControl),
             readGearInventory: () => {
-                // The list does not depend on the girl asked for (TeamGear.ts).
+                // The list does not depend on the girl asked for (game/girlArmor.ts).
                 const available = getHHVars('availableGirls', false);
                 const id = Array.isArray(available) && available.length > 0 ? Number(available[0].id_girl) : 0;
-                return id > 0 ? TeamGear.fetchInventory(id) : Promise.resolve(null);
+                return id > 0 ? gear.readGirlInventory(id, getText) : Promise.resolve(null);
             },
         });
     }

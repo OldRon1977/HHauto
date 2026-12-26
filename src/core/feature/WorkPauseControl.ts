@@ -5,6 +5,8 @@
 export interface WorkPauseControl {
     /** Begins the pause for the team pages or for the market, or counts as work in a running one. */
     start: (zone: "team" | "gear") => void;
+    /** A sign of work: the idle limit counts from here. `source` names it in the log. */
+    touch: (source: string) => void;
     isActive: () => boolean;
     /** A run is over: back to the page the work started on, the pause goes on there. */
     returnToZone: () => void;

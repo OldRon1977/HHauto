@@ -35,8 +35,7 @@
 // harem girl module: importing this file there would close new import cycles.
 //
 // Used by: AutoLoop.ts (asks it every tick), TeamModule.ts,
-//   TeamSelectionPopup.ts, TeamGear.ts; features/gear gets workPauseControl
-//   from its callers
+//   TeamSelectionPopup.ts; features/gear gets workPauseControl from its callers
 
 import { nowMs } from "../core/clock";
 import type { WorkPauseControl } from "../core/feature/WorkPauseControl";
@@ -185,6 +184,7 @@ function endWorkPause(reason: string): void {
 /** The pause for a feature, which must not import this file. */
 export const workPauseControl: WorkPauseControl = {
     start: startWorkPause,
+    touch: touchWorkPause,
     isActive: isWorkPauseActive,
     returnToZone: workPauseReturnToZone,
     end: endWorkPause,

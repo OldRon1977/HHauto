@@ -97,7 +97,7 @@ import { GirlData, PlayerClass, TeamScoringService } from '../Service/TeamScorin
 import { TraitMappings } from '../Service/TraitMappings';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
-import type { GirlGearItem } from '../Service/TeamGearService';
+import type { GirlGearItem } from '../game/girlArmor';
 import { kickAutoLoop } from '../core/scheduler/autoLoopKick';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
@@ -125,12 +125,12 @@ export interface TeamSelectionActions {
      *  false when none of them needs any. */
     levelUpTeam: () => boolean;
     stuffTeam: () => void;
-    /** Plan and equip the hexagon girls' gear (TeamGear.preview). */
+    /** Plan and equip the hexagon girls' gear (previewTeamGear, features/gear). */
     bestGear: () => void;
     possibleGear: () => void;
     /** Level the hexagon girls' worn mythics (previewGirlUpgrade, features/gear). */
     levelUpGear: () => void;
-    /** Every girl item not worn by anyone (TeamGear.fetchInventory); null when unreadable. */
+    /** Every girl item not worn by anyone (readGirlInventory, features/gear); null when unreadable. */
     readGearInventory: () => Promise<GirlGearItem[] | null>;
 }
 

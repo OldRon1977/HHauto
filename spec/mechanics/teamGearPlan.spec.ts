@@ -1,10 +1,10 @@
+import type { GirlGearItem } from '../../src/game/girlArmor';
 import {
-    GirlGearItem,
     TeamGearGirl,
     countChanges,
     planTeamGear,
     rankedItem,
-} from '../../src/Service/TeamGearService';
+} from '../../src/mechanics/teamGearPlan';
 
 let nextId = 1000;
 

@@ -1,4 +1,4 @@
-import { GirlGearItem } from '../../src/Service/TeamGearService';
+import type { GirlGearItem } from '../../src/game/girlArmor';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakPool } from '../../src/Service/TeamGearTieBreakService';
 import { GirlData } from '../../src/Service/TeamScoringService';
 
