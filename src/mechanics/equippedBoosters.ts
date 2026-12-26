@@ -4,7 +4,7 @@
 // and Penta Drill ask here before a fight that the player only wants boosted.
 //
 // The stored list is a copy: it is read from the market page here, and
-// Module/Booster.ts keeps it current from the game's answers. A normal booster
+// gameAnswers.ts keeps it current from the game's answers. A normal booster
 // runs out at a server time (endAt), a mythic one after a number of uses, so an
 // entry of a mythic booster counts as equipped for as long as it is in the list.
 //

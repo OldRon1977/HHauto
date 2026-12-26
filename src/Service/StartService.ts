@@ -37,11 +37,11 @@ import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVar
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
-import { Booster } from "../Module/Booster";
 import { club } from "../features/club/feature";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
+import { listenToGameAnswers } from "../mechanics/gameAnswers";
 import { league } from "../features/league/feature";
 import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../features/market/buyList";
 import { market } from "../features/market/feature";
@@ -524,7 +524,7 @@ function start() {
 
     AdsService.moveAds(getPage());
 
-    Booster.collectBoostersFromAjaxResponses();
+    listenToGameAnswers();
 
     $('#contains_all').append(pInfoDiv);
     maskInactiveMenus();

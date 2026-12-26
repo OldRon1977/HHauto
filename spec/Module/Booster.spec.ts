@@ -5,11 +5,10 @@ import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 // Declare autoPantheonBoostedOnly and autoSeasonBoostedOnly; HHStoredVars does not import them.
 import '../../src/features/pantheon/state';
 import '../../src/features/season/state';
-import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
+import { Timers, setTimer, clearTimer, getSecondsLeft } from '../../src/core/timers/timers';
 import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equippedBoosters';
 import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
-import { chooseRaid } from '../../src/mechanics/loveRaids';
 
 // Booster reloads the page after a mythic conflict whose popup would not
 // close in place; mock navigation so tests never touch window.location.
@@ -123,114 +122,6 @@ describe("Booster", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_GINSENG);
       const status = readEquippedBoosters();
       expect(status.normal.length).toBe(1);
-    });
-  });
-
-  // #1843: the log showed five fights on a girl that already had 100/100 --
-  // with +Girl Skins off, so there was nothing left to win. The shard count is
-  // now read out of every battle response instead of only from the event page.
-  describe("shard read-back after a fight (#1843)", function() {
-    const MYTHIC_KEY = HHStoredVarPrefixKey + "Temp_eventMythicGirl";
-    const response = (previous_value: number, value: number) => ({ rewards: { data: { shards: [{ previous_value, value }] } } });
-
-    function storeMythicGirl(shards: number) {
-      sessionStorage.setItem(MYTHIC_KEY, JSON.stringify({ girl_id: 42, troll_id: 7, shards, is_mythic: true, event_id: 'me_1' }));
-      sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", JSON.stringify({ me_1: { id: 'me_1', next_refresh: 999999 } }));
-    }
-
-    it("writes the new count into the stored girl", function() {
-      storeMythicGirl(90);
-      Booster.updateEventGirlShards(response(90, 94));
-      expect(JSON.parse(sessionStorage.getItem(MYTHIC_KEY) as string).shards).toBe(94);
-    });
-
-    it("drops the girl as a target once she is complete and skins are off", function() {
-      storeMythicGirl(98);
-      Booster.updateEventGirlShards(response(98, 100));
-      expect(sessionStorage.getItem(MYTHIC_KEY)).toBeNull();
-    });
-
-    it("drops her even when the fight added nothing, because she was already complete", function() {
-      // This is the situation from the report: 100/100, and the script kept going.
-      storeMythicGirl(100);
-      Booster.updateEventGirlShards(response(100, 100));
-      expect(sessionStorage.getItem(MYTHIC_KEY)).toBeNull();
-    });
-
-    it("keeps her and re-checks the event page when skins are wanted", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      storeMythicGirl(98);
-      Booster.updateEventGirlShards(response(98, 100));
-      expect(sessionStorage.getItem(MYTHIC_KEY)).not.toBeNull();
-      // next_refresh cleared -> the pipeline visits the event page, which is the
-      // only place that knows whether a skin is still outstanding.
-      expect(JSON.parse(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_eventsList") as string).me_1.next_refresh).toBe(0);
-    });
-
-    it("leaves everything alone when the response carries no shard data", function() {
-      storeMythicGirl(90);
-      Booster.updateEventGirlShards({ rewards: { data: {} } });
-      expect(JSON.parse(sessionStorage.getItem(MYTHIC_KEY) as string).shards).toBe(90);
-    });
-  });
-
-  // #1889: a raid girl stored at 72 stayed there for the rest of the raid while
-  // the game had her at 100 -- the reward-popup reader returns early when no
-  // event girl is stored, and the raid page is re-read only when its timer ends.
-  describe("love raid shard read-back after a fight (#1889)", function() {
-    const RAIDS_KEY = HHStoredVarPrefixKey + "Temp_loveRaids";
-    const raid = (id_girl: number, girl_shards: number) => ({ id_girl, girl_shards, girl_to_win: girl_shards < 100, trollId: 19, raid_module_type: 'troll' });
-    const response = (id_girl: number, previous_value: number, value: number) => ({ rewards: { data: { shards: [{ id_girl, previous_value, value }] } } });
-    const stored = () => JSON.parse(sessionStorage.getItem(RAIDS_KEY) as string);
-
-    beforeEach(function() {
-      sessionStorage.setItem(RAIDS_KEY, JSON.stringify([raid(11, 40), raid(22, 72)]));
-    });
-
-    it("writes the new count into the stored raid and nowhere else", function() {
-      Booster.updateLoveRaidShards(response(22, 72, 74));
-      expect(stored()[1].girl_shards).toBe(74);
-      expect(stored()[0].girl_shards).toBe(40);
-    });
-
-    it("marks the girl as won at 100, so chooseRaid drops the selection with skins off", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_autoLoveRaidSelectedIndex", "19_22");
-      Booster.updateLoveRaidShards(response(22, 98, 100));
-      expect(stored()[1].girl_shards).toBe(100);
-      expect(stored()[1].girl_to_win).toBe(false);
-      expect(chooseRaid(true)).toBeUndefined();
-      expect(localStorage.getItem(HHStoredVarPrefixKey + "Setting_autoLoveRaidSelectedIndex")).toBe("0");
-    });
-
-    it("re-reads the raid page when the girl completes and skins are wanted", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      setTimer('nextLoveRaidTime', 3600);
-      Booster.updateLoveRaidShards(response(22, 98, 100));
-      expect(checkTimer('nextLoveRaidTime')).toBe(true);
-    });
-
-    it("leaves the raid timer alone when skins are off", function() {
-      setTimer('nextLoveRaidTime', 3600);
-      Booster.updateLoveRaidShards(response(22, 98, 100));
-      expect(checkTimer('nextLoveRaidTime')).toBe(false);
-    });
-
-    it("also moves a season raid girl, which has no troll (#1926)", function() {
-      sessionStorage.setItem(RAIDS_KEY, JSON.stringify([raid(11, 40), { id_girl: 33, girl_shards: 98, girl_to_win: true, raid_module_type: 'season' }]));
-      Booster.updateLoveRaidShards(response(33, 98, 100));
-      expect(stored()[1].girl_shards).toBe(100);
-      expect(stored()[1].girl_to_win).toBe(false);
-      expect(stored()[0].girl_shards).toBe(40);
-    });
-
-    it("ignores a drop for a girl that is not in a raid", function() {
-      Booster.updateLoveRaidShards(response(99, 10, 12));
-      expect(stored().map((r: { girl_shards: number }) => r.girl_shards)).toEqual([40, 72]);
-    });
-
-    it("leaves everything alone when the response carries no shard data", function() {
-      Booster.updateLoveRaidShards({ rewards: { data: {} } });
-      expect(stored()[1].girl_shards).toBe(72);
     });
   });
 
@@ -565,43 +456,7 @@ describe("Booster", function() {
     });
   });
 
-  describe("applyMythicUsageDecrements (live usage tracking, issue 1781)", function() {
-    function status(mythic: any[]) { return { mythic }; }
-    const entry = (id: string, uses: number | undefined) => ({ item: { identifier: id }, usages_remaining: uses });
-
-    it("burns league fights on MB8 and MB2, but not MB9", function() {
-      const s = status([entry('MB8', 10), entry('MB2', 5), entry('MB9', 7)]);
-      const changed = Booster.applyMythicUsageDecrements(s, { action: 'do_battles_leagues', number_of_battles: '3' });
-      expect(changed).toBe(true);
-      expect(s.mythic.map(b => b.usages_remaining)).toEqual([7, 2, 7]);
-    });
-
-    it("burns season fights on MB9, MB2 and MB5", function() {
-      const s = status([entry('MB9', 7), entry('MB2', 5), entry('MB5', 4), entry('MB8', 10)]);
-      Booster.applyMythicUsageDecrements(s, { action: 'do_battles_seasons', number_of_battles: '2' });
-      expect(s.mythic.map(b => b.usages_remaining)).toEqual([5, 3, 2, 10]);
-    });
-
-    it("burns one Place-of-Power start on MB7", function() {
-      const s = status([entry('MB7', 3)]);
-      Booster.applyMythicUsageDecrements(s, { action: 'start', className: 'TempPlaceOfPower' });
-      expect(s.mythic[0].usages_remaining).toBe(2);
-    });
-
-    it("never touches MB1 (shard-tracked) or unmapped boosters", function() {
-      const s = status([entry('MB1', 9), entry('MB10', 9)]);
-      const changed = Booster.applyMythicUsageDecrements(s, { action: 'do_battles_trolls', number_of_battles: '5' });
-      expect(changed).toBe(false);
-      expect(s.mythic.map(b => b.usages_remaining)).toEqual([9, 9]);
-    });
-
-    it("skips entries without a numeric counter and unparsable battle counts", function() {
-      const s = status([entry('MB8', undefined), entry('MB8', 10)]);
-      const changed = Booster.applyMythicUsageDecrements(s, { action: 'do_battles_leagues', number_of_battles: null });
-      expect(changed).toBe(false);
-      expect(s.mythic[1].usages_remaining).toBe(10);
-    });
-
+  describe("a remembered bonus conflict (issue 1781)", function() {
     it("an expired counter changes the loadout signature -> a remembered conflict clears", function() {
       // MB2 equipped -> MB8 conflict remembered against that loadout.
       MockHelper.mockBoosterInventory({ mythic: ['MB2'] });

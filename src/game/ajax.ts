@@ -3,8 +3,8 @@
 // Calling the game's server through its own hh_ajax, and listening to the
 // answers of the calls the game makes itself.
 //
-// Used by: every module that sends an action to the game; Booster and
-//          Spreadsheet for listening.
+// Used by: every module that sends an action to the game;
+//          mechanics/gameAnswers.ts and Spreadsheet for listening.
 
 export function getHHAjax() {
     return unsafeWindow.shared?.general?.hh_ajax;

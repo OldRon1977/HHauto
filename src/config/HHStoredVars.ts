@@ -50,7 +50,7 @@ import "../mechanics/pantheonDailyGoal";
 import "../mechanics/paranoiaSpendings";
 // Declares the settings of the quests and what the quest is waiting for.
 import "../mechanics/questNeeds";
-// Declares for which girls the Sandalwood perfume is put on.
+// Declares for which girls the Sandalwood perfume is put on, and its doses.
 import "../mechanics/sandalwood";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
@@ -132,7 +132,6 @@ defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, defa
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
 // booster" popup, keyed by identifier with the equipped-mythic signature at
 // refusal time. Survives page navigations (the userscript restarts on every

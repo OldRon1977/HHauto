@@ -1,7 +1,7 @@
 // battleAnswer.ts -- waiting until the game's answer to ten or fifty troll
 // fights is worked in: the shards of the girl, the doses of the perfume.
 //
-// Module/Booster.ts listens to the answers and reports here once it is done.
+// gameAnswers.ts listens to the answers and reports here once it is done.
 import { logHHAuto } from "../core/log/log";
 import { sleep } from "../core/sleep";
 

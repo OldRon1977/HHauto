@@ -39,13 +39,13 @@ function loadPage() {
     const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
     const { leaveBattlePage } = require("../../src/app/battlePages") as typeof import("../../src/app/battlePages");
     const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
-    const { Booster } = require("../../src/Module/Booster") as typeof import("../../src/Module/Booster");
+    const { listenToGameAnswers } = require("../../src/mechanics/gameAnswers") as typeof import("../../src/mechanics/gameAnswers");
     const { isPostInFlight } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     registerEventKinds();
     return {
         leaveBattle: () => leaveBattlePage("troll-battle"),
         fight: troll.takeFightStep,
-        listen: () => Booster.collectBoostersFromAjaxResponses(),
+        listen: listenToGameAnswers,
         isPostInFlight,
     };
 }

@@ -1,7 +1,7 @@
 // trollRewards.ts -- what a troll fight for a girl brought: enters the shards
 // with the event girls and the love raids, then goes where they matter.
 //
-// The game's answer to the fight tells the shards as well; Module/Booster.ts
+// The game's answer to the fight tells the shards as well; fightShards.ts
 // enters them from there.
 
 import { logHHAuto } from "../core/log/log";

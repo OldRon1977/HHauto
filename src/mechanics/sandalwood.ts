@@ -37,6 +37,10 @@ const perfumeForSkins = defineState({
 const minMissingShards = defineState({
     key: "Setting_sandalwoodMinShardsThreshold", kind: "setting", type: numberType, default: 0, menu: {},
 });
+/** The doses the last perfume had when it was put on. */
+export const freshPerfumeDoses = defineState({
+    key: "Temp_sandalwoodMaxUsages", kind: "session", type: numberType, default: 11,
+});
 
 interface Girl {
     trollId: number;
