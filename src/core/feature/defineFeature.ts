@@ -77,6 +77,8 @@ export interface FeatureDeclaration {
      */
     onPage?: (getText: GetText, getTooltip: GetText) => void;
     timerRow?: TimerRow;
+    /** Adds the tools of the feature's team editor, once per page load. */
+    showTeamEditorTools?: (getText: GetText, getTooltip: GetText) => void;
     /** Marks the opponent the script would choose; may run repeatedly. */
     showChosenOpponent?: () => void;
     /**

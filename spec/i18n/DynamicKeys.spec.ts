@@ -15,12 +15,10 @@ import '../../src/i18n/es';
  * counter-evidence: each entry names the call site that builds it.
  */
 const BUILT_AT_RUNTIME: ReadonlyArray<readonly [string, string]> = [
-    // Labyrinth.ts: hhMenuSelect('autoLabyrinthBuild' + value) for Back/Mid/Front
-    ['autoLabyrinthBuildBack', "Labyrinth.moduleBuildTeam, 'autoLabyrinthBuild' + value"],
-    ['autoLabyrinthBuildMid', "Labyrinth.moduleBuildTeam, 'autoLabyrinthBuild' + value"],
-    ['autoLabyrinthBuildFront', "Labyrinth.moduleBuildTeam, 'autoLabyrinthBuild' + value"],
-    // Labyrinth.ts: getTextForUI('autoLabyrinthBuild' + value) for the Team button
-    ['autoLabyrinthBuildTeam', "Labyrinth.moduleBuildTeam, 'autoLabyrinthBuild' + value"],
+    // features/labyrinth/teamEditor.ts: CLASS_SELECT_ID + row for Back/Mid/Front
+    ['autoLabyrinthBuildBack', "showTeamTools, CLASS_SELECT_ID + row"],
+    ['autoLabyrinthBuildMid', "showTeamTools, CLASS_SELECT_ID + row"],
+    ['autoLabyrinthBuildFront', "showTeamTools, CLASS_SELECT_ID + row"],
     // HaremGirl.HaremDisplayGirlPopup: getTextForUI('give' + haremItem)
     ['giveexperience', "HaremDisplayGirlPopup, 'give' + haremItem"],
     ['giveaffection', "HaremDisplayGirlPopup, 'give' + haremItem"],

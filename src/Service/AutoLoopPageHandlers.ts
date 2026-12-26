@@ -54,7 +54,6 @@ import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
-import { Labyrinth } from "../Module/Labyrinth";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
@@ -415,8 +414,9 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEditLabyrinthTeam"):
-            Labyrinth.moduleBuildTeam = callItOnce(Labyrinth.moduleBuildTeam);
-            Labyrinth.moduleBuildTeam();
+            labyrinth.showTeamEditorTools(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"));
             break;
     }
 }

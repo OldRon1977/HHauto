@@ -4,12 +4,13 @@
 // into a labelled menu row (button, toggle switch, dropdown, text input,
 // optionally with an icon). These are pure string-producing helpers shared by
 // the menu DOM template (MenuTemplate) and by feature modules that inject their
-// own rows (Labyrinth, TeamModule).
+// own rows (TeamModule).
 //
 // Split out of HHMenuHelper as part of WART-002 (behavior-neutral). Reads
 // getTextForUI / config lookups from MenuPorts so this file stays a graph leaf
 // (see MenuPorts.ts).
 
+import { selectRow } from "../../core/selectRow";
 import { switchRow } from "../../core/switchRow";
 import { MenuPorts } from "./MenuPorts";
 
@@ -57,13 +58,8 @@ export function hhMenuSwitchWithImg(textKeyAndInputId: string, imgPath: string, 
 
 export function hhMenuSelect(textKeyAndInputId: string, inputStyle = '', options = '') {
     const { getTextForUI } = MenuPorts;
-    return `<div class="labelAndButton">`
-        +`<span class="HHMenuItemName">${getTextForUI(textKeyAndInputId,"elementText")}</span>`
-        +`<div class="tooltipHH">`
-            + `<span class="tooltipHHtext">${getTextForUI(textKeyAndInputId,"tooltip")}</span>`
-            + `<select id="${textKeyAndInputId}" style="${inputStyle}" >${options}</select>`
-        +`</div>`
-    +`</div>`;
+    return selectRow(textKeyAndInputId, getTextForUI(textKeyAndInputId,"elementText"), getTextForUI(textKeyAndInputId,"tooltip"),
+        { style: inputStyle, options });
 }
 
 export function hhMenuInput(textKeyAndInputId: string, inputPattern: string, inputStyle='', inputClass='', inputMode='text') {

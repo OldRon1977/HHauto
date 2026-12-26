@@ -9,7 +9,8 @@
 // labyrinth pauses for LABY_DRAW_PAUSE_SECONDS and releases the pipeline;
 // the reasoning is in features/labyrinth/draws.ts (#1904).
 //
-// The choice on the board and of the relic is in features/labyrinth.
+// The team editor and the choice on the board and of the relic are in
+// features/labyrinth.
 //
 // Used by: Pipeline.config.ts (the labyrinth block)
 //
@@ -17,7 +18,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";
@@ -27,7 +28,8 @@ import { queryStringGetParam } from "../game/UrlHelper";
 import { getPage } from "../game/PageHelper";
 import { readGirlSquad } from "../game/pageData";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../game/ajaxTracker";
-import { gotoPage, safeReload } from "../game/PageNavigationService";
+import { gotoPage } from "../game/PageNavigationService";
+import { getTextForUI } from "../Helper/LanguageHelper";
 import {
     logHHAuto
 } from "../core/log/log";
@@ -41,8 +43,11 @@ import {
     LabyFightSnapshot,
 } from "../features/labyrinth/draws";
 import { claimRelic } from "../features/labyrinth/relics";
-import { LABY_DIFFICULTY } from "../features/labyrinth/state";
+import { editorReload, LABY_DIFFICULTY } from "../features/labyrinth/state";
+import { fillTeam } from "../features/labyrinth/teamEditor";
+import { validateTeam } from "../features/labyrinth/validateTeam";
 import { isRelicChoiceOpen, readFloorNumber } from "../game/labyrinthPage";
+import { countHaremGirls, countTeamGirls } from "../game/labyrinthTeamPage";
 
 export class LabyrinthAuto {
     static EASY: string = LABY_DIFFICULTY.EASY;
@@ -105,7 +110,7 @@ export class LabyrinthAuto {
         else if (page === ConfigHelper.getHHScriptVars("pagesIDLabyrinth")) {
             logHHAuto("On Labyrinth page.");
             // Back on the labyrinth: the team editor let us through.
-            deleteStoredValue(HHStoredVarPrefixKey + TK.labyrinthEditorStuck);
+            editorReload.clear();
             await sleep(randomInterval(500, 800));
             if (this.closeRewards()) {
                 if (this.debugEnabled) logHHAuto('Some rewards popup closed');
@@ -182,7 +187,7 @@ export class LabyrinthAuto {
         }
         else if (page === ConfigHelper.getHHScriptVars("pagesIDLabyrinthPreBattle")) {
             logHHAuto("On labyrinth-pre-battle page.");
-            if (this.getNumberSelectedGirl() === 7) {
+            if (countTeamGirls() === 7) {
                 const templeID = queryStringGetParam(window.location.search, 'id_opponent');
                 logHHAuto("Go and fight labyrinth :" + templeID);
                 const labyrinthBattleButton = $("#pre-battle .buttons-container .blue_button_L");
@@ -196,7 +201,7 @@ export class LabyrinthAuto {
                     logHHAuto("Issue to find labyrinth battle button retry in 60secs.");
                     setTimer('nextLabyrinthTime', randomInterval(60, 70));
                 }
-            } else if (this.getNumberSelectedGirl() < 7) {
+            } else if (countTeamGirls() < 7) {
                 logHHAuto("Not enough girls, Edit team.");
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDEditLabyrinthTeam"));
             } else {
@@ -207,25 +212,15 @@ export class LabyrinthAuto {
         }
         else if (page === ConfigHelper.getHHScriptVars("pagesIDEditLabyrinthTeam")) {
             logHHAuto("Fill team.");
-            const numberOfGirlsRemaining = Labyrinth.getRemainingNumberOfGirl();
+            const numberOfGirlsRemaining = countHaremGirls();
             logHHAuto(`Number of girls remaining: ${numberOfGirlsRemaining}`);
             if (numberOfGirlsRemaining >= 7) {
-                const customTeamBuilder = getStoredValue(HHStoredVarPrefixKey + SK.autoLabyCustomTeamBuilder) === "true";
-                if (customTeamBuilder) {
-                    Labyrinth.moduleBuildTeam();
-                    await sleep(randomInterval(200, 400));
+                await fillTeam(
+                    (labelId) => getTextForUI(labelId, "elementText"),
+                    (labelId) => getTextForUI(labelId, "tooltip"));
 
-                    await Labyrinth._buildTeam();
-                    await sleep(randomInterval(200, 400));
-                } else {
-                    $('#clear-team:enabled').trigger('click');
-                    await sleep(randomInterval(200, 400));
-                    $('#auto-fill-team:enabled').trigger('click');
-                    await sleep(randomInterval(400, 800));
-                }
-
-                if (this.getNumberSelectedGirl() === 7) {
-                    return LabyrinthAuto.validateTeam();
+                if (countTeamGirls() === 7) {
+                    return validateTeam();
                 } else {
                     if (this.debugEnabled) logHHAuto('Not enough girl selected, retry...');
                     return this.run(depth + 1);
@@ -241,90 +236,6 @@ export class LabyrinthAuto {
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDLabyrinth"));
             return true;
         }
-    }
-
-    // ------------------------------------------------- team editor (Validate)
-    //
-    // The game ships #validate-team disabled, enables it once the team holds
-    // MIN_TEAM_SIZE girls (1 in the labyrinth editor, measured), and disables
-    // it again on the click while it saves the team (action=edit_team). Only
-    // a successful save navigates on; a failed one leaves the button disabled
-    // for good (edit_team.js). The script clicked `#validate-team:enabled`
-    // and returned, so a disabled button meant clicking nothing every tick:
-    // measured on a user log, 114 rounds in four minutes until the player
-    // left the page by hand. Now a button that stays disabled for
-    // VALIDATE_GRACE_MS reloads the editor once and, if that does not help,
-    // pauses the labyrinth for EDITOR_STUCK_PAUSE_SECONDS. The game's answer
-    // to a failed save is logged, so the cause can be read from the log.
-
-    /** How long Validate may stay disabled -- a save and its navigation take a few seconds. */
-    static VALIDATE_GRACE_MS = 15_000;
-    /** A reload this recent counts as tried already. */
-    static EDITOR_RELOAD_WINDOW_MS = 10 * 60 * 1000;
-    static EDITOR_STUCK_PAUSE_SECONDS = 30 * 60;
-
-    /** Since when Validate is seen disabled on this page; reset by every page load. */
-    private static validateBlockedSince = 0;
-    private static saveWatchInstalled = false;
-    private static lastTeamSaveAnswer = "none";
-
-    /** Log the game's answer when it refuses to save the team. */
-    private static watchTeamSave(): void {
-        if (LabyrinthAuto.saveWatchInstalled) return;
-        LabyrinthAuto.saveWatchInstalled = true;
-        $(document).on('ajaxComplete', (_event: unknown, xhr: JQuery.jqXHR, settings: JQuery.AjaxSettings) => {
-            if (String(settings?.data ?? '').indexOf('action=edit_team') < 0) return;
-            const body = xhr?.responseJSON ?? xhr?.responseText;
-            const ok = xhr?.status === 200 && (body as { success?: unknown })?.success !== false;
-            LabyrinthAuto.lastTeamSaveAnswer = `HTTP ${xhr?.status} ${JSON.stringify(body ?? null).slice(0, 200)}`;
-            if (!ok) logHHAuto(`Labyrinth team save refused: ${LabyrinthAuto.lastTeamSaveAnswer}`);
-        });
-    }
-
-    /** "pos:id" for every team slot, for the log. */
-    private static describeSlots(): string {
-        return $('.player-panel .team-hexagon .team-member-container').map((_i, el) =>
-            `${$(el).attr('data-team-member-position')}:${$(el).attr('data-girl-id') ?? '-'}`).get().join(',');
-    }
-
-    /**
-     * Press Validate on a full team, or get out of an editor whose Validate
-     * stays disabled. True keeps the labyrinth block, false releases it.
-     */
-    static validateTeam(): boolean {
-        LabyrinthAuto.watchTeamSave();
-        const validate = $('#validate-team');
-        if (validate.length > 0 && !validate.prop('disabled')) {
-            LabyrinthAuto.validateBlockedSince = 0;
-            validate.trigger('click');
-            return true;
-        }
-        const now = nowMs();
-        if (LabyrinthAuto.validateBlockedSince === 0) LabyrinthAuto.validateBlockedSince = now;
-        if (now - LabyrinthAuto.validateBlockedSince < LabyrinthAuto.VALIDATE_GRACE_MS) return true;
-
-        const state = getStoredJSON<{ reloadedAt?: number } | null>(HHStoredVarPrefixKey + TK.labyrinthEditorStuck, null);
-        const detail = `slots ${LabyrinthAuto.describeSlots()}, button ${validate.length > 0 ? 'disabled' : 'missing'},`
-            + ` last save answer ${LabyrinthAuto.lastTeamSaveAnswer}`;
-        const reloadedAt = state?.reloadedAt ?? 0;
-        if (now - reloadedAt > LabyrinthAuto.EDITOR_RELOAD_WINDOW_MS) {
-            logHHAuto(`Labyrinth team editor: Validate stays disabled on a full team (${detail}). Reloading the editor once.`);
-            setStoredValue(HHStoredVarPrefixKey + TK.labyrinthEditorStuck, JSON.stringify({ reloadedAt: now }));
-            safeReload();
-            return true;
-        }
-        logHHAuto(`Labyrinth team editor: Validate still disabled after a reload (${detail}).`
-            + ` Pausing the labyrinth for ${LabyrinthAuto.EDITOR_STUCK_PAUSE_SECONDS / 60} minutes.`);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.labyrinthEditorStuck);
-        setTimer('nextLabyrinthTime', LabyrinthAuto.EDITOR_STUCK_PAUSE_SECONDS);
-        gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-        return false;
-    }
-
-    /** Tests only. */
-    static _resetEditorStateForTests(): void {
-        LabyrinthAuto.validateBlockedSince = 0;
-        LabyrinthAuto.lastTeamSaveAnswer = "none";
     }
 
     // ------------------------------------------------------ repeated draws
@@ -389,11 +300,5 @@ export class LabyrinthAuto {
             || (isRelicChoice ? false : RewardHelper.closeRewardPopupIfAny(true, 'labyrinth_reward_popup')) //sweep floor (relic choice handled by claimRelic)
             || RewardHelper.closeRewardPopupIfAny(true, 'confirmation_popup') // no girl to heal
             || RewardHelper.closeRewardPopupIfAny(true, 'heal_girl_labyrinth_popup')
-    }
-
-
-    /** In the left part */
-    getNumberSelectedGirl() {
-        return $('.player-panel .team-hexagon .team-member-container[data-girl-id]').length;
     }
 }

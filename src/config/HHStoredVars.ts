@@ -76,8 +76,6 @@ const numberRecordType = jsonType((value): value is Record<string, number> =>
 // The player's own defaults: stored text by full key.
 const userDefaultsType = stringRecordType;
 
-const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
-    isRecord(value) && typeof value.reloadedAt === "number");
 const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: number } =>
     isRecord(value) && typeof value.blockId === "string" && typeof value.lastRunAt === "number");
 
@@ -222,7 +220,6 @@ defineState({
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
 defineState({ key: SK.autoLabySweep, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoLabyCustomTeamBuilder, kind: "setting", type: booleanType, default: false, menu: {} });
 // Retired "Hard mode" switch, replaced by the "Most red" path. Registered
 // only so that the migration in StartService can read and delete the stored
 // value (getStoredValue and deleteStoredValue ignore unregistered keys).
@@ -315,9 +312,6 @@ defineState({ key: TK.workPause, kind: "session", type: objectType });
 // Draws in a row against one labyrinth opponent (LabyrinthAuto.ts).
 // sessionStorage, beside the timer it sets (HHAuto_Temp_Timers).
 defineState({ key: TK.labyrinthDraws, kind: "session", type: objectType });
-// When the labyrinth team editor was reloaded for a disabled Validate
-// (LabyrinthAuto.ts). sessionStorage: it has to survive that reload.
-defineState({ key: TK.labyrinthEditorStuck, kind: "session", type: editorStuckType });
 
 defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
 
