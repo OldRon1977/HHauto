@@ -9,7 +9,8 @@
 // registered whoever else imports them.
 //
 // Used by: Module/harem/Harem.ts, Module/harem/HaremGirl.ts,
-//          Module/TeamModule.ts, Service/WorkPause.ts
+//          Module/TeamModule.ts, Service/WorkPause.ts,
+//          Service/AutoLoopPageHandlers.ts, features/haremList
 import { logHHAuto } from "../core/log/log";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
 import { lastAction } from "../core/scheduler/lastAction";
@@ -17,7 +18,19 @@ import { defineState } from "../core/state/defineState";
 import { booleanType, isRecord, jsonType, numberType, stringListType, textType } from "../core/state/stateTypes";
 import type { TeamData } from "./TeamData";
 
-/** What the girls get: one of the _TYPE names of Module/harem/HaremGirl.ts. */
+/** Whether the player wants the harem tools on the harem page and the girl page. */
+export const haremToolsEnabled = defineState({
+    key: "Setting_showHaremTools",
+    kind: "setting",
+    type: booleanType,
+    default: true,
+    menu: {},
+});
+
+/** The _TYPE names of Module/harem/HaremGirl.ts. */
+export type ToolAction = "affection" | "experience" | "equipment" | "skills" | "levelup";
+
+/** What the girls get: a ToolAction. */
 export const toolAction = defineState({ key: "Temp_haremGirlActions", kind: "session", type: textType });
 
 /** "girl", "list" (toolGirlIds) or "team" (toolTeam). */

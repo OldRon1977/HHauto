@@ -54,6 +54,7 @@ import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { Harem } from "../Module/harem/Harem";
 import { HaremGirl } from "../Module/harem/HaremGirl";
+import { haremList } from "../features/haremList/feature";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
@@ -317,7 +318,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             AdsService.closeHomeAds();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHarem"):
-            Harem.moduleHarem();
+            haremList.showTools(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"),
+                scriptPopup);
             Harem.run = callItOnce(Harem.run);
             ctx.busy = await Harem.run();
             break;
@@ -339,17 +343,23 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEditTeam"):
             TeamModule.moduleChangeTeam();
-            Harem.moduleHaremExportGirlsData();
+            haremList.showExportButton(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"));
             updateHaremSize();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDBattleTeams"):
             TeamModule.moduleTeamList();
             gear.onPage();
-            Harem.moduleHaremExportGirlsData();
+            haremList.showExportButton(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"));
             updateHaremSize();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDWaifu"):
-            Harem.moduleHaremExportGirlsData();
+            haremList.showExportButton(
+                (labelId) => getTextForUI(labelId, "elementText"),
+                (labelId) => getTextForUI(labelId, "tooltip"));
             updateHaremSize();
             Harem.run = callItOnce(Harem.run);
             ctx.busy = await Harem.run();

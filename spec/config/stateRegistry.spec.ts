@@ -23,6 +23,7 @@ import "../../src/features/dailyGoals/state";
 import "../../src/features/doublePenetration/state";
 import "../../src/features/eventMarks/state";
 import "../../src/features/gear/state";
+import "../../src/features/haremList/state";
 import "../../src/features/heroStats/state";
 import "../../src/features/labyrinth/state";
 import "../../src/features/league/state";

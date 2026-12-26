@@ -140,8 +140,6 @@ defineState({
 defineState({ key: SK.showRewardsRecap, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.showHaremAvatarMissingGirls, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.showHaremTools, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showHaremSkillsButtons, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showMarketTools, kind: "setting", type: booleanType, default: false, menu: {} });
 // Settings-menu layout: false = tab rail (default), true = every area stacked

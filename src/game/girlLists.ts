@@ -45,6 +45,20 @@ export function readWaifuPageGirls(): GirlsById | null {
     return list === null || list === undefined ? null : toGirlsById(list);
 }
 
+export function isWaifuPage(): boolean {
+    return isOnPage("pagesIDWaifu");
+}
+
+/** The girls with their full data, as the team pages and the waifu page have them; null without a list. */
+export function readExportableGirls(): any {
+    return getHHVars('girls_data_list') || getHHVars('availableGirls');
+}
+
+/** The filter of the girls: the team list, the team editor and the waifu page have it. */
+export function findGirlFilter(): JQuery<HTMLElement> {
+    return $("#filter_girls");
+}
+
 /** The game sends an array on some pages and an object keyed by id on others. */
 function toGirlsById(list: object): GirlsById {
     const girls: GirlsById = new Map();

@@ -61,7 +61,6 @@ export const SK = {
     showMarketTools: "Setting_showMarketTools",
 
     // Harem
-    showHaremAvatarMissingGirls: "Setting_showHaremAvatarMissingGirls",
     showHaremTools: "Setting_showHaremTools",
     showHaremSkillsButtons: "Setting_showHaremSkillsButtons",
 

@@ -136,6 +136,16 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 | `Temp_girlGearUpgradeQueue` | persistent |
 | `Temp_gearSwapLog` | persistent |
 
+## haremList
+
+Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls and exports the girls as CSV.
+
+Files: `act.ts`, `feature.ts`, `girlExport.ts`, `girlImages.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_showHaremAvatarMissingGirls` | setting |
+
 ## heroStats
 
 Buys stat points for the hero with the money above the reserve.

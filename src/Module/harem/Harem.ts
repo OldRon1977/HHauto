@@ -1,10 +1,9 @@
-// Harem.ts -- Harem management: girl list and filtering.
+// Harem.ts -- The first steps of a team run of the harem tools: noting on the
+// waifu page which girls have scrolls spent on them, getting the scrolls the
+// team needs back on the harem page by resetting skills.
 //
-// The harem is the player's collection of girls, each with stats and upgrade
-// paths. This module provides the core harem functionality: filtering by
-// various criteria and managing the harem page UI interactions. The lists of
-// the pages are read in game/girlLists.ts, the number of owned girls is in
-// mechanics/haremSize.ts, what a run of the tools stores in
+// The tools for the girl list are in features/haremList, the number of owned
+// girls in mechanics/haremSize.ts, what a run of the tools stores in
 // mechanics/haremToolRun.ts.
 //
 // Depends on: HaremGirl.ts (individual girl data)
@@ -13,146 +12,24 @@
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
-import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
-import { getStoredValue, setStoredValue } from "../../core/storage/storage";
-import { nowMs } from "../../core/clock";
+import { setStoredValue } from "../../core/storage/storage";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
 import { addNutakuSession, gotoPage } from "../../game/PageNavigationService";
-import { fillHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { getHHAjax } from "../../game/ajax";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
-import { SK, TK } from "../../config/StorageKeys";
+import { TK } from "../../config/StorageKeys";
 import { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import {
-    endHaremToolRun, markToolAction, stuffTeamSettings, toolAction, toolGirlIds, toolGoesToEnd, toolMode,
-    toolMoneyAtStart, toolPaysLastGrade, toolSpentScrolls, toolTeam,
+    endHaremToolRun, stuffTeamSettings, toolAction, toolMode, toolSpentScrolls, toolTeam,
 } from "../../mechanics/haremToolRun";
 import type { TeamData } from "../../mechanics/TeamData";
 import { HaremFilter } from "./HaremFilter";
 import { HaremGirl } from "./HaremGirl";
 
 export class Harem {
-    static filterGirlMapCanUpgrade(a:any)
-    {
-        return a.gData.can_upgrade;
-    }
-
-    static getGirlData(girlId: number): KKHaremGirl | null {
-        var gMap = getHHVars('girlsDataList');
-        if (gMap === null) {
-            // error
-        }
-        else {
-            return Object.values(gMap).find((girl: any) => Number(girl.id_girl) === Number(girlId)) as KKHaremGirl;
-        }
-        return null;
-    }
-
-    static moduleHaremExportGirlsData()
-    {
-        const menuID = "ExportGirlsData";
-        let styles = 'position: absolute;left: 870px;top: 80px;width:24px;z-index:10';
-        if (getPage() === ConfigHelper.getHHScriptVars("pagesIDWaifu")) {
-            styles = 'position: absolute;top: 10px;width:24px;z-index:10';
-        }
-        const ExportGirlsData = `<div style="${styles}" class="tooltipHH" id="${menuID}"><span class="tooltipHHtext">${getTextForUI("ExportGirlsData","tooltip")}</span><label style="font-size:small" class="myButton" id="ExportGirlsDataButton">${getTextForUI("ExportGirlsData","elementText")}</label></div>`;
-        if (document.getElementById(menuID) === null)
-        {
-            $("#filter_girls").after(ExportGirlsData);
-            $("#ExportGirlsDataButton").on("click", saveHHGirlsAsCSV);
-            GM_registerMenuCommand(getTextForUI(menuID,"elementText"), saveHHGirlsAsCSV);
-        }
-        else
-        {
-            return;
-        }
-
-
-        function saveHHGirlsAsCSV() {
-            var dataToSave="";
-            dataToSave = extractHHGirls();
-            var name='HH_GirlData_'+nowMs()+'.csv';
-            const a = document.createElement('a')
-            a.download = name
-            a.href = URL.createObjectURL(new Blob([dataToSave], {type: 'text/plain'}))
-            a.click()
-        }
-
-        function extractHHGirls()
-        {
-            var dataToSave = "Name,Rarity,Class,Figure,Level,Stars,Of,Left,Hardcore,Charm,Know-how,Total,Position,Eyes,Hair,Zodiac,Own,Element\r\n";
-            var gMap = getHHVars('girls_data_list') || getHHVars('availableGirls');
-            if(gMap === null)
-            {
-                // error
-                logHHAuto("Girls Map was undefined...! Error, cannot export girls.");
-            }
-            else
-            {
-                try{
-                    for(var key in gMap)
-                    {
-                        var gData = gMap[key];
-                        dataToSave += gData.name + ",";
-                        dataToSave += gData.rarity + ",";
-                        dataToSave += gData.class + ",";
-                        dataToSave += gData.figure + ",";
-                        dataToSave += gData.level + ",";
-                        dataToSave += gData.graded + ",";
-                        dataToSave += gData.nb_grades + ",";
-                        dataToSave += Number(gData.nb_grades)-Number(gData.graded) + ",";
-                        dataToSave += gData.caracs.carac1 + ",";
-                        dataToSave += gData.caracs.carac2 + ",";
-                        dataToSave += gData.caracs.carac3 + ",";
-                        dataToSave += Number(gData.caracs.carac1)+Number(gData.caracs.carac2)+Number(gData.caracs.carac3) + ",";
-                        dataToSave += gData.position_img + ",";
-                        dataToSave += gData.eye_color1 + ","; // TODO update with user friendly color
-                        dataToSave += gData.hair_color1 + ","; // TODO update with user friendly color
-                        dataToSave += gData.zodiac.substring(3) + ",";
-                        dataToSave += true + ",";
-                        dataToSave += gData.element + "\r\n";
-
-                    }
-
-                }
-                catch(exp){
-                    // error
-                    logHHAuto("Catched error : Girls Map had undefined property...! Error, cannot export girls : "+exp);
-                }
-            }
-            return dataToSave;
-        }
-
-    }
-
-    static getFilteredGirlList(): string[]  {
-        // Store girls for harem tools
-        const filteredGirlsList:string[] = [];
-        const girlListDisplayed = getHHVars("shared.GirlSalaryManager.girlsMap");
-        const girlsListLoaded = getHHVars("girlsDataList");
-        const girlsListSec = getHHVars("shared.GirlSalaryManager.girlsListSec");
-
-        if (girlListDisplayed) {
-            Object.values(girlListDisplayed).forEach((girl: any) => {
-                if (girl.gData.shards >= 100) filteredGirlsList.push("" + girl.gId);
-            });
-        }
-        else if (girlsListLoaded) {
-            Object.values(girlsListLoaded).forEach((girl: any) => {
-                if (girl.shards >= 100) filteredGirlsList.push("" + girl.id_girl);
-            });
-        }
-        else if (girlsListSec && girlsListSec.length > 0) {
-            girlsListSec.forEach((girl: any) => {
-                if (girl.gData.shards >= 100) filteredGirlsList.push(""+girl.gId);
-            });
-        }
-        return filteredGirlsList;
-    }
-
     static async run(): Promise<boolean>
     {
         try {
@@ -295,7 +172,7 @@ export class Harem {
             $('.girls_list')[0].scrollTop = $('.girls_list')[0].scrollHeight;
         } catch { }
     }
-    
+
     static resetGirlSkills(girlId: number): Promise<boolean> {
         return new Promise((resolve) => {
             const currentPage = window.location.pathname + window.location.search;
@@ -314,180 +191,5 @@ export class Harem {
                 resolve(false);
             });
         });
-    }
-
-    static moduleHarem()
-    {
-        const menuIDXp = "haremGiveXP";
-        const menuIDGifts = "haremGiveGifts";
-
-        const menuHidden = `<div style="visibility:hidden" id="${menuIDXp}"></div>`;
-        if (document.getElementById(menuIDXp) === null)
-        {
-            // Avoid looping on add menu item
-            $("#contains_all section").prepend(menuHidden);
-
-            var giveHaremXp = function() { Harem.fillCurrentGirlItem('experience');};
-            var giveHaremGifts = function() { Harem.fillCurrentGirlItem('affection');};
-
-            GM_registerMenuCommand(getTextForUI(menuIDXp,"elementText"), giveHaremXp);
-            GM_registerMenuCommand(getTextForUI(menuIDGifts,"elementText"), giveHaremGifts);
-        }
-
-        if (getStoredValue(HHStoredVarPrefixKey + SK.showHaremAvatarMissingGirls) === "true") {
-            Harem.addGirlImages();
-        }
-        if (getStoredValue(HHStoredVarPrefixKey + SK.showHaremTools) === "true") {
-            Harem.addGoToGirlPageButton();
-            Harem.addGirlListMenu();
-        }
-    }
-
-    static fillCurrentGirlItem(haremItem: string, payLast=false){
-        const filteredGirlsList = Harem.getFilteredGirlList();
-
-        if (filteredGirlsList && filteredGirlsList.length > 0) {
-            const girlToGoTo = filteredGirlsList[0];
-            logHHAuto("Go to " + girlToGoTo);
-            gotoPage('/girl/'+girlToGoTo,{resource:haremItem});
-            setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
-            logHHAuto("setting autoloop to false");
-        }
-        toolAction.write(haremItem);
-        toolMode.write('list');
-        if (! (toolMoneyAtStart.read() > 0)) {
-            logHHAuto('set money to ' + HeroHelper.getMoney());
-            toolMoneyAtStart.write(HeroHelper.getMoney());
-        }
-        if (payLast) toolPaysLastGrade.write(true);
-        toolGirlIds.write(filteredGirlsList);
-        markToolAction();
-    };
-
-    static addGoToGirlPageButton(){
-        const goToGirlPageButtonId = 'goToGirlPage';
-        if($('#'+goToGirlPageButtonId).length > 0) return;
-
-        const displayedGirl = $('#harem_right .opened').attr('girl') || ''; // unsafeWindow.harem.preselectedGirlId
-        const girlOwned = displayedGirl !== '' && $('#harem_right .opened .avatar-box:visible').length > 0;
-
-        GM_addStyle('.goToGirlPage {position: relative; bottom: 12px; left: 250px; font-size: small; width: fit-content; z-index:30;}');
-
-        // using a for new tab option
-        const goToGirlPageButton = '<div class="tooltipHH goToGirlPage"><span class="tooltipHHtext">' + getTextForUI("goToGirlPage", "tooltip") +'</span><a href="/girl/'+displayedGirl+'?resource=experience" class="myButton" id="'+goToGirlPageButtonId+'">'+getTextForUI("goToGirlPage","elementText")+'</a></div>';
-        var goToGirl = function(){
-            const displayedGirl = $('#harem_right .opened').attr('girl'); // unsafeWindow.harem.preselectedGirlId
-            gotoPage('/girl/'+displayedGirl,{resource:'experience'});
-        };
-        $('#harem_right .middle_part').append(goToGirlPageButton);
-
-        if(girlOwned) {
-            GM_registerMenuCommand(getTextForUI('goToGirlPage',"elementText"), goToGirl);
-        } else {
-            $('#'+goToGirlPageButtonId).hide();
-        }
-    }
-
-    static addGirlImages(){
-        if ($('.hhava').length > 0) return;
-        try{
-            const displayedGirl = $('#harem_right .opened').attr('girl') || ''; // unsafeWindow.harem.preselectedGirlId
-            const girlOwned = displayedGirl !== '' && $('#harem_right .opened .avatar-box:visible').length > 0;
-            const girl = Harem.getGirlData(Number(displayedGirl));
-            console.log('Girl : ' + girl?.name);
-
-            if(!girlOwned) {
-                GM_addStyle('.hhava {height: 14.6rem;}');
-                GM_addStyle('#harem_right > div[girl] .middle_part {flex: 0 0 282px;}');
-                $('#harem_right .opened .avatar').hide();
-
-                for (let index = 0; index < (girl?.images?.ava?.length ?? 0); index++) {
-                    const avatar = $(`<img src="${girl?.images?.ava[index]}" class="avatar hhava" />`);
-                    $('#harem_right .opened .middle_part').append(avatar);
-                }
-            }
-        } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            logHHAuto(`ERROR in display DP rewards: ${message}`);
-        }
-    }
-
-    static addGirlListMenu(){
-        const girlListMenuButtonId = 'girlListMenu';
-        if($('#'+girlListMenuButtonId).length > 0) return;
-
-        var createMenuButton = function(menuId: string, disabled=false){
-            return '<div class="tooltipHH">'
-            +    '<span class="tooltipHHtext">'+getTextForUI(menuId,"tooltip")+'</span>'
-            +    '<label style="font-size: initial;" class="myButton" '+(disabled?'disabled="disabled"':'')+' id="'+menuId+'Button">'+getTextForUI(menuId,"elementText")
-            +'</label></div>';
-        }
-        
-        const girlListMenuButton = '<div style="position: absolute;left: 250px;top: 35px; font-size: small; z-index:30;" class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("girlListMenu","tooltip")+'</span><label class="myButton" id="'+girlListMenuButtonId+'">+</label></div>';
-        var openGirlMenu = function(){
-
-            
-            const menuIDXp = "haremGiveXP";
-            const menuIDMaxXp = "haremGiveMaxXP";
-            const menuIDGifts = "haremGiveGifts";
-            const menuIDMaxGifts = "haremGiveMaxGifts";
-            const menuIDUpgradeMax = "haremUpgradeMax";
-            const menuIDSkills = "haremGiveSkill";
-
-            const menuIDMaxXpButton = createMenuButton(menuIDMaxXp);
-            const menuIDXpButton = createMenuButton(menuIDXp);
-            const menuIDGiftsButton = createMenuButton(menuIDGifts);
-            const menuIDMaxGiftsButton = createMenuButton(menuIDMaxGifts);
-            const menuIDUpgradeMaxButton = createMenuButton(menuIDUpgradeMax);
-            const menuIDSkillsButton = createMenuButton(menuIDSkills);
-            const imgPath = ConfigHelper.getHHScriptVars("baseImgPath");
-
-            
-            const girlListMenu = '<div style="padding:50px; display:flex;flex-direction:column;width:400px">'
-            +    '<div class="optionsBoxWithTitle">'
-            +       '<div class="optionsBoxTitle"><img class="iconImg" src="'+imgPath+'/design/ic_books_gray.svg"><span class="optionsBoxTitle">'+getTextForUI("experience","elementText")+'</span></div>'
-            +       '<div class="optionsBox">'
-            +         '<div style="padding:10px">'+menuIDXpButton+'</div>'
-            +         '<div style="padding:10px">'+menuIDMaxXpButton+'</div>'
-            +       '</div>'
-            +    '</div>'
-            +    '<div class="optionsBoxWithTitle">'
-            +       '<div class="optionsBoxTitle"><img class="iconImg" src="'+imgPath+'/design/ic_gifts_gray.svg"><span class="optionsBoxTitle">'+getTextForUI("affection","elementText")+'</span></div>'
-            +       '<div class="optionsBox">'
-            +         '<div style="padding:10px">'+menuIDGiftsButton+'</div>'
-            +         '<div style="padding:10px">'+menuIDMaxGiftsButton+'</div>'
-            +         '<div style="padding:10px">'+menuIDUpgradeMaxButton+'</div>'
-            +       '</div>'
-            +    '</div>'
-            +    '<div class="optionsBoxWithTitle">'
-            +       '<div class="optionsBoxTitle"><span class="optionsBoxTitle">' + getTextForUI("skills", "elementText") + '</span></div>'
-            +       '<div class="optionsBox">'
-            +         '<div style="padding:10px">' + menuIDSkillsButton + '</div>'
-            +       '</div>'
-            +    '</div>'
-            +  '</div>';
-            fillHHPopUp("GirlListMenu",getTextForUI("girlListMenu","elementText"), girlListMenu);
-            $('#'+menuIDXp+'Button').on("click", function() { Harem.fillCurrentGirlItem('experience');});
-            $('#'+menuIDGifts+'Button').on("click", function() { Harem.fillCurrentGirlItem('affection');});
-            $('#'+menuIDMaxGifts+'Button').on("click", function() {
-                toolGoesToEnd.write(true);
-                Harem.fillCurrentGirlItem('affection');
-            });$('#'+menuIDMaxXp+'Button').on("click", function() {
-                toolGoesToEnd.write(true);
-                Harem.fillCurrentGirlItem('experience');
-            });
-            $('#'+menuIDUpgradeMax+'Button').on("click", function() {
-                toolGoesToEnd.write(true);
-                Harem.fillCurrentGirlItem('affection', true);
-            });
-            $('#'+menuIDSkills+'Button').on("click", function() {
-                toolGoesToEnd.write(true);
-                Harem.fillCurrentGirlItem('skills', true);
-            });
-        };
-        $('#harem_left').append(girlListMenuButton);
-
-        GM_registerMenuCommand(getTextForUI('girlListMenu',"elementText"), openGirlMenu);
-        $('#'+girlListMenuButtonId).on("click", openGirlMenu);
     }
 }

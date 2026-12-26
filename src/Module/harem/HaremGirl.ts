@@ -6,7 +6,7 @@
 // costs, tracking affection and XP progress, and performing upgrades when
 // configured to do so.
 //
-// Used by: Harem.ts (girl list operations), TeamModule.ts and
+// Used by: Harem.ts (team run), TeamModule.ts and
 //          AutoLoopPageHandlers.ts
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
