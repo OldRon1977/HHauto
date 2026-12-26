@@ -156,10 +156,7 @@ export function updateData() {
         Tegzd += pantheon.renderStatusRows(getLabelText);
         Tegzd += labyrinth.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(loveRaids.timerRow);
-        if (ConfigHelper.getHHScriptVars("isEnabledShop",false) && getStoredValue(HHStoredVarPrefixKey+SK.updateMarket) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("autoBuy","elementText"), getTimeLeft('nextShopTime'));
-        }
+        Tegzd += renderTimerRow(market.timerRow);
         if (getStoredValue(HHStoredVarPrefixKey+SK.autoEquipBoosters) =="true")
         {
             Tegzd += pInfoRow(getTextForUI("pinfoEquipBoosters","elementText"), getTimeLeft('nextAutoEquipBoosterTime'));

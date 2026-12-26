@@ -8,13 +8,6 @@ jest.mock('../../src/mechanics/eventVisit', () => ({
   visitEvent: jest.fn().mockResolvedValue(false),
 }));
 
-jest.mock('../../src/Module/Shop', () => ({
-  Shop: {
-    isTimeToCheckShop: jest.fn().mockReturnValue(false),
-    updateShop: jest.fn().mockReturnValue(false),
-  },
-}));
-
 jest.mock('../../src/Module/Booster', () => ({
   Booster: {
     autoEquipBoosters: jest.fn().mockResolvedValue(false),
@@ -68,7 +61,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
   },
   TK: {
     trollWaitForEnergy: 'Temp_trollWaitForEnergy',
-    charLevel: 'Temp_charLevel',
     autoLoop: 'Temp_autoLoop',
   },
 }));
@@ -191,126 +183,12 @@ describe('Pipeline.config', () => {
   });
 
   describe('handleShop (3.2.G.a)', () => {
-    const handler = pipeline.find(h => h.name === 'handleShop')!;
-    const Shop = jest.requireMock('../../src/Module/Shop').Shop as { isTimeToCheckShop: jest.Mock; updateShop: jest.Mock };
-    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-    const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
-    const gameVarsMock = jest.requireMock('../../src/game/gameVars') as { getHHVars: jest.Mock };
-
-    afterEach(() => {
-      getStoredValueMock.mockReset();
-      Shop.isTimeToCheckShop.mockReturnValue(false);
-      Shop.updateShop.mockReturnValue(false);
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimersMock.checkTimer.mockReturnValue(false);
-      gameVarsMock.getHHVars.mockReturnValue(100);
-    });
-
     it('runs after handleEventParsing and before handleLeague', () => {
       const idxParsing = pipeline.findIndex(h => h.name === 'handleEventParsing');
       const idxShop = pipeline.findIndex(h => h.name === 'handleShop');
       const idxLeague = pipeline.findIndex(h => h.name === 'handleLeague');
       expect(idxParsing).toBeLessThan(idxShop);
       expect(idxShop).toBeLessThan(idxLeague);
-    });
-
-    it('precondition false when isEnabledShop is off', () => {
-      ConfigHelperMock.getHHScriptVars.mockImplementation((k: string) => k !== 'isEnabledShop');
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition false when Shop.isTimeToCheckShop returns false', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(false);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition false when autoLoop is off', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'false' : undefined);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition false when ctx.busy is true', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      expect(handler.precondition(makeCtx({ busy: true }))).toBe(false);
-    });
-
-    it('precondition false when lastActionPerformed is foreign', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      expect(handler.precondition(makeCtx({ lastActionPerformed: 'troll' }))).toBe(false);
-    });
-
-    it('precondition true when all gates pass', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      // The inner trigger (timer or level change) must be true as well,
-      // otherwise the scheduler spams "Starting chain 'handleShop'" every 5s
-      // without doing real work.
-      TimersMock.checkTimer.mockReturnValue(true);
-      gameVarsMock.getHHVars.mockReturnValue(100);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        if (k.endsWith('Temp_charLevel')) return 100;
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('precondition false when neither nextShopTime elapsed nor hero level changed (prevents 5s scheduler spam)', () => {
-      // Regression: with the inner timer/level checks in step.fn behind a
-      // silent "ok: true" return, the scheduler logs "Starting"/"completed"
-      // and bumps lastRunAt on every call -- dozens of starts for a couple of
-      // real shop accesses. The inner trigger belongs in the precondition.
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimersMock.checkTimer.mockReturnValue(false);
-      gameVarsMock.getHHVars.mockReturnValue(100);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        if (k.endsWith('Temp_charLevel')) return 100;
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition true when nextShopTime elapsed', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimersMock.checkTimer.mockReturnValue(true);
-      gameVarsMock.getHHVars.mockReturnValue(100);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        if (k.endsWith('Temp_charLevel')) return 100;
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('precondition true when hero level above cached level (level-up trigger)', () => {
-      Shop.isTimeToCheckShop.mockReturnValue(true);
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      TimersMock.checkTimer.mockReturnValue(false);
-      gameVarsMock.getHHVars.mockReturnValue(102);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        if (k.endsWith('Temp_charLevel')) return 100;
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('step calls Shop.updateShop and persists ctx.busy from result', async () => {
-      Shop.updateShop.mockReturnValue(true);
-      const ctx = makeCtx();
-      const result = await handler.steps[0].fn(ctx);
-      expect(result.ok).toBe(true);
-      expect(Shop.updateShop).toHaveBeenCalledTimes(1);
-      expect(ctx.busy).toBe(true);
-      expect(ctx.lastActionPerformed).toBe('shop');
     });
   });
 

@@ -180,12 +180,13 @@ Stored values: none
 
 ## market
 
-Buys boosters, gifts and books from the market.
+Visits the market and buys boosters, gifts and books there.
 
-Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`, `visit.ts`
 
 | Stored value | Kind |
 | --- | --- |
+| `Setting_updateMarket` | setting |
 | `Setting_autoBuyBoosters` | setting |
 | `Setting_autoBuyBoostersFilter` | setting |
 | `Setting_autoAffW` | setting |

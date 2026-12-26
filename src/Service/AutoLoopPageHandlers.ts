@@ -23,7 +23,7 @@ import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { Booster } from "../Module/Booster";
-import { isBoosterInventoryKnown } from "../mechanics/boosterInventory";
+import { market } from "../features/market/feature";
 import { limitToOneReading, readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { champion } from "../features/champion/feature";
 import { club } from "../features/club/feature";
@@ -281,9 +281,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 limitToOneReading();
                 setTimeout(readBoostersFromMarket, 200);
             }
-            if (!isBoosterInventoryKnown()) {
-                setTimeout(() => Shop.updateShop(),300);
-            }
+            market.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHome"):
             setTimeout(season.addMarks,500);

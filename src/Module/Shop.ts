@@ -1,53 +1,31 @@
-// Shop.ts -- The market page: when to visit it, what to read there, and the
-// manual sell tools.
+// Shop.ts -- The manual sell tools of the market page.
 //
-// Decides when the script walks to the market (isTimeToCheckShop), reads the
-// merchant assortment and the player's inventory into storage for the purchases
-// and Booster.ts (updateShop), and draws the sell menu and its filters on the
-// page (moduleShopActions). The buying itself lives in features/market.
+// Draws the sell menu and its filters on the page (moduleShopActions). The
+// visit of the market and the buying live in features/market.
 //
-// Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
+// Used by: Service/AutoLoopPageHandlers.ts
 //
 import { POWER_CALC_IMAGES } from "../core/images";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../game/PageHelper";
-import { boosterBuyingEnabled, boosterBuyList, levelAtVisit, ownedAffection, ownedExperience } from "../features/market/state";
-import type { MarketItem } from "../game/market";
-import { ownedCounts, ownedItems, shopOffer } from "../mechanics/boosterInventory";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../game/timerText";
+import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { checkTimer, setTimer } from "../core/timers/timers";
-import { gotoPage } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
 import { captureLoadingAnimation } from "../game/loadingAnimation";
 import { appendToArmorInventory, countGameHandlers, createMarketSlots } from "../game/market";
 import { readArmorInventory } from "../game/pageData";
-import { isJSON } from "../Utils/Utils";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
-import { SK, TK } from "../config/StorageKeys";
-import { Booster } from "./Booster";
+import { TK } from "../config/StorageKeys";
 import {
-    armorIdFromSlotData, decideCheckShop, isSlotLocked, parseSellMaxItems, pruneLockOverrides, readSellMenuPrefs,
+    armorIdFromSlotData, isSlotLocked, parseSellMaxItems, pruneLockOverrides, readSellMenuPrefs,
     ruleKeyFromCellFilter, ruleKeyFromSlotData, SellMenuPrefs, setLockOverride, setLockRules,
 } from "./Shop.pure";
 
-// Shapes of the JSON the game puts into a slot's data-d attribute. Only the
-// fields this module reads are declared; the game ships more.
-interface ValueStackSlotData {
-    quantity: number;
-    item: { value: number };
-}
-interface BoosterSlotData {
-    quantity: number;
-    item: { identifier: string; id_item?: string | number; name: string; rarity: string };
-}
-// The carac fields are addressed by a name built at runtime ('carac' + class),
+// The data-d of an armor slot; only the fields this module reads. The carac fields are addressed by a name built at runtime ('carac' + class),
 // hence the open index signature next to the two fixed fields.
 type ArmorSlotData = { id_equip: string; subtype: number } & Record<string, unknown>;
 
@@ -58,87 +36,6 @@ type ItemTypeCounts = Record<number, ItemRarityCounts>;
 type ItemCaracCounts = Record<string | number, ItemTypeCounts>;
 
 export class Shop {
-
-    static isTimeToCheckShop() {
-        return decideCheckShop({
-            updateMarket: getStoredValue(HHStoredVarPrefixKey+SK.updateMarket) === "true",
-            needBoosterStatus: Booster.needBoosterStatusFromStore(),
-            // Buying boosters needs the merchant assortment (storeContents),
-            // which is only cached while standing on the market page. Without
-            // this leg a user with only autoBuyBoosters enabled never got there
-            // and the purchase stopped at the missing offer.
-            autoBuyBoosters: boosterBuyingEnabled.read(),
-            autoBuyBoostersFilter: boosterBuyList.read(),
-            paranoia: getStoredValue(HHStoredVarPrefixKey+SK.paranoia) === "true",
-            paranoiaSwitchReady: checkTimer("paranoiaSwitch"),
-        });
-    }
-
-    static updateShop()
-    {
-        if(getPage() !== ConfigHelper.getHHScriptVars("pagesIDShop"))
-        {
-            logHHAuto("Navigating to Market window.");
-            gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
-            return true;
-        }
-        else {
-            logHHAuto("Detected Market Screen. Fetching Assortment");
-    
-            var assA:Record<string, unknown>[]=[];
-            var assB:MarketItem[]=[];
-            var assG:MarketItem[]=[];
-            var assP:MarketItem[]=[];
-            $('#shops div.armor.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<Record<string, unknown> | null>(this.dataset.d,null);if(d)assA.push(d);}});
-            $('#shops div.booster.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assB.push(d);}});
-            $('#shops div.gift.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assG.push(d);}});
-            $('#shops div.potion.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assP.push(d);}});
-    
-            var HaveAff=0;
-            var HaveExp=0;
-            var HaveBooster: Record<string, number>={};
-            $('#shops div.gift.player-inventory-content .slot').each(function(){if (this.dataset.d) { const d=safeJsonParse<ValueStackSlotData | null>(this.dataset.d,null); if(d)HaveAff+=d.quantity*d.item.value;}});
-            $('#shops div.potion.player-inventory-content .slot').each(function(){if (this.dataset.d) { const d=safeJsonParse<ValueStackSlotData | null>(this.dataset.d,null); if(d)HaveExp+=d.quantity*d.item.value;}});
-    
-            var BoosterIdMap: Record<string, { id_item: string; identifier: string; name: string; rarity: string }>={};
-            $('#shops div.booster.player-inventory-content .slot').each(function(){ if (this.dataset.d) { const d=safeJsonParse<BoosterSlotData | null>(this.dataset.d,null); if(d){ HaveBooster[d.item.identifier] = d.quantity; if(d.item.id_item) BoosterIdMap[d.item.identifier] = { id_item: String(d.item.id_item), identifier: d.item.identifier, name: d.item.name, rarity: d.item.rarity };}}});
-    
-            ownedAffection.write(HaveAff);
-            ownedExperience.write(HaveExp);
-            ownedCounts.write(HaveBooster);
-            ownedItems.write(BoosterIdMap);
-
-            logHHAuto('counted '+HaveAff+' Aff, '+HaveExp+' Exp, Booster: ' + JSON.stringify(HaveBooster));
-            // Debug: log each booster found in player inventory with id_item and quantity
-            for (const [identifier, data] of Object.entries(BoosterIdMap)) {
-                const qty = HaveBooster[identifier] || 0;
-                logHHAuto(`  Booster inventory: ${data.name} [${identifier}] id_item=${data.id_item} rarity=${data.rarity} qty=${qty}`);
-            }
-    
-            shopOffer.write([assA, assB, assG, assP]);
-            levelAtVisit.write(HeroHelper.getLevel());
-    
-            let nshop;
-            const shopFrozenTimer = $('.shop div.shop_count span[rel="expires"]').first().text();
-            if (shopFrozenTimer.length > 0)
-            {
-                nshop = convertTimeToInt(shopFrozenTimer);
-            }
-            let shopTimer=60;
-            if(nshop !== undefined && nshop !== 0)
-            {
-                shopTimer=Number(nshop)+1;
-            }
-            setTimer('nextShopTime',shopTimer + randomInterval(60,180));
-            if (isJSON(getStoredValue(HHStoredVarPrefixKey+TK.LastPageCalled))
-                && getPage() === getStoredJSON(HHStoredVarPrefixKey+TK.LastPageCalled, {page:''}).page)
-            {
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-                logHHAuto("Go to Home after Shopping");
-            }
-        }
-        return false;
-    }
 
     /**
      * Build a jQuery selector for armor inventory slots matching the given

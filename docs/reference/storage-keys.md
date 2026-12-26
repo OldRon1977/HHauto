@@ -191,7 +191,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoEquipBoosters` | `Setting_autoEquipBoosters` | `Storage()` | `Setting` | equip boosters |
 | `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
-| `updateMarket` | `Setting_updateMarket` | `Storage()` | `Setting` | refresh the market |
 | `showMarketTools` | `Setting_showMarketTools` | `Storage()` | `Setting` | show the market tools |
 
 ### Harem / Salary
@@ -311,7 +310,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `haveBooster` | `Temp_haveBooster` | `sessionStorage` | `Temp` | boosters available |
-| `charLevel` | `Temp_charLevel` | `sessionStorage` | `Temp` | the character level |
 | `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
 | `boosterIdMap` | `Temp_boosterIdMap` | `sessionStorage` | `Temp` | the booster ID mapping |
 

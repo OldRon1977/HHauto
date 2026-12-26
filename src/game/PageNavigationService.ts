@@ -32,13 +32,21 @@ import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from "./aj
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** The path gotoPage last went to. Shop, Pipeline.config and StartService use it by its key. */
+/** The path gotoPage last went to. Pipeline.config and StartService use it by its key. */
 const lastPageCalled = defineState({
     key: "Temp_LastPageCalled",
     kind: "session",
     type: jsonType((value): value is { page: string, dateTime: number } =>
         isRecord(value) && typeof value.page === "string" && typeof value.dateTime === "number"),
 });
+
+/**
+ * True on the page the script went to. After the load StartService replaces the
+ * stored address with the id of the page.
+ */
+export function isOpenedByScript(): boolean {
+    return lastPageCalled.read()?.page === getPage();
+}
 
 /** What a navigation leaves behind: the page id, the tab argument, the time. */
 export interface NavTarget { page: string; tab: string | null; at: number; }

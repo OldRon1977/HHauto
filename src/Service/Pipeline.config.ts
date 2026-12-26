@@ -8,7 +8,7 @@
 //
 // Used by: BlockPipeline.ts (adapts these entries into Blocks)
 import { league } from "../features/league/feature";
-import { Shop } from "../Module/Shop";
+import { market } from "../features/market/feature";
 import { Booster } from "../Module/Booster";
 import { loveRaids } from "../features/loveRaids/feature";
 import { bundles } from "../features/bundles/feature";
@@ -35,10 +35,9 @@ import { pathOfValor } from "../features/pathOfValor/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getHHVars } from "../game/gameVars";
 import { readEnergy } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
+import { getStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer } from "../core/timers/timers";
 import { chooseEventToVisit } from "../mechanics/eventRegistry";
 import { visitEvent } from "../mechanics/eventVisit";
@@ -248,59 +247,13 @@ const handleEventParsing: HandlerConfig = {
 
 const handleLeague = fromFeature(league.block);
 
-// ---------------------------------------------------------------------------
-//  Handler: handleShop
-//  Logs and updates the shop only when the inner trigger matches: either the shop cool-down timer has elapsed, or the
-//  cached character level is below the current hero level, which signals a
-//  level-up that should refresh the shop offers.
-// ---------------------------------------------------------------------------
+// In paranoia mode the script acts only in a burst, that is while the timer
+// "paranoiaSwitch" runs.
+function isParanoiaRest(): boolean {
+  return getStoredValue(HHStoredVarPrefixKey + SK.paranoia) === 'true' && checkTimer('paranoiaSwitch');
+}
 
-const handleShop: HandlerConfig = {
-  name: 'handleShop',
-  // Cool-down for the pipeline scheduler. The Shop module also keeps its
-  // own internal nextShopTime timer; both must elapse before a real shop
-  // navigation happens. 5_000 ms keeps the handler responsive without
-  // burning a tick slot every second.
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledShop', false) !== true) return false;
-    if (!Shop.isTimeToCheckShop()) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'shop') return false;
-    // The inner trigger belongs in the precondition, not in the step: the
-    // scheduler logs "Starting" and bumps the cool-down on every step.fn call,
-    // even a silent one, which turns a precondition-true / inner-false
-    // combination into a 5-second spam loop for as long as
-    // Shop.isTimeToCheckShop() stays true (the updateMarket and
-    // needBoosterStatusFromStore flags persist until the shop is scraped).
-    // Initialise the cached level on the first call; without it the
-    // level-vs-stored comparison below always fires on a fresh install.
-    if (getStoredValue(HHStoredVarPrefixKey + TK.charLevel) === undefined) {
-      setStoredValue(HHStoredVarPrefixKey + TK.charLevel, 0);
-    }
-    const timerReady = checkTimer('nextShopTime');
-    const levelChanged = getStoredValue(HHStoredVarPrefixKey + TK.charLevel) < getHHVars('Hero.infos.level');
-    if (!timerReady && !levelChanged) return false;
-    return true;
-  },
-  steps: [{
-    name: 'updateShop',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Time to check shop.');
-        const result = Shop.updateShop();
-        ctx.busy = result === true;
-        ctx.lastActionPerformed = 'shop';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleShop = fromFeature(market.createBlock(() => Booster.needBoosterStatusFromStore()), () => !isParanoiaRest());
 
 // ---------------------------------------------------------------------------
 //  Handler: handleAutoEquipBoosters
@@ -528,7 +481,7 @@ const handleSalary: HandlerConfig = {
     if (ConfigHelper.getHHScriptVars('isEnabledSalary', false) !== true) return false;
     if (getStoredValue(HHStoredVarPrefixKey + SK.autoSalary) !== 'true') return false;
     if (ctx.currentPage !== ConfigHelper.getHHScriptVars('pagesIDHome')) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.paranoia) === 'true' && checkTimer('paranoiaSwitch')) return false;
+    if (isParanoiaRest()) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
     if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'salary') return false;
     if (!checkTimer('nextSalaryTime')) return false;

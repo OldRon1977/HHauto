@@ -147,7 +147,6 @@ defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, de
 // itself once the booster it clashed with is no longer equipped, so a stale
 // one cannot outlive its reason.
 defineState({ key: TK.mythicEquipConflicts, kind: "persistent", type: stringRecordType });
-defineState({ key: SK.updateMarket, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({
     key: SK.paranoia, kind: "setting", type: booleanType, default: true,
     menu: { onNewValue: () => clearTimer('paranoiaSwitch') },

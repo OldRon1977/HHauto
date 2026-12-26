@@ -1,8 +1,8 @@
 // boosterInventory.ts -- the boosters the player owns and those the shop sells,
 // as the market page last showed them.
 //
-// Module/Shop.ts writes the three values on the market page, features/market
-// updates two of them after a purchase.
+// features/market writes the three values on the market page and updates two
+// of them after a purchase.
 // config/HHStoredVars.ts loads this file, so that they are registered.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";

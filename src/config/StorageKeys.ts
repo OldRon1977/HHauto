@@ -62,7 +62,6 @@ export const SK = {
     autoEquipBoosters: "Setting_autoEquipBoosters",
     autoEquipBoostersSlots: "Setting_autoEquipBoostersSlots",
     autoEquipMythicBooster: "Setting_autoEquipMythicBooster",
-    updateMarket: "Setting_updateMarket",
     showMarketTools: "Setting_showMarketTools",
 
     // Harem / Salary
@@ -173,7 +172,6 @@ export const TK = {
 
     // Resources
     haveBooster: "Temp_haveBooster",
-    charLevel: "Temp_charLevel",
     heroMaxLevel: "Temp_heroMaxLevel",
     boosterIdMap: "Temp_boosterIdMap",
 

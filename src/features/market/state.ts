@@ -1,5 +1,6 @@
-// state.ts -- the settings of the purchases and what the market page last showed.
-// The offer and the owned boosters are in mechanics/boosterInventory.ts.
+// state.ts -- the settings of the visit and the purchases and what the market
+// page last showed. The offer and the owned boosters are in
+// mechanics/boosterInventory.ts.
 
 import { defineState } from "../../core/state/defineState";
 import { booleanType, numberType, textType } from "../../core/state/stateTypes";
@@ -7,6 +8,15 @@ import { booleanType, numberType, textType } from "../../core/state/stateTypes";
 // Not the default for a text without a number: the menu stores what is in the
 // input at that moment, and an emptied field counts as 0.
 const amountType = { ...numberType, parse: Number };
+
+/** Visit the market for what it shows, whether or not something is bought. */
+export const marketUpdateEnabled = defineState({
+    key: "Setting_updateMarket",
+    kind: "setting",
+    type: booleanType,
+    default: true,
+    menu: {},
+});
 
 export const boosterBuyingEnabled = defineState({
     key: "Setting_autoBuyBoosters",
