@@ -45,6 +45,8 @@ import "../mechanics/pantheonDailyGoal";
 import "../mechanics/paranoiaSpendings";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
+// Declares the last world on the main adventure and which trolls are open.
+import "../mechanics/trolls";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
 import { clearTimer } from "../core/timers/timers";
@@ -403,7 +405,6 @@ defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
 defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });
 defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
-defineState({ key: TK.MainWorld, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
 defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
@@ -430,9 +431,6 @@ defineState({ key: TK.questEndSeen, kind: "session", type: questEndType });
 // The quest a newly released world starts with, found on its world page
 // (Quest.ts); used until the game's own id_quest catches up.
 defineState({ key: TK.questNextWorld, kind: "cache", type: numberType });
-// Per side troll: whether its pre-battle page offered a fight, and when it
-// was asked (Troll.ts).
-defineState({ key: TK.sideTrollsOpen, kind: "cache", type: objectType });
 
 defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
 defineState({ key: TK.trollWaitForEnergy, kind: "session", type: booleanType });

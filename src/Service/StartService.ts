@@ -47,7 +47,7 @@ import { Market } from "../Module/Market";
 import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
-import { Troll } from "../Module/Troll";
+import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { importLegacyLog } from "../core/log/logStore";
 import { logHHAuto } from "../core/log/log";
@@ -384,11 +384,10 @@ function start() {
     // dropping the session the user was collecting (#1841 log volume).
     importLegacyLog();
     
-    const isMainAdventure = Troll.isMainAdventure();
     const id_world = getHHVars('Hero.infos.questing.id_world');
-    if (isMainAdventure) setStoredValue(HHStoredVarPrefixKey + TK.MainWorld, id_world);
+    if (isMainAdventure()) mainWorld.write(id_world);
     else setStoredValue(HHStoredVarPrefixKey + TK.SideAdventureWorldID, id_world);
-    // The key before TK.MainWorld. On Pornstar, Gay and Trans Pornstar Harem it may hold
+    // The key before Temp_MainWorld. On Pornstar, Gay and Trans Pornstar Harem it may hold
     // a side world (issue #1964), so it is dropped, not carried over. A
     // one-time cleanup: remove this line once the release has gone out.
     localStorage.removeItem(HHStoredVarPrefixKey + 'Temp_MainAdventureWorldID');
@@ -535,17 +534,17 @@ function start() {
 
     // Add auto troll options
     let lastTrollIdAvailable:number = -1;
-    if (isMainAdventure) {
-        lastTrollIdAvailable = Troll.getLastTrollIdAvailable();
+    if (isMainAdventure()) {
+        lastTrollIdAvailable = findLastTroll();
     } else {
         // The main trolls follow the main world; the side trolls get their own
         // section of the menu. Without a stored main world every main troll is
         // listed: the game is only being asked which are open, and a menu
         // without the saved choice would lose it. A troll that is not open is
-        // not fought (Troll.isTrollAvailable).
-        const mainWorld = Troll.getStoredMainWorld();
-        lastTrollIdAvailable = mainWorld > 0
-            ? Troll.getMainTrollIdForWorld(mainWorld)
+        // not fought (isTrollAvailable).
+        const world = mainWorld.read();
+        lastTrollIdAvailable = world > 0
+            ? getMainTrollOfWorld(world)
             : ConfigHelper.getHHScriptVars("trollzList").length - 1;
     }
     hhAutoMenu.fillTrollSelectMenu(lastTrollIdAvailable);

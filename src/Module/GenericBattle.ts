@@ -20,8 +20,8 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { readTrollRaids } from "../mechanics/loveRaids";
-import { Troll } from "./Troll";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
+import { findLastTroll } from "../mechanics/trolls";
 import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { season } from "../features/season/feature";
@@ -45,9 +45,9 @@ export class GenericBattle {
             }
             else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDTrollBattle") )
             {
-                const lastTrollIdAvailable = Troll.getLastTrollIdAvailable();
+                const lastTroll = findLastTroll();
                 const troll_id:string = queryStringGetParam(window.location.search,'id_opponent') as string;
-                if (getStoredValue(HHStoredVarPrefixKey+TK.autoTrollBattleSaveQuest) === "true" && (Number(troll_id) === lastTrollIdAvailable))
+                if (getStoredValue(HHStoredVarPrefixKey+TK.autoTrollBattleSaveQuest) === "true" && Number(troll_id) === lastTroll)
                 {
                     setStoredValue(HHStoredVarPrefixKey+TK.autoTrollBattleSaveQuest, "false");
                 }

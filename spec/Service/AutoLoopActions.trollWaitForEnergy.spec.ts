@@ -45,7 +45,6 @@ jest.mock("../../src/Module/Troll", () => ({
         doBossBattle: jest.fn(),
         canBuyFight: jest.fn().mockReturnValue({ canBuy: false }),
         canBuyFightForRaid: jest.fn().mockReturnValue({ canBuy: false }),
-        getLastTrollIdAvailable: jest.fn().mockReturnValue(undefined),
         getTrollIdToFight: jest.fn().mockReturnValue(undefined),
     },
 }));

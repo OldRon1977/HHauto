@@ -26,8 +26,8 @@
 import { SCRIPT_MENU_ICON } from "../core/images";
 import { LABY_DIFFICULTY } from '../Module/LabyrinthDifficulty';
 import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
-import { Troll } from '../Module/Troll';
 import { readTrollRaids } from "../mechanics/loveRaids";
+import { findLastTroll, isTrollAvailable } from "../mechanics/trolls";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
@@ -165,9 +165,9 @@ export class HHMenu {
             loveRaidOptions.add(this._createHtmlOption('0', getTextForUI("chooseARaid", "elementText")));
             loveRaidOptions.add(this._createHtmlOption('first', getTextForUI("firstEndingRaid", "elementText")));
 
-            const lastTrollIdAvailable = Troll.getLastTrollIdAvailable();
+            const lastTroll = findLastTroll();
             readTrollRaids().forEach((raid) => {
-                if (!Troll.isTrollAvailable(raid.trollId, lastTrollIdAvailable)) {
+                if (!isTrollAvailable(raid.trollId, lastTroll)) {
                     return; // Skip raids on locked trolls
                 }
                 const option = this._createHtmlOption(raid.trollId + '_' + raid.id_girl, raid.event_name);

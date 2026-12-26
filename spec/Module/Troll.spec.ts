@@ -7,7 +7,10 @@ import { EventGirl } from '../../src/game/EventGirl';
 import type { LoveRaid } from '../../src/game/LoveRaid';
 import { storeHaremSize } from '../testHelpers/HaremSize';
 import { MockHelper } from '../testHelpers/MockHelpers';
+import { MAIN_WORLD_KEY, openTrollPages, rememberTrollAnswers } from '../testHelpers/TrollPages';
+import type { TrollPages } from '../testHelpers/TrollPages';
 import { getStoredValue } from '../../src/core/storage/storage';
+import { getTrollName } from '../../src/mechanics/trolls';
 import type { KKHero } from '../../src/game/types/KKHero';
 
 describe("Troll module", function () {
@@ -267,53 +270,6 @@ describe("Troll module", function () {
 
             const canBuy = Troll.canBuyFightForRaid(baseRaid({ girl_shards: 100 }), false);
             expect(canBuy.canBuy).toBeFalsy();
-        });
-    });
-
-    describe("getLastTrollIdAvailable", function () {
-        it("returns world - 1 for main adventure when no mapping", function () {
-            unsafeWindow.shared!.Hero!.infos = {
-                level: 500,
-                questing: { id_world: 5, choices_adventure: 0 },
-                hc_confirm: false
-            };
-            const result = Troll.getLastTrollIdAvailable(false);
-            expect(result).toBe(4);
-        });
-
-        it("returns world - 1 for different world levels", function () {
-            unsafeWindow.shared!.Hero!.infos = {
-                level: 500,
-                questing: { id_world: 10, choices_adventure: 0 },
-                hc_confirm: false
-            };
-            const result = Troll.getLastTrollIdAvailable(false);
-            expect(result).toBe(9);
-        });
-
-        it("returns 0 for world 1", function () {
-            unsafeWindow.shared!.Hero!.infos = {
-                level: 500,
-                questing: { id_world: 1, choices_adventure: 0 },
-                hc_confirm: false
-            };
-            const result = Troll.getLastTrollIdAvailable(false);
-            expect(result).toBe(0);
-        });
-
-        it("uses explicit id_world parameter when provided", function () {
-            const result = Troll.getLastTrollIdAvailable(false, 8);
-            expect(result).toBe(7);
-        });
-
-        it("falls back to Hero id_world when explicit id_world is 0 or negative", function () {
-            unsafeWindow.shared!.Hero!.infos = {
-                level: 500,
-                questing: { id_world: 6, choices_adventure: 0 },
-                hc_confirm: false
-            };
-            const result = Troll.getLastTrollIdAvailable(false, 0);
-            expect(result).toBe(5);
         });
     });
 
@@ -710,23 +666,10 @@ describe("Troll module", function () {
             });
         });
 
-        // What a side troll's pre-battle page said, as probeTroll stores it.
-        const probed = (answers: Record<number, boolean>, at = Date.now()) => {
-            const seen: Record<string, { open: boolean, at: number }> = {};
-            for (const [id, open] of Object.entries(answers)) seen[id] = { open, at };
-            sessionStorage.setItem(HHStoredVarPrefixKey + TK.sideTrollsOpen, JSON.stringify(seen));
-        };
-        let fetchMock: jest.Mock;
-        beforeEach(() => {
-            // Never answers unless a test says so.
-            fetchMock = jest.fn(() => new Promise(() => {}));
-            (globalThis as { fetch?: unknown }).fetch = fetchMock;
-            Troll.trollProbe = null;
-        });
-        afterEach(() => {
-            delete (globalThis as { fetch?: unknown }).fetch;
-            Troll.trollProbe = null;
-        });
+        // Which trolls are open: spec/mechanics/trolls.spec.ts.
+        let pages: TrollPages;
+        beforeEach(() => { pages = openTrollPages(); });
+        afterEach(() => pages.close());
 
         // Issue #1875: on world 24 the last available troll is 22, so a side
         // troll (20, 21) passes the unlock check. Navigating there gets
@@ -751,12 +694,12 @@ describe("Troll module", function () {
 
             it("falls back to the last available troll when the selected side troll is closed", function () {
                 world24();
-                probed({ 21: false });
+                rememberTrollAnswers({ 21: false });
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '21');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(22);
-                expect(fetchMock).not.toHaveBeenCalled();
+                expect(pages.askedFor()).toEqual([]);
             });
 
             it("keeps the side troll while the player is on that side adventure", function () {
@@ -765,7 +708,7 @@ describe("Troll module", function () {
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '21');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(21);
-                expect(fetchMock).not.toHaveBeenCalled();
+                expect(pages.askedFor()).toEqual([]);
             });
         });
 
@@ -783,13 +726,6 @@ describe("Troll module", function () {
                 unsafeWindow.shared!.Hero!.infos.questing = { id_world: 25, choices_adventure: 0 };
             };
 
-            it("tells world 25 from the main adventure although choices_adventure is 0", function () {
-                world25();
-                expect(Troll.isMainAdventure()).toBe(false);
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(23);
-                expect(Troll.getReachedSideTrolls()).toEqual([23]);
-            });
-
             it("fights Stheno as the latest troll in world 25", function () {
                 world25();
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
@@ -803,13 +739,12 @@ describe("Troll module", function () {
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '23');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(-1);
-                expect(fetchMock).toHaveBeenCalledTimes(1);
-                expect(fetchMock.mock.calls[0][0]).toBe('/troll-pre-battle.html?id_opponent=23');
+                expect(pages.askedFor()).toEqual(['/troll-pre-battle.html?id_opponent=23']);
             });
 
             it("fights Stheno from the main adventure once the game has opened her", function () {
                 world24();
-                probed({ 23: true });
+                rememberTrollAnswers({ 23: true });
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '23');
 
@@ -818,47 +753,16 @@ describe("Troll module", function () {
 
             it("falls back to the last main troll when the game has not opened her", function () {
                 world24();
-                probed({ 23: false });
+                rememberTrollAnswers({ 23: false });
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '23');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(22);
             });
 
-            it("asks again an hour after a no", function () {
-                probed({ 23: false }, Date.now() - Troll.SIDE_TROLL_RECHECK_MS - 1000);
-                expect(Troll.getProbedTroll(23)).toBeUndefined();
-            });
-
-            it("reads an open troll off her pre-battle page", async function () {
-                fetchMock.mockResolvedValue({ ok: true, text: async () => '<script>var opponent_fighter = {"player":{}};</script>' });
-                Troll.probeTroll(23);
-                await Troll.trollProbe;
-
-                expect(Troll.getProbedTroll(23)).toBe(true);
-            });
-
-            it("reads a closed troll off the game's notice", async function () {
-                fetchMock.mockResolvedValue({ ok: true, text: async () => '<body>Troll not available yet!</body>' });
-                Troll.probeTroll(20);
-                await Troll.trollProbe;
-
-                expect(Troll.getProbedTroll(20)).toBe(false);
-            });
-
-            it("treats a fetch without an answer as no for a minute", async function () {
-                fetchMock.mockRejectedValue(new Error('offline'));
-                Troll.probeTroll(23);
-                await Troll.trollProbe;
-
-                expect(Troll.getProbedTroll(23)).toBe(false);
-                const seen = JSON.parse(sessionStorage.getItem(HHStoredVarPrefixKey + TK.sideTrollsOpen) as string);
-                expect(Date.now() - seen[23].at).toBeGreaterThan(Troll.SIDE_TROLL_RECHECK_MS - Troll.SIDE_TROLL_RETRY_MS - 1000);
-            });
-
             it("fights Arthur from world 25 once the game has opened him", function () {
                 world25();
-                probed({ 20: true });
+                rememberTrollAnswers({ 20: true });
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '20');
 
@@ -867,7 +771,7 @@ describe("Troll module", function () {
 
             it("bounds the main trolls by the stored main world while in world 25", function () {
                 world25();
-                localStorage.setItem(HHStoredVarPrefixKey + TK.MainWorld, '5');
+                localStorage.setItem(MAIN_WORLD_KEY, '5');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '98');
                 // Troll 6 still has girls but world 5 unlocks only up to troll 4.
@@ -876,8 +780,6 @@ describe("Troll module", function () {
                 snapshot[22] = 3;
                 jest.spyOn(Troll, 'getTrollWithGirls').mockReturnValue(snapshot);
 
-                expect(Troll.isTrollAvailable(4)).toBe(true);
-                expect(Troll.isTrollAvailable(6)).toBe(false);
                 expect(Troll.getTrollIdToFight(false)).toBe(23);
             });
         });
@@ -891,23 +793,11 @@ describe("Troll module", function () {
                 unsafeWindow.shared!.Hero!.infos.questing = { id_world: 27, choices_adventure: 0 };
             };
 
-            it("tells world 27 from the main adventure although choices_adventure is 0", function () {
-                world27();
-                expect(Troll.isMainAdventure()).toBe(false);
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(25);
-                expect(Troll.getReachedSideTrolls()).toEqual([25]);
-            });
-
             it("fights troll 25 as the latest troll in world 27", function () {
                 world27();
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(25);
-            });
-
-            it("lists troll 25 as a side troll with a name", function () {
-                expect(Troll.isSideTroll(25)).toBe(true);
-                expect(Troll.getTrollName(25)).toBe("Cunt City Police");
             });
 
             it("asks the game before fighting troll 25 from the main adventure", function () {
@@ -916,7 +806,7 @@ describe("Troll module", function () {
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex, '25');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(-1);
-                expect(fetchMock.mock.calls[0][0]).toBe('/troll-pre-battle.html?id_opponent=25');
+                expect(pages.askedFor()).toEqual(['/troll-pre-battle.html?id_opponent=25']);
             });
         });
 
@@ -932,9 +822,7 @@ describe("Troll module", function () {
                 world28();
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.isMainAdventure()).toBe(false);
                 expect(Troll.getTrollIdToFight(false)).toBe(26);
-                expect(Troll.getTrollName(26)).toBe("Assaka Middle Management");
             });
 
             it("counts troll 26's girls in world 28", function () {
@@ -960,22 +848,14 @@ describe("Troll module", function () {
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
                 expect(Troll.getTrollIdToFight(false)).toBe(9);
-                expect(Troll.getTrollName(9)).toBe("Alex Chandler");
-            });
-
-            it("maps the main worlds past the side adventures", function () {
-                world(10);
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(4);
-                world(13);
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(6);
+                expect(getTrollName(9)).toBe("Alex Chandler");
             });
 
             it("takes the latest main troll from the stored main world inside world 15", function () {
                 world(15);
-                localStorage.setItem(HHStoredVarPrefixKey + TK.MainWorld, '18');
+                localStorage.setItem(MAIN_WORLD_KEY, '18');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.isMainAdventure()).toBe(false);
                 expect(Troll.getTrollIdToFight(false)).toBe(9);
             });
 
@@ -986,28 +866,15 @@ describe("Troll module", function () {
 
                 // The game is being asked; nothing is fought in the meantime.
                 expect(Troll.getTrollIdToFight(false)).toBe(0);
-                expect(fetchMock.mock.calls[0][0]).toBe('/troll-pre-battle.html?id_opponent=5');
+                expect(pages.askedFor()).toEqual(['/troll-pre-battle.html?id_opponent=5']);
             });
 
-            it("asks the game for the last open main troll without a stored main world", function () {
+            it("fights the last main troll the game says is open without a stored main world", function () {
                 world(15);
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
+                rememberTrollAnswers({ 5: true, 7: true, 8: true, 9: true });
 
-                probed({ 5: true });
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(5);
-                expect(fetchMock.mock.calls[0][0]).toBe('/troll-pre-battle.html?id_opponent=7');
-
-                probed({ 5: true, 7: true, 8: true, 9: true });
                 expect(Troll.getTrollIdToFight(false)).toBe(9);
-            });
-
-            it("stops below the first closed main troll", function () {
-                world(15);
-                probed({ 5: false, 2: true, 3: true, 4: false });
-
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(3);
-                expect(Troll.isTrollAvailable(3)).toBe(true);
-                expect(Troll.isTrollAvailable(4)).toBe(false);
             });
 
             it("picks Alex Chandler as the last troll with girls", function () {
@@ -1028,10 +895,9 @@ describe("Troll module", function () {
 
             it("takes Rex & Kate from the stored main world inside world 12", function () {
                 unsafeWindow.shared!.Hero!.infos.questing = { id_world: 12, choices_adventure: 0 };
-                localStorage.setItem(HHStoredVarPrefixKey + TK.MainWorld, '15');
+                localStorage.setItem(MAIN_WORLD_KEY, '15');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.isMainAdventure()).toBe(false);
                 expect(Troll.getTrollIdToFight(false)).toBe(11);
             });
 
@@ -1054,34 +920,22 @@ describe("Troll module", function () {
 
             it("takes the latest main troll from the stored main world inside world 21", function () {
                 world(21);
-                localStorage.setItem(HHStoredVarPrefixKey + TK.MainWorld, '29');
+                localStorage.setItem(MAIN_WORLD_KEY, '29');
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.isMainAdventure()).toBe(false);
                 expect(Troll.getTrollIdToFight(false)).toBe(20);
-            });
-
-            it("skips trolls 10 and 16 when asking the game", function () {
-                world(11);
-                const open: Record<number, boolean> = {};
-                for (let id = 1; id <= 20; id++) if (id !== 10 && id !== 16) open[id] = true;
-                probed(open);
-
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(20);
-                expect(fetchMock).not.toHaveBeenCalled();
             });
 
             it("keeps troll 15 as the latest troll in world 24", function () {
                 world(24);
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.isMainAdventure()).toBe(true);
                 expect(Troll.getTrollIdToFight(false)).toBe(15);
             });
         });
 
-        // A fresh account sits in world 1, where getLastTrollIdAvailable
-        // returns id_world - 1 = 0 -- no troll is unlocked yet. Both fallbacks
+        // A fresh account sits in world 1, where findLastTroll returns 0 --
+        // no troll is unlocked yet. Both fallbacks
         // used to replace that 0 with a hard-wired troll 1, and the game
         // answers "Troll not available yet!" on a page the script does not
         // initialise on. Measured 2026-09-09 on a level-5 account, world 1,
@@ -1096,7 +950,6 @@ describe("Troll module", function () {
                 world1();
                 localStorage.setItem(HHStoredVarPrefixKey + SK.autoTrollBattle, 'true');
 
-                expect(Troll.getLastTrollIdAvailable(false)).toBe(0);
                 expect(Troll.getTrollIdToFight(false)).toBe(0);
             });
 

@@ -395,7 +395,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `questRequirement` | `Temp_questRequirement` | `sessionStorage` | `Temp` | the quest requirements |
-| `MainWorld` | `Temp_MainWorld` | `localStorage` | `Temp` | the main world ID, stored on the main adventure |
 | `SideAdventureWorldID` | `Temp_SideAdventureWorldID` | `localStorage` | `Temp` | the side world ID |
 
 ### Battle
@@ -469,7 +468,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `labyrinthEditorStuck` | `Temp_labyrinthEditorStuck` | `sessionStorage` | `Temp` | when the labyrinth team editor was reloaded because Validate stayed disabled on a full team; a second time within ten minutes pauses the labyrinth (`LabyrinthAuto`) |
 | `questEndSeen` | `Temp_questEndSeen` | `sessionStorage` | `Temp` | `id_quest` and `current_url` of the main adventure when its quests ran out; a higher id, or a world URL turned into a quest URL, ends the 24 h pause early (`Quest`) |
 | `questNextWorld` | `Temp_questNextWorld` | `sessionStorage` | `Temp` | the quest a newly released world starts with, read off that world's page at the end of the previous one; the main quest goes there until the game's `id_quest` reaches it (`Quest`) |
-| `sideTrollsOpen` | `Temp_sideTrollsOpen` | `sessionStorage` | `Temp` | per side troll: whether its pre-battle page offered a fight, and when that was read; a "no" is asked again after an hour (`Troll`) |
 
 ### Pipeline scheduler
 

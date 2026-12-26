@@ -5,10 +5,11 @@
 // troll fight scheduling, selects which troll to fight (including event-specific
 // trolls during mythic events), tracks energy regeneration, and processes
 // fight rewards. The event targets come from mechanics/eventGirls.ts, the
-// love-raid targets from mechanics/loveRaids.ts.
+// love-raid targets from mechanics/loveRaids.ts. Which trolls are open is
+// answered in mechanics/trolls.ts.
 //
 // Depends on: mechanics/eventVisit.ts (event routing), Harem, Booster
-// Used by: Helper/HHMenuHelper.ts, Module/GenericBattle.ts, Service/AutoLoop.ts and others
+// Used by: Service/AutoLoop.ts, Service/Pipeline.config.ts and others
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHero, HeroHelper } from "../game/HeroHelper";
@@ -40,6 +41,7 @@ import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { isEventActive } from "../mechanics/eventRegistry";
 import type { LoveRaid } from '../game/LoveRaid';
 import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
+import { findLastTroll, getTrollName, isMainAdventure, isSideTroll, isTrollAvailable, readTrollAnswer } from "../mechanics/trolls";
 import { Booster } from './Booster';
 import { clearEventData } from "../mechanics/eventCleanup";
 import { visitEvent } from "../mechanics/eventVisit";
@@ -120,7 +122,7 @@ export class Troll {
             // adventure made "first/last troll with girls" pick a side troll the
             // main adventure cannot open (issue #1875), so a main-adventure run
             // leaves those slots at the 0 the loop above wrote.
-            if (!Troll.isMainAdventure() && Object.keys(sideTrollGirlsID).length > 0) {
+            if (!isMainAdventure() && Object.keys(sideTrollGirlsID).length > 0) {
                 for (const tIdx of Object.keys(sideTrollGirlsID)) {
                     trollWithGirls[Number(tIdx)-1] = 0;
                     for (let pIdx = 0; pIdx < sideTrollGirlsID[tIdx].length; pIdx++) {
@@ -171,213 +173,6 @@ export class Troll {
         )
     }
 
-    /**
-     * `choices_adventure` alone does not say it: "Monster Dames & Castles"
-     * (world 25 on hentaiheroes) has no choices and reports 0 like the main
-     * adventure. Its worlds are listed in sideAdventureWorlds.
-     */
-    static isMainAdventure(): boolean {
-        if (Number(getHHVars('Hero.infos.questing.choices_adventure')) !== 0) return false;
-        return Troll.getSideAdventureWorlds(Number(getHHVars('Hero.infos.questing.id_world'))) === undefined;
-    }
-
-    /** The worlds of the side adventure that holds this world, or undefined. */
-    static getSideAdventureWorlds(world: number): number[] | undefined {
-        const adventures: number[][] = ConfigHelper.getHHScriptVars("sideAdventureWorlds", false) || [];
-        return adventures.find((worlds) => worlds.includes(world));
-    }
-
-    /**
-     * Side trolls belong to a side adventure, but once the game has opened
-     * one it can be fought from any adventure: Stheno was fought by hand from
-     * the main adventure on an account that had never played hers. A side
-     * troll the game has not opened answers "Troll not available yet!" on a
-     * page the script does not even initialise on, so a target it keeps
-     * choosing turns into an endless home -> pre-battle -> home loop
-     * (issue #1875). sideTrollzList carries the ids; it is empty on every site
-     * except hentaiheroes.
-     */
-    static isSideTroll(trollId: number): boolean {
-        const sideTrollz = ConfigHelper.getHHScriptVars("sideTrollzList");
-        return Object.prototype.hasOwnProperty.call(sideTrollz, trollId);
-    }
-
-    static getTrollName(trollId: number): string {
-        const trollz = ConfigHelper.getHHScriptVars("trollzList");
-        const sideTrollz = ConfigHelper.getHHScriptVars("sideTrollzList");
-        return trollz[Number(trollId)] || sideTrollz[Number(trollId)];
-    }
-
-    /**
-     * The side trolls the current side adventure has reached: those of its
-     * worlds up to the current one. On the main adventure the list is empty.
-     */
-    static getReachedSideTrolls(): number[] {
-        if (Troll.isMainAdventure()) return [];
-        const world = Number(getHHVars('Hero.infos.questing.id_world'));
-        const mapping = ConfigHelper.getHHScriptVars("sideTrollIdMapping");
-        const worlds = Troll.getSideAdventureWorlds(world) ?? [world];
-        return worlds
-            .filter((w) => w <= world && Object.prototype.hasOwnProperty.call(mapping, w))
-            .map((w) => Number(mapping[w]));
-    }
-
-    /*
-     * Whether a side troll outside the reached ones is open is not in
-     * Hero.infos.questing, which only describes the current adventure; nor is
-     * the last main troll while the player is on a side adventure. The
-     * game's pre-battle page answers both: an open troll's page carries
-     * `var opponent_fighter` and shared.Hero, a closed one is the 2 KB
-     * "Troll not available yet!" page without either (both measured). The
-     * page is fetched, never navigated to. A "no" is asked again after
-     * SIDE_TROLL_RECHECK_MS, since playing the side adventure opens the troll;
-     * a fetch without an answer after SIDE_TROLL_RETRY_MS. The answers are
-     * kept per troll in TK.sideTrollsOpen, for main trolls as well.
-     */
-    static readonly SIDE_TROLL_RECHECK_MS = 3600 * 1000;
-    static readonly SIDE_TROLL_RETRY_MS = 60 * 1000;
-    static trollProbe: Promise<void> | null = null;
-
-    /** What the pre-battle page said about this side troll, or undefined while it is to be asked. */
-    static getProbedTroll(trollId: number): boolean | undefined {
-        const seen = getStoredJSON<Record<string, { open: boolean, at: number }>>(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
-        const entry = seen[trollId];
-        if (!entry || entry.at > nowMs()) return entry ? false : undefined;
-        if (!entry.open && nowMs() - entry.at > Troll.SIDE_TROLL_RECHECK_MS) return undefined;
-        return entry.open;
-    }
-
-    static probeTroll(trollId: number): void {
-        if (Troll.trollProbe || typeof fetch !== 'function') return;
-        const remember = (open: boolean, at: number) => {
-            const seen = getStoredJSON<Record<string, { open: boolean, at: number }>>(HHStoredVarPrefixKey + TK.sideTrollsOpen, {});
-            seen[trollId] = { open, at };
-            setStoredValue(HHStoredVarPrefixKey + TK.sideTrollsOpen, JSON.stringify(seen));
-        };
-        logHHAuto(`Asking the game whether troll ${trollId} (${Troll.getTrollName(trollId)}) can be fought.`);
-        Troll.trollProbe = fetch(`/troll-pre-battle.html?id_opponent=${trollId}`, { credentials: 'same-origin' })
-            .then((response) => response.ok ? response.text() : '')
-            .catch(() => '')
-            .then((html) => {
-                if (!html) {
-                    // No answer: "no" for now, asked again after the retry delay.
-                    remember(false, nowMs() - Troll.SIDE_TROLL_RECHECK_MS + Troll.SIDE_TROLL_RETRY_MS);
-                    return;
-                }
-                const open = /var\s+opponent_fighter\s*=/.test(html);
-                logHHAuto(`Troll ${trollId} (${Troll.getTrollName(trollId)}) ${open ? 'can' : 'cannot'} be fought.`);
-                remember(open, nowMs());
-            })
-            .finally(() => { Troll.trollProbe = null; });
-    }
-
-    /**
-     * The main trolls do not follow the adventure the player is on: troll 22
-     * stayed "Troll not available yet!" for a world-5 account inside
-     * "Monster Dames & Castles". On a side adventure the bound is therefore
-     * the main world stored the last time the script ran on the main
-     * adventure. Without one (it is a Temp key) lastTrollIdAvailable is the
-     * bound. A side troll is open when its adventure has reached it, or when
-     * its pre-battle page says so; while that is unknown the page is asked
-     * and the answer is "no".
-     */
-    static isTrollAvailable(trollId: number, lastTrollIdAvailable = Troll.getLastTrollIdAvailable()): boolean {
-        if (trollId <= 0) return false;
-        if (Troll.isSideTroll(trollId)) {
-            if (Troll.getReachedSideTrolls().includes(trollId)) return true;
-            const probed = Troll.getProbedTroll(trollId);
-            if (probed === undefined) Troll.probeTroll(trollId);
-            return probed === true;
-        }
-        if (!Troll.isMainAdventure()) return trollId <= Troll.getMainTrollIdOnSideAdventure();
-        return trollId <= lastTrollIdAvailable;
-    }
-
-    /**
-     * The main world stored the last time the script ran on the main
-     * adventure, or 0 without one. The key was renamed when the side
-     * adventures of Pornstar, Gay and Trans Pornstar Harem were listed: before, the
-     * script took them for the main adventure and stored their world as the
-     * main one (issue #1964).
-     */
-    static getStoredMainWorld(): number {
-        return Number(getStoredValue(HHStoredVarPrefixKey + TK.MainWorld)) || 0;
-    }
-
-    /**
-     * The last main troll the player has opened, while on a side adventure.
-     * The stored main world says it. Without one the game is asked: main
-     * trolls open in order (measured on the test account: 1 to 4 open, 5 to 7
-     * not), so a binary search over their pre-battle pages finds the last open
-     * one, one page per call. Until it has, the answer is the highest troll
-     * known to be open, 0 at first, which fights nothing rather than a troll
-     * the game refuses.
-     */
-    static getMainTrollIdOnSideAdventure(): number {
-        const mainWorld = Troll.getStoredMainWorld();
-        if (mainWorld > 0) return Troll.getMainTrollIdForWorld(mainWorld);
-        const trollz = ConfigHelper.getHHScriptVars("trollzList");
-        const mainTrolls: number[] = [];
-        for (let trollId = 1; trollId < trollz.length; trollId++) {
-            // Empty or 'EMPTY': a slot without a troll (side trolls on hentaiheroes, 10 and 16 on Pornstar Harem).
-            if (trollz[trollId] && trollz[trollId] !== 'EMPTY' && !Troll.isSideTroll(trollId)) mainTrolls.push(trollId);
-        }
-        let open = -1;
-        let closed = mainTrolls.length;
-        while (closed - open > 1) {
-            const middle = (open + closed) >> 1;
-            const answer = Troll.getProbedTroll(mainTrolls[middle]);
-            if (answer === undefined) {
-                Troll.probeTroll(mainTrolls[middle]);
-                break;
-            }
-            if (answer) open = middle;
-            else closed = middle;
-        }
-        return open >= 0 ? mainTrolls[open] : 0;
-    }
-
-    /** The last main troll a main-adventure world unlocks. */
-    static getMainTrollIdForWorld(id_world: number, logging = false): number {
-        const trollIdMapping = ConfigHelper.getHHScriptVars("trollIdMapping");
-        if (ConfigHelper.isPshEnvironnement() && id_world > 10) {
-            if (trollIdMapping.hasOwnProperty(id_world)) {
-                return trollIdMapping[id_world] // PSH parallel adventures
-            }
-            if (logging) logHHAuto(`Error Troll ID mapping need to be updated with world ${id_world}`);
-        }
-        if (Object.keys(trollIdMapping).length > 0 && trollIdMapping.hasOwnProperty(id_world)) {
-            if (logging) logHHAuto(`Troll ID mapping (${trollIdMapping[id_world]}) found for world ${id_world}`);
-            return trollIdMapping[id_world];
-        }
-        return id_world - 1;
-    }
-
-    static getLastTrollIdAvailable(logging = false, id_world: number = undefined as any): number {
-        const isMainAdventure = Troll.isMainAdventure();
-        if (!id_world) {
-            id_world = Number(getHHVars('Hero.infos.questing.id_world'));
-        } else if (id_world <= 0) {
-            logHHAuto(`id_world given ${id_world} must be wrong, default to current world`);
-            id_world = Number(getHHVars('Hero.infos.questing.id_world'));
-        }
-        if (isMainAdventure) return Troll.getMainTrollIdForWorld(id_world, logging);
-
-        if (logging) logHHAuto(`Side adventure detected with world ${id_world}`);
-        const trollIdMapping = ConfigHelper.getHHScriptVars("sideTrollIdMapping");
-        if (Object.keys(trollIdMapping).length > 0 && trollIdMapping.hasOwnProperty(id_world)) {
-            if (logging) logHHAuto(`Troll ID mapping (${trollIdMapping[id_world]}) found for world ${id_world}`);
-            return trollIdMapping[id_world];
-        }
-        // A world of a side adventure without a troll of its own: world 20
-        // on hentaiheroes, every side world on Pornstar, Gay and Trans Pornstar
-        // Harem. id_world - 1 named a troll of another world there, on Gay
-        // Pornstar Harem one that does not exist, and the fallback fought troll 1.
-        const mainTroll = Troll.getMainTrollIdOnSideAdventure();
-        if (logging) logHHAuto(`No troll in side world ${id_world}, last main troll: ${mainTroll}`);
-        return mainTroll;
-    }
-
     static getTrollIdFromEvent(eventGirl:StoredEventGirl){
         if(eventGirl && isEventActive(eventGirl.event_id)) {
             return eventGirl.troll_id;
@@ -405,7 +200,7 @@ export class Troll {
         const autoTrollSelectedIndex = Troll.getTrollSelectedIndex();
 
         let TTF: number = 0;
-        const lastTrollIdAvailable = Troll.getLastTrollIdAvailable(logging);
+        const lastTrollIdAvailable = findLastTroll(logging);
         const eventGirl = readEventGirl();
         const eventMythicGirl = readMythicEventGirl();
         // The player's choice of a raid does not look at the wanted stars.
@@ -473,7 +268,7 @@ export class Troll {
             if (trollWithGirls !== undefined && trollWithGirls.length > 0) {
                 // Only trolls the player can open count: on a side adventure
                 // that is not every troll up to lastTrollIdAvailable.
-                const withGirls = (troll: number, idx: number) => troll > 0 && Troll.isTrollAvailable(idx + 1, lastTrollIdAvailable);
+                const withGirls = (troll: number, idx: number) => troll > 0 && isTrollAvailable(idx + 1, lastTrollIdAvailable);
                 if (autoTrollSelectedIndex === 98) {
                     if (debugEnabled && logging) logHHAuto("First troll with girls from storage");
                     TTF = trollWithGirls.findIndex(withGirls) + 1;
@@ -541,18 +336,18 @@ export class Troll {
         // Events, love raids and a menu selection all reach this point, so the
         // resolved target is checked instead of each source. A side troll is
         // fought only inside its own side adventure, once its world is reached.
-        if (TTF > 0 && Troll.isSideTroll(TTF)) {
-            if (!Troll.isTrollAvailable(TTF, lastTrollIdAvailable)) {
+        if (TTF > 0 && isSideTroll(TTF)) {
+            if (!isTrollAvailable(TTF, lastTrollIdAvailable)) {
                 // Still being asked: wait for the answer instead of fighting
                 // the fallback troll in the meantime.
-                if (Troll.getProbedTroll(TTF) === undefined) return -1;
+                if (readTrollAnswer(TTF) === undefined) return -1;
                 if (logging) logHHAuto(`Troll ${TTF} (${sideTrollz[Number(TTF)]}) is not open yet.`);
                 TTF = 0;
             }
         }
         // Check if selected troll is actually unlocked (love raid girls can be on locked trolls)
-        else if (TTF > 0 && !Troll.isTrollAvailable(TTF, lastTrollIdAvailable)) {
-            if (logging) logHHAuto(`Troll ${TTF} (${Troll.getTrollName(TTF)}) not unlocked (last available: ${lastTrollIdAvailable}), resetting raid selector to "Choose a girl".`);
+        else if (TTF > 0 && !isTrollAvailable(TTF, lastTrollIdAvailable)) {
+            if (logging) logHHAuto(`Troll ${TTF} (${getTrollName(TTF)}) not unlocked (last available: ${lastTrollIdAvailable}), resetting raid selector to "Choose a girl".`);
             if (allowSideEffects) forgetRaidChoice();
             TTF = 0;
         }
@@ -560,8 +355,8 @@ export class Troll {
         if (TTF <= 0) {
             if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true"
                 && autoTrollSelectedIndex !== 98 && autoTrollSelectedIndex !== 99) {
-                // In world 1 nothing is unlocked yet: getLastTrollIdAvailable
-                // returns id_world - 1 = 0, and that 0 is the answer, not a
+                // In world 1 nothing is unlocked yet: findLastTroll
+                // returns 0, and that 0 is the answer, not a
                 // failure to find a target. The old backup replaced it with a
                 // hard-wired 1; the game then answers "Troll not available
                 // yet!" on a page the script does not initialise on, so no
@@ -594,7 +389,7 @@ export class Troll {
 
     static debugNextTrollToFight() {
         const TTF = Troll.getTrollIdToFight(false, false);
-        return `Next troll: ${Troll.getTrollName(TTF)} (${TTF})`;
+        return `Next troll: ${getTrollName(TTF)} (${TTF})`;
     }
 
     static async doBossBattle()
@@ -633,7 +428,7 @@ export class Troll {
             // On a world-1 account none is, and troll 1 is the dead page
             // described in getTrollIdToFight. Leave before the retry: it would
             // only delay the same navigation by one run.
-            if (Troll.getLastTrollIdAvailable(false) <= 0) {
+            if (findLastTroll() <= 0) {
                 logHHAuto('No troll unlocked in this world yet, skipping fight.');
                 return false;
             }
@@ -677,7 +472,7 @@ export class Troll {
             }
         }
 
-        logHHAuto(`Fighting troll N°${TTF}, ${Troll.getTrollName(TTF)}`);
+        logHHAuto(`Fighting troll N°${TTF}, ${getTrollName(TTF)}`);
 
         // Battles the latest boss.
         // Navigate to latest boss.
@@ -735,7 +530,7 @@ export class Troll {
                     eventTrollGirl = eventMythicGirl;
                     if (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + eventMythicGirl.girl_id))
                     {
-                        logHHAuto(`Seems ${eventMythicGirl.name} is no more available at troll ${Troll.getTrollName(TTF)}. Going to event page.`);
+                        logHHAuto(`Seems ${eventMythicGirl.name} is no more available at troll ${getTrollName(TTF)}. Going to event page.`);
                         visitEvent(eventMythicGirl.event_id);
                         return true;
                     }
@@ -744,14 +539,14 @@ export class Troll {
                 {
                     eventTrollGirl = eventGirl;
                     if (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + eventGirl.girl_id)) {
-                        logHHAuto(`Seems ${eventGirl.name} is no more available at troll ${Troll.getTrollName(TTF)}. Going to event page.`);
+                        logHHAuto(`Seems ${eventGirl.name} is no more available at troll ${getTrollName(TTF)}. Going to event page.`);
                         visitEvent(eventGirl.event_id);
                         return true;
                     }
                 }
                 if (rewardGirlz.length === 0 && (autoTrollSelectedIndex === 98 || autoTrollSelectedIndex === 99))
                 {
-                    logHHAuto(`Seems no more girls available at troll ${Troll.getTrollName(TTF)}, looking for next troll.`);
+                    logHHAuto(`Seems no more girls available at troll ${getTrollName(TTF)}, looking for next troll.`);
                     const trollWithGirls = getStoredJSON<number[]>(HHStoredVarPrefixKey + TK.trollWithGirls, []);
                     trollWithGirls[TTF - 1] = 0;
                     setStoredValue(HHStoredVarPrefixKey + TK.trollWithGirls, JSON.stringify(trollWithGirls));
@@ -796,7 +591,7 @@ export class Troll {
                 if (isAnyLoveRaidEnabled()) {
                     loveRaid = readTrollRaids().find(raid => raid.trollId === TTF);
                     if (loveRaid && (rewardGirlz.length === 0 || !trollGirlRewards.includes('"id_girl":' + loveRaid.id_girl))) {
-                        logHHAuto(`Seems girl ${loveRaid.id_girl} is no more available at troll ${Troll.getTrollName(TTF)}. Going to love Raid.`);
+                        logHHAuto(`Seems girl ${loveRaid.id_girl} is no more available at troll ${getTrollName(TTF)}. Going to love Raid.`);
                         clearTimer('nextLoveRaidTime');
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDLoveRaid"));
                         return true;
@@ -864,7 +659,7 @@ export class Troll {
                         && (eventTrollGirl?.is_mythic || getStoredValue(HHStoredVarPrefixKey+SK.useX50FightsAllowNormalEvent) === "true")
                     )
                     {
-                        logHHAuto("Going to crush 50 times: "+Troll.getTrollName(TTF)+' for '+battleButtonX50Price+' kobans.');
+                        logHHAuto("Going to crush 50 times: "+getTrollName(TTF)+' for '+battleButtonX50Price+' kobans.');
 
                         if (!acquirePostMutex('troll:battleX50')) {
                             logHHAuto('Troll: another POST in flight, deferring x50 battle');
@@ -875,7 +670,7 @@ export class Troll {
                         Booster.resetBattleResponseFlag();
                         battleButtonX50[0].click();
                         setHHVars('Hero.infos.hc_confirm',hcConfirmValue);
-                        logHHAuto(`Crushed 50 times: ${Troll.getTrollName(TTF)} for ${battleButtonX50Price} kobans.`);
+                        logHHAuto(`Crushed 50 times: ${getTrollName(TTF)} for ${battleButtonX50Price} kobans.`);
                         if (getStoredValue(HHStoredVarPrefixKey+TK.questRequirement) === "battle") {
                             // Battle Done.
                             setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
@@ -908,7 +703,7 @@ export class Troll {
                         && (eventTrollGirl?.is_mythic || getStoredValue(HHStoredVarPrefixKey+SK.useX10FightsAllowNormalEvent) === "true")
                     )
                     {
-                        logHHAuto(`Going to crush 10 times: ${Troll.getTrollName(TTF)} for ${battleButtonX10Price} kobans.`);
+                        logHHAuto(`Going to crush 10 times: ${getTrollName(TTF)} for ${battleButtonX10Price} kobans.`);
 
                         if (!acquirePostMutex('troll:battleX10')) {
                             logHHAuto('Troll: another POST in flight, deferring x10 battle');
@@ -919,7 +714,7 @@ export class Troll {
                         Booster.resetBattleResponseFlag();
                         battleButtonX10[0].click();
                         setHHVars('Hero.infos.hc_confirm',hcConfirmValue);
-                        logHHAuto(`Crushed 10 times: ${Troll.getTrollName(TTF)} for ${battleButtonX10Price} kobans.`);
+                        logHHAuto(`Crushed 10 times: ${getTrollName(TTF)} for ${battleButtonX10Price} kobans.`);
                         if (getStoredValue(HHStoredVarPrefixKey+TK.questRequirement) === "battle") {
                             // Battle Done.
                             setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
@@ -968,7 +763,7 @@ export class Troll {
                         }
                         return;
                     }
-                    logHHAuto("Crushing: "+Troll.getTrollName(TTF));
+                    logHHAuto("Crushing: "+getTrollName(TTF));
                     checkPreviousFightDone();
                     setStoredValue(HHStoredVarPrefixKey+TK.trollPoints, currentPower);
                     if (!acquirePostMutex('troll:battle')) {
