@@ -20,7 +20,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { labyrinth } from "../features/labyrinth/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
-import { BlessingService } from './BlessingService';
+import { team } from "../features/team/feature";
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { isBoosterStatusNeeded } from "../app/boosterStatus";
 import { gear } from "../features/gear/feature";
@@ -320,7 +320,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             Spreadsheet.run = callItOnce(Spreadsheet.run);
             Spreadsheet.run();
-            BlessingService.loadIfExpired();
+            team.onHomePage();
             dailyGoals.addMarks();
 
             // A run of the harem tools the player walked away from must not go

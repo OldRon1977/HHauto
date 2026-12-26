@@ -169,9 +169,6 @@ defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no"
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
-defineState({
-    key: TK.blessingsCache, kind: "cache", type: nullableType(objectType), default: null, storage: "localStorage",
-});
 // The girls' definition caracs from the harem list. localStorage: they never
 // change for a girl, and reading them costs one request per 24 girls.
 defineState({

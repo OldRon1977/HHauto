@@ -10,7 +10,7 @@
 //     higher Tier-5 leader skill decides.
 
 import { TeamBuilderService } from '../../src/Service/TeamBuilderService';
-import { BlessingService } from '../../src/Service/BlessingService';
+import { calculateBlessingMultiplier, detectActiveBlessings } from '../../src/features/team/blessings';
 import { ElementType, GirlData, RarityType } from '../../src/Service/TeamScoringService';
 import { BlessingRule, buildPool, PoolGirl } from '../testHelpers/GirlPool';
 
@@ -91,7 +91,7 @@ describe('Trait-bless week (green hair +40%, red eyes +25%)', () => {
     });
 
     it('fields a fully-blessed team (7/7 carry an active blessing)', () => {
-        const blessed = build(girls).filter(g => BlessingService.getEffectiveMultiplier(g) > 1).length;
+        const blessed = build(girls).filter(g => calculateBlessingMultiplier(g) > 1).length;
         expect(blessed).toBe(7);
     });
 
@@ -260,7 +260,7 @@ describe('Blond week (blond hair +40%, Balance +20%)', () => {
             beforeEach(() => { girls = buildPool([...c.own, ...blondShared], blondRules); });
 
             it('detects the hairColor=FF0 blessing as bless1', () => {
-                const b1 = BlessingService.detectActiveBlessings(girls)[0];
+                const b1 = detectActiveBlessings(girls)[0];
                 expect(b1.kind).toBe('hairColor');
                 expect(b1.value).toBe('FF0');
             });

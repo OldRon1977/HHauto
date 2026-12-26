@@ -127,7 +127,6 @@ export const TK = {
     menuTab: "Temp_menuTab",
 
     // Harem
-    blessingsCache: "Temp_blessingsCache",
     // A girl's definition caracs (harem list), for the stats without gear and skills.
     girlDefinitions: "Temp_girlDefinitions",
     teamInfoCollapsed: "Temp_teamInfoCollapsed",

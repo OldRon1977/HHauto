@@ -482,6 +482,16 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_sultryMysteriesAutoOpenCollectablesList` | setting |
 | `Temp_smStaleGridReload` | session |
 
+## team
+
+Keeps the blessings of the week, which the team selection weighs.
+
+Files: `act.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `feature.ts`, `state.ts`, `traits.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Temp_blessingsCache` | cache |
+
 ## troll
 
 Chooses the troll to fight, for an event, a love raid, a quest or by the player's choice, and fights it.

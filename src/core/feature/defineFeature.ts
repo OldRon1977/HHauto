@@ -89,6 +89,8 @@ export interface FeatureDeclaration {
      * it, also while the script is switched off.
      */
     onPage?: (getText: GetText, getTooltip: GetText) => void;
+    /** Runs on every tick on the home page. */
+    onHomePage?: () => void;
     timerRow?: TimerRow;
     /** Whether equipMissing has to run. */
     isEquipDue?: () => boolean;

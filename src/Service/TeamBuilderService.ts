@@ -4,7 +4,7 @@
 //   - buildTeamCandidates(allGirls): the candidate teams, leader in position 1
 //
 // Picker semantics:
-//   1. Detect Bless 1 and Bless 2 (BlessingService.detectActiveBlessings).
+//   1. Detect Bless 1 and Bless 2 (detectActiveBlessings).
 //   2. For each pool -- girls with Bless 1, girls with Bless 2, the whole
 //      eligible pool -- build one clustered candidate per usable trait
 //      cluster and one flat candidate; add the theme candidates (the flat
@@ -16,15 +16,13 @@
 //   5. If the pool cannot fill 7 slots, emergency fallback (all of them by
 //      caracs_sum).
 
-import { BlessingService } from './BlessingService';
+import { ActiveBlessing, calculateBlessingMultiplier, detectActiveBlessings, readTraitField } from '../features/team/blessings';
 import {
     TeamScoringService,
     GirlData,
     ElementType,
     TraitCategory,
 } from './TeamScoringService';
-
-type ActiveBlessing = ReturnType<typeof BlessingService.detectActiveBlessings>[number];
 
 const TEAM_SIZE = 7;
 const POS_2_TO_7 = 6;
@@ -99,7 +97,7 @@ export class TeamBuilderService {
 
         const candidates = eligible.length < TEAM_SIZE
             ? []
-            : TeamBuilderService.collectCandidates(eligible, BlessingService.detectActiveBlessings(allGirls));
+            : TeamBuilderService.collectCandidates(eligible, detectActiveBlessings(allGirls));
         if (candidates.length === 0) return [[...eligible].sort(byScore).slice(0, TEAM_SIZE)];
 
         const best = TeamBuilderService.selectBestCandidate(candidates);
@@ -198,10 +196,10 @@ export class TeamBuilderService {
      * than 1 (so she is actually blessed by something).
      */
     private static matchesBlessing(girl: GirlData, bless: ActiveBlessing): boolean {
-        if (BlessingService.getEffectiveMultiplier(girl) <= 1) return false;
-        // Field resolution is shared with BlessingService.detectActiveBlessings
-        // via resolveTraitField (single source of truth).
-        const value = BlessingService.resolveTraitField(girl, bless.kind);
+        if (calculateBlessingMultiplier(girl) <= 1) return false;
+        // Field resolution is shared with detectActiveBlessings
+        // via readTraitField (single source of truth).
+        const value = readTraitField(girl, bless.kind);
         return String(value ?? '') === bless.value;
     }
 
@@ -403,7 +401,7 @@ export class TeamBuilderService {
         const hasTrait = (g: GirlData): number => Number(!!cluster
             && TeamScoringService.getTier3Category(g.element) === cluster.category
             && TeamScoringService.getTraitValue(g) === cluster.value);
-        const isBlessed = (g: GirlData): number => Number(BlessingService.getEffectiveMultiplier(g) > 1);
+        const isBlessed = (g: GirlData): number => Number(calculateBlessingMultiplier(g) > 1);
 
         return [...candidates].sort((a, b) =>
             isMythic(b) - isMythic(a)

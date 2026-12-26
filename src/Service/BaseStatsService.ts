@@ -20,7 +20,7 @@
 // Definitions never change for a girl, so they are kept in storage and
 // fetched once.
 //
-// Depends on: BlessingService.ts (league multiplier), SkillModelService.ts (Tier 2), ajax.ts (callGame)
+// Depends on: features/team/blessings.ts (league multiplier), SkillModelService.ts (Tier 2), ajax.ts (callGame)
 // Used by: TeamSelectionPopup.ts
 
 import { getStoredJSON, setStoredValue } from '../core/storage/storage';
@@ -28,7 +28,7 @@ import { HHStoredVarPrefixKey } from '../config/HHStoredVars';
 import { TK } from '../config/StorageKeys';
 import { logHHAuto } from '../core/log/log';
 import { callGame } from '../game/ajax';
-import { BlessingService } from './BlessingService';
+import { calculateBlessingMultiplier } from '../features/team/blessings';
 import { SkillModelService } from './SkillModelService';
 
 export type Definition = [number, number, number];
@@ -105,7 +105,7 @@ export class BaseStatsService {
      */
     static definitionFromCaracs(raw: BaseRawGirl): Definition | null {
         if (!BaseStatsService.isReadable(raw)) return null;
-        const blessing = BlessingService.getEffectiveMultiplier(raw, 'league');
+        const blessing = calculateBlessingMultiplier(raw, 'league');
         const f = BaseStatsService.levelFactor(Number(raw.level) || 0, Number(raw.graded) || 0) * blessing;
         if (!(f > 0)) return null;
         const c = SkillModelService.withoutTier2(BaseStatsService.caracsOf(raw), Number(raw.class),
@@ -118,7 +118,7 @@ export class BaseStatsService {
     static baseCaracs(raw: BaseRawGirl, definition: Definition, horizon: BaseHorizon): BaseCaracs {
         const level = horizon === 'full' ? FULL_LEVEL : Number(raw.level) || 0;
         const grades = horizon === 'full' ? Number(raw.nb_grades) || 0 : Number(raw.graded) || 0;
-        const f = BaseStatsService.levelFactor(level, grades) * BlessingService.getEffectiveMultiplier(raw, 'league');
+        const f = BaseStatsService.levelFactor(level, grades) * calculateBlessingMultiplier(raw, 'league');
         return { carac1: definition[0] * f, carac2: definition[1] * f, carac3: definition[2] * f };
     }
 

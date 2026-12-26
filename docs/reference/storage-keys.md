@@ -273,7 +273,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `blessingsCache` | `Temp_blessingsCache` | `localStorage` | `Temp` | the blessing API cache (`BlessingData` JSON), 12 h lifetime, set in `BlessingService.fetchAndCache` |
 | `girlDefinitions` | `Temp_girlDefinitions` | `localStorage` | `Temp` | the girls' definition caracs from `get_girls_list` (`{id: [c1, c2, c3]}`, `null` for a girl a complete read of the list did not carry), read by `BaseStatsService` for the stats without gear and skills; never expire |
 | `teamInfoCollapsed` | `Temp_teamInfoCollapsed` | `localStorage` | `Temp` | no reader and no writer in `src`; registered so that a stored value stays known |
 | `gearUpgradeQueue` | `Temp_gearUpgradeQueue` | `localStorage` | `Temp` | the items "Upgrade Gear" still has to level; worked through across the navigations to the upgrade page |

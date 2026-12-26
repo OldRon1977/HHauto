@@ -44,7 +44,7 @@ export interface GirlData {
     hairColor?: string;
     eyeColor?: string;
     position?: string;
-    // Blessing data (game API). The team builder reads it via BlessingService.
+    // Blessing data (game API). The team builder reads it via features/team/blessings.ts.
     blessingBonuses?: any;
     // Per-context blessed flags, mapped from the game fields
     // can_be_blessed (league / pvp_v3) and can_be_blessed_pvp4

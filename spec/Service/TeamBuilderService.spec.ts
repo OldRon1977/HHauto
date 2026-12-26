@@ -31,7 +31,7 @@ const strongest = (girls: GirlData[]): GirlData[] => TeamBuilderService.buildTea
 const ids = (team: GirlData[]): number[] => team.map(g => g.id_girl);
 
 // Helper to attach a blessing percent list to a girl in a way that
-// BlessingService.detectActiveBlessings will see.
+// detectActiveBlessings will see.
 function setBlessing(g: GirlData, percents: number[]): GirlData {
     (g as any).can_be_blessed = true;
     (g as any).blessing_bonuses = {

@@ -665,7 +665,7 @@ export class TeamModule {
      *
      * The game flags can_be_blessed / can_be_blessed_pvp4 are mapped to
      * the speaking names can_be_blessed_league / can_be_blessed_labyrinth
-     * so BlessingService has an authoritative blessed-or-not flag per
+     * so features/team/blessings.ts has an authoritative blessed-or-not flag per
      * context (league = pvp_v3 blessings, labyrinth = pvp_v4 incl. the
      * weekly Role blessing).
      */
@@ -688,7 +688,7 @@ export class TeamModule {
                 carac3: Number(g.caracs.carac3 || 0),
             } : undefined,
             skill_tiers_info: g.skill_tiers_info,
-            // Keep raw zodiac glyph; TraitMappings.resolveZodiac strips it for display
+            // Keep raw zodiac glyph; traitLine strips it for display
             zodiac: g.zodiac || undefined,
             hairColor: g.hair_color1 || undefined,
             eyeColor: g.eye_color1 || undefined,

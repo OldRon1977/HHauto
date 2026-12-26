@@ -76,8 +76,8 @@
 // import TeamModule (which opens it).
 //
 // Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
-//   BlessingForecast.ts, BlessingService.ts, SkillModelService.ts, BaseStatsService.ts,
-//   leagueOpponents.ts, TeamGearTieBreakService.ts, TraitMappings.ts, autoLoopHold.ts,
+//   features/team (blessingForecast.ts, blessings.ts, traits.ts), SkillModelService.ts,
+//   BaseStatsService.ts, leagueOpponents.ts, TeamGearTieBreakService.ts, autoLoopHold.ts,
 //   WorkPause.ts
 // Used by: TeamModule.ts
 
@@ -85,15 +85,16 @@ import { getHHVars } from '../game/gameVars';
 import { getTextForUI } from '../Helper/LanguageHelper';
 import { readGameTables } from '../game/pageData';
 import type { GameTables } from '../game/types/GameTables';
-import { BlessingForecast, BlessingsResponse, ForecastCondition, RawGirl } from '../Service/BlessingForecast';
+import { ForecastCondition, RawGirl, projectGirl, upcomingLeagueConditions } from '../features/team/blessingForecast';
+import { calculateBlessingMultiplier } from '../features/team/blessings';
+import { traitLine } from '../features/team/traits';
+import type { BlessingsResponse } from '../game/girlBlessings';
 import { BaseStatsService, Definition } from '../Service/BaseStatsService';
-import { BlessingService } from '../Service/BlessingService';
 import { SkillHorizon, SkillModelService } from '../Service/SkillModelService';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { TeamBuilderService } from '../Service/TeamBuilderService';
 import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { GirlData, TeamScoringService } from '../Service/TeamScoringService';
-import { TraitMappings } from '../Service/TraitMappings';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
 import type { GirlGearItem } from '../game/girlArmor';
@@ -521,7 +522,7 @@ export class TeamSelectionPopup {
         });
         if (!response || !response.success) return getTextForUI('teamSelNoBlessings', 'elementText');
         const gt: GameTables = readGameTables() || {};
-        const { conditions, unresolved } = BlessingForecast.upcomingLeagueConditions(response, gt);
+        const { conditions, unresolved } = upcomingLeagueConditions(response, gt);
         const startsIn = Number(response.upcoming?.[0]?.starts_in) || 0;
         const list = conditions.map(c => `${c.text} +${c.percent} %`).join(', ') || '--';
         const h = Math.floor(startsIn / 3600);
@@ -549,11 +550,11 @@ export class TeamSelectionPopup {
         if (r.week === 'next') {
             const next = await TeamSelectionPopup.upcomingConditions();
             if (typeof next === 'string') return next;
-            raw = raw.map(g => BlessingForecast.projectGirl(g, next.conditions));
+            raw = raw.map(g => projectGirl(g, next.conditions));
             info = next.info;
         }
         const base = raw.map(g => a.mapGirl(g));
-        const evaluated = base.map(g => SkillModelService.withTier2(g, horizon, BlessingService.getEffectiveMultiplier(g, 'league')));
+        const evaluated = base.map(g => SkillModelService.withTier2(g, horizon, calculateBlessingMultiplier(g, 'league')));
         return { base, evaluated, info };
     }
 
@@ -809,11 +810,11 @@ export class TeamSelectionPopup {
         };
         const names = TeamSelectionPopup.girlsById(girls, res.ids).map((g, i) => {
             const label = `${i === 0 ? '&#9733; ' : ''}${g.name} <span class="tsSub">(${g.element}, ${g.rarity})</span>`;
-            const traits = TraitMappings.traitLine(g, traitLabels);
-            const traitLine = traits ? `<br/><span class="tsSub tsTraits">${traits}</span>` : '';
+            const traits = traitLine(g, traitLabels);
+            const traitsHtml = traits ? `<br/><span class="tsSub tsTraits">${traits}</span>` : '';
             const reason = reasons.get(g.id_girl);
             const reasonLine = reason ? `<br/><span class="tsSub tsTraits">${reason}</span>` : '';
-            return (hex.has(g.id_girl) ? label : `<b class="tsGood">${label}</b>`) + traitLine + reasonLine;
+            return (hex.has(g.id_girl) ? label : `<b class="tsGood">${label}</b>`) + traitsHtml + reasonLine;
         }).join('<br/>');
         const caracs = `${getTextForUI('teamSelDamage', 'elementText')} ${Math.round(res.caracs.damage).toLocaleString()} &middot; `
             + `${getTextForUI('teamSelEgo', 'elementText')} ${Math.round(res.caracs.ego).toLocaleString()} &middot; `
