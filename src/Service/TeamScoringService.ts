@@ -13,13 +13,12 @@
 // The rules these helpers encode -- rarity filter, Tier-3 trait chain, Tier-5
 // leader priority, element coefficients -- are written out in the CHANGELOG.
 
-export type ElementType =
-    | 'fire' | 'water' | 'nature' | 'stone'
-    | 'sun' | 'darkness' | 'psychic' | 'light';
+import type { ElementType, PlayerClass } from "../game/types/FighterTypes";
+
+export type { ElementType, PlayerClass };
 export type RarityType =
     | 'starting' | 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
 export type TraitCategory = 'eyeColor' | 'hairColor' | 'zodiac' | 'position';
-export type PlayerClass = 1 | 2 | 3;
 
 export interface Tier5Skill {
     id: number;       // 11=Stun, 12=Shield, 13=Reflect, 14=Execute

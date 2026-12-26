@@ -122,6 +122,14 @@ Files: `feature.ts`, `state.ts`, `ui.ts`
 | --- | --- |
 | `Setting_hideOwnedGirls` | setting |
 
+## gear
+
+Picks, equips and levels the hero's equipment and marks the mythics worth keeping.
+
+Files: `decide.ts`, `feature.ts`, `keep.ts`, `resonance.ts`, `theme.ts`, `upgrade.ts`
+
+Stored values: none
+
 ## heroStats
 
 Buys stat points for the hero with the money above the reserve.

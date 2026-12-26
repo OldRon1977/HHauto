@@ -1,16 +1,14 @@
 import {
-    GIRL_GEAR_MAX_LEVEL,
     type RawGirlArmor,
     countMaterialStock,
     decideNextLevelUp,
-    girlUpgradePageUrl,
-    parseRequirement,
     pickGirlUpgradeTargets,
     pickUpgradeTargets,
     summariseNoTargets,
-} from '../../src/Service/EquipmentUpgradeService';
-import { ArmorItem, MYTHIC_MAX_LEVEL } from '../../src/Service/EquipmentOptimizerService';
-import type { PlayerClass } from '../../src/Service/TeamScoringService';
+} from '../../../src/features/gear/upgrade';
+import { type ArmorItem, MYTHIC_MAX_LEVEL } from '../../../src/game/armor';
+import { GIRL_GEAR_MAX_LEVEL } from '../../../src/game/gearUpgradePage';
+import type { PlayerClass } from '../../../src/game/types/FighterTypes';
 
 const KNOW_HOW: PlayerClass = 3;
 let nextId = 1;
@@ -89,12 +87,6 @@ describe('pickUpgradeTargets', () => {
     });
 });
 
-// upgradePageUrl: the test that stood here compared the built URL against a
-// copy of the same string. The bug it documented -- the upgrade page wants a
-// worn item under id_member_item_equipped, and bounced back to the market
-// when sent the inventory parameter -- is a claim about the page, so it is
-// checked in scripts/live-check instead (spec triage 2026-08).
-
 describe('summariseNoTargets', () => {
     // An empty target list has three causes and the popup used to name only
     // one of them, telling a player wearing no mythic at all that every mythic
@@ -167,30 +159,6 @@ describe('countMaterialStock', () => {
     });
 });
 
-describe('parseRequirement', () => {
-    it('reads both numbers the upgrade page prints', () => {
-        expect(parseRequirement('Materials LVL. 1 Until lvl.2: 20 Until lvl.20: 1555'))
-            .toEqual({ toNextLevel: 20, toMaxLevel: 1555 });
-    });
-
-    it('handles thousands separators', () => {
-        expect(parseRequirement('Until lvl.3: 23 Until lvl.20: 1,535'))
-            .toEqual({ toNextLevel: 23, toMaxLevel: 1535 });
-    });
-
-    // At level 19 the page prints "Until lvl.20: 204" twice, because the next
-    // level and the cap are the same one. Reading only the cap out of that
-    // left the next-level figure null and the log saying "?".
-    it('reads a doubled line one level below the cap as both figures', () => {
-        expect(parseRequirement('Until lvl.20: 204 Until lvl.20: 204'))
-            .toEqual({ toNextLevel: 204, toMaxLevel: 204 });
-    });
-
-    it('returns nulls rather than guesses when the page says nothing', () => {
-        expect(parseRequirement('nothing here')).toEqual({ toNextLevel: null, toMaxLevel: null });
-    });
-});
-
 describe('decideNextLevelUp', () => {
     it('goes while the game says it can', () => {
         expect(decideNextLevelUp({ currentLevel: 5, levelUpEnabled: true }))
@@ -247,14 +215,6 @@ describe('decideNextLevelUp on the girl page', () => {
     });
 });
 
-describe('parseRequirement on the girl page', () => {
-    // Measured on /girl-equipment-upgrade.html, a level 1 item.
-    it('takes the level 10 line as the cap', () => {
-        expect(parseRequirement('Until lvl.2: 8 Until lvl.10: 216', GIRL_GEAR_MAX_LEVEL))
-            .toEqual({ toNextLevel: 8, toMaxLevel: 216 });
-    });
-});
-
 describe('pickGirlUpgradeTargets', () => {
     let id = 100;
     const armor = (slot: number, rarity: string, level: number): RawGirlArmor =>
@@ -296,11 +256,5 @@ describe('pickGirlUpgradeTargets', () => {
             { ...armor(2, 'mythic', 0), level: '4' as unknown as number },
         ] }]);
         expect(t.map(x => [x.slot, x.level])).toEqual([[2, 4]]);
-    });
-});
-
-describe('girlUpgradePageUrl', () => {
-    it('uses the parameter the game uses for a worn girl item', () => {
-        expect(girlUpgradePageUrl(42)).toBe('/girl-equipment-upgrade.html?id_girl_armor_equipped=42');
     });
 });

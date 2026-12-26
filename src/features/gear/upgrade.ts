@@ -1,6 +1,5 @@
-// EquipmentUpgradeService.ts -- Pure helpers for "Upgrade Gear" (the hero's
-// items) and "Level-up gear" (the team girls' items): which worn items are
-// worth levelling, and when to stop.
+// upgrade.ts -- which worn mythics are worth levelling, and when to stop: for
+// "Upgrade Gear" (the hero's items) and "Level-up gear" (the team girls').
 //
 // Both run on the same game page code, so they share the stop rule. The
 // girls' page states its material table client-side (material_costs_map,
@@ -18,13 +17,15 @@
 // produces). Guessing it would either waste material or send calls the
 // server rejects. The upgrade page states the requirement outright and ships
 // an "Auto Select" that fills the material slots by the game's own rules, so
-// the automation reads that number and presses that button instead of
-// re-deriving either.
-//
-// Used by: Module/EquipmentGear.ts, Service/WorkPause.ts (the two upgrade paths)
+// the automation reads that number (game/gearUpgradePage.ts) and presses that
+// button instead of re-deriving either.
 
-import { ArmorItem, GearTheme, MYTHIC_MAX_LEVEL, gearTier } from './EquipmentOptimizerService';
-import type { PlayerClass } from './TeamScoringService';
+import { MYTHIC_MAX_LEVEL } from "../../game/armor";
+import type { ArmorItem } from "../../game/armor";
+import { GIRL_GEAR_MAX_LEVEL } from "../../game/gearUpgradePage";
+import type { PlayerClass } from "../../game/types/FighterTypes";
+import type { TeamTheme } from "../../mechanics/teamTheme";
+import { gearTier } from "./decide";
 
 export interface UpgradeTarget {
     id_member_armor: number;
@@ -34,36 +35,6 @@ export interface UpgradeTarget {
     /** Priority tier of the item, so the log can say why it is worth the
      *  material. */
     tier: number;
-}
-
-/** The upgrade flow lives on its own page. Which query parameter it wants
- *  depends on where the item sits (measured):
- *
- *    inventory item : ?id_member_item=<id_member_armor>
- *    worn item      : ?id_member_item_equipped=<id_member_armor_equipped>
- *
- *  The two id spaces are disjoint, so passing an equipped id under the
- *  inventory parameter does not fail loudly -- the page just bounces back to
- *  the market and the run looks like it did nothing. Upgrade Gear only ever
- *  targets worn items, so it always uses the second form. */
-export const UPGRADE_PATH = '/mythic-equipment-upgrade.html';
-
-export function upgradePageUrl(target: { id_member_armor: number }): string {
-    return `${UPGRADE_PATH}?id_member_item_equipped=${target.id_member_armor}`;
-}
-
-/** The girls' upgrade page. Same game bundle as the player one
- *  (mythic_equipment.js); it tells the two apart by this query parameter.
- *  A worn girl item keeps its id_girl_armor_equipped across level-ups
- *  (measured: `next_level_item` carries the same id). */
-export const GIRL_UPGRADE_PATH = '/girl-equipment-upgrade.html';
-
-/** `upgradeable_item_max_level` on the girls' page (measured), where the
- *  player page has MYTHIC_MAX_LEVEL. */
-export const GIRL_GEAR_MAX_LEVEL = 10;
-
-export function girlUpgradePageUrl(idGirlArmorEquipped: number): string {
-    return `${GIRL_UPGRADE_PATH}?id_girl_armor_equipped=${idGirlArmorEquipped}`;
 }
 
 /** One worn piece of girl equipment, as `availableGirls[].armor` and
@@ -142,7 +113,7 @@ export function pickGirlUpgradeTargets(
 export function pickUpgradeTargets(
     items: ArmorItem[],
     playerClass: PlayerClass,
-    theme: GearTheme | null,
+    theme: TeamTheme | null,
 ): UpgradeTarget[] {
     return items
         .filter(i => i.equipped && i.rarity === 'mythic' && i.level < MYTHIC_MAX_LEVEL)
@@ -182,13 +153,12 @@ export interface NoUpgradeSummary {
  * Only meaningful for such a list: a worn mythic can then only be one that
  * already sits at the cap, which is what makes the three reasons exhaustive.
  *
- * The message this feeds used to say "every mythic you are wearing is already
- * at level 20" for all three cases. On an account wearing no mythic at all
- * that is a false statement about items that do not exist, and it hides the
- * one thing worth knowing: whether the player owns mythics and only needs to
- * put them on, or owns none yet.
+ * One sentence for all three would tell an account wearing no mythic at all
+ * something false about items that do not exist, and hide the one thing worth
+ * knowing: whether the player owns mythics and only needs to put them on, or
+ * owns none yet.
  *
- * Measured 2026-09-11 on an account wearing six legendary and epic pieces:
+ * Measured on an account wearing six legendary and epic pieces:
  * /mythic-equipment-upgrade.html bounces straight back to /shop.html for a
  * worn legendary, under either query parameter, and leaves `item_to_upgrade`
  * unset. Only mythics level; nothing here can offer to level the rest.
@@ -220,34 +190,6 @@ export function countMaterialStock(items: ArmorItem[]): { legendary: number; epi
         if (i.rarity === 'legendary') out.legendary++;
         else if (i.rarity === 'epic') out.epic++;
         else out.other++;
-    }
-    return out;
-}
-
-/** The "Until lvl.N: X" lines the upgrade page prints. Both numbers come
- *  from the game; nothing here recomputes them. */
-export interface UpgradeRequirement {
-    /** Material needed for the next single level. */
-    toNextLevel: number | null;
-    /** Material needed to reach the cap from here. */
-    toMaxLevel: number | null;
-}
-
-export function parseRequirement(pageText: string, maxLevel: number = MYTHIC_MAX_LEVEL): UpgradeRequirement {
-    const out: UpgradeRequirement = { toNextLevel: null, toMaxLevel: null };
-    // "Until lvl.3: 23" / "Until lvl.20: 1,535"
-    const re = /Until\s+lvl\.(\d+):\s*([\d.,]+)/gi;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(pageText)) !== null) {
-        const level = Number(m[1]);
-        const amount = Number(m[2].replace(/[.,]/g, ''));
-        if (!Number.isFinite(amount)) continue;
-        // One level below the cap the page prints the same line twice --
-        // "Until lvl.20: 204" is both the next level and the last one. So the
-        // first match is always the next level, and the cap line is whichever
-        // one names the cap; one level below it that is the same number.
-        if (out.toNextLevel === null) out.toNextLevel = amount;
-        if (level >= maxLevel) out.toMaxLevel = amount;
     }
     return out;
 }

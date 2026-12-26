@@ -23,6 +23,7 @@ import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { isBoosterStatusNeeded } from "../app/boosterStatus";
+import { gear } from "../features/gear/feature";
 import { market } from "../features/market/feature";
 import { limitToOneReading, readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { champion } from "../features/champion/feature";
@@ -331,9 +332,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDBattleTeams"):
             TeamModule.moduleTeamList();
-            // Read-only: records the fielded team's theme for the gear
-            // buttons on the market page, which has no team data.
-            EquipmentGear.recordTeamTheme();
+            gear.onPage();
             Harem.moduleHaremExportGirlsData();
             updateHaremSize();
             break;

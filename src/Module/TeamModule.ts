@@ -24,7 +24,7 @@ import { readTeams } from "../game/pageData";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
-import { themeFromElementCounts } from '../Service/EquipmentOptimizerService';
+import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme';
 import { TeamBuilderService, ScoringMode, TeamResult } from '../Service/TeamBuilderService';
 import { TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
@@ -604,7 +604,7 @@ export class TeamModule {
                     const element = g?.element_data?.type || g?.element;
                     if (element) counts[element] = (counts[element] || 0) + 1;
                 }
-                setStoredValue(HHStoredVarPrefixKey + TK.teamTheme, themeFromElementCounts(counts));
+                fieldedTeamTheme.write(themeFromElementCounts(counts));
                 safeReload(randomInterval(800, 1200));
             }),
             unequipAll: () => TeamModule.unequipAllGirls(),
@@ -887,7 +887,7 @@ export class TeamModule {
         const elementCounts: Record<string, number> = {};
         for (const d of dist) elementCounts[d.element] = d.count;
         const gearTheme = themeFromElementCounts(elementCounts);
-        setStoredValue(HHStoredVarPrefixKey + TK.teamTheme, gearTheme);
+        fieldedTeamTheme.write(gearTheme);
         const inClusterStr = result.leaderInCluster ? 'in-cluster' : 'cross-cluster';
         const identStr = modesIdentical ? ', modes identical' : '';
         const playerClassNameLog = TeamModule.PLAYER_CLASS_NAME[result.playerClass] || ('class ' + result.playerClass);

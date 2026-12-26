@@ -291,7 +291,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `blessingsCache` | `Temp_blessingsCache` | `localStorage` | `Temp` | the blessing API cache (`BlessingData` JSON), 12 h lifetime, set in `BlessingService.fetchAndCache` |
 | `girlDefinitions` | `Temp_girlDefinitions` | `localStorage` | `Temp` | the girls' definition caracs from `get_girls_list` (`{id: [c1, c2, c3]}`, `null` for a girl a complete read of the list did not carry), read by `BaseStatsService` for the stats without gear and skills; never expire |
 | `teamInfoCollapsed` | `Temp_teamInfoCollapsed` | `localStorage` | `Temp` | the team info panel is collapsed (`TeamModule`) |
-| `teamTheme` | `Temp_teamTheme` | `localStorage` | `Temp` | the theme of the team built last; the gear optimiser needs it on the market page, where the team is not available |
 | `gearReopenArmorTab` | `Temp_gearReopenArmorTab` | `sessionStorage` | `Temp` | set before HH Gear reloads the market after equipping, and when Upgrade Gear finishes or stops; the market opens My Hero on Boosters, so the armor tab is clicked once and the key cleared |
 | `gearSwapLog` | `Temp_gearSwapLog` | `localStorage` | `Temp` | the inventory IDs of the items the gear optimiser took off, so a rollback stays possible (the ID changes on every unequip) |
 | `gearUpgradeQueue` | `Temp_gearUpgradeQueue` | `localStorage` | `Temp` | the items "Upgrade Gear" still has to level; worked through across the navigations to the upgrade page |

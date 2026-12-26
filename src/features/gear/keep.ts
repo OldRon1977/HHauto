@@ -1,5 +1,5 @@
-// EquipmentKeepService.ts -- Which inventory mythics are worth keeping, so the
-// rest can be spent by hand as upgrade material.
+// keep.ts -- which inventory mythics are worth keeping, so the rest can be
+// spent by hand as upgrade material.
 //
 // The automation never feeds mythics to anything. This decides what to *show*
 // the player: marked means "keep", unmarked means "safe to use as material".
@@ -32,11 +32,9 @@
 // best piece -- without that, an element could disappear from a slot entirely.
 //
 // Equipped pieces are not considered: they cannot be selected as material.
-//
-// Used by: Module/EquipmentGear.ts
 
-import type { ArmorItem } from './EquipmentOptimizerService';
-import type { PlayerClass } from './TeamScoringService';
+import type { ArmorItem } from "../../game/armor";
+import type { PlayerClass } from "../../game/types/FighterTypes";
 
 /** Preference among resonance targets, best first. `chance` is "Harmony". */
 const RESONANCE_RANK: Record<string, number> = {

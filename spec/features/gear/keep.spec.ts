@@ -1,5 +1,5 @@
-import { elementOf, keepKey, keepKeyFromRaw, pickKeepers } from '../../src/Service/EquipmentKeepService';
-import type { ArmorItem } from '../../src/Service/EquipmentOptimizerService';
+import { elementOf, keepKey, keepKeyFromRaw, pickKeepers } from '../../../src/features/gear/keep';
+import type { ArmorItem } from '../../../src/game/armor';
 
 /** Minimal mythic. `cls`/`thm` are the resonance identifiers, `cr`/`tr` their targets. */
 function item(o: {
@@ -21,7 +21,7 @@ function item(o: {
     } as ArmorItem;
 }
 
-describe('EquipmentKeepService', () => {
+describe('keep', () => {
 
     describe('elementOf', () => {
         it('treats a null identifier as Balanced, not as "no element"', () => {

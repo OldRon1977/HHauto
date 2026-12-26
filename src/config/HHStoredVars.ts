@@ -51,6 +51,8 @@ import "../mechanics/questNeeds";
 import "../mechanics/sandalwood";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
+// Declares the theme of the fielded team.
+import "../mechanics/teamTheme";
 // Declares the switch of the troll battles, the last world on the main adventure
 // and which trolls are open.
 import "../mechanics/trolls";
@@ -197,10 +199,6 @@ defineState({
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.
 defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
-// Written by TeamModule when a team is fielded, read by EquipmentGear on the
-// market page. localStorage, not session: team and market are separate visits
-// and the theme has to survive the trip.
-defineState({ key: TK.teamTheme, kind: "persistent", type: textType, default: "" });
 // Set before HH Gear reloads the market; the reloaded page opens My Hero on
 // Boosters, so the gear module clicks the armor tab once and clears it.
 defineState({ key: TK.gearReopenArmorTab, kind: "session", type: booleanType });
@@ -212,7 +210,7 @@ defineState({ key: TK.gearUpgradeQueue, kind: "persistent", type: listOfUnknownT
 // and the girl page, which hand the two runs on, never take the other's.
 defineState({ key: TK.girlGearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
 // The pieces "Mark Keepers" decided to keep, as level-independent identity
-// keys (see EquipmentKeepService.keepKey). localStorage and HHType Setting for
+// keys (see keepKey, features/gear/keep.ts). localStorage and HHType Setting for
 // the same reason as pipelineOrder: it is a user decision, so it has to
 // survive "clear temp storage" and belongs in the settings export. It is what
 // lets the marks reappear on the upgrade page, which is a different page and

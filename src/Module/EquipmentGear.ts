@@ -7,7 +7,7 @@
 // Best Gear, Upgrade Gear and Mark Keepers. The two "best" actions follow
 // the theme of the team last fielded (see resolveTheme).
 //
-// The ranking itself lives in Service/EquipmentOptimizerService.ts and is
+// The ranking itself lives in features/gear/decide.ts and is
 // pure. This file only does the impure half: read the game's globals and
 // DOM, page through the inventory, show the preview, and fire the equip
 // calls.
@@ -28,46 +28,39 @@
 // two upgrade pages), Module/TeamModule.ts (Level-up gear)
 
 import { ConfigHelper } from "../game/ConfigHelper";
-import { keepKey, keepKeyFromRaw, pickKeepers } from "../Service/EquipmentKeepService";
+import { keepKey, keepKeyFromRaw, pickKeepers } from "../features/gear/keep";
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
-import { readArmorInventory, readItemToUpgrade, readTeams } from "../game/pageData";
+import { readArmorInventory, readItemToUpgrade } from "../game/pageData";
 import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
 import { endWorkPause, isWorkPauseActive, startWorkPause, workPauseReturnToZone } from "../Service/WorkPause";
-import {
-    ArmorItem,
-    GearPlan,
-    GearTheme,
-    parseArmorItem,
-    parseTheme,
-    GearMode,
-    planCurrentBest,
-    planPossibleBest,
-    MYTHIC_MAX_LEVEL,
-    themeFromTeamData,
-} from "../Service/EquipmentOptimizerService";
+import { MYTHIC_MAX_LEVEL, parseArmorItem } from "../game/armor";
+import type { ArmorItem } from "../game/armor";
 import {
     GIRL_GEAR_MAX_LEVEL,
     GIRL_UPGRADE_PATH,
-    type GirlUpgradeTarget,
-    type RawGirlArmor,
     UPGRADE_PATH,
-    UpgradeTarget,
-    countMaterialStock,
-    decideNextLevelUp,
     girlUpgradePageUrl,
     parseRequirement,
+    upgradePageUrl,
+} from "../game/gearUpgradePage";
+import type { PlayerClass } from "../game/types/FighterTypes";
+import type { TeamTheme } from "../mechanics/teamTheme";
+import { planCurrentBest, planPossibleBest } from "../features/gear/decide";
+import type { GearMode, GearPlan } from "../features/gear/decide";
+import { resolveTheme } from "../features/gear/theme";
+import {
+    countMaterialStock,
+    decideNextLevelUp,
     pickGirlUpgradeTargets,
     pickUpgradeTargets,
     summariseNoTargets,
-    type NoUpgradeSummary,
-    upgradePageUrl,
-} from "../Service/EquipmentUpgradeService";
-import type { PlayerClass } from "../Service/TeamScoringService";
+} from "../features/gear/upgrade";
+import type { GirlUpgradeTarget, NoUpgradeSummary, RawGirlArmor, UpgradeTarget } from "../features/gear/upgrade";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
@@ -410,49 +403,6 @@ export class EquipmentGear {
 
     // ---------------------------------------------------------------- data
 
-    /**
-     * The theme the resonance is matched against.
-     *
-     * Primary source is what TeamModule stored when it last fielded a team.
-     * The fallback recomputes it from `teams_data`, which the market page
-     * does not have -- so it usually returns null there, and null means
-     * "do nothing and say so". Acting on a guessed theme would equip the
-     * wrong six items.
-     */
-    static resolveTheme(): GearTheme | null {
-        const stored = parseTheme(getStoredValue(HHStoredVarPrefixKey + TK.teamTheme));
-        if (stored) return stored;
-        // `teams_data` does not exist on the market page (measured), so this
-        // only ever fires if the game starts shipping it there.
-        return EquipmentGear.readThemeFromTeamsData();
-    }
-
-    /**
-     * Theme of the team the game has selected for battle, straight out of
-     * `teams_data`. Runs on the teams page, where TeamModule's own writer
-     * does not: a player who never presses HHauto's team buttons still ends
-     * up with a usable theme.
-     */
-    static recordTeamTheme(): void {
-        const theme = EquipmentGear.readThemeFromTeamsData();
-        if (!theme) return;
-        if (parseTheme(getStoredValue(HHStoredVarPrefixKey + TK.teamTheme)) === theme) return;
-        setStoredValue(HHStoredVarPrefixKey + TK.teamTheme, theme);
-        logHHAuto('Gear: team theme is "' + theme + '" (from teams_data); the gear buttons will match resonance against it.');
-    }
-
-    /** Prefers the team the game marks as fielded; falls back to the first
-     *  team that actually holds girls. */
-    private static readThemeFromTeamsData(): GearTheme | null {
-        const teams = readTeams();
-        if (!teams || typeof teams !== 'object') return null;
-        const entries = Object.values(teams) as any[];
-        const fielded = entries.find(t => Array.isArray(t?.selected_for_battle_type)
-            && t.selected_for_battle_type.length > 0);
-        return themeFromTeamData(fielded)
-            ?? themeFromTeamData(entries.find(t => Array.isArray(t?.girls) && t.girls.length > 0));
-    }
-
     /** The six items the hero is wearing, read from the equipped panel.
      *  Present and complete on every market tab, so this does not depend on
      *  the armor tab being open. */
@@ -553,7 +503,7 @@ export class EquipmentGear {
         // for the log, which is what bug reports are read from.
         const modeTitle = EquipmentGear.gearTitle(mode === 'current' ? 'HHGearCurrentBest' : 'HHGearPossibleBest');
         try {
-            const theme = EquipmentGear.resolveTheme();
+            const theme = resolveTheme();
             if (!theme) {
                 const msg = 'No team theme known yet. Open your team page once -- the "Change team"'
                     + ' button on the league page gets you there -- and the theme is picked up on the'
@@ -618,7 +568,7 @@ export class EquipmentGear {
     /** One log line per planned swap, plus the totals. Written before the
      *  player can execute, so the log holds the plan even if the run is
      *  abandoned halfway. */
-    private static logPlan(modeName: string, theme: GearTheme, plan: GearPlan, mode: GearMode): void {
+    private static logPlan(modeName: string, theme: TeamTheme, plan: GearPlan, mode: GearMode): void {
         logHHAuto(`Gear [${modeName}]: theme=${theme}, ${plan.changes.length} of 6 slots would change.`);
         for (const pick of plan.picks) {
             const where = `  Slot ${pick.slot} (${SLOT_NAMES[pick.slot]})`;
@@ -681,7 +631,7 @@ export class EquipmentGear {
             `<div id="HHGearPreview" style="padding:10px;max-width:640px;font-size:13px;">${message}</div>`);
     }
 
-    private static showPlan(modeName: string, theme: GearTheme, plan: GearPlan, mode: GearMode): void {
+    private static showPlan(modeName: string, theme: TeamTheme, plan: GearPlan, mode: GearMode): void {
         // Numbers are appended to the labels, not interpolated into them: the
         // translations carry no placeholders (see noTargetsMessage).
         const t = (key: string) => EquipmentGear.gearText(key);
@@ -749,7 +699,7 @@ export class EquipmentGear {
      *
      * Display only: nothing is equipped, sold or consumed here, and the
      * automation never feeds mythics to anything either. The rule lives in
-     * EquipmentKeepService -- one piece per slot and element.
+     * features/gear/keep.ts -- one piece per slot and element.
      */
     private static async markKeepers(): Promise<void> {
         if (EquipmentGear.running) return;
@@ -898,7 +848,7 @@ export class EquipmentGear {
      * "Upgrade Gear": level the mythics the hero is wearing towards the cap.
      *
      * The plan is deliberately thin. How much material a level costs is not
-     * derivable (see EquipmentUpgradeService) and the upgrade page states it
+     * derivable (see features/gear/upgrade.ts) and the upgrade page states it
      * per item, so the preview lists the targets and the stock behind them
      * and leaves the arithmetic to the page that knows it.
      */
@@ -911,7 +861,7 @@ export class EquipmentGear {
             // team; the theme only sharpens the order. The equip buttons do
             // stop, because they choose items and a guessed theme would put
             // the wrong one on -- this one only chooses a sequence.
-            const theme = EquipmentGear.resolveTheme();
+            const theme = resolveTheme();
             const rawClass = Number(HeroHelper.getClass());
             if (rawClass !== 1 && rawClass !== 2 && rawClass !== 3) {
                 EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearUpgrade'), EquipmentGear.gearText('HHGearMsgNoClass'));
@@ -972,7 +922,7 @@ export class EquipmentGear {
     private static showUpgradePlan(
         targets: UpgradeTarget[],
         stock: { legendary: number; epic: number; other: number },
-        theme: GearTheme | null,
+        theme: TeamTheme | null,
         empty: NoUpgradeSummary,
     ): void {
         if (targets.length === 0) {

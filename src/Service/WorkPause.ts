@@ -47,7 +47,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { autoLoopHolder } from "../core/scheduler/autoLoopHold";
 import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
-import { GIRL_UPGRADE_PATH, UPGRADE_PATH } from "./EquipmentUpgradeService";
+import { GIRL_UPGRADE_PATH, UPGRADE_PATH } from "../game/gearUpgradePage";
 import { gotoPage } from "../game/PageNavigationService";
 import { WORK_PAUSE_IDLE_MS, WorkPauseState, WorkZone, decideWorkPause } from "./WorkPause.pure";
 

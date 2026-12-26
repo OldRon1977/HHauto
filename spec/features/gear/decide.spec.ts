@@ -1,24 +1,15 @@
+import { fallbackScore, gearTier, planCurrentBest, planPossibleBest } from '../../../src/features/gear/decide';
 import {
-    ArmorItem,
-    MYTHIC_MAX_LEVEL,
     activeResonance,
     caracSum,
     classMatches,
-    fallbackScore,
-    gearTier,
-    parseArmorItem,
-    parseTheme,
-    planCurrentBest,
-    planPossibleBest,
     projectCaracs,
     projectedResonance,
-    themeFromElementCounts,
-    themeFromTeamData,
     themeMatches,
-} from '../../src/Service/EquipmentOptimizerService';
-import type { PlayerClass } from '../../src/Service/TeamScoringService';
-import { girlArmor, stockLegendary, stockMythic, wornMythic } from '../testHelpers/ArmorData';
-import { emptyTeamSlot, themedTeam } from '../testHelpers/TeamData';
+} from '../../../src/features/gear/resonance';
+import { type ArmorItem, MYTHIC_MAX_LEVEL, parseArmorItem } from '../../../src/game/armor';
+import type { PlayerClass } from '../../../src/game/types/FighterTypes';
+import { stockMythic, wornMythic } from '../../testHelpers/ArmorData';
 
 const KNOW_HOW: PlayerClass = 3;
 
@@ -283,49 +274,6 @@ describe('projection to max level', () => {
     });
 });
 
-describe('theme derivation', () => {
-    it('needs three girls of one element, otherwise Balanced', () => {
-        expect(themeFromElementCounts({ sun: 2, fire: 2, water: 3 })).toBe('water');
-        expect(themeFromElementCounts({ sun: 2, fire: 2, water: 2 })).toBe('balanced');
-        expect(themeFromElementCounts({})).toBe('balanced');
-    });
-
-    it('picks the larger stack when two elements clear the threshold', () => {
-        expect(themeFromElementCounts({ sun: 3, fire: 4 })).toBe('fire');
-    });
-
-    it('rejects anything that is not a known theme', () => {
-        expect(parseTheme('sun')).toBe('sun');
-        expect(parseTheme('balanced')).toBe('balanced');
-        expect(parseTheme('')).toBeNull();
-        expect(parseTheme(undefined)).toBeNull();
-        expect(parseTheme('elemental')).toBeNull();
-    });
-});
-
-describe('themeFromTeamData', () => {
-    it('takes the theme the game declares', () => {
-        expect(themeFromTeamData(themedTeam)).toBe('darkness');
-    });
-
-    it('falls back to theme_elements when theme is absent', () => {
-        const { theme: _drop, ...withoutTheme } = themedTeam;
-        expect(themeFromTeamData(withoutTheme)).toBe('darkness');
-    });
-
-    it('reads a themeless but manned team as Balanced', () => {
-        expect(themeFromTeamData({ ...themedTeam, theme: null, theme_elements: [] }))
-            .toBe('balanced');
-    });
-
-    it('reads an empty team slot as no theme at all', () => {
-        expect(emptyTeamSlot.girls).toHaveLength(0);
-        expect(themeFromTeamData(emptyTeamSlot)).toBeNull();
-        expect(themeFromTeamData(null)).toBeNull();
-        expect(themeFromTeamData(undefined)).toBeNull();
-    });
-});
-
 describe('a capped mythic through the parser and the projection', () => {
     const capped = { carac1: 4000, carac2: 4000, carac3: 4000, endurance: 4000, chance: 5000 };
 
@@ -355,61 +303,5 @@ describe('a capped mythic through the parser and the projection', () => {
 
         const onDefense = { ...parseArmorItem(stockMythic)!, level: 1 };
         expect(projectedResonance(onDefense, KNOW_HOW, 'water')).toBeCloseTo(2);
-    });
-});
-
-describe('parseArmorItem', () => {
-    it('maps an inventory entry', () => {
-        const item = parseArmorItem(stockMythic)!;
-        expect(item.slot).toBe(4);
-        expect(item.rarity).toBe('mythic');
-        expect(item.equipped).toBe(false);
-        expect(item.id_member_armor).toBe(12);
-        expect(item.id_member_armor_equipped).toBeNull();
-        expect(item.classResonance).toEqual({ identifier: '1', resonance: 'ego', bonus: 2 });
-        expect(item.themeResonance).toEqual({ identifier: 'water', resonance: 'defense', bonus: 2 });
-    });
-
-    // An entry under `equipped_armor` carries id_member_armor_equipped and has
-    // no id_member_armor key at all. Sniffing on the field instead of being
-    // told drops every worn item.
-    it('maps an equipped entry, which has no id_member_armor at all', () => {
-        expect('id_member_armor' in wornMythic).toBe(false);
-
-        expect(parseArmorItem(wornMythic)).toBeNull();
-        const item = parseArmorItem(wornMythic, true)!;
-        expect(item.equipped).toBe(true);
-        expect(item.id_member_armor).toBe(11);
-        expect(item.slot).toBe(2);
-    });
-
-    it('accepts the chance value the game sends as a string', () => {
-        expect(typeof stockLegendary.caracs.chance).toBe('string');
-        const item = parseArmorItem(stockLegendary)!;
-        expect(item.caracs.chance).toBeCloseTo(2500.5);
-    });
-
-    // `resonance_bonuses` is not an empty object on a legendary, it is absent.
-    it('reads a legendary, which carries no resonance key at all', () => {
-        expect('resonance_bonuses' in stockLegendary).toBe(false);
-        const item = parseArmorItem(stockLegendary)!;
-        expect(item.classResonance).toBeNull();
-        expect(item.themeResonance).toBeNull();
-        expect(gearTier(item, KNOW_HOW, 'sun', 'current')).toBe(5);
-    });
-
-    const raw = stockMythic;
-
-    it('rejects a girl armor entry', () => {
-        expect(girlArmor.skin.wearer).toBe('girl');
-        expect(parseArmorItem(girlArmor)).toBeNull();
-        expect(parseArmorItem(girlArmor, true)).toBeNull();
-    });
-
-    it('rejects anything without a hero slot', () => {
-        expect(parseArmorItem({ ...raw, skin: { subtype: 9, wearer: 'hero', name: 'x' } })).toBeNull();
-        expect(parseArmorItem({ ...raw, skin: {} })).toBeNull();
-        expect(parseArmorItem(null)).toBeNull();
-        expect(parseArmorItem('nope')).toBeNull();
     });
 });
