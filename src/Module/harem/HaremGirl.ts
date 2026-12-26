@@ -21,7 +21,6 @@ import { sleep } from "../../core/sleep";
 import { waitForPopupButton, waitForPopupClosed } from "../../mechanics/gamePopup";
 import { openTab } from "../../mechanics/openTab";
 import { waitFor } from "../../mechanics/waitFor";
-import { Harem } from "./Harem";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
 import { readGemsAmount, readGirlIdOnPage, readGirlOnPage } from "../../game/pageData";
@@ -31,7 +30,11 @@ import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../../config/InputPattern";
 import { SK, TK } from "../../config/StorageKeys";
 import { KKHaremGirl } from "../../game/types/KKHaremGirl";
-import { TeamData } from "../../model/TeamData";
+import type { TeamData } from "../../mechanics/TeamData";
+import {
+    endHaremToolRun, markToolAction, toolAction, toolGirlIds, toolGoesToEnd, toolLevelLimit, toolMode,
+    toolMoneyAtStart, toolPaysLastGrade, toolTeam,
+} from "../../mechanics/haremToolRun";
 import { isBetter, scoreItem } from "../../mechanics/girlItemScore";
 
 
@@ -252,7 +255,7 @@ export class HaremGirl {
             return true;
         } else {
             logHHAuto('Confirmation awake button is not enabled');
-            Harem.clearHaremToolVariables();
+            endHaremToolRun();
             // TODO Do not clear in list mode
             return false;
         }
@@ -332,12 +335,12 @@ export class HaremGirl {
             var proceedButtonCost = $(".price", proceedButtonMatch);
             if (proceedButtonCost.length === 0 || !proceedButtonCost[0].innerText) {
                 logHHAuto("ERROR No price node on grade-complete button, stopping.");
-                Harem.clearHaremToolVariables();
+                endHaremToolRun();
                 return false;
             }
             var proceedCost = parsePrice(proceedButtonCost[0].innerText);
             var moneyCurrent = HeroHelper.getMoney();
-            setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
+            markToolAction();
             
             console.log("Debug girl Quest MONEY for : "+proceedCost);
             if(proceedCost <= moneyCurrent)
@@ -352,25 +355,25 @@ export class HaremGirl {
             else
             {
                 logHHAuto("Need "+proceedCost+" Money to proceed.");
-                if (getStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions) === HaremGirl.LEVEL_UP_TYPE) {
+                if (toolAction.read() === HaremGirl.LEVEL_UP_TYPE) {
                     // Level-up team: this grade waits, her levels and the
                     // other girls do not.
                     HaremGirl.blockLevelUpGrades(Number(readGirlIdOnPage()));
                     gotoPage('/girl/' + readGirlIdOnPage(), { resource: HaremGirl.EXPERIENCE_TYPE }, randomInterval(1500, 2500));
                     return true;
                 }
-                Harem.clearHaremToolVariables();
+                endHaremToolRun();
                 return false;
             }
         } else {
-            const haremGirlPayLast = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlPayLast) === 'true';
+            const haremGirlPayLast = toolPaysLastGrade.read() === true;
             if (haremGirlPayLast) {
                 // back
                 gotoPage('/girl/' + readGirlIdOnPage(), { resource: 'affection' }, randomInterval(1500, 2500));
                 return true;
             } else {
                 logHHAuto("ERROR No pay button found stopping.");
-                Harem.clearHaremToolVariables();
+                endHaremToolRun();
                 return false;
             }
         }
@@ -378,10 +381,10 @@ export class HaremGirl {
 
     /** Level-up team: no more trips to this girl's quest. */
     static blockLevelUpGrades(girlId: number): void {
-        const team = getStoredJSON<TeamData | null>(HHStoredVarPrefixKey + TK.haremTeam, null);
+        const team = toolTeam.read();
         if (!team) return;
         team.levelUpTrips = { ...(team.levelUpTrips ?? {}), ['' + girlId]: Number.MAX_SAFE_INTEGER };
-        setStoredValue(HHStoredVarPrefixKey + TK.haremTeam, JSON.stringify(team));
+        toolTeam.write(team);
     }
 
     static async maxOutAndAwake(haremItem:string, selectedGirl: KKHaremGirl){
@@ -399,10 +402,10 @@ export class HaremGirl {
         if((Number(selectedGirl.level) + 50) <= Number(userHaremGirlLimit)) {
             HaremGirl.HaremDisplayGirlPopup(haremItem, selectedGirl.name + ' ' + selectedGirl.Xp.cur + "xp, level " + selectedGirl.level + "/" + userHaremGirlLimit, (1) * 5);
 
-            setStoredValue(HHStoredVarPrefixKey+TK.haremGirlActions, haremItem);
-            setStoredValue(HHStoredVarPrefixKey+TK.haremGirlMode, 'girl');
-            setStoredValue(HHStoredVarPrefixKey+TK.haremGirlLimit, userHaremGirlLimit);
-            setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
+            toolAction.write(haremItem);
+            toolMode.write('girl');
+            toolLevelLimit.write(userHaremGirlLimit);
+            markToolAction();
 
             if((Number(selectedGirl.level) + 50) >= Number(userHaremGirlLimit)) {
                 await HaremGirl.maxOutButtonAndConfirm(haremItem, selectedGirl);
@@ -425,7 +428,7 @@ export class HaremGirl {
         const haremItem = HaremGirl.AFFECTION_TYPE;
         const selectedGirl: KKHaremGirl = HaremGirl.getCurrentGirl();
         await HaremGirl.openTab(haremItem);
-        const haremGirlPayLast = getStoredValue(HHStoredVarPrefixKey+TK.haremGirlPayLast) === 'true';
+        const haremGirlPayLast = toolPaysLastGrade.read() === true;
         const canGiftGirl = selectedGirl.nb_grades > selectedGirl.graded;
         const lastGirlGrad = selectedGirl.nb_grades <= (selectedGirl.graded+1);
         const maxOutAllButton = HaremGirl.getMaxOutAllButton(haremItem);
@@ -534,11 +537,11 @@ export class HaremGirl {
             if(canGiftGirl) {
                 const fillGirlGifts = (payLast = false) => {
                     maskHHPopUp();
-                    setStoredValue(HHStoredVarPrefixKey+TK.haremGirlActions, HaremGirl.AFFECTION_TYPE);
-                    setStoredValue(HHStoredVarPrefixKey+TK.haremGirlMode, 'girl');
-                    setStoredValue(HHStoredVarPrefixKey+TK.haremGirlEnd, 'true');
-                    setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
-                    if (payLast) setStoredValue(HHStoredVarPrefixKey+TK.haremGirlPayLast, 'true');
+                    toolAction.write(HaremGirl.AFFECTION_TYPE);
+                    toolMode.write('girl');
+                    toolGoesToEnd.write(true);
+                    markToolAction();
+                    if (payLast) toolPaysLastGrade.write(true);
                     setTimeout(HaremGirl.fillAllAffection, randomInterval(500,800));
                 }
                 $('#'+menuIDMaxGifts+'Button').on("click",  () => {
@@ -687,11 +690,11 @@ export class HaremGirl {
 
     static async run(): Promise<boolean> {
         try {
-            const haremItem = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions);
-            const haremGirlMode = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode);
-            const haremGirlEnd = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlEnd) === 'true';
-            const haremGirlLimit = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlLimit);
-            const moneyOnStart = Number(getStoredValue(HHStoredVarPrefixKey + TK.haremMoneyOnStart));
+            const haremItem = toolAction.read();
+            const haremGirlMode = toolMode.read();
+            const haremGirlEnd = toolGoesToEnd.read() === true;
+            const haremGirlLimit = toolLevelLimit.read();
+            const moneyOnStart = toolMoneyAtStart.read();
             const haremGirlSpent = moneyOnStart > 0 ? moneyOnStart - HeroHelper.getMoney() : 0;
 
             const girl: KKHaremGirl = HaremGirl.getCurrentGirl();
@@ -715,7 +718,7 @@ export class HaremGirl {
                         await HaremGirl.maxOutButtonAndConfirm(haremItem, girl);
                         HaremGirl.HaremClearGirlPopup();
 
-                        Harem.clearHaremToolVariables();
+                        endHaremToolRun();
                     }
                     else
                         HaremGirl.maxOutAndAwake(haremItem, girl);
@@ -727,12 +730,12 @@ export class HaremGirl {
                         logHHAuto("No more quest");
                         // No more quest
                         HaremGirl.HaremClearGirlPopup();
-                        Harem.clearHaremToolVariables();
+                        endHaremToolRun();
                         return false;
                     }
                 } else {
                     logHHAuto('ERROR, no action found to be executed. ', { haremItem: haremItem, graded: girl.graded, nb_grades: girl.nb_grades, canAwakeGirl: HaremGirl.canAwakeGirl() });
-                    Harem.clearHaremToolVariables();
+                    endHaremToolRun();
                     return false;
                 }
                 return true;
@@ -745,7 +748,7 @@ export class HaremGirl {
                 let girlListProgress = '';
                 const lastGirlListProgress = '<br />' + getTextForUI("giveLastGirl", "elementText");
 
-                const filteredGirlsList = getStoredJSON<string[]>(HHStoredVarPrefixKey + TK.filteredGirlsList, []);
+                const filteredGirlsList = toolGirlIds.read() ?? [];
                 logHHAuto("filteredGirlsList", filteredGirlsList);
                 if (filteredGirlsList && filteredGirlsList.length > 0) {
                     girlPosInList = filteredGirlsList.indexOf("" + girl.id_girl);
@@ -797,13 +800,13 @@ export class HaremGirl {
                 } else {
                     logHHAuto("No more girls, go back to harem list");
                     gotoPage('/characters/' + girl.id_girl, {}, randomInterval(1500, 2500));
-                    Harem.clearHaremToolVariables();
+                    endHaremToolRun();
                 }
             }
             else if (haremGirlMode === 'team') {
                 const upgradeSkill = haremItem.indexOf(HaremGirl.SKILLS_TYPE) >= 0;
                 const upgradeEquipment = haremItem.indexOf(HaremGirl.EQUIPMENT_TYPE) >= 0;
-                const team: TeamData = getStoredJSON(HHStoredVarPrefixKey + TK.haremTeam, {} as TeamData);
+                const team = toolTeam.read() ?? {} as TeamData;
 
 
                 let nextGirlId = -1;
@@ -834,7 +837,7 @@ export class HaremGirl {
                             + ', going on with her levels');
                     } else if (Number(girl.graded) < Number(girl.nb_grades)) {
                         trips['' + girl.id_girl] = tripsSoFar + 1;
-                        setStoredValue(HHStoredVarPrefixKey + TK.haremTeam, JSON.stringify({ ...team, levelUpTrips: trips }));
+                        toolTeam.write({ ...team, levelUpTrips: trips });
                         HaremGirl.HaremDisplayGirlPopup(HaremGirl.AFFECTION_TYPE, girl.name + ' ' + girl.graded + '/' + girl.nb_grades + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
                         if (await HaremGirl.fillAllAffection()) {
                             logHHAuto(`Level-up team: ${girl.name} (${girl.id_girl}) on to her next grade`);
@@ -889,16 +892,16 @@ export class HaremGirl {
                     const pause = getStoredJSON<object>(HHStoredVarPrefixKey + TK.workPause, {});
                     setStoredValue(HHStoredVarPrefixKey + TK.workPause,
                         JSON.stringify({ ...pause, lastActivity: nowMs(), returnToZone: true }));
-                    Harem.clearHaremToolVariables();
+                    endHaremToolRun();
                 } else {
                     logHHAuto("No more girls, go back to harem list");
                     gotoPage('/characters/' + girl.id_girl, {}, randomInterval(1500, 2500));
-                    Harem.clearHaremToolVariables();
+                    endHaremToolRun();
                 }
                 
             } else {
                 setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
-                Harem.clearHaremToolVariables();
+                endHaremToolRun();
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : String(err);
@@ -906,7 +909,7 @@ export class HaremGirl {
             logHHAuto(`ERROR: Can't add menu girl: ${errName}, ${message}`);
             console.error(message);
             setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
-            Harem.clearHaremToolVariables();
+            endHaremToolRun();
             return false;
         }
         return false;
@@ -967,7 +970,7 @@ export class HaremGirl {
                 </div>`);
         setTimeout(() => {
             $("#popup_message_harem_close").one("click", function() {
-                Harem.clearHaremToolVariables();
+                endHaremToolRun();
                 // C1: safeReload waits for any in-flight game AJAX before
                 // reloading, instead of cancelling open XHRs.
                 safeReload();

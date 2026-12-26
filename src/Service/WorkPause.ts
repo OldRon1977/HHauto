@@ -50,6 +50,7 @@ import { autoLoopHolder } from "../core/scheduler/autoLoopHold";
 import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { GIRL_UPGRADE_PATH, UPGRADE_PATH } from "../game/gearUpgradePage";
 import { gotoPage } from "../game/PageNavigationService";
+import { toolMode } from "../mechanics/haremToolRun";
 import { WORK_PAUSE_IDLE_MS, WorkPauseState, WorkZone, decideWorkPause } from "./WorkPause.pure";
 
 /** Built at call time: a top-level read of HHStoredVarPrefixKey can hit the
@@ -116,7 +117,7 @@ function runActive(page: string): boolean {
     const cfg = (key: string) => ConfigHelper.getHHScriptVars(key);
     const path = window.location.pathname;
     const onUpgradePage = path.indexOf(UPGRADE_PATH) !== -1 || path.indexOf(GIRL_UPGRADE_PATH) !== -1;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode) === 'team'
+    if (toolMode.read() === 'team'
         && (page === cfg('pagesIDWaifu') || page === cfg('pagesIDHarem') || page === cfg('pagesIDGirlPage')
             || page === cfg('pagesIDQuest'))) {
         return true;

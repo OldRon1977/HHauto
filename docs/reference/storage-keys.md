@@ -275,17 +275,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `filteredGirlsList` | `Temp_filteredGirlsList` | `sessionStorage` | `Temp` | the filtered girl list |
-| `haremGirlActions` | `Temp_haremGirlActions` | `sessionStorage` | `Temp` | active girl actions |
-| `haremGirlEnd` | `Temp_haremGirlEnd` | `sessionStorage` | `Temp` | the end of the girl action |
-| `haremGirlLimit` | `Temp_haremGirlLimit` | `sessionStorage` | `Temp` | the girl limit |
-| `haremGirlMode` | `Temp_haremGirlMode` | `sessionStorage` | `Temp` | the girl mode |
-| `haremGirlPayLast` | `Temp_haremGirlPayLast` | `sessionStorage` | `Temp` | the last payment |
-| `haremGirlSpent` | `Temp_haremGirlSpent` | `**--**` | `**--**` | what was spent |
-| `haremMoneyOnStart` | `Temp_haremMoneyOnStart` | `sessionStorage` | `Temp` | the money at the start |
-| `haremTeam` | `Temp_haremTeam` | `sessionStorage` | `Temp` | team data (JSON) |
-| `haremTeamScrolls` | `Temp_haremTeamScrolls` | `sessionStorage` | `Temp` | team scrolls |
-| `haremTeamSettings` | `Temp_haremTeamSettings` | `sessionStorage` | `Temp` | the team settings |
 | `blessingsCache` | `Temp_blessingsCache` | `localStorage` | `Temp` | the blessing API cache (`BlessingData` JSON), 12 h lifetime, set in `BlessingService.fetchAndCache` |
 | `girlDefinitions` | `Temp_girlDefinitions` | `localStorage` | `Temp` | the girls' definition caracs from `get_girls_list` (`{id: [c1, c2, c3]}`, `null` for a girl a complete read of the list did not carry), read by `BaseStatsService` for the stats without gear and skills; never expire |
 | `teamInfoCollapsed` | `Temp_teamInfoCollapsed` | `localStorage` | `Temp` | the team info panel is collapsed (`TeamModule`) |
@@ -404,7 +393,7 @@ storage" and be part of the JSON settings export (`extractHHVars` filters by
 
 ## Known unregistered keys
 
-The following 6 constants are defined in `StorageKeys.ts` but NOT registered in `HHStoredVars.ts` (cross-checked 2026-09-11 against 8.13.1). Reading returns `undefined`, writing is dropped:
+The following 5 constants are defined in `StorageKeys.ts` but not registered anywhere. Reading returns `undefined`, writing is dropped:
 
 **SK:**
 - `SK.PoAMaskRewards`
@@ -412,10 +401,6 @@ The following 6 constants are defined in `StorageKeys.ts` but NOT registered in 
 - `SK.PoVMaskRewards`
 - `SK.SeasonMaskRewards`
 - `SK.SeasonalEventMaskRewards`
-
-**TK:**
-- `TK.haremGirlSpent`
-
 
 ## Dead keys (cleanup candidates)
 

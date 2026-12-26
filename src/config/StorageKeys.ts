@@ -129,17 +129,6 @@ export const TK = {
     menuTab: "Temp_menuTab",
 
     // Harem
-    filteredGirlsList: "Temp_filteredGirlsList",
-    haremGirlActions: "Temp_haremGirlActions",
-    haremGirlEnd: "Temp_haremGirlEnd",
-    haremGirlLimit: "Temp_haremGirlLimit",
-    haremGirlMode: "Temp_haremGirlMode",
-    haremGirlPayLast: "Temp_haremGirlPayLast",
-    haremGirlSpent: "Temp_haremGirlSpent",
-    haremMoneyOnStart: "Temp_haremMoneyOnStart",
-    haremTeam: "Temp_haremTeam",
-    haremTeamScrolls: "Temp_haremTeamScrolls",
-    haremTeamSettings: "Temp_haremTeamSettings",
     blessingsCache: "Temp_blessingsCache",
     // A girl's definition caracs (harem list), for the stats without gear and skills.
     girlDefinitions: "Temp_girlDefinitions",

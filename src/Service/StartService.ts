@@ -42,6 +42,7 @@ import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { listenToGameAnswers } from "../mechanics/gameAnswers";
+import { toolMode } from "../mechanics/haremToolRun";
 import { league } from "../features/league/feature";
 import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../features/market/buyList";
 import { market } from "../features/market/feature";
@@ -689,8 +690,7 @@ function start() {
     // Don't re-enable autoLoop if a harem tool flow (Stuff Team, Give XP, etc.)
     // is in progress — these multi-page flows rely on autoLoop staying disabled
     // to prevent action handlers from interrupting with page navigations.
-    const activeHaremFlow = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode);
-    if (!activeHaremFlow) {
+    if (!toolMode.read()) {
         setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
     }
     if (typeof getStoredValue(HHStoredVarPrefixKey+TK.freshStart) == "undefined" || isNaN(Number(getStoredValue(HHStoredVarPrefixKey+TK.autoLoopTimeMili)))) {

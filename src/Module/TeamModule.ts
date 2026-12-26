@@ -41,8 +41,10 @@ import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHol
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { KKTeamGirl } from "../game/types/KKTeamGirl";
-import { TeamData } from "../model/TeamData";
-import { Harem } from "./harem/Harem";
+import { TeamData } from "../mechanics/TeamData";
+import {
+    markToolAction, stuffTeamSettings, toolAction, toolMode, toolMoneyAtStart, toolPaysLastGrade, toolTeam,
+} from "../mechanics/haremToolRun";
 import { HaremGirl } from "./harem/HaremGirl";
 
 /** The level every girl can reach, whatever the hero's level. */
@@ -347,11 +349,11 @@ export class TeamModule {
             };
             logHHAuto('Team settings: ' + JSON.stringify(teamSettings));
             
-            setStoredValue(HHStoredVarPrefixKey + TK.haremTeam, JSON.stringify(team));
-            setStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions, HaremGirl.SKILLS_TYPE);
-            setStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode, 'team');
-            setStoredValue(HHStoredVarPrefixKey + TK.haremTeamSettings, JSON.stringify(teamSettings));
-            setStoredValue(HHStoredVarPrefixKey + TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
+            toolTeam.write(team);
+            toolAction.write(HaremGirl.SKILLS_TYPE);
+            toolMode.write('team');
+            stuffTeamSettings.write(teamSettings);
+            markToolAction();
             startWorkPause('team');
 
             if(teamSettings.resetCommonGirls || teamSettings.resetRareGirls || teamSettings.resetEpicGirls || teamSettings.resetLegendaryGirls || teamSettings.resetMythicGirls) {
@@ -395,13 +397,13 @@ export class TeamModule {
         team.girlIds = team.team.map(g => g.id_girl);
         logHHAuto('Level-up team: ' + girls.map(g => `${g.name} (${g.id_girl}) level ${g.level}, grade ${g.graded}/${g.nb_grades}`).join(', '));
 
-        setStoredValue(HHStoredVarPrefixKey + TK.haremTeam, JSON.stringify(team));
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions, HaremGirl.LEVEL_UP_TYPE);
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode, 'team');
+        toolTeam.write(team);
+        toolAction.write(HaremGirl.LEVEL_UP_TYPE);
+        toolMode.write('team');
         // Every grade, the last one included (the harem's "Upgrade max").
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlPayLast, 'true');
-        setStoredValue(HHStoredVarPrefixKey + TK.haremMoneyOnStart, HeroHelper.getMoney());
-        setStoredValue(HHStoredVarPrefixKey + TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
+        toolPaysLastGrade.write(true);
+        toolMoneyAtStart.write(HeroHelper.getMoney());
+        markToolAction();
         setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
         startWorkPause('team');
         gotoPage('/girl/' + team.girlIds[0], { resource: HaremGirl.AFFECTION_TYPE });

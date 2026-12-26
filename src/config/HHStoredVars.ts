@@ -12,6 +12,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
+import "../core/scheduler/lastAction";
 // Declares the boosters the player owns and those the shop sells.
 import "../mechanics/boosterInventory";
 // Declares how the team against a champion is built.
@@ -35,6 +37,8 @@ import "../mechanics/eventRegistry";
 import "../mechanics/fightPurchase";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
+// Declares what a run of the harem tools keeps between the pages.
+import "../mechanics/haremToolRun";
 // Declares whether kobans may be spent and how many are never spent.
 import "../mechanics/kobanReserve";
 // Declares the league opponents kept for the team selection.
@@ -164,21 +168,10 @@ defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, sto
 defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
-defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
-defineState({ key: TK.filteredGirlsList, kind: "session", type: stringListType });
-defineState({ key: TK.haremGirlActions, kind: "session", type: textType });
-defineState({ key: TK.haremGirlMode, kind: "session", type: textType });
-defineState({ key: TK.haremMoneyOnStart, kind: "session", type: numberType, default: 0 });
-defineState({ key: TK.haremGirlPayLast, kind: "session", type: booleanType });
-defineState({ key: TK.haremGirlEnd, kind: "session", type: booleanType });
-defineState({ key: TK.haremGirlLimit, kind: "session", type: numberType });
-defineState({ key: TK.haremTeam, kind: "session", type: objectType });
-defineState({ key: TK.haremTeamScrolls, kind: "cache", type: objectType });
-defineState({ key: TK.haremTeamSettings, kind: "session", type: objectType });
 defineState({
     key: TK.blessingsCache, kind: "cache", type: nullableType(objectType), default: null, storage: "localStorage",
 });

@@ -4,17 +4,18 @@
 // paths. This module provides the core harem functionality: filtering by
 // various criteria and managing the harem page UI interactions. The lists of
 // the pages are read in game/girlLists.ts, the number of owned girls is in
-// mechanics/haremSize.ts.
+// mechanics/haremSize.ts, what a run of the tools stores in
+// mechanics/haremToolRun.ts.
 //
 // Depends on: HaremGirl.ts (individual girl data)
-// Used by: Module/TeamModule.ts and others
+// Used by: Service/AutoLoopPageHandlers.ts
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
 import { getHHVars } from "../../game/gameVars";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { getPage } from "../../game/PageHelper";
-import { deleteStoredValue, getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
+import { getStoredValue, setStoredValue } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
@@ -25,37 +26,18 @@ import { getHHAjax } from "../../game/ajax";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
 import { SK, TK } from "../../config/StorageKeys";
 import { KKHaremGirl } from "../../game/types/KKHaremGirl";
-import { TeamData } from "../../model/TeamData";
+import {
+    endHaremToolRun, markToolAction, stuffTeamSettings, toolAction, toolGirlIds, toolGoesToEnd, toolMode,
+    toolMoneyAtStart, toolPaysLastGrade, toolSpentScrolls, toolTeam,
+} from "../../mechanics/haremToolRun";
+import type { TeamData } from "../../mechanics/TeamData";
 import { HaremFilter } from "./HaremFilter";
 import { HaremGirl } from "./HaremGirl";
 
 export class Harem {
-    static HAREM_UPGRADE_LAST_ACTION='haremGirl';
     static filterGirlMapCanUpgrade(a:any)
     {
         return a.gData.can_upgrade;
-    }
-
-    static clearHaremToolVariables()
-    {
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlEnd);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlPayLast);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlLimit);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremMoneyOnStart);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremGirlSpent);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremTeam);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremTeamScrolls);
-        deleteStoredValue(HHStoredVarPrefixKey + TK.haremTeamSettings);
-        
-        setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
-        logHHAuto("clearHaremToolVariables: re-enabling autoLoop.");
-
-        const lastActionPerformed:string = getStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed);
-        if(lastActionPerformed === Harem.HAREM_UPGRADE_LAST_ACTION) {
-            setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, "none");
-        }
     }
 
     static getGirlData(girlId: number): KKHaremGirl | null {
@@ -175,8 +157,8 @@ export class Harem {
     {
         try {
             const debugEnabled = true;
-            const haremItem = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions);
-            const haremGirlMode = getStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode);
+            const haremItem = toolAction.read();
+            const haremGirlMode = toolMode.read();
             if (getPage() === ConfigHelper.getHHScriptVars("pagesIDWaifu")) {
 
                 if (!!haremItem && haremGirlMode === 'team') {
@@ -199,7 +181,7 @@ export class Harem {
                     }
                     if (debugEnabled) logHHAuto("Found skilled girls: ", skilledGirlsScrolls);
 
-                    setStoredValue(HHStoredVarPrefixKey + TK.haremTeamScrolls, JSON.stringify(skilledGirlsScrolls));
+                    toolSpentScrolls.write(skilledGirlsScrolls);
                     gotoPage(ConfigHelper.getHHScriptVars("pagesIDHarem"));
 
                     return true;
@@ -207,9 +189,9 @@ export class Harem {
             } else if (getPage() === ConfigHelper.getHHScriptVars("pagesIDHarem")) {
 
                 if (!!haremItem && haremGirlMode === 'team') {
-                    const team: TeamData = getStoredJSON(HHStoredVarPrefixKey + TK.haremTeam, {} as TeamData);
-                    const teamSettings = getStoredJSON(HHStoredVarPrefixKey + TK.haremTeamSettings, {}) as any;
-                    const skilledGirlsScrolls = getStoredJSON<any>(HHStoredVarPrefixKey + TK.haremTeamScrolls, []);
+                    const team = toolTeam.read() ?? {} as TeamData;
+                    const teamSettings = (stuffTeamSettings.read() ?? {}) as any;
+                    const skilledGirlsScrolls = toolSpentScrolls.read() ?? {};
                     const userFilter = false; // TODO add user filter to only display
                     let girlListDisplayed: any[];
                     let heroMoney = HeroHelper.getMoney();
@@ -292,7 +274,7 @@ export class Harem {
                         gotoPage('/girl/' + nextGirlId, { resource: (HaremGirl.EQUIPMENT_TYPE) }, randomInterval(1500, 2500));
                         return true;
                     } else {
-                        Harem.clearHaremToolVariables();
+                        endHaremToolRun();
                     }
                 }
             }
@@ -303,7 +285,7 @@ export class Harem {
             logHHAuto(`ERROR: run harem auto: ${errName}, ${message}`);
             console.error(message);
             setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "true");
-            Harem.clearHaremToolVariables();
+            endHaremToolRun();
         }
         return false;
     }
@@ -371,15 +353,15 @@ export class Harem {
             setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
             logHHAuto("setting autoloop to false");
         }
-        setStoredValue(HHStoredVarPrefixKey+TK.haremGirlActions, haremItem);
-        setStoredValue(HHStoredVarPrefixKey+TK.haremGirlMode, 'list');
-        if (! (Number(getStoredValue(HHStoredVarPrefixKey + TK.haremMoneyOnStart)) > 0)) {
+        toolAction.write(haremItem);
+        toolMode.write('list');
+        if (! (toolMoneyAtStart.read() > 0)) {
             logHHAuto('set money to ' + HeroHelper.getMoney());
-            setStoredValue(HHStoredVarPrefixKey + TK.haremMoneyOnStart, HeroHelper.getMoney());
+            toolMoneyAtStart.write(HeroHelper.getMoney());
         }
-        if (payLast) setStoredValue(HHStoredVarPrefixKey+TK.haremGirlPayLast, 'true');
-        setStoredValue(HHStoredVarPrefixKey+TK.filteredGirlsList, JSON.stringify(filteredGirlsList));
-        setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, Harem.HAREM_UPGRADE_LAST_ACTION);
+        if (payLast) toolPaysLastGrade.write(true);
+        toolGirlIds.write(filteredGirlsList);
+        markToolAction();
     };
 
     static addGoToGirlPageButton(){
@@ -488,18 +470,18 @@ export class Harem {
             $('#'+menuIDXp+'Button').on("click", function() { Harem.fillCurrentGirlItem('experience');});
             $('#'+menuIDGifts+'Button').on("click", function() { Harem.fillCurrentGirlItem('affection');});
             $('#'+menuIDMaxGifts+'Button').on("click", function() {
-                setStoredValue(HHStoredVarPrefixKey+TK.haremGirlEnd, 'true');
+                toolGoesToEnd.write(true);
                 Harem.fillCurrentGirlItem('affection');
             });$('#'+menuIDMaxXp+'Button').on("click", function() {
-                setStoredValue(HHStoredVarPrefixKey+TK.haremGirlEnd, 'true');
+                toolGoesToEnd.write(true);
                 Harem.fillCurrentGirlItem('experience');
             });
             $('#'+menuIDUpgradeMax+'Button').on("click", function() {
-                setStoredValue(HHStoredVarPrefixKey+TK.haremGirlEnd, 'true');
+                toolGoesToEnd.write(true);
                 Harem.fillCurrentGirlItem('affection', true);
             });
             $('#'+menuIDSkills+'Button').on("click", function() {
-                setStoredValue(HHStoredVarPrefixKey+TK.haremGirlEnd, 'true');
+                toolGoesToEnd.write(true);
                 Harem.fillCurrentGirlItem('skills', true);
             });
         };

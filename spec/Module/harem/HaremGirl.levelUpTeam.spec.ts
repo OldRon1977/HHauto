@@ -1,8 +1,7 @@
 import { HaremGirl } from '../../../src/Module/harem/HaremGirl';
 import { KKHaremGirl } from '../../../src/game/types/KKHaremGirl';
 import { getStoredJSON, setStoredValue } from '../../../src/core/storage/storage';
-import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
-import { TK } from '../../../src/config/StorageKeys';
+import { toolAction, toolMode, toolPaysLastGrade, toolTeam } from '../../../src/mechanics/haremToolRun';
 import { gotoPage } from '../../../src/game/PageNavigationService';
 
 jest.mock('../../../src/game/PageNavigationService', () => ({
@@ -67,11 +66,11 @@ describe("HaremGirl: Max Level-up confirms either popup", function () {
 });
 
 describe("HaremGirl: Level-up team run", function () {
-    const teamKey = HHStoredVarPrefixKey + TK.haremTeam;
+    const teamKey = toolTeam.key;
 
     function startRun(girlIds: number[], trips?: Record<string, number>) {
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions, HaremGirl.LEVEL_UP_TYPE);
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode, 'team');
+        setStoredValue(toolAction.key, HaremGirl.LEVEL_UP_TYPE);
+        setStoredValue(toolMode.key, 'team');
         setStoredValue(teamKey, JSON.stringify({ team: girlIds.map(id => ({ id_girl: id })), girlIds, levelUpTrips: trips }));
     }
 
@@ -165,7 +164,7 @@ describe("HaremGirl: Level-up team run", function () {
 
         await HaremGirl.run();
 
-        expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.haremGirlMode)).toBeNull();
+        expect(sessionStorage.getItem(toolMode.key)).toBeNull();
         expect(sessionStorage.getItem(teamKey)).toBeNull();
     });
 });
@@ -207,7 +206,7 @@ describe("HaremGirl: Max Grade-up with too little money", function () {
             $('#girl_max_out_all_levels_popup .blue_button_L').on('click', () => { no++; $('#girl_max_out_all_levels_popup').remove(); });
         });
         unsafeWindow.girl = { name: 'GIRL', id_girl: 1, graded: 3, nb_grades: 5 } as unknown as KKHaremGirl;
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlPayLast, 'true');
+        setStoredValue(toolPaysLastGrade.key, 'true');
         jest.spyOn(HaremGirl, 'openTab').mockResolvedValue(true);
         const single = jest.spyOn(HaremGirl, 'maxOutButtonAndConfirm').mockResolvedValue(true);
         jest.spyOn(HaremGirl, 'goToGirlQuest').mockReturnValue(true);
@@ -251,11 +250,11 @@ describe("HaremGirl: Level-up team at an unpaid quest and a refused awakening", 
         });
         unsafeWindow.player_gems_amount = { sun: { amount: 295 } } as unknown as typeof unsafeWindow.player_gems_amount;
         const girl = { name: 'GIRL', id_girl: 4, level: 350, level_cap: 350, awakening_costs: 80, element: 'sun' } as unknown as KKHaremGirl;
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode, 'team');
+        setStoredValue(toolMode.key, 'team');
 
         expect(await HaremGirl.awakGirlAndWait(girl)).toBe(false);
         expect(closed).toBe(1);
-        expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.haremGirlMode)).toBe('team');
+        expect(sessionStorage.getItem(toolMode.key)).toBe('team');
     });
 
     it("a grade quest it cannot pay: back to the girl, her grades blocked, the run goes on", function () {
@@ -264,14 +263,14 @@ describe("HaremGirl: Level-up team at an unpaid quest and a refused awakening", 
         Object.defineProperty(document.querySelector('.price'), 'innerText', { value: '6,500,000' });
         (unsafeWindow as unknown as { shared: unknown }).shared = { Hero: { currencies: { soft_currency: 1_000_000 } } };
         (unsafeWindow as unknown as { id_girl: number }).id_girl = 11;
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlActions, HaremGirl.LEVEL_UP_TYPE);
-        setStoredValue(HHStoredVarPrefixKey + TK.haremGirlMode, 'team');
-        setStoredValue(HHStoredVarPrefixKey + TK.haremTeam, JSON.stringify({ team: [{ id_girl: 11 }, { id_girl: 12 }], girlIds: [11, 12] }));
+        setStoredValue(toolAction.key, HaremGirl.LEVEL_UP_TYPE);
+        setStoredValue(toolMode.key, 'team');
+        setStoredValue(toolTeam.key, JSON.stringify({ team: [{ id_girl: 11 }, { id_girl: 12 }], girlIds: [11, 12] }));
 
         expect(HaremGirl.payGirlQuest()).toBe(true);
 
         expect(gotoPageMock).toHaveBeenCalledWith('/girl/11', { resource: HaremGirl.EXPERIENCE_TYPE }, expect.anything());
-        expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.haremGirlMode)).toBe('team');
-        expect(getStoredJSON<{ levelUpTrips: Record<string, number> }>(HHStoredVarPrefixKey + TK.haremTeam, { levelUpTrips: {} }).levelUpTrips["11"]).toBeGreaterThan(5);
+        expect(sessionStorage.getItem(toolMode.key)).toBe('team');
+        expect(getStoredJSON<{ levelUpTrips: Record<string, number> }>(toolTeam.key, { levelUpTrips: {} }).levelUpTrips["11"]).toBeGreaterThan(5);
     });
 });

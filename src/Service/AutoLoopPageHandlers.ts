@@ -59,10 +59,11 @@ import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { TeamModule } from "../Module/TeamModule";
 import { updateHaremSize } from "../mechanics/haremSize";
+import { endHaremToolRun, toolAction, toolMode } from "../mechanics/haremToolRun";
 import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath";
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { SK } from "../config/StorageKeys";
 import { AdsService } from "./AdsService";
 import { workPauseControl } from "./WorkPause";
 
@@ -78,6 +79,8 @@ let pathOfAttractionShown = false;
 let completedEventsMarked = false;
 // Same lifetime: the claimed season tiers are hidden once per page load.
 let seasonClaimedHidden = false;
+// Same lifetime: the home page ends a run of the harem tools once per page load.
+let haremToolRunEnded = false;
 
 const scriptPopup: ScriptPopup = {
     open: fillHHPopUp,
@@ -303,8 +306,13 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             BlessingService.loadIfExpired();
             dailyGoals.addMarks();
 
-            Harem.clearHaremToolVariables = callItOnce(Harem.clearHaremToolVariables); // Avoid wired loop, if user reach home page, ensure temp var from harem are cleared
-            Harem.clearHaremToolVariables();
+            // A run of the harem tools the player walked away from must not go
+            // on with the next girl page.
+            if (!haremToolRunEnded)
+            {
+                haremToolRunEnded = true;
+                endHaremToolRun();
+            }
 
             AdsService.closeHomeAds();
             break;
@@ -396,8 +404,8 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             clubChampion.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDQuest"):
-            const haremItem = getStoredValue(HHStoredVarPrefixKey+TK.haremGirlActions);
-            const haremGirlMode = getStoredValue(HHStoredVarPrefixKey+TK.haremGirlMode);
+            const haremItem = toolAction.read();
+            const haremGirlMode = toolMode.read();
             if(haremGirlMode && (haremItem === HaremGirl.AFFECTION_TYPE || haremItem === HaremGirl.LEVEL_UP_TYPE)) {
                 HaremGirl.payGirlQuest = callItOnce(HaremGirl.payGirlQuest);
                 ctx.busy = HaremGirl.payGirlQuest();
