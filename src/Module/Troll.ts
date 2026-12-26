@@ -1,9 +1,9 @@
 // Troll.ts -- the troll fight: the way to the troll, single, x10 and x50 fights.
 //
 // Which troll is fought is decided in features/troll/target.ts, whether fights
-// are bought in mechanics/fightPurchase.ts.
+// are bought in mechanics/fightPurchase.ts, whether it needs a Sandalwood
+// perfume in mechanics/sandalwood.ts.
 //
-// Depends on: mechanics/eventVisit.ts (event routing), Booster
 // Used by: Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
@@ -36,8 +36,9 @@ import { takeTrollRewards } from "../mechanics/trollRewards";
 import { findLastTroll, getTrollName } from "../mechanics/trolls";
 import { girlsLeftByTroll } from "../features/troll/state";
 import { chooseTroll, isTrollWithGirlsWanted, UNDECIDED } from "../features/troll/target";
-import { Booster } from './Booster';
+import { readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { visitEvent } from "../mechanics/eventVisit";
+import { equipSandalwoodIfNeeded, isSandalwoodNeeded } from "../mechanics/sandalwood";
 
 export class Troll {
     static isEnabled(){
@@ -116,19 +117,15 @@ export class Troll {
             setStoredValue(HHStoredVarPrefixKey + TK.TrollInvalid, "false");
         }
 
-        const needSW = Booster.needSandalWoodEquipped(TTF);
-        if (needSW)
+        if (isSandalwoodNeeded(TTF))
         {
             if (currentPage !== ConfigHelper.getHHScriptVars("pagesIDShop")) {
                 logHHAuto('Sandalwood needed: going to Shop page to update booster status');
                 gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
                 return true;
             } else {
-                Booster.collectBoostersFromMarket();
-                const equipped = await Booster.equipeSandalWoodIfNeeded(TTF);
-                if(equipped) {
-                    Booster.collectBoostersFromMarket();
-                }
+                readBoostersFromMarket();
+                if (await equipSandalwoodIfNeeded(TTF)) readBoostersFromMarket();
             }
         }
 

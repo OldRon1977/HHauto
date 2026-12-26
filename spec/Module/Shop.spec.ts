@@ -9,7 +9,7 @@ import { MockHelper } from "../testHelpers/MockHelpers";
 
 // PageNavigationService is mocked so updateShop's navigation branches do not
 // touch window.location. All four commonly-used exports are stubbed because
-// transitive importers (HeroActions, Booster) reference them at call time.
+// transitive importers (Booster) reference them at call time.
 jest.mock("../../src/game/PageNavigationService", () => ({
     gotoPage: jest.fn().mockReturnValue(true),
     safeReload: jest.fn(),

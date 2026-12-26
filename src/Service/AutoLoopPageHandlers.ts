@@ -22,6 +22,8 @@ import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { Booster } from "../Module/Booster";
+import { isBoosterInventoryKnown } from "../mechanics/boosterInventory";
+import { limitToOneReading, readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { champion } from "../features/champion/feature";
 import { club } from "../features/club/feature";
 import { clubChampion } from "../features/clubChampion/feature";
@@ -269,10 +271,10 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 EquipmentGear.moduleGearActions();
             }
             if(Booster.needBoosterStatusFromStore()) {
-                Booster.collectBoostersFromMarket = callItOnce(Booster.collectBoostersFromMarket);
-                setTimeout(Booster.collectBoostersFromMarket,200);
+                limitToOneReading();
+                setTimeout(readBoostersFromMarket, 200);
             }
-            if(!Booster.hasBoosterDataFromMarket()) {
+            if (!isBoosterInventoryKnown()) {
                 setTimeout(() => Shop.updateShop(),300);
             }
             break;

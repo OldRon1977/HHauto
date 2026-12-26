@@ -16,6 +16,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares the boosters the player owns and those the shop sells.
+import "../mechanics/boosterInventory";
 // Declares how the team against a champion is built.
 import "../mechanics/championTeam";
 // Declares the switches of both champions and what their timers depend on.
@@ -24,6 +26,8 @@ import "../mechanics/championTimers";
 import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares how often equipping the Sandalwood perfume has failed.
+import "../mechanics/equipBooster";
 // Declares the stored list of equipped boosters and whether they are equipped
 // on their own.
 import "../mechanics/equippedBoosters";
@@ -47,6 +51,8 @@ import "../mechanics/pantheonDailyGoal";
 import "../mechanics/paranoiaSpendings";
 // Declares what the quest is waiting for.
 import "../mechanics/questNeeds";
+// Declares for which girls the Sandalwood perfume is put on.
+import "../mechanics/sandalwood";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
 // Declares the last world on the main adventure and which trolls are open.
@@ -215,7 +221,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.minShardsX10, kind: "setting", type: numberType, default: 10, isValid: /^(\d)+$/, menu: {} });
-defineState({ key: SK.sandalwoodMinShardsThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
 // booster" popup, keyed by identifier with the equipped-mythic signature at
@@ -241,14 +246,7 @@ defineState({
     default: "140-320/Sleep:28800-30400|Active:250-460|Casual:1500-2700/6:Sleep|8:Casual|10:Active|12:Casual|14:Active|18:Casual|20:Active|22:Casual|24:Sleep",
 });
 defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, default: true, menu: {} });
-// Sandalwood during the skin phase (#1843). Off by default: it spends a mythic
-// booster, which nobody should get without asking. The three per-path Equip
-// Sandalwood switches cover the girl phase; this one covers what comes after.
-defineState({ key: SK.plusSkinSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoTrollLoveRaidByPassThreshold, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.plusEventLoveRaidSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.plusEventSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.plusEventMythicSandalWood, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showAdsBack, kind: "setting", type: booleanType, default: true, menu: {} });
@@ -367,7 +365,6 @@ defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default:
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.haveAff, kind: "cache", type: numberType });
 defineState({ key: TK.haveExp, kind: "cache", type: numberType });
-defineState({ key: TK.haveBooster, kind: "cache", type: numberRecordType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.
@@ -375,14 +372,10 @@ defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global
 defineState({ key: TK.PopTargeted, kind: "session", type: numberType });
 defineState({ key: TK.PopToStart, kind: "session", type: listOfUnknownType });
 defineState({ key: TK.PopUnableToStart, kind: "session", type: listType });
-defineState({ key: TK.storeContents, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
-defineState({ key: TK.boosterStatusLastUpdate, kind: "cache", type: numberType });
-defineState({ key: TK.boosterIdMap, kind: "cache", type: objectType });
-defineState({ key: TK.sandalwoodFailure, kind: "session", type: numberType, default: 0 });
 defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });

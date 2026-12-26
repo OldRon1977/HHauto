@@ -160,7 +160,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `useX50FightsAllowNormalEvent` | `Setting_useX50FightsAllowNormalEvent` | `Storage()` | `Setting` | x50 on normal events too |
 | `minShardsX10` | `Setting_minShardsX10` | `Storage()` | `Setting` | the minimum shards for x10 |
 | `minShardsX50` | `Setting_minShardsX50` | `Storage()` | `Setting` | the minimum shards for x50 |
-| `sandalwoodMinShardsThreshold` | `Setting_sandalwoodMinShardsThreshold` | `Storage()` | `Setting` | the Sandalwood minimum shard threshold (since v7.35.x it replaces the four old keys `sandalwoodShardsX10Limit`, `sandalwoodShardsX1Limit`, `sandalwoodDosesX10Limit`, `sandalwoodDosesX1Limit`; the old keys are gone from the code as of v7.35.10) |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
 
 ### League
@@ -265,7 +264,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `plusGirlSkins` | `Setting_plusGirlSkins` | `Storage()` | `Setting` | girl skins |
-| `plusSkinSandalWood` | `Setting_plusSkinSandalWood` | `Storage()` | `Setting` | equip Sandalwood when only the skin is left (v8.10.0, off by default) |
 
 ### Boosters / Events
 
@@ -273,10 +271,7 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `plusEvent` | `Setting_plusEvent` | `Storage()` | `Setting` | event enabled |
 | `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
-| `plusEventSandalWood` | `Setting_plusEventSandalWood` | `Storage()` | `Setting` | Sandalwood event |
-| `plusEventMythicSandalWood` | `Setting_plusEventMythicSandalWood` | `Storage()` | `Setting` | mythic Sandalwood |
 | `autoTrollLoveRaidByPassThreshold` | `Setting_autoTrollLoveRaidByPassThreshold` | `Storage()` | `Setting` | the love raid bypass |
-| `plusEventLoveRaidSandalWood` | `Setting_plusEventLoveRaidSandalWood` | `Storage()` | `Setting` | love raid Sandalwood |
 
 ### Love Raid
 
@@ -368,7 +363,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `charLevel` | `Temp_charLevel` | `sessionStorage` | `Temp` | the character level |
 | `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
 | `storeContents` | `Temp_storeContents` | `sessionStorage` | `Temp` | the shop contents |
-| `boosterStatusLastUpdate` | `Temp_boosterStatusLastUpdate` | `sessionStorage` | `Temp` | the timestamp of the last booster status update |
 | `boosterIdMap` | `Temp_boosterIdMap` | `sessionStorage` | `Temp` | the booster ID mapping |
 
 ### Troll
@@ -428,7 +422,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `sandalwoodFailure` | `Temp_sandalwoodFailure` | `sessionStorage` | `Temp` | Sandalwood errors |
 | `sandalwoodMaxUsages` | `Temp_sandalwoodMaxUsages` | `sessionStorage` | `Temp` | Sandalwood max |
 | `mythicEquipConflicts` | `Temp_mythicEquipConflicts` | `localStorage` | `Temp` | learned mythic slot conflicts (`Booster.ts`, a JSON map: code -> the loadout at the refusal). `localStorage` from 8.10.13 on, so that what was learned survives the session |
 | `unknownPagesList` | `Temp_unknownPagesList` | `sessionStorage` | `Temp` | unknown pages |

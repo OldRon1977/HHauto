@@ -18,8 +18,8 @@
 // caller's to pass.
 //
 // Used by: autoLoopResume.ts, features/league, Quest.ts, TeamSelectionPopup.ts,
-//   TeamGear.ts, features/seasonTarget, WorkPause.ts, HeroActions.ts; wired in
-//   index.ts
+//   TeamGear.ts, features/seasonTarget, WorkPause.ts, mechanics/equipBooster.ts;
+//   wired in index.ts
 
 let kick: () => void = () => {};
 

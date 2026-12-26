@@ -1,36 +1,38 @@
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroActions } from "../Helper/HeroActions";
 import { getHHVars } from "../game/gameVars";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
-import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
+import { clearTimer, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../game/ajax";
 import { reportBattleAnswer } from "../mechanics/battleAnswer";
-import { isBoosterEquipped, readEquippedBoosters, storeEquippedBoosters } from "../mechanics/equippedBoosters";
+import type { BoosterItem } from "../mechanics/boosterInventory";
+import { findBoosterItem, isBoosterInventoryKnown, isBoosterOwned, SANDALWOOD } from "../mechanics/boosterInventory";
+import { equipBooster, isEquipOnCooldown } from "../mechanics/equipBooster";
+import {
+    areEquippedBoostersTrusted, readEquippedBoosters, storeConfirmedBoosters, storeEquippedBoosters,
+} from "../mechanics/equippedBoosters";
 import { closeGamePopup } from "../mechanics/gamePopup";
+import { hasSandalwoodGirl, isSandalwoodAutomationActive, isSandalwoodWanted } from "../mechanics/sandalwood";
 import { waitFor } from "../mechanics/waitFor";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import type { StoredEventGirl } from '../game/EventGirl';
-import { girlsToFight, readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
+import { girlsToFight } from "../mechanics/eventGirls";
 import { markEventStale } from "../mechanics/eventRegistry";
-import type { LoveRaid } from '../game/LoveRaid';
-import { chooseRaid, isAnyLoveRaidEnabled, readStoredRaids, storeRaids } from "../mechanics/loveRaids";
+import { readStoredRaids, storeRaids } from "../mechanics/loveRaids";
 import { MYTHIC_CODE_RE } from "./Booster.pure";
 import { isSkinPhase, raidShardTotalAfterFight, shardTotalAfterFight, ShardDrop } from "../mechanics/girlSkins.pure";
 
 /**
- * Manages booster tracking, auto-equip, and Sandalwood Perfume logic for event farming.
+ * Keeps the equipped boosters current from the game's answers and equips
+ * missing ones. The Sandalwood perfume of the troll fights is in
+ * mechanics/sandalwood.ts.
  *
  * All methods are static. Booster state lives in browser storage, not on the class instance.
  */
 export class Booster {
-    /** Sandalwood identifier constant — id_item is resolved from market data or env config at runtime. */
-    static SANDALWOOD_IDENTIFIER = "MB1";
-
     /** Number of mythic booster slots the game offers (one equipped booster per kind). */
     static MYTHIC_SLOT_COUNT = 5;
 
@@ -69,15 +71,8 @@ export class Booster {
                                 boosterStatus.normal.push({...clonedData, endAt: clonedData.lifetime})
                             }
 
-                            storeEquippedBoosters(boosterStatus);
-                            // Mirror the freshness stamp that collectBoostersFromMarket
-                            // sets on a market-page DOM scrape. Without this the next
-                            // autoEquipBoosters tick sees boosterStatusLastUpdate as
-                            // missing/stale and forces a redundant market visit just
-                            // to discover the slots are already filled. The AJAX
-                            // payload contains the same equipped_booster data the
-                            // market scrape would have read, so the stamp is honest.
-                            setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
+                            // The answer holds the same data as the slot on the market page.
+                            storeConfirmedBoosters(boosterStatus);
                         }
                         return
                     }
@@ -152,14 +147,9 @@ export class Booster {
                         if (sandalwood && mythicUpdated && sandalwoodEnded) {
                             const isMultibattle = parseInt(number_of_battles||'') > 1
                             logHHAuto("[SW-DEBUG] sandalwood may be ended, need a new one");
-                            const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
-                            const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-                            const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-                            if (activatedEvent && readEventGirl().girl_id || activatedMythic && readMythicEventGirl().is_mythic || activatedLoveRaid && chooseRaid()?.girl_to_win) {
-                                if (isMultibattle) {
-                                    // TODO go to market if sandalwood not ended, continue. If ended, buy a new one
-                                    gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
-                                }
+                            if (isMultibattle && hasSandalwoodGirl()) {
+                                // TODO go to market if sandalwood not ended, continue. If ended, buy a new one
+                                gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
                             }
                         }
                     } catch(err) {
@@ -228,148 +218,12 @@ export class Booster {
     }
 
     static needBoosterStatusFromStore() {
-        const isEventAutoSandalWood = getStoredValue(HHStoredVarPrefixKey+SK.plusEventSandalWood) === "true";
-        const isMythicAutoSandalWood = getStoredValue(HHStoredVarPrefixKey+SK.plusEventMythicSandalWood) === "true";
-        const isLoveRaidAutoSandalWood = getStoredValue(HHStoredVarPrefixKey+SK.plusEventLoveRaidSandalWood) === "true";
         const isLeagueWithBooster = getStoredValue(HHStoredVarPrefixKey+SK.autoLeaguesBoostedOnly) === "true";
         const isSeasonWithBooster = getStoredValue(HHStoredVarPrefixKey+SK.autoSeasonBoostedOnly) === "true";
         const isPantheonWithBooster = getStoredValue(HHStoredVarPrefixKey+SK.autoPantheonBoostedOnly) === "true";
         const isAutoEquipBoosters = getStoredValue(HHStoredVarPrefixKey+SK.autoEquipBoosters) === "true";
         const isAutoEquipMythicBooster = Booster.parseMythicBoosterList().length > 0;
-        return isLeagueWithBooster || isSeasonWithBooster || isPantheonWithBooster || isEventAutoSandalWood || isMythicAutoSandalWood || isLoveRaidAutoSandalWood || isAutoEquipBoosters || isAutoEquipMythicBooster;
-    }
-
-    /**
-     * An equipped booster carries the id of its equip row. The market page
-     * serves a second family of elements with the very same `slot ... mythic`
-     * classes under `#player-inventory-booster` -- the ones you can buy or
-     * equip -- and those payloads have `price_buy` and no `usages_remaining`.
-     *
-     * Measured on the live market page: the three equipped slots all carry
-     * `id_member_booster_equipped`, `lifetime`, `expiration` and
-     * `usages_remaining`; the five inventory entries carry `price_buy` and
-     * none of those. An inventory payload that reaches boosterStatus makes
-     * isBoosterEquipped() answer true for a booster that is not on, and the
-     * dose count is then missing rather than zero -- so the depletion check
-     * (`<= 0`) never fires and Sandalwood is never re-equipped (issue #1874).
-     */
-    static isEquippedBoosterPayload(data: { id_member_booster_equipped?: unknown } | null | undefined): boolean {
-        return !!data && data.id_member_booster_equipped !== undefined && data.id_member_booster_equipped !== null;
-    }
-
-    static collectBoostersFromMarket() {
-        const rawSlots = $('#equiped .booster .slot:not(.empty):not(.mythic)').map((i, el)=> $(el).data('d')).toArray()
-        const rawMythicSlots = $('#equiped .booster .slot:not(.empty).mythic').map((i, el)=> $(el).data('d')).toArray()
-
-        const activeSlots = rawSlots.filter(Booster.isEquippedBoosterPayload);
-        const activeMythicSlots = rawMythicSlots.filter(Booster.isEquippedBoosterPayload);
-        const dropped = (rawSlots.length - activeSlots.length) + (rawMythicSlots.length - activeMythicSlots.length);
-
-        logHHAuto(`collectBoostersFromMarket: found ${activeSlots.length} normal boosters, ${activeMythicSlots.length} mythic boosters equipped`);
-        if (dropped > 0) {
-            logHHAuto(`collectBoostersFromMarket: ignored ${dropped} slot payload(s) that are not equipped boosters`);
-        }
-
-        const boosterStatus = {
-            normal: activeSlots.map((data) => ({...data, endAt: getHHVars('server_now_ts') + data.expiration})),
-            mythic: activeMythicSlots,
-        }
-
-        storeEquippedBoosters(boosterStatus);
-        setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
-    }
-
-    /** TTL for boosterStatus freshness in milliseconds (10 minutes). */
-    static BOOSTER_STATUS_TTL_MS = 10 * 60 * 1000;
-
-    /**
-     * Checks whether boosterStatus was refreshed from the market recently.
-     * Used to detect stale state when another browser/tab changed the equipped boosters.
-     * A missing timestamp is treated as stale (forces a market visit).
-     */
-    static hasFreshBoosterStatus(): boolean {
-        const lastUpdateRaw = getStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-        if (!lastUpdateRaw) return false;
-        const lastUpdate = parseInt(lastUpdateRaw, 10);
-        if (isNaN(lastUpdate)) return false;
-        return (nowMs() - lastUpdate) < Booster.BOOSTER_STATUS_TTL_MS;
-    }
-
-    /**
-     * Checks whether booster data from a market visit is available in cache.
-     * Both boosterIdMap (player inventory IDs) and haveBooster (inventory counts)
-     * must be populated for auto-equip to work reliably.
-     */
-    static hasBoosterDataFromMarket(): boolean {
-        const boosterIdMap = getStoredJSON(HHStoredVarPrefixKey + TK.boosterIdMap, null);
-        const haveBooster = getStoredJSON(HHStoredVarPrefixKey + TK.haveBooster, null);
-        return boosterIdMap !== null && haveBooster !== null;
-    }
-
-    /**
-     * Resolves a booster by its identifier (e.g. "B1", "MB1") using cached market data.
-     * Returns null if no market data is available — NO hardcoded fallback IDs.
-     *
-     * Resolution order:
-     *   1. Player booster inventory (boosterIdMap) — the item the account owns
-     *   2. Shop merchant inventory (storeContents) — the catalogue entry
-     *
-     * The inventory comes first because every caller of this function equips:
-     * the resolved id_item goes to HeroActions.equipBooster, which sends
-     * `market_equip_booster&id_item=<n>` — a request about an item the account
-     * owns. An identifier does not name one item. Measured on a live account
-     * 2026-09-10: the account owned a legendary Chlorella (`B3`, id_item 318)
-     * while the shop listed a Chlorella of its own under the same identifier
-     * (id_item 28). With the shop consulted first, the equip request carried
-     * the shop's id and the AJAX never answered — 15 s timeout, nothing
-     * equipped, "Slot may be occupied" in the log. Only MB1 escaped it,
-     * because boosterId_MB1 is configured and overrides this resolution in
-     * HeroActions.equipBooster.
-     *
-     * There is no buying caller: autoBuyBoosters goes through Shop.pure, not
-     * through here, so preferring the owned item costs no other path anything.
-     */
-    static getBoosterByIdentifier(identifier: string): any {
-        // Try to resolve from the player's booster inventory (boosterIdMap —
-        // stores full item data)
-        const boosterIdMap = getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey + TK.boosterIdMap, {});
-        const entry = boosterIdMap[identifier];
-        if (entry) {
-            // boosterIdMap now stores { id_item, identifier, name, rarity }
-            if (typeof entry === 'object' && entry.id_item) {
-                logHHAuto(`getBoosterByIdentifier: "${identifier}" resolved from boosterIdMap → id_item=${entry.id_item}, name=${entry.name}`);
-                return { ...entry };
-            }
-            // Backward compat: old format stored just the id_item string
-            if (typeof entry === 'string') {
-                return { id_item: entry, identifier, name: identifier, rarity: 'legendary' };
-            }
-        }
-
-        // Fall back to the shop merchant inventory (storeContents). Reached when
-        // the account owns no such booster; equipBooster's own
-        // haveBoosterInInventory guard then refuses the equip anyway, so this
-        // serves callers that only want the item's name and rarity.
-        const storeData = getStoredJSON<any>(HHStoredVarPrefixKey + TK.storeContents, null);
-        if (storeData && Array.isArray(storeData[1])) {
-            const shopBooster = storeData[1].find(
-                (b: any) => b.item && b.item.identifier === identifier
-            );
-            if (shopBooster) {
-                const resolved = {
-                    id_item: shopBooster.item.id_item || shopBooster.id_item,
-                    identifier: shopBooster.item.identifier,
-                    name: shopBooster.item.name,
-                    rarity: shopBooster.item.rarity
-                };
-                logHHAuto(`getBoosterByIdentifier: "${identifier}" resolved from storeContents → id_item=${resolved.id_item}, name=${resolved.name}`);
-                return resolved;
-            }
-        }
-
-        // No market data available — do NOT fall back to hardcoded IDs
-        logHHAuto(`getBoosterByIdentifier: No market data for "${identifier}". Visit the market first.`);
-        return null;
+        return isLeagueWithBooster || isSeasonWithBooster || isPantheonWithBooster || isSandalwoodWanted() || isAutoEquipBoosters || isAutoEquipMythicBooster;
     }
 
     static parseEquipSlotConfig(): string[] {
@@ -450,7 +304,7 @@ export class Booster {
 
     /**
      * Short re-check window (seconds) for still-equippable wanted mythics. Kept
-     * above the 10-minute boosterStatus freshness TTL (see hasFreshBoosterStatus)
+     * below the ten minutes the stored list is trusted (areEquippedBoostersTrusted)
      * so a re-check does not force a fresh market visit every time, but far below
      * a normal booster's runtime so free mythic slots are filled promptly
      * instead of waiting for the normal boosters to expire (issue #1781).
@@ -505,11 +359,8 @@ export class Booster {
      * active slots. Schedules the next check based on the longest active booster + random delay.
      */
     static async autoEquipBoosters(): Promise<boolean> {
-        // Debug: dump cached booster inventory data
-        const cachedIdMap = getStoredJSON(HHStoredVarPrefixKey + TK.boosterIdMap, {});
-        const cachedInventory = getStoredJSON(HHStoredVarPrefixKey + TK.haveBooster, {});
-        logHHAuto("Auto-equip: Cached boosterIdMap = " + JSON.stringify(cachedIdMap));
-        logHHAuto("Auto-equip: Cached haveBooster (qty) = " + JSON.stringify(cachedInventory));
+        logHHAuto("Auto-equip: Cached boosterIdMap = " + getStoredValue(HHStoredVarPrefixKey + TK.boosterIdMap));
+        logHHAuto("Auto-equip: Cached haveBooster (qty) = " + getStoredValue(HHStoredVarPrefixKey + TK.haveBooster));
 
         // The normal-slot auto-equip only runs when its own master switch is on.
         // The mythic-slot auto-equip is an independent setting (autoEquipMythicBooster).
@@ -517,7 +368,7 @@ export class Booster {
         const mythicPriorityList = Booster.parseMythicBoosterList();
 
         // Ensure we have booster data from the market before trying to equip
-        if (!Booster.hasBoosterDataFromMarket()) {
+        if (!isBoosterInventoryKnown()) {
             logHHAuto("Auto-equip: No booster data from market. Navigating to market first.");
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
             return true; // Signal busy — the market visit will cache the data, next loop will equip
@@ -526,10 +377,10 @@ export class Booster {
         // Also refresh boosterStatus if it's stale — another browser/tab may have changed
         // the equipped boosters. Without this, getBoostersToEquip() would use stale data
         // and repeatedly try to equip slots that are actually already occupied server-side.
-        if (!Booster.hasFreshBoosterStatus()) {
+        if (!areEquippedBoostersTrusted()) {
             logHHAuto("Auto-equip: boosterStatus is stale or missing. Navigating to market to refresh.");
             gotoPage(ConfigHelper.getHHScriptVars("pagesIDShop"));
-            return true; // Signal busy — market visit will refresh boosterStatus via collectBoostersFromMarket
+            return true; // Signal busy — market visit will refresh boosterStatus via readBoostersFromMarket
         }
 
         // Fill free mythic slots with the boosters from the user's priority
@@ -571,18 +422,18 @@ export class Booster {
         let anyEquipped = mythicEquipped;
         try {
             for (const nextBoosterId of boostersToEquip) {
-                const boosterObj = Booster.getBoosterByIdentifier(nextBoosterId);
+                const boosterObj = findBoosterItem(nextBoosterId);
                 if (!boosterObj) {
                     logHHAuto("Auto-equip: Could not resolve booster " + nextBoosterId + " from market data, skipping.");
                     continue;
                 }
 
-                if (!HeroActions.haveBoosterInInventory(boosterObj.identifier)) {
+                if (!isBoosterOwned(boosterObj.identifier)) {
                     logHHAuto("Auto-equip: " + boosterObj.name + " (" + boosterObj.identifier + ") not in inventory, skipping.");
                     continue;
                 }
 
-                const equipped = await HeroActions.equipBooster(boosterObj);
+                const equipped = await equipBooster(boosterObj);
                 if (equipped) {
                     logHHAuto("Auto-equip: Successfully equipped " + boosterObj.name);
                     anyEquipped = true;
@@ -628,20 +479,6 @@ export class Booster {
         return [...new Set(parsed)];
     }
 
-    /**
-     * True when any of the Sandalwood auto-equip automations is active. Mirrors
-     * the exact activation checks used by needSandalWoodEquipped /
-     * equipeSandalWoodIfNeeded. The Sandalwood automation keeps control of MB1,
-     * so the priority-list auto-equip skips MB1 and keeps one mythic slot free
-     * for Sandalwood while any of these automations is active.
-     */
-    static isSandalwoodAutomationActive(): boolean {
-        const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
-        const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-        return activatedEvent || activatedMythic || activatedLoveRaid;
-    }
-
     /** Identifiers of the currently equipped mythic boosters (defensive against missing item data). */
     static getEquippedMythicIdentifiers(): Set<string> {
         const boosterStatus = readEquippedBoosters();
@@ -661,7 +498,7 @@ export class Booster {
     static getFreeMythicSlots(): number {
         const equipped = Booster.getEquippedMythicIdentifiers();
         let free = Booster.MYTHIC_SLOT_COUNT - readEquippedBoosters().mythic.length;
-        if (Booster.isSandalwoodAutomationActive() && !equipped.has(Booster.SANDALWOOD_IDENTIFIER)) {
+        if (isSandalwoodAutomationActive() && !equipped.has(SANDALWOOD)) {
             free -= 1; // keep one slot free for the Sandalwood automation
         }
         return Math.max(0, free);
@@ -726,13 +563,13 @@ export class Booster {
     static hasEquippableMythicWanted(priorityList: string[]): boolean {
         if (priorityList.length === 0) return false;
         if (Booster.getFreeMythicSlots() <= 0) return false;
-        const sandalwoodActive = Booster.isSandalwoodAutomationActive();
+        const sandalwoodActive = isSandalwoodAutomationActive();
         const equipped = Booster.getEquippedMythicIdentifiers();
         return priorityList.some((id) =>
-            !(sandalwoodActive && id === Booster.SANDALWOOD_IDENTIFIER)
+            !(sandalwoodActive && id === SANDALWOOD)
             && !equipped.has(id)
             && !Booster.isMythicConflictRemembered(id)
-            && HeroActions.haveBoosterInInventory(id));
+            && isBoosterOwned(id));
     }
 
     /**
@@ -751,12 +588,12 @@ export class Booster {
             return false;
         }
 
-        const sandalwoodActive = Booster.isSandalwoodAutomationActive();
+        const sandalwoodActive = isSandalwoodAutomationActive();
         const equippedNow = Booster.getEquippedMythicIdentifiers();
         let free = Booster.getFreeMythicSlots();
 
         if (free <= 0) {
-            const reserved = sandalwoodActive && !equippedNow.has(Booster.SANDALWOOD_IDENTIFIER);
+            const reserved = sandalwoodActive && !equippedNow.has(SANDALWOOD);
             logHHAuto("Auto-equip mythic: no free mythic slot"
                 + (reserved ? " (one slot is reserved for the Sandalwood automation)" : "")
                 + ", leaving equipped boosters untouched.");
@@ -764,7 +601,7 @@ export class Booster {
         }
 
         // Don't fight a recent equip failure.
-        if (Booster.isEquipOnCooldown()) {
+        if (isEquipOnCooldown()) {
             logHHAuto("Auto-equip mythic: equip on cooldown, skipping.");
             return false;
         }
@@ -778,7 +615,7 @@ export class Booster {
                 logHHAuto("Auto-equip mythic: no free slot left for the remaining list entries.");
                 break;
             }
-            if (sandalwoodActive && identifier === Booster.SANDALWOOD_IDENTIFIER) {
+            if (sandalwoodActive && identifier === SANDALWOOD) {
                 logHHAuto("Auto-equip mythic: MB1 is managed by the Sandalwood automation, skipping.");
                 continue;
             }
@@ -790,17 +627,17 @@ export class Booster {
                 logHHAuto("Auto-equip mythic: " + identifier + " conflicts with the current mythic loadout, skipping until the equipped mythics change.");
                 continue;
             }
-            if (!HeroActions.haveBoosterInInventory(identifier)) {
+            if (!isBoosterOwned(identifier)) {
                 logHHAuto("Auto-equip mythic: " + identifier + " not in inventory, skipping.");
                 continue;
             }
-            const boosterObj = Booster.getBoosterByIdentifier(identifier);
+            const boosterObj = findBoosterItem(identifier);
             if (!boosterObj) {
                 logHHAuto("Auto-equip mythic: could not resolve " + identifier + " from market data, skipping.");
                 continue;
             }
 
-            const equipped = await HeroActions.equipBooster(boosterObj);
+            const equipped = await equipBooster(boosterObj);
             if (equipped) {
                 logHHAuto("Auto-equip mythic: successfully equipped " + boosterObj.name);
                 anyEquipped = true;
@@ -887,119 +724,23 @@ export class Booster {
     }
 
     /**
-     * Resolves the Sandalwood Perfume booster object from market data.
-     * Returns null if market data is not available.
-     */
-    static getSandalwoodBooster(): any {
-        return Booster.getBoosterByIdentifier(Booster.SANDALWOOD_IDENTIFIER);
-    }
-
-    static needSandalWoodEquipped(nextTrollChoosen: number, eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any): boolean {
-        const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
-        const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-        logHHAuto(`[SW-DEBUG] needSandalWoodEquipped: troll=${nextTrollChoosen}, activatedEvent=${activatedEvent}, activatedMythic=${activatedMythic}, activatedLoveRaid=${activatedLoveRaid}`);
-        if(!activatedEvent && !activatedMythic && !activatedLoveRaid) {
-            logHHAuto('[SW-DEBUG] needSandalWoodEquipped: no auto-sandalwood activated, skipping');
-            return false;
-        }
-
-        // Don't try to equip if we're on cooldown from a recent failure
-        if (Booster.isEquipOnCooldown()) {
-            logHHAuto("needSandalWoodEquipped: skipping - equip on cooldown");
-            return false;
-        }
-
-        // If no market data cached yet, signal that we need a market visit first.
-        // Troll.ts will navigate to the shop page, which caches booster data.
-        if (!Booster.hasBoosterDataFromMarket()) {
-            logHHAuto("needSandalWoodEquipped: No market data cached. Need market visit to check Sandalwood inventory.");
-            return true;
-        }
-
-        let needForEvent = false, needForMythic = false, needForLoveRaid = false;
-        if (activatedEvent) {
-            needForEvent = Booster.needSandalWoodEvent(nextTrollChoosen);
-        }
-        if (activatedMythic) {
-            if(!eventMythicGirl) {
-                eventMythicGirl = readMythicEventGirl();
-            }
-            needForMythic = Booster.needSandalWoodMythic(nextTrollChoosen, eventMythicGirl);
-
-        }
-        if(activatedLoveRaid) {
-            if(!loveRaid) {
-                loveRaid = chooseRaid() as LoveRaid;
-            }
-            needForLoveRaid = Booster.needSandalWoodLoveRaid(nextTrollChoosen, loveRaid);
-        }
-
-
-        logHHAuto(`[SW-DEBUG] needSandalWoodEquipped: needForEvent=${needForEvent}, needForMythic=${needForMythic}, needForLoveRaid=${needForLoveRaid}`);
-
-        // Drop the Sandalwood entry when it is spent, and equally when it cannot
-        // say how much is left: ownedSandalwoodAndNotEquiped() then reports it as
-        // not equipped and the equip path runs. An entry without a dose count is
-        // what an inventory payload looks like once it has been scraped into
-        // boosterStatus, and leaving it there is what kept the perfume off for
-        // the rest of a session (issue #1874).
-        if (needForEvent || needForMythic || needForLoveRaid) {
-            const dosesRemaining = Booster.getSandalwoodDosesRemaining();
-            const untrustworthy = Booster.hasUntrustworthySandalwoodEntry();
-            logHHAuto(`[SW-DEBUG] needSandalWoodEquipped: proactive depletion check, dosesRemaining=${dosesRemaining}, untrustworthy=${untrustworthy}`);
-            if (untrustworthy || (dosesRemaining !== null && dosesRemaining <= 0)) {
-                logHHAuto(untrustworthy
-                    ? 'needSandalWoodEquipped: Sandalwood entry carries no dose count, dropping it to trigger re-equip'
-                    : 'needSandalWoodEquipped: Sandalwood depleted (0 doses), removing from boosterStatus to trigger re-equip');
-                const boosterStatus = readEquippedBoosters();
-                boosterStatus.mythic = boosterStatus.mythic.filter(b => b.item?.identifier !== 'MB1');
-                storeEquippedBoosters(boosterStatus);
-                // The stored status no longer matches the market: let the next
-                // autoEquipBoosters pass refresh it instead of trusting this one.
-                deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-            }
-        }
-
-        return ((needForEvent || needForMythic || needForLoveRaid) && Booster.ownedSandalwoodAndNotEquiped());
-    }
-
-    static ownedSandalwoodAndNotEquiped(): boolean {
-        const ownedSandalwood = HeroActions.haveBoosterInInventory(Booster.SANDALWOOD_IDENTIFIER);
-        const equipedSandalwood = isBoosterEquipped(Booster.SANDALWOOD_IDENTIFIER);
-        logHHAuto(`[SW-DEBUG] ownedSandalwoodAndNotEquiped: owned=${ownedSandalwood}, equipped=${equipedSandalwood}, result=${ownedSandalwood && !equipedSandalwood}`);
-        return ownedSandalwood && !equipedSandalwood;
-    }
-
-    static isEquipOnCooldown(): boolean {
-        return !checkTimer('nextBoosterEquipTime');
-    }
-
-    static setEquipCooldown(seconds: number = 5 * 60) {
-        setTimer('nextBoosterEquipTime', seconds);
-        logHHAuto(`Booster equip cooldown set for ${seconds} seconds`);
-    }
-
-    /**
      * Doses to assume for a mythic booster whose real count is not in hand.
      *
      * A mythic booster is spent per use, not per hour, and only the market
-     * scrape and the equip response carry the real number. A flat 99 was
-     * written for every one of them, which for Sandalwood is wrong by about a
-     * factor of twenty: getSandalwoodDosesRemaining() then reports a stock the
-     * player does not have, and the depletion check that re-equips at 0 doses
-     * waits ~99 troll fights (issue #1874). The last count seen on an equip is
-     * kept in sandalwoodMaxUsages precisely for this; a fresh perfume is worth
-     * that many doses. Without it the old 99 stands, and the next market visit
-     * corrects it either way.
+     * scrape and the equip response carry the real number. A flat 99 for
+     * Sandalwood is wrong by about a factor of twenty: the check that puts on
+     * a new one at 0 doses then waits ~99 troll fights (issue #1874). The last
+     * count seen on an equip is kept in sandalwoodMaxUsages precisely for
+     * this; a fresh perfume is worth that many doses. Without it the 99
+     * stands, and the next market visit corrects it either way.
      */
     static assumedMythicUsages(identifier: string): number {
-        if (identifier !== Booster.SANDALWOOD_IDENTIFIER) return 99;
+        if (identifier !== SANDALWOOD) return 99;
         const known = Number(getStoredValue(HHStoredVarPrefixKey + TK.sandalwoodMaxUsages));
         return Number.isFinite(known) && known > 0 ? known : 99;
     }
 
-    static markBoosterAsEquippedInStorage(booster: any) {
+    static markBoosterAsEquippedInStorage(booster: BoosterItem) {
         const boosterStatus = readEquippedBoosters();
         const isMythic = booster.rarity === 'mythic' || (booster.identifier && booster.identifier.startsWith('MB'));
 
@@ -1010,12 +751,7 @@ export class Booster {
                     item: booster,
                     usages_remaining: Booster.assumedMythicUsages(booster.identifier)
                 });
-                storeEquippedBoosters(boosterStatus);
-                // Restore the freshness stamp that equipBooster cleared on
-                // success:false. Without this the next autoEquipBoosters
-                // tick still treats the status as stale and navigates to
-                // the shop just to confirm what we already wrote here.
-                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
+                storeConfirmedBoosters(boosterStatus);
                 logHHAuto('Marked ' + booster.name + ' as equipped in storage (server says already equipped)');
             }
         } else {
@@ -1026,31 +762,10 @@ export class Booster {
                     item: booster,
                     endAt: serverNow + 8 * 3600 // Assume 8 hours remaining, refreshed on next market visit
                 });
-                storeEquippedBoosters(boosterStatus);
-                setStoredValue(HHStoredVarPrefixKey+TK.boosterStatusLastUpdate, String(nowMs()));
+                storeConfirmedBoosters(boosterStatus);
                 logHHAuto('Marked ' + booster.name + ' as equipped in storage (server says already equipped)');
             }
         }
-    }
-
-    /**
-     * Returns the user-configured minimum shards threshold for Sandalwood.
-     * When remaining shards fall to this value or below, Sandalwood won't be equipped.
-     * Default 0 = always equip Sandalwood.
-     */
-    static getSandalwoodMinShardsThreshold(): number {
-        return Number(getStoredValue(HHStoredVarPrefixKey + SK.sandalwoodMinShardsThreshold)) || 0;
-    }
-
-    static needSandalWoodEvent(nextTrollChoosen: number, eventGirl: StoredEventGirl = null as any): boolean {
-        if (!eventGirl) {
-            eventGirl = readEventGirl();
-        }
-        if (!eventGirl?.girl_id || eventGirl.is_mythic) return false;
-        const activated = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
-        const correctTrollTargetted = eventGirl.troll_id == nextTrollChoosen;
-        if (Booster.skinPhaseBlocksSandalwood(Number(eventGirl.shards))) return false;
-        return activated && correctTrollTargetted && Booster.shardsLeftWorthSandalwood(Number(eventGirl.shards), 'event');
     }
 
     /**
@@ -1141,175 +856,4 @@ export class Booster {
             logHHAuto('[RAID] girl complete, re-reading the raid page for skins');
         }
     }
-
-    /**
-     * True when the only thing left here is a skin and the user has not asked
-     * for a perfume in that phase (#1843).
-     *
-     * The three per-path Equip Sandalwood switches mean "while winning the
-     * girl", so they do not apply once she is won. plusSkinSandalWood is the
-     * one that governs the skin phase, and it is off by default because a
-     * perfume is a mythic booster.
-     */
-    static skinPhaseBlocksSandalwood(shards: number): boolean {
-        const wantsSkins = getStoredValue(HHStoredVarPrefixKey + SK.plusGirlSkins) === 'true';
-        if (!isSkinPhase(shards, wantsSkins)) return shards >= 100;   // girl done, skins off -> nothing to fight for
-        return getStoredValue(HHStoredVarPrefixKey + SK.plusSkinSandalWood) !== 'true';
-    }
-
-    /**
-     * The "SW min shards" check: is the girl still far enough from 100 to be
-     * worth a perfume?
-     *
-     * The threshold counts the shards the girl is missing, so it only means
-     * something while she is not won. In the skin phase she sits at 100 and
-     * would be 0 shards away, which no threshold lets through -- that kept
-     * the skin-phase Equip Sandalwood switch from ever equipping (#1894).
-     * Whether the skin phase gets a perfume at all is skinPhaseBlocksSandalwood's
-     * call, and the callers ask it first.
-     */
-    static shardsLeftWorthSandalwood(shards: number, path: string): boolean {
-        if (shards >= 100) return true;
-        const remainingShards = 100 - shards;
-        const threshold = Booster.getSandalwoodMinShardsThreshold();
-        if (remainingShards <= threshold) {
-            logHHAuto(`[SW-DEBUG] Not equipping sandalwood for ${path}, only ${remainingShards} shards remaining (threshold: ${threshold})`);
-            return false;
-        }
-        return true;
-    }
-
-    static needSandalWoodMythic(nextTrollChoosen: number, eventMythicGirl: StoredEventGirl = null as any): boolean {
-        const activated = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const correctTrollTargetted = eventMythicGirl.is_mythic === true && eventMythicGirl.troll_id == nextTrollChoosen;
-        // Skin phase: the girl is done and we only keep fighting for her skin.
-        // No fresh perfume unless the user asked for it separately (#1843).
-        if (Booster.skinPhaseBlocksSandalwood(Number(eventMythicGirl.shards))) return false;
-        return activated && correctTrollTargetted && Booster.shardsLeftWorthSandalwood(Number(eventMythicGirl.shards), 'mythic');
-    }
-    static needSandalWoodLoveRaid(nextTrollChoosen: number, loveRaid: LoveRaid = null as any): boolean {
-        if (!loveRaid) return false;
-        const activated = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-        const correctTrollTargetted = loveRaid.girl_to_win && loveRaid.trollId == nextTrollChoosen;
-        if (Booster.skinPhaseBlocksSandalwood(Number(loveRaid.girl_shards))) return false;
-        return activated && correctTrollTargetted && Booster.shardsLeftWorthSandalwood(Number(loveRaid.girl_shards), 'love raid');
-    }
-
-    static async equipeSandalWoodIfNeeded(nextTrollChoosen: number, settingKey: string = SK.plusEventMythicSandalWood): Promise<boolean> {
-        logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: called for troll ${nextTrollChoosen}, settingKey=${settingKey}`);
-        const activatedEvent = getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventSandalWood) === "true";
-        const activatedMythic = getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythicSandalWood) === "true";
-        const activatedLoveRaid = isAnyLoveRaidEnabled() && getStoredValue(HHStoredVarPrefixKey + SK.plusEventLoveRaidSandalWood) === "true";
-        logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: activatedEvent=${activatedEvent}, activatedMythic=${activatedMythic}, activatedLoveRaid=${activatedLoveRaid}`);
-        let eventMythicGirl: StoredEventGirl = null as any, loveRaid: LoveRaid = null as any;
-        let needForEvent = false, needForMythic = false, needForLoveRaid = false;
-        if (activatedEvent) {
-            needForEvent = Booster.needSandalWoodEvent(nextTrollChoosen);
-            if (needForEvent) {
-                settingKey = SK.plusEventSandalWood;
-            }
-        }
-        if (activatedMythic) {
-            if (!eventMythicGirl) {
-                eventMythicGirl = readMythicEventGirl();
-            }
-            needForMythic = Booster.needSandalWoodMythic(nextTrollChoosen, eventMythicGirl);
-            if (needForMythic) {
-                settingKey = SK.plusEventMythicSandalWood;
-            }
-        }
-        if (activatedLoveRaid) {
-            if (!loveRaid) {
-                loveRaid = chooseRaid() as LoveRaid;
-            }
-            needForLoveRaid = Booster.needSandalWoodLoveRaid(nextTrollChoosen, loveRaid);
-            if (needForLoveRaid && !needForMythic && !needForEvent) {
-                settingKey = SK.plusEventLoveRaidSandalWood;
-            }
-        }
-        logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: needForEvent=${needForEvent}, needForMythic=${needForMythic}, needForLoveRaid=${needForLoveRaid}`);
-        try {
-            if (((needForEvent || needForMythic || needForLoveRaid) && Booster.ownedSandalwoodAndNotEquiped())) {
-                // Check cooldown before attempting equip
-                if (Booster.isEquipOnCooldown()) {
-                    logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: on cooldown, skipping equip attempt");
-                    return false;
-                }
-
-                // Resolve Sandalwood booster from market data
-                const sandalwoodBooster = Booster.getSandalwoodBooster();
-                if (!sandalwoodBooster) {
-                    logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: No market data for Sandalwood. Visit the market first.");
-                    return false;
-                }
-
-                // Equip a new one
-                logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: calling HeroActions.equipBooster(Sandalwood)");
-                const equiped: boolean = await HeroActions.equipBooster(sandalwoodBooster);
-                logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: equipBooster returned ${equiped}`);
-                if (!equiped) {
-                    const numberFailure = HeroActions.getSandalWoodEquipFailure();
-                    logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: failure #${numberFailure}`);
-                    if (numberFailure >= 3) {
-                        logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: 3rd failure, deactivating auto sandalwood settingKey=" + settingKey);
-                        setStoredValue(HHStoredVarPrefixKey + settingKey, 'false');
-                    } else {
-                        logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: setting cooldown after failure #" + numberFailure);
-                        // The cooldown is what stops the retry spam. Writing the
-                        // perfume into boosterStatus as if it were on did that
-                        // too, and much harder: isBoosterEquipped('MB1') then
-                        // answered true, so needSandalWoodEquipped() returned
-                        // false from there on and no later attempt was ever
-                        // made -- the counter never reached the third failure
-                        // either (issue #1874). It also stamped
-                        // boosterStatusLastUpdate, which kept the market visit
-                        // that would have corrected the lie from happening.
-                        Booster.setEquipCooldown(5 * 60);
-                    }
-                } else {
-                    logHHAuto("[SW-DEBUG] equipeSandalWoodIfNeeded: success, resetting failure counter");
-                    setStoredValue(HHStoredVarPrefixKey + TK.sandalwoodFailure, 0);
-                }
-                return equiped;
-            } else {
-                logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: conditions not met, no equip needed`);
-            }
-        } catch (error) {
-            logHHAuto(`[SW-DEBUG] equipeSandalWoodIfNeeded: caught error: ${error}`);
-            return Promise.resolve(false);
-        }
-        return Promise.resolve(false);
-    }
-
-    /**
-     * Remaining Sandalwood doses, or null when there is no number to give:
-     * Sandalwood is not tracked as equipped, or its entry carries no usable
-     * count.
-     *
-     * The raw field used to be returned as it stood. An entry without one then
-     * yielded `undefined`, and the caller's `dosesRemaining !== null &&
-     * dosesRemaining <= 0` let it through the first test and failed the second
-     * -- a missing count read as "plenty left" (issue #1874). A count is a
-     * number here or it is null, and null means "ask the market", not "fine".
-     */
-    static getSandalwoodDosesRemaining(): number | null {
-        const boosterStatus = readEquippedBoosters();
-        const sandalwood = boosterStatus.mythic.find(b => b.item?.identifier === 'MB1');
-        if (!sandalwood) return null;
-        const doses = Number(sandalwood.usages_remaining);
-        return Number.isFinite(doses) ? doses : null;
-    }
-
-    /**
-     * True when Sandalwood is tracked as equipped but its entry cannot say how
-     * many doses are left. The entry is then not trustworthy -- it is what an
-     * inventory payload scraped into boosterStatus looks like -- and the
-     * caller drops it so the equip path runs again (issue #1874).
-     */
-    static hasUntrustworthySandalwoodEntry(): boolean {
-        const boosterStatus = readEquippedBoosters();
-        const sandalwood = boosterStatus.mythic.find(b => b.item?.identifier === 'MB1');
-        return !!sandalwood && Booster.getSandalwoodDosesRemaining() === null;
-    }
-
 }

@@ -1,7 +1,6 @@
 import {
     Booster
 } from '../../src/Module/Booster'
-import { HeroActions } from '../../src/Helper/HeroActions'
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 // Declare autoPantheonBoostedOnly and autoSeasonBoostedOnly; HHStoredVars does not import them.
 import '../../src/features/pantheon/state';
@@ -10,8 +9,6 @@ import { Timers, setTimer, checkTimer, clearTimer, getSecondsLeft } from '../../
 import { isBoosterEquipped, readEquippedBoosters } from '../../src/mechanics/equippedBoosters';
 import { safeReload } from '../../src/game/PageNavigationService';
 import { MockHelper } from "../testHelpers/MockHelpers";
-import { EventGirl } from '../../src/game/EventGirl';
-import type { LoveRaid } from '../../src/game/LoveRaid';
 import { chooseRaid } from '../../src/mechanics/loveRaids';
 
 // Booster reloads the page after a mythic conflict whose popup would not
@@ -28,7 +25,7 @@ const safeReloadMock = safeReload as jest.Mock;
 const TEST_GINSENG = {id_item: "316", identifier: "B1", name: "Ginseng root", rarity: "legendary"};
 const TEST_SANDALWOOD = {id_item: "632", identifier: "MB1", name: "Sandalwood perfume", rarity: "mythic"};
 
-/** Sets up boosterIdMap in sessionStorage so getBoosterByIdentifier can resolve boosters */
+/** Sets up boosterIdMap in sessionStorage so findBoosterItem can resolve boosters */
 function setupBoosterIdMap(boosters: any[] = [TEST_GINSENG, TEST_SANDALWOOD]) {
     const map: Record<string, any> = {};
     for (const b of boosters) {
@@ -72,111 +69,6 @@ describe("Booster", function() {
     });
   });
 
-  describe("isEquipOnCooldown", function() {
-    it("no cooldown by default", function() {
-      expect(Booster.isEquipOnCooldown()).toBeFalsy();
-    });
-
-    it("on cooldown after setEquipCooldown", function() {
-      Booster.setEquipCooldown(300);
-      expect(Booster.isEquipOnCooldown()).toBeTruthy();
-    });
-
-    it("not on cooldown after timer expires", function() {
-      // Set timer to 0 seconds (expires immediately)
-      Timers['nextBoosterEquipTime'] = new Date(Date.now() - 1000);
-      expect(Booster.isEquipOnCooldown()).toBeFalsy();
-    });
-  });
-
-  describe("hasBoosterDataFromMarket", function() {
-    it("returns false when no data cached", function() {
-      expect(Booster.hasBoosterDataFromMarket()).toBeFalsy();
-    });
-
-    it("returns true when both boosterIdMap and haveBooster are cached", function() {
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterIdMap", '{}');
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_haveBooster", '{}');
-      expect(Booster.hasBoosterDataFromMarket()).toBeTruthy();
-    });
-
-    it("returns false when only one is cached", function() {
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterIdMap", '{}');
-      expect(Booster.hasBoosterDataFromMarket()).toBeFalsy();
-    });
-  });
-
-  describe("getBoosterByIdentifier", function() {
-    it("returns null when no market data", function() {
-      expect(Booster.getBoosterByIdentifier('B1')).toBeNull();
-    });
-
-    it("resolves from boosterIdMap (new format)", function() {
-      setupBoosterIdMap();
-      const result = Booster.getBoosterByIdentifier('B1');
-      expect(result).toBeDefined();
-      expect(result.identifier).toBe('B1');
-      expect(result.id_item).toBe('316');
-      expect(result.rarity).toBe('legendary');
-    });
-
-    it("resolves mythic from boosterIdMap", function() {
-      setupBoosterIdMap();
-      const result = Booster.getBoosterByIdentifier('MB1');
-      expect(result).toBeDefined();
-      expect(result.identifier).toBe('MB1');
-      expect(result.rarity).toBe('mythic');
-    });
-
-    it("handles old boosterIdMap format (string id_item)", function() {
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterIdMap", JSON.stringify({B1: "316"}));
-      const result = Booster.getBoosterByIdentifier('B1');
-      expect(result).toBeDefined();
-      expect(result.id_item).toBe('316');
-      expect(result.identifier).toBe('B1');
-    });
-
-    /**
-     * An identifier does not name one item. Measured on a live account
-     * 2026-09-10: the account owned a legendary Chlorella ("B3", id_item 318)
-     * while the shop listed its own Chlorella under the same identifier
-     * (id_item 28). Every caller of getBoosterByIdentifier equips, and
-     * HeroActions.equipBooster sends the resolved id as
-     * `market_equip_booster&id_item=<n>` -- a request about an item the account
-     * owns. Resolving from the shop first put the shop's id in that request:
-     * the AJAX never answered (15 s timeout) and nothing was equipped.
-     */
-    describe("two items, one identifier", function() {
-      /** The shop's catalogue entry, as collectBoostersFromMarket stores it. */
-      function setupStoreContents(entries: {id_item: string; identifier: string; name: string; rarity: string}[]) {
-        sessionStorage.setItem(
-          HHStoredVarPrefixKey + "Temp_storeContents",
-          JSON.stringify([[], entries.map(e => ({ item: { ...e } }))]),
-        );
-      }
-
-      it("resolves the item the account owns, not the shop's entry of the same name", function() {
-        setupBoosterIdMap([{id_item: "318", identifier: "B3", name: "Chlorella", rarity: "legendary"}]);
-        setupStoreContents([{id_item: "28", identifier: "B3", name: "Chlorella", rarity: "common"}]);
-
-        const result = Booster.getBoosterByIdentifier('B3');
-
-        expect(result.id_item).toBe('318');
-        expect(result.rarity).toBe('legendary');
-      });
-
-      it("still resolves from the shop for a booster the account does not own", function() {
-        setupBoosterIdMap([{id_item: "318", identifier: "B3", name: "Chlorella", rarity: "legendary"}]);
-        setupStoreContents([{id_item: "7", identifier: "B1", name: "Ginseng root", rarity: "legendary"}]);
-
-        const result = Booster.getBoosterByIdentifier('B1');
-
-        expect(result.id_item).toBe('7');
-        expect(result.name).toBe('Ginseng root');
-      });
-    });
-  });
-
   describe("markBoosterAsEquippedInStorage", function() {
     beforeEach(function() {
       sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[]}));
@@ -198,13 +90,7 @@ describe("Booster", function() {
 
       Booster.markBoosterAsEquippedInStorage(TEST_SANDALWOOD);
 
-      expect(Booster.getSandalwoodDosesRemaining()).toBe(5);
-    });
-
-    it("keeps the 99 for Sandalwood while no dose count has been seen", function() {
-      Booster.markBoosterAsEquippedInStorage(TEST_SANDALWOOD);
-
-      expect(Booster.getSandalwoodDosesRemaining()).toBe(99);
+      expect(readEquippedBoosters().mythic[0].usages_remaining).toBe(5);
     });
 
     it("keeps the 99 for other mythic boosters", function() {
@@ -237,99 +123,6 @@ describe("Booster", function() {
       Booster.markBoosterAsEquippedInStorage(TEST_GINSENG);
       const status = readEquippedBoosters();
       expect(status.normal.length).toBe(1);
-    });
-  });
-
-  // Payload shapes taken from the live market page: an equipped slot carries
-  // id_member_booster_equipped, lifetime, expiration and usages_remaining; an
-  // inventory entry under #player-inventory-booster carries price_buy and none
-  // of those, while wearing the very same `slot ... mythic` classes.
-  describe("collectBoostersFromMarket -- only equipped payloads (issue #1874)", function() {
-    const EQUIPPED_MB1 = {
-      id_member_booster_equipped: 55057495, id_item: 632, id_member: 1,
-      lifetime: 1788611091, expiration: 75945, price_sell: 16500, usages_remaining: 5,
-      item: { id_item: 632, identifier: 'MB1', name: 'Sandalwood perfume', rarity: 'mythic', default_usages: 11 },
-    };
-    const INVENTORY_MB1 = {
-      id_item: 632, id_member: 1, price_buy: 900, price_sell: 16500,
-      item: { id_item: 632, identifier: 'MB1', name: 'Sandalwood perfume', rarity: 'mythic', default_usages: 11 },
-    };
-
-    const renderSlots = (mythic: object[]) => {
-      document.body.innerHTML = '<div id="equiped"><div class="booster"></div></div>';
-      const holder = document.querySelector('#equiped .booster')!;
-      for (const d of mythic) {
-        const el = document.createElement('div');
-        el.className = 'slot size_small slot_market mythic';
-        holder.appendChild(el);
-        $(el).data('d', d);
-      }
-    };
-
-    afterEach(() => { document.body.innerHTML = ''; });
-
-    it("keeps an equipped payload", function() {
-      renderSlots([EQUIPPED_MB1]);
-
-      Booster.collectBoostersFromMarket();
-
-      expect(readEquippedBoosters().mythic.length).toBe(1);
-      expect(Booster.getSandalwoodDosesRemaining()).toBe(5);
-    });
-
-    it("ignores an inventory payload wearing the same classes", function() {
-      renderSlots([INVENTORY_MB1]);
-
-      Booster.collectBoostersFromMarket();
-
-      expect(readEquippedBoosters().mythic).toEqual([]);
-      expect(isBoosterEquipped('MB1')).toBeFalsy();
-    });
-  });
-
-  describe("getSandalwoodDosesRemaining -- a missing count is not a count (issue #1874)", function() {
-    const store = (mythic: object[]) =>
-      sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_boosterStatus", JSON.stringify({ normal: [], mythic }));
-
-    it("returns null when the entry carries no usages_remaining", function() {
-      store([{ item: { identifier: 'MB1' }, price_buy: 900 }]);
-
-      expect(Booster.getSandalwoodDosesRemaining()).toBeNull();
-      expect(Booster.hasUntrustworthySandalwoodEntry()).toBeTruthy();
-    });
-
-    it("returns 0 for a spent perfume, which is a real count", function() {
-      store([{ item: { identifier: 'MB1' }, usages_remaining: 0 }]);
-
-      expect(Booster.getSandalwoodDosesRemaining()).toBe(0);
-      expect(Booster.hasUntrustworthySandalwoodEntry()).toBeFalsy();
-    });
-
-    it("reports nothing untrustworthy when Sandalwood is not tracked at all", function() {
-      store([]);
-
-      expect(Booster.getSandalwoodDosesRemaining()).toBeNull();
-      expect(Booster.hasUntrustworthySandalwoodEntry()).toBeFalsy();
-    });
-  });
-
-  describe("needSandalWoodEquipped", function() {
-    it("returns false when no settings active", function() {
-      expect(Booster.needSandalWoodEquipped(1)).toBeFalsy();
-    });
-
-    it("returns true when sandalwood activated but no market data cached", function() {
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      // No boosterIdMap or haveBooster in sessionStorage
-      expect(Booster.needSandalWoodEquipped(1)).toBeTruthy();
-    });
-
-    it("returns false when on cooldown even without market data", function() {
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      Booster.setEquipCooldown(300);
-      expect(Booster.needSandalWoodEquipped(1)).toBeFalsy();
     });
   });
 
@@ -441,231 +234,6 @@ describe("Booster", function() {
     });
   });
 
-  describe("sandalwood in the skin phase (#1843)", function() {
-    it("is blocked once the girl is complete", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      expect(Booster.skinPhaseBlocksSandalwood(100)).toBe(true);
-    });
-
-    it("is allowed in the skin phase when Equip Sandalwood is switched on", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusSkinSandalWood", 'true');
-      expect(Booster.skinPhaseBlocksSandalwood(100)).toBe(false);
-    });
-
-    it("stays blocked with skins off, whatever the new switch says", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusSkinSandalWood", 'true');
-      expect(Booster.skinPhaseBlocksSandalwood(100)).toBe(true);
-    });
-
-    it("does not interfere while the girl is still incomplete", function() {
-      expect(Booster.skinPhaseBlocksSandalwood(99)).toBe(false);
-    });
-
-    it("stops needSandalWoodMythic from equipping a perfume for a finished girl", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythicSandalWood", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      const girl = { girl_id: 42, troll_id: 7, shards: 100, is_mythic: true, event_id: 'me_1' } as unknown as EventGirl;
-      expect(Booster.needSandalWoodMythic(7, girl)).toBe(false);
-    });
-  });
-
-  describe("sandalwood in the skin phase with its switch on (#1894)", function() {
-    beforeEach(function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusGirlSkins", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusSkinSandalWood", 'true');
-    });
-    afterEach(() => { jest.restoreAllMocks(); });
-
-    const mythicGirl = (shards: number) =>
-      ({ girl_id: 42, troll_id: 7, shards, is_mythic: true, event_id: 'me_1' }) as unknown as EventGirl;
-
-    it.each(['0', '1', '5'])("equips for a finished mythic girl whatever SW min shards says (%s)", function(threshold) {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythicSandalWood", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_sandalwoodMinShardsThreshold", threshold);
-      expect(Booster.needSandalWoodMythic(7, mythicGirl(100))).toBe(true);
-    });
-
-    it("still applies SW min shards while the girl is not won", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythicSandalWood", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_sandalwoodMinShardsThreshold", '1');
-      expect(Booster.needSandalWoodMythic(7, mythicGirl(99))).toBe(false);
-      expect(Booster.needSandalWoodMythic(7, mythicGirl(98))).toBe(true);
-    });
-
-    it("equips for a finished event girl", function() {
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventSandalWood", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_sandalwoodMinShardsThreshold", '1');
-      const girl = { girl_id: 43, troll_id: 3, shards: 100, is_mythic: false, event_id: 'event_1' } as unknown as EventGirl;
-      expect(Booster.needSandalWoodEvent(3, girl)).toBe(true);
-    });
-
-    it("equips for a finished love raid girl", function() {
-      MockHelper.mockSetting('plusLoveRaid', 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventLoveRaidSandalWood", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey + "Setting_sandalwoodMinShardsThreshold", '1');
-      const raid = { id_girl: 22, trollId: 5, girl_shards: 100, girl_to_win: true } as unknown as LoveRaid;
-      expect(Booster.needSandalWoodLoveRaid(5, raid)).toBe(true);
-    });
-  });
-
-  describe("equipeSandalWoodIfNeeded", function() {
-
-    beforeEach(function() {
-      MockHelper.mockDomain();
-      // Fixed mock: hh_ajax(params, successCb, errorCb) must invoke the callback
-      unsafeWindow.shared!.general!.hh_ajax = jest.fn((params: any, successCb: any, errorCb: any) => {
-          const fakeResponse = { success: true };
-          successCb(fakeResponse);
-      });
-      // Have boosters equipped none
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[]}));
-      // Have boosters
-      const boosters = '{"B1":123,"B2":123,"B3":123,"B4":123,"MB1":123,"MB2":123,"MB3":123,"MB4":123}';
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_haveBooster", boosters);
-      sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_sandalwoodFailure", '0');
-      // Set up market data so Sandalwood can be resolved
-      setupBoosterIdMap();
-    });
-
-    function setGirl(mythic:boolean, troll:number, shards:number){
-      const girl = `{"girl_id":666,"troll_id":"${troll}","shards":${shards},"is_mythic":${mythic},"name":"NEXT_GIRL","event_id":"event_666"}`;
-      if (mythic)
-        sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventMythicGirl", girl);
-      else
-        sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventGirl", girl);
-    }
-
-    it("default - no settings active", async function() {
-      const result = await Booster.equipeSandalWoodIfNeeded(1);
-      expect(result).toBeFalsy();
-    });
-
-    it("No all active", async function() {
-      setGirl(true, 99, 55);
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'false');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      const result1 = await Booster.equipeSandalWoodIfNeeded(1);
-      expect(result1).toBeFalsy();
-
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'false');
-      const result2 = await Booster.equipeSandalWoodIfNeeded(1);
-      expect(result2).toBeFalsy();
-    });
-
-    it("Stored mythic girl - wrong troll", async function() {
-      setGirl(true, 99, 55);
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      const result = await Booster.equipeSandalWoodIfNeeded(1);
-      // wrong troll
-      expect(result).toBeFalsy();
-    });
-
-    it("Stored mythic girl - correct troll - success", async function() {
-      setGirl(true, 99, 55);
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      const result = await Booster.equipeSandalWoodIfNeeded(99);
-      expect(result).toBeTruthy();
-      // Failure counter should be reset on success
-      expect(HeroActions.getSandalWoodEquipFailure()).toBe(0);
-    });
-
-    it("No mythic girl", async function() {
-      setGirl(false, 99, 55);
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      const result = await Booster.equipeSandalWoodIfNeeded(99);
-      expect(result).toBeFalsy();
-    });
-
-    it("Ended mythic girl", async function() {
-      setGirl(true, 99, 100);
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-      localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-      const result = await Booster.equipeSandalWoodIfNeeded(99);
-      expect(result).toBeFalsy();
-    });
-
-    describe("Failure equip call", function() {
-
-      beforeEach(function() {
-        // Mock failure case: server returns success:false
-        unsafeWindow.shared!.general!.hh_ajax = jest.fn((params: any, successCb: any, errorCb: any) => {
-            const fakeResponse = { success: false };
-            successCb(fakeResponse);
-        });
-      });
-
-      it("First failure returns false and increments counter", async function() {
-        setGirl(true, 99, 55);
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-        const result = await Booster.equipeSandalWoodIfNeeded(99);
-        expect(result).toBeFalsy();
-        // equipBooster increments to 1, equipeSandalWoodIfNeeded reads 1
-        expect(HeroActions.getSandalWoodEquipFailure()).toBe(1);
-        // Setting should still be active
-        expect(localStorage.getItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood")).toBe('true');
-        // A refused equip must not be recorded as equipped: that answer feeds
-        // needSandalWoodEquipped(), which would then never ask again (#1874).
-        expect(isBoosterEquipped('MB1')).toBeFalsy();
-        // Cooldown should be set
-        expect(Booster.isEquipOnCooldown()).toBeTruthy();
-      });
-
-      it("asks again once the cooldown has passed (issue #1874)", async function() {
-        setGirl(true, 99, 55);
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-
-        await Booster.equipeSandalWoodIfNeeded(99);
-        expect(Booster.needSandalWoodEquipped(99)).toBeFalsy(); // still on cooldown
-
-        clearTimer('nextBoosterEquipTime');
-        expect(Booster.needSandalWoodEquipped(99)).toBeTruthy();
-      });
-
-      it("Third failure deactivates setting", async function() {
-        setGirl(true, 99, 55);
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-        // Pre-set failure counter to 2 (equipBooster will increment to 3)
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_sandalwoodFailure", '2');
-        // Clear the booster status so ownedSandalwoodAndNotEquiped() returns true
-        sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_boosterStatus", JSON.stringify({normal: [], mythic:[]}));
-
-        const result = await Booster.equipeSandalWoodIfNeeded(99);
-        expect(result).toBeFalsy();
-        // equipBooster increments 2->3, then equipeSandalWoodIfNeeded reads 3 -> deactivates
-        expect(HeroActions.getSandalWoodEquipFailure()).toBe(3);
-        expect(localStorage.getItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood")).toBe('false');
-      });
-    });
-
-    describe("Cooldown behavior", function() {
-      it("skips equip when on cooldown", async function() {
-        setGirl(true, 99, 55);
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythic", 'true');
-        localStorage.setItem(HHStoredVarPrefixKey+"Setting_plusEventMythicSandalWood", 'true');
-
-        // Set cooldown
-        Booster.setEquipCooldown(300);
-
-        const result = await Booster.equipeSandalWoodIfNeeded(99);
-        expect(result).toBeFalsy();
-        // hh_ajax should NOT have been called
-        expect(unsafeWindow.shared!.general!.hh_ajax).not.toHaveBeenCalled();
-      });
-    });
-  });
-
   describe("parseMythicBoosterList", function() {
     it("returns empty list by default (off)", function() {
       expect(Booster.parseMythicBoosterList()).toEqual([]);
@@ -706,22 +274,6 @@ describe("Booster", function() {
     });
   });
 
-  describe("isSandalwoodAutomationActive", function() {
-    it("false by default", function() {
-      expect(Booster.isSandalwoodAutomationActive()).toBeFalsy();
-    });
-    it("true when +Mythic Sandalwood active", function() {
-      MockHelper.mockSetting('plusEventMythic', 'true');
-      MockHelper.mockSetting('plusEventMythicSandalWood', 'true');
-      expect(Booster.isSandalwoodAutomationActive()).toBeTruthy();
-    });
-    it("false when only the trigger is on but Sandalwood toggle off", function() {
-      MockHelper.mockSetting('plusEventMythic', 'true');
-      MockHelper.mockSetting('plusEventMythicSandalWood', 'false');
-      expect(Booster.isSandalwoodAutomationActive()).toBeFalsy();
-    });
-  });
-
   describe("autoEquipMythicBoosters", function() {
     // 5 mythic slots, one equipped booster per kind: every listed booster that
     // is owned and not equipped yet goes into a free slot (list order =
@@ -740,7 +292,7 @@ describe("Booster", function() {
           successCb({ success: true });
       });
       unsafeWindow.shared!.general!.hh_ajax = ajaxSpy as (...args: unknown[]) => unknown;
-      // Market data so getBoosterByIdentifier can resolve MB9 / MB2 / MB1
+      // Market data so findBoosterItem can resolve MB9 / MB2 / MB1
       setupBoosterIdMap([TEST_GINSENG, TEST_SANDALWOOD, TEST_SEASON_MASTERY, TEST_ALL_MASTERY]);
       // Inventory holds one MB9
       sessionStorage.setItem(HHStoredVarPrefixKey+"Temp_haveBooster", '{"MB9":1}');
@@ -861,7 +413,6 @@ describe("Booster", function() {
       MockHelper.mockBoosterInventory({ mythic: [] });
       sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_haveBooster", '{"MB1":1,"MB2":1}');
 
-      expect(Booster.isSandalwoodAutomationActive()).toBeFalsy();
       expect(Booster.getFreeMythicSlots()).toBe(5); // no slot held back
 
       const result = await Booster.autoEquipMythicBoosters(['MB1', 'MB2']);
@@ -906,7 +457,7 @@ describe("Booster", function() {
     });
 
     it("skips while the equip cooldown is armed", async function() {
-      Booster.setEquipCooldown(300);
+      setTimer('nextBoosterEquipTime', 300);
       const result = await Booster.autoEquipMythicBoosters(['MB9']);
       expect(result).toBeFalsy();
       expect(ajaxSpy).not.toHaveBeenCalled();
@@ -1187,7 +738,7 @@ describe("Booster", function() {
     });
 
     it("schedules a soon re-check when the wanted mythic is only blocked by the equip cooldown", async function() {
-      Booster.setEquipCooldown(300); // equip on cooldown -> mythic not equipped this cycle
+      setTimer('nextBoosterEquipTime', 300); // equip on cooldown -> mythic not equipped this cycle
       await Booster.autoEquipBoosters();
       expect(scheduleSpy).toHaveBeenCalledWith(true, expect.any(Boolean));
     });
@@ -1199,7 +750,7 @@ describe("Booster", function() {
     });
 
     it("does not shorten when all 5 mythic slots are taken", async function() {
-      Booster.setEquipCooldown(300); // block the equip so only slot accounting decides
+      setTimer('nextBoosterEquipTime', 300); // block the equip so only slot accounting decides
       MockHelper.mockBoosterInventory({ normal: [{ identifier: 'B1', secondsLeft: 3 * 3600 }], mythic: ['MB3', 'MB4', 'MB5', 'MB10', 'MB11'] });
       await Booster.autoEquipBoosters();
       expect(scheduleSpy).toHaveBeenCalledWith(false, expect.any(Boolean));
@@ -1217,7 +768,7 @@ describe("Booster", function() {
     it("shortens under active Sandalwood when a free slot remains for the wanted booster", async function() {
       MockHelper.mockSetting('plusEventMythic', 'true');
       MockHelper.mockSetting('plusEventMythicSandalWood', 'true');
-      Booster.setEquipCooldown(300); // equip blocked this cycle -> MB9 stays wanted
+      setTimer('nextBoosterEquipTime', 300); // equip blocked this cycle -> MB9 stays wanted
       // MB1 equipped by Sandalwood, plenty of free slots left for MB9.
       MockHelper.mockBoosterInventory({ normal: [{ identifier: 'B1', secondsLeft: 3 * 3600 }], mythic: ['MB1'] });
       await Booster.autoEquipBoosters();

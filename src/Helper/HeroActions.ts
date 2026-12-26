@@ -1,25 +1,17 @@
 // HeroActions.ts
 //
-// What changes the hero: buying stat points and equipping boosters. Reading
+// Buying stat points for the hero: a sequential, recursive process (buy one
+// increment, wait for the answer, repeat) that only touches hero data. Reading
 // the hero is in game/HeroHelper.ts.
 //
-// Buying stats is a sequential, recursive process (buy one increment, wait
-// for the answer, repeat) that only touches hero data.
-//
-// The loop is restarted through autoLoopKick: a static import of
-// Service/AutoLoop routed this file through 154 import cycles (ARCH-001).
-//
-// Used by: StartService.ts (stats), Booster.ts (boosters)
-import { addNutakuSession } from "../game/PageNavigationService";
-import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
+// Used by: StartService.ts
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax, watchForRefusal } from "../game/ajax";
+import { getHHAjax } from "../game/ajax";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
-import { ConfigHelper } from '../game/ConfigHelper';
+import { SK } from "../config/StorageKeys";
 import { getHHVars } from "../game/gameVars";
 import { getHero, HeroHelper } from "../game/HeroHelper";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 
@@ -127,120 +119,5 @@ export function doStatUpgrades()
             }
         }
         carac=(carac+1)%3+1;
-    }
-}
-
-export class HeroActions {
-
-    static haveBoosterInInventory(idBooster:string) {
-        const HaveBooster=getStoredJSON<Record<string, any>>(HHStoredVarPrefixKey+TK.haveBooster, {});
-        const boosterOwned = HaveBooster.hasOwnProperty(idBooster) ? Number(HaveBooster[idBooster]) : 0;
-        return boosterOwned > 0
-    }
-
-    static async equipBooster(booster:any):Promise<boolean> {
-        if(!booster) return Promise.resolve(false);
-        if(!HeroActions.haveBoosterInInventory(booster.identifier)) {
-            logHHAuto("Booster " + booster + " not in inventory");
-            return Promise.resolve(false);
-        }
-        let itemId = ConfigHelper.getHHScriptVars("boosterId_" + booster.identifier, false);
-        if (!itemId) {
-            itemId = booster.id_item;
-        }
-        //action=market_equip_booster&id_item=316&type=booster
-        setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
-        logHHAuto("equipBooster: Equip "+booster.name+" (id_item="+itemId+"), setting autoloop to false");
-        const params = {
-            action: "market_equip_booster",
-            id_item: itemId,
-            type: "booster"
-        };
-
-        // sandalwoodFailure counts refused Sandalwood equips, and three of them
-        // switch the user's +Event/+Mythic/+Raid Sandalwood setting off. Every
-        // booster used to count into it, so a mythic-list entry the game
-        // refuses as conflicting could turn off an unrelated setting
-        // (issue #1874).
-        const countsAsSandalwoodFailure = booster.identifier === 'MB1';
-
-        return new Promise((resolve) => {
-            // change referer
-            const currentPath = window.location.href.replace('http://', '').replace('https://', '').replace(window.location.hostname, '');
-            window.history.replaceState(null, '', addNutakuSession('/shop.html') as string);
-
-            // Guard: ensure we resolve exactly once, even if both AJAX callback and timeout fire.
-            let settled = false;
-            let timeoutId: ReturnType<typeof setTimeout> | null = null;
-            let stopRefusalWatch: (() => void) | null = null;
-            const settle = (value: boolean) => {
-                if (settled) return;
-                settled = true;
-                if (timeoutId !== null) clearTimeout(timeoutId);
-                if (stopRefusalWatch !== null) stopRefusalWatch();
-                setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
-                kickAutoLoop(randomInterval(500,800));
-                resolve(value);
-            };
-
-            // Safety timeout in case the AJAX call never invokes either callback
-            // (seen in the wild when the referer swap collides with navigation). Without
-            // this, the promise would hang forever and the autoLoop stays paused.
-            timeoutId = setTimeout(() => {
-                if (settled) return;
-                logHHAuto('equipBooster: AJAX timeout after 15s — resolving with false and invalidating boosterStatus');
-                // Treat a hang as "state unknown": drop the freshness stamp so the next
-                // auto-equip cycle re-reads boosterStatus from the market.
-                deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
-                settle(false);
-            }, 15000);
-
-            // A refused equip never reaches the callbacks below. Without the
-            // watch it would wait out the 15 s timeout with the refusal
-            // already on screen.
-            stopRefusalWatch = watchForRefusal(() => {
-                logHHAuto('equipBooster: the game refused the equip (error popup), resolving with false');
-                deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true);
-                settle(false);
-            });
-
-            getHHAjax()!(params, function(data: any) {
-                logHHAuto(`equipBooster: AJAX success callback, data.success=${data.success}, full response=${JSON.stringify(data)}`);
-                if (data.success) {
-                    logHHAuto('equipBooster: Booster equipped successfully');
-                } else {
-                    logHHAuto('equipBooster: Server returned success:false (may already be equipped)');
-                    // A success:false response means our local boosterStatus is
-                    // out of sync with the server (another browser/tab probably equipped
-                    // boosters while we were paused). Invalidate the freshness timestamp
-                    // so autoEquipBoosters refreshes from the market before retrying.
-                    deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                    if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true); // Increase failure
-                }
-                logHHAuto(`equipBooster: resolving with ${data.success}`);
-                settle(!!data.success);
-            }, function (err: any){
-                logHHAuto('equipBooster: AJAX error callback - ' + err);
-                // Network/server error also implies our cached state may be wrong — invalidate.
-                deleteStoredValue(HHStoredVarPrefixKey + TK.boosterStatusLastUpdate);
-                if (countsAsSandalwoodFailure) HeroActions.getSandalWoodEquipFailure(true); // Increase failure
-                logHHAuto('equipBooster: resolving with false');
-                settle(false);
-            });
-            // change referer
-            window.history.replaceState(null, '', addNutakuSession(currentPath) as string);
-        });
-
-    }
-
-    static getSandalWoodEquipFailure(increase:boolean=false){
-        const numberFailureStr:string = getStoredValue(HHStoredVarPrefixKey+TK.sandalwoodFailure) ?? '0';
-        let numberFailure = numberFailureStr ? Number(numberFailureStr): 0;
-        if(isNaN(numberFailure)) numberFailure = 0;
-        if(increase) numberFailure = numberFailure + 1;
-        setStoredValue(HHStoredVarPrefixKey+TK.sandalwoodFailure, numberFailure);
-        return numberFailure;
     }
 }

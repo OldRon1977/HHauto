@@ -46,7 +46,6 @@ export const SK = {
     useX50FightsAllowNormalEvent: "Setting_useX50FightsAllowNormalEvent",
     minShardsX10: "Setting_minShardsX10",
     minShardsX50: "Setting_minShardsX50",
-    sandalwoodMinShardsThreshold: "Setting_sandalwoodMinShardsThreshold",
     kobanBank: "Setting_kobanBank",
 
     // League
@@ -118,15 +117,11 @@ export const SK = {
 
     // Girl Skins (applies to Events and Raids)
     plusGirlSkins: "Setting_plusGirlSkins",
-    plusSkinSandalWood: "Setting_plusSkinSandalWood",
 
     // Boosters / Events
     plusEvent: "Setting_plusEvent",
     plusEventMythic: "Setting_plusEventMythic",
-    plusEventSandalWood: "Setting_plusEventSandalWood",
-    plusEventMythicSandalWood: "Setting_plusEventMythicSandalWood",
     autoTrollLoveRaidByPassThreshold: "Setting_autoTrollLoveRaidByPassThreshold",
-    plusEventLoveRaidSandalWood: "Setting_plusEventLoveRaidSandalWood",
 
     // Love Raid
     plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
@@ -221,7 +216,6 @@ export const TK = {
     charLevel: "Temp_charLevel",
     heroMaxLevel: "Temp_heroMaxLevel",
     storeContents: "Temp_storeContents",
-    boosterStatusLastUpdate: "Temp_boosterStatusLastUpdate",
     boosterIdMap: "Temp_boosterIdMap",
 
     // Troll
@@ -257,7 +251,6 @@ export const TK = {
     NextSwitch: "Temp_NextSwitch",
 
     // Misc
-    sandalwoodFailure: "Temp_sandalwoodFailure",
     sandalwoodMaxUsages: "Temp_sandalwoodMaxUsages",
     mythicEquipConflicts: "Temp_mythicEquipConflicts",
     unknownPagesList: "Temp_unknownPagesList",

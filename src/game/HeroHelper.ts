@@ -1,8 +1,8 @@
 // HeroHelper.ts
 //
 // Reads the player's hero: id, class, level, money, kobans. The data lives on
-// the game's global `window.shared.Hero`. What changes the hero (stat buys,
-// booster equips) is in Helper/HeroActions.ts.
+// the game's global `window.shared.Hero`. Stat buys are in
+// Helper/HeroActions.ts, booster equips in mechanics/equipBooster.ts.
 //
 // Used by: the fight and shop modules, TeamModule, FeatureGate, HeroActions
 import { defineState } from "../core/state/defineState";
