@@ -22,9 +22,10 @@
 // How it ranks
 // ------------
 // The game exposes its own calculation as `action=team_calculate_caracs`
-// (the edit-team screen fires it on every girl swap). We ask it for each
-// candidate team and get back the authoritative {ego, damage, defense,
-// chance}. Those measured stats are folded into one scalar:
+// (the edit-team screen fires it on every girl swap) and answers with the
+// authoritative {ego, damage, defense, chance}. TeamSelectionPopup asks it for
+// the calibration teams of its team model and scores every candidate on the
+// stats that model gives. The stats are folded into one scalar:
 //
 //   effective = damage * (1 - critChance + critChance * critMultiplier)
 //                      * (1 + sunSynergy)
@@ -35,13 +36,10 @@
 // scored with HHauto's own battle simulator over 101 real league opponents,
 // this scalar ranks Spearman 0.96 against simulated points and picks the
 // true best team; caracs_sum alone ranks 0.85 and picks the 9th best.
-//
-// Everything network-facing is optional: without hh_ajax the caller keeps
-// the caracs_sum winner.
 
 import { getHHVars } from '../game/gameVars';
 import { logHHAuto } from '../core/log/log';
-import { callGame, getHHAjax } from '../game/ajax';
+import { callGame } from '../game/ajax';
 import { ElementType } from './TeamScoringService';
 
 /** Team-side synergy bonus per girl of that element (game payload). */
@@ -72,20 +70,11 @@ const CRIT_CHANCE_CAP = 0.29;
 // A critical hit deals double damage plus the fire (crit damage) synergy.
 const CRIT_BASE_MULTIPLIER = 2;
 
-const MEASURE_DELAY_MS = 350;
-
 export interface TeamCaracs {
     ego: number;
     damage: number;
     defense: number;
     chance: number;
-}
-
-export interface MeasuredTeam<T> {
-    candidate: T;
-    caracs: TeamCaracs;
-    totalPower: number;
-    effectivePower: number;
 }
 
 export type ElementCounts = Partial<Record<ElementType, number>>;
@@ -181,42 +170,5 @@ export class TeamEvaluationService {
                     totalPower: Number(data.total_power) || 0,
                 };
             });
-    }
-
-    /**
-     * Measure every candidate and return them ranked by effective power.
-     * Returns an empty array when the game calculation is unavailable --
-     * the caller then keeps its caracs_sum ranking.
-     */
-    static async rankCandidates<T>(
-        candidates: T[],
-        girlIdsOf: (candidate: T) => number[],
-        elementsOf: (candidate: T) => ElementType[],
-    ): Promise<MeasuredTeam<T>[]> {
-        if (candidates.length === 0 || !getHHAjax()) return [];
-
-        const battleType = TeamEvaluationService.getBattleType();
-        const harem = TeamEvaluationService.getHaremSynergies();
-        const measured: MeasuredTeam<T>[] = [];
-
-        for (const candidate of candidates) {
-            const ids = girlIdsOf(candidate);
-            const result = await TeamEvaluationService.measureTeam(ids, battleType);
-            if (!result) {
-                logHHAuto('TeamEvaluationService: no game calculation for a candidate, keeping stat-sum ranking');
-                return [];
-            }
-            const counts = TeamEvaluationService.countElements(elementsOf(candidate));
-            measured.push({
-                candidate,
-                caracs: result.caracs,
-                totalPower: result.totalPower,
-                effectivePower: TeamEvaluationService.computeEffectivePower(result.caracs, counts, harem),
-            });
-            await new Promise(r => setTimeout(r, MEASURE_DELAY_MS));
-        }
-
-        measured.sort((a, b) => b.effectivePower - a.effectivePower);
-        return measured;
     }
 }

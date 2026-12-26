@@ -10,7 +10,6 @@
 
 import { TeamEvaluationService } from '../../src/Service/TeamEvaluationService';
 import { ElementType } from '../../src/Service/TeamScoringService';
-import { MockHelper } from '../testHelpers/MockHelpers';
 
 // Live harem shares of this account (fully built harem).
 const HAREM: Record<ElementType, number> = {
@@ -42,7 +41,6 @@ function effective(team: typeof STAT_SUM_PICK) {
 afterEach(() => {
     delete (unsafeWindow as any).synergies;
     delete (unsafeWindow as any).battle_type;
-    if (unsafeWindow.shared?.general) delete (unsafeWindow.shared.general as any).hh_ajax;
 });
 
 describe('TeamEvaluationService -- synergy shares', () => {
@@ -119,72 +117,5 @@ describe('TeamEvaluationService -- battle type', () => {
 
     it('falls back to leagues', () => {
         expect(TeamEvaluationService.getBattleType()).toBe('leagues');
-    });
-});
-
-describe('TeamEvaluationService -- ranking candidates', () => {
-
-    interface Candidate { name: string; ids: number[]; elements: ElementType[] }
-
-    const statSum: Candidate = { name: 'statSum', ids: [1, 2, 3, 4, 5, 6, 7], elements: STAT_SUM_PICK.elements };
-    const theme: Candidate = { name: 'theme', ids: [1, 2, 3, 4, 5, 6, 8], elements: THEME_PICK.elements };
-
-    function mockPerTeam(byLastId: Record<number, any>) {
-        if (!unsafeWindow.shared) (unsafeWindow as any).shared = {};
-        if (!unsafeWindow.shared!.general) (unsafeWindow.shared as any).general = {};
-        (unsafeWindow.shared!.general as any).hh_ajax = (params: any, cb: (data: any) => void) => {
-            const last = Number(params.girls[params.girls.length - 1]);
-            cb(byLastId[last]);
-        };
-    }
-
-    it('returns an empty list without hh_ajax so the caller keeps its own order', async () => {
-        const ranked = await TeamEvaluationService.rankCandidates(
-            [statSum, theme], c => c.ids, c => c.elements);
-        expect(ranked).toEqual([]);
-    });
-
-    it('puts the measured strongest team first', async () => {
-        mockPerTeam({
-            7: { success: true, caracs: STAT_SUM_PICK.caracs, total_power: STAT_SUM_PICK.totalPower },
-            8: { success: true, caracs: THEME_PICK.caracs, total_power: THEME_PICK.totalPower },
-        });
-        const ranked = await TeamEvaluationService.rankCandidates(
-            [statSum, theme], c => c.ids, c => c.elements);
-        expect(ranked).toHaveLength(2);
-        expect(ranked[0].candidate.name).toBe('theme');
-        expect(ranked[0].totalPower).toBe(THEME_PICK.totalPower);
-        expect(ranked[0].effectivePower).toBeGreaterThan(ranked[1].effectivePower);
-    });
-
-    it('bails out when one candidate cannot be calculated', async () => {
-        mockPerTeam({
-            7: { success: true, caracs: STAT_SUM_PICK.caracs, total_power: STAT_SUM_PICK.totalPower },
-            8: { success: false },
-        });
-        const ranked = await TeamEvaluationService.rankCandidates(
-            [statSum, theme], c => c.ids, c => c.elements);
-        expect(ranked).toEqual([]);
-    });
-
-    it('bails out when the call throws', async () => {
-        MockHelper.mockAjaxError(new Error('network down'));
-        const ranked = await TeamEvaluationService.rankCandidates(
-            [statSum], c => c.ids, c => c.elements);
-        expect(ranked).toEqual([]);
-    });
-
-    it('sends the girl ids as strings, like the game does', async () => {
-        const seen: any[] = [];
-        if (!unsafeWindow.shared!.general) (unsafeWindow.shared as any).general = {};
-        (unsafeWindow.shared!.general as any).hh_ajax = (params: any, cb: (data: any) => void) => {
-            seen.push(params);
-            cb({ success: true, caracs: STAT_SUM_PICK.caracs, total_power: STAT_SUM_PICK.totalPower });
-        };
-        await TeamEvaluationService.rankCandidates([statSum], c => c.ids, c => c.elements);
-        expect(seen).toHaveLength(1);
-        expect(seen[0].action).toBe('team_calculate_caracs');
-        expect(seen[0].battle_type).toBe('leagues');
-        expect(seen[0].girls).toEqual(['1', '2', '3', '4', '5', '6', '7']);
     });
 });

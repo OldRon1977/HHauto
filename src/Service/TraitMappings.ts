@@ -12,7 +12,7 @@
 // The runtime lookup comes first (covers patches that add new colors), the
 // hardcoded English values from Tom-208's userscript reference after it.
 //
-// Used by: TeamModule.ts, TeamSelectionPopup.ts (the traits under each girl
+// Used by: TeamSelectionPopup.ts (the traits under each girl
 // of a proposed team)
 
 import { readGameTables } from '../game/pageData';

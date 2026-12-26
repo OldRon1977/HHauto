@@ -1,58 +1,46 @@
 import { TeamModule } from "../../src/Module/TeamModule";
 import { availableGirls } from "../testHelpers/TeamData";
 
-describe("TeamModule.getSelectedGirlsId -- I1 regression (return type)", () => {
+describe("TeamModule.getSelectedGirls -- the team selected on the team list", () => {
+    /** The team list with team `index` selected, holding the girls `ids`. */
+    function teamListPage(index: number, ids: number[]) {
+        document.body.innerHTML =
+            "<div id=\"hh_hentai\" page=\"teams\">" +
+            `<div class="team-slot-container selected-team" data-team-index="${index}"></div>` +
+            "</div>";
+        const girls = ids.map(id => ({ id_girl: id, girl: { name: "Girl_" + id } }));
+        unsafeWindow.teams_data = { [index]: { girls, max_team_size: 7 } } as unknown as typeof unsafeWindow.teams_data;
+    }
+    const selectedIds = () => TeamModule.getSelectedGirls().map(girl => girl.id_girl);
+
     afterEach(() => {
         document.body.innerHTML = "";
+        delete (unsafeWindow as any).teams_data;
         localStorage.clear();
         sessionStorage.clear();
     });
 
     it("returns [] (not undefined) when no team is selected", () => {
-        // No .team-slot-container.selected-team in the DOM -> first guard hits.
-        document.body.innerHTML = "<div id=\"hh_hentai\" page=\"edit-team\"></div>";
-        const result = TeamModule.getSelectedGirlsId();
-        // Regression: a bare `return;` yields undefined and the consumer
-        // crashes on `.length`. It must be an empty array.
-        expect(Array.isArray(result)).toBe(true);
-        expect(result).toEqual([]);
-        // Consumers read `.length` right away, so it must not throw.
-        expect(() => result.length).not.toThrow();
-        expect(result.length).toBe(0);
+        // Consumers read `.length` right away, so it must be an array.
+        document.body.innerHTML = "<div id=\"hh_hentai\" page=\"teams\"></div>";
+        expect(TeamModule.getSelectedGirls()).toEqual([]);
     });
 
-    // A team of three carries three girls_ids and three entries in girls, with
-    // no nulls, next to its own max_team_size of 7. The game states capacity
-    // separately from occupancy, so "not seven" is not "unreadable"; it is a
-    // young account. Answering [] there would leave every consumer of this
-    // list, such as the Stuff Team popup, with nothing to act on.
+    // The game states capacity (max_team_size) separately from occupancy, so
+    // "not seven" is not "unreadable"; it is a young account.
     it("returns the girls a team of fewer than seven actually holds", () => {
-        document.body.innerHTML =
-            "<div id=\"hh_hentai\" page=\"edit-team\">" +
-            "<div class=\"team-slot-container selected-team\" data-team-index=\"0\"></div>" +
-            "</div>";
-        unsafeWindow.teams_data = { 0: { girls_ids: [1, 4, 7], max_team_size: 7 } } as unknown as typeof unsafeWindow.teams_data;
-        const result = TeamModule.getSelectedGirlsId();
-        expect(result).toEqual([1, 4, 7]);
+        teamListPage(0, [1, 4, 7]);
+        expect(selectedIds()).toEqual([1, 4, 7]);
     });
 
     it("returns [] for a team with no girls in it", () => {
-        document.body.innerHTML =
-            "<div id=\"hh_hentai\" page=\"edit-team\">" +
-            "<div class=\"team-slot-container selected-team\" data-team-index=\"1\"></div>" +
-            "</div>";
-        unsafeWindow.teams_data = { 1: { girls_ids: [], max_team_size: 7 } } as unknown as typeof unsafeWindow.teams_data;
-        expect(TeamModule.getSelectedGirlsId()).toEqual([]);
+        teamListPage(1, []);
+        expect(TeamModule.getSelectedGirls()).toEqual([]);
     });
 
-    it("returns the 7 girl ids on a valid selected team", () => {
-        document.body.innerHTML =
-            "<div id=\"hh_hentai\" page=\"edit-team\">" +
-            "<div class=\"team-slot-container selected-team\" data-team-index=\"2\"></div>" +
-            "</div>";
-        unsafeWindow.teams_data = { 2: { girls_ids: [11, 22, 33, 44, 55, 66, 77] } } as unknown as typeof unsafeWindow.teams_data;
-        const result = TeamModule.getSelectedGirlsId();
-        expect(result).toEqual([11, 22, 33, 44, 55, 66, 77]);
+    it("returns the seven girls of a full team", () => {
+        teamListPage(2, [11, 22, 33, 44, 55, 66, 77]);
+        expect(selectedIds()).toEqual([11, 22, 33, 44, 55, 66, 77]);
     });
 });
 
@@ -186,111 +174,36 @@ describe('TeamModule -- edit-team workflow (unequip -> pick -> assign -> stuff)'
         expect(TeamModule.getSelectedGirls()).toEqual([]);
     });
 
-    // The full edit_team payload assertion was removed in the spec triage
-    // (2026-08): it named class/action/girls/battle_type against a copy of
-    // the call it asserted. Whether the game accepts that shape is checked
-    // in scripts/live-check. The id_team and incomplete-team branches below
-    // are our own conditions and stay.
+    // No assertion on the full edit_team payload: it would compare the call
+    // with a copy of itself. Whether the game accepts that shape is checked
+    // in scripts/live-check. The branches below are our own conditions.
 
     it('omits id_team when the page has none', () => {
-        editTeamPage([11, 22, 33, 44, 55, 66, 77]);
         const sent: any[] = [];
         if (!unsafeWindow.shared!.general) (unsafeWindow.shared as any).general = {};
         (unsafeWindow.shared!.general as any).hh_ajax = (params: any, cb: (d: any) => void) => {
             sent.push(params); cb({ success: true });
         };
-        TeamModule.saveTeamInPlace();
+        const outcomes: unknown[] = [];
+        TeamModule.saveTeamIds([11, 22, 33, 44, 55, 66, 77], (...outcome) => outcomes.push(outcome));
         expect(sent[0].id_team).toBeUndefined();
         expect(sent[0].battle_type).toBe('leagues');
+        expect(outcomes).toEqual([[true, '']]);
     });
 
-    it('does not save an incomplete team', () => {
-        editTeamPage([11, 22, 33, null, null, null, null]);
-        const sent: any[] = [];
+    it('reports why the game refused a team', () => {
         if (!unsafeWindow.shared!.general) (unsafeWindow.shared as any).general = {};
-        (unsafeWindow.shared!.general as any).hh_ajax = (params: any) => { sent.push(params); };
-        TeamModule.saveTeamInPlace();
-        expect(sent).toHaveLength(0);
-    });
-
-    it('does not throw when hh_ajax is unavailable', () => {
-        editTeamPage([11, 22, 33, 44, 55, 66, 77]);
-        expect(() => TeamModule.saveTeamInPlace()).not.toThrow();
-    });
-});
-
-describe('TeamModule -- collapsible team summary', () => {
-    const KEY = 'HHAuto_Temp_teamInfoCollapsed';
-
-    function teamResult(): any {
-        const girl = (i: number) => ({
-            id_girl: i, name: 'Girl_' + i, element: 'stone', rarity: 'mythic',
-            level: 750, graded: 6, nb_grades: 6, carac1: 1, carac2: 1, carac3: 1,
-        });
-        const girls = [1, 2, 3, 4, 5, 6, 7].map(girl);
-        return {
-            girls, elements: girls.map(g => g.element), statScores: girls.map(() => 1),
-            mainSum: 300000, projectedSum: 300000,
-            leaderTier5: { id: 12, name: 'Shield', priority: 4 },
-            leaderInCluster: true, traitCategory: 'zodiac', traitValue: 'Taurus',
-            tier3Bonus: 0.036, traitMatchCount: 2, activeBlessings: [],
-            poolUsed: 'default-flat', blessedGirlCount: 0, playerClass: 3,
-            mythicAudit: [], slotInfo: [],
-            poolStats: { eligible: 100, ownClass: 40, otherClass: {}, ownClassMythics: 10, ownClassMythicsAtCap: 10, ownClassMythicsBlessed: 2 },
-            currentModeName: 'Current Best',
+        (unsafeWindow.shared!.general as any).hh_ajax = (_params: any, cb: (d: any) => void) => {
+            cb({ success: false, error: 'not allowed' });
         };
-    }
-
-    const render = () => (TeamModule as any).renderTeamInfoPanel(teamResult());
-
-    beforeEach(() => {
-        document.body.innerHTML = '<div id="contains_all"><section></section></div>';
-        localStorage.clear();
-    });
-    afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); });
-
-    it('renders the summary expanded by default, with a clickable header', () => {
-        render();
-        expect(document.querySelectorAll('.hhTeamSynergyInfo').length).toBe(1);
-        expect(document.querySelectorAll('.hhTeamSynergyInfoHeader').length).toBe(1);
-        expect($('.hhTeamSynergyInfoBody').css('display')).not.toBe('none');
+        const outcomes: unknown[] = [];
+        TeamModule.saveTeamIds([11, 22, 33, 44, 55, 66, 77], (...outcome) => outcomes.push(outcome));
+        expect(outcomes).toEqual([[false, 'not allowed']]);
     });
 
-    it('keeps the mode and the stat sum visible in the header', () => {
-        render();
-        const header = document.querySelector('.hhTeamSynergyInfoHeader') as HTMLElement;
-        expect(header.textContent).toContain('Current Best');
-        expect(header.textContent).toContain('300');
-    });
-
-    it('collapses on click and remembers it', () => {
-        render();
-        $('.hhTeamSynergyInfoHeader').trigger('click');
-        expect($('.hhTeamSynergyInfoBody').css('display')).toBe('none');
-        expect(localStorage.getItem(KEY)).toBe('true');
-    });
-
-    it('expands again on a second click and clears the flag', () => {
-        render();
-        $('.hhTeamSynergyInfoHeader').trigger('click');
-        $('.hhTeamSynergyInfoHeader').trigger('click');
-        expect($('.hhTeamSynergyInfoBody').css('display')).toBe('block');
-        expect(localStorage.getItem(KEY)).toBe('false');
-    });
-
-    it('renders collapsed when the stored state says so', () => {
-        localStorage.setItem(KEY, 'true');
-        render();
-        expect($('.hhTeamSynergyInfoBody').css('display')).toBe('none');
-        // The header stays visible so it can be opened again.
-        expect(document.querySelectorAll('.hhTeamSynergyInfoHeader').length).toBe(1);
-    });
-
-    it('does not swallow clicks meant for the buttons underneath', () => {
-        render();
-        const panel = document.querySelector('.hhTeamSynergyInfo') as HTMLElement;
-        const header = document.querySelector('.hhTeamSynergyInfoHeader') as HTMLElement;
-        expect(panel.style.pointerEvents).toBe('none');
-        expect(header.style.pointerEvents).toBe('auto');
+    it('reports a failure when hh_ajax is unavailable', () => {
+        const outcomes: unknown[] = [];
+        TeamModule.saveTeamIds([11, 22, 33, 44, 55, 66, 77], (...outcome) => outcomes.push(outcome));
+        expect(outcomes).toEqual([[false, 'hh_ajax unavailable']]);
     });
 });

@@ -8,8 +8,6 @@
 // and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear,
 // Possibly best gear and Level-up gear (features/gear). The team list
 // (teams.html) gets only the scroll hint; the popup does all of the rest.
-// setTopTeam and assignTopTeam, the team workflow before the popup, have no
-// caller any more.
 //
 // Used by: AutoLoopPageHandlers.ts (team building on the fight pages)
 //
@@ -20,19 +18,16 @@ import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { readTeams } from "../game/pageData";
-import { getStoredValue, setStoredValue } from "../core/storage/storage";
+import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
 import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme';
-import { TeamBuilderService, ScoringMode, TeamResult } from '../Service/TeamBuilderService';
-import { TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { gear } from '../features/gear/feature';
 import { startWorkPause, workPauseControl } from '../Service/WorkPause';
 import type { GirlGearItem } from '../game/girlArmor';
 import type { TeamGearGirl, TeamGearMode } from '../mechanics/teamGearPlan';
-import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamScoringService';
-import { TraitMappings } from '../Service/TraitMappings';
+import { GirlData, ElementType, RarityType } from '../Service/TeamScoringService';
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { callGame, getHHAjax } from "../game/ajax";
@@ -84,13 +79,6 @@ const SCROLLS_UP_TO_TIER_4: Record<string, number> = {
 
 export class TeamModule {
 
-    static resetTeam() {
-        $('#clear-team').trigger('click');
-    }
-    static validateTeam() {
-        $('#validate-team').trigger('click');
-    }
-    
     /**
      * Edit-team page: one button, "Team optimization", which opens the team
      * popup (TeamSelectionPopup). The popup holds everything the former
@@ -471,27 +459,6 @@ export class TeamModule {
         return -1;
     }
 
-    static getSelectedGirlsId(): number[]{
-        const selectedTeam = $('.team-slot-container.selected-team').attr('data-team-index');
-        if (isNaN(Number(selectedTeam))) {
-            logHHAuto('Error: can\'t get selected team index, cancel action');
-            return [];
-        }
-        const girlIds = [...readTeams()![selectedTeam!].girls_ids];
-        // `!= 7` read every team that is not full as unreadable. Measured
-        // 2026-09-09 on a live account: a three-girl team carries
-        // girls_ids [1, 4, 7] and three entries in girls, no nulls, next to
-        // its own max_team_size of 7 -- the game states capacity separately
-        // from occupancy, and the occupancy is the answer this function owes
-        // its callers. An empty team is the only case with nothing to give.
-        if (girlIds.length === 0) {
-            logHHAuto('Error: selected team has no girls, cancel action');
-            return [];
-        }
-        logHHAuto('Selected team: ' + selectedTeam + ', Team members to equip: ' + girlIds.join(', '));
-        return girlIds;
-    }
-
     static getSelectedGirls(): KKTeamGirl[]{
         const selectedTeam = $('.team-slot-container.selected-team').attr('data-team-index');
         // No team list on the page but girls in the hexagons -> edit-team
@@ -506,7 +473,12 @@ export class TeamModule {
             return [];
         }
         const girls = [...readTeams()![selectedTeam!].girls];
-        // Same as getSelectedGirlsId: the team's occupancy, not a fixed seven.
+        // Not `!= 7`: a team that is not full is readable. Measured on a live
+        // account: a three-girl team carries three entries in girls, no
+        // nulls, next to its own max_team_size of 7 -- the game states
+        // capacity separately from occupancy, and the occupancy is the answer
+        // this function owes its callers. An empty team is the only case with
+        // nothing to give.
         if (girls.length === 0) {
             logHHAuto('Error: selected team has no girls, cancel action');
             return [];
@@ -546,7 +518,7 @@ export class TeamModule {
             return { id_girl: id, skill_tiers_info: g.skill_tiers_info, girl: g } as unknown as KKTeamGirl;
         }).filter((g): g is KKTeamGirl => g !== null);
 
-        // Same point as in getSelectedGirlsId: a short hexagon list is a team
+        // Same point as in getSelectedGirls: a short hexagon list is a team
         // that is not full, not a broken read. What does mean a broken read
         // here is an id the hexagons carry that availableGirls does not know,
         // because that girl is dropped by the filter above -- so the two
@@ -560,24 +532,11 @@ export class TeamModule {
     }
 
     /**
-     * Save the team that is currently in the hexagons WITHOUT leaving the
-     * page. The game's own "Validate" button posts the same request and then
-     * navigates back, which would drop the player out of the workflow before
-     * they can hit "Stuff Team". Same payload the game builds in edit_team.js.
-     */
-    static saveTeamInPlace(onDone: (() => void) | null = null) {
-        const girls = TeamModule.getEditTeamGirlIds();
-        if (girls.length < 7) {
-            logHHAuto('Not saving team: only ' + girls.length + ' girls in the hexagons.');
-            return;
-        }
-        TeamModule.saveTeamIds(girls, () => { if (onDone) onDone(); });
-    }
-
-    /**
      * Save a given team (leader first) with the request the game's Validate
-     * button sends. Reports the outcome instead of only logging it: the
-     * Team optimization popup shows it next to the team it applied.
+     * button sends (edit_team.js), WITHOUT leaving the page: Validate itself
+     * navigates back, which would drop the player out of the workflow before
+     * they can hit "Stuff Team". Reports the outcome instead of only logging
+     * it: the Team optimization popup shows it next to the team it applied.
      */
     static saveTeamIds(girls: number[], onDone: (ok: boolean, message: string) => void) {
         const ajax = getHHAjax();
@@ -699,61 +658,10 @@ export class TeamModule {
             }) as TeamGearGirl);
     }
 
-    static assignTopTeam() {
-        setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
-        logHHAuto("setting autoloop to false");
-        function selectFromHaremBest(i: number, best: boolean) {
-            const girlToSelect = best ? i : i + 7;
-            const selectedGirl = $('#contains_all section ' + ConfigHelper.getHHScriptVars("IDpanelEditTeam") + ' .harem-panel .panel-body .topNumber[position="' + girlToSelect + '"]');
-            selectedGirl.click();
-            if ($('.topNumber').length > girlToSelect && i < 7) {
-                setTimeout(function () { assignToTeam(i + 1, best) }, randomInterval(300, 600));
-            }
-            else {
-                if (!best) {
-                    assignToTeam(1, true);
-                }
-                else {
-                    // Save without the game's Validate button: that one
-                    // navigates back to the team list and would end the
-                    // workflow before "3 Stuff Team" can be used.
-                    TeamModule.saveTeamInPlace();
-                }
-            }
-
-        }
-
-        function assignToTeam(i = 1, best = false) {
-            const position = i - 1;
-            const selectedPosition = $('#contains_all section .player-panel .player-team .team-hexagon .team-member-container.selectable[data-team-member-position="' + position + '"]');
-            selectedPosition.click();
-            setTimeout(function () { selectFromHaremBest(i, best) }, randomInterval(300, 600));
-
-        }
-
-        const topNumbers = $('.topNumber')
-        if (topNumbers.length > 0) {
-            TeamModule.resetTeam();
-            setTimeout(function () { assignToTeam(1, true); }, randomInterval(300, 600)); // wait for clear-team UI to settle before assigning
-        }
-    }
-
-    static setTopTeam(sumFormulaType: number) {
-        const availableGirls = getHHVars("availableGirls", false);
-
-        if (availableGirls && Array.isArray(availableGirls) && availableGirls.length > 0) {
-            TeamModule.setTopTeamV2(sumFormulaType as ScoringMode, availableGirls);
-        } else {
-            logHHAuto('availableGirls not found, falling back to legacy team selection');
-            TeamModule.setTopTeamLegacy(sumFormulaType);
-        }
-    }
-
     /**
      * Map one raw availableGirls entry (game DOM/window data) onto the
-     * GirlData interface the team builder consumes. Extracted from
-     * setTopTeamV2 so the mapping is unit-testable in isolation (the rest
-     * of setTopTeamV2 is DOM/UI). Pure: no side effects, no DOM access.
+     * GirlData interface the team builder consumes. Pure: no side effects,
+     * no DOM access.
      *
      * The game flags can_be_blessed / can_be_blessed_pvp4 are mapped to
      * the speaking names can_be_blessed_league / can_be_blessed_labyrinth
@@ -790,539 +698,4 @@ export class TeamModule {
             ...(typeof g.can_be_blessed_pvp4 === 'boolean' ? { can_be_blessed_labyrinth: g.can_be_blessed_pvp4 } : {}),
         }) as GirlData;
     }
-
-    private static setTopTeamV2(mode: ScoringMode, availableGirls: any[]) {
-        const playerLevel = Number(HeroHelper.getLevel());
-        const rawClass = Number(HeroHelper.getClass());
-        const playerClass: PlayerClass = (rawClass === 1 || rawClass === 2 || rawClass === 3) ? rawClass as PlayerClass : 1;
-
-        const girls: GirlData[] = availableGirls.map(g => TeamModule.mapAvailableGirl(g));
-
-        // Candidates for the clicked mode, strongest stat sum first. The
-        // first one is the classic pick; the rest differ mostly in how many
-        // girls of one element they stack, which the stat sum cannot judge.
-        const candidates = TeamBuilderService.buildTeamCandidates(girls, mode, playerLevel, playerClass);
-        // The other mode only needs its winner (mode-diff detection below).
-        const otherMode: ScoringMode = mode === 1 ? 2 : 1;
-        const resultOther = TeamBuilderService.buildTeam(girls, otherMode, playerLevel, playerClass);
-        const result = candidates[0];
-
-        if (!result) {
-            logHHAuto('Not enough girls for team selection v2 (mode ' + mode + '), falling back to legacy');
-            TeamModule.setTopTeamLegacy(mode);
-            return;
-        }
-        const resultMode1 = mode === 1 ? result : resultOther;
-        const resultMode2 = mode === 1 ? resultOther : result;
-
-        // Mode-diff detection: identical top-7 (any order) means the pool
-        // is already maximised and Best Possible cannot improve on Current
-        // Best. We set this flag on BOTH results so the UI can show it
-        // regardless of which mode the user clicked.
-        let modesIdentical = false;
-        if (resultMode1 && resultMode2) {
-            const ids1 = new Set(resultMode1.girls.map(g => g.id_girl));
-            const ids2 = new Set(resultMode2.girls.map(g => g.id_girl));
-            modesIdentical = ids1.size === ids2.size && [...ids1].every(id => ids2.has(id));
-        }
-        result.modesIdentical = modesIdentical;
-
-        // Remember main sum per mode so the info box can show a
-        // mode-vs-mode delta (Current Best vs Best Possible). The
-        // previous-call sum is persisted on the class until reload.
-        const previousMainSumOtherMode = TeamModule.lastMainSum[mode === 1 ? 2 : 1];
-        const previousMainSumSameMode = TeamModule.lastMainSum[mode];
-        TeamModule.lastMainSum[mode] = result.mainSum;
-        // Stash delta context on the result so updateTeamUI can render it.
-        result.previousMainSumSameMode = previousMainSumSameMode;
-        result.previousMainSumOtherMode = previousMainSumOtherMode;
-        result.currentModeName = mode === 1 ? 'Current Best' : 'Best Possible';
-        result.otherModeName = mode === 1 ? 'Best Possible' : 'Current Best';
-
-        // poolStats is built by TeamBuilderService and exposed on the
-        // result. Read it for the info box (no recomputation here).
-
-        // Render the stat-sum pick right away so the click feels immediate,
-        // then let the game calculate the candidates and re-render if a
-        // different one turns out stronger in a fight.
-        //
-        // Mode 2 is deliberately excluded: the game calculates the stats the
-        // girls have TODAY, while "Best Possible" ranks them by what they
-        // will be worth at level 750 with max grades. Measuring those picks
-        // would just throw the under-levelled development targets out and
-        // turn mode 2 into mode 1.
-        TeamModule.applyTeamResult(result, mode);
-        if (mode === 1 && candidates.length > 1) {
-            TeamModule.refineWithGameCalculation(candidates, mode)
-                .catch(err => logHHAuto('Team evaluation failed, keeping stat-sum pick: ' + err));
-        }
-    }
-
-    /**
-     * Ask the game to calculate every candidate team's real stats and field
-     * the one with the highest effective power (see TeamEvaluationService).
-     * Silently keeps the stat-sum pick when the calculation is unavailable.
-     */
-    private static async refineWithGameCalculation(candidates: TeamResult[], mode: ScoringMode): Promise<void> {
-        const statSumPick = candidates[0];
-        const ranked = await TeamEvaluationService.rankCandidates(
-            candidates,
-            c => c.girls.map(g => g.id_girl),
-            c => c.elements,
-        );
-        if (ranked.length === 0) return;
-
-        const winner = ranked[0];
-        const statSumMeasured = ranked.find(r => r.candidate === statSumPick);
-        const changedPick = winner.candidate !== statSumPick;
-
-        logHHAuto(`Team evaluation: ${ranked.length} candidates measured by the game. `
-            + ranked.map(r => {
-                const dist = TeamBuilderService.getElementDistribution(r.candidate)
-                    .map(d => `${d.count}${d.element.charAt(0)}`).join('');
-                return `[${r.candidate.poolUsed}${r.candidate.themeElement ? ':' + r.candidate.themeElement : ''} ${dist}`
-                    + ` power=${Math.round(r.totalPower).toLocaleString()}`
-                    + ` dmg=${Math.round(r.caracs.damage).toLocaleString()}`
-                    + ` ego=${Math.round(r.caracs.ego).toLocaleString()}`
-                    + ` eff=${r.effectivePower.toExponential(3)}]`;
-            }).join(' '));
-
-        if (!changedPick) {
-            logHHAuto('Team evaluation: stat-sum pick is also the strongest in a fight.');
-        } else {
-            const gain = statSumMeasured
-                ? ((winner.effectivePower / statSumMeasured.effectivePower - 1) * 100).toFixed(2)
-                : '?';
-            logHHAuto(`Team evaluation: fielding the ${winner.candidate.themeElement || winner.candidate.poolUsed} candidate instead`
-                + ` (+${gain}% effective power, ${Math.round(winner.totalPower - (statSumMeasured?.totalPower ?? 0)).toLocaleString()} total power).`);
-        }
-
-        // Carry the display context over to the team we actually field.
-        winner.candidate.modesIdentical = statSumPick.modesIdentical;
-        winner.candidate.previousMainSumSameMode = statSumPick.previousMainSumSameMode;
-        winner.candidate.previousMainSumOtherMode = statSumPick.previousMainSumOtherMode;
-        winner.candidate.currentModeName = statSumPick.currentModeName;
-        winner.candidate.otherModeName = statSumPick.otherModeName;
-        winner.candidate.evaluation = {
-            candidatesMeasured: ranked.length,
-            caracs: winner.caracs,
-            effectivePower: winner.effectivePower,
-            statSumPickEffectivePower: statSumMeasured?.effectivePower ?? 0,
-            statSumPickTotalPower: statSumMeasured?.totalPower ?? 0,
-            changedPick,
-        };
-        TeamModule.lastMainSum[mode] = winner.candidate.mainSum;
-        TeamModule.applyTeamResult(winner.candidate, mode);
-    }
-
-    /** Log the picked team and push it into the edit-team UI. */
-    private static applyTeamResult(result: TeamResult, mode: ScoringMode) {
-        const modesIdentical = result.modesIdentical === true;
-        const deckID = result.girls.map(g => g.id_girl);
-        const modeName = mode === 1 ? 'Current Best' : 'Best Possible';
-        const dist = TeamBuilderService.getElementDistribution(result);
-        const distStr = dist.map(d => `${d.count}x ${d.element}`).join(', ');
-
-        // Hand the theme to the gear optimiser: the market page has no team
-        // data, and resonance depends on the theme of the team that is
-        // actually fielded (docs/reference/equipment-resonance.md, section 5 --
-        // team first, items after).
-        const elementCounts: Record<string, number> = {};
-        for (const d of dist) elementCounts[d.element] = d.count;
-        const gearTheme = themeFromElementCounts(elementCounts);
-        fieldedTeamTheme.write(gearTheme);
-        const inClusterStr = result.leaderInCluster ? 'in-cluster' : 'cross-cluster';
-        const identStr = modesIdentical ? ', modes identical' : '';
-        const playerClassNameLog = TeamModule.PLAYER_CLASS_NAME[result.playerClass] || ('class ' + result.playerClass);
-        const mainCaracLabel = result.playerClass === 1 ? 'carac1' : (result.playerClass === 2 ? 'carac2' : 'carac3');
-        const ps = result.poolStats;
-        const psStr = ps ? `pool: ${ps.eligible} eligible, ${ps.ownClass} own-class (${ps.ownClassMythics} M, ${ps.ownClassMythicsAtCap} cap, ${ps.ownClassMythicsBlessed} blessed)` : '';
-        const leaderReasonStr = result.leaderReason ? `, LeaderReason="${result.leaderReason}"` : '';
-        const blessStr = result.activeBlessings.length > 0
-            ? result.activeBlessings.map(b => `${b.kind}=${b.value}+${b.percent}%`).join(', ')
-            : 'none';
-        // Mode 2 = "Best Possible at full development": ProjectedSum is the
-        // headline value because the user picks girls to develop (mainSum
-        // is intentionally lower since some picks are still levelling up).
-        // Mode 1 = "Current Best": mainSum is the headline.
-        const sumLabel = mode === 2
-            ? `ProjSum=${result.projectedSum.toLocaleString()}, MainSum=${result.mainSum.toLocaleString()}`
-            : `MainSum=${result.mainSum.toLocaleString()}, ProjSum=${result.projectedSum.toLocaleString()}`;
-        const fbStr = result.poolUsed === 'fallback' ? `, FALLBACK=${result.fallbackReason || 'short pool'}` : '';
-        logHHAuto(`Team v2 [${modeName}]: Class=${playerClassNameLog} (${mainCaracLabel}), Pool=${result.poolUsed}, ${sumLabel}, Tier3=${(result.tier3Bonus * 100).toFixed(1)}%, Leader=${result.girls[0].name} (${result.leaderTier5.name}, ${result.girls[0].rarity}, ${inClusterStr})${leaderReasonStr}, Trait: ${result.traitCategory}=${result.traitValue} (${result.traitMatchCount}/${result.girls.length}), Elements: ${distStr}, ${psStr}, Blessings: ${blessStr}${fbStr}${identStr}`);
-
-        // Per-slot detail line for diagnosis: tells the issue reporter
-        // exactly which 7 girls were picked, with level/awakening/grades/score
-        // and any active blessing percent. Cross-checks against the game UI
-        // and against the pool stats above.
-        if (result.slotInfo && result.slotInfo.length > 0) {
-            const slotsStr = result.slotInfo.map((s, i) => {
-                const blStr = s.blessingPercents.length > 0 ? ` +${s.blessingPercents.join('/')}%` : '';
-                const tvStr = s.traitValue ? ` tv=${s.traitValue}` : '';
-                const cl = s.inCluster ? '*' : '';
-                return `[${i + 1}${cl}] ${s.name} (${s.rarity}/${s.element} lvl${s.level} aw${s.awakening_level ?? '?'} ${s.graded}/${s.nb_grades}${tvStr}${blStr} score=${Math.round(s.score)})`;
-            }).join(' | ');
-            logHHAuto(`Team v2 [${modeName}] slots: ${slotsStr}`);
-        }
-
-        // UI update: hide non-selected, show + number selected
-        TeamModule.updateTeamUI(deckID, result);
-    }
-
-    private static setTopTeamLegacy(sumFormulaType: number) {
-        const arr = $('div[id_girl]');
-        let numTop = 16;
-        if (numTop > arr.length) numTop = arr.length;
-        const deckID: number[] = [];
-        const deckStat: number[] = [];
-        for (let z = 0; z < numTop; z++) {
-            deckID.push(-1);
-            deckStat.push(-1);
-        }
-        const levelPlayer = Number(HeroHelper.getLevel());
-        for (let i = arr.length - 1; i > -1; i--) {
-            const gID = Number($(arr[i]).attr('id_girl'));
-            const tooltipData = $('.girl_img', $(arr[i])).attr(<string>ConfigHelper.getHHScriptVars('girlToolTipData')) || '';
-            if (tooltipData == '') {
-                logHHAuto('ERROR, no girl information found');
-                return;
-            }
-            const obj = JSON.parse(tooltipData);
-            const tempGrades = obj.graded2;
-            const countTotalGrades = (tempGrades.match(/<g/g) || []).length;
-            const countFreeGrades = (tempGrades.match(/grey/g) || []).length;
-            let currentStat = obj.caracs.carac1 + obj.caracs.carac2 + obj.caracs.carac3;
-            if (sumFormulaType == 1) {
-                currentStat = obj.caracs.carac1 + obj.caracs.carac2 + obj.caracs.carac3;
-            } else if (sumFormulaType == 2) {
-                currentStat = (obj.caracs.carac1 + obj.caracs.carac2 + obj.caracs.carac3) / obj.level * levelPlayer / (1 + 0.3 * (countTotalGrades - countFreeGrades)) * (1 + 0.3 * (countTotalGrades));
-            }
-            let lowNum = 0;
-            let lowStat = deckStat[0];
-            for (let j = 1; j < deckID.length; j++) {
-                if (deckStat[j] < lowStat) {
-                    lowNum = j;
-                    lowStat = deckStat[j];
-                }
-            }
-            if (lowStat < currentStat) {
-                deckID[lowNum] = gID;
-                deckStat[lowNum] = currentStat;
-            }
-        }
-        let tmpID = 0;
-        let tmpStat = 0;
-        for (let i = 0; i < deckStat.length; i++) {
-            for (let j = i; j < deckStat.length; j++) {
-                if (deckStat[j] > deckStat[i]) {
-                    tmpID = deckID[i];
-                    tmpStat = deckStat[i];
-                    deckID[i] = deckID[j];
-                    deckStat[i] = deckStat[j];
-                    deckID[j] = tmpID;
-                    deckStat[j] = tmpStat;
-                }
-            }
-        }
-
-        TeamModule.updateTeamUI(deckID);
-    }
-
-    private static readonly ELEMENT_EMOJI: Record<string, string> = {
-        fire: '🔥', water: '💧', nature: '🌿', stone: '🪨',
-        sun: '☀️', darkness: '🌑', psychic: '🔮', light: '✨',
-    };
-
-    private static readonly TRAIT_EMOJI: Record<string, string> = {
-        eyeColor: '👁', hairColor: '💇', zodiac: '♋', position: '🔄',
-    };
-
-    private static readonly CLASS_NAME: Record<string, string> = {
-        fire: 'Eccentric', water: 'Sensual', nature: 'Exhibitionist', stone: 'Physical',
-        // element_data.flavor, measured 2026-09-11: light is Submissive, psychic Voyeur.
-        sun: 'Playful', darkness: 'Dominatrix', psychic: 'Voyeur', light: 'Submissive',
-    };
-
-    private static readonly PLAYER_CLASS_NAME: Record<number, string> = {
-        1: 'Hardcore',
-        2: 'Charm',
-        3: 'Know-how',
-    };
-
-    /**
-     * Last MainSum per mode, kept in memory so the info box can show
-     * "+X% vs Current Best / Best Possible" when the user clicks the
-     * other mode button. Cleared on page reload.
-     */
-    private static lastMainSum: { [mode: number]: number } = {};
-
-    private static updateTeamUI(deckID: number[], teamResult?: TeamResult) {
-        const arr = $('div[id_girl]');
-        // Remove all existing topNumber elements to prevent stale entries
-        // from a previous team calculation (e.g. Current Best) interfering
-        // with the current one (e.g. Best Possible) during assignTopTeam.
-        $('.topNumber').remove();
-
-        // Always render the AssignTopTeam button first, in its own block.
-        // The button is the user-facing entry point; we never want it to
-        // disappear due to a downstream render error in the info panel.
-        try {
-            TeamModule.ensureAssignTopTeamButton();
-        } catch (err) {
-            logHHAuto('Failed to render AssignTopTeam button: ' + (err as any));
-        }
-
-        for (let i = arr.length - 1; i > -1; i--) {
-            const gID = Number($(arr[i]).attr('id_girl'));
-            if (!deckID.includes(gID)) {
-                arr[i].style.display = "none";
-            } else {
-                arr[i].style.display = "";
-            }
-        }
-        const mainTeamPanel = $(ConfigHelper.getHHScriptVars("IDpanelEditTeam") + ' .change-team-panel .panel-body > .harem-panel-girls');
-        for (let j = 0; j < deckID.length; j++) {
-            const arrSort = $('div[id_girl=' + deckID[j] + ']');
-            if (arrSort.length === 0) continue;
-            let newDiv: HTMLElement;
-            if ($(arrSort[0]).find('.topNumber').length === 0) {
-                newDiv = document.createElement('div');
-                newDiv.className = 'topNumber';
-                arrSort[0].prepend(newDiv);
-            } else {
-                newDiv = $(arrSort[0]).find('.topNumber')[0] as HTMLElement;
-            }
-
-            // Show position label with element emoji and leader skill
-            if (teamResult && j < teamResult.girls.length) {
-                const girl = teamResult.girls[j];
-                const emoji = TeamModule.ELEMENT_EMOJI[girl.element] || '';
-                if (j === 0) {
-                    newDiv.innerText = `${emoji} ★ ${teamResult.leaderTier5.name}`;
-                } else {
-                    newDiv.innerText = `${j + 1} ${emoji}`;
-                }
-            } else {
-                newDiv.innerText = String(j + 1);
-            }
-
-            newDiv.setAttribute('position', String(j + 1));
-            newDiv.setAttribute("ondblclick", "window.location.href='/characters/" + deckID[j] + "'");
-            mainTeamPanel.append(arrSort[0]);
-        }
-
-        // Show team selection info panel (best-effort: errors here MUST NOT
-        // break the AssignTopTeam button which is rendered above).
-        $('.hhTeamSynergyInfo').remove();
-        if (!teamResult) return;
-        try {
-            TeamModule.renderTeamInfoPanel(teamResult);
-        } catch (err) {
-            logHHAuto('Failed to render team info panel: ' + (err as any));
-        }
-    }
-
-    /**
-     * Render (idempotent) the AssignTopTeam button next to the team panel.
-     * Kept in its own method so updateTeamUI can call it before any other
-     * UI work; this way a downstream render error cannot strip the button.
-     */
-    private static ensureAssignTopTeamButton(): void {
-        if (document.getElementById('AssignTopTeam') !== null) return;
-        const tooltip = '<span class="tooltipHHtext">' + getTextForUI('AssignTopTeam', 'tooltip') + '</span>';
-        // Step 2c sits in the workflow column between "pick a team" and
-        // "stuff it", so it inherits the same box as every other step. The
-        // old spot next to the harem panel stays as a fallback for the case
-        // where the column is missing (module order, partial DOM).
-        const slot = $('#hhAssignSlot');
-        if (slot.length > 0) {
-            slot.html('<div class="tooltipHH">' + tooltip
-                + '<label class="myButton" id="AssignTopTeam">2c '
-                + getTextForUI('AssignTopTeam', 'elementText') + '</label></div>');
-        } else {
-            $("#contains_all section " + ConfigHelper.getHHScriptVars('IDpanelEditTeam') + ' .harem-panel .panel-body')
-                .append('<div style="position: absolute;top: 92px;width:100px;z-index:10;margin-left:90px" class="tooltipHH">'
-                    + tooltip + '<label style="font-size:small" class="myButton" id="AssignTopTeam">2c '
-                    + getTextForUI('AssignTopTeam', 'elementText') + '</label></div>');
-        }
-        $('#AssignTopTeam').on('click', TeamModule.assignTopTeam);
-    }
-
-    /**
-     * Build the team-selection info panel. Pure rendering -- no
-     * side effects on the team data itself.
-     */
-    private static renderTeamInfoPanel(teamResult: TeamResult): void {
-        const dist = TeamBuilderService.getElementDistribution(teamResult);
-        const distHtml = dist.map(d => {
-            const className = TeamModule.CLASS_NAME[d.element] || d.element;
-            return `${className} x${d.count}`;
-        }).join(', ');
-
-        const traitEmoji = TeamModule.TRAIT_EMOJI[teamResult.traitCategory] || '';
-        const tier3Pct = (teamResult.tier3Bonus * 100).toFixed(1);
-        const traitResolved = TraitMappings.resolve(teamResult.traitCategory, teamResult.traitValue);
-        const traitDisplay = traitResolved.label;
-
-        // Active blessings the picker considered. Comes straight from
-        // detectActiveBlessings() so it reflects the same data the build
-        // decision used (no name/locale parsing).
-        const activeBlStr = teamResult.activeBlessings.length > 0
-            ? teamResult.activeBlessings.map(b => `${b.kind}=${b.value} (+${b.percent}%, pool ${b.pool_size})`).join(', ')
-            : 'none detected';
-
-        const mainCaracLabel = teamResult.playerClass === 1 ? 'carac1' : (teamResult.playerClass === 2 ? 'carac2' : 'carac3');
-
-        // Pool-stats block: counts of eligible girls + own/cross-class
-        // breakdown. Only kept when something noteworthy needs to surface
-        // (notably: emergency fallback firing because eligible < 7).
-        const poolStats = teamResult.poolStats;
-        let poolNoticeHtml = '';
-        if (poolStats && poolStats.eligible < 7) {
-            poolNoticeHtml = `<div style="color:#fc6; font-size:10px;"><b>Notice:</b> Eligible pool is below 7 girls. Fallback applied -- team is shorter than 7.</div>`;
-        }
-
-        // Mode-vs-mode delta (mainSum vs previous mainSum).
-        const fmtPct = (current: number, prev: number): string => {
-            if (!prev || prev === current) return '';
-            const diff = current - prev;
-            const pct = (diff / prev) * 100;
-            const sign = diff >= 0 ? '+' : '';
-            const colour = diff >= 0 ? '#7f7' : '#f77';
-            return `<span style="color:${colour}; font-size:10px;"> (${sign}${diff.toLocaleString()}, ${sign}${pct.toFixed(1)}%)</span>`;
-        };
-        const prevSame = teamResult.previousMainSumSameMode;
-        const prevOther = teamResult.previousMainSumOtherMode;
-        const currentModeName = teamResult.currentModeName;
-        const otherModeName = teamResult.otherModeName;
-        let mainSumDeltaHtml = '';
-        if (prevSame && prevSame !== teamResult.mainSum && currentModeName) {
-            mainSumDeltaHtml += ' ' + fmtPct(teamResult.mainSum, prevSame) + ` vs previous ${currentModeName}`;
-        }
-        if (prevOther && otherModeName) {
-            mainSumDeltaHtml += ' ' + fmtPct(teamResult.mainSum, prevOther) + ` vs ${otherModeName}`;
-        }
-
-        // Mythic audit: short summary plus the top three excluded
-        // mythics with the reason. No scrollbox, no per-girl wall.
-        const auditEntries = teamResult.mythicAudit || [];
-        const auditInTeam = auditEntries.filter((e: any) => e.status !== 'excluded');
-        const auditExcluded = auditEntries.filter((e: any) => e.status === 'excluded');
-        const auditTotalLine = `${auditEntries.length} mythics in pool: ${auditInTeam.length} in team, ${auditExcluded.length} excluded`;
-        const auditTopExcluded = auditExcluded.slice(0, 3).map((e: any) => {
-            const blStr = e.blessingPercents && e.blessingPercents.length > 0
-                ? ' <span style="color:#9f9;">+' + e.blessingPercents.join('/') + '%</span>'
-                : '';
-            return `&bull; ${e.name} (${e.element}, ${Math.round(e.mainCarac).toLocaleString()}${blStr}): ${e.reason || 'unknown'}`;
-        }).join('<br/>');
-        const auditMoreLine = auditExcluded.length > 3
-            ? `<br/>... and ${auditExcluded.length - 3} more`
-            : '';
-        const auditExcludedHtml = auditExcluded.length > 0
-            ? `<div style="color:#aaa; font-size:10px; margin-top:2px;"><b>Top excluded:</b><br/>${auditTopExcluded}${auditMoreLine}</div>`
-            : '';
-
-        const leaderClassName = TeamModule.CLASS_NAME[teamResult.girls[0].element] || teamResult.girls[0].element;
-
-        // Game-side evaluation: the stats the game itself calculated for the
-        // fielded team, plus what it cost/gained against the pure stat-sum
-        // pick. Absent while the calculation is still running or unavailable.
-        const evalInfo = teamResult.evaluation;
-        let evaluationHtml = '';
-        if (evalInfo) {
-            const effDelta = evalInfo.statSumPickEffectivePower > 0
-                ? ((evalInfo.effectivePower / evalInfo.statSumPickEffectivePower - 1) * 100)
-                : 0;
-            const powerDelta = Math.round(teamResult.mainSum - evalInfo.statSumPickTotalPower);
-            const verdict = evalInfo.changedPick
-                ? `<span style="color:#7f7;">+${effDelta.toFixed(2)}% effective power</span>`
-                  + ` for ${powerDelta.toLocaleString()} total power`
-                  + (teamResult.themeElement ? ` (${teamResult.themeElement} theme)` : '')
-                : 'strongest team is also the highest stat sum';
-            evaluationHtml = `
-            <hr style="border-color:#555; margin:4px 0"/>
-            <div style="color:#ffb827; font-weight:bold;">Game calculation (${evalInfo.candidatesMeasured} candidates)</div>
-            <div><b>Damage:</b> ${Math.round(evalInfo.caracs.damage).toLocaleString()}
-                 &nbsp;<b>Ego:</b> ${Math.round(evalInfo.caracs.ego).toLocaleString()}</div>
-            <div><b>Defense:</b> ${Math.round(evalInfo.caracs.defense).toLocaleString()}
-                 &nbsp;<b>Harmony:</b> ${Math.round(evalInfo.caracs.chance).toLocaleString()}</div>
-            <div style="font-size:10px;">${verdict}</div>
-            <div style="color:#aaa; font-size:10px;">Ranked by expected damage per hit x survivability, including element synergies.</div>`;
-        }
-
-        const fallbackPanel = teamResult.poolUsed === 'fallback' && teamResult.fallbackReason
-            ? `<div style="color:#fc6; font-size:10px; margin-top:4px;"><b>Fallback applied:</b> ${teamResult.fallbackReason}</div>`
-            : '';
-
-        // The panel sits over the workflow buttons, so it folds away. The
-        // state is remembered: "Unequip All" reloads the page, and folding
-        // it again on every pass through the workflow would be tiresome.
-        const collapsed = getStoredValue(HHStoredVarPrefixKey + TK.teamInfoCollapsed) === 'true';
-        const headline = teamResult.currentModeName || 'Team selection';
-
-        const synergyInfo = $(`<div class="hhTeamSynergyInfo" style="
-            position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: 320px; z-index: 10;
-            background: rgba(0,0,0,0.85); color: #fff; padding: 6px 10px;
-            border-radius: 4px; font-size: 11px; line-height: 1.5;
-            pointer-events: none;
-        ">
-            <div class="hhTeamSynergyInfoHeader" style="
-                display:flex; align-items:center; gap:6px; cursor:pointer; pointer-events:auto;
-                color:#ffb827; font-weight:bold; user-select:none;
-            " title="Show/hide the team summary">
-                <span class="hhTeamSynergyCaret">${collapsed ? '&#9654;' : '&#9660;'}</span>
-                <span>${headline}</span>
-                <span style="color:#aaa; font-weight:normal; font-size:10px; margin-left:auto;">
-                    ${Math.round(teamResult.mainSum).toLocaleString()}</span>
-            </div>
-            <div class="hhTeamSynergyInfoBody" style="display:${collapsed ? 'none' : 'block'}">
-            ${poolNoticeHtml}
-
-            <div style="color:#ffb827; font-weight:bold; margin-top:4px;">Active blessings</div>
-            <div style="color:#aaa; font-size:10px;">${activeBlStr}</div>
-            ${fallbackPanel}
-
-            <div style="color:#ffb827; font-weight:bold; margin-top:4px;">Leader (Position 1)</div>
-            <div><b>${teamResult.girls[0].name}</b> (${teamResult.leaderTier5.name} / ${leaderClassName}, ${teamResult.girls[0].rarity})</div>
-            <div style="color:#aaa; font-size:10px;">Strongest blessed Mythic with the highest Tier-5 skill available.</div>
-            ${teamResult.leaderReason ? `<div style="color:#fc6; font-size:10px;"><b>Leader rule fallback:</b> ${teamResult.leaderReason}.</div>` : ''}
-
-            <div style="color:#ffb827; font-weight:bold; margin-top:4px;">Cluster (Positions 2-${teamResult.girls.length})</div>
-            <div><b>Trait optimized:</b> ${traitEmoji} ${teamResult.traitCategory} = "${traitDisplay}" (${teamResult.traitMatchCount}/${teamResult.girls.length} girls match)</div>
-            <div style="color:#aaa; font-size:10px;">Tier 3 gives +stat% per teammate sharing this trait.</div>
-            <div><b>Tier 3 bonus:</b> +${tier3Pct}% total stat boost</div>
-            <div><b>Elements:</b> ${distHtml}</div>
-            ${currentModeName === 'Best Possible' ? `
-            <div><b>Projected Sum (caracs at full development):</b> ${teamResult.projectedSum?.toLocaleString() || 'N/A'}</div>
-            <div style="color:#aaa; font-size:10px;">Mode 2 headline: total stat value when every picked girl is fully awakened (level 750, max grades). Picks may currently be at lower stats; develop them to reach this potential.</div>
-            <div><b>Main Sum now:</b> ${teamResult.mainSum?.toLocaleString() || 'N/A'}${mainSumDeltaHtml}</div>
-            ` : `
-            <div><b>Main Sum (${mainCaracLabel}):</b> ${teamResult.mainSum?.toLocaleString() || 'N/A'}${mainSumDeltaHtml}</div>
-            <div><b>Projected Sum:</b> ${teamResult.projectedSum?.toLocaleString() || 'N/A'} <span style="color:#aaa; font-size:10px;">(if all girls were at level 750 with max grades)</span></div>
-            `}
-
-            ${evaluationHtml}
-
-            <hr style="border-color:#555; margin:4px 0"/>
-            <div style="color:#ffb827; font-weight:bold;">Mythic Audit</div>
-            <div style="color:#aaa; font-size:10px;">${auditTotalLine}</div>
-            ${auditExcludedHtml}
-
-            <hr style="border-color:#555; margin:4px 0"/>
-            <div style="color:#fc6; font-size:10px;"><b>Note:</b> Stats include each girl's equipment. Hit "Unequip All" before building, then "Stuff Team" after applying.</div>
-            <div style="color:#aaa; font-size:10px; margin-top:2px;">Mode 1 (Current Best) uses today's stats, Mode 2 (Best Possible) projects to max level / grades.</div>
-            </div>
-        </div>`);
-
-        synergyInfo.find('.hhTeamSynergyInfoHeader').on('click', function () {
-            const body = synergyInfo.find('.hhTeamSynergyInfoBody');
-            const nowCollapsed = body.css('display') !== 'none';
-            body.css('display', nowCollapsed ? 'none' : 'block');
-            synergyInfo.find('.hhTeamSynergyCaret').html(nowCollapsed ? '&#9654;' : '&#9660;');
-            setStoredValue(HHStoredVarPrefixKey + TK.teamInfoCollapsed, nowCollapsed ? 'true' : 'false');
-        });
-
-        $("#contains_all section").append(synergyInfo);
-    }
-
 }

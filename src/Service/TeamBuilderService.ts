@@ -5,7 +5,6 @@
 // Public surface:
 //   - buildTeam(allGirls, mode, playerLevel, playerClass): TeamResult | null
 //   - buildTeamCandidates(...): the candidates, strongest stat sum first
-//   - getElementDistribution(team): summary helper for the UI panel
 //
 // Picker semantics:
 //   1. Detect Bless 1 and Bless 2 (BlessingService.detectActiveBlessings).
@@ -100,30 +99,6 @@ export interface TeamResult {
     mythicAudit: MythicAuditEntry[];
     slotInfo: TeamSlotInfo[];
     poolStats: PoolStats;
-    // UI-display fields stashed by TeamModule.setTopTeamV2 for the info panel.
-    modesIdentical?: boolean;
-    previousMainSumSameMode?: number;
-    previousMainSumOtherMode?: number;
-    currentModeName?: string;
-    otherModeName?: string;
-    // Filled by TeamModule when the game-side evaluation ranked the
-    // candidates (see TeamEvaluationService).
-    evaluation?: TeamEvaluationInfo;
-}
-
-/** What the game-side evaluation said about the fielded team. */
-interface TeamEvaluationInfo {
-    /** Number of candidate teams the game calculated stats for. */
-    candidatesMeasured: number;
-    /** Measured stats of the winning team. */
-    caracs: { ego: number; damage: number; defense: number; chance: number };
-    effectivePower: number;
-    /** Effective power of the pure stat-sum pick, for the delta display. */
-    statSumPickEffectivePower: number;
-    /** Total power of the pure stat-sum pick. */
-    statSumPickTotalPower: number;
-    /** True when effective power picked a different team than caracs_sum. */
-    changedPick: boolean;
 }
 
 const TEAM_SIZE = 7;
@@ -205,8 +180,8 @@ export class TeamBuilderService {
      *
      * The first entry is exactly what buildTeam returns, so a caller that
      * cannot rank them further just takes it. Callers that CAN rank them --
-     * TeamEvaluationService asks the game to calculate each team's real
-     * stats -- get the alternatives the stat sum alone cannot separate:
+     * TeamSelectionPopup scores each team by its calculated stats --
+     * get the alternatives the stat sum alone cannot separate:
      * teams that trade a little caracs_sum for an element stack (see
      * THEME_SIZES), which measurably wins fights the stat-sum pick loses.
      *
@@ -1045,13 +1020,5 @@ export class TeamBuilderService {
             ownClassMythicsAtCap: ownMythicsAtCap,
             ownClassMythicsBlessed: ownMythicsBlessed,
         };
-    }
-
-    static getElementDistribution(team: TeamResult): Array<{ element: ElementType; count: number }> {
-        const counts = new Map<ElementType, number>();
-        for (const el of team.elements) counts.set(el, (counts.get(el) || 0) + 1);
-        return [...counts.entries()]
-            .map(([element, count]) => ({ element, count }))
-            .sort((a, b) => b.count - a.count);
     }
 }
