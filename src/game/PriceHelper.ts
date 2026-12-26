@@ -8,7 +8,7 @@
 // Handles locale differences by treating commas as decimal separators
 // (common in European localizations).
 //
-// Used by: rewardSlot (amount of a reward), Quest, HaremGirl
+// Used by: rewardSlot (amount of a reward), questPage, HaremGirl
 
 import { NumberHelper } from "../core/NumberHelper";
 

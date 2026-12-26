@@ -77,8 +77,6 @@ const userDefaultsType = stringRecordType;
 
 const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
     isRecord(value) && typeof value.reloadedAt === "number");
-const questEndType = jsonType((value): value is { id_quest: number, current_url: string } =>
-    isRecord(value) && typeof value.id_quest === "number" && typeof value.current_url === "string");
 const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: number } =>
     isRecord(value) && typeof value.blockId === "string" && typeof value.lastRunAt === "number");
 
@@ -124,7 +122,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.autoExpW, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoSideQuest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoQuestThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({
     key: SK.autoSalary, kind: "setting", type: booleanType, default: false,
@@ -326,12 +323,6 @@ defineState({ key: TK.labyrinthDraws, kind: "session", type: objectType });
 // When the labyrinth team editor was reloaded for a disabled Validate
 // (LabyrinthAuto.ts). sessionStorage: it has to survive that reload.
 defineState({ key: TK.labyrinthEditorStuck, kind: "session", type: editorStuckType });
-// The quest id and URL the game reported when the main quests ran out
-// (Quest.ts). sessionStorage, beside the pause timer it belongs to.
-defineState({ key: TK.questEndSeen, kind: "session", type: questEndType });
-// The quest a newly released world starts with, found on its world page
-// (Quest.ts); used until the game's own id_quest catches up.
-defineState({ key: TK.questNextWorld, kind: "cache", type: numberType });
 
 defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
 

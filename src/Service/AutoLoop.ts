@@ -32,7 +32,6 @@ import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { readEnergy } from "../game/HeroHelper";
-import { QuestHelper } from "../Module/Quest";
 import { checkAndClosePopup } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -82,7 +81,7 @@ function CheckSpentPoints()
     }
     if (ConfigHelper.getHHScriptVars('isEnabledQuest',false))
     {
-        newValues['quest']=QuestHelper.getEnergy();
+        newValues['quest']=readEnergy('quest');
     }
     if (ConfigHelper.getHHScriptVars('isEnabledLeagues',false))
     {

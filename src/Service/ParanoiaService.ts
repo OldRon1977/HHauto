@@ -20,7 +20,6 @@ import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
 import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
 import { placeOfPower } from "../features/placeOfPower/feature";
-import { QuestHelper } from "../Module/Quest";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -73,8 +72,8 @@ export class ParanoiaService {
             if (ConfigHelper.getHHScriptVars('isEnabledQuest', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === "true" || (ConfigHelper.getHHScriptVars("isEnabledSideQuest", false) && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === "true"))) {
                 if (!isSpendingBlocked("quest")) {
                     maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.quest.next_refresh_ts'))) / Number(getHHVars('Hero.energies.quest.seconds_per_point')));
-                    currentEnergy = QuestHelper.getEnergy();
-                    maxEnergy = QuestHelper.getEnergyMax();
+                    currentEnergy = readEnergy('quest');
+                    maxEnergy = readEnergyCap('quest');
                     totalPointsEndParanoia = currentEnergy + maxPointsDuringParanoia;
                     //if point refreshed during paranoia would go above max
                     if (totalPointsEndParanoia >= maxEnergy) {

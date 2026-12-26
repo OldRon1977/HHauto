@@ -315,6 +315,18 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`
 | --- | --- |
 | `Setting_collectEventChest` | setting |
 
+## quest
+
+Plays the main quests and the side quests.
+
+Files: `act.ts`, `feature.ts`, `nextQuest.ts`, `pause.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoSideQuest` | setting |
+| `Temp_questEndSeen` | session |
+| `Temp_questNextWorld` | cache |
+
 ## season
 
 Fights in the season and collects its tier rewards.

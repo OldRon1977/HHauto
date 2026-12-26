@@ -10,7 +10,7 @@ import { booleanType, textType } from "../core/state/stateTypes";
 
 /**
  * "none", "battle", or an amount with its unit in front: "$" money, "*" quest
- * energy, "P" fight energy. Module/Quest.ts writes some further words.
+ * energy, "P" fight energy. features/quest/act.ts writes some further words.
  */
 export const questRequirement = defineState({
     key: "Temp_questRequirement", kind: "session", type: textType, default: "none",

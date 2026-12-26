@@ -138,7 +138,7 @@ export const SK = {
 // page, and clear it on the new page once that page shows the work done, not
 // when the action is sent. A flag cleared on the old page is gone before the
 // new page can read it. Examples: Temp_poaManualCollectAll, Temp_lseManualCollectAll,
-// gearReopenArmorTab, questNextWorld (docs/reference/mechanics-catalogue.md,
+// gearReopenArmorTab, Temp_questNextWorld (docs/reference/mechanics-catalogue.md,
 // section 1). Such a key goes to sessionStorage unless it has to outlive the
 // tab.
 export const TK = {
@@ -241,10 +241,6 @@ export const TK = {
     labyrinthDraws: "Temp_labyrinthDraws",
     // The labyrinth team editor was reloaded because Validate stayed disabled (LabyrinthAuto.ts)
     labyrinthEditorStuck: "Temp_labyrinthEditorStuck",
-    // The main quest state at the end of the released quests (Quest.ts)
-    questEndSeen: "Temp_questEndSeen",
-    // The first quest of a newly released world, before the game's id_quest reaches it (Quest.ts)
-    questNextWorld: "Temp_questNextWorld",
 
     // Pipeline scheduler
     pipelineLastRunAt: "Temp_pipelineLastRunAt",

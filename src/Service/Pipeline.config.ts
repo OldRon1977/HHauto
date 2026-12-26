@@ -28,7 +28,8 @@ import { HaremSalary } from "../Module/harem/HaremSalary";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { pachinko } from "../features/pachinko/feature";
-import { QuestHelper } from "../Module/Quest";
+import { NO_MONEY_TIMER, takeQuestStep } from "../features/quest/act";
+import { isMainQuestDue, isSideQuestDue } from "../features/quest/pause";
 import { troll } from "../features/troll/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
@@ -37,6 +38,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
+import { readEnergy } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue, setStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
 import { checkTimer } from "../core/timers/timers";
@@ -538,12 +540,12 @@ function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
   if (req[0] === '$') {
     const needed = Number(req.substr(1));
     if (isNaN(needed)) return null;
-    if (checkTimer(QuestHelper.NO_MONEY_TIMER) && needed < (getHHVars('Hero.currencies.soft_currency') as number)) return null;
+    if (checkTimer(NO_MONEY_TIMER) && needed < (getHHVars('Hero.currencies.soft_currency') as number)) return null;
     return { blocked: true };
   }
   if (req[0] === '*') {
     const needed = Number(req.substr(1));
-    const current = QuestHelper.getEnergy();
+    const current = readEnergy('quest');
     if (needed > current) return { blocked: true };
     const aboveThreshold = Number(current) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold));
     return aboveThreshold || readPlannedSpending('quest') > 0 ? null : { blocked: false };
@@ -552,8 +554,8 @@ function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
     return ctx.currentPower < Number(req.substr(1)) ? { blocked: true } : null;
   }
   if (req === 'none') {
-    if ((QuestHelper.isMainQuestDue() || QuestHelper.isSideQuestDue())
-        && (QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold))
+    if ((isMainQuestDue() || isSideQuestDue())
+        && (readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold))
             || readPlannedSpending('quest') > 0)) return null;
     return { blocked: false };
   }
@@ -563,9 +565,6 @@ function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
 // As with the troll block: an idle answer is kept for the block's minInterval.
 const QUEST_IDLE_RECHECK_MS = 2_000;
 let questIdleUntil = 0;
-
-/** Tests only: forget the cached idle answer. */
-export function _resetQuestIdleCacheForTests(): void { questIdleUntil = 0; }
 
 const handleQuest: HandlerConfig = {
   name: 'handleQuest',
@@ -640,14 +639,14 @@ const handleQuest: HandlerConfig = {
             }
           }
         } else if (questRequirement[0] === '$') {
-          // A step the game refused for money arms QuestHelper.NO_MONEY_TIMER.
+          // A step the game refused for money arms NO_MONEY_TIMER.
           // The balance that let that click through is the reading this check
           // would trust again, so the back-off has to run out first.
-          if (checkTimer(QuestHelper.NO_MONEY_TIMER)
+          if (checkTimer(NO_MONEY_TIMER)
               && Number(questRequirement.substr(1)) < (getHHVars('Hero.currencies.soft_currency') as number)) {
             logHHAuto('Continuing quest, required money obtained.');
             setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-            ctx.busy = QuestHelper.run();
+            ctx.busy = takeQuestStep();
           } else {
             blockPlannedSpending('quest');
             if (isNaN(Number(questRequirement.substr(1)))) {
@@ -660,12 +659,12 @@ const handleQuest: HandlerConfig = {
           routeHomeIfWaitingOnQuest();
         } else if (questRequirement[0] === '*') {
           const energyNeeded = Number(questRequirement.substr(1));
-          const energyCurrent = QuestHelper.getEnergy();
+          const energyCurrent = readEnergy('quest');
           if (energyNeeded <= energyCurrent) {
             if (Number(energyCurrent) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
               logHHAuto('Continuing quest, required energy obtained.');
               setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-              ctx.busy = QuestHelper.run();
+              ctx.busy = takeQuestStep();
             } else {
               ctx.busy = false;
             }
@@ -683,7 +682,7 @@ const handleQuest: HandlerConfig = {
           } else {
             logHHAuto('Battle Power obtained, resuming quest...');
             setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-            ctx.busy = QuestHelper.run();
+            ctx.busy = takeQuestStep();
           }
           routeHomeIfWaitingOnQuest();
         } else if (questRequirement === 'unknownQuestButton') {
@@ -715,7 +714,7 @@ const handleQuest: HandlerConfig = {
           setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
           ctx.busy = false;
         } else if (questRequirement === 'outfit') {
-          // Quest step requires an outfit change (Quest.ts writes the
+          // Quest step requires an outfit change (act.ts writes the
           // 'outfit' marker). Without this branch the marker falls through
           // to the catch-all 'Invalid quest requirement' branch every tick,
           // is never reset, and the bot loops on outfit-gated quests with
@@ -741,9 +740,9 @@ const handleQuest: HandlerConfig = {
         } else if (questRequirement === 'none') {
           // Main and side quests pause apart: the end of one kind does not
           // hold the other (#1909).
-          if (QuestHelper.isMainQuestDue() || QuestHelper.isSideQuestDue()) {
-            if (QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
-              ctx.busy = QuestHelper.run();
+          if (isMainQuestDue() || isSideQuestDue()) {
+            if (readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
+              ctx.busy = takeQuestStep();
             }
           }
           // Idle/home guard: when there is nothing left to do on the quest
@@ -780,7 +779,7 @@ const handlePantheon = fromFeature(pantheon.block);
 
 // The energy the player keeps for the quests is a setting of theirs.
 const handleChampionTicket = fromFeature(champion.blocks.buyTicket, () =>
-  QuestHelper.getEnergy() > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)));
+  readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)));
 
 const handleSeasonCollect = fromFeature(season.blocks.collect);
 
