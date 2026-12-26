@@ -29,7 +29,7 @@ function girl(
 }
 
 const names = (team: GirlData[]) => team.map(g => g.name);
-const build = (girls: GirlData[]) => TeamBuilderService.buildTeam(girls, 1, 0, 1)!;
+const build = (girls: GirlData[]) => TeamBuilderService.buildTeamCandidates(girls)[0];
 
 // Trait-bless week: green hair +40%, red eyes +25%.
 //
@@ -83,28 +83,20 @@ describe('Trait-bless week (green hair +40%, red eyes +25%)', () => {
     let girls: GirlData[];
     beforeEach(() => { girls = traitWeek(); });
 
-    it('takes the flat team of the whole pool and shows the eye colour cluster', () => {
-        const r = build(girls);
-        expect(r.poolUsed).toBe('default-flat');
-        expect(r.traitCategory).toBe('eyeColor');
-        expect(r.traitValue).toBe('0F0');
-    });
-
     it('picks the blessed Mythic Light Shield as leader (Tier-5 priority wins)', () => {
-        const r = build(girls);
-        expect(r.girls[0].name).toBe('light-mythic-green-hair');
-        expect(r.girls[0].element).toBe('light');
-        expect(r.girls[0].rarity).toBe('mythic');
+        const [leader] = build(girls);
+        expect(leader.name).toBe('light-mythic-green-hair');
+        expect(leader.element).toBe('light');
+        expect(leader.rarity).toBe('mythic');
     });
 
     it('fields a fully-blessed team (7/7 carry an active blessing)', () => {
-        const r = build(girls);
-        const blessed = r.girls.filter(g => BlessingService.getEffectiveMultiplier(g) > 1).length;
+        const blessed = build(girls).filter(g => BlessingService.getEffectiveMultiplier(g) > 1).length;
         expect(blessed).toBe(7);
     });
 
     it('fields the seven strongest blessed girls', () => {
-        expect(names(build(girls).girls)).toEqual([
+        expect(names(build(girls))).toEqual([
             'light-mythic-green-hair',
             'psychic-mythic-green-hair',
             'darkness-mythic-green-eyes',
@@ -162,27 +154,18 @@ describe('Element-bless week (stone +40%)', () => {
     let girls: GirlData[];
     beforeEach(() => { girls = elementWeek(); });
 
-    it('builds a Mono-Stone team in the bless1 pool', () => {
-        const r = build(girls);
-        expect(r.poolUsed).toBe('bless1-flat');
-        expect(r.girls.filter(g => g.element === 'stone').length).toBe(7);
+    it('builds a Mono-Stone team', () => {
+        expect(build(girls).filter(g => g.element === 'stone').length).toBe(7);
     });
 
-    it('shows the B\u00e9lier sub-cluster (largest stone zodiac group)', () => {
-        const r = build(girls);
-        expect(r.traitCategory).toBe('zodiac');
-        expect(r.traitValue).toBe(BELIER);
-    });
-
-    it('picks a Stone Mythic Shield as leader (Tier-5 Shield, strongest team)', () => {
-        const r = build(girls);
-        expect(r.girls[0].element).toBe('stone');
-        expect(r.girls[0].rarity).toBe('mythic');
-        expect(r.leaderTier5.name).toBe('Shield');
+    it('picks a Stone Mythic as leader (Tier-5 Shield, strongest team)', () => {
+        const [leader] = build(girls);
+        expect(leader.element).toBe('stone');
+        expect(leader.rarity).toBe('mythic');
     });
 
     it('fields the seven strongest stones instead of filling with B\u00e9lier first', () => {
-        expect(names(build(girls).girls)).toEqual([
+        expect(names(build(girls))).toEqual([
             'stone-mythic-belier',
             'stone-belier-1',
             'stone-lion-1',
@@ -277,22 +260,18 @@ describe('Blond week (blond hair +40%, Balance +20%)', () => {
             beforeEach(() => { girls = buildPool([...c.own, ...blondShared], blondRules); });
 
             it('detects the hairColor=FF0 blessing as bless1', () => {
-                const b1 = build(girls).activeBlessings[0];
+                const b1 = BlessingService.detectActiveBlessings(girls)[0];
                 expect(b1.kind).toBe('hairColor');
                 expect(b1.value).toBe('FF0');
             });
 
-            it('builds an all-blond team (7/7 hairColor=FF0) in mode 1', () => {
-                const blond = build(girls).girls.filter(g => g.hairColor === 'FF0').length;
+            it('builds an all-blond team (7/7 hairColor=FF0)', () => {
+                const blond = build(girls).filter(g => g.hairColor === 'FF0').length;
                 expect(blond).toBe(7);
             });
 
-            it('uses a bless1-derived pool, not the default pool', () => {
-                expect(['bless1', 'bless1-flat']).toContain(build(girls).poolUsed);
-            });
-
             it('fields the Mythic Shield and the six strongest blond girls', () => {
-                expect(names(build(girls).girls)).toEqual(blondTeam(c.leader));
+                expect(names(build(girls))).toEqual(blondTeam(c.leader));
             });
         });
     }

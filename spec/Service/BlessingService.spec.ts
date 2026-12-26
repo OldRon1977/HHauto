@@ -91,19 +91,6 @@ describe('BlessingService.getEffectiveMultiplier -- context split', () => {
     });
 });
 
-describe('BlessingService.getActivePercents -- context split', () => {
-
-    it('returns the context-specific percent list', () => {
-        const g = leagueBlessed([40], [40, 25]);
-        expect(BlessingService.getActivePercents(g)).toEqual([40]);
-        expect(BlessingService.getActivePercents(g, 'labyrinth')).toEqual([40, 25]);
-    });
-
-    it('returns [] for a Role-only girl in league context', () => {
-        expect(BlessingService.getActivePercents(roleOnly([25]))).toEqual([]);
-    });
-});
-
 describe('BlessingService.detectActiveBlessings -- context split', () => {
 
     // Pool with hair Dark blond +40% and position Column (here: "3") +25%
@@ -230,7 +217,6 @@ describe('BlessingService -- one whole girl per case', () => {
 
     it('leaves the Role-only girl unblessed for the league and blessed in the labyrinth', () => {
         expect(BlessingService.getEffectiveMultiplier(roleOnly, 'league')).toBeCloseTo(1);
-        expect(BlessingService.getActivePercents(roleOnly, 'league')).toEqual([]);
         // 1 * 1.25 = 1.25
         expect(BlessingService.getEffectiveMultiplier(roleOnly, 'labyrinth')).toBeCloseTo(1.25);
     });

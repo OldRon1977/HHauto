@@ -1,21 +1,19 @@
 // TeamScoringService.ts -- Pure scoring helpers for the Spec-driven team builder.
 //
 // Public surface:
-//   - Types:    ElementType, RarityType, TraitCategory, PlayerClass, GirlData,
-//               Tier5Skill
-//   - Scoring:  caracsSum (raw), scoreCurrentBest (mode 1), scoreBestPossible
-//               (mode 2 -- projected to level 750 + max grades)
+//   - Types:    ElementType, RarityType, TraitCategory, GirlData, Tier5Skill
+//   - Scoring:  caracsSum
 //   - Filters:  filterEligible (Mythic + Legendary 5*)
-//   - Tier-3 :  getTier3Category, getTraitValue, calculateTier3TeamBonus
+//   - Tier-3 :  getTier3Category, getTraitValue
 //   - Tier-5 :  getTier5Skill
 //   - Element:  getElementPowerCoeff
 //
 // The rules these helpers encode -- rarity filter, Tier-3 trait chain, Tier-5
 // leader priority, element coefficients -- are written out in the CHANGELOG.
 
-import type { ElementType, PlayerClass } from "../game/types/FighterTypes";
+import type { ElementType } from "../game/types/FighterTypes";
 
-export type { ElementType, PlayerClass };
+export type { ElementType };
 export type RarityType =
     | 'starting' | 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
 export type TraitCategory = 'eyeColor' | 'hairColor' | 'zodiac' | 'position';
@@ -94,13 +92,6 @@ const ELEMENT_POWER_COEFF: Record<ElementType, number> = {
     sun:      1.00,   // Joueuse
 };
 
-// Tier-3 bonus per matching teammate.
-const TIER3_BONUS_MYTHIC = 0.01;
-const TIER3_BONUS_LEGENDARY = 0.008;
-
-// Spec step 0: 'Best Possible' projects every girl to the awakening cap.
-const PROJECTION_LEVEL_CAP = 750;
-
 export class TeamScoringService {
 
     /**
@@ -119,46 +110,12 @@ export class TeamScoringService {
     }
 
     /**
-     * Spec step 0, mode 1. caracs_sum = carac1 + carac2 + carac3.
-     * Player class is irrelevant for ranking (Mythic/Legendary 5* differ
-     * uniformly across all three caracs).
-     */
-    static scoreCurrentBest(girl: GirlData, _playerClass?: PlayerClass): number {
-        return TeamScoringService.caracsSum(girl);
-    }
-
-    /**
-     * Spec step 0, mode 2. Projects caracs_sum to level 750 + max grades.
-     *
-     *   projected = current * (750 / level) * (1 + 0.3 * nb_grades) / (1 + 0.3 * graded)
-     *
-     * For fully developed girls (level 750, graded == nb_grades), projected == current.
-     */
-    static scoreBestPossible(girl: GirlData, _playerClass?: PlayerClass): number {
-        const current = TeamScoringService.caracsSum(girl);
-        // Clamp the level into [1, PROJECTION_LEVEL_CAP]. 750 is the hard
-        // girl cap (a girl can be developed to 750 regardless of player
-        // level), so level > 750 should not occur; the guard is pure
-        // game-drift defence -- without it a drifted level > 750 would
-        // make the factor < 1 and wrongly devalue a fully-developed girl.
-        const level = Math.min(Math.max(girl.level || 1, 1), PROJECTION_LEVEL_CAP);
-        const currentGrades = girl.graded || 0;
-        const maxGrades = girl.nb_grades || 0;
-        return current
-             * (PROJECTION_LEVEL_CAP / level)
-             * (1 + 0.3 * maxGrades)
-             / (1 + 0.3 * currentGrades);
-    }
-
-    /**
      * Spec eligible-pool filter: Mythic + Legendary 5*.
      *
      * Cross-class girls are kept; the leader rule does not consider player
      * class as a tiebreaker.
-     *
-     * playerClass is ignored; kept in the signature for backwards compat.
      */
-    static filterEligible(girls: GirlData[], _playerClass?: PlayerClass): GirlData[] {
+    static filterEligible(girls: GirlData[]): GirlData[] {
         return girls.filter(g => {
             if (g.rarity === 'mythic') return true;
             if (g.rarity === 'legendary') return (g.nb_grades || 0) >= 5;
@@ -195,28 +152,5 @@ export class TeamScoringService {
      */
     static getElementPowerCoeff(element: ElementType): number {
         return ELEMENT_POWER_COEFF[element] ?? 1.0;
-    }
-
-    /**
-     * Total Tier-3 bonus for a built team. Each girl scans her teammates;
-     * matches inside the same element-pair trait category yield 1.0%
-     * (Mythic) or 0.8% (Legendary).
-     */
-    static calculateTier3TeamBonus(team: GirlData[]): number {
-        let totalBonus = 0;
-        for (const girl of team) {
-            const cat = ELEMENT_TO_TIER3_CATEGORY[girl.element];
-            const value = TeamScoringService.getTraitValue(girl);
-            if (!value) continue;
-            let matches = 0;
-            for (const other of team) {
-                if (other.id_girl === girl.id_girl) continue;
-                if (ELEMENT_TO_TIER3_CATEGORY[other.element] !== cat) continue;
-                if (TeamScoringService.getTraitValue(other) === value) matches++;
-            }
-            const bonus = girl.rarity === 'mythic' ? TIER3_BONUS_MYTHIC : TIER3_BONUS_LEGENDARY;
-            totalBonus += matches * bonus;
-        }
-        return totalBonus;
     }
 }

@@ -137,18 +137,6 @@ export class BlessingService {
         return mult;
     }
 
-    /**
-     * List the blessing percentages currently active on this girl for
-     * the given context, in the order the game returned them. Useful for
-     * UI annotations like '(+25% blessing)' or '(+40%, +25% blessing)'.
-     */
-    static getActivePercents(
-        girl: { blessing_bonuses?: any; blessingBonuses?: any },
-        context: BlessingContext = 'league',
-    ): number[] {
-        return BlessingService.getContextPercentList(girl, context);
-    }
-
     private static parseTraits(response: any): string[] {
         const traits: string[] = [];
         const active = response.active;

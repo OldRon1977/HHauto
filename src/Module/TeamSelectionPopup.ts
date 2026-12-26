@@ -12,8 +12,8 @@
 //     girls.
 //
 // Each group comes twice: the best team now, and the "possibly best" one --
-// every girl projected to full development (level 750, every grade), the
-// projection of "Best Possible" (TeamScoringService.scoreBestPossible).
+// every girl projected to full development (level 750, every grade;
+// BaseStatsService.baseCaracs).
 //
 // Every rubric can be applied. It saves into the team slot whose edit page
 // is open: players who keep more than one team set next week's or a
@@ -82,7 +82,6 @@
 // Used by: TeamModule.ts
 
 import { getHHVars } from '../game/gameVars';
-import { HeroHelper } from '../game/HeroHelper';
 import { getTextForUI } from '../Helper/LanguageHelper';
 import { readGameTables } from '../game/pageData';
 import type { GameTables } from '../game/types/GameTables';
@@ -93,7 +92,7 @@ import { SkillHorizon, SkillModelService } from '../Service/SkillModelService';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { TeamBuilderService } from '../Service/TeamBuilderService';
 import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
-import { GirlData, PlayerClass, TeamScoringService } from '../Service/TeamScoringService';
+import { GirlData, TeamScoringService } from '../Service/TeamScoringService';
 import { TraitMappings } from '../Service/TraitMappings';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
@@ -377,11 +376,6 @@ export class TeamSelectionPopup {
         $('#hhTsOut' + id).html(html);
     }
 
-    private static playerClass(): PlayerClass {
-        const rawClass = Number(HeroHelper.getClass());
-        return (rawClass === 1 || rawClass === 2 || rawClass === 3) ? rawClass as PlayerClass : 1;
-    }
-
     /**
      * Fit the team model once per page: the game calculates a few teams of
      * girls without gear (TeamSelectionService.calibrationTeams), and without
@@ -466,14 +460,12 @@ export class TeamSelectionPopup {
 
     /** The builder's candidates plus single swaps around the stat-sum pick. */
     private static candidates(girls: GirlData[]): number[][] {
-        const level = Number(HeroHelper.getLevel());
-        const playerClass = TeamSelectionPopup.playerClass();
-        const built = TeamBuilderService.buildTeamCandidates(girls, 1, level, playerClass);
+        const built = TeamBuilderService.buildTeamCandidates(girls).map(team => team.map(g => g.id_girl));
         if (built.length === 0) return [];
-        const base = built[0].girls.map(g => g.id_girl);
-        const pool = TeamScoringService.filterEligible(girls, playerClass);
+        const base = built[0];
+        const pool = TeamScoringService.filterEligible(girls);
         const all = [
-            ...built.map(r => r.girls.map(g => g.id_girl)),
+            ...built,
             ...TeamSelectionService.buildSwapNeighbours(base, pool),
             ...TeamSelectionService.buildElementMixes(base[0], pool),
         ];

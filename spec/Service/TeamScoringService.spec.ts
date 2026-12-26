@@ -44,29 +44,6 @@ describe('TeamScoringService', () => {
         });
     });
 
-    describe('scoreCurrentBest', () => {
-        it('returns the caracs_sum regardless of player class', () => {
-            const g = girl({ carac1: 1000, carac2: 2000, carac3: 5000 });
-            expect(TeamScoringService.scoreCurrentBest(g, 1)).toBe(8000);
-            expect(TeamScoringService.scoreCurrentBest(g, 2)).toBe(8000);
-            expect(TeamScoringService.scoreCurrentBest(g, 3)).toBe(8000);
-        });
-    });
-
-    describe('scoreBestPossible', () => {
-        it('projects under-developed girls upward', () => {
-            // sum = 6000, level 50, no grades, max grades 5
-            // projected = 6000 * (750/50) * (1 + 1.5) / 1 = 6000 * 15 * 2.5 = 225000
-            const g = girl({ carac1: 1000, carac2: 2000, carac3: 3000, level: 50, graded: 0, nb_grades: 5 });
-            expect(TeamScoringService.scoreBestPossible(g)).toBe(225000);
-        });
-
-        it('returns the current sum when the girl is voll-awakt', () => {
-            const g = girl({ carac1: 4000, carac2: 4000, carac3: 4000, level: 750, graded: 5, nb_grades: 5 });
-            expect(TeamScoringService.scoreBestPossible(g)).toBeCloseTo(12000, 5);
-        });
-    });
-
     describe('filterEligible', () => {
         it('keeps mythic and 5-star legendary, drops anything else', () => {
             const pool = [
@@ -86,7 +63,7 @@ describe('TeamScoringService', () => {
                 girl({ id_girl: 2, rarity: 'mythic', nb_grades: 6, class: 2 }),
                 girl({ id_girl: 3, rarity: 'mythic', nb_grades: 6, class: 3 }),
             ];
-            expect(TeamScoringService.filterEligible(pool, 3)).toHaveLength(3);
+            expect(TeamScoringService.filterEligible(pool)).toHaveLength(3);
         });
     });
 
@@ -125,35 +102,4 @@ describe('TeamScoringService', () => {
     // getElementPowerCoeff: the removed test wrote the measured constant
     // table from TeamScoringService back at itself. The values are only
     // provable against the running game (spec triage 2026-08).
-
-    describe('calculateTier3TeamBonus', () => {
-        it('returns 0 for empty team', () => {
-            expect(TeamScoringService.calculateTier3TeamBonus([])).toBe(0);
-        });
-
-        it('counts within-pair trait matches at 1% per Mythic match', () => {
-            const team = [
-                girl({ id_girl: 1, element: 'fire', eyeColor: 'F00', rarity: 'mythic' }),
-                girl({ id_girl: 2, element: 'fire', eyeColor: 'F00', rarity: 'mythic' }),
-                girl({ id_girl: 3, element: 'darkness', eyeColor: 'F00', rarity: 'mythic' }),
-            ];
-            expect(TeamScoringService.calculateTier3TeamBonus(team)).toBeCloseTo(0.06, 5);
-        });
-
-        it('discounts legendary matches to 0.8%', () => {
-            const team = [
-                girl({ id_girl: 1, element: 'fire', eyeColor: 'F00', rarity: 'legendary' }),
-                girl({ id_girl: 2, element: 'fire', eyeColor: 'F00', rarity: 'legendary' }),
-            ];
-            expect(TeamScoringService.calculateTier3TeamBonus(team)).toBeCloseTo(0.016, 5);
-        });
-
-        it('does not count cross-pair matches', () => {
-            const team = [
-                girl({ id_girl: 1, element: 'fire', eyeColor: 'F00' }),
-                girl({ id_girl: 2, element: 'light', hairColor: 'F00' }),
-            ];
-            expect(TeamScoringService.calculateTier3TeamBonus(team)).toBe(0);
-        });
-    });
 });
