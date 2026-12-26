@@ -37,6 +37,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { loveRaids } from "../features/loveRaids/feature";
+import { salary } from "../features/salary/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
@@ -141,10 +142,7 @@ export function updateData() {
         }
         Tegzd += contest.renderStatusRows();
         Tegzd += troll.renderStatusRows(getLabelText);
-        if (ConfigHelper.getHHScriptVars("isEnabledSalary",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSalary) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoSalary","elementText"), getTimeLeft('nextSalaryTime'));
-        }
+        Tegzd += renderTimerRow(salary.timerRow);
         Tegzd += season.renderStatusRows(getLabelText);
         // A running season target shows its count whether autoSeason is on or not.
         Tegzd += seasonTarget.renderStatusRows(getLabelText);

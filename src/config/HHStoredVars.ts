@@ -95,14 +95,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({
-    key: SK.autoSalary, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => clearTimer('nextSalaryTime') },
-});
-defineState({
-    key: SK.autoSalaryMinSalary, kind: "setting", type: numberType, default: 20000,
-    menu: { hasThousandsSeparators: true, onNewValue: () => clearTimer('nextSalaryTime') },
-});
 defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });

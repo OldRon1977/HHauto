@@ -391,6 +391,17 @@ Files: `act.ts`, `block.ts`, `decide.ts`, `feature.ts`, `nextQuest.ts`, `pause.t
 | `Temp_questEndSeen` | session |
 | `Temp_questNextWorld` | cache |
 
+## salary
+
+Collects the salary of the girls.
+
+Files: `act.ts`, `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoSalary` | setting |
+| `Setting_autoSalaryMinSalary` | setting |
+
 ## season
 
 Fights in the season and collects its tier rewards.

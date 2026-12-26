@@ -24,7 +24,7 @@ import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { isAnyQuestEnabled, questThreshold } from "../mechanics/questNeeds";
 import { labyrinth } from "../features/labyrinth/feature";
-import { HaremSalary } from "../Module/harem/HaremSalary";
+import { salary } from "../features/salary/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { pachinko } from "../features/pachinko/feature";
@@ -464,34 +464,7 @@ const handlePoVCollect = fromFeature(pathOfValor.block);
 
 const handlePoGCollect = fromFeature(pathOfGlory.block);
 
-const handleSalary: HandlerConfig = {
-  name: 'handleSalary',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledSalary', false) !== true) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoSalary) !== 'true') return false;
-    if (ctx.currentPage !== ConfigHelper.getHHScriptVars('pagesIDHome')) return false;
-    if (isParanoiaRest()) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'salary') return false;
-    if (!checkTimer('nextSalaryTime')) return false;
-    return true;
-  },
-  steps: [{
-    name: 'getSalary',
-    fn: async (ctx) => {
-      try {
-        ctx.busy = await HaremSalary.getSalary();
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleSalary = fromFeature(salary.block, () => !isParanoiaRest());
 
 const handleBossBangParse = fromFeature(bossBang.blocks.read);
 

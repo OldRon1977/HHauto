@@ -12,12 +12,12 @@ export const HHStoredVarPrefixKey: string = STATE_KEY_PREFIX;
 
 /**
  * Centralized storage key constants.
- * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_autoSalary"
+ * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_paranoia"
  * to get autocomplete, refactoring safety, and typo prevention.
  *
  * Usage:
  *   import { SK } from '../config/StorageKeys';
- *   getStoredValue(HHStoredVarPrefixKey + SK.autoSalary)
+ *   getStoredValue(HHStoredVarPrefixKey + SK.paranoia)
  *
  * IMPORTANT: Adding an entry here is NOT enough to make the key work at
  * runtime. getStoredValue / setStoredValue / deleteStoredValue
@@ -60,9 +60,7 @@ export const SK = {
     autoEquipMythicBooster: "Setting_autoEquipMythicBooster",
     showMarketTools: "Setting_showMarketTools",
 
-    // Harem / Salary
-    autoSalary: "Setting_autoSalary",
-    autoSalaryMinSalary: "Setting_autoSalaryMinSalary",
+    // Harem
     showHaremAvatarMissingGirls: "Setting_showHaremAvatarMissingGirls",
     showHaremTools: "Setting_showHaremTools",
     showHaremSkillsButtons: "Setting_showHaremSkillsButtons",

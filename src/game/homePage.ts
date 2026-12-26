@@ -1,5 +1,16 @@
 // homePage.ts -- the elements of the home page (home.html).
+import { getHHVars } from "./gameVars";
 import { queryStringGetParam } from "./UrlHelper";
+
+/** The button that collects the salary of all girls. */
+export function findSalaryButton(): JQuery<HTMLElement> {
+    return $("#collect_all_container button[id='collect_all']");
+}
+
+/** The summed salary the game names for that button; 0 when it names none. */
+export function readCollectableSalary(): number {
+    return Number(getHHVars("salary_collect"));
+}
 
 /** The label of the tile that leads to an activity, by the tile's rel attribute. Empty while the game shows no such tile. */
 export function findTileLabel(tile: string): JQuery<HTMLElement> {

@@ -189,12 +189,10 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
 | `showMarketTools` | `Setting_showMarketTools` | `Storage()` | `Setting` | show the market tools |
 
-### Harem / Salary
+### Harem
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoSalary` | `Setting_autoSalary` | `Storage()` | `Setting` | collect salaries automatically |
-| `autoSalaryMinSalary` | `Setting_autoSalaryMinSalary` | `Storage()` | `Setting` | the minimum salary |
 | `showHaremAvatarMissingGirls` | `Setting_showHaremAvatarMissingGirls` | `Storage()` | `Setting` | show missing girls |
 | `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
 | `showHaremSkillsButtons` | `Setting_showHaremSkillsButtons` | `Storage()` | `Setting` | skill buttons |
