@@ -63,7 +63,7 @@ import { clearTimer } from "../core/timers/timers";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, listType, nullableType, numberType, oneOfType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, listType, nullableType, numberType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -229,11 +229,6 @@ defineState({ key: SK.autoLabyCustomTeamBuilder, kind: "setting", type: booleanT
 // Without a default and a menu entry, setDefaults does not recreate it -- the
 // same pattern as maxBooster.
 defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
-defineState({
-    key: SK.autoLabyPath, kind: "setting", type: oneOfType("off", "treasure", "red", "safe", "xp", "kisses"),
-    default: "off",
-    menu: { elementId: "autoLabyPath" },
-});
 defineState({
     key: SK.autoLabyDifficultyIndex, kind: "setting", type: numberType, default: 0, isValid: /^[0-9]$/,
     menu: { control: "selectedIndex", elementId: "autoLabyDifficulty" },

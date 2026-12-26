@@ -1,19 +1,14 @@
-// Labyrinth.ts -- Manages the labyrinth dungeon: floor navigation, team management,
-// and timer tracking.
+// Labyrinth.ts -- the labyrinth team, the timer row, the reset time and the
+// stored count of draws.
 //
-// The labyrinth is a multi-floor dungeon where the player progresses through
-// rooms of enemies. This module handles navigating between floors, tracking
-// remaining attempts and cooldowns, and coordinating with LabyrinthAuto.ts
-// for the actual fight logic and RelicManager.ts for relic selection.
+// The fights are in LabyrinthAuto.ts, the choice on the board and of the relic
+// in features/labyrinth.
 //
-// Depends on: RelicManager.ts (relic selection), Labyrinth.pure.ts (paths, planned path and choice)
 // Used by: Module/LabyrinthAuto.ts, Service/AutoLoopPageHandlers.ts, Service/InfoService.ts, Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSelect } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../game/PageHelper";
-import { readGirlSquad } from "../game/pageData";
 import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { getTimeLeft } from "../mechanics/timeLeft";
@@ -25,34 +20,8 @@ import { pInfoRow } from "../core/pInfoRow";
 import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { POWER_CALC_IMAGES } from "../core/images";
 import { SK, TK } from "../config/StorageKeys";
-import {
-    buildPathsFromMatrix,
-    decideBetterOption,
-    filterPathsWithTreasure,
-    isLabyPathStrategy,
-    LABY_PATH_VALUES,
-    LabyBoardHex,
-    LabyDrawState,
-    parseLabyDrawState,
-    planLabyrinthPath,
-    readHexTypeClasses,
-    sortPathsByDifficulty as sortPathsByDifficultyPure,
-} from './Labyrinth.pure';
-import { RelicManager } from './RelicManager';
-
-class LabyrinthOpponent{
-    button: JQuery<HTMLElement> | null;
-    cell: JQuery<HTMLElement> | null;
-    type:string;
-    isOpponent: boolean;
-    opponentDifficulty: number;
-    isTreasure: boolean;
-    isShrine: boolean;
-    isNext: boolean;
-    power: number;
-}
+import { LabyDrawState, parseLabyDrawState } from "../features/labyrinth/draws";
 
 export class Labyrinth {
     static HAREM_SELECTED_GIRLS = '.harem-panel-girls .harem-girl-container.selected'; // in my squad
@@ -60,9 +29,6 @@ export class Labyrinth {
 
     static isEnabled(){
         return ConfigHelper.getHHScriptVars("isEnabledLabyrinth",false); // more than 14 girls
-    }
-    static isEnded(){
-        return $('.cleared-labyrinth-container').length > 0;
     }
 
     static getPinfo() {
@@ -88,19 +54,6 @@ export class Labyrinth {
         return Labyrinth.readDrawState().pausedUntil > nowMs() && getSecondsLeft('nextLabyrinthTime') > 0;
     }
 
-    static getCurrentFloorNumber(): number {
-        const floorDom = $('#labyrinth-tabs .tab-switcher-fade-in .floor-number-text');
-        let floor = 0;
-        if (floorDom.length > 0) {
-            floor = Number($('#labyrinth-tabs .tab-switcher-fade-in .floor-number-text').text());
-            if (isNaN(floor) || floor === 0) {
-                logHHAuto("Error getting floor");
-                floor = 0;
-            }
-        }
-        return floor;
-    }
-    
     static getRemainingNumberOfGirl(): number {
         return $('.harem-panel-girls .harem-girl-container').length;
     }
@@ -268,159 +221,6 @@ export class Labyrinth {
         return lowPowerGirls;
     }
 
-    static sim(){
-        if(getPage() === ConfigHelper.getHHScriptVars("pagesIDLabyrinth"))
-        {
-            if ($('#labyrinth_reward_popup .relic-container').length > 0 && $('.relicChosen').length === 0) {
-                /* Reward to be selected */
-                const relicManager = new RelicManager();
-
-                const relics = relicManager.parseRelics();
-                if (relics.length > 1) {
-                    logHHAuto("relics",relics);
-                    const relic = relicManager.chooseRelic(relics);
-                    logHHAuto("relic", relic);
-
-                    GM_addStyle('.relicChosen {width: 25px; top: 0px; position: absolute; left: 197px;}');
-                    relic.slot.append(`<img class="relicChosen" src=${POWER_CALC_IMAGES.chosen}>`);
-                }
-            }
-
-            if ($('.labChosen').length > 0 || Labyrinth.isEnded()) {
-                return;
-            }
-            logHHAuto("On Labyrinth page.");
-
-            GM_addStyle('.labChosen {width: 25px; top: 55px; position: relative; left: 35px;}');
-            GM_addStyle('.pathChosen {border: 1px solid green; border-radius: 40px;}');
-
-            if (Labyrinth.followPlannedPath()) return;
-    
-            const NB_ROW = 11;
-            for(let rowIndex = 1; rowIndex <= NB_ROW; rowIndex++) {
-                const row = $('#row_'+rowIndex+'.row-hex-container');
-                const currentLevel = row.attr('key');
-                const items = $('.hex-container:has(.hex-type:not(.completed-hex):not(.hero))', row);
-    
-                const options:LabyrinthOpponent[] = [];
-                if (items.length > 0) {
-                    $.each(items,(hexIndex,hex) => {
-                        const option = Labyrinth.parseHex(hexIndex,hex);
-                        options.push(option);
-                    });
-                }
-
-                const choosenOption = Labyrinth.findBetter(options);
-                
-                if(choosenOption) {
-                    logHHAuto("Row " + currentLevel + ". chosen " + JSON.stringify(choosenOption));
-                    Labyrinth.appendChoosenTag(choosenOption);
-                    break;
-                }
-            }
-
-            const allPaths = Labyrinth.buildPath();
-            const bestPath = allPaths.length > 0 ? allPaths[0] : [];
-            Labyrinth.showPath(bestPath);
-
-        }
-    }
-
-    /**
-     * With a path strategy chosen in the menu: mark the first step of the
-     * planned path and draw the path (#1581, the reasoning is in
-     * Labyrinth.pure.ts). False when the strategy is off or no plan comes out
-     * of the board; the step-by-step choice runs then, as without a strategy.
-     */
-    static followPlannedPath(): boolean {
-        const strategy = getStoredValue(HHStoredVarPrefixKey + SK.autoLabyPath);
-        if (!isLabyPathStrategy(strategy) || strategy === 'off') return false;
-        const path = planLabyrinthPath(Labyrinth.readBoard(), LABY_PATH_VALUES[strategy]);
-        if (path.length === 0) {
-            logHHAuto(`Labyrinth: no ${strategy} path on this board, choosing step by step.`);
-            return false;
-        }
-        const step = path[0];
-        const button = $(`#row_${step.row} #hex_${step.id} .clickable-hex`).first();
-        if (button.length === 0) {
-            logHHAuto(`Labyrinth: planned hex ${step.row}/${step.id} not clickable, choosing step by step.`);
-            return false;
-        }
-        logHHAuto(`Labyrinth ${strategy} path: ` + path.map((h) => `${h.row}/${h.id} ${h.type}`).join(', '));
-        Labyrinth.appendChoosenTag({ button });
-        path.forEach((h) => $(`#row_${h.row} #hex_${h.id} .hex-type`).first().addClass('pathChosen'));
-        return true;
-    }
-
-    /** The current floor's board, row 1 (start) first. */
-    static readBoard(): LabyBoardHex[][] {
-        const rows = $('.floor-container .row-hex-container').toArray()
-            .map((row) => ({ row, key: Number($(row).attr('key')) }))
-            .filter((r) => r.key > 0)
-            .sort((a, b) => a.key - b.key);
-        return rows.map(({ row, key }) => $('.hex-container', row).toArray().map((hex) => {
-            const { type, done } = readHexTypeClasses($('.hex-type', hex).first().attr('class') || '');
-            return {
-                row: key,
-                id: Number((hex.id || '').replace('hex_', '')) || 0,
-                type,
-                done,
-                selectable: $('.clickable-hex', hex).length > 0,
-                power: Number($('.opponent-power .opponent-power-text', hex).attr('data-power')) || 0,
-            };
-        }));
-    }
-
-    static showPath(path: LabyrinthOpponent[]){
-        if(getPage() === ConfigHelper.getHHScriptVars("pagesIDLabyrinth")) {
-            path.forEach((opponent) => {
-                if (!opponent.cell!.hasClass('hero')) opponent.cell!.addClass('pathChosen');
-            });
-        }
-    }
-
-    static buildPath(){
-        const matrix: LabyrinthOpponent[][] = [];
-
-        const NB_ROW = 11;
-        for (let rowIndex = 1; rowIndex <= NB_ROW; rowIndex++) {
-            matrix[rowIndex - 1] = [];
-            const row = $('#row_' + rowIndex + '.row-hex-container');
-            const items = $('.hex-container:has(.hex-type)', row);
-
-            const options: LabyrinthOpponent[] = [];
-            if (items.length > 0) {
-                $.each(items, (hexIndex, hex) => {
-                    const option = Labyrinth.parseHex(hexIndex, hex);
-                    options.push(option);
-                    matrix[rowIndex - 1].push(option);
-                });
-            }
-        }
-        
-
-
-        let paths: LabyrinthOpponent[][] = Labyrinth.createPathFromMatrix(matrix);
-        const pathsWithTreasuer: LabyrinthOpponent[][] = Labyrinth.keepPathsWithTreasure(paths);
-        if(pathsWithTreasuer.length > 0) {
-            paths = pathsWithTreasuer;
-        }
-        paths = Labyrinth.sortPathsByDifficulty(paths);
-        return paths;
-    }
-
-    static keepPathsWithTreasure(paths: LabyrinthOpponent[][]): LabyrinthOpponent[][] {
-        return filterPathsWithTreasure(paths);
-    }
-
-    static sortPathsByDifficulty(paths: LabyrinthOpponent[][]): LabyrinthOpponent[][] {
-        return sortPathsByDifficultyPure(paths);
-    }
-
-    static createPathFromMatrix(matrix: LabyrinthOpponent[][]): LabyrinthOpponent[][] {
-        return buildPathsFromMatrix(matrix);
-    }
-
     static getResetTime() {
         const timerRequest = `.cleared-labyrinth-container:visible .labyrinth-timer span[rel=expires]`;
 
@@ -430,65 +230,5 @@ export class Labyrinth {
         }
         logHHAuto('ERROR: can\'t get labyrinth reset time, default to maxCollectionDelay');
         return ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60, 180);
-    }
-
-    static findBetter(options: LabyrinthOpponent[]): LabyrinthOpponent{
-        const haveGirlWounded = (readGirlSquad() || []).filter((girl: any) => girl.remaining_ego_percent < 100).length > 0;
-        const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
-        if (debugEnabled) logHHAuto("Options " + JSON.stringify(options));
-        if (debugEnabled) logHHAuto("haveGirlWounded " + haveGirlWounded);
-
-        const liteOptions = options.map(option => ({
-            opponentDifficulty: option.opponentDifficulty,
-            isTreasure: option.isTreasure,
-            isShrine: option.isShrine,
-            isNext: option.isNext,
-            isOpponent: option.isOpponent,
-            power: option.power,
-            hasButton: option.button !== null && option.button !== undefined,
-            __orig: option,
-        }));
-        const chosen = decideBetterOption({
-            options: liteOptions,
-            haveGirlWounded,
-            floor: Labyrinth.getCurrentFloorNumber(),
-        });
-        if (debugEnabled) logHHAuto("Options after filter (handled by Labyrinth.pure)");
-        return chosen === null ? null as unknown as LabyrinthOpponent : (chosen as { __orig: LabyrinthOpponent }).__orig;
-    }
-
-    static appendChoosenTag(option: any){
-        option.button.append(`<img class="labChosen" src=${POWER_CALC_IMAGES.chosen}>`);
-    }
-
-    static parseHex(hexIndex: number, hex: any): LabyrinthOpponent
-    {
-        // opponent_super_easy / opponent_easy / opponent_medium  / opponent_hard / opponent_boss  
-        // shrine / treasure
-        const type = $('.clickable-hex', hex).attr('hex_type') 
-                    || ($('.hex-type', hex).attr('class') || '').replace('hex-type', '').replace('upcoming-hex', '').trim();
-        const button = $('.clickable-hex', hex);
-        const opponentDifficultyList = ['opponent_super_easy','opponent_easy','opponent_medium','opponent_hard','opponent_boss'];
-        let opponentDifficulty = 0;
-        for(let i=0; i<opponentDifficultyList.length; i++) {
-            if(type.indexOf(opponentDifficultyList[i]) >=0) {
-                opponentDifficulty = i;
-            }
-        }
-        if (type.indexOf('treasure') >= 0) {
-            opponentDifficulty = -3;
-        }
-
-        return {
-            button: button.length > 0 ? button.first() : null,
-            cell: $('.hex-type', hex).first(),
-            type: type,
-            isOpponent: type.indexOf('opponent_') >= 0,
-            opponentDifficulty: opponentDifficulty,
-            isTreasure: type.indexOf('treasure') >= 0,
-            isShrine: type.indexOf('shrine') >= 0,
-            isNext: type.indexOf('upcoming-hex') < 0,
-            power: Number($('.opponent-power .opponent-power-text', hex).attr('data-power')) || 0
-        };
     }
 }

@@ -82,7 +82,7 @@ import {
     shouldReloadAfterHeroGiveup,
 } from './HeroBootRecovery';
 import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../Module/Market.pure";
-import { migratedLabyPath } from "../Module/Labyrinth.pure";
+import { migratedLabyPath } from "../features/labyrinth/plannedPath";
 
 var started=false;
 var heroRetryTimer: ReturnType<typeof setTimeout> | null = null;

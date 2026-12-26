@@ -24,8 +24,8 @@
 // TeamModule).
 
 import { SCRIPT_MENU_ICON } from "../core/images";
-import { LABY_DIFFICULTY } from '../Module/LabyrinthDifficulty';
-import { LABY_PATH_STRATEGIES } from '../Module/Labyrinth.pure';
+import { LABY_DIFFICULTY } from '../features/labyrinth/state';
+import { LABY_PATH_STRATEGIES } from '../features/labyrinth/plannedPath';
 import { readTrollRaids } from "../mechanics/loveRaids";
 import { findLastTroll, isTrollAvailable } from "../mechanics/trolls";
 import { logHHAuto } from "../core/log/log";

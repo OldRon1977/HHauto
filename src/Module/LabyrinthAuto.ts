@@ -7,9 +7,10 @@
 //
 // After LABY_DRAW_LIMIT fights in a row that change nothing (a draw), the
 // labyrinth pauses for LABY_DRAW_PAUSE_SECONDS and releases the pipeline;
-// the reasoning is in Labyrinth.pure.ts (#1904).
+// the reasoning is in features/labyrinth/draws.ts (#1904).
 //
-// Depends on: RelicManager.ts (relic selection after fights), Labyrinth.pure.ts (draw counting)
+// The choice on the board and of the relic is in features/labyrinth.
+//
 // Used by: Pipeline.config.ts (the labyrinth block)
 //
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -31,15 +32,17 @@ import {
     logHHAuto
 } from "../core/log/log";
 import { Labyrinth } from "./Labyrinth";
-import { LABY_DIFFICULTY } from "./LabyrinthDifficulty";
+import { showChoice } from "../features/labyrinth/board";
 import {
     countDraws,
     EMPTY_LABY_DRAW_STATE,
     LABY_DRAW_LIMIT,
     LABY_DRAW_PAUSE_SECONDS,
     LabyFightSnapshot,
-} from "./Labyrinth.pure";
-import { RelicManager } from "./RelicManager";
+} from "../features/labyrinth/draws";
+import { claimRelic } from "../features/labyrinth/relics";
+import { LABY_DIFFICULTY } from "../features/labyrinth/state";
+import { isRelicChoiceOpen, readFloorNumber } from "../game/labyrinthPage";
 
 export class LabyrinthAuto {
     static EASY: string = LABY_DIFFICULTY.EASY;
@@ -114,14 +117,13 @@ export class LabyrinthAuto {
                 return false;
             }
 
-            if ($('#labyrinth_reward_popup .relic-container').length > 0) {
+            if (isRelicChoiceOpen()) {
                 /* Reward to be selected */
-                const relicManager = new RelicManager();
-                await relicManager.selectRelic();
+                await claimRelic();
             }
             await sleep(randomInterval(500, 800));
             if ($('.labChosen').length <= 0) {
-                Labyrinth.sim();
+                showChoice();
                 await sleep(randomInterval(200, 400));
                 if ($('.labChosen').length <= 0) {
                     logHHAuto("Issue to find labyrinth next step button, retry in 60secs.");
@@ -336,7 +338,7 @@ export class LabyrinthAuto {
         const row = hex.closest('.row-hex-container').attr('id') || '';
         const squad = readGirlSquad() || [];
         return {
-            target: `${Labyrinth.getCurrentFloorNumber()}/${row}/${clickable.attr('hex_id') || ''}`,
+            target: `${readFloorNumber()}/${row}/${clickable.attr('hex_id') || ''}`,
             power: Number($('.opponent-power .opponent-power-text', hex).attr('data-power')) || 0,
             squadEgo: squad.reduce((sum, girl) => sum + (Number(girl.remaining_ego_percent) || 0), 0),
         };
@@ -379,12 +381,12 @@ export class LabyrinthAuto {
         // Issue #1716: the relic-choice popup reuses the #labyrinth_reward_popup
         // id and its claim buttons carry blue_button_L, so closeRewardPopupIfAny
         // would click the leftmost claim button (claiming the wrong relic) before
-        // selectRelic runs. Skip closing it while a relic choice is pending; the
-        // relic picker (selectRelic) owns that popup and closes it after the
+        // claimRelic runs. Skip closing it while a relic choice is pending; the
+        // relic picker (claimRelic) owns that popup and closes it after the
         // correct card has been claimed.
         const isRelicChoice = $('#labyrinth_reward_popup .relic-container .claim-relic-btn').length > 0;
         return RewardHelper.closeRewardPopupIfAny() // laby coin
-            || (isRelicChoice ? false : RewardHelper.closeRewardPopupIfAny(true, 'labyrinth_reward_popup')) //sweep floor (relic choice handled by selectRelic)
+            || (isRelicChoice ? false : RewardHelper.closeRewardPopupIfAny(true, 'labyrinth_reward_popup')) //sweep floor (relic choice handled by claimRelic)
             || RewardHelper.closeRewardPopupIfAny(true, 'confirmation_popup') // no girl to heal
             || RewardHelper.closeRewardPopupIfAny(true, 'heal_girl_labyrinth_popup')
     }

@@ -18,6 +18,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue } from "../core/storage/storage";
 import { pentaDrill } from "../features/pentaDrill/feature";
+import { labyrinth } from "../features/labyrinth/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
@@ -410,7 +411,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDLabyrinth"):
             if (getStoredValue(HHStoredVarPrefixKey+SK.showCalculatePower) === "true")
             {
-                Labyrinth.sim();
+                labyrinth.onPage();
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEditLabyrinthTeam"):
