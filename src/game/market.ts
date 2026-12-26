@@ -93,6 +93,15 @@ export function sendBoosterEquip(itemId: string | number, onAnswer: (answer: { s
     window.history.replaceState(null, '', addNutakuSession(pathname + search + hash));
 }
 
+/** A mythic booster clashes with an equipped one that grants the same in-game bonus under another name. */
+const BOOSTER_CONFLICT_TEXT = /conflicts? with another mythic booster/i;
+
+/** The text of the game's error popup after such a refused equip. */
+export function findBoosterConflictText(): HTMLElement | undefined {
+    return Array.from(document.querySelectorAll<HTMLElement>("div.text"))
+        .find((element) => BOOSTER_CONFLICT_TEXT.test(element.textContent || ""));
+}
+
 type GameJQuery = {
     _data?: (element: Element, name: string) => Record<string, unknown[] | undefined> | undefined;
 };

@@ -1,5 +1,6 @@
 // Declares the season collect list; a key that is not declared is not written.
 import '../../src/features/season/state';
+import '../../src/features/boosters/state';
 import { isJSON } from '../../src/Utils/Utils';
 import { safeJsonParse } from '../../src/core/json';
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/core/storage/storage";

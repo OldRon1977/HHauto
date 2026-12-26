@@ -31,7 +31,6 @@ export const worshipRunThreshold = defineState({
     menu: {},
 });
 
-/** Booster reads it by its key. */
 export const boostedOnlyEnabled = defineState({
     key: "Setting_autoPantheonBoostedOnly",
     kind: "setting",

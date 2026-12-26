@@ -21,6 +21,7 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
+import { boosters } from "../features/boosters/feature";
 import { bossBang } from "../features/bossBang/feature";
 import { bundles } from "../features/bundles/feature";
 import { champion } from "../features/champion/feature";
@@ -157,10 +158,7 @@ export function updateData() {
         Tegzd += labyrinth.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(loveRaids.timerRow);
         Tegzd += renderTimerRow(market.timerRow);
-        if (getStoredValue(HHStoredVarPrefixKey+SK.autoEquipBoosters) =="true")
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoEquipBoosters","elementText"), getTimeLeft('nextAutoEquipBoosterTime'));
-        }
+        Tegzd += renderTimerRow(boosters.timerRow);
         Tegzd += renderTimerRow(missions.timerRow);
         Tegzd += renderTimerRow(dailyGoals.timerRow);
         Tegzd += renderTimerRow(bundles.timerRow);

@@ -2,6 +2,18 @@
 
 Generated from `src/features/` by `npm run check:map -- --update`. Do not edit by hand.
 
+## boosters
+
+Equips owned boosters into the empty slots.
+
+Files: `act.ts`, `conflicts.ts`, `decide.ts`, `feature.ts`, `mythic.ts`, `mythicList.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoEquipBoostersSlots` | setting |
+| `Setting_autoEquipMythicBooster` | setting |
+| `Temp_mythicEquipConflicts` | persistent |
+
 ## bossBang
 
 Plays the Boss Bang event: builds the five teams, fights and claims the chests.

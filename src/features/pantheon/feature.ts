@@ -7,7 +7,7 @@ import { isPantheonDailyGoal } from "../../mechanics/pantheonDailyGoal";
 import { fightOrWait, returnToPantheon } from "./act";
 import { isTimeToFight } from "./decide";
 import { readFightConditions } from "./read";
-import { pantheonEnabled } from "./state";
+import { boostedOnlyEnabled, pantheonEnabled } from "./state";
 import { renderStatusRow } from "./ui";
 
 export const pantheon = defineFeature({
@@ -24,6 +24,7 @@ export const pantheon = defineFeature({
             && (checkTimer("nextPantheonTime") || isTimeToFight(readFightConditions())),
         execute: fightOrWait,
     },
+    isBoosterStatusNeeded: () => boostedOnlyEnabled.read(),
     leaveBattlePage: returnToPantheon,
     renderStatusRows: renderStatusRow,
 });

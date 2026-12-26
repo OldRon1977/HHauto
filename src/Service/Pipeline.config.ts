@@ -9,7 +9,8 @@
 // Used by: BlockPipeline.ts (adapts these entries into Blocks)
 import { league } from "../features/league/feature";
 import { market } from "../features/market/feature";
-import { Booster } from "../Module/Booster";
+import { boosters } from "../features/boosters/feature";
+import { isBoosterStatusNeeded } from "../app/boosterStatus";
 import { loveRaids } from "../features/loveRaids/feature";
 import { bundles } from "../features/bundles/feature";
 import { contest } from "../features/contest/feature";
@@ -253,39 +254,31 @@ function isParanoiaRest(): boolean {
   return getStoredValue(HHStoredVarPrefixKey + SK.paranoia) === 'true' && checkTimer('paranoiaSwitch');
 }
 
-const handleShop = fromFeature(market.createBlock(() => Booster.needBoosterStatusFromStore()), () => !isParanoiaRest());
+const handleShop = fromFeature(market.createBlock(isBoosterStatusNeeded), () => !isParanoiaRest());
 
 // ---------------------------------------------------------------------------
 //  Handler: handleAutoEquipBoosters
-//  Auto-equips legendary boosters when slots are empty/expired and the user
-//  opted in, and fills free mythic slots from the priority list.
+//  Equips missing boosters (features/boosters).
+//  Not built with fromDescriptor: it has no lastActionPerformed gate, and it
+//  sets busy and lastActionPerformed only when something was equipped.
 // ---------------------------------------------------------------------------
 
 const handleAutoEquipBoosters: HandlerConfig = {
   name: 'handleAutoEquipBoosters',
   // Boosters can expire mid-session; keep the scheduler cool-down short so
-  // the next eligible tick reacts quickly. The internal Booster timer (and
-  // the boosterStatus freshness stamp) handles longer waits.
+  // the next eligible tick reacts quickly. The feature's own timer (and the
+  // age of the stored booster list) handles longer waits.
   minIntervalMs: 5_000,
   atomic: false,
   interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    // Runs when either the normal-slot auto-equip is on, or the mythic-slot
-    // priority list is non-empty (both handled by autoEquipBoosters).
-    const normalOn = getStoredValue(HHStoredVarPrefixKey + SK.autoEquipBoosters) === 'true';
-    const mythicOn = Booster.parseMythicBoosterList().length > 0;
-    if (!normalOn && !mythicOn) return false;
-    if (!checkTimer('nextAutoEquipBoosterTime')) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    // No lastActionPerformed gate here: equipping does not navigate.
-    return true;
-  },
+  precondition: (ctx) => !ctx.busy
+    && boosters.isEquipDue()
+    && getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) === 'true',
   steps: [{
     name: 'autoEquipBoosters',
     fn: async (ctx) => {
       try {
-        const equipped = await Booster.autoEquipBoosters();
+        const equipped = await boosters.equipMissing();
         if (equipped) {
           ctx.busy = true;
           ctx.lastActionPerformed = 'autoEquipBoosters';

@@ -2,7 +2,7 @@
 // Each pattern constrains what the user can enter in a specific settings field
 // (e.g., timers, thresholds, booster filters).
 
-import { MYTHIC_LIST_PATTERN } from "../Module/Booster.pure";
+import { MYTHIC_LIST_PATTERN } from "../features/boosters/mythicList";
 import { BUY_LIST_PATTERN } from "../features/market/buyList";
 import { SELL_MAX_ITEMS_PATTERN, SELL_NUMBER_PATTERN } from "../features/market/sellPresets";
 

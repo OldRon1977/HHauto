@@ -8,13 +8,6 @@ jest.mock('../../src/mechanics/eventVisit', () => ({
   visitEvent: jest.fn().mockResolvedValue(false),
 }));
 
-jest.mock('../../src/Module/Booster', () => ({
-  Booster: {
-    autoEquipBoosters: jest.fn().mockResolvedValue(false),
-    parseMythicBoosterList: jest.fn().mockReturnValue([]),
-  },
-}));
-
 // The block of the feature is in spec/features/troll/block.spec.ts.
 jest.mock('../../src/features/troll/feature', () => ({
   troll: {
@@ -55,7 +48,6 @@ jest.mock('../../src/config/HHStoredVars', () => ({
 jest.mock('../../src/config/StorageKeys', () => ({
   SK: {
     master: 'master',
-    autoEquipBoosters: 'Setting_autoEquipBoosters',
     autoMission: 'Setting_autoMission',
     plusEventMythic: 'Setting_plusEventMythic',
   },
@@ -189,73 +181,6 @@ describe('Pipeline.config', () => {
       const idxLeague = pipeline.findIndex(h => h.name === 'handleLeague');
       expect(idxParsing).toBeLessThan(idxShop);
       expect(idxShop).toBeLessThan(idxLeague);
-    });
-  });
-
-  describe('handleAutoEquipBoosters (3.2.G.a)', () => {
-    const handler = pipeline.find(h => h.name === 'handleAutoEquipBoosters')!;
-    const Booster = jest.requireMock('../../src/Module/Booster').Booster as { autoEquipBoosters: jest.Mock };
-    const TimersMock = jest.requireMock('../../src/core/timers/timers') as { checkTimer: jest.Mock };
-
-    afterEach(() => {
-      getStoredValueMock.mockReset();
-      Booster.autoEquipBoosters.mockResolvedValue(false);
-      TimersMock.checkTimer.mockReturnValue(false);
-    });
-
-    it('precondition false when autoEquipBoosters opt-in is off', () => {
-      TimersMock.checkTimer.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => k.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition false when nextAutoEquipBoosterTime is not yet elapsed', () => {
-      TimersMock.checkTimer.mockReturnValue(false);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('precondition true when all gates pass', () => {
-      TimersMock.checkTimer.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('precondition is NOT gated on lastActionPerformed', () => {
-      TimersMock.checkTimer.mockReturnValue(true);
-      getStoredValueMock.mockImplementation((k: string) => {
-        if (k.endsWith('Setting_autoEquipBoosters')) return 'true';
-        if (k.endsWith('Temp_autoLoop')) return 'true';
-        return undefined;
-      });
-      // The legacy handler has no lastActionPerformed gate. Preserve that.
-      expect(handler.precondition(makeCtx({ lastActionPerformed: 'troll' }))).toBe(true);
-    });
-
-    it('step does not mutate ctx when Booster.autoEquipBoosters returns false', async () => {
-      Booster.autoEquipBoosters.mockResolvedValue(false);
-      const ctx = makeCtx();
-      const result = await handler.steps[0].fn(ctx);
-      expect(result.ok).toBe(true);
-      expect(ctx.busy).toBe(false);
-      expect(ctx.lastActionPerformed).toBe('none');
-    });
-
-    it('step sets ctx.busy and ctx.lastActionPerformed when equip succeeds', async () => {
-      Booster.autoEquipBoosters.mockResolvedValue(true);
-      const ctx = makeCtx();
-      const result = await handler.steps[0].fn(ctx);
-      expect(result.ok).toBe(true);
-      expect(ctx.busy).toBe(true);
-      expect(ctx.lastActionPerformed).toBe('autoEquipBoosters');
     });
   });
 

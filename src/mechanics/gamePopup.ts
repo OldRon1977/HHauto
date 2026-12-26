@@ -5,7 +5,7 @@
 // buttons and is closed in rewardPopup.ts. Places that close popups
 // differently, and why: docs/reference/mechanics-catalogue.md, section 5.
 //
-// Used by: Booster.ts, HaremGirl.ts
+// Used by: features/boosters/conflicts.ts, HaremGirl.ts
 
 import { logHHAuto } from "../core/log/log";
 import { waitForGameAnswer } from "../game/ajaxTracker";

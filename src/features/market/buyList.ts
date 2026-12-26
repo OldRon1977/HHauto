@@ -7,11 +7,11 @@
 // Booster" (how many of each) with one list of code:amount pairs, so the two
 // halves of one decision cannot contradict each other any more (issue #1844).
 //
-// Deliberately strict, unlike the two sibling parsers in Booster.ts: this
-// field spends kobans, and both of the lenient behaviours available there --
-// dropping the bad entries (parseMythicBoosterList) or falling back to a
-// built-in default (parseEquipSlotConfig) -- would buy something other than
-// what the user wrote. An unreadable list buys nothing instead.
+// Deliberately strict, unlike the two sibling parsers in features/boosters:
+// this field spends kobans, and both of the lenient behaviours available there
+// -- dropping the bad entries (parseMythicList) or falling back to a built-in
+// plan (the slot plan) -- would buy something other than what the user wrote.
+// An unreadable list buys nothing instead.
 
 /** Legendary boosters the game offers, in the order the tooltip lists them. */
 const LEGENDARY_BOOSTER_CODES = ["B1", "B2", "B3", "B4"] as const;

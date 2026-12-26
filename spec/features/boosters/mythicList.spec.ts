@@ -1,5 +1,5 @@
 /**
- * Booster.pure.spec.ts -- the "Mythic Slot" priority list, issue #1865.
+ * mythicList.spec.ts -- the "Mythic Slot" priority list, issue #1865.
  *
  * The bug under test: the field accepted up to twelve codes while the
  * isValid check on the stored value still capped at five, so a longer list
@@ -7,10 +7,11 @@
  * a preference order, not a slot assignment -- its length and the five mythic
  * slots are two different numbers -- so nothing here caps it.
  */
-import { HHStoredVars, HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
-import { HHAuto_inputPattern } from "../../src/config/InputPattern";
-import { SK } from "../../src/config/StorageKeys";
-import { MYTHIC_CODE_RE, MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "../../src/Module/Booster.pure";
+import { HHStoredVars, HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import { HHAuto_inputPattern } from "../../../src/config/InputPattern";
+import { SK } from "../../../src/config/StorageKeys";
+import { MYTHIC_CODE_RE, MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "../../../src/features/boosters/mythicList";
+import "../../../src/features/boosters/state";
 
 const ALL_TWELVE = "MB1;MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 /** What the reporter typed: everything but MB1, which the event owns. */

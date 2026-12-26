@@ -10,7 +10,7 @@ import { isFightDue } from "../../mechanics/energyFight";
 import { collectRewards, rememberEndOnce } from "./act";
 import { fightOrWait, returnToArena } from "./fight";
 import { isBetweenFights, readFightConditions } from "./read";
-import { seasonCollectAllEnabled, seasonCollectEnabled, seasonEnabled } from "./state";
+import { boostedOnlyEnabled, seasonCollectAllEnabled, seasonCollectEnabled, seasonEnabled } from "./state";
 import { hideClaimedRewards, renderStatusRow, showChosenOpponent, showRewardsBox, showTimeLeftOnTile } from "./ui";
 
 const hasSeason = () => ConfigHelper.getHHScriptVars("isEnabledSeason", false) === true;
@@ -51,6 +51,7 @@ export const season = defineFeature({
             execute: collectRewards,
         },
     },
+    isBoosterStatusNeeded: () => boostedOnlyEnabled.read(),
     showChosenOpponent,
     leaveBattlePage: returnToArena,
     renderStatusRows: renderStatusRow,

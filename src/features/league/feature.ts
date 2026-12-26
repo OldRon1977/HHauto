@@ -8,7 +8,7 @@ import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { SORT_MODE } from "./decide";
 import { fightOrWait, returnToLeague } from "./fight";
 import { readFightConditions } from "./read";
-import { leagueEnabled, listPowerCalcEnabled, sortMode, storedOpponents } from "./state";
+import { boostedOnlyEnabled, leagueEnabled, listPowerCalcEnabled, sortMode, storedOpponents } from "./state";
 import { renderStatusRow, showOpponentTools } from "./ui";
 
 export const league = defineFeature({
@@ -28,6 +28,7 @@ export const league = defineFeature({
             && (checkTimer("nextLeaguesTime") || isFightDue(readFightConditions())),
         execute: fightOrWait,
     },
+    isBoosterStatusNeeded: () => boostedOnlyEnabled.read(),
     leaveBattlePage: returnToLeague,
     renderStatusRows: renderStatusRow,
     onPage: showOpponentTools,

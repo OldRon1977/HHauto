@@ -41,16 +41,13 @@ export const SK = {
 
     // League
     autoLeagues: "Setting_autoLeagues",
-    autoLeaguesBoostedOnly: "Setting_autoLeaguesBoostedOnly",
 
     // Season
     autoSeason: "Setting_autoSeason",
-    autoSeasonBoostedOnly: "Setting_autoSeasonBoostedOnly",
     autoSeasonFocus: "Setting_autoSeasonIgnoreNoGirls", // now stores a focus mode (off|girl|girlAndSkin) instead of boolean
 
     // Pantheon
     autoPantheon: "Setting_autoPantheon",
-    autoPantheonBoostedOnly: "Setting_autoPantheonBoostedOnly",
 
     // Labyrinth
     autoLabyPath: "Setting_autoLabyPath",
@@ -59,7 +56,6 @@ export const SK = {
     // Shop / Market
     maxBooster: "Setting_maxBooster",
     autoBuyBoostersFilter: "Setting_autoBuyBoostersFilter",
-    autoEquipBoosters: "Setting_autoEquipBoosters",
     autoEquipBoostersSlots: "Setting_autoEquipBoostersSlots",
     autoEquipMythicBooster: "Setting_autoEquipMythicBooster",
     showMarketTools: "Setting_showMarketTools",
@@ -169,9 +165,7 @@ export const TK = {
     gearKeepKeys: "Temp_gearKeepKeys",
 
     // Resources
-    haveBooster: "Temp_haveBooster",
     heroMaxLevel: "Temp_heroMaxLevel",
-    boosterIdMap: "Temp_boosterIdMap",
 
     // Troll
     TrollInvalid: "Temp_TrollInvalid",
@@ -193,7 +187,6 @@ export const TK = {
 
     // Misc
     sandalwoodMaxUsages: "Temp_sandalwoodMaxUsages",
-    mythicEquipConflicts: "Temp_mythicEquipConflicts",
     unknownPagesList: "Temp_unknownPagesList",
 
     // Survey

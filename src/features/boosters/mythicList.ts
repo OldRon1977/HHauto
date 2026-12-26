@@ -1,6 +1,6 @@
-// Booster.pure.ts -- syntax of the "Mythic Slot" priority list.
+// mythicList.ts -- syntax and parser of the "Mythic Slot" priority list.
 //
-// Pure: no DOM, no storage, no imports. The impure half lives in Booster.ts.
+// Pure and without imports: config/InputPattern.ts loads it.
 //
 // The one definition of what may stand in that field, so the menu's pattern
 // attribute, the isValid check setDefaults runs against the stored value on
@@ -11,12 +11,11 @@
 // list in features/market/buyList.ts (#1844).
 //
 // The list is a preference order, not a slot assignment -- "take whichever of
-// these I happen to own". Its length and Booster.MYTHIC_SLOT_COUNT are two
-// different numbers, so the syntax caps nothing; the walk down the list stops
-// when no slot is free.
+// these I happen to own". Its length and the number of mythic slots
+// (mythic.ts) are two different numbers, so the syntax caps nothing; the walk
+// down the list stops when no slot is free.
 //
-// Used by: config/InputPattern.ts, config/HHStoredVars.ts, Module/Booster.ts
-//
+// Used by: config/InputPattern.ts, state.ts, mythic.ts
 
 /** One mythic booster code, MB1..MB12. MB1 is the Sandalwood perfume. */
 const MYTHIC_CODE = "MB(?:[1-9]|1[0-2])";
@@ -37,3 +36,12 @@ export const MYTHIC_LIST_RE = new RegExp("^" + MYTHIC_LIST_PATTERN + "$");
 
 /** Anchored form of a single code, for checking one entry of a split list. */
 export const MYTHIC_CODE_RE = new RegExp("^" + MYTHIC_CODE + "$");
+
+/** The codes in order of priority: unknown entries dropped, duplicates once. */
+export function parseMythicList(text: string): string[] {
+    const codes = text
+        .split(";")
+        .map((entry) => entry.trim().toUpperCase())
+        .filter((entry) => MYTHIC_CODE_RE.test(entry));
+    return [...new Set(codes)];
+}

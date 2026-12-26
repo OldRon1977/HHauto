@@ -8,9 +8,6 @@
 // checked for being a list or an object.
 // spec/config/stateRegistry.spec.ts holds every entry in place.
 import { getTextForUI } from "../Helper/LanguageHelper";
-// A dependency-free leaf, so this stays within ADR-008 rule 2 ("extract shared
-// constants into dependency-free leaf modules") and adds no import cycle.
-import { MYTHIC_LIST_RE } from "../Module/Booster.pure";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
@@ -63,7 +60,7 @@ import { clearTimer } from "../core/timers/timers";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, listType, nullableType, numberType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, nullableType, numberType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -95,12 +92,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
-defineState({
-    key: SK.autoEquipBoostersSlots, kind: "setting", type: listType, default: ["B1", "B2", "B3", "B4"], menu: {},
-});
-defineState({
-    key: SK.autoEquipMythicBooster, kind: "setting", type: listType, default: [], isValid: MYTHIC_LIST_RE, menu: {},
-});
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({
     key: SK.autoSalary, kind: "setting", type: booleanType, default: false,
@@ -132,20 +123,6 @@ defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, defa
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-// Mythic boosters the game refused with a "conflicts with another mythic
-// booster" popup, keyed by identifier with the equipped-mythic signature at
-// refusal time. Survives page navigations (the userscript restarts on every
-// page) so a permanently conflicting booster is not re-tried every cycle --
-// it is re-tried as soon as the equipped mythic loadout changes.
-// localStorage, not session: this is *learned* knowledge. The game gives no
-// machine-readable statement of what a mythic booster does -- every stat field
-// on a mythic item is 0, unlike the legendary boosters -- so which ones clash
-// can only be found out by being refused, and each refusal costs a request, a
-// popup and a page reload. Throwing that away when the tab closes meant
-// re-discovering the same clashes in every new session. The entry prunes
-// itself once the booster it clashed with is no longer equipped, so a stale
-// one cannot outlive its reason.
-defineState({ key: TK.mythicEquipConflicts, kind: "persistent", type: stringRecordType });
 defineState({
     key: SK.paranoia, kind: "setting", type: booleanType, default: true,
     menu: { onNewValue: () => clearTimer('paranoiaSwitch') },

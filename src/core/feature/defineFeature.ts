@@ -87,6 +87,15 @@ export interface FeatureDeclaration {
      */
     onPage?: (getText: GetText, getTooltip: GetText) => void;
     timerRow?: TimerRow;
+    /** Whether equipMissing has to run. */
+    isEquipDue?: () => boolean;
+    /**
+     * Equips what the player wants equipped and is not. True when something was
+     * equipped or the script leaves the page to find out.
+     */
+    equipMissing?: () => Promise<boolean>;
+    /** Whether the feature needs to know which boosters are equipped. */
+    isBoosterStatusNeeded?: () => boolean;
     /** Adds the tools of the feature's team editor, once per page load. */
     showTeamEditorTools?: (getText: GetText, getTooltip: GetText) => void;
     /** Marks the opponent the script would choose; may run repeatedly. */

@@ -22,7 +22,7 @@ import { labyrinth } from "../features/labyrinth/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
 import { BlessingService } from './BlessingService';
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
-import { Booster } from "../Module/Booster";
+import { isBoosterStatusNeeded } from "../app/boosterStatus";
 import { market } from "../features/market/feature";
 import { limitToOneReading, readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { champion } from "../features/champion/feature";
@@ -278,7 +278,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 // the market and are manual, player-triggered actions.
                 EquipmentGear.moduleGearActions();
             }
-            if(Booster.needBoosterStatusFromStore()) {
+            if(isBoosterStatusNeeded()) {
                 limitToOneReading();
                 setTimeout(readBoostersFromMarket, 200);
             }

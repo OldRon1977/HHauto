@@ -158,14 +158,12 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoLeagues` | `Setting_autoLeagues` | `Storage()` | `Setting` | league enabled |
-| `autoLeaguesBoostedOnly` | `Setting_autoLeaguesBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 
 ### Season
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoSeason` | `Setting_autoSeason` | `Storage()` | `Setting` | season enabled |
-| `autoSeasonBoostedOnly` | `Setting_autoSeasonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 | `autoSeasonFocus` | `Setting_autoSeasonIgnoreNoGirls` | `Storage()` | `Setting` | the season focus (off/girl/girlAndSkin) |
 
 ### Pantheon
@@ -173,7 +171,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
-| `autoPantheonBoostedOnly` | `Setting_autoPantheonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
 
 ### Labyrinth
 
@@ -188,7 +185,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `maxBooster` | `Setting_maxBooster` | `Storage()` | `Setting` | **Retired in 8.11.0** (#1844). Registered without a default and without a menu entry, so that the migration in `StartService` can delete the stored value -- `deleteStoredValue` is a no-op for unregistered keys. Without a `default`, `setDefaults` does not recreate it. Remove the entry entirely in the version after next. |
 | `autoBuyBoostersFilter` | `Setting_autoBuyBoostersFilter` | `Storage()` | `Setting` | "Boosters to buy": `code:amount` pairs, `;`-separated, no spaces, every code at most once. The amount is the inventory stock wanted (equipped boosters do not count), `0` = unlimited, not named = not bought, empty = buy nothing. Since 8.11.0 the amounts too, before that only the codes. The syntax and the runtime read `BUY_LIST_PATTERN` from `features/market/buyList.ts` |
-| `autoEquipBoosters` | `Setting_autoEquipBoosters` | `Storage()` | `Setting` | equip boosters |
 | `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
 | `showMarketTools` | `Setting_showMarketTools` | `Storage()` | `Setting` | show the market tools |
@@ -308,9 +304,7 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `haveBooster` | `Temp_haveBooster` | `sessionStorage` | `Temp` | boosters available |
 | `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
-| `boosterIdMap` | `Temp_boosterIdMap` | `sessionStorage` | `Temp` | the booster ID mapping |
 
 ### Troll
 
@@ -350,7 +344,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `sandalwoodMaxUsages` | `Temp_sandalwoodMaxUsages` | `sessionStorage` | `Temp` | Sandalwood max |
-| `mythicEquipConflicts` | `Temp_mythicEquipConflicts` | `localStorage` | `Temp` | learned mythic slot conflicts (`Booster.ts`, a JSON map: code -> the loadout at the refusal). `localStorage` from 8.10.13 on, so that what was learned survives the session |
 | `unknownPagesList` | `Temp_unknownPagesList` | `sessionStorage` | `Temp` | unknown pages |
 
 ### Survey
