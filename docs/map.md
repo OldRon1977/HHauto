@@ -136,6 +136,14 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 | `Temp_girlGearUpgradeQueue` | persistent |
 | `Temp_gearSwapLog` | persistent |
 
+## girlPage
+
+Works on a girl on her own page: puts the best gear of the inventory on her.
+
+Files: `feature.ts`, `gear.ts`
+
+Stored values: none
+
 ## haremList
 
 Starts the harem tools for the filtered girls, links to a girl's page, shows the images of missing girls, exports the girls as CSV and gets scrolls back for a team run.

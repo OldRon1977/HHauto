@@ -1,8 +1,7 @@
 // girlItemScore.ts -- what a piece of girl equipment is worth to a girl: the
 // stat sum and the resonance matches.
 //
-// Used by: Module/harem/HaremGirl.ts (scoreItem, isBetter), teamGearPlan.ts
-// (scoreItem). findBestItem has no caller.
+// Used by: features/girlPage/gear.ts, teamGearPlan.ts (scoreItem)
 import type { EquipmentItem } from "../game/girlArmor";
 import type { KKHaremGirl } from "../game/types/KKHaremGirl";
 
@@ -50,7 +49,7 @@ export function scoreItem(item: EquipmentItem, girl: EquipmentWearer): Equipment
  *   2. resonanceMatches
  *   3. carac1+carac2+carac3 (excluding damage/defense/ego)
  *
- * Returns null on an empty list. No caller at present.
+ * Returns null on an empty list.
  */
 export function findBestItem(items: EquipmentItem[], girl: EquipmentWearer): EquipmentItem | null {
     if (items.length === 0) return null;

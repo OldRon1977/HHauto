@@ -1,0 +1,76 @@
+// girlPage.ts -- the page of a girl (/girl/<id>): her gear slots and the
+// inventory beside them. The slots are only there on the equipment tab.
+
+import { safeJsonParse } from "../core/json";
+import type { GirlGearItem } from "./girlArmor";
+
+/** A piece as its slot on the page describes it. */
+export interface ShownGear extends GirlGearItem {
+    id_item?: number | string;
+    id_equipement?: number | string;
+}
+
+/** The data-d of a slot; null without a readable one. */
+function readPiece(slot: HTMLElement | undefined): ShownGear | null {
+    return slot?.dataset.d ? safeJsonParse<ShownGear | null>(slot.dataset.d, null) : null;
+}
+
+/** The six slots of the girl, by their place on the page. */
+export function findGearSlots(): HTMLElement[] {
+    return $('.equipment_slot').toArray();
+}
+
+/** What the girl wears in the slot; null for an empty one. */
+export function readWornPiece(slot: HTMLElement): ShownGear | null {
+    return readPiece($(slot).find('.slot[data-d]')[0]);
+}
+
+function findInventorySlots(): HTMLElement[] {
+    return $('.right-section .slot[data-d]').toArray();
+}
+
+export function countInventoryPieces(): number {
+    return findInventorySlots().length;
+}
+
+/** The pieces in the list that have stats, each with its element. */
+export function readInventoryPieces(): { element: HTMLElement, piece: ShownGear }[] {
+    return findInventorySlots().flatMap((element) => {
+        const piece = readPiece(element);
+        return piece?.caracs ? [{ element, piece }] : [];
+    });
+}
+
+export function findInventoryPiece(idGirlArmor: number | string): HTMLElement | undefined {
+    return findInventorySlots().find((element) => readPiece(element)?.id_girl_armor === idGirlArmor);
+}
+
+/** Everything around the inventory that can be scrolled, and the page itself:
+ *  which of them makes the game load more is not known. */
+export function findInventoryScrollers(): HTMLElement[] {
+    const scrollers = $('.right-section, .right-section *').toArray()
+        .filter((element) => element.scrollHeight > element.clientHeight + 5);
+    return [...scrollers, document.scrollingElement as HTMLElement || document.body];
+}
+
+export function scrollToEnd(scrollers: HTMLElement[]): void {
+    for (const scroller of scrollers) {
+        scroller.scrollTop = scroller.scrollHeight;
+        scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
+    }
+}
+
+export function scrollToTop(scrollers: HTMLElement[]): void {
+    for (const scroller of scrollers) scroller.scrollTop = 0;
+}
+
+/** The button that puts the selected piece on. The game hides it until a piece
+ *  is selected; it is shown here in any case. Null when the page has none. */
+export function revealEquipButton(): HTMLButtonElement | null {
+    const button = $<HTMLButtonElement>('#girl-equipment-equip').removeClass('hidden').removeAttr('hidden');
+    return button[0] ?? null;
+}
+
+export function isEquipButtonDisabled(button: HTMLButtonElement): boolean {
+    return button.disabled || button.classList.contains('disabled');
+}
