@@ -1,8 +1,25 @@
 // state.ts -- what the equipping leaves behind for the reloaded page and for
-// a rollback. The theme of the team is in mechanics/teamTheme.ts.
+// a rollback, and the pieces marked to keep. The theme of the team is in
+// mechanics/teamTheme.ts.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, jsonType } from "../../core/state/stateTypes";
+import { booleanType, jsonType, stringListType } from "../../core/state/stateTypes";
+
+/**
+ * The pieces "Mark Keepers" decided to keep, as level-independent identity keys
+ * (see keepKey, keep.ts). localStorage and a setting for the same reason as
+ * pipelineOrder: it is a user decision, so it has to survive "clear temp
+ * storage" and belongs in the settings export. It is what lets the marks
+ * reappear on the upgrade page, which is a different page and where the
+ * material is actually picked.
+ */
+export const keepKeys = defineState({
+    key: "Temp_gearKeepKeys",
+    kind: "setting",
+    type: stringListType,
+    default: [],
+    storage: "localStorage",
+});
 
 /**
  * Open the armor tab: the market opens My Hero on Boosters, and the armor tab

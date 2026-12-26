@@ -10,21 +10,22 @@ worn mythics by the same rules.
 | `resonance.ts` | which bonuses of an item count, today and at the level cap |
 | `decide.ts` | the priority tiers, the item for each slot |
 | `keep.ts` | which mythics are marked as "keep", and how a mark survives a level-up |
+| `keepMarks.ts` | "Mark Keepers": the stars on the market and on the upgrade pages |
 | `upgrade.ts` | which worn mythics are levelled, in which order, and when to stop |
 | `ui.ts` | the button on the market's armor tab, its menu, opening the tab after a reload |
 | `bestGear.ts` | "Current Best Gear" and "Possible Best Gear": gather, plan, preview |
 | `act.ts` | puts the plan on, one request at a time, then reloads |
 | `popup.ts`, `labels.ts`, `describe.ts` | the popup, the names of slots and tiers, a plan in the log |
 | `runAlone.ts` | lets only one gear tool run at a time |
-| `state.ts` | the swaps for a rollback, the wish to open the armor tab |
+| `state.ts` | the swaps for a rollback, the wish to open the armor tab, the pieces marked to keep |
 | `feature.ts` | the manifest |
 
-The item is parsed in `game/armor.ts`, the worn items, the inventory and the
-equip request are in `game/heroArmor.ts`, the tabs of My Hero in
-`game/myHeroTabs.ts`. The addresses of the upgrade pages and their printed
-requirement are in `game/gearUpgradePage.ts`, the stored theme is in
-`mechanics/teamTheme.ts`. Marking the keepers and the upgrade run are in
-`Module/EquipmentGear.ts`; the menu gets them as `GearMenuActions`.
+The item is parsed in `game/armor.ts`, the worn items, the inventory, its
+slots on the market and the equip request are in `game/heroArmor.ts`, the tabs
+of My Hero in `game/myHeroTabs.ts`. The addresses of the upgrade pages, their
+printed requirement and their material list are in `game/gearUpgradePage.ts`,
+the stored theme is in `mechanics/teamTheme.ts`. The upgrade run is in
+`Module/EquipmentGear.ts`; the menu gets it as `GearMenuActions`.
 
 - Items are ranked by tiers, not by a stat score: every stat model tried traded
   mythics for legendaries, which the strong players of the league do not do.

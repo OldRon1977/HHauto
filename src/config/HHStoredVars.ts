@@ -205,13 +205,6 @@ defineState({ key: TK.gearUpgradeQueue, kind: "persistent", type: listOfUnknownT
 // The same for "Level-up gear" on the team page; its own key so the market
 // and the girl page, which hand the two runs on, never take the other's.
 defineState({ key: TK.girlGearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
-// The pieces "Mark Keepers" decided to keep, as level-independent identity
-// keys (see keepKey, features/gear/keep.ts). localStorage and HHType Setting for
-// the same reason as pipelineOrder: it is a user decision, so it has to
-// survive "clear temp storage" and belongs in the settings export. It is what
-// lets the marks reappear on the upgrade page, which is a different page and
-// where the material is actually picked.
-defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, default: [], storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the

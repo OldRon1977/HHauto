@@ -152,7 +152,6 @@ export const TK = {
     // Items "Level-up gear" (team page) still has to level; handed on from
     // the girl page the game returns to after each capped item.
     girlGearUpgradeQueue: "Temp_girlGearUpgradeQueue",
-    gearKeepKeys: "Temp_gearKeepKeys",
 
     // Resources
     heroMaxLevel: "Temp_heroMaxLevel",

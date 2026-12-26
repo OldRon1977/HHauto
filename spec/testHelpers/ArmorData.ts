@@ -17,7 +17,8 @@ export interface RawArmor {
     };
     resonance_bonuses?: {
         class?: { identifier: string; resonance: string; bonus: number };
-        theme?: { identifier: string; resonance: string; bonus: number };
+        /** The identifier is null for the balanced theme. */
+        theme?: { identifier: string | null; resonance: string; bonus: number };
     };
 }
 

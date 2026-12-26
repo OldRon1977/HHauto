@@ -293,7 +293,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `teamInfoCollapsed` | `Temp_teamInfoCollapsed` | `localStorage` | `Temp` | the team info panel is collapsed (`TeamModule`) |
 | `gearUpgradeQueue` | `Temp_gearUpgradeQueue` | `localStorage` | `Temp` | the items "Upgrade Gear" still has to level; worked through across the navigations to the upgrade page |
 | `girlGearUpgradeQueue` | `Temp_girlGearUpgradeQueue` | `localStorage` | `Temp` | the team girls' items "Level-up gear" still has to level, with the money floor; handed on from the girl page the game returns to after each item reaches level 10 |
-| `gearKeepKeys` | `Temp_gearKeepKeys` | `localStorage` | `Setting` | the pieces chosen by "Mark Keepers" as level-independent identity keys; a `Setting` despite the `Temp_` prefix, because it is a user decision (from 8.10.22) |
 
 ### Resources
 

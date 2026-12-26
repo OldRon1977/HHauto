@@ -149,7 +149,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
     if (EquipmentGear.isUpgradePage()) {
         // Marks first: this is the page where material is picked by hand, so
         // the stars have to be there whether or not a queued run follows.
-        EquipmentGear.markKeepersOnUpgradePage();
+        gear.showKeepMarks();
         await EquipmentGear.runUpgradePage();
         return;
     }

@@ -1,7 +1,7 @@
-// EquipmentGear.ts -- Two actions of the gear menu on the market page: level
-// the worn mythics, and mark the mythics worth keeping. Also "Level-up gear"
-// from the team page, which levels the team girls' worn mythics on the same
-// machinery. The menu and its other two actions are in features/gear.
+// EquipmentGear.ts -- One action of the gear menu on the market page: level
+// the worn mythics. Also "Level-up gear" from the team page, which levels the
+// team girls' worn mythics on the same machinery. The menu and its other
+// actions are in features/gear.
 //
 // Background, data model and the measurement traps:
 // docs/reference/equipment-resonance.md.
@@ -19,7 +19,6 @@
 // two upgrade pages), Module/TeamModule.ts (Level-up gear)
 
 import { ConfigHelper } from "../game/ConfigHelper";
-import { keepKey, keepKeyFromRaw, pickKeepers } from "../features/gear/keep";
 import { HeroHelper, readPlayerClass } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { readItemToUpgrade } from "../game/pageData";
@@ -56,7 +55,6 @@ import {
 import type { GirlUpgradeTarget, NoUpgradeSummary, RawGirlArmor, UpgradeTarget } from "../features/gear/upgrade";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 
@@ -151,7 +149,6 @@ export class EquipmentGear {
         continueUpgrades: () => EquipmentGear.resumeUpgradeQueue(HERO_UPGRADE),
         startWork: () => startWorkPause('gear'),
         upgrade: () => { void runAlone(() => EquipmentGear.previewUpgrade()); },
-        markKeepers: () => { void runAlone(() => EquipmentGear.markKeepers()); },
     };
 
     /** A plain-text message from the language files, escaped for the popup. */
@@ -237,153 +234,6 @@ export class EquipmentGear {
     private static resumeNavigating = false;
 
     // ------------------------------------------------------------- upgrade
-
-    /**
-     * Mark the mythics worth keeping, so everything unmarked is safe to spend
-     * by hand as upgrade material.
-     *
-     * Display only: nothing is equipped, sold or consumed here, and the
-     * automation never feeds mythics to anything either. The rule lives in
-     * features/gear/keep.ts -- one piece per slot and element.
-     */
-    private static async markKeepers(): Promise<void> {
-        try {
-            const playerClass = readPlayerClass();
-            if (playerClass === null) {
-                EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'), EquipmentGear.gearText('HHGearMsgNoClass'));
-                return;
-            }
-
-            EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'), EquipmentGear.gearText('HHGearMsgReading'));
-            const inventory = await fetchArmorInventory();
-            if (inventory === null) {
-                EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'),
-                    EquipmentGear.gearText('HHGearMsgNoInventoryMark'));
-                return;
-            }
-
-            const decision = pickKeepers(inventory, playerClass);
-            // Stored as level-independent keys, not ids: ids change when a
-            // piece is unequipped, and the marks have to survive both the walk
-            // to the upgrade page and the levelling itself.
-            const keys = inventory
-                .filter(i => decision.keep.has(i.id_member_armor))
-                .map(keepKey);
-            setStoredValue(HHStoredVarPrefixKey + TK.gearKeepKeys, JSON.stringify(keys));
-            const painted = EquipmentGear.paintKeepMarks(decision.keep);
-            const freed = inventory.filter(i =>
-                !i.equipped && i.rarity === 'mythic' && !decision.keep.has(i.id_member_armor)).length;
-
-            logHHAuto(`Gear [Mark Keepers]: ${decision.keep.size} mythic(s) marked to keep,`
-                + ` ${freed} free as material; ${painted} marker(s) drawn.`);
-            for (const g of decision.groups) {
-                if (g.freed > 0) {
-                    logHHAuto(`  slot ${g.slot} ${g.element}: keeping ${g.keptId}, ${g.freed} free`);
-                }
-            }
-
-            const t = (key: string) => EquipmentGear.gearText(key);
-            const rows = decision.groups
-                .map(g => `<tr><td>${g.slot}</td><td>${g.element}</td><td class="num">${g.freed}</td></tr>`)
-                .join('');
-            EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'),
-                `<p>${t('HHGearMarkedCount')}: ${decision.keep.size}, ${t('HHGearFreeCount')}: ${freed}</p>`
-                + `<p>${t('HHGearMarkNote')}</p>`
-                + `<table id="HHGearPreview"><tr><th>${t('HHGearColSlot')}</th><th>${t('HHGearColElement')}</th>`
-                + `<th>${t('HHGearColFree')}</th></tr>`
-                + rows + '</table>');
-        } catch (err) {
-            logHHAuto('Gear: Mark Keepers failed -- ' + String(err));
-        }
-    }
-
-    /** The stored keep keys, or an empty set when nothing was marked yet. */
-    private static storedKeepKeys(): Set<string> {
-        const raw = getStoredJSON<string[]>(HHStoredVarPrefixKey + TK.gearKeepKeys, []);
-        return new Set(Array.isArray(raw) ? raw.map(String) : []);
-    }
-
-    /**
-     * Redraw the keep marks in the upgrade page's material list.
-     *
-     * This is the page where the material is actually chosen by hand, so it is
-     * where the marks matter most -- and it is a different document, so the
-     * ones painted on the market are gone. Matching is by key rather than by
-     * id: the two pages hand out different id spaces, and a levelled piece
-     * keeps its key but changes everything else.
-     *
-     * The list loads lazily while scrolling (measured: 100 slots on arrival,
-     * 299 after scrolling to the end), so this observes the container instead
-     * of running once.
-     */
-    static markKeepersOnUpgradePage(): void {
-        const keys = EquipmentGear.storedKeepKeys();
-        if (keys.size === 0) return;
-
-        const paint = () => {
-            let painted = 0;
-            document.querySelectorAll('.slot[data-d]').forEach(el => {
-                if (el.querySelector('.HHKeepMark') !== null) return;
-                const raw = safeJsonParse<unknown>((el as HTMLElement).dataset.d ?? '', null);
-                const key = raw ? keepKeyFromRaw(raw) : null;
-                if (key === null || !keys.has(key)) return;
-                const star = document.createElement('div');
-                star.className = 'HHKeepMark';
-                star.style.backgroundImage =
-                    `url("${ConfigHelper.getHHScriptVars('baseImgPath')}/design/ic_star_orange.svg")`;
-                el.appendChild(star);
-                painted++;
-            });
-            return painted;
-        };
-
-        GM_addStyle('.slot{position:relative;}'
-            + '.HHKeepMark{position:absolute;top:0;right:0;width:22px;height:22px;z-index:5;'
-            + 'pointer-events:none;background-repeat:no-repeat;background-size:22px 22px;}');
-
-        paint();
-        // The page handler runs on every AutoLoop tick, so this says its piece
-        // once. It deliberately reports no count: the material list arrives
-        // lazily (measured: 100 slots on load, 299 after scrolling to the end),
-        // so any number taken here would be the number of pieces that happened
-        // to be rendered in the first second, not the number that will be
-        // marked.
-        if (!EquipmentGear.upgradeMarksLogged) {
-            EquipmentGear.upgradeMarksLogged = true;
-            logHHAuto(`Gear: ${keys.size} piece(s) marked to keep; the material list`
-                + ' loads while you scroll and gets its markers as it does.');
-        }
-
-        const list = document.querySelector('.items-container');
-        if (list === null || EquipmentGear.upgradeObserver !== null) return;
-        EquipmentGear.upgradeObserver = new MutationObserver(() => { paint(); });
-        EquipmentGear.upgradeObserver.observe(list, { childList: true, subtree: true });
-    }
-
-    private static upgradeObserver: MutationObserver | null = null;
-    private static upgradeMarksLogged = false;
-
-    /**
-     * Draw the marker on every kept piece and clear it everywhere else.
-     * Returns how many markers ended up on screen, which is what tells the log
-     * whether the ids actually matched the rendered slots.
-     */
-    private static paintKeepMarks(keep: Set<number>): number {
-        $('.HHKeepMark').remove();
-        let painted = 0;
-        $('#player-inventory-armor .slot[id_item]').each(function () {
-            const id = Number((this as HTMLElement).getAttribute('id_item'));
-            if (!keep.has(id)) return;
-            const star = document.createElement('div');
-            star.className = 'HHKeepMark';
-            // The game's own star, same asset the market UI uses.
-            star.style.backgroundImage =
-                `url("${ConfigHelper.getHHScriptVars('baseImgPath')}/design/ic_star_orange.svg")`;
-            this.appendChild(star);
-            painted++;
-        });
-        return painted;
-    }
 
     /**
      * "Upgrade Gear": level the mythics the hero is wearing towards the cap.

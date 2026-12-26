@@ -10,6 +10,7 @@ import { findById } from "../../game/elementById";
 import { clickArmorTab, findArmorActions, hasArmorTab, isArmorTabOpen, onTabClick } from "../../game/myHeroTabs";
 import { getPage } from "../../game/PageHelper";
 import { previewBestGear } from "./bestGear";
+import { addKeepMarkStyles, markKeepers } from "./keepMarks";
 import { addPopupStyles, showMessage } from "./popup";
 import { isArmorTabWanted } from "./state";
 
@@ -20,7 +21,6 @@ export interface GearMenuActions {
     /** The player starts to work here: the blocks have to wait. */
     startWork: () => void;
     upgrade: () => void;
-    markKeepers: () => void;
 }
 
 const BUTTONS_ID = "HHGearButtons";
@@ -72,12 +72,8 @@ function addButtonStyles(): void {
         + 'border-radius:4px;color:#000;font-weight:bold;text-decoration:none;cursor:pointer;}'
         + '#HHGearMenuList a:hover{background:rgba(255,162,62,.18);}'
         + '#HHGearMenuList .sub{display:block;color:#444;font-weight:normal;'
-        + 'font-size:11px;margin-top:2px;}'
-        // The keep marker. Anchored to the slot itself so it rides along
-        // when the inventory re-renders a row.
-        + '#player-inventory-armor .slot{position:relative;}'
-        + '.HHKeepMark{position:absolute;top:0;right:0;width:22px;height:22px;z-index:5;'
-        + 'pointer-events:none;background-repeat:no-repeat;background-size:22px 22px;}');
+        + 'font-size:11px;margin-top:2px;}');
+    addKeepMarkStyles('#player-inventory-armor .slot');
 }
 
 /** Tooltips carry markup; the menu shows them as a line of plain text. */
@@ -127,7 +123,7 @@ function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetTe
         const action = (this as HTMLElement).dataset.gearAction;
         if (action === 'current' || action === 'possible') void previewBestGear(action, getText, popup);
         else if (action === 'upgrade') actions.upgrade();
-        else if (action === 'keep') actions.markKeepers();
+        else if (action === 'keep') void markKeepers(getText, popup);
     });
 }
 

@@ -1,6 +1,8 @@
 // gearUpgradePage.ts -- the two pages that level a mythic: one for the hero's
-// items, one for the girls'. Addresses, level caps and the printed requirement.
+// items, one for the girls'. Addresses, level caps, the printed requirement and
+// the material list.
 
+import { safeJsonParse } from "../core/json";
 import { MYTHIC_MAX_LEVEL } from "./armor";
 
 /** The upgrade flow lives on its own page. Which query parameter it wants
@@ -31,6 +33,26 @@ export const GIRL_GEAR_MAX_LEVEL = 10;
 
 export function girlUpgradePageUrl(idGirlArmorEquipped: number): string {
     return `${GIRL_UPGRADE_PATH}?id_girl_armor_equipped=${idGirlArmorEquipped}`;
+}
+
+/** The material pieces rendered so far, with the game's item object of each;
+ *  null where it cannot be read. */
+export function readMaterialSlots(): { slot: HTMLElement; item: unknown }[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('.slot[data-d]'), (slot) => (
+        { slot, item: safeJsonParse<unknown>(slot.dataset.d ?? '', null) }
+    ));
+}
+
+/**
+ * Calls back whenever the material list changes; false while the list is not
+ * there. The list loads lazily while scrolling (measured: 100 slots on arrival,
+ * 299 after scrolling to the end), so one reading does not cover it.
+ */
+export function onMaterialChange(callback: () => void): boolean {
+    const list = document.querySelector('.items-container');
+    if (list === null) return false;
+    new MutationObserver(() => { callback(); }).observe(list, { childList: true, subtree: true });
+    return true;
 }
 
 /** The "Until lvl.N: X" lines the upgrade page prints. Both numbers come

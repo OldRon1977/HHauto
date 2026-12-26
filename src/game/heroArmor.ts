@@ -26,6 +26,12 @@ export function readWornArmor(): ArmorItem[] {
     });
 }
 
+/** The inventory's slots on the market's armor tab, with the item in each. */
+export function findInventorySlots(): { id: number; slot: HTMLElement }[] {
+    return $('#player-inventory-armor .slot[id_item]').toArray()
+        .map((slot) => ({ id: Number(slot.getAttribute('id_item')), slot }));
+}
+
 /**
  * One request without a time limit; null when sending it throws. A refusal
  * never answers, see ajax.ts.
