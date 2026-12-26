@@ -13,7 +13,7 @@
 //
 // Used by: features/league, ParanoiaService.ts, features/pantheon, potionsPath.ts,
 //   features/sultryMysteries, features/pathOfAttraction,
-//   AutoLoopPageHandlers.ts (Double Penetration), PlaceOfPower.ts
+//   AutoLoopPageHandlers.ts (Double Penetration), features/placeOfPower
 //
 // See docs/decisions/ADR-012-one-table-of-unlock-conditions.md
 import { logHHAuto } from "../core/log/log";

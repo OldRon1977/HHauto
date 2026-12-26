@@ -25,8 +25,7 @@ import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "..
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
-import { PlaceOfPower } from "../Module/PlaceOfPower";
-import { placeFilter, placesToStart } from "../features/placeOfPower/state";
+import { placeOfPower } from "../features/placeOfPower/feature";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { pachinko } from "../features/pachinko/feature";
 import { QuestHelper } from "../Module/Quest";
@@ -448,8 +447,9 @@ const handleHaremSize: HandlerConfig = {
   precondition: (ctx) => {
     if (ctx.busy) return false;
     if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    // Below the ten-girl gate the count is a decision -- PlaceOfPower.isEnabled
-    // and the Path of Attraction gate read it -- and a young account crosses it
+    // Below the ten-girl gate the count is a decision -- the unlock conditions
+    // in mechanics/featureGate.ts for the places of power and the Path of
+    // Attraction read it -- and a young account crosses it
     // in hours, while nothing else on the run's path carries the girl list.
     // Measured 2026-09-09: the cached count held 3 for a whole session while
     // the account owned 13, and the weekly timer would have kept both features
@@ -477,62 +477,7 @@ const handleHaremSize: HandlerConfig = {
   }],
 };
 
-const handlePlaceOfPower: HandlerConfig = {
-  name: 'handlePlaceOfPower',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (!PlaceOfPower.isActivated()) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pop') return false;
-    const popToStart = placesToStart.read() ?? [];
-    if (popToStart.length === 0 && !checkTimer('minPowerPlacesTime')) return false;
-    return true;
-  },
-  steps: [{
-    name: 'doPoP',
-    fn: async (ctx) => {
-      try {
-        if (placesToStart.read() === undefined) {
-          logHHAuto('Go and collect pop');
-          ctx.busy = await PlaceOfPower.collectAndUpdate();
-        }
-        const indexes = placeFilter.read();
-        let popToStart = placesToStart.read() ?? [];
-        for (const pop of popToStart) {
-          if (ctx.busy === false && !indexes.includes(String(pop))) {
-            logHHAuto('PoP is no longer in list :' + pop + ' removing it from start list.');
-            PlaceOfPower.removePopFromPopToStart(pop);
-          }
-        }
-        popToStart = placesToStart.read() ?? [];
-        for (const index of indexes) {
-          if (ctx.busy === false && popToStart.includes(Number(index))) {
-            logHHAuto('Time to do PowerPlace' + index + '.');
-            ctx.busy = await PlaceOfPower.doPowerPlacesStuff(index);
-            ctx.lastActionPerformed = 'pop';
-          }
-        }
-        if (ctx.busy === false) {
-          popToStart = placesToStart.read() ?? [];
-          if (popToStart.length === 0) {
-            placesToStart.clear();
-            ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
-            // Nothing left to start: the walk home is the end of this block,
-            // not a step of it. Say so, or the slot-hold rule holds the run
-            // and the next tick throws it away.
-            return { ok: true, done: true };
-          }
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePlaceOfPower = fromFeature(placeOfPower.block);
 
 const handleGenericBattle: HandlerConfig = {
   name: 'handleGenericBattle',

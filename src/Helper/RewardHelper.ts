@@ -1,7 +1,7 @@
 // RewardHelper.ts -- hands over to mechanics/rewardPopup.ts, so that the specs
 // that spy on RewardHelper see the call.
 //
-// Used by: PlaceOfPower, LabyrinthAuto, RelicManager
+// Used by: LabyrinthAuto, RelicManager
 import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../mechanics/rewardPopup";
 
 export class RewardHelper {

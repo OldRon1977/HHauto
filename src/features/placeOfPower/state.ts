@@ -1,5 +1,6 @@
 // state.ts -- the settings and the stored values of the places of power.
 
+import { logHHAuto } from "../../core/log/log";
 import { defineState } from "../../core/state/defineState";
 import { booleanType, jsonType, listType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
@@ -48,4 +49,17 @@ export const availablePlaces = defineState({ key: "Temp_currentlyAvailablePops",
 export function forgetStartList(): void {
     placesUnableToStart.clear();
     placesToStart.clear();
+}
+
+export function rememberUnableToStart(popIndex: string | number, message: string): void {
+    const unable = placesUnableToStart.read() ?? [];
+    logHHAuto(message);
+    placesUnableToStart.write([...unable, String(popIndex)]);
+}
+
+export function removeFromStartList(index: number | string): void {
+    // Callers pass the index as a string, the list holds numbers: compared as
+    // they are, the entry would never be removed.
+    const indexNum = Number(index);
+    placesToStart.write((placesToStart.read() ?? []).filter((place) => place !== indexNum));
 }

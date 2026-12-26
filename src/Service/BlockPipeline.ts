@@ -35,8 +35,8 @@ export function applySlotHold(r: BlockStepResult, busy: boolean, autoLoopOff = f
   if (!r.ok) return r;
   // An explicit "done" wins over the navigated-so-hold rule, so a handler can
   // say "I went home BECAUSE I am finished": ctx.busy is set either way, and
-  // without this the run would be held. PlaceOfPower does that when its list
-  // is empty.
+  // without this the run would be held. features/placeOfPower does that when
+  // its start list is empty.
   if (r.done === true) {
     return (autoLoopOff || r.acted === true) ? { ...r, acted: true } : r;
   }

@@ -1,16 +1,18 @@
 # Places of power
 
 Collects the rewards of the places of power and sends girls to them again.
-Collecting and starting are still in `Module/PlaceOfPower.ts`.
 
 | File | Content |
 | --- | --- |
+| `act.ts` | one run: collect when there is no start list, then start the places |
+| `collect.ts` | the list: locked places, claiming, the start list, the timers |
+| `start.ts` | one place: its page, the girls, the start |
 | `state.ts` | the settings, the list of places to start and what belongs to it |
 | `decide.ts` | the choice of girls, the needed power, the longest stay |
 | `ui.ts` | the compact view and the number on each place |
-| `feature.ts` | the manifest |
+| `feature.ts` | the manifest with the block and when it is ready |
 
-The selectors of the place numbers and of the girl choice are in
+The selectors of the list and of the page of a place are in
 `game/placeOfPowerPage.ts`.
 
 ## Rules
@@ -21,3 +23,10 @@ The selectors of the place numbers and of the girl choice are in
   needed. A team scores its share of the needed power times
   `1 / sqrt(girls) + 0.28`, at most 1, so fewer girls win.
 - With precision on, a place is not started while more than 9 h 30 min remain.
+- The list is read only while there is no start list; an empty one means that
+  everything is started, and the run goes home and gives the slot up.
+- One reward is claimed per visit of the list, under the POST mutex, followed by
+  a pause for the server and a reload of the list.
+- Places are started in the order of the filter, those outside it are dropped.
+  A place without girls, with too few girls or with too long a stay is left out
+  until the start list is dropped or comes out empty.

@@ -38,7 +38,7 @@
 //
 // Used by:
 //   PageNavigationService (idle wait), AutoLoop (tick-gate), StartService
-//   (install), and the POST paths of PlaceOfPower, BossBang, Champion,
+//   (install), and the POST paths of features/placeOfPower, BossBang, Champion,
 //   ClubChampion and Troll.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";

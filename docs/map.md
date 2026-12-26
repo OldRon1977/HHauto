@@ -288,7 +288,7 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 Collects the rewards of the places of power and sends girls to them again.
 
-Files: `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `collect.ts`, `decide.ts`, `feature.ts`, `start.ts`, `state.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |

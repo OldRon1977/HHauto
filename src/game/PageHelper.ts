@@ -15,7 +15,7 @@
 //
 // Used by: AutoLoop (page routing), StartService (initial setup),
 //          PageNavigationService (navigation targets),
-//          PlaceOfPower (uses getPopFallbackIndex to detect locked POPs)
+//          features/placeOfPower (uses getPopFallbackIndex to detect locked POPs)
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { jsonType } from "../core/state/stateTypes";
@@ -91,7 +91,7 @@ function resolvePopState(): PopState
  * mark the POP as locked. Returns null in every other state (happy
  * path, different tab, no pop_id in URL).
  *
- * The caller (Module/PlaceOfPower) drives the lock-marking pathway, so
+ * The caller (features/placeOfPower) drives the lock-marking pathway, so
  * game/ does not have to reach up into a feature.
  */
 export function getPopFallbackIndex(): string | null
@@ -103,7 +103,7 @@ export function getPopFallbackIndex(): string | null
     // single-POP page has no visible pop_list (measured: pop_list_vis = 0)
     // it never resolves to 'main', so "URL targets a pop_id but the state
     // is 'main'" is an unambiguous lock signal. (The PopTargeted self-heal
-    // in PlaceOfPower.doPowerPlacesStuff is the backup when a bounce drops
+    // in features/placeOfPower/start.ts is the backup when a bounce drops
     // the pop_id from the URL entirely.)
     const popId = queryStringGetParam(window.location.search, 'pop_id');
     if (popId === null) return null;
@@ -194,7 +194,7 @@ function resolvePopPageId(): string
     }
     // 'main' and 'unresolved' both render the main page id. The
     // unresolved-with-index path is detected by callers via
-    // getPopFallbackIndex(); see PlaceOfPower.collectAndUpdate.
+    // getPopFallbackIndex(); see features/placeOfPower/collect.ts.
     return "powerplacemain";
 }
 
