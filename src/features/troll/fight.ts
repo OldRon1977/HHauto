@@ -32,10 +32,10 @@ import { isQuestBattleWanted, questEnabled, questRequirement } from "../../mecha
 import { equipSandalwoodIfNeeded, isSandalwoodNeeded } from "../../mechanics/sandalwood";
 import { sendAndSettle } from "../../mechanics/settledClick";
 import { takeTrollRewards } from "../../mechanics/trollRewards";
-import { getTrollName } from "../../mechanics/trolls";
+import { getTrollName, trollBattleEnabled } from "../../mechanics/trolls";
 import {
     energyBeforeLastFight, fightRunThreshold, fightThreshold, girlsLeftByTroll, isRunOngoing, missingEnergy,
-    raidIgnoresThreshold, trollBattleEnabled, x10Enabled, x10ForRegularEvents, x10MinShards,
+    raidIgnoresThreshold, x10Enabled, x10ForRegularEvents, x10MinShards,
 } from "./state";
 import { chooseTroll, isTrollWithGirlsWanted, UNDECIDED } from "./target";
 

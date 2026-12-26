@@ -14,12 +14,12 @@ import { chooseEventFightPurchase, chooseRaidFightPurchase } from "../../mechani
 import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled } from "../../mechanics/loveRaids";
 import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { isQuestBattleWanted, questEnabled, questRequirement } from "../../mechanics/questNeeds";
+import { trollBattleEnabled } from "../../mechanics/trolls";
 import { isFightDue, isOnlyEnergyMissing } from "./decide";
 import type { FightConditions, WantedGirl } from "./decide";
 import { takeFightStep } from "./fight";
 import {
     fightRunThreshold, fightThreshold, isRunOngoing, isWaitingForEnergy, missingEnergy, raidIgnoresThreshold,
-    trollBattleEnabled,
 } from "./state";
 
 /** As long as the block pauses between two runs, so that a fight is never late. */

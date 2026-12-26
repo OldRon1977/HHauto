@@ -46,6 +46,8 @@ export interface FeatureDeclaration {
     block?: FeatureBlock;
     /** Instead of block, for a feature with several; each has its own place like block. */
     blocks?: Record<string, FeatureBlock>;
+    /** Instead of block, for the quest: a step of it can demand a fight, which another feature takes. */
+    createBlock?: (takeFightStep: () => Promise<boolean>) => FeatureBlock;
     /**
      * Runs on every tick on the feature's own page while the player has hiding
      * switched on. The setting belongs to no feature, so the caller reads it.

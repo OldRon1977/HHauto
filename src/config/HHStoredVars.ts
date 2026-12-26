@@ -48,13 +48,14 @@ import "../mechanics/loveRaids";
 import "../mechanics/pantheonDailyGoal";
 // Declares what is still to be spent before a paranoia rest.
 import "../mechanics/paranoiaSpendings";
-// Declares whether the main quest is played and what it is waiting for.
+// Declares the settings of the quests and what the quest is waiting for.
 import "../mechanics/questNeeds";
 // Declares for which girls the Sandalwood perfume is put on.
 import "../mechanics/sandalwood";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
-// Declares the last world on the main adventure and which trolls are open.
+// Declares the switch of the troll battles, the last world on the main adventure
+// and which trolls are open.
 import "../mechanics/trolls";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
@@ -122,7 +123,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.autoExpW, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoQuestThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({
     key: SK.autoSalary, kind: "setting", type: booleanType, default: false,
     menu: { onNewValue: () => clearTimer('nextSalaryTime') },

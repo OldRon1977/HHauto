@@ -63,19 +63,13 @@ jest.mock('../../src/config/StorageKeys', () => ({
   SK: {
     master: 'master',
     autoEquipBoosters: 'Setting_autoEquipBoosters',
-    autoQuest: 'Setting_autoQuest',
-    autoQuestThreshold: 'Setting_autoQuestThreshold',
-    autoSideQuest: 'Setting_autoSideQuest',
     autoMission: 'Setting_autoMission',
-    autoTrollBattle: 'Setting_autoTrollBattle',
     plusEventMythic: 'Setting_plusEventMythic',
   },
   TK: {
     trollWaitForEnergy: 'Temp_trollWaitForEnergy',
     charLevel: 'Temp_charLevel',
     autoLoop: 'Temp_autoLoop',
-    questRequirement: 'Temp_questRequirement',
-    autoTrollBattleSaveQuest: 'Temp_autoTrollBattleSaveQuest',
   },
 }));
 

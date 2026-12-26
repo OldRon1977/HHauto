@@ -149,7 +149,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoTrollBattle` | `Setting_autoTrollBattle` | `Storage()` | `Setting` | troll fights enabled |
 | `autoTrollMythicByPassParanoia` | `Setting_autoTrollMythicByPassParanoia` | `Storage()` | `Setting` | mythic ignores paranoia |
 | `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
@@ -175,14 +174,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
 | `autoPantheonBoostedOnly` | `Setting_autoPantheonBoostedOnly` | `Storage()` | `Setting` | only with a boost |
-
-### Quest
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoQuest` | `Setting_autoQuest` | `Storage()` | `Setting` | quest enabled |
-| `autoQuestThreshold` | `Setting_autoQuestThreshold` | `Storage()` | `Setting` | the energy threshold |
-| `autoSideQuest` | `Setting_autoSideQuest` | `Storage()` | `Setting` | side quest |
 
 ### Labyrinth
 
@@ -343,13 +334,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | read and written by nothing |
-| `autoTrollBattleSaveQuest` | `Temp_autoTrollBattleSaveQuest` | `sessionStorage` | `Temp` | the quest save |
-
-### Quest
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `questRequirement` | `Temp_questRequirement` | `sessionStorage` | `Temp` | the quest requirements |
 | `SideAdventureWorldID` | `Temp_SideAdventureWorldID` | `localStorage` | `Temp` | the side world ID |
 
 ### Battle

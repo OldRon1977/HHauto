@@ -319,11 +319,10 @@ Files: `act.ts`, `feature.ts`, `read.ts`, `state.ts`
 
 Plays the main quests and the side quests.
 
-Files: `act.ts`, `feature.ts`, `nextQuest.ts`, `pause.ts`, `state.ts`
+Files: `act.ts`, `block.ts`, `decide.ts`, `feature.ts`, `nextQuest.ts`, `pause.ts`, `state.ts`
 
 | Stored value | Kind |
 | --- | --- |
-| `Setting_autoSideQuest` | setting |
 | `Temp_questEndSeen` | session |
 | `Temp_questNextWorld` | cache |
 
@@ -395,7 +394,6 @@ Files: `afterFight.ts`, `block.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read
 
 | Stored value | Kind |
 | --- | --- |
-| `Setting_autoTrollBattle` | setting |
 | `Setting_autoTrollSelectedIndex` | setting |
 | `Setting_autoTrollThreshold` | setting |
 | `Setting_autoTrollRunThreshold` | setting |

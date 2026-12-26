@@ -1,15 +1,8 @@
-// state.ts -- the stored values of the troll fights.
+// state.ts -- the stored values of the troll fights. Their switch is in
+// mechanics/trolls.ts.
 
 import { defineState } from "../../core/state/defineState";
 import { booleanType, jsonType, nullableType, numberType } from "../../core/state/stateTypes";
-
-export const trollBattleEnabled = defineState({
-    key: "Setting_autoTrollBattle",
-    kind: "setting",
-    type: booleanType,
-    default: false,
-    menu: {},
-});
 
 /** The entries of the troll choice that name no troll. */
 export const FIRST_WITH_GIRLS = 98;

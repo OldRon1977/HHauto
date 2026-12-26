@@ -15,9 +15,11 @@ import {
     chooseRaid, chooseStarRaid, forgetRaidChoice, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars,
 } from "../../mechanics/loveRaids";
 import { isQuestBattleWanted, questRequirement } from "../../mechanics/questNeeds";
-import { findLastTroll, getTrollName, isSideTroll, isTrollAvailable, readTrollAnswer } from "../../mechanics/trolls";
+import {
+    findLastTroll, getTrollName, isSideTroll, isTrollAvailable, readTrollAnswer, trollBattleEnabled,
+} from "../../mechanics/trolls";
 import { countGirlsLeft } from "./read";
-import { FIRST_WITH_GIRLS, girlsLeftByTroll, LAST_WITH_GIRLS, selectedTroll, trollBattleEnabled } from "./state";
+import { FIRST_WITH_GIRLS, girlsLeftByTroll, LAST_WITH_GIRLS, selectedTroll } from "./state";
 
 export const NO_TROLL = 0;
 /** What the choice depends on is being fetched: fight nothing, not even another troll. */

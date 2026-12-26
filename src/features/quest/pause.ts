@@ -3,11 +3,10 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { checkTimer, clearTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
-import { ConfigHelper } from "../../game/ConfigHelper";
 import { readMainQuestState, readOpenPath } from "../../game/questPage";
 import type { MainQuestState } from "../../game/questPage";
-import { questEnabled } from "../../mechanics/questNeeds";
-import { endOfMainQuests, sideQuestsEnabled } from "./state";
+import { areSideQuestsWanted, questEnabled } from "../../mechanics/questNeeds";
+import { endOfMainQuests } from "./state";
 
 const PAUSE_SECS = 86_400;
 const MAIN_TIMER = "nextMainQuestAttempt";
@@ -45,7 +44,7 @@ export function isMainQuestDue(): boolean {
 }
 
 export function isSideQuestDue(): boolean {
-    if (!ConfigHelper.getHHScriptVars("isEnabledSideQuest", false) || !sideQuestsEnabled.read()) return false;
+    if (!areSideQuestsWanted()) return false;
     dropWeekLongPause(SIDE_TIMER);
     return checkTimer(SIDE_TIMER);
 }

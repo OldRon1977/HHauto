@@ -156,10 +156,6 @@ let lastMousePauseLog = 0;
 export async function autoLoop()
 {
     updateData();
-    if (getStoredValue(HHStoredVarPrefixKey+TK.questRequirement) === undefined)
-    {
-        setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
-    }
 
     const currentPower = readEnergy('fight');
 

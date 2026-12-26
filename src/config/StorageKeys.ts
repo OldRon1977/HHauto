@@ -12,12 +12,12 @@ export const HHStoredVarPrefixKey: string = STATE_KEY_PREFIX;
 
 /**
  * Centralized storage key constants.
- * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_autoTrollBattle"
+ * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_autoSalary"
  * to get autocomplete, refactoring safety, and typo prevention.
  *
  * Usage:
  *   import { SK } from '../config/StorageKeys';
- *   getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle)
+ *   getStoredValue(HHStoredVarPrefixKey + SK.autoSalary)
  *
  * IMPORTANT: Adding an entry here is NOT enough to make the key work at
  * runtime. getStoredValue / setStoredValue / deleteStoredValue
@@ -35,7 +35,6 @@ export const SK = {
     spendKobans0: "Setting_spendKobans0",
 
     // Troll
-    autoTrollBattle: "Setting_autoTrollBattle",
     autoTrollMythicByPassParanoia: "Setting_autoTrollMythicByPassParanoia",
     eventTrollOrder: "Setting_eventTrollOrder",
     kobanBank: "Setting_kobanBank",
@@ -52,11 +51,6 @@ export const SK = {
     // Pantheon
     autoPantheon: "Setting_autoPantheon",
     autoPantheonBoostedOnly: "Setting_autoPantheonBoostedOnly",
-
-    // Quest
-    autoQuest: "Setting_autoQuest",
-    autoQuestThreshold: "Setting_autoQuestThreshold",
-    autoSideQuest: "Setting_autoSideQuest",
 
     // Labyrinth
     autoLabyrinth: "Setting_autoLabyrinth",
@@ -199,10 +193,6 @@ export const TK = {
 
     // Troll
     TrollInvalid: "Temp_TrollInvalid",
-    autoTrollBattleSaveQuest: "Temp_autoTrollBattleSaveQuest",
-
-    // Quest
-    questRequirement: "Temp_questRequirement",
     SideAdventureWorldID: "Temp_SideAdventureWorldID",
 
     // Battle

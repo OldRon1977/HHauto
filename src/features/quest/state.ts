@@ -1,14 +1,9 @@
-// state.ts -- the switch for the side quests and what is stored at the end of
-// the main quests. The switch for the main quests and what a quest waits for
-// are in mechanics/questNeeds.ts.
+// state.ts -- what is stored at the end of the main quests. The settings and what
+// a quest waits for are in mechanics/questNeeds.ts.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, isRecord, jsonType, numberType } from "../../core/state/stateTypes";
+import { isRecord, jsonType, numberType } from "../../core/state/stateTypes";
 import type { MainQuestState } from "../../game/questPage";
-
-export const sideQuestsEnabled = defineState({
-    key: "Setting_autoSideQuest", kind: "setting", type: booleanType, default: false, menu: {},
-});
 
 /** Where the game stood when the main quests ran out. For this tab, like the timer of the pause. */
 export const endOfMainQuests = defineState({

@@ -151,7 +151,7 @@ describe("the block of the quests", () => {
             { title: "for side quests alone", settings: { autoQuest: "false", autoSideQuest: "true" }, expected: true },
             { title: "not with both kinds off", settings: { autoQuest: "false" }, expected: false },
             { title: "not while the loop is held", temps: { autoLoop: "false" }, expected: false },
-            ...["outfit", "unknownQuestButton", "errorInAutoBattle", "garbage", "$garbage"]
+            ...["outfit", "unknownQuestButton", "garbage", "$garbage"]
                 .map((needs) => ({ title: `to deal with "${needs}"`, needs, energy: 0, expected: true })),
         ])("$title", ({ needs, energy, money, power, temps = {}, settings = {}, expected }) => {
             if (needs !== undefined) need(needs);
@@ -276,7 +276,7 @@ describe("the block of the quests", () => {
     });
 
     describe("a step only the player can do", () => {
-        it.each(["outfit", "unknownQuestButton", "errorInAutoBattle"])("switches the quests off and stays on the page: %s", async (needs) => {
+        it.each(["outfit", "unknownQuestButton"])("switches the quests off and stays on the page: %s", async (needs) => {
             need(needs);
             setSettings({ autoSideQuest: "true" });
             showQuest();

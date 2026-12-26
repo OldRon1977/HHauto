@@ -21,15 +21,14 @@ import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
-import { blockPlannedSpending, isSpendingBlocked, readPlannedSpending } from "../mechanics/paranoiaSpendings";
+import { isAnyQuestEnabled, questThreshold } from "../mechanics/questNeeds";
 import { Labyrinth } from "../Module/Labyrinth";
 import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
 import { pachinko } from "../features/pachinko/feature";
-import { NO_MONEY_TIMER, takeQuestStep } from "../features/quest/act";
-import { isMainQuestDue, isSideQuestDue } from "../features/quest/pause";
+import { quest } from "../features/quest/feature";
 import { troll } from "../features/troll/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
@@ -367,13 +366,7 @@ const handleContest = fromFeature(contest.block);
 // do -- if auto-quest is off, missions runs normally even on a quest page.
 // The condition stands here because a feature does not ask for the settings
 // of another one.
-const handleMissions = fromFeature(missions.block, (ctx) => {
-  if (!isOnQuestPage(ctx)) return true;
-  const autoQuest = getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true';
-  const autoSideQuest = ConfigHelper.getHHScriptVars('isEnabledSideQuest', false)
-    && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true';
-  return !(autoQuest || autoSideQuest);
-});
+const handleMissions = fromFeature(missions.block, (ctx) => !isOnQuestPage(ctx) || !isAnyQuestEnabled());
 
 // Reward-ad clicker (issue #1746). Home-page only; clicks a whitelisted
 // "Try it now" tile, closes the ad tab it opens and confirms "Get the reward".
@@ -512,264 +505,7 @@ const handleTrollBattle = fromFeature(troll.block, (ctx) => !isBattlePage(ctx.cu
 
 const handlePachinko = fromFeature(pachinko.block);
 
-/**
- * Why handleQuest would do nothing this tick, or null when the step has work
- * (#1904 follow-up). Mirrors the step's branches without acting: a quest
- * waiting for energy, money or battle power, or with nothing to do, is idle
- * -- unless the bot stands on the quest page, which the step leaves. The
- * one-shot branches (unknown button, battle error, outfit, an invalid or
- * missing requirement, the first save-a-battle note) always count as work.
- * `blocked` is what the step records with blockPlannedSpending.
- *
- * MAINTENANCE -- KEEP IN SYNC WITH handleQuest's step: a branch that gains an
- * action must return null here, or the step never runs for it.
- */
-function questIdle(ctx: AutoLoopContext): { blocked: boolean } | null {
-  const onQuestPage = ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDQuest') || ctx.currentPage === 'side-quests';
-  if (onQuestPage) return null;
-  const saveQuest = getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest);
-  if (saveQuest === undefined) return null;
-  const req = getStoredValue(HHStoredVarPrefixKey + TK.questRequirement);
-  if (typeof req !== 'string' || req === '') return null;
-  if (req === 'battle') {
-    if (!ConfigHelper.getHHScriptVars('isEnabledTrollBattle', false)) return { blocked: false };
-    if (saveQuest === 'false') return null;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) !== 'true') return null;
-    return { blocked: false };   // handleTrollBattle fights it
-  }
-  if (req[0] === '$') {
-    const needed = Number(req.substr(1));
-    if (isNaN(needed)) return null;
-    if (checkTimer(NO_MONEY_TIMER) && needed < (getHHVars('Hero.currencies.soft_currency') as number)) return null;
-    return { blocked: true };
-  }
-  if (req[0] === '*') {
-    const needed = Number(req.substr(1));
-    const current = readEnergy('quest');
-    if (needed > current) return { blocked: true };
-    const aboveThreshold = Number(current) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold));
-    return aboveThreshold || readPlannedSpending('quest') > 0 ? null : { blocked: false };
-  }
-  if (req[0] === 'P') {
-    return ctx.currentPower < Number(req.substr(1)) ? { blocked: true } : null;
-  }
-  if (req === 'none') {
-    if ((isMainQuestDue() || isSideQuestDue())
-        && (readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold))
-            || readPlannedSpending('quest') > 0)) return null;
-    return { blocked: false };
-  }
-  return null;
-}
-
-// As with the troll block: an idle answer is kept for the block's minInterval.
-const QUEST_IDLE_RECHECK_MS = 2_000;
-let questIdleUntil = 0;
-
-const handleQuest: HandlerConfig = {
-  name: 'handleQuest',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ConfigHelper.getHHScriptVars('isEnabledQuest', false) !== true) return false;
-    const autoQuest = getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true';
-    const autoSideQuest = ConfigHelper.getHHScriptVars('isEnabledSideQuest', false)
-      && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true';
-    if (!autoQuest && !autoSideQuest) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'quest') return false;
-    // A quest that waits for energy, money or battle power does not start the
-    // block. Before, it started every 2-3 s and did nothing: 5,411 times in
-    // 4.7 hours in one user log. The waiting branches' marker is written here.
-    if (nowMs() < questIdleUntil) return false;
-    const idle = questIdle(ctx);
-    if (idle !== null) {
-      if (idle.blocked && !isSpendingBlocked('quest')) {
-        blockPlannedSpending('quest');
-        logHHAuto('Quest waiting: ' + getStoredValue(HHStoredVarPrefixKey + TK.questRequirement));
-      }
-      questIdleUntil = nowMs() + QUEST_IDLE_RECHECK_MS;
-      return false;
-    }
-    return true;
-  },
-  steps: [{
-    name: 'doQuest',
-    fn: async (ctx) => {
-      try {
-        if (getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest) === undefined) {
-          setStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest, 'false');
-        }
-        const questRequirement = getStoredValue(HHStoredVarPrefixKey + TK.questRequirement) as string;
-        // The resource-wait branches below ('*', '$', 'P') set ctx.busy=false
-        // without navigating. Without this the bot strands on /quest.html and
-        // handleQuest ticks empty every ~2s while other modules (salary, ...)
-        // never run. Route home so the normal loop resumes; auto-quest navigates
-        // back once the resource is available. The 'none' branch keeps its own
-        // equivalent guard; the manual-action branches (unknownQuestButton /
-        // outfit / errorInAutoBattle) intentionally stay on the quest screen and
-        // must NOT call this.
-        const routeHomeIfWaitingOnQuest = () => {
-          const onQuestPage = ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDQuest') || ctx.currentPage === 'side-quests';
-          if (!ctx.busy && onQuestPage) {
-            logHHAuto('Quest waiting for resources, returning home.');
-            ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
-          }
-        };
-        if (questRequirement === 'battle') {
-          if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle', false)) {
-            if (getStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest) === 'false') {
-              logHHAuto('Quest requires battle.');
-              logHHAuto('prepare to save one battle for quest');
-              setStoredValue(HHStoredVarPrefixKey + TK.autoTrollBattleSaveQuest, 'true');
-            }
-            // With autoTrollBattle off, handleTrollBattle does not fight for the
-            // quest (isBattleDue in features/troll/decide.ts). This call is
-            // the only one that runs the quest's battle, so it has to survive
-            // the flag being set: gating it on autoTrollBattleSaveQuest ===
-            // 'false' made it a one-shot, and a fight that did not happen
-            // (no energy, a target that could not be resolved) left the quest
-            // waiting on a battle nobody would start again. The flag is
-            // cleared on the battle page once the fight has been fought.
-            if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) !== 'true') {
-              ctx.busy = await troll.takeFightStep();
-            }
-          }
-        } else if (questRequirement[0] === '$') {
-          // A step the game refused for money arms NO_MONEY_TIMER.
-          // The balance that let that click through is the reading this check
-          // would trust again, so the back-off has to run out first.
-          if (checkTimer(NO_MONEY_TIMER)
-              && Number(questRequirement.substr(1)) < (getHHVars('Hero.currencies.soft_currency') as number)) {
-            logHHAuto('Continuing quest, required money obtained.');
-            setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-            ctx.busy = takeQuestStep();
-          } else {
-            blockPlannedSpending('quest');
-            if (isNaN(Number(questRequirement.substr(1)))) {
-              logHHAuto(questRequirement);
-              setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-              logHHAuto('Invalid money in session storage quest requirement !');
-            }
-            ctx.busy = false;
-          }
-          routeHomeIfWaitingOnQuest();
-        } else if (questRequirement[0] === '*') {
-          const energyNeeded = Number(questRequirement.substr(1));
-          const energyCurrent = readEnergy('quest');
-          if (energyNeeded <= energyCurrent) {
-            if (Number(energyCurrent) > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
-              logHHAuto('Continuing quest, required energy obtained.');
-              setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-              ctx.busy = takeQuestStep();
-            } else {
-              ctx.busy = false;
-            }
-          } else {
-            blockPlannedSpending('quest');
-            ctx.busy = false;
-          }
-          routeHomeIfWaitingOnQuest();
-        } else if (questRequirement[0] === 'P') {
-          const neededPower = Number(questRequirement.substr(1));
-          if (ctx.currentPower < neededPower) {
-            logHHAuto('Quest requires ' + neededPower + ' Battle Power for advancement. Waiting...');
-            ctx.busy = false;
-            blockPlannedSpending('quest');
-          } else {
-            logHHAuto('Battle Power obtained, resuming quest...');
-            setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-            ctx.busy = takeQuestStep();
-          }
-          routeHomeIfWaitingOnQuest();
-        } else if (questRequirement === 'unknownQuestButton') {
-          blockPlannedSpending('quest');
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
-            logHHAuto('AutoQuest disabled.HHAuto_Setting_AutoQuest cannot be performed due to unknown quest button. Please manually proceed the current quest screen.');
-            (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoQuest, 'false');
-          }
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true') {
-            logHHAuto('AutoQuest disabled.HHAuto_Setting_autoSideQuest cannot be performed due to unknown quest button. Please manually proceed the current quest screen.');
-            (document.getElementById('autoSideQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest, 'false');
-          }
-          setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-          ctx.busy = false;
-        } else if (questRequirement === 'errorInAutoBattle') {
-          blockPlannedSpending('quest');
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
-            logHHAuto('AutoQuest disabled.HHAuto_Setting_AutoQuest cannot be performed due errors in AutoBattle. Please manually proceed the current quest screen.');
-            (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoQuest, 'false');
-          }
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true') {
-            logHHAuto('AutoQuest disabled.HHAuto_Setting_autoSideQuest cannot be performed due errors in AutoBattle. Please manually proceed the current quest screen.');
-            (document.getElementById('autoSideQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest, 'false');
-          }
-          setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-          ctx.busy = false;
-        } else if (questRequirement === 'outfit') {
-          // Quest step requires an outfit change (act.ts writes the
-          // 'outfit' marker). Without this branch the marker falls through
-          // to the catch-all 'Invalid quest requirement' branch every tick,
-          // is never reset, and the bot loops on outfit-gated quests with
-          // auto-quest still on and no hint in the pInfo.
-          //
-          // Mirror the unknownQuestButton path: disable autoQuest /
-          // autoSideQuest, log a user-actionable message, reset the
-          // marker, block the planned quest spending so the rest does
-          // not wait for quest progress.
-          blockPlannedSpending('quest');
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === 'true') {
-            logHHAuto('AutoQuest disabled. The current quest step requires an outfit change. Please manually proceed the current quest screen.');
-            (document.getElementById('autoQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoQuest, 'false');
-          }
-          if (getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === 'true') {
-            logHHAuto('AutoQuest disabled. The current side-quest step requires an outfit change. Please manually proceed the current quest screen.');
-            (document.getElementById('autoSideQuest') as HTMLInputElement).checked = false;
-            setStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest, 'false');
-          }
-          setStoredValue(HHStoredVarPrefixKey + TK.questRequirement, 'none');
-          ctx.busy = false;
-        } else if (questRequirement === 'none') {
-          // Main and side quests pause apart: the end of one kind does not
-          // hold the other (#1909).
-          if (isMainQuestDue() || isSideQuestDue()) {
-            if (readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)) || readPlannedSpending('quest') > 0) {
-              ctx.busy = takeQuestStep();
-            }
-          }
-          // Idle/home guard: when there is nothing left to do on the quest
-          // page (energy below threshold, or the main/side attempt timers
-          // are still running) the handler above does nothing and the bot
-          // is stranded on /quest.html -- handleQuest keeps ticking empty
-          // every ~2s while other modules (e.g. salary) never run because
-          // the bot never navigates away. If we did not act and we are on
-          // the quest page, route back home so the normal loop resumes.
-          const onQuestPage = ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDQuest') || ctx.currentPage === 'side-quests';
-          if (!ctx.busy && onQuestPage) {
-            logHHAuto('Nothing to do on quest page, returning home.');
-            ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
-          }
-        } else {
-          blockPlannedSpending('quest');
-          logHHAuto('Invalid quest requirement : ' + questRequirement);
-          ctx.busy = false;
-        }
-        if (ctx.busy) ctx.lastActionPerformed = 'quest';
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleQuest = fromFeature(quest.createBlock(troll.takeFightStep));
 
 const handleSeason = fromFeature(season.blocks.fight);
 
@@ -779,7 +515,7 @@ const handlePantheon = fromFeature(pantheon.block);
 
 // The energy the player keeps for the quests is a setting of theirs.
 const handleChampionTicket = fromFeature(champion.blocks.buyTicket, () =>
-  readEnergy('quest') > Number(getStoredValue(HHStoredVarPrefixKey + SK.autoQuestThreshold)));
+  readEnergy('quest') > questThreshold.read());
 
 const handleSeasonCollect = fromFeature(season.blocks.collect);
 

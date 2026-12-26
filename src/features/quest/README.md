@@ -4,16 +4,32 @@ Plays the main quests and, after them, the side quests.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the switch for the side quests, what is stored at the end of the main quests |
+| `state.ts` | what is stored at the end of the main quests |
+| `decide.ts` | what to do about what the quest waits for |
+| `block.ts` | when the block starts and what a run of it does |
 | `act.ts` | one step: the way to the quest, the popups over it, the button of the step |
 | `pause.ts` | when the main and the side quests are due, their pause at the end |
 | `nextQuest.ts` | the way to the next quest, and into a new world |
 | `feature.ts` | the manifest |
 
-The switch for the main quests and what a quest waits for are in
-`mechanics/questNeeds.ts`, the selectors in `game/questPage.ts`. When a step is
-taken, and what happens while a quest waits, is still `handleQuest` in
-`Service/Pipeline.config.ts`; it uses `act.ts` and `pause.ts` directly.
+The settings and what a quest waits for are in `mechanics/questNeeds.ts`, the
+selectors in `game/questPage.ts`.
+
+## While a quest waits
+
+- The block starts only when there is something to do, or on the quest page. It
+  asks again after 2 seconds.
+- On the quest page it goes home while the quest waits for energy or money.
+  Otherwise the page stays open and the other blocks never get their turn.
+- A quest that waits for energy, money or fight energy it does not have blocks
+  the planned spending of quest energy: the rest starts without it. At the
+  energy the player keeps it does not.
+- A demanded battle is marked in `isQuestBattleWanted`, and the troll block
+  fights it. With the troll battles off that block does not, so the quest takes
+  the fight step itself, on every run until the fight has been fought. The step
+  belongs to the troll feature; `Pipeline.config.ts` hands it to `createBlock`.
+- An outfit change and an unknown button need the player: the quests are
+  switched off and the page stays open.
 
 ## The step
 

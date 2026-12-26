@@ -14,15 +14,21 @@
 // page answers both (game/trollPage.ts). The answers are kept per troll, for
 // main trolls as well.
 //
-// Declares the answers and the stored main world. config/HHStoredVars.ts loads
-// this file, so that they are registered whoever else imports it.
+// Declares the switch of the troll battles, the answers and the stored main
+// world. config/HHStoredVars.ts loads this file, so that they are registered
+// whoever else imports it.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
-import { isRecord, jsonType, numberType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, numberType } from "../core/state/stateTypes";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getHHVars } from "../game/gameVars";
 import { fetchTrollOpen } from "../game/trollPage";
+
+/** The quest asks too: with the troll battles off it fights its own battle. */
+export const trollBattleEnabled = defineState({
+    key: "Setting_autoTrollBattle", kind: "setting", type: booleanType, default: false, menu: {},
+});
 
 /** By troll id: whether it was open, and when that was asked (ms). */
 type TrollAnswers = Record<string, { open: boolean, at: number }>;

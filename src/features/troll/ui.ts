@@ -6,8 +6,8 @@ import { pInfoRow } from "../../core/pInfoRow";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { readEnergy, readEnergyCap } from "../../game/HeroHelper";
 import { canCollectCompetitionActive } from "../../mechanics/contestWait";
-import { getTrollName } from "../../mechanics/trolls";
-import { fightRunThreshold, fightThreshold, trollBattleEnabled } from "./state";
+import { getTrollName, trollBattleEnabled } from "../../mechanics/trolls";
+import { fightRunThreshold, fightThreshold } from "./state";
 import { chooseTroll } from "./target";
 
 export function renderStatusRows(getText: GetText): string {

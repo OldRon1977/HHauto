@@ -14,6 +14,8 @@ import { getHHVars } from "../game/gameVars";
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { clearPlannedSpendings, isSpendingBlocked, planSpendings, readTotalPlannedSpending } from "../mechanics/paranoiaSpendings";
 import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
+import { isAnyQuestEnabled } from "../mechanics/questNeeds";
+import { trollBattleEnabled } from "../mechanics/trolls";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { getSecondsLeft, getTimer, setTimer } from "../core/timers/timers";
@@ -69,7 +71,7 @@ export class ParanoiaService {
                     }
                 }
             }
-            if (ConfigHelper.getHHScriptVars('isEnabledQuest', false) && (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) === "true" || (ConfigHelper.getHHScriptVars("isEnabledSideQuest", false) && getStoredValue(HHStoredVarPrefixKey + SK.autoSideQuest) === "true"))) {
+            if (ConfigHelper.getHHScriptVars('isEnabledQuest', false) && isAnyQuestEnabled()) {
                 if (!isSpendingBlocked("quest")) {
                     maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.quest.next_refresh_ts'))) / Number(getHHVars('Hero.energies.quest.seconds_per_point')));
                     currentEnergy = readEnergy('quest');
@@ -86,7 +88,7 @@ export class ParanoiaService {
                     }
                 }
             }
-            if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle', false) && getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true" && getHHVars('Hero.infos.questing.id_world') > 0) {
+            if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle', false) && trollBattleEnabled.read() && getHHVars('Hero.infos.questing.id_world') > 0) {
                 maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.fight.next_refresh_ts'))) / Number(getHHVars('Hero.energies.fight.seconds_per_point')));
                 currentEnergy = readEnergy('fight');
                 maxEnergy = readEnergyCap('fight');
