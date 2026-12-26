@@ -6,15 +6,14 @@
 //
 // It stands here and not in a feature because the paranoia rest and the
 // pipeline ask as well whether fights can be bought. config/HHStoredVars.ts
-// loads this file, because the x50 settings are still read by their keys in
-// Module/Troll.ts and the menu needs all of them.
+// loads this file, because the menu needs its settings.
 //
 // None of the functions asks whether kobans may be spent: core/storage reads
 // every switch that spends them as off while Setting_spendKobans0 is.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import type { StateType } from "../core/state/stateTypes";
-import { booleanType, numberType } from "../core/state/stateTypes";
+import { booleanType, nullableType, numberType } from "../core/state/stateTypes";
 import { getSecondsLeft } from "../core/timers/timers";
 import { rechargeEnergy } from "../game/energyRecharge";
 import type { StoredEventGirl } from "../game/EventGirl";
@@ -66,16 +65,16 @@ const raidPurchaseAmount = defineState({
     key: "Setting_autoBuyLoveRaidTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: {},
 });
 
-const x50Enabled = defineState({
+export const x50Enabled = defineState({
     key: "Setting_useX50Fights", kind: "setting", type: booleanType, default: false, isSpending: true, menu: {},
 });
-/** Whether x50 is also for the girls of regular events, not only for mythic ones. */
-const x50ForRegularEvents = defineState({
+/** Whether x50 is also for the girls of regular events and raids, not only for mythic ones. */
+export const x50ForRegularEvents = defineState({
     key: "Setting_useX50FightsAllowNormalEvent", kind: "setting", type: booleanType, default: false, menu: {},
 });
-/** How many shards have to be missing for x50. */
-const x50MinShards = defineState({
-    key: "Setting_minShardsX50", kind: "setting", type: emptyIsZero, default: 50, menu: {},
+/** How many shards have to be missing for x50; null while the field is empty, which the fight takes as "never". */
+export const x50MinShards = defineState<number | null>({
+    key: "Setting_minShardsX50", kind: "setting", type: nullableType(emptyIsZero), default: 50, menu: {},
 });
 
 export interface FightPurchase {
@@ -137,7 +136,7 @@ function choosePurchase({ shards, amount, isX50Allowed, hasLog }: PurchaseWish):
 
     const pricePerFight = readPricePerFight();
     const missingShards = 100 - shards;
-    const minShards = x50MinShards.read();
+    const minShards = x50MinShards.read() ?? 0;
 
     if (x50Enabled.read()) {
         const x50Amount = Math.max(X50_AMOUNT, amount);

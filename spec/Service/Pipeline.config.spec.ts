@@ -36,8 +36,12 @@ jest.mock('../../src/Module/Quest', () => ({
 }));
 
 jest.mock('../../src/Module/Troll', () => ({
-  Troll: {
-    doBossBattle: jest.fn().mockResolvedValue(false),
+  Troll: {},
+}));
+
+jest.mock('../../src/features/troll/feature', () => ({
+  troll: {
+    takeFightStep: jest.fn().mockResolvedValue(false),
   },
 }));
 
@@ -542,7 +546,7 @@ describe('Pipeline.config', () => {
     // shouldFight requires autoTrollBattle. Twelve minutes of empty ticks
     // followed.
     describe('a quest step that demands a battle, with troll farming off', () => {
-        const TrollMock = jest.requireMock('../../src/Module/Troll').Troll as Record<string, jest.Mock>;
+        const TrollMock = jest.requireMock('../../src/features/troll/feature').troll as Record<string, jest.Mock>;
 
         const questWaitsOnBattle = (saveQuestFlag: string) => {
             getStoredValueMock.mockImplementation((key: string) => {
@@ -554,7 +558,7 @@ describe('Pipeline.config', () => {
             });
         };
 
-        beforeEach(() => { TrollMock.doBossBattle.mockClear(); });
+        beforeEach(() => { TrollMock.takeFightStep.mockClear(); });
 
         it('arms the marker and fights on the first tick', async () => {
             questWaitsOnBattle('false');
@@ -565,7 +569,7 @@ describe('Pipeline.config', () => {
                 expect.stringContaining('autoTrollBattleSaveQuest'),
                 'true',
             ]);
-            expect(TrollMock.doBossBattle).toHaveBeenCalled();
+            expect(TrollMock.takeFightStep).toHaveBeenCalled();
         });
 
         it('keeps trying while the marker is armed and the fight has not happened', async () => {
@@ -573,7 +577,7 @@ describe('Pipeline.config', () => {
 
             await handler.steps[0].fn(makeCtx({ canCollectCompetitionActive: true }));
 
-            expect(TrollMock.doBossBattle).toHaveBeenCalled();
+            expect(TrollMock.takeFightStep).toHaveBeenCalled();
         });
 
         it('leaves the fight to handleTrollBattle while troll farming is on', async () => {
@@ -587,7 +591,7 @@ describe('Pipeline.config', () => {
 
             await handler.steps[0].fn(makeCtx({ canCollectCompetitionActive: true }));
 
-            expect(TrollMock.doBossBattle).not.toHaveBeenCalled();
+            expect(TrollMock.takeFightStep).not.toHaveBeenCalled();
         });
     });
 

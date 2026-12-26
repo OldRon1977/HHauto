@@ -1,3 +1,4 @@
+import '../../src/features/troll/state';
 import { Troll } from '../../src/Module/Troll';
 import { MockHelper } from '../testHelpers/MockHelpers';
 

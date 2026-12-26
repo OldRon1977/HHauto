@@ -42,9 +42,11 @@ jest.mock("../../src/core/timers/timers", () => ({
 jest.mock("../../src/Module/Troll", () => ({
     Troll: {
         isTrollFightActivated: jest.fn().mockReturnValue(true),
-        doBossBattle: jest.fn(),
-        getTrollIdToFight: jest.fn().mockReturnValue(undefined),
     },
+}));
+
+jest.mock("../../src/features/troll/feature", () => ({
+    troll: { takeFightStep: jest.fn() },
 }));
 
 // No fight can be bought.

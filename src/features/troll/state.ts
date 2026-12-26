@@ -1,7 +1,7 @@
 // state.ts -- the stored values of the troll fights.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, jsonType, numberType } from "../../core/state/stateTypes";
+import { booleanType, jsonType, nullableType, numberType } from "../../core/state/stateTypes";
 
 export const trollBattleEnabled = defineState({
     key: "Setting_autoTrollBattle",
@@ -41,6 +41,66 @@ export const fightRunThreshold = defineState({
     type: numberType,
     default: 0,
     menu: {},
+});
+
+/** Whether the fights for a raid girl may use the energy to keep. */
+export const raidIgnoresThreshold = defineState({
+    key: "Setting_autoTrollLoveRaidByPassThreshold",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
+
+// The same three for x50 are in mechanics/fightPurchase.ts.
+export const x10Enabled = defineState({
+    key: "Setting_useX10Fights",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    isSpending: true,
+    menu: {},
+});
+
+/** Whether x10 is also for the girls of regular events and raids, not only for mythic ones. */
+export const x10ForRegularEvents = defineState({
+    key: "Setting_useX10FightsAllowNormalEvent",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
+
+/** How many shards have to be missing for x10; null while the field is empty, which means never. */
+export const x10MinShards = defineState<number | null>({
+    key: "Setting_minShardsX10",
+    kind: "setting",
+    type: nullableType({ ...numberType, parse: Number }),
+    default: 10,
+    isValid: /^(\d)+$/,
+    menu: {},
+});
+
+/** A run goes on until the energy is down to the threshold. */
+export const isRunOngoing = defineState({
+    key: "Temp_TrollHumanLikeRun",
+    kind: "session",
+    type: booleanType,
+});
+
+/** The fight energy before the last single fight. */
+export const energyBeforeLastFight = defineState({
+    key: "Temp_trollPoints",
+    kind: "session",
+    type: numberType,
+});
+
+/** The fight energy a fight was missing; 0 once there is a fight to do again. */
+export const missingEnergy = defineState({
+    key: "Temp_battlePowerRequired",
+    kind: "session",
+    type: numberType,
+    default: 0,
 });
 
 /** How many girls are left to win at each troll, troll 1 first. A slot nobody has filled is null. */

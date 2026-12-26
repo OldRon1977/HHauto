@@ -40,12 +40,6 @@ export const SK = {
     autoTrollRunThreshold: "Setting_autoTrollRunThreshold",
     autoTrollMythicByPassParanoia: "Setting_autoTrollMythicByPassParanoia",
     eventTrollOrder: "Setting_eventTrollOrder",
-    useX10Fights: "Setting_useX10Fights",
-    useX10FightsAllowNormalEvent: "Setting_useX10FightsAllowNormalEvent",
-    useX50Fights: "Setting_useX50Fights",
-    useX50FightsAllowNormalEvent: "Setting_useX50FightsAllowNormalEvent",
-    minShardsX10: "Setting_minShardsX10",
-    minShardsX50: "Setting_minShardsX50",
     kobanBank: "Setting_kobanBank",
 
     // League
@@ -221,7 +215,6 @@ export const TK = {
     // Troll
     TrollHumanLikeRun: "Temp_TrollHumanLikeRun",
     TrollInvalid: "Temp_TrollInvalid",
-    trollPoints: "Temp_trollPoints",
     autoTrollBattleSaveQuest: "Temp_autoTrollBattleSaveQuest",
 
     // Quest

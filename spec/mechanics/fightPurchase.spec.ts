@@ -1,6 +1,6 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { setTimers } from "../../src/core/timers/timers";
-import { Troll } from "../../src/Module/Troll";
+import { troll } from "../../src/features/troll/feature";
 import { _resetTrollIdleCacheForTests, pipeline } from "../../src/Service/Pipeline.config";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
@@ -47,8 +47,11 @@ function showTroll(girlId: number, { settings = {}, energy = 0, kobans = 100_000
     MockHelper.mockGameGlobals({
         heroLevel: 500,
         energies: { fight: { amount: energy, max: 20 } },
-        settings: { spendKobans0: "true", kobanBank: "0", ...settings },
+        // "first": the raid the player chose. No event looks at it.
+        settings: { spendKobans0: "true", kobanBank: "0", autoLoveRaidSelectedIndex: "first", ...settings },
     });
+    sessionStorage.setItem(PREFIX + "Temp_eventsList", JSON.stringify(Object.fromEntries(
+        [EVENT_GIRL, MYTHIC_GIRL].map(({ event_id: id }) => [id, { id, isCompleted: false, seconds_before_end: NOW + 200 * HOUR * 1000 }]))));
     Object.assign(hero().energies.fight as object, { seconds_per_point: 1800 });
     hero().currencies = { hard_currency: kobans };
     Object.assign(hero().infos, { hc_confirm: false, questing: { id_world: 5, choices_adventure: 0 } });
@@ -77,7 +80,7 @@ function fight(): unknown[] {
     const recharges: unknown[] = [];
     hero().recharge = (_button: unknown, ...args: unknown[]) => recharges.push([...args, hero().infos.hc_confirm]);
     // Without a purchase it may go on to a fight that waits for the server.
-    void Troll.CrushThemFights();
+    void troll.takeFightStep();
     return recharges;
 }
 
@@ -151,8 +154,7 @@ describe("Buying fights", () => {
                     eventIDs: [], bossBangEventIDs: [], currentPage: "home",
                 });
             };
-            // "first": the raid the player chose. No event looks at it.
-            show({ settings: { autoLoveRaidSelectedIndex: "first" } });
+            show({});
             expect(canStart()).toBe(true);
 
             hero().currencies = { hard_currency: 239 };

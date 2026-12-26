@@ -38,13 +38,13 @@ function loadPage() {
     require("../../src/config/HHStoredVars");
     const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
     const { GenericBattle } = require("../../src/Module/GenericBattle") as typeof import("../../src/Module/GenericBattle");
-    const { Troll } = require("../../src/Module/Troll") as typeof import("../../src/Module/Troll");
+    const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
     const { Booster } = require("../../src/Module/Booster") as typeof import("../../src/Module/Booster");
     const { isPostInFlight } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     registerEventKinds();
     return {
         leaveBattle: () => GenericBattle.doBattle(),
-        fight: () => Troll.CrushThemFights(),
+        fight: troll.takeFightStep,
         listen: () => Booster.collectBoostersFromAjaxResponses(),
         isPostInFlight,
     };
@@ -216,7 +216,7 @@ describe("After a troll fight", () => {
                 heroLevel: 500, energies: { fight: { amount: 20, max: 20 } },
                 settings: {
                     spendKobans0: "true", useX10Fights: "true", useX10FightsAllowNormalEvent: "true", minShardsX10: "10",
-                    autoTrollThreshold: "0", kobanBank: "0",
+                    autoTrollThreshold: "0", kobanBank: "0", autoTrollBattle: "true", autoTrollSelectedIndex: String(TROLL),
                 },
             });
             Object.assign(unsafeWindow.shared!.Hero!, { currencies: { hard_currency: 0 } });

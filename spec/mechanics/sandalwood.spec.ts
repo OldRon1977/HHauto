@@ -39,12 +39,12 @@ function loadPage(name: "home" | "shop", body = "") {
     MockHelper.mockDomain("www.hentaiheroes.com", `${name}.html`);
     MockHelper.mockPage(name, body);
     jest.resetModules();
-    const { Troll } = require("../../src/Module/Troll") as typeof import("../../src/Module/Troll");
+    const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
     const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     timers.setTimers({});
     return {
-        startFight: () => Troll.doBossBattle(),
+        startFight: troll.takeFightStep,
         runPageHandler: () => handlePageSpecific({
             busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
             eventIDs: [], bossBangEventIDs: [], currentPage: name,

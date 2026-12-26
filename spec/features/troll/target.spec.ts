@@ -15,14 +15,14 @@ const LAST_WITH_GIRLS = "99";
 // The navigation runs once per page load, so each page loads the script anew.
 function loadPage() {
     jest.resetModules();
-    const { Troll } = require("../../../src/Module/Troll") as typeof import("../../../src/Module/Troll");
+    const { troll } = require("../../../src/features/troll/feature") as typeof import("../../../src/features/troll/feature");
     const { chooseTroll } = require("../../../src/features/troll/target") as typeof import("../../../src/features/troll/target");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { ConfigHelper } = require("../../../src/game/ConfigHelper") as typeof import("../../../src/game/ConfigHelper");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     return {
         chooseTroll,
-        doBossBattle: () => Troll.doBossBattle(),
+        takeFightStep: troll.takeFightStep,
         /** The rows of the status panel that belong to the trolls, as [label, value]. */
         renderRows: () => {
             $("#pInfo").remove();
@@ -125,11 +125,10 @@ describe("The troll to fight", () => {
             expect(loadPage().chooseTroll()).toBe(0);
         });
 
-        it("is none after the retry for an invalid troll either", async () => {
+        it("leads to no fight", async () => {
             setWorld(1);
             fightTrolls();
-            setTemp("TrollInvalid", "true");
-            await expect(loadPage().doBossBattle()).resolves.toBe(false);
+            await expect(loadPage().takeFightStep()).resolves.toBe(false);
             expect(readTarget()).toBeUndefined();
         });
 

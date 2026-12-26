@@ -77,6 +77,11 @@ export interface FeatureDeclaration {
     timerRow?: TimerRow;
     /** Marks the opponent the script would choose; may run repeatedly. */
     showChosenOpponent?: () => void;
+    /**
+     * One step towards the next fight, for another feature that needs one: the
+     * quest. False when there is nothing to fight.
+     */
+    takeFightStep?: () => Promise<boolean>;
     /** Runs on the feature's battle page after a fight and leads back to where the next fight starts. */
     leaveBattlePage?: () => void;
     /** Further rows of the status panel as HTML, "" for none. */

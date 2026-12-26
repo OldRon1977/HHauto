@@ -154,12 +154,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoTrollRunThreshold` | `Setting_autoTrollRunThreshold` | `Storage()` | `Setting` | the minimum runs |
 | `autoTrollMythicByPassParanoia` | `Setting_autoTrollMythicByPassParanoia` | `Storage()` | `Setting` | mythic ignores paranoia |
 | `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
-| `useX10Fights` | `Setting_useX10Fights` | `Storage()` | `Setting` | use x10 fights |
-| `useX10FightsAllowNormalEvent` | `Setting_useX10FightsAllowNormalEvent` | `Storage()` | `Setting` | x10 on normal events too |
-| `useX50Fights` | `Setting_useX50Fights` | `Storage()` | `Setting` | use x50 fights |
-| `useX50FightsAllowNormalEvent` | `Setting_useX50FightsAllowNormalEvent` | `Storage()` | `Setting` | x50 on normal events too |
-| `minShardsX10` | `Setting_minShardsX10` | `Storage()` | `Setting` | the minimum shards for x10 |
-| `minShardsX50` | `Setting_minShardsX50` | `Storage()` | `Setting` | the minimum shards for x50 |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
 
 ### League
@@ -370,8 +364,7 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `TrollHumanLikeRun` | `Temp_TrollHumanLikeRun` | `sessionStorage` | `Temp` | human-like troll runs |
-| `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | invalid trolls |
-| `trollPoints` | `Temp_trollPoints` | `sessionStorage` | `Temp` | troll points |
+| `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | read and written by nothing |
 | `autoTrollBattleSaveQuest` | `Temp_autoTrollBattleSaveQuest` | `sessionStorage` | `Temp` | the quest save |
 
 ### Quest

@@ -1,10 +1,12 @@
 // feature.ts -- manifest of the troll fights. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
+import { takeFightStep } from "./fight";
 import { renderStatusRows } from "./ui";
 
 export const troll = defineFeature({
     id: "troll",
-    summary: "Chooses the troll to fight: for an event, a love raid, a quest, or by the player's choice.",
+    summary: "Chooses the troll to fight, for an event, a love raid, a quest or by the player's choice, and fights it.",
+    takeFightStep,
     renderStatusRows,
 });

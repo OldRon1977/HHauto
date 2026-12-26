@@ -49,7 +49,7 @@ import "../mechanics/loveRaids";
 import "../mechanics/pantheonDailyGoal";
 // Declares what is still to be spent before a paranoia rest.
 import "../mechanics/paranoiaSpendings";
-// Declares what the quest is waiting for.
+// Declares whether the main quest is played and what it is waiting for.
 import "../mechanics/questNeeds";
 // Declares for which girls the Sandalwood perfume is put on.
 import "../mechanics/sandalwood";
@@ -176,10 +176,6 @@ defineState({
         },
     },
 });
-defineState({
-    key: SK.autoQuest, kind: "setting", type: booleanType, default: false,
-    menu: { onNewValue: () => deleteStoredValue(HHStoredVarPrefixKey + TK.questRequirement) },
-});
 defineState({ key: SK.autoSideQuest, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoQuestThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({
@@ -220,7 +216,6 @@ defineState({
     key: SK.maxExp, kind: "setting", type: numberType, default: 10000,
     menu: { hasThousandsSeparators: true },
 });
-defineState({ key: SK.minShardsX10, kind: "setting", type: numberType, default: 10, isValid: /^(\d)+$/, menu: {} });
 defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
 // booster" popup, keyed by identifier with the equipped-mythic signature at
@@ -246,7 +241,6 @@ defineState({
     default: "140-320/Sleep:28800-30400|Active:250-460|Casual:1500-2700/6:Sleep|8:Casual|10:Active|12:Casual|14:Active|18:Casual|20:Active|22:Casual|24:Sleep",
 });
 defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoTrollLoveRaidByPassThreshold, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showAdsBack, kind: "setting", type: booleanType, default: true, menu: {} });
@@ -281,8 +275,6 @@ defineState({
     key: SK.menuCompact, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
 });
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.useX10Fights, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({ key: SK.useX10FightsAllowNormalEvent, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
 defineState({
     key: SK.autoLabyrinth, kind: "setting", type: booleanType, default: false,
@@ -307,7 +299,6 @@ defineState({
 });
 // Temp vars
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
-defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
@@ -376,10 +367,8 @@ defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.Totalpops, kind: "cache", type: numberType });
 defineState({ key: TK.currentlyAvailablePops, kind: "cache", type: listType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
-defineState({ key: TK.TrollHumanLikeRun, kind: "session", type: booleanType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
-defineState({ key: TK.trollPoints, kind: "session", type: numberType });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.surveyDismissCount, kind: "persistent", type: numberType, default: 0 });

@@ -1,18 +1,21 @@
 # Troll
 
-Chooses the troll to fight. The fight itself is in `Module/Troll.ts`, when to
-fight in `decideTrollFight` of `Service/Pipeline.config.ts`.
+Chooses the troll to fight and fights it. When to fight is still in
+`decideTrollFight` of `Service/Pipeline.config.ts`.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the switch, the choice of the troll, the thresholds, the girls left by troll |
+| `state.ts` | the switch, the choice of the troll, the thresholds, x10 fights, the girls left by troll |
 | `read.ts` | counts the girls left to win at each troll |
 | `target.ts` | which troll to fight |
+| `fight.ts` | the way to the troll and the fight on its page |
 | `ui.ts` | the status rows |
-| `feature.ts` | the manifest |
+| `feature.ts` | the manifest; the quest fights through its `takeFightStep` |
 
-Which trolls are open is in `mechanics/trolls.ts`, the girl lists of the pages
-are in `game/girlLists.ts`, what the quest needs in `mechanics/questNeeds.ts`.
+Which trolls are open is in `mechanics/trolls.ts`, the page of a troll in
+`game/trollPage.ts`, the girl lists in `game/girlLists.ts`, what the quest needs
+in `mechanics/questNeeds.ts`, the x50 settings and the purchase of fights in
+`mechanics/fightPurchase.ts`, what follows a fight in `mechanics/trollRewards.ts`.
 
 ## Which troll
 
@@ -36,6 +39,25 @@ The first of these that applies:
 - When the event of the girl is over, she is forgotten and the choice starts
   again.
 - A troll the script does not know becomes troll 1.
+
+## The fight
+
+On the page of the troll, the first of these that applies:
+
+1. A girl who is no longer in the reward: to her event, or to the raids. With
+   the choice of 5 and no girl at all: to the next troll with girls, else home.
+2. No energy, and fights may be bought for the girl: buys them and reloads.
+3. 50 fights at once, then 10: only for a girl with enough shards missing, with
+   the energy above the threshold (a mythic girl may use all of it, a raid girl
+   by a setting) and the kobans above the reserve. Not while the quest needs a
+   battle, and only when the page has both buttons.
+4. One fight. The same energy as before the last one means that the server is
+   slow: the loop stops until the page is loaded again.
+
+- The number of missing shards counts the event girl and the raid girl together.
+- An emptied field for the missing shards means no x10 or x50.
+- Without a button for the fight the switch for troll battles goes off, and that
+  of the quest as well when it needs a battle.
 
 ## Girls left
 

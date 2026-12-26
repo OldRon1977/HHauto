@@ -336,9 +336,9 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 ## troll
 
-Chooses the troll to fight: for an event, a love raid, a quest, or by the player's choice.
+Chooses the troll to fight, for an event, a love raid, a quest or by the player's choice, and fights it.
 
-Files: `feature.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
+Files: `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |
@@ -346,4 +346,11 @@ Files: `feature.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
 | `Setting_autoTrollSelectedIndex` | setting |
 | `Setting_autoTrollThreshold` | setting |
 | `Setting_autoTrollRunThreshold` | setting |
+| `Setting_autoTrollLoveRaidByPassThreshold` | setting |
+| `Setting_useX10Fights` | setting |
+| `Setting_useX10FightsAllowNormalEvent` | setting |
+| `Setting_minShardsX10` | setting |
+| `Temp_TrollHumanLikeRun` | session |
+| `Temp_trollPoints` | session |
+| `Temp_battlePowerRequired` | session |
 | `Temp_trollWithGirls` | cache |

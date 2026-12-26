@@ -30,6 +30,7 @@ import { GenericBattle } from "../Module/GenericBattle";
 import { Troll } from "../Module/Troll";
 import { Pachinko } from "../Module/Pachinko";
 import { QuestHelper } from "../Module/Quest";
+import { troll } from "../features/troll/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
@@ -543,7 +544,7 @@ const handlePlaceOfPower: HandlerConfig = {
  * On these pages the post-fight reward popup must be parsed
  * (mechanics/trollRewards.ts) so girl/raid shard progress is written
  * back to storage. handleTrollBattle runs earlier in the pipeline and has no
- * page guard, so it must explicitly yield these pages -- otherwise doBossBattle()
+ * page guard, so it must explicitly yield these pages -- otherwise takeFightStep()
  * navigates away ("Navigating to chosen Troll") before the reward is read, the
  * raid girl's shard count never reaches 100, and getRaidToFight never clears the
  * selector: an endless troll fight loop on an already-won raid girl (issue #1740).
@@ -734,7 +735,7 @@ const handleTrollBattle: HandlerConfig = {
           setStoredValue(HHStoredVarPrefixKey + TK.battlePowerRequired, '0');
           ctx.busy = true;
           if (getStoredValue(HHStoredVarPrefixKey + SK.autoQuest) !== 'true' || (getStoredValue(HHStoredVarPrefixKey + TK.questRequirement) as string)[0] !== 'P') {
-            ctx.busy = await Troll.doBossBattle();
+            ctx.busy = await troll.takeFightStep();
             if (ctx.busy) ctx.lastActionPerformed = 'troll';
           } else if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === 'true') {
             logHHAuto('AutoBattle disabled for power collection for AutoQuest.');
@@ -742,7 +743,7 @@ const handleTrollBattle: HandlerConfig = {
             setStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle, 'false');
             ctx.busy = false;
           } else {
-            ctx.busy = await Troll.doBossBattle();
+            ctx.busy = await troll.takeFightStep();
             if (ctx.busy) ctx.lastActionPerformed = 'troll';
           }
         } else {
@@ -926,7 +927,7 @@ const handleQuest: HandlerConfig = {
             // waiting on a battle nobody would start again. The flag is
             // cleared by GenericBattle once the fight has been fought.
             if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) !== 'true') {
-              ctx.busy = await Troll.doBossBattle();
+              ctx.busy = await troll.takeFightStep();
             }
           }
         } else if (questRequirement[0] === '$') {
