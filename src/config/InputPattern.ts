@@ -3,7 +3,7 @@
 // (e.g., timers, thresholds, booster filters).
 
 import { MYTHIC_LIST_PATTERN } from "../Module/Booster.pure";
-import { BUY_LIST_PATTERN } from "../Module/Market.pure";
+import { BUY_LIST_PATTERN } from "../features/market/buyList";
 import { SELL_MAX_ITEMS_PATTERN } from "../Module/Shop.pure";
 
 const thousandsSeparator = (11111).toLocaleString().replace(/1+/g, '');
@@ -13,7 +13,7 @@ export const HHAuto_inputPattern = {
 
     buyCombTimer:"[0-9]+",
     buyMythicCombTimer:"[0-9]+",
-    // Defined once in Market.pure so the field and the runtime cannot drift
+    // Defined once in buyList.ts so the field and the runtime cannot drift
     // apart. They did: the hand-written pattern here had a hole at MB10, so the
     // Gem Detector could never be entered (#1844).
     autoBuyBoostersFilter: BUY_LIST_PATTERN,

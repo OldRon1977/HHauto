@@ -33,7 +33,7 @@ export type BlockState = 'on' | 'conflict' | 'off' | 'none';
  * `autoSeasonSkipLowMojo` both start with "auto" and only one of them does
  * anything on its own. Seeded from the settings the pipeline actually gates its
  * blocks on (`SK.` reads in Pipeline.config.ts, plus the market gates in
- * Market.ts) and then split three ways:
+ * features/market) and then split three ways:
  */
 export interface BlockDef {
     /**

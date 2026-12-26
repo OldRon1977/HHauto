@@ -8,9 +8,9 @@
 // the booster-status readers behind needBoosterStatusFromStore) plus the buyer
 // opt-in autoBuyBoosters. Without the third, a user who enables only that
 // switch never navigates to the market, storeContents stays undefined and
-// Market.doShopping bails out on its first guard.
+// buyFromOffer (features/market/act.ts) stops at its first check.
 
-import { hasBuyableBoosters } from "./Market.pure";
+import { hasBuyableBoosters } from "../features/market/buyList";
 
 export type CheckShopState = {
     /** Setting_updateMarket === "true". */
@@ -33,7 +33,7 @@ export type CheckShopState = {
 /**
  * True when the buy-boosters automation has something to shop for, i.e.
  * the opt-in is on AND the filter names at least one booster code. An
- * empty filter would make Market.doShopping loop over nothing, so there
+ * empty filter would make the purchase loop over nothing, so there
  * is no point walking to the market for it.
  */
 export function needsStoreContentsForBuying(state: CheckShopState): boolean {

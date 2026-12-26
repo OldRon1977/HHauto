@@ -1,6 +1,7 @@
-// Market.pure.ts -- parsing and validation of the "Boosters to buy" setting.
+// buyList.ts -- parsing and validation of the "Boosters to buy" setting.
 //
-// Pure: no DOM, no storage, no imports. The impure half lives in Market.ts.
+// Pure: no DOM, no storage, no imports, because config/InputPattern.ts loads
+// it for the pattern of the menu field.
 //
 // The field replaces the former pair "Filter" (which boosters) and "Max
 // Booster" (how many of each) with one list of code:amount pairs, so the two
@@ -48,7 +49,7 @@ const PAIR = CODE + ":" + AMOUNT;
 export const BUY_LIST_PATTERN = "(?:" + PAIR + "(?:;" + PAIR + ")*)?";
 
 /** One booster and the number of it to keep in the inventory. */
-interface BuyListEntry {
+export interface BuyListEntry {
     code: string;
     /** 0 means no limit, matching what the old "Max Booster" field did. */
     max: number;

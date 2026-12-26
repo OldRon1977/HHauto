@@ -178,6 +178,26 @@ Files: `act.ts`, `feature.ts`, `read.ts`
 
 Stored values: none
 
+## market
+
+Buys boosters, gifts and books from the market.
+
+Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoBuyBoosters` | setting |
+| `Setting_autoBuyBoostersFilter` | setting |
+| `Setting_autoAffW` | setting |
+| `Setting_autoAff` | setting |
+| `Setting_maxAff` | setting |
+| `Setting_autoExpW` | setting |
+| `Setting_autoExp` | setting |
+| `Setting_maxExp` | setting |
+| `Temp_haveAff` | cache |
+| `Temp_haveExp` | cache |
+| `Temp_charLevel` | cache |
+
 ## missions
 
 Starts missions, claims their rewards and keeps the time at which to come back.

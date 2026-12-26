@@ -96,31 +96,12 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
 defineState({
-    key: SK.autoAff, kind: "setting", type: numberType, default: 500000000,
-    menu: { hasThousandsSeparators: true },
-});
-defineState({ key: SK.autoAffW, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoBuyBoosters, kind: "setting", type: booleanType, default: false, isSpending: true, menu: {} });
-defineState({
-    // "code:amount" pairs since 8.10.2 (#1844). The default is the old
-    // "B1;B2;B3;B4" filter times the old "Max Booster" default of 10, so a
-    // fresh install behaves exactly as it did -- and buys nothing at all
-    // until autoBuyBoosters is switched on, which defaults to false.
-    key: SK.autoBuyBoostersFilter, kind: "setting", type: listType, default: ["B1:10", "B2:10", "B3:10", "B4:10"],
-    menu: {},
-});
-defineState({
     key: SK.autoEquipBoostersSlots, kind: "setting", type: listType, default: ["B1", "B2", "B3", "B4"], menu: {},
 });
 defineState({
     key: SK.autoEquipMythicBooster, kind: "setting", type: listType, default: [], isValid: MYTHIC_LIST_RE, menu: {},
 });
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({
-    key: SK.autoExp, kind: "setting", type: numberType, default: 500000000,
-    menu: { hasThousandsSeparators: true },
-});
-defineState({ key: SK.autoExpW, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoSalary, kind: "setting", type: booleanType, default: false,
     menu: { onNewValue: () => clearTimer('nextSalaryTime') },
@@ -137,10 +118,6 @@ defineState({ key: SK.autoStatsSwitch, kind: "setting", type: booleanType, defau
 defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
-defineState({
-    key: SK.maxAff, kind: "setting", type: numberType, default: 50000,
-    menu: { hasThousandsSeparators: true },
-});
 // Replaced by the amounts in autoBuyBoostersFilter (#1844). The key stays
 // registered for one release so the migration in StartService can delete the
 // stored value -- deleteStoredValue is a no-op for an unregistered key, so
@@ -155,10 +132,6 @@ defineState({
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-defineState({
-    key: SK.maxExp, kind: "setting", type: numberType, default: 10000,
-    menu: { hasThousandsSeparators: true },
-});
 defineState({ key: TK.sandalwoodMaxUsages, kind: "session", type: numberType, default: 11 });
 // Mythic boosters the game refused with a "conflicts with another mythic
 // booster" popup, keyed by identifier with the equipped-mythic signature at
@@ -232,7 +205,6 @@ defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no"
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
-defineState({ key: TK.charLevel, kind: "cache", type: numberType });
 defineState({ key: TK.filteredGirlsList, kind: "session", type: stringListType });
 defineState({ key: TK.haremGirlActions, kind: "session", type: textType });
 defineState({ key: TK.haremGirlMode, kind: "session", type: textType });
@@ -282,8 +254,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.haveAff, kind: "cache", type: numberType });
-defineState({ key: TK.haveExp, kind: "cache", type: numberType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.

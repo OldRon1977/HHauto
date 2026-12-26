@@ -1,11 +1,11 @@
 /**
- * Market.pure.spec.ts -- the "Boosters to buy" list, issue #1844.
+ * buyList.spec.ts -- the "Boosters to buy" list, issue #1844.
  *
  * The rules under test, as specified:
  *   - one field, "code:amount" pairs separated by ";"
  *   - 0 means no limit; a booster that is not listed is not bought
  *   - an empty field is valid and means "buy nothing" -- not an error
- *   - whitespace around the colon is allowed, around the semicolon it is not
+ *   - no whitespace anywhere
  *   - a repeated code is invalid, because the wanted amount is then unclear
  *   - invalid input is never repaired: the caller buys nothing
  */
@@ -17,7 +17,7 @@ import {
     migrateBuyList,
     migrateSavedDefaults,
     parseBuyList,
-} from "../../src/Module/Market.pure";
+} from "../../../src/features/market/buyList";
 
 const matchesField = (value: string) => new RegExp("^" + BUY_LIST_PATTERN + "$").test(value);
 

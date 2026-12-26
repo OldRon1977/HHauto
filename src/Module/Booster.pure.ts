@@ -8,7 +8,7 @@
 // did: the field was widened to all twelve codes while isValid kept a cap of
 // five, so a longer list was accepted, saved, and then wiped on the next load
 // (issue #1865). The same lesson had already been written down for the buy
-// list in Market.pure.ts (#1844).
+// list in features/market/buyList.ts (#1844).
 //
 // The list is a preference order, not a slot assignment -- "take whichever of
 // these I happen to own". Its length and Booster.MYTHIC_SLOT_COUNT are two

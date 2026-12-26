@@ -18,7 +18,7 @@ import {
  *
  * The regression these guard: with only autoBuyBoosters enabled the gate
  * returned false, so the bot never navigated to /shop.html, storeContents
- * was never cached and Market.doShopping returned on its first guard --
+ * was never cached and the purchase stopped at its first check --
  * the buy path was dead while the equip path (needBoosterStatus) worked.
  */
 describe("decideCheckShop", () => {

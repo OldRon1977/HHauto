@@ -42,6 +42,8 @@ export interface FeatureDeclaration {
     readInputPatterns?: () => Record<string, string>;
     /** Runs once per page load, as soon as the hero is loaded and before the menu is built. */
     onStart?: () => void;
+    /** Runs once per page load at the end of the start, unless the script is switched off or rests. */
+    onActiveStart?: () => void;
     /** Its place in the default order is in Service/Pipeline.config.ts. */
     block?: FeatureBlock;
     /** Instead of block, for a feature with several; each has its own place like block. */

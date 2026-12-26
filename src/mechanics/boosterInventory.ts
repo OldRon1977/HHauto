@@ -1,12 +1,13 @@
 // boosterInventory.ts -- the boosters the player owns and those the shop sells,
 // as the market page last showed them.
 //
-// Module/Shop.ts writes the three values on the market page, Module/Market.ts
-// updates them after a purchase; both still do so by their keys.
+// Module/Shop.ts writes the three values on the market page, features/market
+// updates two of them after a purchase.
 // config/HHStoredVars.ts loads this file, so that they are registered.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { isRecord, jsonType } from "../core/state/stateTypes";
+import type { MarketItem } from "../game/market";
 
 /** Identifier of the Sandalwood perfume, more girl shards per fight. */
 export const SANDALWOOD = "MB1";
@@ -22,13 +23,16 @@ type ShopEntry = { id_item?: string | number, item?: Partial<BoosterItem> } | nu
 const recordType = jsonType(isRecord);
 
 /** How many the player owns, by identifier. */
-const ownedCounts = defineState({ key: "Temp_haveBooster", kind: "cache", type: recordType });
+export const ownedCounts = defineState({ key: "Temp_haveBooster", kind: "cache", type: recordType });
 /** The items the player owns, by identifier. */
-const ownedItems = defineState({ key: "Temp_boosterIdMap", kind: "cache", type: recordType });
-/** What the shop sells: armor, boosters, gifts, potions. */
-const shopOffer = defineState({
+export const ownedItems = defineState({ key: "Temp_boosterIdMap", kind: "cache", type: recordType });
+
+/** The shelves of the shop. Only the list itself is checked when it is read. */
+export type ShopOffer = [armor: unknown[], boosters: MarketItem[], gifts: MarketItem[], books: MarketItem[]];
+/** What the shop sells. */
+export const shopOffer = defineState({
     key: "Temp_storeContents", kind: "cache",
-    type: jsonType((value): value is unknown[] => Array.isArray(value)),
+    type: jsonType((value): value is ShopOffer => Array.isArray(value)),
 });
 
 /** False until the market page has been read. */

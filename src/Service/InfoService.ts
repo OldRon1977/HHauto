@@ -18,7 +18,6 @@
 import type { GetText, TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
@@ -27,6 +26,7 @@ import { bundles } from "../features/bundles/feature";
 import { champion } from "../features/champion/feature";
 import { clubChampion } from "../features/clubChampion/feature";
 import { contest } from "../features/contest/feature";
+import { market } from "../features/market/feature";
 import { missions } from "../features/missions/feature";
 import { mythicEvent } from "../features/mythicEvent/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
@@ -176,14 +176,7 @@ export function updateData() {
         Tegzd += renderTimerRow(seasonal.timerRow);
         Tegzd += renderTimerRow(pathOfValor.timerRow);
         Tegzd += renderTimerRow(pathOfGlory.timerRow);
-        if (getStoredValue(HHStoredVarPrefixKey+TK.haveAff))
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoAffOwned","elementText"), NumberHelper.add1000sSeparator(getStoredValue(HHStoredVarPrefixKey+TK.haveAff)));
-        }
-        if (getStoredValue(HHStoredVarPrefixKey+TK.haveExp))
-        {
-            Tegzd += pInfoRow(getTextForUI("pinfoExpOwned","elementText"), NumberHelper.add1000sSeparator(getStoredValue(HHStoredVarPrefixKey+TK.haveExp)));
-        }
+        Tegzd += market.renderStatusRows(getLabelText);
         Tegzd += '</ul>';
 
         pInfo.style.display='block';

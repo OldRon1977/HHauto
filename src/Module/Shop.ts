@@ -2,9 +2,9 @@
 // manual sell tools.
 //
 // Decides when the script walks to the market (isTimeToCheckShop), reads the
-// merchant assortment and the player's inventory into storage for Market.ts
+// merchant assortment and the player's inventory into storage for the purchases
 // and Booster.ts (updateShop), and draws the sell menu and its filters on the
-// page (moduleShopActions). The buying itself lives in Market.ts.
+// page (moduleShopActions). The buying itself lives in features/market.
 //
 // Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts
 //
@@ -13,7 +13,9 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
-import { getHHStoredVarDefault } from "../Helper/StorageHelper";
+import { boosterBuyingEnabled, boosterBuyList, levelAtVisit, ownedAffection, ownedExperience } from "../features/market/state";
+import type { MarketItem } from "../game/market";
+import { ownedCounts, ownedItems, shopOffer } from "../mechanics/boosterInventory";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { convertTimeToInt } from "../game/timerText";
 import { randomInterval } from "../core/random";
@@ -64,12 +66,9 @@ export class Shop {
             // Buying boosters needs the merchant assortment (storeContents),
             // which is only cached while standing on the market page. Without
             // this leg a user with only autoBuyBoosters enabled never got there
-            // and Market.doShopping bailed out on its storeContents guard.
-            autoBuyBoosters: getStoredValue(HHStoredVarPrefixKey+SK.autoBuyBoosters) === "true",
-            // ?? not ||: an explicitly emptied filter means "buy nothing" and
-            // must not silently fall back to the registered default.
-            autoBuyBoostersFilter: getStoredValue(HHStoredVarPrefixKey+SK.autoBuyBoostersFilter)
-                ?? getHHStoredVarDefault(HHStoredVarPrefixKey+SK.autoBuyBoostersFilter),
+            // and the purchase stopped at the missing offer.
+            autoBuyBoosters: boosterBuyingEnabled.read(),
+            autoBuyBoostersFilter: boosterBuyList.read(),
             paranoia: getStoredValue(HHStoredVarPrefixKey+SK.paranoia) === "true",
             paranoiaSwitchReady: checkTimer("paranoiaSwitch"),
         });
@@ -87,13 +86,13 @@ export class Shop {
             logHHAuto("Detected Market Screen. Fetching Assortment");
     
             var assA:Record<string, unknown>[]=[];
-            var assB:Record<string, unknown>[]=[];
-            var assG:Record<string, unknown>[]=[];
-            var assP:Record<string, unknown>[]=[];
+            var assB:MarketItem[]=[];
+            var assG:MarketItem[]=[];
+            var assP:MarketItem[]=[];
             $('#shops div.armor.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<Record<string, unknown> | null>(this.dataset.d,null);if(d)assA.push(d);}});
-            $('#shops div.booster.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<Record<string, unknown> | null>(this.dataset.d,null);if(d)assB.push(d);}});
-            $('#shops div.gift.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<Record<string, unknown> | null>(this.dataset.d,null);if(d)assG.push(d);}});
-            $('#shops div.potion.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<Record<string, unknown> | null>(this.dataset.d,null);if(d)assP.push(d);}});
+            $('#shops div.booster.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assB.push(d);}});
+            $('#shops div.gift.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assG.push(d);}});
+            $('#shops div.potion.merchant-inventory-item .slot').each(function(){if (this.dataset.d){const d=safeJsonParse<MarketItem | null>(this.dataset.d,null);if(d)assP.push(d);}});
     
             var HaveAff=0;
             var HaveExp=0;
@@ -104,20 +103,20 @@ export class Shop {
             var BoosterIdMap: Record<string, { id_item: string; identifier: string; name: string; rarity: string }>={};
             $('#shops div.booster.player-inventory-content .slot').each(function(){ if (this.dataset.d) { const d=safeJsonParse<BoosterSlotData | null>(this.dataset.d,null); if(d){ HaveBooster[d.item.identifier] = d.quantity; if(d.item.id_item) BoosterIdMap[d.item.identifier] = { id_item: String(d.item.id_item), identifier: d.item.identifier, name: d.item.name, rarity: d.item.rarity };}}});
     
-            setStoredValue(HHStoredVarPrefixKey+TK.haveAff, HaveAff);
-            setStoredValue(HHStoredVarPrefixKey+TK.haveExp, HaveExp);
-            setStoredValue(HHStoredVarPrefixKey+TK.haveBooster, JSON.stringify(HaveBooster));
-            setStoredValue(HHStoredVarPrefixKey+TK.boosterIdMap, JSON.stringify(BoosterIdMap));
+            ownedAffection.write(HaveAff);
+            ownedExperience.write(HaveExp);
+            ownedCounts.write(HaveBooster);
+            ownedItems.write(BoosterIdMap);
 
-            logHHAuto('counted '+getStoredValue(HHStoredVarPrefixKey+TK.haveAff)+' Aff, '+getStoredValue(HHStoredVarPrefixKey+TK.haveExp)+' Exp, Booster: ' + JSON.stringify(HaveBooster));
+            logHHAuto('counted '+HaveAff+' Aff, '+HaveExp+' Exp, Booster: ' + JSON.stringify(HaveBooster));
             // Debug: log each booster found in player inventory with id_item and quantity
             for (const [identifier, data] of Object.entries(BoosterIdMap)) {
                 const qty = HaveBooster[identifier] || 0;
                 logHHAuto(`  Booster inventory: ${data.name} [${identifier}] id_item=${data.id_item} rarity=${data.rarity} qty=${qty}`);
             }
     
-            setStoredValue(HHStoredVarPrefixKey+TK.storeContents, JSON.stringify([assA,assB,assG,assP]));
-            setStoredValue(HHStoredVarPrefixKey+TK.charLevel, HeroHelper.getLevel());
+            shopOffer.write([assA, assB, assG, assP]);
+            levelAtVisit.write(HeroHelper.getLevel());
     
             let nshop;
             const shopFrozenTimer = $('.shop div.shop_count span[rel="expires"]').first().text();

@@ -80,7 +80,7 @@ Three possible values for the `storage` field in `HHStoredVars.ts`:
 For JSON arrays use `getStoredArray` (see above). For the `;`-separated text
 lists: the syntax belongs defined **once** and read by the input field and the
 runtime together. `autoBuyBoostersFilter` does that through `BUY_LIST_PATTERN`
-in `Module/Market.pure.ts` since 8.11.0. Before that the field regex and the
+in `features/market/buyList.ts`. Before that the field regex and the
 parser stood apart, with the result that `MB10` could not be entered for years
 although the tooltip listed it (#1844).
 
@@ -186,15 +186,8 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoAff` | `Setting_autoAff` | `Storage()` | `Setting` | buy affection automatically |
-| `autoAffW` | `Setting_autoAffW` | `Storage()` | `Setting` | the affection value |
-| `autoExp` | `Setting_autoExp` | `Storage()` | `Setting` | buy experience automatically |
-| `autoExpW` | `Setting_autoExpW` | `Storage()` | `Setting` | the experience value |
-| `maxAff` | `Setting_maxAff` | `Storage()` | `Setting` | max affection |
-| `maxExp` | `Setting_maxExp` | `Storage()` | `Setting` | max experience |
 | `maxBooster` | `Setting_maxBooster` | `Storage()` | `Setting` | **Retired in 8.11.0** (#1844). Registered without a default and without a menu entry, so that the migration in `StartService` can delete the stored value -- `deleteStoredValue` is a no-op for unregistered keys. Without a `default`, `setDefaults` does not recreate it. Remove the entry entirely in the version after next. |
-| `autoBuyBoosters` | `Setting_autoBuyBoosters` | `Storage()` | `Setting` | buy boosters |
-| `autoBuyBoostersFilter` | `Setting_autoBuyBoostersFilter` | `Storage()` | `Setting` | "Boosters to buy": `code:amount` pairs, `;`-separated, no spaces, every code at most once. The amount is the inventory stock wanted (equipped boosters do not count), `0` = unlimited, not named = not bought, empty = buy nothing. Since 8.11.0 the amounts too, before that only the codes. The syntax and the runtime read `BUY_LIST_PATTERN` from `Module/Market.pure.ts` |
+| `autoBuyBoostersFilter` | `Setting_autoBuyBoostersFilter` | `Storage()` | `Setting` | "Boosters to buy": `code:amount` pairs, `;`-separated, no spaces, every code at most once. The amount is the inventory stock wanted (equipped boosters do not count), `0` = unlimited, not named = not bought, empty = buy nothing. Since 8.11.0 the amounts too, before that only the codes. The syntax and the runtime read `BUY_LIST_PATTERN` from `features/market/buyList.ts` |
 | `autoEquipBoosters` | `Setting_autoEquipBoosters` | `Storage()` | `Setting` | equip boosters |
 | `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
@@ -317,12 +310,9 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `haveAff` | `Temp_haveAff` | `sessionStorage` | `Temp` | affection available |
 | `haveBooster` | `Temp_haveBooster` | `sessionStorage` | `Temp` | boosters available |
-| `haveExp` | `Temp_haveExp` | `sessionStorage` | `Temp` | experience available |
 | `charLevel` | `Temp_charLevel` | `sessionStorage` | `Temp` | the character level |
 | `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
-| `storeContents` | `Temp_storeContents` | `sessionStorage` | `Temp` | the shop contents |
 | `boosterIdMap` | `Temp_boosterIdMap` | `sessionStorage` | `Temp` | the booster ID mapping |
 
 ### Troll

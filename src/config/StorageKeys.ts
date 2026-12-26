@@ -57,14 +57,7 @@ export const SK = {
     autoLabyHard: "Setting_autoLabyHard",
 
     // Shop / Market
-    autoAff: "Setting_autoAff",
-    autoAffW: "Setting_autoAffW",
-    autoExp: "Setting_autoExp",
-    autoExpW: "Setting_autoExpW",
-    maxAff: "Setting_maxAff",
-    maxExp: "Setting_maxExp",
     maxBooster: "Setting_maxBooster",
-    autoBuyBoosters: "Setting_autoBuyBoosters",
     autoBuyBoostersFilter: "Setting_autoBuyBoostersFilter",
     autoEquipBoosters: "Setting_autoEquipBoosters",
     autoEquipBoostersSlots: "Setting_autoEquipBoostersSlots",
@@ -179,12 +172,9 @@ export const TK = {
     menuSellPrefs: "Temp_menuSellPrefs",
 
     // Resources
-    haveAff: "Temp_haveAff",
     haveBooster: "Temp_haveBooster",
-    haveExp: "Temp_haveExp",
     charLevel: "Temp_charLevel",
     heroMaxLevel: "Temp_heroMaxLevel",
-    storeContents: "Temp_storeContents",
     boosterIdMap: "Temp_boosterIdMap",
 
     // Troll

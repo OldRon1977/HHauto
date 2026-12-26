@@ -43,7 +43,8 @@ import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { league } from "../features/league/feature";
-import { Market } from "../Module/Market";
+import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../features/market/buyList";
+import { market } from "../features/market/feature";
 import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
@@ -81,7 +82,6 @@ import {
     sanitizeHeroGiveupReloadCount,
     shouldReloadAfterHeroGiveup,
 } from './HeroBootRecovery';
-import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../Module/Market.pure";
 import { migratedLabyPath } from "../features/labyrinth/plannedPath";
 
 var started=false;
@@ -699,7 +699,7 @@ function start() {
 
     if (getBurst())
     {
-        Market.doShopping();
+        market.onActiveStart();
         if ( getStoredValue(HHStoredVarPrefixKey+SK.autoStatsSwitch) ==="true" )
         {
             doStatUpgrades();

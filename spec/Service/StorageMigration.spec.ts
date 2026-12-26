@@ -177,7 +177,7 @@ describe("storage migration -- stored value shapes", () => {
     // is; settPerTab is unset, so the settings are read from localStorage.
     it.each<[string, "localStorage" | "sessionStorage", string, string, unknown]>([
         ["boolean", "localStorage", SK.master, "true", true],
-        ["integer", "localStorage", SK.autoAff, "123000000", 123000000],
+        ["integer", "localStorage", SK.kobanBank, "123000000", 123000000],
         ["semicolon list", "localStorage", SK.autoEquipBoostersSlots, "B1;B2;B4", ["fallback"]],
         ["empty JSON array", "localStorage", "Setting_autoSeasonCollectablesList", "[]", []],
         ["paranoia settings", "localStorage", SK.paranoiaSettings, PARANOIA, ["fallback"]],

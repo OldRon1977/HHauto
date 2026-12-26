@@ -81,7 +81,7 @@ describe("Shop.updateShop", function () {
             expect(result).toBe(true);
             expect(gotoPageMock).toHaveBeenCalledWith(SHOP_PAGE);
             // No cache write happened.
-            expect(getStoredValue(HHStoredVarPrefixKey + TK.haveAff)).toBeFalsy();
+            expect(getStoredValue(HHStoredVarPrefixKey + "Temp_haveAff")).toBeFalsy();
         });
     });
 
@@ -97,8 +97,8 @@ describe("Shop.updateShop", function () {
             const result = Shop.updateShop();
             expect(result).toBe(false);
             // 2*5 + 1*10 = 20 affection, 3*4 = 12 experience.
-            expect(Number(getStoredValue(HHStoredVarPrefixKey + TK.haveAff))).toBe(20);
-            expect(Number(getStoredValue(HHStoredVarPrefixKey + TK.haveExp))).toBe(12);
+            expect(Number(getStoredValue(HHStoredVarPrefixKey + "Temp_haveAff"))).toBe(20);
+            expect(Number(getStoredValue(HHStoredVarPrefixKey + "Temp_haveExp"))).toBe(12);
         });
 
         it("builds the booster inventory map and id map", function () {
@@ -136,7 +136,7 @@ describe("Shop.updateShop", function () {
                 })
             );
             Shop.updateShop();
-            const contents = getStoredJSON(HHStoredVarPrefixKey + TK.storeContents, []);
+            const contents = getStoredJSON(HHStoredVarPrefixKey + "Temp_storeContents", []);
             expect(contents).toHaveLength(4);
             expect(contents[0]).toEqual([{ id_item: 1 }, { id_item: 2 }]);
             expect(contents[1]).toEqual([{ id_item: 3 }]);
@@ -170,7 +170,7 @@ describe("Shop.updateShop", function () {
             }).not.toThrow();
             expect(result).toBe(false);
             // Only the valid slot contributes (2*5 = 10); the malformed one is dropped.
-            expect(Number(getStoredValue(HHStoredVarPrefixKey + TK.haveAff))).toBe(10);
+            expect(Number(getStoredValue(HHStoredVarPrefixKey + "Temp_haveAff"))).toBe(10);
         });
 
         it("does not navigate home when LastPageCalled is unset", function () {

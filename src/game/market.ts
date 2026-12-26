@@ -4,9 +4,48 @@
 // its slot builder and its armor inventory. These call into the game or change
 // its data, so they are not among the plain readers of pageData.ts.
 //
-// Also the slots of the equipped boosters, and the request that equips one.
+// Also the slots of the equipped boosters, the request that equips one and the
+// requests that buy from the shop.
 import { getHHAjax } from "./ajax";
 import { addNutakuSession } from "./PageNavigationService";
+
+/** What the game stores on a slot of the merchant; only the fields the script reads. */
+export interface MarketItem {
+    index: number;
+    id_item: string | number;
+    price_buy: string | number;
+    /** currency: "sc" is money, "hc" are kobans. */
+    item: { currency: string; identifier?: string; rarity?: string };
+}
+
+/** The names of the shelves in the requests; "potion" are the books. */
+export type MarketShelf = "booster" | "gift" | "potion";
+
+interface PurchaseAnswer {
+    success?: boolean;
+    changes: Record<string, unknown>;
+}
+
+/**
+ * The request goes out as if from the market, whatever the page is. The
+ * address then stays the market's until the answer is there.
+ */
+function sendPurchase(params: Record<string, unknown>, onAnswer: (answer: PurchaseAnswer) => void): void {
+    window.history.replaceState(null, '', addNutakuSession('/shop.html'));
+    getHHAjax()!(params, (answer: PurchaseAnswer) => {
+        onAnswer(answer);
+        window.history.replaceState(null, '', addNutakuSession('/home.html'));
+    });
+}
+
+export function buyMarketItem(shelf: MarketShelf, { index, id_item }: MarketItem, onAnswer: (answer: PurchaseAnswer) => void): void {
+    sendPurchase({ index, action: "market_buy", id_item, type: shelf }, onAnswer);
+}
+
+/** Buys everything on the shelf that costs money. */
+export function buyWholeShelf(shelf: MarketShelf, onAnswer: (answer: PurchaseAnswer) => void): void {
+    sendPurchase({ action: "market_auto_buy", type: shelf }, onAnswer);
+}
 
 /** What the game stores on the slot of an equipped booster; only the fields the script reads. */
 export interface EquippedBoosterSlot {
