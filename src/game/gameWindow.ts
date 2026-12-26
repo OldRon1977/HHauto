@@ -80,7 +80,7 @@ declare global {
         opponents: unknown;
         player_gems_amount?: Record<string, { amount: number } | undefined>;
         // First page of the market inventory. Only `armor` is read (by
-        // EquipmentGear); the remaining pages come from market_get_armor.
+        // heroArmor.ts); the remaining pages come from market_get_armor.
         player_inventory?: { armor?: unknown[]; [key: string]: unknown };
         // Only on /mythic-equipment-upgrade.html and
         // /girl-equipment-upgrade.html: the item that page is raising.

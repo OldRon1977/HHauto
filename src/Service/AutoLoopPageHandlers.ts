@@ -277,7 +277,11 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                     (labelId) => getTextForUI(labelId, "tooltip"));
                 // Same gate as the sell tools: both live on the armor tab of
                 // the market and are manual, player-triggered actions.
-                EquipmentGear.moduleGearActions();
+                gear.showGearMenu(
+                    (labelId) => getTextForUI(labelId, "elementText"),
+                    (labelId) => getTextForUI(labelId, "tooltip"),
+                    scriptPopup,
+                    EquipmentGear.menuActions);
             }
             if(isBoosterStatusNeeded()) {
                 limitToOneReading();

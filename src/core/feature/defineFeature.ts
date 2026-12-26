@@ -82,6 +82,11 @@ export interface FeatureDeclaration {
      */
     showSellTools?: (getText: GetText, getTooltip: GetText) => void;
     /**
+     * Like showSellTools, for the menu of the gear tools. What it needs of a
+     * module comes from the caller, as with createBlock.
+     */
+    showGearMenu?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup, fromModules: never) => void;
+    /**
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.
      */

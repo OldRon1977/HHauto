@@ -2,6 +2,7 @@
 // page, the popup, the notice, the result and the status row.
 
 import { nowMs } from "../../core/clock";
+import { escapeHtml } from "../../core/escapeHtml";
 import type { GetText } from "../../core/feature/GetText";
 import type { ScriptPopup } from "../../core/feature/ScriptPopup";
 import { pInfoRow } from "../../core/pInfoRow";
@@ -84,11 +85,11 @@ export function showStartButton(getText: GetText, getTooltip: GetText, popup: Sc
 }
 
 function showPopup(getText: GetText, popup: ScriptPopup): void {
-    const t = (key: string) => esc(getText(key));
+    const t = (key: string) => escapeHtml(getText(key));
     const state = readRunningTarget();
     let body: string;
     if (state !== null) {
-        body = `<p><b>${esc(describeProgress(state, getText))}</b></p>`
+        body = `<p><b>${escapeHtml(describeProgress(state, getText))}</b></p>`
             + `<p class="hhstButtons"><label class="myButton" id="hhSeasonTargetCancel">${t('seasonTargetCancel')}</label></p>`;
     } else {
         const spendAllowed = spendingEnabled.read();
@@ -103,7 +104,7 @@ function showPopup(getText: GetText, popup: ScriptPopup): void {
             + `<p><label>${t('seasonTargetCount')} <input type="number" id="hhstCount" min="1" max="${SEASON_TARGET_MAX}" value="10" style="width:70px;"></label></p>`
             + `<p><label><input type="checkbox" id="hhstBuy"${spendAllowed ? '' : ' disabled'}> ${t('seasonTargetBuy')}</label><br>`
             + `<span class="hhstNote">${spendAllowed
-                ? esc(getText('seasonTargetBuyNote').replace('{price}', String(Number.isFinite(price) ? price : '?')).replace('{bank}', String(bank)))
+                ? escapeHtml(getText('seasonTargetBuyNote').replace('{price}', String(Number.isFinite(price) ? price : '?')).replace('{bank}', String(bank)))
                 : t('seasonTargetBuyOff')}</span></p>`
             + notes.map(n => `<p class="hhstWarn">${n}</p>`).join('')
             + `<p class="hhstButtons"><label class="myButton" id="hhSeasonTargetStart">${t('seasonTargetStart')}</label></p>`;
@@ -171,9 +172,4 @@ function addStyles(): void {
         + '#hhSeasonTargetPopup .hhstWarn{color:#b3261e;}'
         + '#hhSeasonTargetPopup .hhstButtons{text-align:center;margin-top:14px;}'
         + '#hhSeasonTargetPopup .hhstButtons .myButton{font-size:14px;padding:6px 22px;}');
-}
-
-function esc(value: string): string {
-    return String(value).replace(/[&<>"]/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 }

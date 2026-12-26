@@ -126,9 +126,12 @@ Files: `feature.ts`, `state.ts`, `ui.ts`
 
 Picks, equips and levels the hero's equipment and marks the mythics worth keeping.
 
-Files: `decide.ts`, `feature.ts`, `keep.ts`, `resonance.ts`, `theme.ts`, `upgrade.ts`
+Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.ts`, `labels.ts`, `popup.ts`, `resonance.ts`, `runAlone.ts`, `state.ts`, `theme.ts`, `ui.ts`, `upgrade.ts`
 
-Stored values: none
+| Stored value | Kind |
+| --- | --- |
+| `Temp_gearReopenArmorTab` | session |
+| `Temp_gearSwapLog` | persistent |
 
 ## heroStats
 

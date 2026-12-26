@@ -1,16 +1,7 @@
-// EquipmentGear.ts -- The gear menu on the market page: pick the best armor
-// for the hero's six slots and put it on, level the worn mythics, and mark
-// the mythics worth keeping. Also "Level-up gear" from the team page, which
-// levels the team girls' worn mythics on the same machinery.
-//
-// One button opens a menu with four actions: Current Best Gear, Possible
-// Best Gear, Upgrade Gear and Mark Keepers. The two "best" actions follow
-// the theme of the team last fielded (see resolveTheme).
-//
-// The ranking itself lives in features/gear/decide.ts and is
-// pure. This file only does the impure half: read the game's globals and
-// DOM, page through the inventory, show the preview, and fire the equip
-// calls.
+// EquipmentGear.ts -- Two actions of the gear menu on the market page: level
+// the worn mythics, and mark the mythics worth keeping. Also "Level-up gear"
+// from the team page, which levels the team girls' worn mythics on the same
+// machinery. The menu and its other two actions are in features/gear.
 //
 // Background, data model and the measurement traps:
 // docs/reference/equipment-resonance.md.
@@ -29,17 +20,17 @@
 
 import { ConfigHelper } from "../game/ConfigHelper";
 import { keepKey, keepKeyFromRaw, pickKeepers } from "../features/gear/keep";
-import { HeroHelper } from "../game/HeroHelper";
+import { HeroHelper, readPlayerClass } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getPage } from "../game/PageHelper";
-import { readArmorInventory, readItemToUpgrade } from "../game/pageData";
-import { deleteStoredValue, getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
+import { readItemToUpgrade } from "../game/pageData";
+import { getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { nowMs } from "../core/clock";
+import { escapeHtml } from "../core/escapeHtml";
 import { randomInterval } from "../core/random";
-import { addNutakuSession, gotoPage, safeReload } from "../game/PageNavigationService";
+import { addNutakuSession, gotoPage } from "../game/PageNavigationService";
 import { endWorkPause, isWorkPauseActive, startWorkPause, workPauseReturnToZone } from "../Service/WorkPause";
-import { MYTHIC_MAX_LEVEL, parseArmorItem } from "../game/armor";
-import type { ArmorItem } from "../game/armor";
+import { MYTHIC_MAX_LEVEL } from "../game/armor";
+import { fetchArmorInventory, readWornArmor } from "../game/heroArmor";
 import {
     GIRL_GEAR_MAX_LEVEL,
     GIRL_UPGRADE_PATH,
@@ -48,11 +39,13 @@ import {
     parseRequirement,
     upgradePageUrl,
 } from "../game/gearUpgradePage";
-import type { PlayerClass } from "../game/types/FighterTypes";
 import type { TeamTheme } from "../mechanics/teamTheme";
-import { planCurrentBest, planPossibleBest } from "../features/gear/decide";
-import type { GearMode, GearPlan } from "../features/gear/decide";
+import { SLOT_LABEL_IDS, SLOT_NAMES, TIER_LABEL_IDS, TIER_NAMES } from "../features/gear/labels";
+import { addPopupStyles, showMessage } from "../features/gear/popup";
+import { runAlone } from "../features/gear/runAlone";
+import { isArmorTabWanted } from "../features/gear/state";
 import { resolveTheme } from "../features/gear/theme";
+import type { GearMenuActions } from "../features/gear/ui";
 import {
     countMaterialStock,
     decideNextLevelUp,
@@ -63,15 +56,9 @@ import {
 import type { GirlUpgradeTarget, NoUpgradeSummary, RawGirlArmor, UpgradeTarget } from "../features/gear/upgrade";
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "../game/ajax";
 import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-
-/** Hard stop for the inventory walk. The test account held 1614 armors; at
- *  the page sizes the game uses that is well under 100 requests. A cap this
- *  side of infinity keeps a changed response shape from looping forever. */
-const MAX_INVENTORY_PAGES = 120;
 
 /** One queued item.
  *
@@ -157,147 +144,28 @@ const AUTO_SELECT_EVERY = 5;
  *  not opening at all. */
 const MAX_QUEUE_HEAD_TRIES = 3;
 
-const SLOT_NAMES: Record<number, string> = {
-    1: 'Head', 2: 'Body', 3: 'Legs', 4: 'Flag', 5: 'Pet', 6: 'Weapon',
-};
-
-/** What each priority tier means, for the log and the preview. */
-const TIER_NAMES: Record<number, string> = {
-    1: 'mythic, class + theme',
-    2: 'mythic, class',
-    3: 'mythic, theme',
-    4: 'mythic',
-    5: 'no capped mythic for this slot',
-};
-
-// The same two tables as language keys for the popups; the English names
-// above stay for the log, which is what bug reports are read from.
-const SLOT_KEYS: Record<number, string> = {
-    1: 'HHGearSlotHead', 2: 'HHGearSlotBody', 3: 'HHGearSlotLegs',
-    4: 'HHGearSlotFlag', 5: 'HHGearSlotPet', 6: 'HHGearSlotWeapon',
-};
-
-const TIER_KEYS: Record<number, string> = {
-    1: 'HHGearTierClassTheme', 2: 'HHGearTierClass', 3: 'HHGearTierTheme',
-    4: 'HHGearTierMythic', 5: 'HHGearTierNone',
-};
-
 export class EquipmentGear {
 
-    /** Guards against a second injection when the page handler runs again. */
-    private static running = false;
+    /** What the menu on the market (features/gear/ui.ts) needs of this file. */
+    static readonly menuActions: GearMenuActions = {
+        continueUpgrades: () => EquipmentGear.resumeUpgradeQueue(HERO_UPGRADE),
+        startWork: () => startWorkPause('gear'),
+        upgrade: () => { void runAlone(() => EquipmentGear.previewUpgrade()); },
+        markKeepers: () => { void runAlone(() => EquipmentGear.markKeepers()); },
+    };
 
-    /**
-     * Inject the gear menu button next to the armor inventory, or take it
-     * away again when the player is on one of the other market tabs. Called
-     * from the shop page handler and re-entered on every tab switch.
-     */
-    static moduleGearActions(): void {
-        if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDShop")) return;
+    /** A plain-text message from the language files, escaped for the popup. */
+    private static gearText(key: string): string {
+        return escapeHtml(getTextForUI(key, 'elementText'));
+    }
 
-        EquipmentGear.resumeUpgradeQueue(HERO_UPGRADE);
-        EquipmentGear.watchTabSwitch();
+    /** A popup title from the language files: the menu entry's own label. */
+    private static gearTitle(key: string): string {
+        return getTextForUI(key, 'elementText');
+    }
 
-        // After an equip the market reloads, and an upgrade run ends by
-        // opening it again; either way it opens My Hero on Boosters
-        // (measured; no URL parameter picks the tab). The armor tab is where
-        // the new stats show and where HH Gear lives.
-        // Like the manual collect-all flags of the events, the key goes only
-        // once the work is done: the tab clicked on this page and open. An
-        // armor tab open without a click is the page before the reload.
-        if (getStoredValue(HHStoredVarPrefixKey + TK.gearReopenArmorTab) === 'true') {
-            const armorTab = $('.my-hero-switch-tab[type="armor"]');
-            if (EquipmentGear.armorTabClicks > 0 && (armorTab.hasClass('active') || EquipmentGear.armorTabClicks >= 10)) {
-                logHHAuto(`Gear: armor tab ${armorTab.hasClass('active') ? 'open' : 'still closed'} after ${EquipmentGear.armorTabClicks} click(s).`);
-                deleteStoredValue(HHStoredVarPrefixKey + TK.gearReopenArmorTab);
-            } else if (armorTab.length > 0 && !armorTab.hasClass('active')) {
-                if (nowMs() - EquipmentGear.armorTabClickedAt >= 1500) {
-                    EquipmentGear.armorTabClickedAt = nowMs();
-                    EquipmentGear.armorTabClicks++;
-                    logHHAuto(`Gear: opening the armor tab after the reload (try ${EquipmentGear.armorTabClicks}).`);
-                    armorTab.first().trigger('click');
-                }
-                return;
-            }
-        }
-
-        // The player's own inventory has its own tab strip
-        // (.my-hero-switch-tab: booster / armor / player-stats), separate
-        // from the merchant's five .market-menu-switch-tab tabs that
-        // readOpenTab (game/marketPage.ts) reads. The tab type is the gate.
-        if ($('.my-hero-switch-tab.active[type="armor"]').length === 0) {
-            $('#HHGearButtons').remove();
-            return;
-        }
-
-        // shop.html carries two separate equipment UIs (measured on the live
-        // page). The merchant tree (#shops .shop-container
-        // #equipement-tab-container) holds `#player-inventory.armor` with every
-        // owned item, but is not rendered at all -- every node in it measures
-        // 0x0. The visible one is the My Hero tree,
-        // `#my-hero-equipement-tab-container`, whose `.bottom-container` hosts
-        // the game's own Level-up and Equip buttons. Anchoring to the inventory
-        // container puts the buttons in the dead tree, where they exist but can
-        // never be clicked.
-        const host = $('#my-hero-equipement-tab-container .bottom-container');
-        if (host.length === 0) return;
-        // Already injected? Then stop -- and clear any extra copies first.
-        //
-        // The test is on the container, not on a button id: an id tied to one
-        // particular button goes stale as soon as the buttons change, the check
-        // then never fires, and every tab switch appends another block until
-        // the row is full of copies. Sweeping the extras also lets a page that
-        // already collected some repair itself instead of needing a reload.
-        const existing = document.querySelectorAll('#HHGearButtons');
-        if (existing.length > 0) {
-            for (let i = 1; i < existing.length; i++) existing[i].remove();
-            return;
-        }
-
-        // One narrow button: on the live page only 150 device px of width and
-        // 115 of height are left in this row beside the game's own buttons
-        // (measured), so the actions live in a menu (see showMenu).
-        GM_addStyle('#HHGearButtons{display:flex;margin-left:10px;align-items:center;}'
-            + '#HHGearButtons .tooltipHH{margin:0;padding:0;}'
-            + '#HHGearButtons .myButton{display:flex;align-items:center;justify-content:center;'
-            + 'box-sizing:border-box;width:90px;height:34px;margin:0;padding:2px 4px;'
-            + 'font-size:11px;line-height:12px;text-align:center;overflow:hidden;}'
-            + '#HHGearMenuList{list-style:none;margin:0;padding:0;}'
-            + '#HHGearMenuList li{padding:0;margin:0 0 6px 0;}'
-            + '#HHGearMenuList a{display:block;padding:7px 10px;border:1px solid #ffa23e;'
-            + 'border-radius:4px;color:#000;font-weight:bold;text-decoration:none;cursor:pointer;}'
-            + '#HHGearMenuList a:hover{background:rgba(255,162,62,.18);}'
-            + '#HHGearMenuList .sub{display:block;color:#444;font-weight:normal;'
-            + 'font-size:11px;margin-top:2px;}'
-            // The keep marker. Anchored to the slot itself so it rides along
-            // when the inventory re-renders a row.
-            + '#player-inventory-armor .slot{position:relative;}'
-            + '.HHKeepMark{position:absolute;top:0;right:0;width:22px;height:22px;z-index:5;'
-            + 'pointer-events:none;background-repeat:no-repeat;background-size:22px 22px;}');
-
-        EquipmentGear.addPreviewStyles();
-
-        // One button, not four. Measured on the live page: between the game's
-        // own Level-up/Equip buttons and the right edge of .bottom-container
-        // there are 150 device px (~98 CSS px) of width and 115 (~75) of
-        // height -- room for two buttons, not four, and the fourth was drawn
-        // over the Equipped Items panel where it could not be clicked. The
-        // actions moved into a menu, which also means the next one costs no
-        // space at all.
-        host.append('<div id="HHGearButtons">' + gearButton('HHGearMenu') + '</div>');
-        // The gear work on the market is a sequence like the team's: preview,
-        // Equip (a reload), Upgrade Gear over the upgrade pages. The pipeline
-        // waits from the first click (WorkPause.ts).
-        $("#HHGearMenu").on("click", () => { startWorkPause('gear'); EquipmentGear.showMenu(); });
-
-        // Delegated: the entries live in the popup, which is rebuilt each time.
-        $(document).off('click.hhgear').on('click.hhgear', '#HHGearPreview [data-gear-action]', function () {
-            const action = (this as HTMLElement).dataset.gearAction;
-            if (action === 'current') void EquipmentGear.preview('current');
-            else if (action === 'possible') void EquipmentGear.preview('possible');
-            else if (action === 'upgrade') void EquipmentGear.previewUpgrade();
-            else if (action === 'keep') void EquipmentGear.markKeepers();
-        });
+    private static showMessage(title: string, message: string): void {
+        showMessage({ open: fillHHPopUp }, title, message);
     }
 
     /**
@@ -368,329 +236,6 @@ export class EquipmentGear {
      *  without this the retry budget would be spent waiting for the browser. */
     private static resumeNavigating = false;
 
-    private static armorTabClickedAt = 0;
-    private static armorTabClicks = 0;
-    private static tabWatcherBound = false;
-
-    private static previewStylesAdded = false;
-
-    /** The popup's styles, apart from the market button's: Level-up gear
-     *  opens the same popup on the team page. */
-    private static addPreviewStyles(): void {
-        if (EquipmentGear.previewStylesAdded) return;
-        EquipmentGear.previewStylesAdded = true;
-        // The popup sits on white (#HHAutoPopupGlobalPopup is
-        // rgb(255,255,255), measured), so everything in here is dark on
-        // light -- white borders would not show at all.
-        GM_addStyle('#HHGearPreview{color:#000;}'
-            + '#HHGearPreview h1,#HHGearPreview h2,#HHGearPreview h3,#HHGearPreview th{color:#000;}'
-            + '#HHGearPreview table{width:100%;border-collapse:collapse;font-size:12px;}'
-            + '#HHGearPreview th,#HHGearPreview td{padding:2px 6px;text-align:left;'
-            + 'border-bottom:1px solid rgba(0,0,0,0.15);}'
-            + '#HHGearPreview td.num{text-align:right;font-variant-numeric:tabular-nums;}');
-    }
-
-    /** Re-run the injection after a tab switch. The market swaps tabs without
-     *  a page load, and it opens on Boosters -- so a one-shot injection from
-     *  the page handler would never see the armor tab at all. */
-    private static watchTabSwitch(): void {
-        if (EquipmentGear.tabWatcherBound) return;
-        EquipmentGear.tabWatcherBound = true;
-        $(document).on('click', '.my-hero-switch-tab', () => {
-            setTimeout(() => EquipmentGear.moduleGearActions(), 400);
-        });
-    }
-
-    // ---------------------------------------------------------------- data
-
-    /** The six items the hero is wearing, read from the equipped panel.
-     *  Present and complete on every market tab, so this does not depend on
-     *  the armor tab being open. */
-    private static readEquipped(): ArmorItem[] {
-        const items: ArmorItem[] = [];
-        $('#equiped .armor div[id_item]').each(function () {
-            const raw = safeJsonParse<any>((this as HTMLElement).dataset.d ?? '', null);
-            // true: these objects carry id_member_armor_equipped and no
-            // id_member_armor at all.
-            const parsed = raw ? parseArmorItem(raw, true) : null;
-            if (parsed) items.push(parsed);
-        });
-        return items;
-    }
-
-    /**
-     * Every armor in the inventory.
-     *
-     * The first page arrives with the document as `player_inventory.armor`;
-     * the rest come from `market_get_armor`, which takes the last id seen.
-     *
-     * The response is `{items: [...], success: true}` with an empty `items`
-     * marking the end of the list -- the same contract
-     * `onInventoryAnswer` (features/market/sellLoading.ts) relies on. Anything else aborts loudly:
-     * an optimiser that silently sees a third of the inventory would
-     * quietly equip the wrong items.
-     */
-    private static async fetchInventory(): Promise<ArmorItem[] | null> {
-        const ajax = getHHAjax();
-        if (!ajax) {
-            logHHAuto('Gear: shared.general.hh_ajax is missing, aborting -- nothing was changed.');
-            return null;
-        }
-
-        const seen = new Set<number>();
-        const items: ArmorItem[] = [];
-        // Returns the last id the page carried -- including entries that
-        // parseArmorItem rejects (girl equipment shares the inventory), so
-        // paging keeps advancing instead of asking for the same page again.
-        const collect = (list: any[]): number => {
-            let lastSeenId = 0;
-            for (const raw of list) {
-                const id = Number(raw?.id_member_armor);
-                if (Number.isFinite(id)) lastSeenId = id;
-                const parsed = parseArmorItem(raw);
-                if (!parsed || seen.has(parsed.id_member_armor)) continue;
-                seen.add(parsed.id_member_armor);
-                items.push(parsed);
-            }
-            return lastSeenId;
-        };
-
-        const firstPage = readArmorInventory();
-        if (!Array.isArray(firstPage)) {
-            logHHAuto('Gear: player_inventory.armor is not an array on this page, aborting.');
-            return null;
-        }
-        let lastId = collect(firstPage);
-        let pages = 0;
-        while (pages < MAX_INVENTORY_PAGES) {
-            pages++;
-            const data: any = await new Promise(resolve => {
-                ajax({ action: 'market_get_armor', id_member_armor: lastId }, resolve);
-            }).catch(() => null);
-
-            if (!data) break;
-            const list: any[] | null = Array.isArray(data.items) ? data.items : null;
-            if (list === null) {
-                logHHAuto('Gear: unexpected market_get_armor response, aborting after '
-                    + items.length + ' items. Keys: ' + Object.keys(data).join(','));
-                return null;
-            }
-            if (list.length === 0) break;
-            const nextId = collect(list);
-            // The game answers the same page when the cursor stops moving;
-            // without this the loop would only end at the request cap.
-            if (nextId === 0 || nextId === lastId) break;
-            lastId = nextId;
-        }
-        if (pages >= MAX_INVENTORY_PAGES) {
-            logHHAuto('Gear: stopped paging the inventory at the ' + MAX_INVENTORY_PAGES
-                + '-request cap; the plan below only covers ' + items.length + ' items.');
-        }
-
-        logHHAuto('Gear: read ' + items.length + ' armors from the inventory in ' + pages + ' request(s).');
-        return items;
-    }
-
-    // ------------------------------------------------------------- preview
-
-    /** Gather everything, build the plan, and show it. Nothing is changed
-     *  until the player presses the button in the preview. */
-    private static async preview(mode: GearMode): Promise<void> {
-        if (EquipmentGear.running) return;
-        EquipmentGear.running = true;
-        const modeName = mode === 'current' ? 'Current Best Gear' : 'Possible Best Gear';
-        // The popup title follows the menu language; modeName stays English
-        // for the log, which is what bug reports are read from.
-        const modeTitle = EquipmentGear.gearTitle(mode === 'current' ? 'HHGearCurrentBest' : 'HHGearPossibleBest');
-        try {
-            const theme = resolveTheme();
-            if (!theme) {
-                const msg = 'No team theme known yet. Open your team page once -- the "Change team"'
-                    + ' button on the league page gets you there -- and the theme is picked up on the'
-                    + ' way in. Nothing needs to be built. Picking gear on a guessed theme would equip'
-                    + ' the wrong items, which is why this stops instead.';
-                logHHAuto('Gear: ' + msg + ' Nothing was changed.');
-                EquipmentGear.showMessage(modeTitle, EquipmentGear.gearText('HHGearMsgNoTheme'));
-                return;
-            }
-
-            const rawClass = Number(HeroHelper.getClass());
-            if (rawClass !== 1 && rawClass !== 2 && rawClass !== 3) {
-                logHHAuto('Gear: hero class is ' + rawClass + ', aborting -- nothing was changed.');
-                EquipmentGear.showMessage(modeTitle, EquipmentGear.gearText('HHGearMsgNoClass'));
-                return;
-            }
-            const playerClass = rawClass as PlayerClass;
-
-            EquipmentGear.showMessage(modeTitle, EquipmentGear.gearText('HHGearMsgReading'));
-            const inventory = await EquipmentGear.fetchInventory();
-            if (inventory === null) {
-                EquipmentGear.showMessage(modeTitle,
-                    EquipmentGear.gearText('HHGearMsgNoInventory'));
-                return;
-            }
-
-            const equipped = EquipmentGear.readEquipped();
-            if (equipped.length === 0) {
-                // Either the hero really wears nothing, or the equipped panel
-                // moved. Both end with a plan whose "costs you today" column
-                // is measured against an empty slot, so say so out loud.
-                logHHAuto('Gear: read 0 equipped items from #equiped .armor div[id_item].'
-                    + ' The per-slot cost below is measured against an empty slot.');
-            }
-            // Keyed by source as well as id. The worn panel and the
-            // inventory draw their ids from two different spaces that
-            // overlap in range (measured: inventory 567,162..2,136,163,515,
-            // worn 464,128..2,806,648), so a bare numeric key can collide
-            // and silently drop whichever item lost the merge -- taking a
-            // candidate out of the running with no error anywhere.
-            const byKey = new Map<string, ArmorItem>();
-            for (const item of [...equipped, ...inventory]) {
-                const key = `${item.equipped ? 'eq' : 'inv'}:${item.id_member_armor}`;
-                if (!byKey.has(key)) byKey.set(key, item);
-            }
-            const all = [...byKey.values()];
-
-            const plan = mode === 'current'
-                ? planCurrentBest(all, playerClass, theme)
-                : planPossibleBest(all, playerClass, theme);
-
-            EquipmentGear.logPlan(modeName, theme, plan, mode);
-            EquipmentGear.showPlan(modeTitle, theme, plan, mode);
-        } catch (err) {
-            logHHAuto('Gear: ' + modeName + ' failed before any change was made: ' + err);
-            EquipmentGear.showMessage(modeTitle, EquipmentGear.gearText('HHGearMsgFailed'));
-        } finally {
-            EquipmentGear.running = false;
-        }
-    }
-
-    /** One log line per planned swap, plus the totals. Written before the
-     *  player can execute, so the log holds the plan even if the run is
-     *  abandoned halfway. */
-    private static logPlan(modeName: string, theme: TeamTheme, plan: GearPlan, mode: GearMode): void {
-        logHHAuto(`Gear [${modeName}]: theme=${theme}, ${plan.changes.length} of 6 slots would change.`);
-        for (const pick of plan.picks) {
-            const where = `  Slot ${pick.slot} (${SLOT_NAMES[pick.slot]})`;
-            if (!pick.chosen) { logHHAuto(`${where}: no item owned.`); continue; }
-            if (!pick.changed) {
-                logHHAuto(`${where}: keeping ${EquipmentGear.describe(pick.chosen)}`
-                    + ` -- ${TIER_NAMES[pick.tier]}.`);
-                continue;
-            }
-            const from = pick.current ? EquipmentGear.describe(pick.current) : 'an empty slot';
-            const projected = mode === 'possible'
-                ? ` Once levelled: ${fmtSignedPct(pick.projectedResonanceDelta ?? 0)} resonance.`
-                : '';
-            const warn = pick.projectionUnreliable
-                ? ' (this item does not follow the known mythic curve)'
-                : '';
-            logHHAuto(`${where}: ${EquipmentGear.describe(pick.chosen)} [${TIER_NAMES[pick.tier]}]`
-                + ` replaces ${from}, ${fmtSigned(pick.caracDelta)} carac points today,`
-                + ` ${fmtSignedPct(pick.resonanceDelta)} active resonance.${projected}${warn}`);
-        }
-        if (mode === 'possible') {
-            logHHAuto(`  Total: ${fmtSigned(plan.totalCaracDelta)} carac points today,`
-                + ` ${fmtSignedPct(plan.totalProjectedResonanceDelta ?? 0)} resonance once everything is levelled.`);
-        } else {
-            logHHAuto(`  Total: ${fmtSigned(plan.totalCaracDelta)} carac points,`
-                + ` ${fmtSignedPct(plan.totalResonanceDelta)} active resonance.`);
-        }
-    }
-
-    private static describe(item: ArmorItem): string {
-        return `${item.name} (${item.rarity} lvl${item.level}, id ${item.id_member_armor})`;
-    }
-
-    /** The four gear actions as a list; they do not fit as buttons. */
-    private static showMenu(): void {
-        const entry = (action: string, key: string) =>
-            `<li><a data-gear-action="${action}">${esc(getTextForUI(key, 'elementText'))}`
-            + `<span class="sub">${esc(stripTags(getTextForUI(key, 'tooltip')))}</span></a></li>`;
-        EquipmentGear.showMessage(getTextForUI('HHGearMenu', 'elementText'),
-            '<ul id="HHGearMenuList">'
-            + entry('current', 'HHGearCurrentBest')
-            + entry('possible', 'HHGearPossibleBest')
-            + entry('upgrade', 'HHGearUpgrade')
-            + entry('keep', 'HHGearMarkKeep')
-            + '</ul>');
-    }
-
-    /** A plain-text message from the language files, escaped for the popup. */
-    private static gearText(key: string): string {
-        return esc(getTextForUI(key, 'elementText'));
-    }
-
-    /** A popup title from the language files: the menu entry's own label. */
-    private static gearTitle(key: string): string {
-        return getTextForUI(key, 'elementText');
-    }
-
-    private static showMessage(title: string, message: string): void {
-        fillHHPopUp('HHGearPreview', title,
-            `<div id="HHGearPreview" style="padding:10px;max-width:640px;font-size:13px;">${message}</div>`);
-    }
-
-    private static showPlan(modeName: string, theme: TeamTheme, plan: GearPlan, mode: GearMode): void {
-        // Numbers are appended to the labels, not interpolated into them: the
-        // translations carry no placeholders (see noTargetsMessage).
-        const t = (key: string) => EquipmentGear.gearText(key);
-        const rows = plan.picks.map(pick => {
-            const slot = `${pick.slot} ${t(SLOT_KEYS[pick.slot])}`;
-            if (!pick.chosen) {
-                return `<tr><td>${slot}</td><td colspan="4" style="color:#aaa;">${t('HHGearNoItemOwned')}</td></tr>`;
-            }
-            const label = `${esc(pick.chosen.name)} (${pick.chosen.rarity} lvl${pick.chosen.level})`;
-            const tier = `<span style="color:#aaa;">${t(TIER_KEYS[pick.tier])}</span>`;
-            if (!pick.changed) {
-                return `<tr style="color:#aaa;"><td>${slot}</td><td>${t('HHGearKeepLabel')} ${label}</td>`
-                    + `<td>${tier}</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>`;
-            }
-            const warn = pick.projectionUnreliable
-                ? ` <span style="color:#fc6;" title="${t('HHGearCurveWarning')}">&#9888;</span>`
-                : '';
-            const resonance = mode === 'possible'
-                ? `${fmtSignedPct(pick.projectedResonanceDelta ?? 0)}`
-                  + `<br/><span style="color:#aaa;font-size:10px;">${t('HHGearNowLabel')} ${fmtSignedPct(pick.resonanceDelta)}</span>`
-                : fmtSignedPct(pick.resonanceDelta);
-            return `<tr><td>${slot}</td><td>${label}${warn}</td><td>${tier}</td>`
-                + `<td class="num" style="color:${pick.caracDelta < 0 ? '#f88' : '#7f7'};">${fmtSigned(pick.caracDelta)}</td>`
-                + `<td class="num">${resonance}</td></tr>`;
-        }).join('');
-
-        const summary = mode === 'possible'
-            ? `<p><b>${t('HHGearCaracPointsToday')}: ${fmtSigned(plan.totalCaracDelta)}</b><br/>`
-              + `${t('HHGearResonanceOnceLevelled')}: ${fmtSignedPct(plan.totalProjectedResonanceDelta ?? 0)}</p>`
-              + `<p>${t('HHGearGapNote')}</p>`
-            : `<p><b>${t('HHGearCaracPoints')}: ${fmtSigned(plan.totalCaracDelta)},`
-              + ` ${t('HHGearActiveResonance')}: ${fmtSignedPct(plan.totalResonanceDelta)}</b></p>`;
-
-        const resonanceHead = t(mode === 'possible' ? 'HHGearColResonanceAtCap' : 'HHGearColResonance');
-        const button = plan.changes.length === 0
-            ? `<p style="color:#7f7;">${t('HHGearNothingToChange')}</p>`
-            : `<label class="myButton" id="HHGearExecute" style="font-size:14px;width:100%;text-align:center;">`
-              + `${t('HHGearEquipPlanned')} (${plan.changes.length})</label>`;
-
-        fillHHPopUp('HHGearPreview', modeName, `
-        <div id="HHGearPreview" style="padding:10px;max-width:760px;font-size:13px;">
-            <p>${t('HHGearHeroClass')}: <b>${HeroHelper.getClass()}</b>, ${t('HHGearTeamTheme')}: <b>${esc(theme)}</b>.
-               ${t('HHGearRankingNote')}</p>
-            <table>
-                <tr><th>${t('HHGearColSlot')}</th><th>${t('HHGearColItem')}</th><th>${t('HHGearColWhy')}</th>`
-                + `<th>${t('HHGearColCaracs')}</th><th>${resonanceHead}</th></tr>
-                ${rows}
-            </table>
-            ${summary}
-            <p id="HHGearStatus" style="color:#ffb827;"></p>
-            ${button}
-        </div>`);
-
-        $('#HHGearExecute').on('click', function () {
-            $(this).attr('disabled', 'disabled').css('opacity', '0.5');
-            void EquipmentGear.execute(plan);
-        });
-    }
-
     // ------------------------------------------------------------- upgrade
 
     /**
@@ -702,24 +247,22 @@ export class EquipmentGear {
      * features/gear/keep.ts -- one piece per slot and element.
      */
     private static async markKeepers(): Promise<void> {
-        if (EquipmentGear.running) return;
-        EquipmentGear.running = true;
         try {
-            const rawClass = Number(HeroHelper.getClass());
-            if (rawClass !== 1 && rawClass !== 2 && rawClass !== 3) {
+            const playerClass = readPlayerClass();
+            if (playerClass === null) {
                 EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'), EquipmentGear.gearText('HHGearMsgNoClass'));
                 return;
             }
 
             EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'), EquipmentGear.gearText('HHGearMsgReading'));
-            const inventory = await EquipmentGear.fetchInventory();
+            const inventory = await fetchArmorInventory();
             if (inventory === null) {
                 EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearMarkKeep'),
                     EquipmentGear.gearText('HHGearMsgNoInventoryMark'));
                 return;
             }
 
-            const decision = pickKeepers(inventory, rawClass as PlayerClass);
+            const decision = pickKeepers(inventory, playerClass);
             // Stored as level-independent keys, not ids: ids change when a
             // piece is unequipped, and the marks have to survive both the walk
             // to the upgrade page and the levelling itself.
@@ -751,8 +294,6 @@ export class EquipmentGear {
                 + rows + '</table>');
         } catch (err) {
             logHHAuto('Gear: Mark Keepers failed -- ' + String(err));
-        } finally {
-            EquipmentGear.running = false;
         }
     }
 
@@ -853,8 +394,6 @@ export class EquipmentGear {
      * and leaves the arithmetic to the page that knows it.
      */
     private static async previewUpgrade(): Promise<void> {
-        if (EquipmentGear.running) return;
-        EquipmentGear.running = true;
         try {
             // A missing theme does not stop this button. What gets upgraded
             // is what the player is wearing, and that is known without a
@@ -862,21 +401,21 @@ export class EquipmentGear {
             // stop, because they choose items and a guessed theme would put
             // the wrong one on -- this one only chooses a sequence.
             const theme = resolveTheme();
-            const rawClass = Number(HeroHelper.getClass());
-            if (rawClass !== 1 && rawClass !== 2 && rawClass !== 3) {
+            const playerClass = readPlayerClass();
+            if (playerClass === null) {
                 EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearUpgrade'), EquipmentGear.gearText('HHGearMsgNoClass'));
                 return;
             }
 
             EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearUpgrade'), EquipmentGear.gearText('HHGearMsgReading'));
-            const inventory = await EquipmentGear.fetchInventory();
+            const inventory = await fetchArmorInventory();
             if (inventory === null) {
                 EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearUpgrade'),
                     EquipmentGear.gearText('HHGearMsgNoInventory'));
                 return;
             }
-            const all = [...EquipmentGear.readEquipped(), ...inventory];
-            const targets = pickUpgradeTargets(all, rawClass as PlayerClass, theme);
+            const all = [...readWornArmor(), ...inventory];
+            const targets = pickUpgradeTargets(all, playerClass, theme);
             const stock = countMaterialStock(all);
 
             logHHAuto(`Gear [Upgrade Gear]: ${targets.length} worn mythic(s) below level ${MYTHIC_MAX_LEVEL},`
@@ -892,8 +431,6 @@ export class EquipmentGear {
         } catch (err) {
             logHHAuto('Gear: Upgrade Gear failed before any change was made: ' + err);
             EquipmentGear.showMessage(EquipmentGear.gearTitle('HHGearUpgrade'), EquipmentGear.gearText('HHGearMsgFailed'));
-        } finally {
-            EquipmentGear.running = false;
         }
     }
 
@@ -903,7 +440,7 @@ export class EquipmentGear {
      *  under either query parameter, so there is no version of this that can
      *  offer to level the rest of what the player wears. */
     private static noTargetsMessage(empty: NoUpgradeSummary): string {
-        const text = (key: string) => esc(getTextForUI(key, 'elementText'));
+        const text = (key: string) => escapeHtml(getTextForUI(key, 'elementText'));
         switch (empty.reason) {
             case 'none-equipped':
                 // The count is appended, not interpolated: the translations
@@ -931,9 +468,9 @@ export class EquipmentGear {
         }
         const t = (key: string) => EquipmentGear.gearText(key);
         const rows = targets.map(target =>
-            `<tr><td>${target.slot} ${t(SLOT_KEYS[target.slot])}</td><td>${esc(target.name)}</td>`
+            `<tr><td>${target.slot} ${t(SLOT_LABEL_IDS[target.slot])}</td><td>${escapeHtml(target.name)}</td>`
             + `<td class="num">lvl ${target.level}</td>`
-            + `<td style="color:#aaa;">${t(TIER_KEYS[target.tier])}</td></tr>`).join('');
+            + `<td style="color:#aaa;">${t(TIER_LABEL_IDS[target.tier])}</td></tr>`).join('');
 
         fillHHPopUp('HHGearPreview', EquipmentGear.gearTitle('HHGearUpgrade'), `
         <div id="HHGearPreview" style="padding:10px;max-width:720px;font-size:13px;">
@@ -949,7 +486,7 @@ export class EquipmentGear {
             <p style="color:#aaa;font-size:11px;">${t('HHGearUpgradeFootnote')}</p>
             <p id="HHGearStatus" style="color:#ffb827;"></p>
             <label class="myButton" id="HHGearUpgradeStart" style="font-size:14px;width:100%;text-align:center;">
-                ${t('HHGearUpgradeStart')} (${targets.length}), ${t('HHGearStartingWith')} ${esc(targets[0].name)}
+                ${t('HHGearUpgradeStart')} (${targets.length}), ${t('HHGearStartingWith')} ${escapeHtml(targets[0].name)}
                 (${t('HHGearColSlot')} ${targets[0].slot})</label>
         </div>`);
 
@@ -978,7 +515,7 @@ export class EquipmentGear {
      * below the floor.
      */
     static previewGirlUpgrade(girls: { id_girl: number; name: string; armor: RawGirlArmor[] }[]): void {
-        EquipmentGear.addPreviewStyles();
+        addPopupStyles();
         const t = (key: string) => EquipmentGear.gearText(key);
         const title = EquipmentGear.gearTitle('HHGirlGearLevelUp');
         const targets = pickGirlUpgradeTargets(girls);
@@ -991,8 +528,8 @@ export class EquipmentGear {
         const nameOf = (target: GirlUpgradeTarget) => girls[target.position]?.name ?? String(target.girlId);
         const rows = targets.map(target => {
             logHHAuto(`  ${target.position + 1}. ${nameOf(target)}, slot ${target.slot}: ${target.name} at level ${target.level}`);
-            return `<tr><td class="num">${target.position + 1}</td><td>${esc(nameOf(target))}</td>`
-                + `<td>${target.slot} ${t(SLOT_KEYS[target.slot])}</td><td>${esc(target.name)}</td>`
+            return `<tr><td class="num">${target.position + 1}</td><td>${escapeHtml(nameOf(target))}</td>`
+                + `<td>${target.slot} ${t(SLOT_LABEL_IDS[target.slot])}</td><td>${escapeHtml(target.name)}</td>`
                 + `<td class="num">lvl ${target.level}</td></tr>`;
         }).join('');
 
@@ -1063,7 +600,7 @@ export class EquipmentGear {
      *  reload after an equip sets. Level-up gear ends on edit-team. */
     private static reopenArmorTabAfterRun(profile: UpgradeProfile): void {
         if (profile !== HERO_UPGRADE) return;
-        setStoredValue(HHStoredVarPrefixKey + TK.gearReopenArmorTab, 'true');
+        isArmorTabWanted.write(true);
     }
 
     /** The regular end: every queued item is done or skipped. The run goes
@@ -1246,9 +783,10 @@ export class EquipmentGear {
         const queue = getStoredJSON<UpgradeQueueEntry[]>(
             HHStoredVarPrefixKey + profile.queueKey, []);
         if (!Array.isArray(queue) || queue.length === 0) return;
-        if (EquipmentGear.running) return;
-        EquipmentGear.running = true;
+        await runAlone(() => EquipmentGear.workQueue(profile, queue));
+    }
 
+    private static async workQueue(profile: UpgradeProfile, queue: UpgradeQueueEntry[]): Promise<void> {
         const finish = (msg: string) => EquipmentGear.finishRun(profile, msg);
         const abort = (msg: string, goHome = true) => EquipmentGear.abortRun(profile, msg, goHome);
 
@@ -1356,107 +894,6 @@ export class EquipmentGear {
             EquipmentGear.gotoUpgradePage(profile, rest[0].id);
         } catch (err) {
             abort('error: ' + err);
-        } finally {
-            EquipmentGear.running = false;
         }
     }
-
-    // ------------------------------------------------------------- execute
-
-    /**
-     * Put the planned items on, one call at a time.
-     *
-     * The inventory id of the item that comes off changes the moment it is
-     * unequipped, so the only place a rollback id can come from is the
-     * equip response itself (`unequipped_armor`). It is written to storage
-     * as each swap lands.
-     */
-    private static async execute(plan: GearPlan): Promise<void> {
-        const ajax = getHHAjax();
-        if (!ajax) {
-            logHHAuto('Gear: shared.general.hh_ajax disappeared, aborting -- nothing was changed.');
-            $('#HHGearStatus').text(getTextForUI('HHGearAjaxMissing', 'elementText'));
-            return;
-        }
-
-        const swapLog = getStoredJSON<any[]>(HHStoredVarPrefixKey + TK.gearSwapLog, []);
-        let done = 0;
-        for (const pick of plan.changes) {
-            const item = pick.chosen!;
-            $('#HHGearStatus').text(`${getTextForUI('HHGearEquippingSlot', 'elementText')} ${pick.slot} (${done + 1}/${plan.changes.length})...`);
-            const data: any = await new Promise(resolve => {
-                ajax({
-                    action: 'market_equip_armor',
-                    id_member_armor: item.id_member_armor,
-                    rarity: item.rarity,
-                }, resolve);
-            }).catch(err => { logHHAuto('Gear: equip call failed: ' + err); return null; });
-
-            if (!data || data.success === false) {
-                logHHAuto(`Gear: slot ${pick.slot} refused by the game, stopping after ${done} swap(s).`);
-                $('#HHGearStatus').text(`${getTextForUI('HHGearRefusedAtSlot', 'elementText')} ${pick.slot}.`
-                    + ` ${done}/${plan.changes.length}`);
-                break;
-            }
-
-            const removedId = data?.unequipped_armor?.id_member_armor ?? null;
-            swapLog.push({
-                ts: nowMs(),
-                slot: pick.slot,
-                equipped: item.id_member_armor,
-                equippedName: item.name,
-                // The rollback id. Only valid from this response -- it is
-                // not the id the item had while it was worn.
-                unequipped: removedId,
-                unequippedName: pick.current?.name ?? null,
-            });
-            setStoredValue(HHStoredVarPrefixKey + TK.gearSwapLog, JSON.stringify(swapLog.slice(-60)));
-            logHHAuto(`Gear: slot ${pick.slot} now holds ${EquipmentGear.describe(item)};`
-                + ` the item that came off is back in the inventory as id ${removedId ?? 'unknown'}.`);
-            done++;
-
-            if (done < plan.changes.length) {
-                await new Promise(resolve => setTimeout(resolve, randomInterval(600, 1200)));
-            }
-        }
-
-        if (done === plan.changes.length) {
-            // The game does not redraw the hero's stats after an equip; the
-            // reload shows them, as Best gear does on the team page. The work
-            // pause holds on the market through it (WorkPause.ts).
-            $('#HHGearStatus').text(`${getTextForUI('HHGearDoneReload', 'elementText')} ${done}`);
-            logHHAuto(`Gear: finished, ${done} slot(s) changed; reloading.`);
-            setStoredValue(HHStoredVarPrefixKey + TK.gearReopenArmorTab, 'true');
-            safeReload(randomInterval(1200, 1800));
-        }
-    }
-}
-
-/** Same markup hhButton produces, built here so this module does not have to
- *  import HHMenuHelper -- that import closes an AutoLoopPageHandlers cycle
- *  (docs/decisions/ADR-008-import-cycle-reduction.md). */
-function gearButton(id: string): string {
-    return `<div class="tooltipHH">`
-        + `<span class="tooltipHHtext">${getTextForUI(id, "tooltip")}</span>`
-        + `<label class="myButton" id="${id}">${getTextForUI(id, "elementText")}</label>`
-        + `</div>`;
-}
-
-/** Tooltips carry markup now; the menu wants a one-line plain summary. */
-function stripTags(value: string): string {
-    return String(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function esc(value: string): string {
-    return String(value).replace(/[&<>"]/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-}
-
-function fmtSigned(value: number): string {
-    const rounded = Math.round(value);
-    return (rounded > 0 ? '+' : '') + rounded.toLocaleString();
-}
-
-function fmtSignedPct(value: number): string {
-    return (value > 0 ? '+' : '') + value.toFixed(1) + 'pp';
 }

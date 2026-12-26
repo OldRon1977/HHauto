@@ -114,7 +114,7 @@ export const SK = {
 // page, and clear it on the new page once that page shows the work done, not
 // when the action is sent. A flag cleared on the old page is gone before the
 // new page can read it. Examples: Temp_poaManualCollectAll, Temp_lseManualCollectAll,
-// gearReopenArmorTab, Temp_questNextWorld (docs/reference/mechanics-catalogue.md,
+// Temp_gearReopenArmorTab, Temp_questNextWorld (docs/reference/mechanics-catalogue.md,
 // section 1). Such a key goes to sessionStorage unless it has to outlive the
 // tab.
 export const TK = {
@@ -146,11 +146,6 @@ export const TK = {
     // A girl's definition caracs (harem list), for the stats without gear and skills.
     girlDefinitions: "Temp_girlDefinitions",
     teamInfoCollapsed: "Temp_teamInfoCollapsed",
-    // Inventory ids of the items the gear optimiser took off, so a rollback
-    // stays possible. The id changes on every unequip, so it can only come
-    // from the equip response.
-    gearSwapLog: "Temp_gearSwapLog",
-    gearReopenArmorTab: "Temp_gearReopenArmorTab",
     // Items "Upgrade Gear" still has to level, worked off across the
     // navigations to the upgrade page.
     gearUpgradeQueue: "Temp_gearUpgradeQueue",

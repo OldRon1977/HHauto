@@ -11,12 +11,20 @@ worn mythics by the same rules.
 | `decide.ts` | the priority tiers, the item for each slot |
 | `keep.ts` | which mythics are marked as "keep", and how a mark survives a level-up |
 | `upgrade.ts` | which worn mythics are levelled, in which order, and when to stop |
+| `ui.ts` | the button on the market's armor tab, its menu, opening the tab after a reload |
+| `bestGear.ts` | "Current Best Gear" and "Possible Best Gear": gather, plan, preview |
+| `act.ts` | puts the plan on, one request at a time, then reloads |
+| `popup.ts`, `labels.ts`, `describe.ts` | the popup, the names of slots and tiers, a plan in the log |
+| `runAlone.ts` | lets only one gear tool run at a time |
+| `state.ts` | the swaps for a rollback, the wish to open the armor tab |
 | `feature.ts` | the manifest |
 
-The item is parsed in `game/armor.ts`, the addresses of the upgrade pages and
-their printed requirement are in `game/gearUpgradePage.ts`, the stored theme is
-in `mechanics/teamTheme.ts`. The buttons, the inventory, the equip calls and the
-upgrade run are in `Module/EquipmentGear.ts`.
+The item is parsed in `game/armor.ts`, the worn items, the inventory and the
+equip request are in `game/heroArmor.ts`, the tabs of My Hero in
+`game/myHeroTabs.ts`. The addresses of the upgrade pages and their printed
+requirement are in `game/gearUpgradePage.ts`, the stored theme is in
+`mechanics/teamTheme.ts`. Marking the keepers and the upgrade run are in
+`Module/EquipmentGear.ts`; the menu gets them as `GearMenuActions`.
 
 - Items are ranked by tiers, not by a stat score: every stat model tried traded
   mythics for legendaries, which the strong players of the league do not do.
@@ -24,6 +32,10 @@ upgrade run are in `Module/EquipmentGear.ts`.
   be at level 20. The second may make the hero weaker for now.
 - Without a known team theme nothing is equipped. The upgrade still runs, the
   theme only sharpens its order.
+- An inventory that cannot be read as a whole ends the action: a choice from a
+  part of it would equip the wrong items.
+- The ids of worn items and of the inventory overlap. An item is only known by
+  its id together with where it is.
 - One mythic per slot and element is kept, the player's own class first.
 - Only worn mythics are levelled, and mythics are never material. What a level
   costs and which material goes in is left to the game.

@@ -24,6 +24,7 @@
 
 import { getStoredValue, setStoredValue } from '../core/storage/storage';
 import { getTextForUI } from '../Helper/LanguageHelper';
+import { escapeHtml } from '../core/escapeHtml';
 import { randomInterval } from '../core/random';
 import { sleep } from '../core/sleep';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
@@ -145,7 +146,7 @@ export class TeamGear {
         const names = new Map(outsideNames);
         for (const g of plan) names.set(g.id_girl, `${g.position + 1}. ${g.name}`);
         const rows = plan.map(g => {
-            const head = `<tr class="tgGirl"><td colspan="5">${g.position + 1}. ${esc(g.name)}</td></tr>`;
+            const head = `<tr class="tgGirl"><td colspan="5">${g.position + 1}. ${escapeHtml(g.name)}</td></tr>`;
             return head + g.slots.map(s => TeamGear.slotRow(s, names)).join('');
         }).join('');
         const body = changes === 0
@@ -171,11 +172,11 @@ export class TeamGear {
     private static slotRow(s: SlotPlan, names: Map<number, string>): string {
         const t = (key: string) => TeamGear.text(key);
         const score = (sc: SlotPlan['currentScore']) => sc ? `${Math.round(sc.caracSum)} &middot; ${sc.resonanceMatches}` : '';
-        const now = s.current ? esc(TeamGear.describe(s.current)) : '&ndash;';
+        const now = s.current ? escapeHtml(TeamGear.describe(s.current)) : '&ndash;';
         let next = '=';
         if (s.change) {
-            const from = s.source?.kind === 'worn' ? ` <span class="tgFrom">(${esc(names.get(s.source.fromGirl) ?? '')})</span>` : '';
-            next = s.chosen ? `<b>${esc(TeamGear.describe(s.chosen))}</b>${from}` : '<b>&ndash;</b>';
+            const from = s.source?.kind === 'worn' ? ` <span class="tgFrom">(${escapeHtml(names.get(s.source.fromGirl) ?? '')})</span>` : '';
+            next = s.chosen ? `<b>${escapeHtml(TeamGear.describe(s.chosen))}</b>${from}` : '<b>&ndash;</b>';
         }
         return `<tr${s.change ? ' class="tgChange"' : ''}><td>${s.slot} ${t(SLOT_KEYS[s.slot])}</td>`
             + `<td>${now}</td><td class="num">${score(s.currentScore)}</td>`
@@ -338,7 +339,7 @@ export class TeamGear {
     }
 
     private static text(key: string): string {
-        return esc(getTextForUI(key, 'elementText'));
+        return escapeHtml(getTextForUI(key, 'elementText'));
     }
 
     private static stylesAdded = false;
@@ -359,9 +360,4 @@ export class TeamGear {
         }
         fillHHPopUp('HHTeamGearPopup', title, `<div id="HHTeamGear">${html}</div>`);
     }
-}
-
-function esc(value: string): string {
-    return String(value).replace(/[&<>"]/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 }

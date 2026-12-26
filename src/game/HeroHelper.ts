@@ -8,6 +8,7 @@
 import { defineState } from "../core/state/defineState";
 import { textType } from "../core/state/stateTypes";
 import { getHHVars } from "./gameVars";
+import type { PlayerClass } from "./types/FighterTypes";
 import { KKHero } from "./types/KKHero";
 
 // `<hero id>:<level>`, see getLevel. localStorage, not sessionStorage: the
@@ -55,6 +56,12 @@ export function readSecondsToNextEnergy(energy: EnergyName): number | null {
 /** Up to where an energy refills by itself; a monthly card raises it. 0 when the page does not say. */
 export function readEnergyCap(energy: EnergyName): number {
     return Number(getHHVars('Hero.energies.' + energy + '.max_regen_amount'));
+}
+
+/** The hero's class; null when the page does not say. */
+export function readPlayerClass(): PlayerClass | null {
+    const heroClass = Number(getHHVars('Hero.infos.class'));
+    return heroClass === 1 || heroClass === 2 || heroClass === 3 ? heroClass : null;
 }
 
 export class HeroHelper {

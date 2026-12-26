@@ -199,10 +199,6 @@ defineState({
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.
 defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
-// Set before HH Gear reloads the market; the reloaded page opens My Hero on
-// Boosters, so the gear module clicks the armor tab once and clears it.
-defineState({ key: TK.gearReopenArmorTab, kind: "session", type: booleanType });
-defineState({ key: TK.gearSwapLog, kind: "persistent", type: listOfUnknownType, default: [] });
 // Empty unless the player pressed "Upgrade Gear": the automation on the
 // upgrade page does nothing at all while this is empty.
 defineState({ key: TK.gearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
