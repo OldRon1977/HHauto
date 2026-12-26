@@ -11,7 +11,7 @@
 //
 // Used by: rewardsRecap and PriceHelper (reward and price values),
 //          InfoService (player info panel), MenuSettings (input formatting),
-//          League, seasonArena, HaremGirl.
+//          League, seasonArena, haremToolMessage.
 
 /** Event handler for menu inputs that auto-formats with thousands separators. */
 export function add1000sSeparator1(this: any)

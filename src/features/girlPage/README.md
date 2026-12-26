@@ -1,11 +1,16 @@
 # Girl page
 
-What the harem tools do on the page of a single girl. The run itself and the menu
-are in `Module/harem/HaremGirl.ts`.
+What the harem tools do on the page of a single girl. The menu with which the
+player starts them there is in `Module/harem/HaremGirl.ts`.
 
 | File | Content |
 | --- | --- |
 | `state.ts` | the setting for the buttons beside the skills |
+| `run.ts` | goes on with a stored run, once per load of the page |
+| `girlRun.ts` | the run for one girl, also its start from the menu |
+| `listRun.ts` | the run over the girls filtered on the harem page |
+| `teamRun.ts` | the run over a team |
+| `runStep.ts` | a girl's place among the others, the way to the next one |
 | `tabs.ts` | opens a tab and waits for its data |
 | `maxOut.ts` | gives gifts or books: up to the next grade or awakening, or all of them |
 | `levels.ts` | raises her level |
@@ -17,7 +22,19 @@ are in `Module/harem/HaremGirl.ts`.
 | `feature.ts` | the manifest |
 
 The selectors are in `game/girlPage.ts` and, for the quest of a grade, in
-`game/questPage.ts`; the comparison of two pieces is in `mechanics/girlItemScore.ts`.
+`game/questPage.ts`; the comparison of two pieces is in `mechanics/girlItemScore.ts`,
+what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
+`mechanics/haremToolMessage.ts`.
+
+## Runs
+
+- The loop is off during a run. Every end of a run switches it on again, an error
+  too.
+- After the last girl a run goes back to the harem page. A team run goes back to
+  the team page instead while the work pause is on: the pause takes it there.
+- The message counts 5 seconds for each girl that is left. Closing it ends the run.
+- The run for one girl gives books only if the next 50 levels stay within the level
+  the player has entered, 750 at most.
 
 ## Tabs
 

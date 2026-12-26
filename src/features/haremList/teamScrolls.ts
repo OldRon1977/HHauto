@@ -1,6 +1,7 @@
 // teamScrolls.ts -- the first steps of a team run: noting on the waifu page the
 // scrolls spent on each girl, getting back on the harem page those the team needs.
 
+import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -12,9 +13,8 @@ import {
     endHaremToolRun, stuffTeamSettings, toolAction, toolMode, toolSpentScrolls, toolTeam,
     type SpentScrolls, type StuffTeamSettings,
 } from "../../mechanics/haremToolRun";
+import { showToolMessage } from "../../mechanics/haremToolMessage";
 import type { TeamData } from "../../mechanics/TeamData";
-
-export type ShowToolMessage = (text: string, seconds: number) => void;
 
 const RARITIES = ['mythic', 'legendary', 'epic', 'rare', 'common'] as const;
 type Rarity = typeof RARITIES[number];
@@ -23,12 +23,12 @@ type Rarity = typeof RARITIES[number];
 const COST_PER_SCROLL = 5_000_000;
 
 /** True when the run goes on to another page. */
-export async function continueTeamRun(showMessage: ShowToolMessage): Promise<boolean> {
+export async function continueTeamRun(getText: GetText): Promise<boolean> {
     try {
         if (!toolAction.read() || toolMode.read() !== 'team') return false;
         const page = getPage();
-        if (page === ConfigHelper.getHHScriptVars("pagesIDWaifu")) return noteSpentScrolls(showMessage);
-        if (page === ConfigHelper.getHHScriptVars("pagesIDHarem")) return await collectScrolls(showMessage);
+        if (page === ConfigHelper.getHHScriptVars("pagesIDWaifu")) return noteSpentScrolls(getText);
+        if (page === ConfigHelper.getHHScriptVars("pagesIDHarem")) return await collectScrolls(getText);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         const errName = err instanceof Error ? err.name : 'Error';
@@ -39,8 +39,8 @@ export async function continueTeamRun(showMessage: ShowToolMessage): Promise<boo
     return false;
 }
 
-function noteSpentScrolls(showMessage: ShowToolMessage): boolean {
-    showMessage("Get scrolls", 1);
+function noteSpentScrolls(getText: GetText): boolean {
+    showToolMessage(getText, 'skills', "Get scrolls", 1);
     logHHAuto("Waifu page detected, get girls with skills");
     const skilledGirls = readWaifuPageGirlSkills().filter((girl) => girl.spentScrolls > 0);
     logHHAuto('Found skilled girls: ' + skilledGirls.length);
@@ -57,7 +57,7 @@ function noteSpentScrolls(showMessage: ShowToolMessage): boolean {
     return true;
 }
 
-async function collectScrolls(showMessage: ShowToolMessage): Promise<boolean> {
+async function collectScrolls(getText: GetText): Promise<boolean> {
     const team = toolTeam.read() ?? {} as TeamData;
     const settings: Partial<StuffTeamSettings> = stuffTeamSettings.read() ?? {};
     const spent: SpentScrolls = toolSpentScrolls.read() ?? {};
@@ -70,7 +70,7 @@ async function collectScrolls(showMessage: ShowToolMessage): Promise<boolean> {
         logHHAuto(`For rarity ${rarity}, needScrolls: ${needScrolls}, haveAlreadySkilledGirls: ${haveAlreadySkilledGirls}, userSelectedResetScrolls: ${userSelectedResetScrolls}`);
         if (!needScrolls || !haveAlreadySkilledGirls || !userSelectedResetScrolls) continue;
 
-        showMessage("resetting " + rarity, 7);
+        showToolMessage(getText, 'skills', "resetting " + rarity, 7);
         const result = await resetGirls(rarity, spent[rarity], team, settings.moneyToKeep, money);
         money = result.money;
         if (!result.ok) {

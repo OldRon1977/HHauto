@@ -7,7 +7,7 @@
 // power calc, the gear and sell tools -- and parses what the page shows.
 // Some of it acts: the event pages resume a collect sweep a reload
 // interrupted (features/pathOfAttraction, features/livelyScene),
-// the harem tools (features/haremList, HaremGirl.run) and the queued mythic upgrade
+// the harem tools (features/haremList, features/girlPage) and the queued mythic upgrade
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
 //
@@ -84,7 +84,12 @@ let seasonClaimedHidden = false;
 let haremToolRunEnded = false;
 // Same lifetime: a team run of the harem tools is continued once per page load.
 const continueTeamRunOnce = callItOnce(() => haremList.continueTeamRun(
-    (text, seconds) => HaremGirl.HaremDisplayGirlPopup(HaremGirl.SKILLS_TYPE, text, seconds)));
+    (labelId) => getTextForUI(labelId, "elementText")));
+
+// Same lifetime: a run of the harem tools takes one step per load of a girl's page.
+const continueRunOnce = callItOnce(() => girlPage.continueRun(
+    (labelId) => getTextForUI(labelId, "elementText"),
+    workPauseControl));
 
 // Same lifetime: the grade of a girl is paid for once per page load.
 const payGradeQuestOnce = callItOnce(girlPage.payGradeQuest);
@@ -339,8 +344,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             girlPage.showSkillButtons(
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"));
-            HaremGirl.run = callItOnce(HaremGirl.run);
-            ctx.busy = await HaremGirl.run();
+            ctx.busy = await continueRunOnce();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPachinko"):
             pachinko.showStartButton(

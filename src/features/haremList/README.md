@@ -18,7 +18,7 @@ The selectors and readers of the harem page are in `game/haremPage.ts`, those of
 the export in `game/girlLists.ts`, the spent scrolls and the reset of a girl's
 skills in `game/girlSkills.ts`. The switch for the harem tools is in
 `mechanics/haremToolRun.ts`, because the girl page reads it too. A list run goes
-on on the girl page, in `Module/harem/HaremGirl.ts`.
+on on the girl page, in `features/girlPage/listRun.ts`.
 
 - A run takes the girls with at least 100 shards from the first of these lists:
   `girlsMap` of the salary manager (also when it is empty), `girlsDataList` of

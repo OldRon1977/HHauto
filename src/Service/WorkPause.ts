@@ -31,11 +31,9 @@
 //
 // The decision is WorkPause.pure.ts; this file reads its input and acts.
 //
-// The end of Stuff Team and Level-up team sets returnToZone on the stored state itself, in the
-// harem girl module: importing this file there would close new import cycles.
-//
 // Used by: AutoLoop.ts (asks it every tick), TeamModule.ts,
-//   TeamSelectionPopup.ts; features/gear gets workPauseControl from its callers
+//   TeamSelectionPopup.ts; features/gear and features/girlPage get
+//   workPauseControl from their callers
 
 import { nowMs } from "../core/clock";
 import type { WorkPauseControl } from "../core/feature/WorkPauseControl";
@@ -161,8 +159,7 @@ export function touchWorkPause(source = 'work'): void {
     writeState({ ...state, lastActivity: now });
 }
 
-/** A run finished: hold on until the player is back in the zone.
- *  Stuff Team's end writes the same field directly (see the file head). */
+/** A run finished: hold on until the player is back in the zone. */
 function workPauseReturnToZone(): void {
     const state = readState();
     if (state === null) return;

@@ -19,14 +19,14 @@ const BUILT_AT_RUNTIME: ReadonlyArray<readonly [string, string]> = [
     ['autoLabyrinthBuildBack', "showTeamTools, CLASS_SELECT_ID + row"],
     ['autoLabyrinthBuildMid', "showTeamTools, CLASS_SELECT_ID + row"],
     ['autoLabyrinthBuildFront', "showTeamTools, CLASS_SELECT_ID + row"],
-    // HaremGirl.HaremDisplayGirlPopup: getTextForUI('give' + haremItem)
-    ['giveexperience', "HaremDisplayGirlPopup, 'give' + haremItem"],
-    ['giveaffection', "HaremDisplayGirlPopup, 'give' + haremItem"],
-    ['giveequipment', "HaremDisplayGirlPopup, 'give' + haremItem"],
-    ['giveskills', "HaremDisplayGirlPopup, 'give' + haremItem"],
-    // HaremGirl.HaremDisplayGirlPopup: getTextForUI('cost' + haremItem)
-    ['costexperience', "HaremDisplayGirlPopup, 'cost' + haremItem"],
-    ['costaffection', "HaremDisplayGirlPopup, 'cost' + haremItem"],
+    // mechanics/haremToolMessage.ts: getText('give' + action)
+    ['giveexperience', "showToolMessage, 'give' + action"],
+    ['giveaffection', "showToolMessage, 'give' + action"],
+    ['giveequipment', "showToolMessage, 'give' + action"],
+    ['giveskills', "showToolMessage, 'give' + action"],
+    // mechanics/haremToolMessage.ts: getText('cost' + action)
+    ['costexperience', "showToolMessage, 'cost' + action"],
+    ['costaffection', "showToolMessage, 'cost' + action"],
 ];
 
 describe('i18n keys built by concatenation', () => {

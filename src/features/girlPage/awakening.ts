@@ -9,18 +9,25 @@ import type { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { endHaremToolRun } from "../../mechanics/haremToolRun";
 import { waitFor } from "../../mechanics/waitFor";
 
+function countGems(girl: KKHaremGirl): number {
+    return readGemsAmount()?.[girl.element]?.amount ?? 0;
+}
+
+export function hasGemsToAwaken(girl: KKHaremGirl): boolean {
+    return countGems(girl) >= girl.awakening_costs;
+}
+
 /** Opens the popup when the button is there and the gems suffice. */
 function openAwakening(girl: KKHaremGirl): boolean {
-    const gems = readGemsAmount()?.[girl.element]?.amount ?? 0;
     const button = findAwakenButton();
-    if (button.length > 0 && gems >= girl.awakening_costs) {
+    if (button.length > 0 && hasGemsToAwaken(girl)) {
         logHHAuto('Awake for girl ' + girl.id_girl);
         button.trigger('click');
         return true;
     }
     logHHAuto(`Awake button for girl ${girl.id_girl}`
         + (button.length === 0 ? ' not found or not enabled' : ' shown, not enough gems')
-        + ` (${gems}/${girl.awakening_costs})`);
+        + ` (${countGems(girl)}/${girl.awakening_costs})`);
     return false;
 }
 

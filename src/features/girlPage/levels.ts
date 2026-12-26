@@ -9,6 +9,9 @@ import { awakenOrEndRun } from "./awakening";
 import { maxOut, maxOutAll } from "./maxOut";
 import { openTab } from "./tabs";
 
+/** No girl goes higher, whatever the level of the player. */
+export const LAST_LEVEL = 750;
+
 /** To the last level the books and gems allow. */
 export async function raiseAllLevels(): Promise<void> {
     const girl = readGirlOnPage()!;

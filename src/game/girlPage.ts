@@ -28,6 +28,11 @@ export function readAvailableScrolls(): string {
     return $('.main-skill-block .available-resources .resource-value').text();
 }
 
+/** Around the picture of the girl: on her page, on the waifu page and on the harem page. */
+export function findGirlPicture(): JQuery<HTMLElement> {
+    return $(".girl-leveler-panel .girl-section, .waifu-page-container .girl-display, #harem_right .avatar-box");
+}
+
 /** The tabs on which the girl is given something from the inventory. */
 export type GiftTab = 'affection' | 'experience';
 
@@ -134,6 +139,11 @@ export interface ShownGear extends GirlGearItem {
 /** The data-d of a slot; null without a readable one. */
 function readPiece(slot: HTMLElement | undefined): ShownGear | null {
     return slot?.dataset.d ? safeJsonParse<ShownGear | null>(slot.dataset.d, null) : null;
+}
+
+/** On the equipment tab, from her worn pieces to the inventory. */
+export function openGearInventory(): void {
+    $('#girl-equip').trigger('click');
 }
 
 /** The six slots of the girl, by their place on the page. */

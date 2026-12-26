@@ -11,7 +11,7 @@
 // Used by: Module/harem/HaremGirl.ts,
 //          Module/TeamModule.ts, Service/WorkPause.ts,
 //          Service/AutoLoopPageHandlers.ts, features/haremList,
-//          features/girlPage
+//          features/girlPage, mechanics/haremToolMessage.ts
 import { logHHAuto } from "../core/log/log";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
 import { lastAction } from "../core/scheduler/lastAction";
@@ -28,7 +28,7 @@ export const haremToolsEnabled = defineState({
     menu: {},
 });
 
-/** The _TYPE names of Module/harem/HaremGirl.ts. */
+/** What a run gives; "levelup" is every grade and every level, for a team. */
 export type ToolAction = "affection" | "experience" | "equipment" | "skills" | "levelup";
 
 /** What the girls get: a ToolAction. */
