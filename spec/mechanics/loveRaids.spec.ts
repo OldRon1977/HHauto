@@ -1,12 +1,12 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { HHMenu } from "../../src/Helper/HHMenuHelper";
-import { RewardHelper } from "../../src/Helper/RewardHelper";
 import { chooseTroll } from "../../src/features/troll/target";
 import { wouldFightWithPower } from "../../src/Service/AutoLoopActions";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // The stored love raids and the choice between them, through their callers: the
-// troll fight, the raid selector in the menu, the reward popup after a fight.
+// troll fight and the raid selector in the menu. The shards of a troll fight are
+// in trollRewards.spec.ts.
 
 const RAIDS = PREFIX + "Temp_loveRaids";
 const CHOICE = PREFIX + "Setting_autoLoveRaidSelectedIndex";
@@ -23,7 +23,6 @@ const RUNNING = [SEASON_RAID, CHAMPION_RAID, AT_TROLL_2, AT_TROLL_3];
 
 const won = (raid: object, changes: object = {}) => ({ ...raid, girl_shards: 100, girl_to_win: false, ...changes });
 const storeRaids = (raids: object[]) => sessionStorage.setItem(RAIDS, JSON.stringify(raids));
-const storedRaids = () => JSON.parse(sessionStorage.getItem(RAIDS) ?? "null");
 
 describe("Stored love raids", () => {
     const restoreLocation = MockHelper.snapshotLocation();
@@ -129,25 +128,5 @@ describe("Stored love raids", () => {
         const options = Array.from(document.querySelectorAll<HTMLOptionElement>("#loveRaidSelector option"));
         expect(options.map((option) => option.value)).toEqual(["0", "first", "2_11", "3_22"]);
         expect(options[3].text).toBe("Girl 22 3★");
-    });
-
-    it("adds the shards won in a troll fight to the raid of the girl", () => {
-        sessionStorage.setItem(PREFIX + "Temp_eventsGirlz", JSON.stringify([
-            { girl_id: 1, event_id: "event_1", name: "Girl 1", shards: 5, is_mythic: false, troll_id: 4 },
-        ]));
-        storeRaids(RUNNING);
-        MockHelper.mockDomain("www.hentaiheroes.com", "troll-battle.html", "id_opponent=3");
-        MockHelper.mockPage("troll-battle", `<div id="contains_all">
-            <div class="new-battle-buttons-container"><button id="new-battle-skip-btn" class="blue_text_button"></button></div>
-            <div id="rewards_popup" style="display: block"><div id="reward_holder"><div class="shards_wrapper">
-                <div class="slot_girl_shards"><img src="https://host/pictures/girls/22/ico.png">
-                    <div class="shards" shards="40">+3</div></div>
-            </div></div></div>
-        </div>`);
-
-        RewardHelper.ObserveAndGetGirlRewards();
-
-        // 40 + 3
-        expect(storedRaids()).toEqual([SEASON_RAID, CHAMPION_RAID, AT_TROLL_2, { ...AT_TROLL_3, girl_shards: 43 }]);
     });
 });

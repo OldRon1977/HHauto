@@ -541,7 +541,7 @@ const handlePlaceOfPower: HandlerConfig = {
 /**
  * Battle-result pages handled by handleGenericBattle (GenericBattle.doBattle).
  * On these pages the post-fight reward popup must be parsed
- * (RewardHelper.ObserveAndGetGirlRewards) so girl/raid shard progress is written
+ * (mechanics/trollRewards.ts) so girl/raid shard progress is written
  * back to storage. handleTrollBattle runs earlier in the pipeline and has no
  * page guard, so it must explicitly yield these pages -- otherwise doBossBattle()
  * navigates away ("Navigating to chosen Troll") before the reward is read, the

@@ -10,7 +10,6 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper, readEnergy } from "../game/HeroHelper";
 import { getHHVars, setHHVars } from "../game/gameVars";
 import { getPage } from "../game/PageHelper";
-import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { clearTimer } from "../core/timers/timers";
 import { nowMs } from "../core/clock";
@@ -32,6 +31,8 @@ import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { buyFights, chooseEventFightPurchase, chooseRaidFightPurchase } from "../mechanics/fightPurchase";
 import type { LoveRaid } from '../game/LoveRaid';
 import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled, readTrollRaids } from "../mechanics/loveRaids";
+import { expectBattleAnswer } from "../mechanics/battleAnswer";
+import { takeTrollRewards } from "../mechanics/trollRewards";
 import { findLastTroll, getTrollName } from "../mechanics/trolls";
 import { girlsLeftByTroll } from "../features/troll/state";
 import { chooseTroll, isTrollWithGirlsWanted, UNDECIDED } from "../features/troll/target";
@@ -282,7 +283,7 @@ export class Troll {
                         }
                         const x50Start = nowMs();
                         setHHVars('Hero.infos.hc_confirm',true);
-                        Booster.resetBattleResponseFlag();
+                        const waitForAnswer = expectBattleAnswer();
                         battleButtonX50[0].click();
                         setHHVars('Hero.infos.hc_confirm',hcConfirmValue);
                         logHHAuto(`Crushed 50 times: ${getTrollName(TTF)} for ${battleButtonX50Price} kobans.`);
@@ -290,8 +291,8 @@ export class Troll {
                             // Battle Done.
                             setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
                         }
-                        RewardHelper.ObserveAndGetGirlRewards();
-                        await Booster.waitForBattleResponse();
+                        takeTrollRewards();
+                        await waitForAnswer();
                         const x50Idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
                         const x50Duration = nowMs() - x50Start;
                         releasePostMutex();
@@ -326,7 +327,7 @@ export class Troll {
                         }
                         const x10Start = nowMs();
                         setHHVars('Hero.infos.hc_confirm',true);
-                        Booster.resetBattleResponseFlag();
+                        const waitForAnswer = expectBattleAnswer();
                         battleButtonX10[0].click();
                         setHHVars('Hero.infos.hc_confirm',hcConfirmValue);
                         logHHAuto(`Crushed 10 times: ${getTrollName(TTF)} for ${battleButtonX10Price} kobans.`);
@@ -334,8 +335,8 @@ export class Troll {
                             // Battle Done.
                             setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
                         }
-                        RewardHelper.ObserveAndGetGirlRewards();
-                        await Booster.waitForBattleResponse();
+                        takeTrollRewards();
+                        await waitForAnswer();
                         const x10Idle = await waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS);
                         const x10Duration = nowMs() - x10Start;
                         releasePostMutex();

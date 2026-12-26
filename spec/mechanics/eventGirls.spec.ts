@@ -1,8 +1,8 @@
 import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
-// The stored event girls through their callers: the event parser, the cleanup
-// of the event list, the reward popup after a troll fight.
+// The stored event girls through their callers: the event parser and the cleanup
+// of the event list. The shards of a troll fight are in trollRewards.spec.ts.
 
 const PREFIX = "HHAuto_";
 const EVENTS = PREFIX + "Temp_eventsList";
@@ -27,9 +27,7 @@ const makeGirl = (girl_id: number, event_id: string, changes: object = {}) => ({
 function loadScript() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { clearEventData, visitEvent } = loadEventScript();
-    const { RewardHelper } = require("../../src/Helper/RewardHelper") as typeof import("../../src/Helper/RewardHelper");
-    return { clearEventData, visitEvent, RewardHelper };
+    return loadEventScript();
 }
 
 describe("Stored event girls", () => {
@@ -161,36 +159,6 @@ describe("Stored event girls", () => {
 
             expect(sessionStorage.getItem(GIRLS)).toBeNull();
             expect(sessionStorage.getItem(GIRL)).toBeNull();
-        });
-    });
-
-    describe("when a troll fight drops shards", () => {
-        const showRewards = (girlId: number, shards: number, won: number) => {
-            MockHelper.mockDomain("www.hentaiheroes.com", "troll-battle.html", "id_opponent=4");
-            MockHelper.mockPage("troll-battle", `<div id="contains_all">
-                <div class="new-battle-buttons-container"><button id="new-battle-skip-btn" class="blue_text_button"></button></div>
-                <div id="rewards_popup" style="display: block"><div id="reward_holder"><div class="shards_wrapper">
-                    <div class="slot_girl_shards"><img src="https://host/pictures/girls/${girlId}/ico.png">
-                        <div class="shards" shards="${shards}">+${won}</div></div>
-                </div></div></div>
-            </div>`);
-        };
-
-        it.each([
-            { title: "the event girl", key: GIRL, isMythic: false },
-            { title: "the mythic girl", key: MYTHIC_GIRL, isMythic: true },
-        ])("adds them to $title and to her entry in the list", ({ key, isMythic }) => {
-            const girl = makeGirl(1, "event_1", { is_mythic: isMythic });
-            store(EVENTS, { event_1: makeEntry("event_1", isMythic) });
-            store(GIRLS, [girl, makeGirl(2, "event_1")]);
-            store(key, girl);
-            showRewards(1, 74, 3);
-
-            loadScript().RewardHelper.ObserveAndGetGirlRewards();
-
-            // 74 + 3
-            expect(stored(key).shards).toBe(77);
-            expect(stored(GIRLS).map((entry: { shards: number }) => entry.shards)).toEqual([77, 74]);
         });
     });
 });

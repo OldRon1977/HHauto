@@ -3,14 +3,13 @@
 // After a fight (troll, league, season, penta drill, pantheon, labyrinth) this
 // module sends the script back to the page the fight started from. On a troll
 // fight for an event or love-raid girl it first reads the shard reward from
-// the popup (RewardHelper.ObserveAndGetGirlRewards).
+// the popup (mechanics/trollRewards.ts).
 //
 // Used by: Service/Pipeline.config.ts
 //          and other fight modules that navigate to battle pages
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
-import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { queryStringGetParam } from "../game/UrlHelper";
@@ -21,6 +20,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
 import { readTrollRaids } from "../mechanics/loveRaids";
 import { isPantheonDailyGoal } from "../mechanics/pantheonDailyGoal";
+import { takeTrollRewards } from "../mechanics/trollRewards";
 import { findLastTroll } from "../mechanics/trolls";
 import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
@@ -61,7 +61,7 @@ export class GenericBattle {
                 )
                 {
                     logHHAuto("Event ongoing search for girl rewards in popup.");
-                    RewardHelper.ObserveAndGetGirlRewards();
+                    takeTrollRewards();
                 }
                 else
                 {
@@ -69,7 +69,7 @@ export class GenericBattle {
                         if(raid.trollId === Number(troll_id))
                         {
                             logHHAuto("Event ongoing search for girl rewards in popup.");
-                            RewardHelper.ObserveAndGetGirlRewards();
+                            takeTrollRewards();
                             return true;
                         }
                     });

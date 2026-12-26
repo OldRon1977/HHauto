@@ -4,7 +4,7 @@
 // extracting parameters and provides a helper to append new
 // key-value pairs to a URL string.
 //
-// Used by: PageHelper (tab detection), RewardHelper (troll ID),
+// Used by: PageHelper (tab detection), trollBattlePage (troll ID),
 //          PageNavigationService (building navigation URLs)
 
 /** Extracts a single query parameter value from a query string. */

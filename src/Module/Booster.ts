@@ -8,6 +8,7 @@ import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
 import { gotoPage, safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 import { onAjaxResponse } from "../game/ajax";
+import { reportBattleAnswer } from "../mechanics/battleAnswer";
 import { isBoosterEquipped, readEquippedBoosters, storeEquippedBoosters } from "../mechanics/equippedBoosters";
 import { closeGamePopup } from "../mechanics/gamePopup";
 import { waitFor } from "../mechanics/waitFor";
@@ -32,60 +33,6 @@ export class Booster {
 
     /** Number of mythic booster slots the game offers (one equipped booster per kind). */
     static MYTHIC_SLOT_COUNT = 5;
-
-    /** Flag: true if AJAX response arrived before waitForBattleResponse() was called */
-    private static _battleResponseReady: boolean = false;
-    /** Resolver: set when waitForBattleResponse() is waiting; called by notifyBattleResponseProcessed() */
-    private static _battleResponseResolve: (() => void) | null = null;
-
-    /**
-     * Waits for the AJAX battle response to be processed.
-     * If the response already arrived (flag set), returns immediately.
-     * Otherwise creates a Promise with 10s timeout.
-     */
-    static waitForBattleResponse(): Promise<void> {
-        if (Booster._battleResponseReady) {
-            Booster._battleResponseReady = false;
-            logHHAuto('[SW-DEBUG] waitForBattleResponse: flag was already set, returning immediately');
-            return Promise.resolve();
-        }
-        logHHAuto('[SW-DEBUG] waitForBattleResponse: waiting for AJAX response (10s timeout)...');
-        return new Promise<void>((resolve, _reject) => {
-            Booster._battleResponseResolve = resolve;
-            setTimeout(() => {
-                if (Booster._battleResponseResolve === resolve) {
-                    Booster._battleResponseResolve = null;
-                    logHHAuto('[SW-DEBUG] waitForBattleResponse: TIMED OUT after 10s — proceeding anyway');
-                    resolve(); // resolve anyway to avoid blocking
-                }
-            }, 10000);
-        });
-    }
-
-    /**
-     * Resets the battle response flag and resolver. Must be called BEFORE each battle button click.
-     */
-    static resetBattleResponseFlag(): void {
-        logHHAuto('[SW-DEBUG] resetBattleResponseFlag: clearing flag and resolver before battle click');
-        Booster._battleResponseReady = false;
-        Booster._battleResponseResolve = null;
-    }
-
-    /**
-     * Called at the end of the AJAX handler after processing battle results.
-     * Either resolves a waiting promise or sets the flag for future waitForBattleResponse() calls.
-     */
-    static notifyBattleResponseProcessed(): void {
-        if (Booster._battleResponseResolve) {
-            logHHAuto('[SW-DEBUG] notifyBattleResponseProcessed: resolver waiting → resolving promise now');
-            const resolve = Booster._battleResponseResolve;
-            Booster._battleResponseResolve = null;
-            resolve();
-        } else {
-            logHHAuto('[SW-DEBUG] notifyBattleResponseProcessed: no resolver waiting → setting flag for later');
-            Booster._battleResponseReady = true;
-        }
-    }
 
     //all following lines credit:Tom208 OCD script
     static collectBoostersFromAjaxResponses () {
@@ -220,7 +167,7 @@ export class Booster {
                     }
 
                     if (action === 'do_battles_trolls') {
-                        Booster.notifyBattleResponseProcessed();
+                        reportBattleAnswer();
                     }
                 })();
         })
