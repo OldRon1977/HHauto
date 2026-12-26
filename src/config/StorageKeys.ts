@@ -99,9 +99,6 @@ export const SK = {
     showHaremTools: "Setting_showHaremTools",
     showHaremSkillsButtons: "Setting_showHaremSkillsButtons",
 
-    // Pachinko
-    autoFreePachinko: "Setting_autoFreePachinko",
-
     // Paranoia
     paranoia: "Setting_paranoia",
     paranoiaSettings: "Setting_paranoiaSettings",

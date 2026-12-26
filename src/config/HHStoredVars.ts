@@ -135,16 +135,6 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.autoExpW, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoFreePachinko, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onNewValue: () => {
-            clearTimer('nextPachinkoTime');
-            clearTimer('nextPachinko2Time');
-            clearTimer('nextPachinkoEquipTime');
-        },
-    },
-});
 defineState({ key: SK.compactPowerPlace, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({
     key: SK.autoPowerPlaces, kind: "setting", type: booleanType, default: false,

@@ -202,6 +202,16 @@ Files: `feature.ts`, `read.ts`
 
 Stored values: none
 
+## pachinko
+
+Takes the free pulls of the great, mythic and equipment pachinko.
+
+Files: `act.ts`, `feature.ts`, `freePulls.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoFreePachinko` | setting |
+
 ## pantheon
 
 Fights the temples of the pantheon while there is worship to spend.

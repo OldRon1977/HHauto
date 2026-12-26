@@ -25,6 +25,7 @@ import "../../src/features/labyrinth/state";
 import "../../src/features/league/state";
 import "../../src/features/livelyScene/state";
 import "../../src/features/missions/state";
+import "../../src/features/pachinko/state";
 import "../../src/features/pantheon/state";
 import "../../src/features/pathOfAttraction/state";
 import "../../src/features/pentaDrill/state";

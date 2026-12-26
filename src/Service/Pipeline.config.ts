@@ -27,7 +27,7 @@ import { LabyrinthAuto } from "../Module/LabyrinthAuto";
 import { HaremSalary } from "../Module/harem/HaremSalary";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { isBattlePage, leaveBattlePage } from "../app/battlePages";
-import { Pachinko } from "../Module/Pachinko";
+import { pachinko } from "../features/pachinko/feature";
 import { QuestHelper } from "../Module/Quest";
 import { troll } from "../features/troll/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
@@ -564,48 +564,7 @@ const handleGenericBattle: HandlerConfig = {
 // (app/battlePages.ts, #1740).
 const handleTrollBattle = fromFeature(troll.block, (ctx) => !isBattlePage(ctx.currentPage));
 
-const handlePachinko: HandlerConfig = {
-  name: 'handlePachinko',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + SK.autoFreePachinko) !== 'true') return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (ctx.lastActionPerformed !== 'none' && ctx.lastActionPerformed !== 'pachinko') return false;
-    const myth = ConfigHelper.getHHScriptVars('isEnabledMythicPachinko', false) && checkTimer('nextPachinko2Time');
-    const great = ConfigHelper.getHHScriptVars('isEnabledGreatPachinko', false) && checkTimer('nextPachinkoTime');
-    const equip = ConfigHelper.getHHScriptVars('isEnabledEquipmentPachinko', false) && checkTimer('nextPachinkoEquipTime');
-    return myth || great || equip;
-  },
-  steps: [{
-    name: 'fetchPachinko',
-    fn: async (ctx) => {
-      try {
-        if (ctx.busy === false && ConfigHelper.getHHScriptVars('isEnabledMythicPachinko', false) && checkTimer('nextPachinko2Time')) {
-          logHHAuto('Time to fetch Mythic Pachinko.');
-          ctx.busy = await Pachinko.getMythicPachinko();
-          ctx.lastActionPerformed = 'pachinko';
-        }
-        if (ctx.busy === false && ConfigHelper.getHHScriptVars('isEnabledGreatPachinko', false) && checkTimer('nextPachinkoTime')) {
-          logHHAuto('Time to fetch Great Pachinko.');
-          ctx.busy = await Pachinko.getGreatPachinko();
-          ctx.lastActionPerformed = 'pachinko';
-        }
-        if (ctx.busy === false && ConfigHelper.getHHScriptVars('isEnabledEquipmentPachinko', false) && checkTimer('nextPachinkoEquipTime')) {
-          logHHAuto('Time to fetch Equipment Pachinko.');
-          ctx.busy = await Pachinko.getEquipmentPachinko();
-          ctx.lastActionPerformed = 'pachinko';
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handlePachinko = fromFeature(pachinko.block);
 
 /**
  * Why handleQuest would do nothing this tick, or null when the step has work

@@ -1,11 +1,8 @@
-// Pachinko.ts -- Automates free pachinko (gacha) pulls: regular, mythic, and equipment.
+// Pachinko.ts -- The run of several pulls that the player starts with the
+// button on the pachinko page. It spends the player's orbs. The free pulls are
+// in features/pachinko.
 //
-// Pachinko is the game's gacha system with free pulls on a timer. This module
-// tracks cooldowns for each pachinko type (regular, mythic, equipment), navigates
-// to the correct tab, and executes free pulls when available. Does not spend
-// premium currency -- only claims free pulls.
-//
-// Used by: Service/AutoLoopPageHandlers.ts, Service/Pipeline.config.ts, index.ts
+// Used by: Service/AutoLoopPageHandlers.ts, index.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { hhMenuSwitch } from "../Helper/HHMenuHelper";
@@ -13,12 +10,10 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { convertTimeToInt } from "../game/timerText";
 import { nowMs } from "../core/clock";
 import { randomInterval } from "../core/random";
 import { sleep } from "../core/sleep";
-import { setTimer } from "../core/timers/timers";
-import { gotoPage, safeReload } from "../game/PageNavigationService";
+import { safeReload } from "../game/PageNavigationService";
 import { isDisplayedHHPopUp, fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { safeJsonParse } from "../core/json";
@@ -51,83 +46,6 @@ export class Pachinko {
     // server play-response. Preferred over the DOM counter, which can lag during
     // fast runs and cause over-consumption past the requested amount (issue 1745).
     static serverOrbsLeft: number | undefined = undefined;
-
-    static getGreatPachinko(): Promise<boolean> {
-        return Pachinko.getFreePachinko('great','nextPachinkoTime','great-timer');
-    }
-    static getMythicPachinko(): Promise<boolean> {
-        return Pachinko.getFreePachinko('mythic','nextPachinko2Time', 'mythic-timer');
-    }
-    static getEquipmentPachinko(): Promise<boolean> {
-        return Pachinko.getFreePachinko('equipment','nextPachinkoEquipTime', 'equipment-timer');
-    }
-
-    static async getFreePachinko(pachinkoType: string, pachinkoTimer: string, timerClass: string):Promise<boolean> {
-        if(!pachinkoType || !pachinkoTimer){
-            return false;
-        }
-
-        try {
-            if(getPage() !== ConfigHelper.getHHScriptVars("pagesIDPachinko"))
-            {
-                logHHAuto("Navigating to Pachinko window.");
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDPachinko"));
-                return true;
-            }
-            else {
-                logHHAuto("Detected Pachinko Screen. Fetching Pachinko, setting autoloop to false");
-                setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "false");
-                logHHAuto('switch to ' + pachinkoType);
-                const equipementSection = '#pachinko_whole .playing-zone';
-                const freeButtonQuery = '#playzone-replace-info button[data-free="true"].blue_button_L';
-
-                async function selectPachinko(pachinkoType:string)
-                {
-                    $('.game-simple-block[type-pachinko=' + pachinkoType + ']').trigger('click');
-                    await sleep(randomInterval(400,600));
-                }
-                await selectPachinko(pachinkoType);
-                if ($(equipementSection).attr('type-panel') !== pachinkoType) {
-                    logHHAuto(`Error pachinko ${pachinkoType} not loaded after click, retry`);
-                    await selectPachinko(pachinkoType);
-                }
-
-                if ($(freeButtonQuery).length === 0)
-                {
-                    logHHAuto('Not ready yet');
-                }
-                else
-                {
-                    $(freeButtonQuery).trigger('click');
-                }
-                await sleep(randomInterval(100, 200));
-
-                var npach = $('.'+timerClass+' span[rel="expires"]').text();
-                if(npach !== undefined && npach !== null && npach.length > 0)
-                {
-                    setTimer(pachinkoTimer,Number(convertTimeToInt(npach)) + randomInterval(1,5));
-                }
-                else
-                {
-                    logHHAuto("Unable to find "+pachinkoType+" Pachinko time, wait 4h.");
-                    setTimer(pachinkoTimer, ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(1,10));
-                }
-
-                setTimeout( function() {
-                    RewardHelper.closeRewardPopupIfAny();
-                    setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
-                    logHHAuto("setting autoloop to true");
-                    if (autoLoopKick) setTimeout(autoLoopKick,randomInterval(500,800));
-                },randomInterval(300,600));
-            }
-            return true;
-        }
-        catch (ex) {
-            logHHAuto("Catched error : Could not collect "+pachinkoType+" Pachinko... " + ex);
-            setTimer(pachinkoTimer, ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(1,10));
-            return false;
-        }
-    }
 
     /**
      * Girls still to win in the pachinko the page is showing.

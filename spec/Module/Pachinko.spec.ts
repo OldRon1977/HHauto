@@ -4,11 +4,10 @@ import {
 } from '../../src/Module/Pachinko';
 import { ConfigHelper } from '../../src/game/ConfigHelper';
 import { RewardHelper } from '../../src/Helper/RewardHelper';
-import * as sleepModule from '../../src/core/sleep';
 import { getStoredValue, setStoredValue } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { TK } from '../../src/config/StorageKeys';
-import { gotoPage, safeReload } from '../../src/game/PageNavigationService';
+import { safeReload } from '../../src/game/PageNavigationService';
 import { fillHHPopUp } from '../../src/Utils/HHPopup';
 import { setMenuPorts } from '../../src/Helper/menu/MenuPorts';
 import { MockHelper } from '../testHelpers/MockHelpers';
@@ -22,7 +21,6 @@ jest.mock('../../src/game/PageNavigationService', () => ({
   addNutakuSession: jest.fn((x: unknown) => x),
 }));
 
-const gotoPageMock = gotoPage as jest.Mock;
 const safeReloadMock = safeReload as jest.Mock;
 
 describe("Pachinko", function() {
@@ -220,90 +218,6 @@ describe("Pachinko", function() {
     });
   });
 
-  describe("getFreePachinko autoLoop kick (LV-1)", function() {
-    const PACHINKO_PAGE = ConfigHelper.getHHScriptVars("pagesIDPachinko");
-
-    // Minimal pachinko-screen DOM. The free button presence toggles the
-    // pull-vs-"Not ready yet" path; the timer span feeds setTimer.
-    function renderPachinko(opts: { freeButton: boolean }) {
-      const freeBtn = opts.freeButton
-        ? '<button data-free="true" class="blue_button_L">Free</button>'
-        : '';
-      document.body.innerHTML =
-        `<!DOCTYPE html><div id="hh_hentai" page="${PACHINKO_PAGE}">` +
-        `<div id="pachinko_whole"><div class="playing-zone" type-panel="mythic"></div></div>` +
-        `<div class="game-simple-block" type-pachinko="mythic"></div>` +
-        `<div id="playzone-replace-info">${freeBtn}</div>` +
-        `<div class="mythic-timer"><span rel="expires">23:28:02</span></div>` +
-        `</div>`;
-    }
-
-    beforeEach(() => {
-      MockHelper.mockDomain("www.hentaiheroes.com");
-      jest.useFakeTimers();
-      // getFreePachinko awaits sleep(); resolve it instantly so the async flow
-      // does not hang on fake timers. Only the final kick setTimeout is a timer.
-      jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
-      jest.spyOn(RewardHelper, "closeRewardPopupIfAny").mockImplementation((() => {}) as never);
-      gotoPageMock.mockClear();
-    });
-
-    afterEach(() => {
-      setPachinkoAutoLoopKick(null);
-      jest.useRealTimers();
-      jest.restoreAllMocks();
-      localStorage.clear();
-      sessionStorage.clear();
-      document.body.innerHTML = "";
-    });
-
-    it("pulls the free pachinko and revives autoLoop via the decoupled kick", async function() {
-      renderPachinko({ freeButton: true });
-      const kick = jest.fn();
-      setPachinkoAutoLoopKick(kick);
-
-      const ret = await Pachinko.getFreePachinko("mythic", "nextPachinko2Time", "mythic-timer");
-
-      expect(ret).toBe(true);
-      // During the run autoLoop is paused; the revive runs in a setTimeout.
-      expect(getStoredValue(HHStoredVarPrefixKey + TK.autoLoop)).toBe("false");
-      expect(kick).not.toHaveBeenCalled();
-
-      jest.runAllTimers();
-
-      expect(getStoredValue(HHStoredVarPrefixKey + TK.autoLoop)).toBe("true");
-      expect(kick).toHaveBeenCalledTimes(1);
-    });
-
-    it("still revives autoLoop when no free button is present (Not ready yet)", async function() {
-      renderPachinko({ freeButton: false });
-      const kick = jest.fn();
-      setPachinkoAutoLoopKick(kick);
-
-      const ret = await Pachinko.getFreePachinko("mythic", "nextPachinko2Time", "mythic-timer");
-
-      expect(ret).toBe(true);
-      jest.runAllTimers();
-
-      expect(getStoredValue(HHStoredVarPrefixKey + TK.autoLoop)).toBe("true");
-      expect(kick).toHaveBeenCalledTimes(1);
-    });
-
-    it("navigates to the pachinko page and returns true when off-page", async function() {
-      document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="home"><p>home</p></div>`;
-      const kick = jest.fn();
-      setPachinkoAutoLoopKick(kick);
-
-      const ret = await Pachinko.getFreePachinko("mythic", "nextPachinko2Time", "mythic-timer");
-
-      expect(ret).toBe(true);
-      expect(gotoPageMock).toHaveBeenCalledWith(PACHINKO_PAGE);
-      jest.runAllTimers();
-      // Off-page path returns before scheduling the kick.
-      expect(kick).not.toHaveBeenCalled();
-    });
-  });
-
   describe("playXPachinko_func run-finished reload (issue 1799)", function() {
     // After a full auto-pachinko run, the played-games grid on the pachinko
     // page can stay out of sync with the server (games that were actually
@@ -336,7 +250,10 @@ describe("Pachinko", function() {
       Pachinko.ByPassNoGirlChecked = false;
     }
 
+    const restoreLocation = MockHelper.snapshotLocation();
+
     beforeEach(() => {
+      MockHelper.mockDomain("www.hentaiheroes.com", "pachinko.html");
       jest.useFakeTimers();
       localStorage.clear();
       sessionStorage.clear();
@@ -358,6 +275,7 @@ describe("Pachinko", function() {
       document.body.innerHTML = "";
       Pachinko.serverOrbsLeft = undefined;
       Pachinko.retry = 0;
+      restoreLocation();
     });
 
     it("reloads the pachinko page exactly once when a run finishes on-page", async function() {

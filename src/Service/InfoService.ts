@@ -22,7 +22,6 @@ import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
-import { getTimer } from "../core/timers/timers";
 import { bossBang } from "../features/bossBang/feature";
 import { bundles } from "../features/bundles/feature";
 import { champion } from "../features/champion/feature";
@@ -31,6 +30,7 @@ import { contest } from "../features/contest/feature";
 import { missions } from "../features/missions/feature";
 import { mythicEvent } from "../features/mythicEvent/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
+import { pachinko } from "../features/pachinko/feature";
 import { pantheon } from "../features/pantheon/feature";
 import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { pathOfValor } from "../features/pathOfValor/feature";
@@ -174,21 +174,7 @@ export function updateData() {
         {
             Tegzd += pInfoRow(getTextForUI("powerPlacesTitle","elementText"), getTimeLeft('minPowerPlacesTime'));
         }
-        if ( ConfigHelper.getHHScriptVars("isEnabledPachinko",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoFreePachinko) =="true")
-        {
-            if (getTimer('nextPachinkoTime') !== -1)
-            {
-                Tegzd += pInfoRow(getTextForUI("pinfoGreatPachinko","elementText"), getTimeLeft('nextPachinkoTime'));
-            }
-            if (getTimer('nextPachinko2Time') !== -1)
-            {
-                Tegzd += pInfoRow(getTextForUI("autoMythicPachinko","elementText"), getTimeLeft('nextPachinko2Time'));
-            }
-            if (getTimer('nextPachinkoEquipTime') !== -1)
-            {
-                Tegzd += pInfoRow(getTextForUI("autoEquipmentPachinko","elementText"), getTimeLeft('nextPachinkoEquipTime'));
-            }
-        }
+        Tegzd += pachinko.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(mythicEvent.timerRow);
         Tegzd += sultryMysteries.renderStatusRows(getLabelText);
         Tegzd += renderTimerRow(bossBang.timerRow);

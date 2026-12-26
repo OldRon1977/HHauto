@@ -237,12 +237,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
 | `showHaremSkillsButtons` | `Setting_showHaremSkillsButtons` | `Storage()` | `Setting` | skill buttons |
 
-### Pachinko
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoFreePachinko` | `Setting_autoFreePachinko` | `Storage()` | `Setting` | free pachinko |
-
 ### Paranoia
 
 | Constant | Storage key | Storage | HHType | Description |

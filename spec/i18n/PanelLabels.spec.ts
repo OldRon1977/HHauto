@@ -34,17 +34,15 @@ function menuSwitchKeys(): Set<string> {
     return new Set(Array.from(src.matchAll(widget), (m) => m[1]));
 }
 
-/** Keys used as the left-hand text of a pInfo row: in InfoService, and in the timerRow of a feature. */
+/** Keys used as the left-hand text of a pInfo row: in InfoService, and in the manifest and the ui.ts of a feature. */
 function panelLabelKeys(): Set<string> {
-    const row = /pInfoRow\(\s*getTextForUI\(\s*"([A-Za-z0-9_]+)"/g;
-    const timerRow = /labelId:\s*"([A-Za-z0-9_]+)"/g;
-    const manifests = readdirSync(join(SRC, 'features'))
-        .filter((name) => existsSync(join(SRC, 'features', name, 'feature.ts')))
-        .map((name) => read('features', name, 'feature.ts'));
-    return new Set([
-        ...Array.from(read('Service', 'InfoService.ts').matchAll(row), (m) => m[1]),
-        ...manifests.flatMap((src) => Array.from(src.matchAll(timerRow), (m) => m[1])),
-    ]);
+    const row = /pInfoRow\(\s*getText(?:ForUI)?\(\s*["']([A-Za-z0-9_]+)["']/g;
+    const namedLabel = /(?:labelId|titleId):\s*"([A-Za-z0-9_]+)"/g;
+    const features = readdirSync(join(SRC, 'features'))
+        .flatMap((name) => [['features', name, 'feature.ts'], ['features', name, 'ui.ts']])
+        .filter((path) => existsSync(join(SRC, ...path)));
+    return new Set([['Service', 'InfoService.ts'], ...features].map((path) => read(...path))
+        .flatMap((src) => [...src.matchAll(row), ...src.matchAll(namedLabel)].map((m) => m[1])));
 }
 
 describe('pInfo row labels', () => {
@@ -60,5 +58,6 @@ describe('pInfo row labels', () => {
         expect(menuSwitchKeys().size).toBeGreaterThan(100);
         expect(panelLabelKeys().size).toBeGreaterThan(20);
         expect(panelLabelKeys()).toContain('pinfoDailyGoals');
+        expect(panelLabelKeys()).toContain('pinfoGreatPachinko');
     });
 });
