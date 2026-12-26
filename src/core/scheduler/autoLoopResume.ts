@@ -11,7 +11,8 @@
 // navigation that follows: docs/reference/mechanics-catalogue.md, section 8.
 //
 // Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
-//   features/doublePenetration/act.ts, rewardPopup.ts, PlaceOfPower.ts
+//   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
+//   rewardPopup.ts, PlaceOfPower.ts
 import { getStoredValue } from "../storage/storage";
 import { kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, autoLoopIntervalMs } from "./autoLoopSwitch";

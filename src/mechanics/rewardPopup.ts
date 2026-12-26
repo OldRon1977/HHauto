@@ -16,7 +16,7 @@
 //
 // Used by: rewardTrack.ts, RewardHelper.ts, features/pathOfAttraction/act.ts,
 //   features/bundles/act.ts, features/livelyScene/act.ts, features/seasonal/act.ts,
-//   features/pachinko/act.ts
+//   features/pachinko/act.ts, features/pachinko/orbRun.ts
 import { logHHAuto } from "../core/log/log";
 import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { sleep } from "../core/sleep";

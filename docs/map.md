@@ -204,9 +204,9 @@ Stored values: none
 
 ## pachinko
 
-Takes the free pulls of the great, mythic and equipment pachinko.
+Takes the free pulls of the great, mythic and equipment pachinko, and spends orbs when the player starts it.
 
-Files: `act.ts`, `feature.ts`, `freePulls.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `decide.ts`, `feature.ts`, `freePulls.ts`, `orbPopup.ts`, `orbRun.ts`, `state.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |

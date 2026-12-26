@@ -8,9 +8,7 @@
 // removing exactly those seven edges and re-running madge: **84 cycles with
 // them, 52 without** (ADR-008 / ARCH-001).
 //
-// So the reference comes from the boot path instead, the same way
-// `setPachinkoAutoLoopKick` already worked. That one keeps its own setter: it
-// is wired and tested, and moving it here would not remove a single cycle.
+// So the reference comes from the boot path instead.
 //
 // This file imports nothing on purpose. A leaf cannot join a cycle, so the
 // seam can never become the problem it was written to solve -- not even for

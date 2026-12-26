@@ -28,7 +28,7 @@ import { getTextForUI } from "./LanguageHelper";
 
 // setDefaults reference, injected from the boot path (src/index.ts) instead
 // of a static Helper -> Service/StartService import: that edge sat in 127 of
-// the baseline import cycles (ARCH-001; pattern: setPachinkoAutoLoopKick).
+// the baseline import cycles (ARCH-001; pattern: setAutoLoopKick).
 // Loud guard instead of a silent noop: a missed wiring must fail visibly, not
 // skip the defaults reset.
 let setDefaultsRef: ((forceDefault?: boolean) => void) | null = null;

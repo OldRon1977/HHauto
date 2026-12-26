@@ -1,0 +1,238 @@
+// orbRun.ts -- the run of several pulls that the player starts with the button.
+//
+// A round takes one pull, and the answer of the game starts the next round.
+// While the run lasts the auto-loop is off, and the open popup is its sign of
+// life: when the player closes it, the next round ends the run.
+
+import { nowMs } from "../../core/clock";
+import { debugEnabled } from "../../core/log/debugMode";
+import { logHHAuto } from "../../core/log/log";
+import { randomInterval } from "../../core/random";
+import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
+import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
+import { sleep } from "../../core/sleep";
+import { ConfigHelper } from "../../game/ConfigHelper";
+import {
+    countGirlsToWin, findNoGirlsWarning, findOrbButton, findPlayAgainButton, findWarningConfirmButton,
+    hasPrizeList, hasRewardPopupButton, isGirlInReward, onPullAnswered, PullAnswer, readOrbsLeft, readPanelType,
+} from "../../game/pachinkoPage";
+import { getPage } from "../../game/PageHelper";
+import { safeReload } from "../../game/PageNavigationService";
+import { closeGirlRewardPopupIfAny, closeRewardPopupIfAny } from "../../mechanics/rewardPopup";
+import { chooseOrbsLeft, isWithoutGirls } from "./decide";
+import { OrbChoice, PopupTools, readChoice, showChoice, showError, showProgress, updateProgress } from "./orbPopup";
+
+const MAX_RETRIES = 3;
+const REWARD_POPUP_TIMEOUT_MS = 3000;
+
+interface OrbRun extends OrbChoice {
+    tools: PopupTools;
+    /** False once the run has ended: an answer that comes later starts no round. */
+    isRunning: boolean;
+    orbsAtStart: number;
+    /** The count in the last answer of the game, undefined before the first. */
+    answeredOrbsLeft?: number;
+    retries: number;
+    answerTimeout?: ReturnType<typeof setTimeout>;
+}
+
+/** The last run, also after its end. */
+let run: OrbRun | undefined;
+let isListening = false;
+
+function endRun(): void {
+    if (!run) return;
+    run.isRunning = false;
+    clearTimeout(run.answerTimeout);
+}
+
+/** Opens the popup where the player chooses, which ends a run. */
+export function openChoice(tools: PopupTools, orbsSpent?: number): void {
+    endRun();
+    showChoice(tools, () => { launch(tools); }, orbsSpent);
+}
+
+function mustStopForNoGirls({ goesOnWithoutGirls }: OrbChoice): boolean {
+    return !goesOnWithoutGirls && isWithoutGirls({
+        panelType: readPanelType(),
+        girlsToWin: countGirlsToWin(),
+        arePrizesShown: hasPrizeList(),
+    });
+}
+
+function launch(tools: PopupTools): void {
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false");
+    const choice = readChoice();
+    const { label, orbName, orbsToSpend } = choice;
+
+    // Checked in every round as well: here a run on an emptied pachinko does not even start.
+    if (mustStopForNoGirls(choice)) {
+        logHHAuto("No girl left on this pachinko, not starting the run.");
+        showError(tools.getText("PachinkoNoGirls"));
+        return;
+    }
+    const orbsAtStart = readOrbsLeft(orbName);
+    if (orbsAtStart <= 0) {
+        logHHAuto("No Orbs left for : " + label);
+        showError(tools.getText("PachinkoSelectorNoButtons"));
+        return;
+    }
+    if (Number.isNaN(orbsToSpend) || orbsToSpend < 1 || orbsToSpend > orbsAtStart) {
+        logHHAuto("Invalid orbs number " + orbsToSpend);
+        showError(`${tools.getText("PachinkoInvalidOrbsNb")} : ${orbsToSpend}`);
+        return;
+    }
+
+    showProgress(tools, choice, cancel);
+    if (!isListening) {
+        isListening = true;
+        onPullAnswered(takeAnswer);
+    }
+    logHHAuto(`Pachinko run starting: ${label}, target ${orbsToSpend}, available ${orbsAtStart}.`);
+    run = { ...choice, tools, isRunning: true, orbsAtStart, retries: 0 };
+    playRoundLater(500, 1500);
+}
+
+/** The loop is started here: with the run ended, no round comes that would do it. */
+function cancel(): void {
+    if (!run) return;
+    run.tools.popup.close();
+    logHHAuto("Cancel clicked, closing popUp.");
+    endRun();
+    autoLoopEnabled.write(true);
+    logHHAuto("setting autoloop to true");
+    kickAutoLoop(randomInterval(500, 800));
+}
+
+function playRoundLater(minMs: number, maxMs: number): void {
+    setTimeout(() => { if (run) playRound(run); }, randomInterval(minMs, maxMs));
+}
+
+function stopWithError(current: OrbRun, textId: string): void {
+    openChoice(current.tools);
+    showError(current.tools.getText(textId));
+}
+
+function stopForNoGirls(current: OrbRun): void {
+    logHHAuto("No more girl on Pachinko, cancelling.");
+    stopWithError(current, "PachinkoNoGirls");
+}
+
+function retryOrStop(current: OrbRun): void {
+    if (current.retries < MAX_RETRIES) {
+        logHHAuto("Pachinko failure, retry once.");
+        current.retries++;
+        playRoundLater(100, 300);
+    } else {
+        logHHAuto("Pachinko failure, cancelling.");
+        stopWithError(current, "PachinkoFailure");
+    }
+}
+
+/**
+ * After a full run the page still offers games that have been played, until it
+ * is loaded again (#1799). safeReload lets the last request end first: a reload
+ * that cancels it brings the Forbidden page (#1598).
+ */
+function reloadStalePage(): void {
+    if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPachinko")) safeReload();
+}
+
+async function playRound(current: OrbRun): Promise<void> {
+    if (!current.tools.popup.isOpen()) {
+        current.isRunning = false;
+        logHHAuto("PopUp closed, cancelling interval, restart autoloop.");
+        resumeAutoLoop();
+        return;
+    }
+    if (findNoGirlsWarning().length > 0) {
+        const confirm = findWarningConfirmButton().get(0);
+        if (!current.goesOnWithoutGirls || !confirm) {
+            stopForNoGirls(current);
+            return;
+        }
+        confirm.click();
+        logHHAuto("By pass no girl popup closed");
+    }
+
+    const { orbName, orbsAtStart, orbsToSpend, answeredOrbsLeft } = current;
+    const shownOrbsLeft = readOrbsLeft(orbName);
+    const orbsLeft = chooseOrbsLeft(answeredOrbsLeft, shownOrbsLeft);
+    const orbsSpent = orbsAtStart - orbsLeft;
+    if (debugEnabled.read()) {
+        logHHAuto(`Pachinko progress: spent ${orbsSpent}/${orbsToSpend} (orbsLeft server=${answeredOrbsLeft ?? "n/a"} dom=${shownOrbsLeft}).`);
+    }
+    if (current.stopsAtFirstGirl && isGirlInReward()) {
+        logHHAuto("Girl in reward, stopping...");
+        openChoice(current.tools, orbsSpent);
+        return;
+    }
+    updateProgress(orbsSpent, orbsToSpend);
+
+    if (orbsSpent >= orbsToSpend) {
+        closeRewardPopupIfAny(false);
+        logHHAuto(`Pachinko run finished: spent ${orbsSpent}/${orbsToSpend} orbs, ${orbsLeft} left.`);
+        openChoice(current.tools, orbsSpent);
+        reloadStalePage();
+        return;
+    }
+    // The last girl can be won during the run, and the game does not warn on
+    // every pachinko (#1863). After the check above, so that a run that has
+    // reached its number ends with the orbs spent.
+    if (mustStopForNoGirls(current)) {
+        closeRewardPopupIfAny(false);
+        logHHAuto(`No girl left on this pachinko, stopping after ${orbsSpent}/${orbsToSpend} orbs.`);
+        stopForNoGirls(current);
+        reloadStalePage();
+        return;
+    }
+    await pull(current);
+}
+
+/** The answer of the game starts the next round, see takeAnswer. */
+async function pull(current: OrbRun): Promise<void> {
+    const button = findOrbButton(current.orbName).get(0);
+    const playAgain = findPlayAgainButton();
+    if (playAgain.length > 0) {
+        playAgain.trigger("click");
+        return;
+    }
+    await closeReward();
+    button!.click();
+    current.answerTimeout = setTimeout(() => {
+        logHHAuto("ERROR: No reply from server after more than 5s.");
+        retryOrStop(current);
+    }, randomInterval(5000, 8000));
+}
+
+function takeAnswer({ isRefused, orbs }: PullAnswer): void {
+    if (!run) return;
+    if (isRefused || !orbs) {
+        if (isRefused && debugEnabled.read()) logHHAuto("Not response success");
+        retryOrStop(run);
+        return;
+    }
+    const orbsLeft = orbs[run.orbName];
+    if (typeof orbsLeft === "number") run.answeredOrbsLeft = orbsLeft;
+    clearTimeout(run.answerTimeout);
+    if (run.isRunning) playRoundLater(200, 500);
+    else if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
+}
+
+/**
+ * Closes the reward of the last pull. The popup of a won girl opens with the
+ * button to the harem, and the one that closes it can come a moment later: a
+ * single look leaves the popup open and the run hangs (#1745).
+ */
+async function closeReward(): Promise<void> {
+    const deadline = nowMs() + REWARD_POPUP_TIMEOUT_MS;
+    while (!closeRewardPopupIfAny(false)) {
+        if (!hasRewardPopupButton() || nowMs() >= deadline) return;
+        await sleep(randomInterval(150, 300));
+    }
+    // The popup of a girl can follow the one of another reward.
+    await sleep(randomInterval(500, 1000));
+    closeGirlRewardPopupIfAny(true);
+}

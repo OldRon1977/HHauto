@@ -1,18 +1,23 @@
 # Pachinko
 
-Takes the free pulls of the great, mythic and equipment pachinko. It never
-spends orbs or kobans. The run of several pulls that the player starts with
-the button on the page is still in `Module/Pachinko.ts`.
+Takes the free pulls of the great, mythic and equipment pachinko on its own,
+and spends the player's orbs in a run that only the player starts, with the
+button on the page. It never spends kobans.
 
 | File | Content |
 | --- | --- |
 | `state.ts` | the setting |
-| `freePulls.ts` | the three pulls, their order and timers, when one is due |
-| `act.ts` | opening a pachinko, the pull, the timer |
+| `freePulls.ts` | the three free pulls, their order and timers, when one is due |
+| `act.ts` | opening a pachinko, the free pull, the timer |
 | `ui.ts` | the rows of the status panel |
+| `orbPopup.ts` | the button, the popup with the choice, the one with the progress |
+| `orbRun.ts` | the run: start, round, answer of the game, end |
+| `decide.ts` | when a run stops |
 | `feature.ts` | the manifest |
 
 The selectors are in `game/pachinkoPage.ts`.
+
+## Free pulls
 
 - One pull per run, mythic before great before equipment. The next one follows
   in the same run only when a pull failed with an exception.
@@ -21,3 +26,15 @@ The selectors are in `game/pachinkoPage.ts`.
 - `Temp_autoLoop` is off from the click on the tile until the reward popup is
   closed, 300 to 600 ms after the pull. Then the loop is kicked, because it
   does not start again on its own.
+
+## The run with orbs
+
+- The orbs left come from the answer of the game. The count on the page lags in
+  a fast run and would spend more than the player wanted (#1745).
+- It stops when no girl is left to win, unless the player switches that off. The
+  game's own warning does not come on every pachinko (#1863). Equipment never
+  has girls and is left out.
+- No answer in 5 to 8 s, a refusal or an answer without orbs: three more tries.
+- `Temp_autoLoop` is off while it runs. Cancel and a closed popup start the loop
+  again; a finished run reloads the page, which does the same and clears the
+  stale games (#1799).

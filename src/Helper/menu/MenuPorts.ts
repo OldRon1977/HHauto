@@ -10,7 +10,7 @@
 // To keep the menu/* files as graph leaves, they read those helpers from this
 // module instead. src/index.ts imports the real implementations (it sits
 // outside every cycle) and calls setMenuPorts(...) once at boot, before any
-// menu function runs -- the same wiring as setPachinkoAutoLoopKick /
+// menu function runs -- the same wiring as setAutoLoopKick /
 // setBlockTick in src/index.ts.
 //
 // This module deliberately imports NOTHING from the project so it stays a leaf.

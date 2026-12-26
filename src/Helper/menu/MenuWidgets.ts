@@ -4,12 +4,13 @@
 // into a labelled menu row (button, toggle switch, dropdown, text input,
 // optionally with an icon). These are pure string-producing helpers shared by
 // the menu DOM template (MenuTemplate) and by feature modules that inject their
-// own rows (Champion, Pachinko, Labyrinth, TeamModule).
+// own rows (Labyrinth, TeamModule).
 //
 // Split out of HHMenuHelper as part of WART-002 (behavior-neutral). Reads
 // getTextForUI / config lookups from MenuPorts so this file stays a graph leaf
 // (see MenuPorts.ts).
 
+import { switchRow } from "../../core/switchRow";
 import { MenuPorts } from "./MenuPorts";
 
 /**
@@ -34,13 +35,8 @@ export function hhButton(textKeyId: string, buttonId: string, mainStyle='', labe
  */
 export function hhMenuSwitch(textKeyAndInputId: string, isEnabledDivId='', isKobanSwitch=false, isStylingSwitch=false, disabledBy=''){
     const { getTextForUI } = MenuPorts;
-    return `<div ${isEnabledDivId ? 'id="'+isEnabledDivId+'"' : '' } class="labelAndButton"${disabledBy ? ` data-disabled-by="${disabledBy}"` : ''}>`
-        +`<span class="HHMenuItemName">${getTextForUI(textKeyAndInputId,"elementText")}</span>`
-        +`<div class="tooltipHH">`
-            +`<span class="tooltipHHtext">${getTextForUI(textKeyAndInputId,"tooltip")}</span>`
-            +`<label class="switch"><input id="${textKeyAndInputId}" type="checkbox"><span class="slider round ${isKobanSwitch ? 'kobans' : ''} ${isStylingSwitch ? 'styling' : ''}"></span></label>`
-        +`</div>`
-    +`</div>`;
+    return switchRow(textKeyAndInputId, getTextForUI(textKeyAndInputId,"elementText"), getTextForUI(textKeyAndInputId,"tooltip"),
+        { rowId: isEnabledDivId, isKobanSwitch, isStylingSwitch, disabledBy });
 }
 
 export function hhMenuSwitchWithImg(textKeyAndInputId: string, imgPath: string, isKobanSwitch=false) {

@@ -14,7 +14,6 @@ import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/Sta
 import { autoLoop, setBlockTick } from "./Service/AutoLoop";
 import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipeline";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
-import { setPachinkoAutoLoopKick } from "./Module/Pachinko";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { setSetDefaultsRef } from "./Helper/StorageHelper";
@@ -27,14 +26,10 @@ import { TK } from "./config/StorageKeys";
 import { isDisplayedHHPopUp } from "./Utils/HHPopup";
 import { logHHAuto } from "./core/log/log";
 
-// Inject the autoLoop kick into Pachinko so it can restart the loop after a
-// run without a static Module->Service import, which would close an import cycle.
-setPachinkoAutoLoopKick(autoLoop);
 // The shared seam for every module that switches autoLoop off for an action
 // and has to start it again: seven such static Module -> Service/AutoLoop
 // imports sat in 32 of the baseline cycles (measured 84 with them, 52
-// without). Pachinko keeps its own setter above -- it is already wired and
-// tested, and moving it here removes no cycle.
+// without).
 setAutoLoopKick(autoLoop);
 // game/ does not know the loop: a page without hero data is not ready yet, so
 // the loop tries again.
