@@ -1,7 +1,7 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
 import { HHMenu } from "../../src/Helper/HHMenuHelper";
 import { RewardHelper } from "../../src/Helper/RewardHelper";
-import { Troll } from "../../src/Module/Troll";
+import { chooseTroll } from "../../src/features/troll/target";
 import { wouldFightWithPower } from "../../src/Service/AutoLoopActions";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
@@ -75,13 +75,13 @@ describe("Stored love raids", () => {
             if (choice !== undefined) localStorage.setItem(CHOICE, choice);
             storeRaids(raids);
 
-            expect(Troll.getTrollIdToFight(false)).toBe(troll);
+            expect(chooseTroll()).toBe(troll);
             expect(localStorage.getItem(CHOICE) ?? undefined).toBe(choiceAfter);
         });
 
         it("is none without stored raids", () => {
             MockHelper.mockGameGlobals({ settings: { plusLoveRaid: "true", autoLoveRaidSelectedIndex: "first" } });
-            expect(Troll.getTrollIdToFight(false)).toBe(0);
+            expect(chooseTroll()).toBe(0);
         });
     });
 
@@ -104,7 +104,7 @@ describe("Stored love raids", () => {
             MockHelper.mockGameGlobals({ settings: { autoLoveRaidMythicOnly: stars, ...settings } });
             storeRaids(raids);
 
-            expect(Troll.getTrollIdToFight(false)).toBe(troll);
+            expect(chooseTroll()).toBe(troll);
         });
     });
 

@@ -21,7 +21,6 @@ import { getTextForUI } from "../Helper/LanguageHelper";
 import { NumberHelper } from "../core/NumberHelper";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTimer } from "../core/timers/timers";
 import { bossBang } from "../features/bossBang/feature";
@@ -43,7 +42,7 @@ import { seasonTarget } from "../features/seasonTarget/feature";
 import { Labyrinth } from "../Module/Labyrinth";
 import { league } from "../features/league/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
-import { Troll } from "../Module/Troll";
+import { troll } from "../features/troll/feature";
 import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -120,7 +119,6 @@ export function updateData() {
     }
     if (getStoredValue(HHStoredVarPrefixKey+SK.showInfo) =="true") // && busy==false // && getPage()==ConfigHelper.getHHScriptVars("pagesIDHome")
     {
-        const trollSuffix = canCollectCompetitionActive() ? '' : " : Wait for contest";
         var Tegzd='';
         Tegzd+=(getStoredValue(HHStoredVarPrefixKey+SK.master) ==="true"?"<span style='color:LimeGreen'>HH auto ++ ON":"<span style='color:red'>HH auto ++ OFF")+'</span>';
         Tegzd += '<ul>';
@@ -140,10 +138,7 @@ export function updateData() {
             Tegzd += pInfoRow(String(getStoredValue(HHStoredVarPrefixKey+TK.pinfo)), getTimeLeft('paranoiaSwitch'));
         }
         Tegzd += contest.renderStatusRows();
-        if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle',false) && getStoredValue(HHStoredVarPrefixKey+SK.autoTrollBattle) == "true")
-        {
-            Tegzd += Troll.getPinfo(trollSuffix);
-        }
+        Tegzd += troll.renderStatusRows(getLabelText);
         if (ConfigHelper.getHHScriptVars("isEnabledSalary",false) && getStoredValue(HHStoredVarPrefixKey+SK.autoSalary) =="true")
         {
             Tegzd += pInfoRow(getTextForUI("pinfoSalary","elementText"), getTimeLeft('nextSalaryTime'));

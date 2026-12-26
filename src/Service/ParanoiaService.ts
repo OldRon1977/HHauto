@@ -21,7 +21,6 @@ import { isFeatureUnlocked } from "../mechanics/featureGate";
 import { readEnergy, readEnergyCap } from "../game/HeroHelper";
 import { PlaceOfPower } from "../Module/PlaceOfPower";
 import { QuestHelper } from "../Module/Quest";
-import { Troll } from "../Module/Troll";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -90,8 +89,8 @@ export class ParanoiaService {
             }
             if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle', false) && getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true" && getHHVars('Hero.infos.questing.id_world') > 0) {
                 maxPointsDuringParanoia = Math.ceil((toNextSwitch - Number(getHHVars('Hero.energies.fight.next_refresh_ts'))) / Number(getHHVars('Hero.energies.fight.seconds_per_point')));
-                currentEnergy = Troll.getEnergy();
-                maxEnergy = Troll.getEnergyMax();
+                currentEnergy = readEnergy('fight');
+                maxEnergy = readEnergyCap('fight');
                 totalPointsEndParanoia = currentEnergy + maxPointsDuringParanoia;
                 //if point refreshed during paranoia would go above max
                 if (totalPointsEndParanoia >= maxEnergy) {
@@ -172,7 +171,7 @@ export class ParanoiaService {
                 const eventMythicGirl = readMythicEventGirl();
                 if (eventMythicGirl.girl_id && eventMythicGirl.is_mythic) {
                     //mythic onGoing and still have some fight above threshold
-                    if (Troll.getEnergy() > 0)
+                    if (readEnergy('fight') > 0)
                     {
                         logHHAuto("Forced bypass Paranoia for mythic (can fight).");
                         setTimer('paranoiaSwitch', 60);

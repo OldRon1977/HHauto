@@ -1,25 +1,18 @@
-// Troll.ts -- Automates troll battles: energy management, fight selection,
-// reward handling, and mythic event support.
+// Troll.ts -- the troll fight: the way to the troll, single, x10 and x50 fights.
 //
-// Trolls are PvE bosses that cost fight energy to battle. This module manages
-// troll fight scheduling, selects which troll to fight (including event-specific
-// trolls during mythic events), tracks energy regeneration, and processes
-// fight rewards. The event targets come from mechanics/eventGirls.ts, the
-// love-raid targets from mechanics/loveRaids.ts. Which trolls are open is
-// answered in mechanics/trolls.ts, whether fights are bought in
-// mechanics/fightPurchase.ts.
+// Which troll is fought is decided in features/troll/target.ts, whether fights
+// are bought in mechanics/fightPurchase.ts.
 //
-// Depends on: mechanics/eventVisit.ts (event routing), Harem, Booster
-// Used by: Service/AutoLoop.ts, Service/Pipeline.config.ts and others
+// Depends on: mechanics/eventVisit.ts (event routing), Booster
+// Used by: Service/Pipeline.config.ts
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper } from "../game/HeroHelper";
+import { HeroHelper, readEnergy } from "../game/HeroHelper";
 import { getHHVars, setHHVars } from "../game/gameVars";
-import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import { RewardHelper } from "../Helper/RewardHelper";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
-import { checkTimer, clearTimer, setTimer } from "../core/timers/timers";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
+import { clearTimer } from "../core/timers/timers";
 import { nowMs } from "../core/clock";
 import { queryStringGetParam } from "../game/UrlHelper";
 import { gotoPage } from "../game/PageNavigationService";
@@ -32,133 +25,20 @@ import {
     AJAX_IDLE_SETTLE_MS,
 } from "../game/ajaxTracker";
 import { logHHAuto } from "../core/log/log";
-import { pInfoRow } from "../core/pInfoRow";
-import { readStoredHaremSize } from "../mechanics/haremSize";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import type { StoredEventGirl } from '../game/EventGirl';
 import { readEventGirl, readMythicEventGirl } from "../mechanics/eventGirls";
-import { isEventActive } from "../mechanics/eventRegistry";
 import { buyFights, chooseEventFightPurchase, chooseRaidFightPurchase } from "../mechanics/fightPurchase";
 import type { LoveRaid } from '../game/LoveRaid';
-import { chooseRaid, chooseStarRaid, forgetRaidChoice, isAnyLoveRaidEnabled, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars } from "../mechanics/loveRaids";
-import { findLastTroll, getTrollName, isMainAdventure, isSideTroll, isTrollAvailable, readTrollAnswer } from "../mechanics/trolls";
+import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled, readTrollRaids } from "../mechanics/loveRaids";
+import { findLastTroll, getTrollName } from "../mechanics/trolls";
+import { girlsLeftByTroll } from "../features/troll/state";
+import { chooseTroll, isTrollWithGirlsWanted, UNDECIDED } from "../features/troll/target";
 import { Booster } from './Booster';
-import { clearEventData } from "../mechanics/eventCleanup";
 import { visitEvent } from "../mechanics/eventVisit";
-import { Harem } from "./harem/Harem";
 
 export class Troll {
-    /** Timer set when the waifu page gave no usable girl list; while it runs,
-     *  no other page sends the run back there for the list. */
-    static readonly WAIFU_LIST_RETRY_TIMER = 'nextTrollWaifuListAttempt';
-    static readonly WAIFU_LIST_RETRY_SECS = 600;
-
-
-    static getEnergy() {
-        return Number(getHHVars('Hero.energies.fight.amount'));
-    }
-
-    static getEnergyMax() {
-        return Number(getHHVars('Hero.energies.fight.max_regen_amount'));
-    }
-
-    /**
-     * Count, per troll, the girls the player has not finished yet.
-     *
-     * Only the full harem can answer this. Every id that is not in the
-     * dictionary counts as "still to win", so a partial list reports the
-     * maximum for every troll -- indistinguishable from the answer for a
-     * player who owns nothing. Issue #1864: on the harem page the count came
-     * out all zeros, and 29 seconds later the home page handed over a much
-     * shorter `girlsDataList`, which overwrote the snapshot with the maximum
-     * for every troll. That value then stuck for months, because the harem
-     * page is visited rarely and the home page constantly.
-     *
-     * A list shorter than the harem size cached by handleHaremSize therefore
-     * counts as "no answer": [] is returned and the caller keeps whatever
-     * snapshot it has. Without a cached size (fresh install) the check cannot
-     * run and any list is accepted, as before.
-     *
-     * On the waifu page the page's own list answers, and the size check does
-     * not apply to it: the stored size is counted from that list. A user log
-     * showed why: on /waifu.html the size was cached as 24 from the page,
-     * the list getGirlsList() handed over held 22, and with no stored
-     * snapshot getTrollIdToFight reloaded the page every four seconds. Read
-     * for the same account, the page listed all 24. Where the 22 came from is
-     * not established. It was not OCD's stored map, which getGirlsList()
-     * prefers over the page: that map existed neither in the reporting
-     * browser nor on the test account (checked 2026-09-11), and girlsDataList
-     * on the home page carried all 24 from its first appearance.
-     */
-    static getTrollWithGirls() {
-        const waifuPageGirls = Harem.getWaifuPageGirlsList();
-        const girlDictionary = waifuPageGirls ?? Harem.getGirlsList();
-        const trollGirlsID = ConfigHelper.getHHScriptVars("trollGirlsID");
-        const sideTrollGirlsID = ConfigHelper.getHHScriptVars("sideTrollGirlsID");
-        const trollWithGirls:number[] = [];
-        const knownHaremSize = readStoredHaremSize();
-
-        if (waifuPageGirls === null && girlDictionary && girlDictionary.size > 0
-            && knownHaremSize > 0 && girlDictionary.size < knownHaremSize) {
-            logHHAuto(`Girl list holds ${girlDictionary.size} of ${knownHaremSize} known girls, so it is not the harem. Keeping the stored troll snapshot.`);
-            return trollWithGirls;
-        }
-
-        if (girlDictionary && girlDictionary.size > 0) {
-            for (let tIdx = 0; tIdx < trollGirlsID.length; tIdx++) {
-                trollWithGirls[tIdx] = 0;
-                for (let pIdx = 0; pIdx < trollGirlsID[tIdx].length; pIdx++) {
-                    for (let gIdx = 0; gIdx < trollGirlsID[tIdx][pIdx].length; gIdx++) {
-                        const idGirl = parseInt(trollGirlsID[tIdx][pIdx][gIdx], 10);
-                        if (idGirl !== 0 && (girlDictionary.get(""+idGirl) === undefined || girlDictionary.get(""+idGirl).shards < 100)) {
-                            trollWithGirls[tIdx] += 1;
-                        }
-                    }
-                }
-            }
-
-            // The side-troll slots of trollGirlsID are placeholders; the real
-            // counts live in sideTrollGirlsID. Filling them in regardless of the
-            // adventure made "first/last troll with girls" pick a side troll the
-            // main adventure cannot open (issue #1875), so a main-adventure run
-            // leaves those slots at the 0 the loop above wrote.
-            if (!isMainAdventure() && Object.keys(sideTrollGirlsID).length > 0) {
-                for (const tIdx of Object.keys(sideTrollGirlsID)) {
-                    trollWithGirls[Number(tIdx)-1] = 0;
-                    for (let pIdx = 0; pIdx < sideTrollGirlsID[tIdx].length; pIdx++) {
-                        for (let gIdx = 0; gIdx < sideTrollGirlsID[tIdx][pIdx].length; gIdx++) {
-                            const idGirl = parseInt(sideTrollGirlsID[tIdx][pIdx][gIdx], 10);
-                            if (idGirl !== 0 && (girlDictionary.get("" + idGirl) === undefined || girlDictionary.get("" + idGirl).shards < 100)) {
-                                trollWithGirls[Number(tIdx) -1] += 1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return trollWithGirls;
-    }
-
-    static getPinfo(contest: string) {
-        const threshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollThreshold)) || 0;
-        const runThreshold = Number(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollRunThreshold)) || 0;
-
-        let label = getTextForUI("autoTrollTitle","elementText")+' ' + Troll.getEnergy()+'/'+Troll.getEnergyMax()+contest;
-        let value = '';
-        if (runThreshold > 0) {
-            label += ' ('+threshold+'<'+Troll.getEnergy()+'<='+runThreshold+')';
-            // This row has no timer of its own, so the wait notice is the only
-            // thing there is to put in the value column.
-            if (Troll.getEnergy() < runThreshold) value = getTextForUI("waitRunThreshold","elementText");
-        }
-        let Tegzd = pInfoRow(label, value);
-
-        const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
-        if (debugEnabled) Tegzd += pInfoRow(Troll.debugNextTrollToFight());
-        return Tegzd;
-    }
-
     static isEnabled(){
         return ConfigHelper.getHHScriptVars("isEnabledTrollBattle", false) && getHHVars('Hero.infos.questing.id_world') > 0
     }
@@ -174,228 +54,9 @@ export class Troll {
         )
     }
 
-    static getTrollIdFromEvent(eventGirl:StoredEventGirl){
-        if(eventGirl && isEventActive(eventGirl.event_id)) {
-            return eventGirl.troll_id;
-        }else {
-            if(eventGirl) clearEventData(eventGirl.event_id);
-            logHHAuto("Event troll completed, clear event and get new troll ID");
-            return Troll.getTrollIdToFight();
-        }
-    }
-
-    static getTrollSelectedIndex(){
-        let autoTrollSelectedIndex = getStoredValue(HHStoredVarPrefixKey + SK.autoTrollSelectedIndex);
-        if (autoTrollSelectedIndex === undefined || isNaN(autoTrollSelectedIndex)) {
-            autoTrollSelectedIndex = -1;
-        } else {
-            autoTrollSelectedIndex = Number(autoTrollSelectedIndex);
-        }
-        return autoTrollSelectedIndex;
-    }
-
-    static getTrollIdToFight(logging=true, allowSideEffects=true): number {
-
-        const debugEnabled = getStoredValue(HHStoredVarPrefixKey + TK.Debug) === 'true';
-        let trollWithGirls = getStoredJSON<number[]>(HHStoredVarPrefixKey+TK.trollWithGirls, []);
-        const autoTrollSelectedIndex = Troll.getTrollSelectedIndex();
-
-        let TTF: number = 0;
-        const lastTrollIdAvailable = findLastTroll(logging);
-        const eventGirl = readEventGirl();
-        const eventMythicGirl = readMythicEventGirl();
-        // The player's choice of a raid does not look at the wanted stars.
-        const loveRaids:LoveRaid[] = isLoveRaidEnabled() ? readTrollRaids() : [];
-        if (debugEnabled && logging) {
-            logHHAuto('eventGirl', eventGirl);
-            logHHAuto('eventMythicGirl', eventMythicGirl);
-            logHHAuto('loveRaids', loveRaids);
-        }
-        if (getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true" && !checkTimer("eventMythicGoing") && eventMythicGirl.girl_id && eventMythicGirl.is_mythic)
-        {
-            if (logging) logHHAuto("Mythic Event troll fight");
-            TTF = Troll.getTrollIdFromEvent(eventMythicGirl);
-        }
-        else if (readStarRaids().length > 0){
-            if (logging) logHHAuto("Raid Stars troll fight (selection " + readWantedStars() + ")");
-            const loveRaid = chooseStarRaid(logging);
-            if (loveRaid) {
-                TTF = loveRaid.trollId;
-            }
-        }
-        else if (getStoredValue(HHStoredVarPrefixKey + SK.plusEvent) === "true" && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic) {
-            if (logging) logHHAuto("Event troll fight");
-            TTF = Troll.getTrollIdFromEvent(eventGirl);
-        }
-        else if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true" && (autoTrollSelectedIndex === 98 || autoTrollSelectedIndex === 99)) {
-            // Rebuild the "troll with girls" snapshot from the current harem
-            // whenever the girl list is available, instead of caching it once for
-            // the whole browser-tab lifetime. The old code only built it when the
-            // cache was empty, so girls completed later were never reflected: a
-            // fully-farmed troll kept being selected and Love Raids never got a
-            // turn (issue #1780). getTrollWithGirls() returns a non-empty array
-            // only when the girl list is loaded; otherwise fall back to the cached
-            // snapshot, or fetch the list from the Waifu page.
-            const freshTrollWithGirls = Troll.getTrollWithGirls();
-            let waifuGaveNoList = false;
-            if (freshTrollWithGirls.length > 0) {
-                trollWithGirls = freshTrollWithGirls;
-                if (allowSideEffects) setStoredValue(HHStoredVarPrefixKey+TK.trollWithGirls, JSON.stringify(trollWithGirls));
-            } else if (trollWithGirls === undefined || trollWithGirls.length === 0) {
-                if (getPage() === ConfigHelper.getHHScriptVars("pagesIDWaifu")) {
-                    // Already on the page that is meant to supply the list, and it
-                    // gave none. Going there again only reloads it -- in the log
-                    // above every four seconds, with a stat purchase on each load --
-                    // and the home-page fallback below would only swap that for a
-                    // waifu<->home loop. No target; the love-raid fallback still runs.
-                    if (logging) logHHAuto("The waifu page gave no usable girl list either; no troll target for now.");
-                    waifuGaveNoList = true;
-                    // Hold the way back as well: handleGoHome takes the run home,
-                    // and from there this branch sent it straight back -- measured
-                    // 2026-09-11 as a waifu<->home cycle every ~14 s.
-                    if (allowSideEffects) setTimer(Troll.WAIFU_LIST_RETRY_TIMER, Troll.WAIFU_LIST_RETRY_SECS);
-                } else if (!checkTimer(Troll.WAIFU_LIST_RETRY_TIMER)) {
-                    if (logging) logHHAuto("The waifu page gave no usable girl list a moment ago; not going back before its timer runs out.");
-                    waifuGaveNoList = true;
-                } else {
-                    if (logging) logHHAuto("Need girls list, going to Waifu page to get them");
-                    if (!allowSideEffects) return 0;
-                    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
-                    gotoPage(ConfigHelper.getHHScriptVars("pagesIDWaifu"));
-                    return -1;
-                }
-            }
-
-            if (trollWithGirls !== undefined && trollWithGirls.length > 0) {
-                // Only trolls the player can open count: on a side adventure
-                // that is not every troll up to lastTrollIdAvailable.
-                const withGirls = (troll: number, idx: number) => troll > 0 && isTrollAvailable(idx + 1, lastTrollIdAvailable);
-                if (autoTrollSelectedIndex === 98) {
-                    if (debugEnabled && logging) logHHAuto("First troll with girls from storage");
-                    TTF = trollWithGirls.findIndex(withGirls) + 1;
-                }
-                else if (autoTrollSelectedIndex === 99) {
-                    if (debugEnabled && logging) logHHAuto("Last troll with girls from storage");
-                    TTF = trollWithGirls.findLastIndex(withGirls) + 1;
-                }
-                if (TTF <= 0 && logging) logHHAuto(`No available troll has girls (last available: ${lastTrollIdAvailable}), no valid troll target.`);
-            } else if (waifuGaveNoList) {
-                TTF = 0;
-            } else if(getPage()!==ConfigHelper.getHHScriptVars("pagesIDHome")) {
-                if (logging) logHHAuto("Can't get troll with girls, going to home page to get girl list.");
-                if (allowSideEffects) gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-            } else {
-                if (logging) logHHAuto("Can't get troll with girls, going to last troll.");
-                TTF=lastTrollIdAvailable;
-            }
-
-            // No troll with girls found - fall through to love raids before giving up
-            if (TTF <= 0 && loveRaids.length > 0) {
-                if (logging) logHHAuto("No troll with girls, checking love raids as fallback.");
-                const loveRaid = chooseRaid(logging);
-                if (loveRaid) {
-                    TTF = loveRaid.trollId;
-                    if (logging) logHHAuto(`Love raid fallback: fighting troll ${TTF} for raid girl ${loveRaid.id_girl}.`);
-                }
-            }
-        }
-        else if (loveRaids.length > 0){
-            const loveRaid = chooseRaid(logging);
-            if (loveRaid) {
-                TTF = loveRaid.trollId;
-            }
-        }
-        else if(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true" && autoTrollSelectedIndex > 0 && autoTrollSelectedIndex < 98)
-        {
-            TTF=autoTrollSelectedIndex;
-            if (logging) logHHAuto("Custom troll fight.");
-        }
-        else if(getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true")
-        {
-            TTF = lastTrollIdAvailable;
-            if (logging) logHHAuto("Last troll fight: " + TTF);
-        }
-
-        // A quest step that demands a battle is its own reason to fight, which
-        // is why isTrollFightActivated() lists autoTrollBattleSaveQuest next to
-        // autoTrollBattle instead of under it, and why handleQuest calls
-        // doBossBattle() precisely when autoTrollBattle is off. Requiring
-        // autoTrollBattle here contradicted both: with troll farming switched
-        // off no branch above ever set a target, so the quest battle resolved
-        // to 0 and the main quest stopped for good. Measured 2026-09-09 on a
-        // world-4 account -- one "No valid troll target found, skipping.", then
-        // twelve minutes of empty handleQuest ticks.
-        if (getStoredValue(HHStoredVarPrefixKey+TK.autoTrollBattleSaveQuest) === "true")
-        {
-            TTF = lastTrollIdAvailable;
-            if (logging) logHHAuto("Last troll fight for quest item: " + TTF);
-            if (allowSideEffects) setStoredValue(HHStoredVarPrefixKey+TK.questRequirement, "none");
-        }
-        const trollz = ConfigHelper.getHHScriptVars("trollzList");
-        const sideTrollz = ConfigHelper.getHHScriptVars("sideTrollzList");
-
-        // Events, love raids and a menu selection all reach this point, so the
-        // resolved target is checked instead of each source. A side troll is
-        // fought only inside its own side adventure, once its world is reached.
-        if (TTF > 0 && isSideTroll(TTF)) {
-            if (!isTrollAvailable(TTF, lastTrollIdAvailable)) {
-                // Still being asked: wait for the answer instead of fighting
-                // the fallback troll in the meantime.
-                if (readTrollAnswer(TTF) === undefined) return -1;
-                if (logging) logHHAuto(`Troll ${TTF} (${sideTrollz[Number(TTF)]}) is not open yet.`);
-                TTF = 0;
-            }
-        }
-        // Check if selected troll is actually unlocked (love raid girls can be on locked trolls)
-        else if (TTF > 0 && !isTrollAvailable(TTF, lastTrollIdAvailable)) {
-            if (logging) logHHAuto(`Troll ${TTF} (${getTrollName(TTF)}) not unlocked (last available: ${lastTrollIdAvailable}), resetting raid selector to "Choose a girl".`);
-            if (allowSideEffects) forgetRaidChoice();
-            TTF = 0;
-        }
-
-        if (TTF <= 0) {
-            if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true"
-                && autoTrollSelectedIndex !== 98 && autoTrollSelectedIndex !== 99) {
-                // In world 1 nothing is unlocked yet: findLastTroll
-                // returns 0, and that 0 is the answer, not a
-                // failure to find a target. The old backup replaced it with a
-                // hard-wired 1; the game then answers "Troll not available
-                // yet!" on a page the script does not initialise on, so no
-                // handler can leave it -- the dead end of issue #1875, reached
-                // from the main fallback instead of a side troll. Measured
-                // 2026-09-09 on a level-5 account in world 1, quest 7.
-                if (lastTrollIdAvailable <= 0) {
-                    if (logging) logHHAuto('No troll unlocked in this world yet, skipping.');
-                    return 0;
-                }
-                // Only fallback to last troll when not using first/last troll with girls mode
-                TTF = lastTrollIdAvailable;
-                if (logging) logHHAuto(`Error: wrong troll target found. Backup to ${TTF}`);
-            } else {
-                // First/last troll with girls found no valid target, or events/raids only mode
-                if (logging) logHHAuto("No valid troll target found, skipping.");
-                return 0;
-            }
-        }
-        if (TTF > 0 && !trollz.hasOwnProperty(TTF) && !sideTrollz.hasOwnProperty(TTF)) {
-            if (logging) logHHAuto("Error: New troll implemented '"+TTF+"' (List to be updated) or wrong troll target found");
-            if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true") {
-                TTF = 1;
-            } else {
-                return 0;
-            }
-        }
-        return TTF;
-    }
-
-    static debugNextTrollToFight() {
-        const TTF = Troll.getTrollIdToFight(false, false);
-        return `Next troll: ${getTrollName(TTF)} (${TTF})`;
-    }
-
     static async doBossBattle()
     {
-        var currentPower = Troll.getEnergy();
+        var currentPower = readEnergy("fight");
         if(currentPower < 1)
         {
             const eventGirl = readEventGirl();
@@ -415,26 +76,23 @@ export class Troll {
             setStoredValue(HHStoredVarPrefixKey+TK.TrollHumanLikeRun, "true");
         }
 
-        let TTF = Troll.getTrollIdToFight();
+        let TTF = chooseTroll();
         const currentPage = getPage();
 
-        // -1: getTrollIdToFight is on its way to the waifu page for the girl
-        // list. That is not "no target"; saying so in the log read like a
-        // decision right after the navigation line.
-        if (TTF === -1) return false;
+        // Not "no target": saying so in the log read like a decision right
+        // after the navigation line.
+        if (TTF === UNDECIDED) return false;
 
         if (!TTF || TTF <= 0) {
-            const autoTrollSelectedIndex = Troll.getTrollSelectedIndex();
             // The retry-then-troll-1 path below assumes some troll is unlocked.
             // On a world-1 account none is, and troll 1 is the dead page
-            // described in getTrollIdToFight. Leave before the retry: it would
+            // described in chooseTroll. Leave before the retry: it would
             // only delay the same navigation by one run.
             if (findLastTroll() <= 0) {
                 logHHAuto('No troll unlocked in this world yet, skipping fight.');
                 return false;
             }
-            if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true"
-                && autoTrollSelectedIndex !== 98 && autoTrollSelectedIndex !== 99) {
+            if (getStoredValue(HHStoredVarPrefixKey + SK.autoTrollBattle) === "true" && !isTrollWithGirlsWanted()) {
                 // Fixed troll or "last troll" mode: retry once, then fallback to troll 1
                 if (getStoredValue(HHStoredVarPrefixKey + TK.TrollInvalid) === "true") {
                     logHHAuto(`ERROR: Invalid troll N°${TTF}, again, going to first troll`);
@@ -506,7 +164,7 @@ export class Troll {
             const battleButtonX50Price = Number(battleButtonX50.attr('price'));
             const hcConfirmValue = getHHVars('Hero.infos.hc_confirm');
             const previousPower = Number(getStoredValue(HHStoredVarPrefixKey+TK.trollPoints)) || 0;
-            const currentPower = Troll.getEnergy();
+            const currentPower = readEnergy("fight");
 
             var checkPreviousFightDone = function(){
                 // The goal of this function is to detect slow server response to avoid loop without fight
@@ -525,7 +183,6 @@ export class Troll {
                 let loveRaid: LoveRaid | undefined = undefined;
                 const rewardGirlz = $("#pre-battle .oponnent-panel .opponent_rewards .rewards_list .slot.girl_ico[data-rewards]");
                 const trollGirlRewards = rewardGirlz.attr('data-rewards') || '';
-                const autoTrollSelectedIndex = Troll.getTrollSelectedIndex();
                 if (eventMythicGirl.girl_id && TTF === eventMythicGirl.troll_id && eventMythicGirl.is_mythic && getStoredValue(HHStoredVarPrefixKey + SK.plusEventMythic) === "true")
                 {
                     eventTrollGirl = eventMythicGirl;
@@ -545,13 +202,13 @@ export class Troll {
                         return true;
                     }
                 }
-                if (rewardGirlz.length === 0 && (autoTrollSelectedIndex === 98 || autoTrollSelectedIndex === 99))
+                if (rewardGirlz.length === 0 && isTrollWithGirlsWanted())
                 {
                     logHHAuto(`Seems no more girls available at troll ${getTrollName(TTF)}, looking for next troll.`);
-                    const trollWithGirls = getStoredJSON<number[]>(HHStoredVarPrefixKey + TK.trollWithGirls, []);
-                    trollWithGirls[TTF - 1] = 0;
-                    setStoredValue(HHStoredVarPrefixKey + TK.trollWithGirls, JSON.stringify(trollWithGirls));
-                    const newTroll = Troll.getTrollIdToFight();
+                    const girlsLeft = girlsLeftByTroll.read() ?? [];
+                    girlsLeft[TTF - 1] = 0;
+                    girlsLeftByTroll.write(girlsLeft);
+                    const newTroll = chooseTroll();
                     if (newTroll > 0 && TTF !== newTroll) {
                         gotoPage(ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle"), { id_opponent: newTroll });
                         return true;
@@ -646,7 +303,7 @@ export class Troll {
                     {
                         if (getStoredValue(HHStoredVarPrefixKey+SK.useX50Fights) === "true")
                         {
-                            logHHAuto(`Unable to use x50 for ${battleButtonX50Price} kobans,fights : ${Troll.getEnergy()}/50, remaining shards : ${remainingShards}/${getStoredValue(HHStoredVarPrefixKey + SK.minShardsX50)}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
+                            logHHAuto(`Unable to use x50 for ${battleButtonX50Price} kobans,fights : ${readEnergy("fight")}/50, remaining shards : ${remainingShards}/${getStoredValue(HHStoredVarPrefixKey + SK.minShardsX50)}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
                         }
                     }
 
@@ -690,7 +347,7 @@ export class Troll {
                     {
                         if (getStoredValue(HHStoredVarPrefixKey+SK.useX10Fights) === "true")
                         {
-                            logHHAuto(`Unable to use x10 for ${battleButtonX10Price} kobans,fights : ${Troll.getEnergy()}/10, remaining shards : ${remainingShards}/${getStoredValue(HHStoredVarPrefixKey + SK.minShardsX10)}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
+                            logHHAuto(`Unable to use x10 for ${battleButtonX10Price} kobans,fights : ${readEnergy("fight")}/10, remaining shards : ${remainingShards}/${getStoredValue(HHStoredVarPrefixKey + SK.minShardsX10)}, kobans : ${HeroHelper.getKoban()}/${Number(getStoredValue(HHStoredVarPrefixKey + SK.kobanBank))}`);
                         }
                     }
                 }

@@ -45,6 +45,8 @@ import "../mechanics/loveRaids";
 import "../mechanics/pantheonDailyGoal";
 // Declares what is still to be spent before a paranoia rest.
 import "../mechanics/paranoiaSpendings";
+// Declares what the quest is waiting for.
+import "../mechanics/questNeeds";
 // Declares whether three red season opponents are paid away.
 import "../mechanics/seasonArena";
 // Declares the last world on the main adventure and which trolls are open.
@@ -78,9 +80,6 @@ const numberRecordType = jsonType((value): value is Record<string, number> =>
 // The player's own defaults: stored text by full key.
 const userDefaultsType = stringRecordType;
 
-// The girls of each troll still to be won. A slot no run has filled is null.
-const trollCountsType = jsonType((value): value is (number | null)[] =>
-    Array.isArray(value) && value.every((item) => item === null || typeof item === "number"));
 const editorStuckType = jsonType((value): value is { reloadedAt: number } =>
     isRecord(value) && typeof value.reloadedAt === "number");
 const questEndType = jsonType((value): value is { id_quest: number, current_url: string } =>
@@ -190,14 +189,7 @@ defineState({
     menu: { hasThousandsSeparators: true },
 });
 defineState({ key: SK.autoStatsSwitch, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.autoTrollBattle, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({
-    key: SK.autoTrollSelectedIndex, kind: "setting", type: numberType, default: 0, isValid: /^([0-9]|[1-9][0-9])$/,
-    menu: { elementId: "autoTrollSelector" },
-});
-defineState({ key: SK.autoTrollThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
-defineState({ key: SK.autoTrollRunThreshold, kind: "setting", type: numberType, default: 0, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
 defineState({
@@ -319,11 +311,9 @@ defineState({
 defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.battlePowerRequired, kind: "session", type: numberType, default: 0 });
 defineState({ key: TK.lastActionPerformed, kind: "session", type: textType, default: "none" });
-defineState({ key: TK.questRequirement, kind: "session", type: textType, default: "none" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
-defineState({ key: TK.autoTrollBattleSaveQuest, kind: "session", type: booleanType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
 defineState({ key: TK.charLevel, kind: "cache", type: numberType });
 defineState({ key: TK.filteredGirlsList, kind: "session", type: stringListType });
@@ -375,7 +365,6 @@ defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, defau
 // HHType Setting: it survives "clear temp storage" and is in the export.
 defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.trollWithGirls, kind: "cache", type: trollCountsType });
 defineState({ key: TK.haveAff, kind: "cache", type: numberType });
 defineState({ key: TK.haveExp, kind: "cache", type: numberType });
 defineState({ key: TK.haveBooster, kind: "cache", type: numberRecordType });

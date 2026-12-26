@@ -333,3 +333,17 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_sultryMysteriesAutoOpen` | setting |
 | `Setting_sultryMysteriesAutoOpenCollectablesList` | setting |
 | `Temp_smStaleGridReload` | session |
+
+## troll
+
+Chooses the troll to fight: for an event, a love raid, a quest, or by the player's choice.
+
+Files: `feature.ts`, `read.ts`, `state.ts`, `target.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoTrollBattle` | setting |
+| `Setting_autoTrollSelectedIndex` | setting |
+| `Setting_autoTrollThreshold` | setting |
+| `Setting_autoTrollRunThreshold` | setting |
+| `Temp_trollWithGirls` | cache |

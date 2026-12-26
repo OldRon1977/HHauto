@@ -1,5 +1,6 @@
 import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
 import { SK } from "../../src/config/StorageKeys";
+import "../../src/features/troll/state";
 
 // Characterization tests for the two isValid regexes hardened in step 10.3-A.
 // Both regexes previously used an ungrouped alternation, so the ^/$ anchors
@@ -16,7 +17,7 @@ function entryFor(key: string): Entry {
 
 describe("HHStoredVars isValid regexes", function () {
     describe("autoTrollSelectedIndex (valid domain 0-99)", function () {
-        const entry = entryFor(SK.autoTrollSelectedIndex);
+        const entry = entryFor("Setting_autoTrollSelectedIndex");
 
         it("accepts every index the troll selector can hold (0, 1-97, 98, 99)", function () {
             const valid = ["0", "1", "9", "10", "15", "16", "50", "97", "98", "99"];

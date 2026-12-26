@@ -38,7 +38,6 @@ export const SK = {
     autoTrollBattle: "Setting_autoTrollBattle",
     autoTrollThreshold: "Setting_autoTrollThreshold",
     autoTrollRunThreshold: "Setting_autoTrollRunThreshold",
-    autoTrollSelectedIndex: "Setting_autoTrollSelectedIndex",
     autoTrollMythicByPassParanoia: "Setting_autoTrollMythicByPassParanoia",
     eventTrollOrder: "Setting_eventTrollOrder",
     useX10Fights: "Setting_useX10Fights",
@@ -229,7 +228,6 @@ export const TK = {
     TrollHumanLikeRun: "Temp_TrollHumanLikeRun",
     TrollInvalid: "Temp_TrollInvalid",
     trollPoints: "Temp_trollPoints",
-    trollWithGirls: "Temp_trollWithGirls",
     autoTrollBattleSaveQuest: "Temp_autoTrollBattleSaveQuest",
 
     // Quest

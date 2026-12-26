@@ -33,7 +33,6 @@ import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { readEnergy } from "../game/HeroHelper";
 import { QuestHelper } from "../Module/Quest";
-import { Troll } from "../Module/Troll";
 import { checkAndClosePopup } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -75,7 +74,7 @@ function CheckSpentPoints()
     const newValues: Record<string, number> = {};
     if (ConfigHelper.getHHScriptVars('isEnabledTrollBattle',false))
     {
-        newValues['fight']=Troll.getEnergy();
+        newValues['fight']=readEnergy('fight');
     }
     if (ConfigHelper.getHHScriptVars('isEnabledSeason',false))
     {
@@ -168,7 +167,7 @@ export async function autoLoop()
         setStoredValue(HHStoredVarPrefixKey+TK.battlePowerRequired, "0");
     }
 
-    const currentPower = Troll.getEnergy();
+    const currentPower = readEnergy('fight');
 
     var burst=getBurst();
     switchHHMenuButton(burst);

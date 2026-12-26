@@ -152,7 +152,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoTrollBattle` | `Setting_autoTrollBattle` | `Storage()` | `Setting` | troll fights enabled |
 | `autoTrollThreshold` | `Setting_autoTrollThreshold` | `Storage()` | `Setting` | the minimum energy threshold |
 | `autoTrollRunThreshold` | `Setting_autoTrollRunThreshold` | `Storage()` | `Setting` | the minimum runs |
-| `autoTrollSelectedIndex` | `Setting_autoTrollSelectedIndex` | `Storage()` | `Setting` | the selected troll |
 | `autoTrollMythicByPassParanoia` | `Setting_autoTrollMythicByPassParanoia` | `Storage()` | `Setting` | mythic ignores paranoia |
 | `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
 | `useX10Fights` | `Setting_useX10Fights` | `Storage()` | `Setting` | use x10 fights |
@@ -379,7 +378,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `TrollHumanLikeRun` | `Temp_TrollHumanLikeRun` | `sessionStorage` | `Temp` | human-like troll runs |
 | `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | invalid trolls |
 | `trollPoints` | `Temp_trollPoints` | `sessionStorage` | `Temp` | troll points |
-| `trollWithGirls` | `Temp_trollWithGirls` | `sessionStorage` | `Temp` | trolls with girls |
 | `autoTrollBattleSaveQuest` | `Temp_autoTrollBattleSaveQuest` | `sessionStorage` | `Temp` | the quest save |
 
 ### Quest

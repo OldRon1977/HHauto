@@ -1,12 +1,13 @@
 // Harem.ts -- Harem management: girl list and filtering.
 //
 // The harem is the player's collection of girls, each with stats and upgrade
-// paths. This module provides the core harem functionality: loading the girl
-// list, filtering by various criteria, and managing the harem page UI
-// interactions. The number of owned girls is in mechanics/haremSize.ts.
+// paths. This module provides the core harem functionality: filtering by
+// various criteria and managing the harem page UI interactions. The lists of
+// the pages are read in game/girlLists.ts, the number of owned girls is in
+// mechanics/haremSize.ts.
 //
 // Depends on: HaremGirl.ts (individual girl data)
-// Used by: Module/TeamModule.ts, Module/Troll.ts and others
+// Used by: Module/TeamModule.ts and others
 //
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -27,9 +28,6 @@ import { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { TeamData } from "../../model/TeamData";
 import { HaremFilter } from "./HaremFilter";
 import { HaremGirl } from "./HaremGirl";
-
-/** Girls keyed by id as a string; the entries are the game's own records. */
-type GirlDictionary = Map<string, any>;
 
 export class Harem {
     static HAREM_UPGRADE_LAST_ACTION='haremGirl';
@@ -57,70 +55,6 @@ export class Harem {
         const lastActionPerformed:string = getStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed);
         if(lastActionPerformed === Harem.HAREM_UPGRADE_LAST_ACTION) {
             setStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed, "none");
-        }
-    }
-
-    static getGirlsList(): GirlDictionary {
-        let girlsDataList: Map<string, any> | any = Harem.getHaremGirlsFromOcdIfExist();
-        if (girlsDataList == null && getPage() === ConfigHelper.getHHScriptVars("pagesIDEditTeam")) {
-            girlsDataList = getHHVars("availableGirls");
-        }
-        if (girlsDataList == null && getPage() === ConfigHelper.getHHScriptVars("pagesIDWaifu")) {
-            girlsDataList = getHHVars("girls_data_list");
-        }
-        if (girlsDataList == null) {
-            girlsDataList = getHHVars("girlsDataList");
-        }
-        if (girlsDataList != null && !(girlsDataList instanceof Map)) {
-            girlsDataList = Harem.toGirlDictionary(girlsDataList);
-        }
-        return girlsDataList;
-    }
-
-    /**
-     * The waifu page's own `girls_data_list`, or null on any other page.
-     *
-     * getGirlsList() prefers OCD's stored map, which is only as fresh as OCD's
-     * last pass over the harem. The waifu page lists the harem as the game has
-     * it now, and updateHaremSize counts the stored size from this very list --
-     * so it is the one list that can be held against that size.
-     */
-    static getWaifuPageGirlsList(): GirlDictionary | null {
-        if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDWaifu")) return null;
-        const list = getHHVars("girls_data_list", false);
-        return list == null ? null : Harem.toGirlDictionary(list);
-    }
-
-    private static toGirlDictionary(list: unknown): GirlDictionary {
-        const girlNameDictionary = new Map();
-        // The game returns girlsDataList as either an Array
-        // or a plain Object keyed by girl id (current). forEach only
-        // exists on the Array form -- normalise via Object.values().
-        const entries: any[] = Array.isArray(list)
-            ? list
-            : (list !== null && typeof list === 'object' ? Object.values(list) : []);
-        entries.forEach((data: any) => {
-            if (data != null && data.id_girl !== undefined) {
-                girlNameDictionary.set(data.id_girl + "", data);
-            }
-        });
-        return girlNameDictionary;
-    }
-
-    static getHaremGirlsFromOcdIfExist(): Map<string, any> | null {
-        if (localStorage.getItem('HHS.HHPNMap') !== null) {
-            try {
-                const girlsArray = JSON.parse(localStorage.getItem('HHS.HHPNMap') as string);
-                const girlNameDictionary = new Map();
-                girlsArray.forEach((data:any) => {
-                    girlNameDictionary.set(data[0]+"", data[1]);
-                });
-                return girlNameDictionary;
-            } catch {
-                return null;
-            }
-        } else {
-            return null;
         }
     }
 
