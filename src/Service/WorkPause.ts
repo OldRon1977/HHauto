@@ -35,9 +35,11 @@
 // harem girl module: importing this file there would close new import cycles.
 //
 // Used by: AutoLoop.ts (asks it every tick), TeamModule.ts,
-//   TeamSelectionPopup.ts, TeamGear.ts, EquipmentGear.ts
+//   TeamSelectionPopup.ts, TeamGear.ts; features/gear gets workPauseControl
+//   from its callers
 
 import { nowMs } from "../core/clock";
+import type { WorkPauseControl } from "../core/feature/WorkPauseControl";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
@@ -161,24 +163,32 @@ export function touchWorkPause(source = 'work'): void {
 
 /** A run finished: hold on until the player is back in the zone.
  *  Stuff Team's end writes the same field directly (see the file head). */
-export function workPauseReturnToZone(): void {
+function workPauseReturnToZone(): void {
     const state = readState();
     if (state === null) return;
     writeState({ ...state, lastActivity: nowMs(), returnToZone: true });
 }
 
 /** Whether a pause is stored -- a run asks before it decides where to end. */
-export function isWorkPauseActive(): boolean {
+function isWorkPauseActive(): boolean {
     return readState() !== null;
 }
 
 /** End the pause and take the notice away. */
-export function endWorkPause(reason: string): void {
+function endWorkPause(reason: string): void {
     if (readState() === null) return;
     deleteStoredValue(stateKey());
     $('#hhWorkPause').remove();
     logHHAuto('Work pause: ended -- ' + reason + '.');
 }
+
+/** The pause for a feature, which must not import this file. */
+export const workPauseControl: WorkPauseControl = {
+    start: startWorkPause,
+    isActive: isWorkPauseActive,
+    returnToZone: workPauseReturnToZone,
+    end: endWorkPause,
+};
 
 /**
  * Asked by every tick, before the pipeline. True while the pipeline has to

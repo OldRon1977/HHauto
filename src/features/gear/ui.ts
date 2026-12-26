@@ -4,6 +4,7 @@ import { nowMs } from "../../core/clock";
 import { escapeHtml } from "../../core/escapeHtml";
 import type { GetText } from "../../core/feature/GetText";
 import type { ScriptPopup } from "../../core/feature/ScriptPopup";
+import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
@@ -13,15 +14,8 @@ import { previewBestGear } from "./bestGear";
 import { addKeepMarkStyles, markKeepers } from "./keepMarks";
 import { addPopupStyles, showMessage } from "./popup";
 import { isArmorTabWanted } from "./state";
-
-/** What the menu needs of the rest of the script. */
-export interface GearMenuActions {
-    /** Hands a running upgrade on to its next item, whatever tab is open. */
-    continueUpgrades: () => void;
-    /** The player starts to work here: the blocks have to wait. */
-    startWork: () => void;
-    upgrade: () => void;
-}
+import { previewHeroUpgrade } from "./upgradePlan";
+import { HERO_RUN, continueRun } from "./upgradeRun";
 
 const BUTTONS_ID = "HHGearButtons";
 const MENU_ID = "HHGearMenu";
@@ -103,7 +97,7 @@ function openMenu(getText: GetText, getTooltip: GetText, popup: ScriptPopup): vo
  * buttons, not four, and the fourth was drawn over the Equipped Items panel
  * where it could not be clicked.
  */
-function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetText, popup: ScriptPopup, actions: GearMenuActions): void {
+function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetText, popup: ScriptPopup, workPause: WorkPauseControl): void {
     addButtonStyles();
     addPopupStyles();
     row.append(`<div id="${BUTTONS_ID}"><div class="tooltipHH">`
@@ -114,7 +108,7 @@ function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetTe
     // Equip (a reload), Upgrade Gear over the upgrade pages. The pipeline
     // waits from the first click (WorkPause.ts).
     findById(MENU_ID).on("click", () => {
-        actions.startWork();
+        workPause.start("gear");
         openMenu(getText, getTooltip, popup);
     });
 
@@ -122,7 +116,7 @@ function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetTe
     $(document).off('click.hhgear').on('click.hhgear', '#HHGearPreview [data-gear-action]', function () {
         const action = (this as HTMLElement).dataset.gearAction;
         if (action === 'current' || action === 'possible') void previewBestGear(action, getText, popup);
-        else if (action === 'upgrade') actions.upgrade();
+        else if (action === 'upgrade') void previewHeroUpgrade(getText, popup, workPause);
         else if (action === 'keep') void markKeepers(getText, popup);
     });
 }
@@ -132,14 +126,15 @@ function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetTe
  * one. Runs on every tick on the market and after every click on a tab: the
  * market swaps tabs without a page load, and it opens on Boosters.
  */
-export function showGearMenu(getText: GetText, getTooltip: GetText, popup: ScriptPopup, actions: GearMenuActions): void {
+export function showGearMenu(getText: GetText, getTooltip: GetText, popup: ScriptPopup, workPause: WorkPauseControl): void {
     if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDShop")) return;
 
-    actions.continueUpgrades();
+    // Whatever tab is open: the game lands here after an item reached the cap.
+    continueRun(HERO_RUN, workPause);
     if (!isWatchingTabs) {
         isWatchingTabs = true;
         onTabClick(() => {
-            setTimeout(() => showGearMenu(getText, getTooltip, popup, actions), TAB_SWITCH_MS);
+            setTimeout(() => showGearMenu(getText, getTooltip, popup, workPause), TAB_SWITCH_MS);
         });
     }
     if (reopenArmorTab()) return;
@@ -160,5 +155,5 @@ export function showGearMenu(getText: GetText, getTooltip: GetText, popup: Scrip
         existing.slice(1).remove();
         return;
     }
-    addButton(row, getText, getTooltip, popup, actions);
+    addButton(row, getText, getTooltip, popup, workPause);
 }

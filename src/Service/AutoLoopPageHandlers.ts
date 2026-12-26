@@ -32,7 +32,6 @@ import { clubChampion } from "../features/clubChampion/feature";
 import { showTeamTools } from "../mechanics/championTeam";
 import { contest } from "../features/contest/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
-import { EquipmentGear } from "../Module/EquipmentGear";
 import { doublePenetration } from "../features/doublePenetration/feature";
 import { eventMarks } from "../features/eventMarks/feature";
 import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
@@ -65,6 +64,7 @@ import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { AdsService } from "./AdsService";
+import { workPauseControl } from "./WorkPause";
 
 // The league opponent snapshot is written once per page load; a reload starts this file anew.
 let opponentSnapshotTaken = false;
@@ -146,11 +146,11 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
     // `page` attribute, so it never reaches the switch below. The run is a
     // no-op unless "Upgrade Gear" or "Level-up gear" filled a queue, so this
     // cannot fire on its own.
-    if (EquipmentGear.isUpgradePage()) {
+    if (gear.isUpgradePageOpen()) {
         // Marks first: this is the page where material is picked by hand, so
         // the stars have to be there whether or not a queued run follows.
         gear.showKeepMarks();
-        await EquipmentGear.runUpgradePage();
+        await gear.workOnUpgradePage(workPauseControl);
         return;
     }
 
@@ -281,7 +281,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                     (labelId) => getTextForUI(labelId, "elementText"),
                     (labelId) => getTextForUI(labelId, "tooltip"),
                     scriptPopup,
-                    EquipmentGear.menuActions);
+                    workPauseControl);
             }
             if(isBoosterStatusNeeded()) {
                 limitToOneReading();
@@ -316,7 +316,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
         case ConfigHelper.getHHScriptVars("pagesIDGirlPage"):
             // Where the game lands after a girl item reached level 10; a
             // no-op unless Level-up gear left a queue.
-            EquipmentGear.resumeGirlUpgradeQueue();
+            gear.continueGirlUpgrade(workPauseControl);
             HaremGirl.moduleHaremGirl = callItOnce(HaremGirl.moduleHaremGirl);
             HaremGirl.moduleHaremGirl();
             HaremGirl.showSkillButtons();

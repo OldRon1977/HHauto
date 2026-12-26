@@ -199,12 +199,6 @@ defineState({
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.
 defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
-// Empty unless the player pressed "Upgrade Gear": the automation on the
-// upgrade page does nothing at all while this is empty.
-defineState({ key: TK.gearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
-// The same for "Level-up gear" on the team page; its own key so the market
-// and the girl page, which hand the two runs on, never take the other's.
-defineState({ key: TK.girlGearUpgradeQueue, kind: "persistent", type: listOfUnknownType, default: [] });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the

@@ -84,7 +84,7 @@ declare global {
         player_inventory?: { armor?: unknown[]; [key: string]: unknown };
         // Only on /mythic-equipment-upgrade.html and
         // /girl-equipment-upgrade.html: the item that page is raising.
-        // EquipmentGear reads its id and level to drive the run.
+        // gearUpgradePage.ts reads its id and level for the upgrade runs.
         item_to_upgrade?: {
             id_member_armor?: number;
             // Worn items report only this one, and as a string.

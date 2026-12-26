@@ -128,7 +128,7 @@ export interface TeamSelectionActions {
     /** Plan and equip the hexagon girls' gear (TeamGear.preview). */
     bestGear: () => void;
     possibleGear: () => void;
-    /** Level the hexagon girls' worn mythics (EquipmentGear.previewGirlUpgrade). */
+    /** Level the hexagon girls' worn mythics (previewGirlUpgrade, features/gear). */
     levelUpGear: () => void;
     /** Every girl item not worn by anyone (TeamGear.fetchInventory); null when unreadable. */
     readGearInventory: () => Promise<GirlGearItem[] | null>;

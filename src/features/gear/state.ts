@@ -1,5 +1,6 @@
 // state.ts -- what the equipping leaves behind for the reloaded page and for
-// a rollback, and the pieces marked to keep. The theme of the team is in
+// a rollback, the pieces marked to keep, and what the two upgrade runs still
+// have to do. The theme of the team is in
 // mechanics/teamTheme.ts.
 
 import { defineState } from "../../core/state/defineState";
@@ -27,6 +28,33 @@ export const keepKeys = defineState({
  * leaves the page, cleared once the tab is open again.
  */
 export const isArmorTabWanted = defineState({ key: "Temp_gearReopenArmorTab", kind: "session", type: booleanType });
+
+/** One item an upgrade run still has to level. */
+export interface UpgradeQueueEntry {
+    id: number;
+    name: string;
+    slot: number;
+    /** When the queue was last written, in ms; an old queue is dropped. */
+    startedAt?: number;
+    /** How often the hand-over tried to open the item, see upgradeRun.ts. */
+    tries?: number;
+    /** "Level-up gear" only: the money the run must leave. */
+    moneyToKeep?: number;
+}
+
+const upgradeQueueType = jsonType((value): value is UpgradeQueueEntry[] => Array.isArray(value));
+
+/** Empty unless the player pressed "Upgrade Gear": the script does nothing at
+ *  all on the upgrade page while this is empty. */
+export const heroUpgradeQueue = defineState({
+    key: "Temp_gearUpgradeQueue", kind: "persistent", type: upgradeQueueType, default: [],
+});
+
+/** The same for "Level-up gear" on the team page; its own key so the market
+ *  and the girl page, which hand the two runs on, never take the other's. */
+export const girlUpgradeQueue = defineState({
+    key: "Temp_girlGearUpgradeQueue", kind: "persistent", type: upgradeQueueType, default: [],
+});
 
 export interface GearSwap {
     /** When it was done, in ms. */

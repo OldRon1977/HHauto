@@ -10,6 +10,7 @@ import type { AutoLoopContext } from "../scheduler/AutoLoopContext";
 import type { ModuleHandlerDescriptor } from "../scheduler/ModuleHandlerDescriptor";
 import type { GetText } from "./GetText";
 import type { ScriptPopup } from "./ScriptPopup";
+import type { WorkPauseControl } from "./WorkPauseControl";
 
 export type { GetText };
 
@@ -81,11 +82,8 @@ export interface FeatureDeclaration {
      * tools switched on; the caller reads the setting.
      */
     showSellTools?: (getText: GetText, getTooltip: GetText) => void;
-    /**
-     * Like showSellTools, for the menu of the gear tools. What it needs of a
-     * module comes from the caller, as with createBlock.
-     */
-    showGearMenu?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup, fromModules: never) => void;
+    /** Like showSellTools, for the menu of the gear tools; goes on with their upgrade run, too. */
+    showGearMenu?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup, workPause: WorkPauseControl) => void;
     /**
      * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
      * it, also while the script is switched off.

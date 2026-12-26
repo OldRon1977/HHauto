@@ -1,9 +1,13 @@
 // gearUpgradePage.ts -- the two pages that level a mythic: one for the hero's
-// items, one for the girls'. Addresses, level caps, the printed requirement and
-// the material list.
+// items, one for the girls'. Addresses, level caps, the printed requirement, the
+// material list and the buttons.
 
 import { safeJsonParse } from "../core/json";
+import { logHHAuto } from "../core/log/log";
+import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
 import { MYTHIC_MAX_LEVEL } from "./armor";
+import { addNutakuSession } from "./PageNavigationService";
+import { readItemToUpgrade } from "./pageData";
 
 /** The upgrade flow lives on its own page. Which query parameter it wants
  *  depends on where the item sits (measured):
@@ -33,6 +37,107 @@ export const GIRL_GEAR_MAX_LEVEL = 10;
 
 export function girlUpgradePageUrl(idGirlArmorEquipped: number): string {
     return `${GIRL_UPGRADE_PATH}?id_girl_armor_equipped=${idGirlArmorEquipped}`;
+}
+
+/** What differs between the two pages; the game's code behind them is the same. */
+export interface UpgradePage {
+    maxLevel: number;
+    url: (itemId: number) => string;
+    /** The item the page is raising; NaN when the page does not say. */
+    readItemId: () => number;
+}
+
+export const HERO_UPGRADE_PAGE: UpgradePage = {
+    maxLevel: MYTHIC_MAX_LEVEL,
+    url: (itemId) => upgradePageUrl({ id_member_armor: itemId }),
+    // A worn item reports its id under id_member_armor_equipped, and the
+    // game sends it back as a string.
+    readItemId: () => Number(readItemToUpgrade()?.id_member_armor_equipped
+        ?? readItemToUpgrade()?.id_member_armor),
+};
+
+export const GIRL_UPGRADE_PAGE: UpgradePage = {
+    maxLevel: GIRL_GEAR_MAX_LEVEL,
+    url: girlUpgradePageUrl,
+    readItemId: () => Number(readItemToUpgrade()?.id_girl_armor_equipped),
+};
+
+/** The upgrade page open now, or null elsewhere. Matched on the path:
+ *  /mythic-equipment-upgrade.html carries no `page` attribute, so getPage()
+ *  cannot identify it. */
+export function findOpenUpgradePage(): UpgradePage | null {
+    const path = window.location.pathname;
+    if (path.includes(UPGRADE_PATH)) return HERO_UPGRADE_PAGE;
+    if (path.includes(GIRL_UPGRADE_PATH)) return GIRL_UPGRADE_PAGE;
+    return null;
+}
+
+/**
+ * Leaves for the item's upgrade page.
+ *
+ * Switching the loop off first is not optional. It issues its own navigations
+ * (the market refresh alone sends you back to shop.html), and a bare
+ * `location.href` assignment loses that race: the browser ended up back on the
+ * market with nothing done. gotoPage() switches it off for the same reason.
+ */
+export function openUpgradePage(page: UpgradePage, itemId: number): void {
+    const target = addNutakuSession(page.url(itemId));
+    autoLoopEnabled.write(false);
+    logHHAuto('Gear: navigating to ' + target);
+    window.location.href = target;
+}
+
+/** The item's level when the page was loaded. It does NOT move as levels are
+ *  bought -- measured: it still read 1 after nineteen successful level-ups. */
+export function readLevelAtLoad(): number | undefined {
+    return readItemToUpgrade()?.level;
+}
+
+/** Has the game pick the material for the next level, out of the pieces
+ *  rendered so far. */
+export function clickAutoSelect(): void {
+    $('#auto-select').trigger('click');
+}
+
+/** The game's own verdict on whether the picked material covers the next
+ *  level. Read fresh every time: Auto Select and a scroll both change it. */
+export function isLevelUpEnabled(): boolean {
+    const button = document.getElementById('level-up') as HTMLButtonElement | null;
+    return button !== null && !button.disabled;
+}
+
+export function readLevelUpCost(): number {
+    return Number($('#level-up').attr('cost')) || 0;
+}
+
+export function clickLevelUp(): void {
+    $('#level-up').trigger('click');
+}
+
+/**
+ * Scrolls the material list to its end, which makes the game load more of it.
+ *
+ * Anchored on the list and walked upwards rather than named by a fixed
+ * selector: whether the overflow sits on `.items-container` itself or on an
+ * ancestor is the page's business, and the window is included because a list
+ * that fills the document scrolls with it.
+ */
+export function scrollMaterialToEnd(): void {
+    let element = document.querySelector<HTMLElement>('.items-container');
+    while (element !== null) {
+        if (element.scrollHeight > element.clientHeight + 20
+            && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY)) {
+            element.scrollTop = element.scrollHeight;
+        }
+        element = element.parentElement;
+    }
+    window.scrollTo(0, document.scrollingElement?.scrollHeight ?? 0);
+}
+
+/** How many material pieces are rendered so far. This is the number Auto
+ *  Select works from, not the number the account owns. */
+export function countMaterialSlots(): number {
+    return document.querySelectorAll('.slot[data-d]').length;
 }
 
 /** The material pieces rendered so far, with the game's item object of each;

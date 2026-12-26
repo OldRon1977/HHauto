@@ -12,20 +12,24 @@ worn mythics by the same rules.
 | `keep.ts` | which mythics are marked as "keep", and how a mark survives a level-up |
 | `keepMarks.ts` | "Mark Keepers": the stars on the market and on the upgrade pages |
 | `upgrade.ts` | which worn mythics are levelled, in which order, and when to stop |
+| `upgradePlan.ts` | the previews of "Upgrade Gear" and "Level-up gear" and their start |
+| `upgradeRun.ts` | an upgrade run: start, the way from item to item, its ends |
+| `levelItem.ts` | the work on an upgrade page: Auto Select, Level-up, loading more material |
 | `ui.ts` | the button on the market's armor tab, its menu, opening the tab after a reload |
 | `bestGear.ts` | "Current Best Gear" and "Possible Best Gear": gather, plan, preview |
 | `act.ts` | puts the plan on, one request at a time, then reloads |
 | `popup.ts`, `labels.ts`, `describe.ts` | the popup, the names of slots and tiers, a plan in the log |
 | `runAlone.ts` | lets only one gear tool run at a time |
-| `state.ts` | the swaps for a rollback, the wish to open the armor tab, the pieces marked to keep |
+| `state.ts` | the swaps for a rollback, the wish to open the armor tab, the pieces marked to keep, the queues of the two upgrade runs |
 | `feature.ts` | the manifest |
 
 The item is parsed in `game/armor.ts`, the worn items, the inventory, its
 slots on the market and the equip request are in `game/heroArmor.ts`, the tabs
-of My Hero in `game/myHeroTabs.ts`. The addresses of the upgrade pages, their
-printed requirement and their material list are in `game/gearUpgradePage.ts`,
-the stored theme is in `mechanics/teamTheme.ts`. The upgrade run is in
-`Module/EquipmentGear.ts`; the menu gets it as `GearMenuActions`.
+of My Hero in `game/myHeroTabs.ts`. The upgrade pages (addresses, printed
+requirement, material list, buttons) are in `game/gearUpgradePage.ts`, the
+stored theme is in `mechanics/teamTheme.ts`. The work pause comes from the
+caller as `WorkPauseControl`; `Service/WorkPause.ts` reads the two queues by
+their keys.
 
 - Items are ranked by tiers, not by a stat score: every stat model tried traded
   mythics for legendaries, which the strong players of the league do not do.
@@ -40,3 +44,9 @@ the stored theme is in `mechanics/teamTheme.ts`. The upgrade run is in
 - One mythic per slot and element is kept, the player's own class first.
 - Only worn mythics are levelled, and mythics are never material. What a level
   costs and which material goes in is left to the game.
+- An upgrade run hands its queue on before the level that reaches the cap: the
+  game leaves the page at that click. The market goes on with the hero's queue,
+  the girl page with the girls'.
+- Short of material or money, a run goes back where it started, like a finished
+  one (ADR-015). After an error it goes home; on a page the player opened it
+  only drops the queue.

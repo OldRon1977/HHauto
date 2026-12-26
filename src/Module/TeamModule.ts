@@ -7,7 +7,7 @@
 // (gear off and skills reset for every girl), Level-up team (grades
 // and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear and Possibly best gear (run
 // by TeamGear), Level-up gear (the girls' worn mythics, run by
-// EquipmentGear). The team list (teams.html) gets only the scroll hint; its
+// features/gear). The team list (teams.html) gets only the scroll hint; its
 // former Unequip All / Equip Teams / Stuff Team buttons are gone, the popup
 // does all of it. setTopTeam and assignTopTeam, the team workflow before the
 // popup, have no caller any more.
@@ -28,8 +28,8 @@ import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme
 import { TeamBuilderService, ScoringMode, TeamResult } from '../Service/TeamBuilderService';
 import { TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
-import { startWorkPause } from '../Service/WorkPause';
-import { EquipmentGear } from './EquipmentGear';
+import { gear } from '../features/gear/feature';
+import { startWorkPause, workPauseControl } from '../Service/WorkPause';
 import { TeamGear } from './TeamGear';
 import type { GirlGearItem, TeamGearGirl } from '../Service/TeamGearService';
 import { GirlData, ElementType, RarityType, PlayerClass } from '../Service/TeamScoringService';
@@ -613,7 +613,12 @@ export class TeamModule {
             stuffTeam: () => TeamModule.buildStuffTeamSelectPopUp(),
             bestGear: () => { void TeamGear.preview('best', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
             possibleGear: () => { void TeamGear.preview('possible', TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear()); },
-            levelUpGear: () => EquipmentGear.previewGirlUpgrade(TeamModule.getHexagonGirlsWithGear()),
+            levelUpGear: () => gear.previewGirlUpgrade(
+                TeamModule.getHexagonGirlsWithGear(),
+                (labelId) => getTextForUI(labelId, 'elementText'),
+                (labelId) => getTextForUI(labelId, 'tooltip'),
+                { open: fillHHPopUp },
+                workPauseControl),
             readGearInventory: () => {
                 // The list does not depend on the girl asked for (TeamGear.ts).
                 const available = getHHVars('availableGirls', false);
