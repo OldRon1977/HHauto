@@ -138,9 +138,9 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 
 ## girlPage
 
-Works on a girl on her own page: puts the best gear of the inventory on her and raises her skills.
+Works on a girl on her own page: raises her levels, grades and skills and puts the best gear of the inventory on her.
 
-Files: `feature.ts`, `gear.ts`, `skills.ts`, `state.ts`, `tabs.ts`, `ui.ts`
+Files: `awakening.ts`, `feature.ts`, `gear.ts`, `grades.ts`, `levels.ts`, `maxOut.ts`, `skills.ts`, `state.ts`, `tabs.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |

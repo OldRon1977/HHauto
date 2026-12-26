@@ -3,14 +3,12 @@ import {
     waitForGameAnswer,
     _resetAjaxTrackerForTests,
 } from "../../src/game/ajaxTracker";
-import { HaremGirl } from "../../src/Module/harem/HaremGirl";
 
 type XhrCtor = new (completeAfterMs?: number) => { open(m: string, u: string): void; send(): void };
 const g = globalThis as unknown as { XMLHttpRequest: XhrCtor };
 
-// Holds the timing both waits have today: a 150 ms lead, then the AJAX-idle
-// wait bounded by the caller's budget, then a 250 ms settle. HaremGirl's wait
-// takes its budget from GAME_DATA_TIMEOUT_MS, which the girl specs lower.
+// Holds the timing of the wait: a 150 ms lead, then the AJAX-idle wait bounded
+// by the caller's budget, then a 250 ms settle.
 class FakeXhr {
     public status = 200;
     private listeners: { [k: string]: Array<() => void> } = {};
@@ -32,45 +30,34 @@ function startRequest(ms: number): void {
 
 describe("waiting for the game's answer", () => {
     let realXhr: XhrCtor;
-    let savedTimeout: number;
 
     beforeEach(() => {
         _resetAjaxTrackerForTests();
         realXhr = g.XMLHttpRequest;
         g.XMLHttpRequest = FakeXhr;
         installAjaxTracker();
-        savedTimeout = HaremGirl.GAME_DATA_TIMEOUT_MS;
     });
 
     afterEach(() => {
-        HaremGirl.GAME_DATA_TIMEOUT_MS = savedTimeout;
         g.XMLHttpRequest = realXhr;
         _resetAjaxTrackerForTests();
     });
 
-    it("waitForGameAnswer: idle -> true after the lead and the settle", async () => {
+    it("idle -> true after the lead and the settle", async () => {
         const start = Date.now();
         await expect(waitForGameAnswer()).resolves.toBe(true);
         expect(Date.now() - start).toBeGreaterThanOrEqual(390);
     });
 
-    it("waitForGameData: idle -> true after the lead and the settle", async () => {
-        const start = Date.now();
-        await expect(HaremGirl.waitForGameData()).resolves.toBe(true);
-        expect(Date.now() - start).toBeGreaterThanOrEqual(390);
-    });
-
-    it("waitForGameData: an answer inside the budget -> true", async () => {
-        HaremGirl.GAME_DATA_TIMEOUT_MS = 1000;
+    it("an answer inside the budget -> true", async () => {
         startRequest(300);
-        await expect(HaremGirl.waitForGameData()).resolves.toBe(true);
+        await expect(waitForGameAnswer(1000)).resolves.toBe(true);
     });
 
-    it("waitForGameData: no answer inside GAME_DATA_TIMEOUT_MS -> false, bounded by it", async () => {
-        HaremGirl.GAME_DATA_TIMEOUT_MS = 300;
+    it("no answer inside the budget -> false, bounded by it", async () => {
         startRequest(5000);
         const start = Date.now();
-        await expect(HaremGirl.waitForGameData()).resolves.toBe(false);
+        await expect(waitForGameAnswer(300)).resolves.toBe(false);
         const took = Date.now() - start;
         expect(took).toBeGreaterThanOrEqual(150 + 300 + 250 - 10);
         expect(took).toBeLessThan(2000);

@@ -86,6 +86,9 @@ let haremToolRunEnded = false;
 const continueTeamRunOnce = callItOnce(() => haremList.continueTeamRun(
     (text, seconds) => HaremGirl.HaremDisplayGirlPopup(HaremGirl.SKILLS_TYPE, text, seconds)));
 
+// Same lifetime: the grade of a girl is paid for once per page load.
+const payGradeQuestOnce = callItOnce(girlPage.payGradeQuest);
+
 const scriptPopup: ScriptPopup = {
     open: fillHHPopUp,
     close: maskHHPopUp,
@@ -420,8 +423,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             const haremItem = toolAction.read();
             const haremGirlMode = toolMode.read();
             if(haremGirlMode && (haremItem === HaremGirl.AFFECTION_TYPE || haremItem === HaremGirl.LEVEL_UP_TYPE)) {
-                HaremGirl.payGirlQuest = callItOnce(HaremGirl.payGirlQuest);
-                ctx.busy = HaremGirl.payGirlQuest();
+                ctx.busy = payGradeQuestOnce();
             }
             break;
         case ConfigHelper.getHHScriptVars("pagesIDClub"):

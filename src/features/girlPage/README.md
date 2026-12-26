@@ -1,19 +1,23 @@
 # Girl page
 
-What the harem tools do on the page of a single girl. The run itself, the levels,
-the affection and the menu are in `Module/harem/HaremGirl.ts`.
+What the harem tools do on the page of a single girl. The run itself and the menu
+are in `Module/harem/HaremGirl.ts`.
 
 | File | Content |
 | --- | --- |
 | `state.ts` | the setting for the buttons beside the skills |
 | `tabs.ts` | opens a tab and waits for its data |
+| `maxOut.ts` | gives gifts or books: up to the next grade or awakening, or all of them |
+| `levels.ts` | raises her level |
+| `awakening.ts` | awakens her at her level cap |
+| `grades.ts` | fills her affection, goes to the quest of the grade and pays there |
 | `skills.ts` | buys skill levels: all of them, or those of one skill |
 | `gear.ts` | the best piece for each gear slot |
 | `ui.ts` | the button beside each skill |
 | `feature.ts` | the manifest |
 
-The selectors are in `game/girlPage.ts`, the comparison of two pieces is in
-`mechanics/girlItemScore.ts`.
+The selectors are in `game/girlPage.ts` and, for the quest of a grade, in
+`game/questPage.ts`; the comparison of two pieces is in `mechanics/girlItemScore.ts`.
 
 ## Tabs
 
@@ -24,6 +28,25 @@ The selectors are in `game/girlPage.ts`, the comparison of two pieces is in
   star bar twice. So a shown tab is not clicked again.
 - The AJAX tracker does not see the first request of the page itself. So the wait
   is for the drawn data, up to 15 seconds.
+
+## Levels and grades
+
+- The game loads the prices of a popup after the click on its button. A fixed
+  pause found no pay button, and the run stood still with the popup open (#1915).
+- The popup of "max out" stays open after the confirmation: the answer of the game
+  is the signal. The popup of all grades closes with it.
+- The cash button stays enabled when the money falls short. So the price is
+  compared with the money, and the popup closed with "No".
+- After the last awakening the button for all levels opens the popup of "max out",
+  with books only.
+- Paying for all grades takes the game to the girl's quest by itself. After "max
+  out" the script goes there; the link can come late and is looked for three times.
+- The last grade is only paid for when the player chose that.
+- The game can refuse an awakening for want of other girls at the cap: its button
+  stays disabled. A run over a team closes the popup and goes on, the run for one
+  girl ends.
+- In a level-up run of a team a grade the money does not cover is skipped: no more
+  trips to this girl's quest, her levels follow.
 
 ## Skills
 

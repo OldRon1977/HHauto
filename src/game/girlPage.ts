@@ -1,5 +1,6 @@
-// girlPage.ts -- the page of a girl (/girl/<id>): its tabs, her skills, her gear
-// slots and the inventory beside them. The slots are only there on the equipment tab.
+// girlPage.ts -- the page of a girl (/girl/<id>): its tabs, the popups for her
+// levels, grades and awakening, her skills, her gear slots and the inventory
+// beside them. The slots are only there on the equipment tab.
 
 import { safeJsonParse } from "../core/json";
 import type { GirlGearItem } from "./girlArmor";
@@ -25,6 +26,75 @@ export function isTabFilled(tab: string): boolean {
 /** The text of the skills tab; empty until the game has filled it in. */
 export function readAvailableScrolls(): string {
     return $('.main-skill-block .available-resources .resource-value').text();
+}
+
+/** The tabs on which the girl is given something from the inventory. */
+export type GiftTab = 'affection' | 'experience';
+
+/** "Max out": what the inventory gives, up to the next grade or awakening. */
+export function findMaxOutButton(tab: string): JQuery<HTMLElement> {
+    return $('#girl-leveler-max-out-' + tab + ':not([disabled])');
+}
+
+/** "Max Grade-up" and "Max Level-up": up to the last grade or level. */
+export function findMaxOutAllButton(tab: string): JQuery<HTMLElement> {
+    return $('#girl-leveler-max-out-all-levels-' + tab + ':not([disabled])');
+}
+
+/** The popup behind "max out all". */
+export const MAX_OUT_ALL_POPUP = '#girl_max_out_all_levels_popup';
+/** The confirm buttons, once the prices are loaded. */
+export const CONFIRM_MAX_OUT = '#girl_max_out_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
+export const PAY_ALL_WITH_CASH = `${MAX_OUT_ALL_POPUP} button.green_button_L:not([disabled]):visible[confirm_callback][currency="soft_currency"]`;
+export const PAY_ALL_WITH_GEMS = `${MAX_OUT_ALL_POPUP} button.blue_button_L:not([disabled]):visible[confirm_callback]`;
+
+export function findConfirmMaxOut(): JQuery<HTMLElement> {
+    return $(CONFIRM_MAX_OUT);
+}
+
+/** Whether the button is the one of "max out", which costs no more than the inventory. */
+export function isInMaxOutPopup(button: JQuery<HTMLElement>): boolean {
+    return button.closest('#girl_max_out_popup').length > 0;
+}
+
+export function readMaxOutAllCost(currency: 'soft_currency' | 'gems'): number {
+    return Number($(`${MAX_OUT_ALL_POPUP} .slot_${currency} .amount`).text().replace(/\D+/g, ""));
+}
+
+/** The "No" of the popup behind "max out all". */
+export function declineMaxOutAll(): void {
+    $(`${MAX_OUT_ALL_POPUP} button.blue_button_L:not([confirm_callback])`).first().trigger('click');
+}
+
+/** Only there while the experience tab is shown (measured). */
+export function findAwakenButton(): JQuery<HTMLElement> {
+    return $('#awaken:not([disabled])');
+}
+
+/** The confirm button of the awakening popup, also while the game keeps it disabled. */
+export function findConfirmAwakening(): JQuery<HTMLElement> {
+    return $('#awakening_popup button.awaken-btn:visible');
+}
+
+export function readAwakeningText(): string {
+    return $('#awakening_popup').text().replace(/\s+/g, ' ').trim();
+}
+
+export function closeAwakeningPopup(): void {
+    $('#awakening_popup').closest('.popup_wrapper').find('close, .close_cross').first().trigger('click');
+}
+
+/** The link to the quest of the next grade, there once the affection is full. */
+function findGradeQuestLink(): JQuery<HTMLElement> {
+    return $('.upgrade_girl');
+}
+
+export function isGradeQuestOffered(): boolean {
+    return findGradeQuestLink().length > 0;
+}
+
+export function readGradeQuestUrl(): string | undefined {
+    return findGradeQuestLink().attr('href');
 }
 
 const ENABLED_UPGRADE_BUTTON = 'button.blue_button_L:not([disabled])';

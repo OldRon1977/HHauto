@@ -144,6 +144,17 @@ export function readButtonPrice(button: JQuery<HTMLElement>): { amount: number, 
     };
 }
 
+/** The button that pays for a girl's grade at the end of its quest. */
+export function findGradeButton(): JQuery<HTMLElement> {
+    return $("#controls button.grade-complete-button:not([style*='display:none']):not([style*='display: none'])");
+}
+
+/** Null when the button shows no price. */
+export function readGradePrice(button: JQuery<HTMLElement>): number | null {
+    const text = $(".price", button)[0]?.innerText;
+    return text ? parsePrice(text) : null;
+}
+
 /** How many of the needed item the player has. */
 export function readItemCount(): number {
     return Number($("#controls .item span").text());

@@ -248,7 +248,7 @@ export async function waitForAjaxIdle(
  * server: the script read or clicked again before the answer.
  *
  * The one wait for "the click has been answered" (mechanics-catalogue.md,
- * section 2). `timeoutMs` exists for HaremGirl, whose budget the specs lower.
+ * section 2). `timeoutMs` exists for mechanics/gamePopup.ts, whose callers name theirs.
  */
 export async function waitForGameAnswer(timeoutMs: number = AJAX_IDLE_TIMEOUT_MS): Promise<boolean> {
     await sleep(150);

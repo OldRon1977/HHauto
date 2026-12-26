@@ -1,10 +1,6 @@
-// HaremGirl.ts -- Individual girl data: stats, upgrade costs, and affection/XP
-// management.
-//
-// Each girl in the harem has stats, levels, affection, and XP. This module
-// handles reading and managing individual girl data, calculating upgrade
-// costs, tracking affection and XP progress, and performing upgrades when
-// configured to do so.
+// HaremGirl.ts -- the run of the harem tools on the page of a girl, its message
+// there, and the menu with which the player starts it. What the run does with
+// the girl is in features/girlPage.
 //
 // Used by: TeamModule.ts and AutoLoopPageHandlers.ts
 //
@@ -12,17 +8,13 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper } from "../../game/HeroHelper";
 import { getTextForUI } from "../../Helper/LanguageHelper";
 import { NumberHelper } from "../../core/NumberHelper";
-import { parsePrice } from "../../game/PriceHelper";
 import { getStoredValue, setStoredValue, getStoredJSON } from "../../core/storage/storage";
 import { nowMs } from "../../core/clock";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
-import { waitForPopupButton, waitForPopupClosed } from "../../mechanics/gamePopup";
-import { waitFor } from "../../mechanics/waitFor";
-import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { clickTab, readAvailableScrolls } from "../../game/girlPage";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
-import { readGemsAmount, readGirlIdOnPage, readGirlOnPage } from "../../game/pageData";
+import { readGemsAmount, readGirlOnPage } from "../../game/pageData";
 import { displayHHPopUp, fillHHPopUp, maskHHPopUp } from "../../Utils/HHPopup";
 import { logHHAuto } from "../../core/log/log";
 import { HHStoredVarPrefixKey } from "../../config/HHStoredVars";
@@ -74,278 +66,6 @@ export class HaremGirl {
         return readGirlOnPage()!;
     }
 
-    static getMaxOutButton(haremItem:string){
-        return $('#girl-leveler-max-out-'+haremItem+':not([disabled])');
-    }
-
-    static getMaxOutAllButton(haremItem: string){
-        return $('#girl-leveler-max-out-all-levels-'+haremItem+':not([disabled])');
-    }
-
-    // The girl page loads the prices of a max-out popup by AJAX
-    // (get_girl_max_out_items) after its button is clicked. Measured on the
-    // test account with a delayed answer (#1915): after a fixed pause the
-    // script looked for the cash button of a payment popup that was still
-    // loading -- the popup then stayed open and the run stood still. Every
-    // step therefore waits for the game, bounded by GAME_DATA_TIMEOUT_MS.
-    static GAME_DATA_TIMEOUT_MS = AJAX_IDLE_TIMEOUT_MS;
-
-    /** AjaxTracker.waitForGameAnswer with this module's budget, which the
-     *  specs lower to keep the timeout paths fast. */
-    static waitForGameData(): Promise<boolean> {
-        return waitForGameAnswer(HaremGirl.GAME_DATA_TIMEOUT_MS);
-    }
-
-    static CONFIRM_MAX_OUT_SELECTOR = '#girl_max_out_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
-    static MAX_OUT_ALL_POPUP = '#girl_max_out_all_levels_popup';
-    static CONFIRM_MAX_OUT_ALL_CASH_SELECTOR = '#girl_max_out_all_levels_popup button.green_button_L:not([disabled]):visible[confirm_callback][currency="soft_currency"]';
-    static CONFIRM_MAX_OUT_ALL_GEMS_SELECTOR = '#girl_max_out_all_levels_popup button.blue_button_L:not([disabled]):visible[confirm_callback]';
-
-    static async confirmMaxOut(): Promise<boolean> {
-        const confirmMaxOutButton = await waitForPopupButton(HaremGirl.CONFIRM_MAX_OUT_SELECTOR, HaremGirl.GAME_DATA_TIMEOUT_MS);
-        if (!confirmMaxOutButton) {
-            logHHAuto('Confirm max out button not found');
-            return false;
-        }
-        confirmMaxOutButton.trigger('click');
-        // Measured: this popup stays open after the game has filled the
-        // affection, so the answer to the click is the signal, not the popup.
-        return HaremGirl.waitForGameData();
-    }
-
-    static maxOutButtonAndConfirm(haremItem:string, girl: KKHaremGirl): Promise<boolean> {
-        const maxOutButton = HaremGirl.getMaxOutButton(haremItem);
-        if (maxOutButton.length === 0) {
-            logHHAuto('Max out button for' + haremItem + ' for girl ' + girl.id_girl + ' not enabled');
-            return Promise.resolve(false);
-        }
-        logHHAuto('Max out ' + haremItem + ' for girl ' + girl.id_girl);
-        maxOutButton.trigger('click');
-        return HaremGirl.confirmMaxOut();
-    }
-
-    static getMaxOutPrice(): number {
-        return Number($('#girl_max_out_all_levels_popup .slot_soft_currency .amount').text().replace(/\D+/g, ""));
-    }
-
-    static getMaxOutGems(): number {
-        return Number($('#girl_max_out_all_levels_popup .slot_gems .amount').text().replace(/\D+/g, ""));
-    }
-
-    /**
-     * Clicks "max out all" and pays in the popup that opens: cash for
-     * affection, gems for experience. Resolves with the price, or -1 when the
-     * popup or its button never appeared -- the caller must not go on as if
-     * it had been paid.
-     */
-    static async maxOutAllButtonAndConfirm(haremItem:string, girl: KKHaremGirl): Promise<number> {
-        const maxOutButton = HaremGirl.getMaxOutAllButton(haremItem);
-        if (maxOutButton.length === 0) {
-            logHHAuto(`Max out all button for ${haremItem} for girl ${girl.name} (${girl.id_girl}) not enabled`);
-            return -1;
-        }
-        let selector: string;
-        let readCost: () => number;
-        if (haremItem === HaremGirl.EXPERIENCE_TYPE) {
-            // Measured: with an awakening still ahead the button opens the
-            // all-levels popup (books and gems, up to 750); past the last
-            // awakening it opens the single max-out popup (books only).
-            selector = HaremGirl.CONFIRM_MAX_OUT_ALL_GEMS_SELECTOR + ', ' + HaremGirl.CONFIRM_MAX_OUT_SELECTOR;
-            readCost = HaremGirl.getMaxOutGems;
-        } else if (haremItem === HaremGirl.AFFECTION_TYPE) {
-            selector = HaremGirl.CONFIRM_MAX_OUT_ALL_CASH_SELECTOR;
-            readCost = HaremGirl.getMaxOutPrice;
-        } else {
-            logHHAuto(`Max out all confirm path not implemented for haremItem '${haremItem}'`);
-            return -1;
-        }
-
-        maxOutButton.trigger('click');
-        const confirmButton = await waitForPopupButton(selector, HaremGirl.GAME_DATA_TIMEOUT_MS);
-        if (!confirmButton) {
-            logHHAuto(`Max out all ${haremItem} for girl ${girl.name} (${girl.id_girl}): payment button did not appear`);
-            return -1;
-        }
-        if (confirmButton.closest('#girl_max_out_popup').length > 0) {
-            logHHAuto(`Max out ${haremItem} (books only, no awakening left) for girl ${girl.name} (${girl.id_girl})`);
-            await sleep(randomInterval(300, 600));
-            confirmButton.first().trigger('click');
-            await HaremGirl.waitForGameData();
-            return 0;
-        }
-        const cost = readCost();
-        if (haremItem === HaremGirl.AFFECTION_TYPE && cost > HeroHelper.getMoney()) {
-            // Measured: the cash button stays enabled when the money falls
-            // short, so the price is compared here and the popup closed.
-            logHHAuto(`Max out all ${haremItem} for girl ${girl.name} (${girl.id_girl}) costs ${cost}, more than the money (${HeroHelper.getMoney()})`);
-            $(HaremGirl.MAX_OUT_ALL_POPUP + ' button.blue_button_L:not([confirm_callback])').first().trigger('click');
-            return -1;
-        }
-        logHHAuto(`Max out all ${haremItem} (for ${cost}${haremItem === HaremGirl.EXPERIENCE_TYPE ? ' gems' : ''}) for girl ${girl.name} (${girl.id_girl})`);
-        await sleep(randomInterval(300, 600));
-        confirmButton.trigger('click');
-        if (haremItem === HaremGirl.AFFECTION_TYPE) {
-            // Measured: the popup closes with the answer, then the game opens
-            // the girl's quest.
-            if (!(await waitForPopupClosed(HaremGirl.MAX_OUT_ALL_POPUP, HaremGirl.GAME_DATA_TIMEOUT_MS))) return -1;
-        } else {
-            // Without enough gems the game asks once more.
-            await HaremGirl.waitForGameData();
-            const noGems = $(HaremGirl.CONFIRM_MAX_OUT_SELECTOR);
-            if (noGems.length > 0) {
-                noGems.trigger('click');
-                await HaremGirl.waitForGameData();
-            }
-        }
-        return cost;
-    }
-
-    static confirmAwake(){
-        const confAwakButton = $('#awakening_popup button.awaken-btn:not([disabled]):visible');
-        if(confAwakButton.length > 0) {
-            confAwakButton.trigger('click'); // Page will be refreshed
-            return true;
-        } else {
-            logHHAuto('Confirmation awake button is not enabled');
-            endHaremToolRun();
-            // TODO Do not clear in list mode
-            return false;
-        }
-    }
-    
-    /** Clicks #awaken when it is there and the gems suffice. */
-    static startAwakening(girl: KKHaremGirl): boolean {
-        const numberOfGem = readGemsAmount()?.[girl.element]?.amount ?? 0;
-        const canXpGirl = numberOfGem >= girl.awakening_costs;
-        const awakButton = $('#awaken:not([disabled])');
-        if(awakButton.length > 0 && canXpGirl) {
-            logHHAuto('Awake for girl ' + girl.id_girl);
-            awakButton.trigger('click');
-            return true;
-        } else {
-            // Measured: #awaken exists only while the experience tab is shown.
-            logHHAuto('Awake button for girl ' + girl.id_girl + (awakButton.length === 0 ? ' not found or not enabled' : ' shown, not enough gems') + ' (' + numberOfGem + '/' + girl.awakening_costs + ')');
-            return false;
-        }
-    }
-
-    static awakGirl(girl: KKHaremGirl) {
-        if (!HaremGirl.startAwakening(girl)) return false;
-        setTimeout(HaremGirl.confirmAwake, randomInterval(500,1000)); // Page will be refreshed if done
-        return true;
-    };
-
-    /**
-     * awakGirl for a run that goes on when the girl cannot be awakened.
-     * Measured: the popup is there within milliseconds, and the game may keep
-     * its button disabled ("You need 19 more Girls on level 350 ..."); the
-     * popup is then closed and false returned. True when confirmed -- the
-     * game reloads the page.
-     */
-    static async awakGirlAndWait(girl: KKHaremGirl): Promise<boolean> {
-        if (!HaremGirl.startAwakening(girl)) return false;
-        const popup = await waitFor(() => {
-            const button = $('#awakening_popup button.awaken-btn:visible');
-            return button.length > 0 ? button : null;
-        }, HaremGirl.GAME_DATA_TIMEOUT_MS);
-        if (!popup) {
-            logHHAuto(`Awakening popup for girl ${girl.name} (${girl.id_girl}) did not appear`);
-            return false;
-        }
-        if (popup.is('[disabled]')) {
-            logHHAuto(`Awakening of girl ${girl.name} (${girl.id_girl}) refused by the game: ${$('#awakening_popup').text().replace(/\s+/g, ' ').trim().slice(0, 160)}`);
-            $('#awakening_popup').closest('.popup_wrapper').find('close, .close_cross').first().trigger('click');
-            return false;
-        }
-        popup.first().trigger('click');
-        await HaremGirl.waitForGameData();
-        return true;
-    }
-    
-    static goToGirlQuest(girl: KKHaremGirl, retry=0) {
-        const canGiftGirl = girl.nb_grades > girl.graded;
-        const upgradeQuest = $('.upgrade_girl').attr('href');
-        if(canGiftGirl && upgradeQuest && upgradeQuest.indexOf('/quest/')>=0) {
-            logHHAuto('Upgrade for girl ' + girl.id_girl + ' quest:' + upgradeQuest);
-            gotoPage(upgradeQuest);
-            return true;
-        } else {
-            logHHAuto('Can\'t upgrade girl ' + girl.id_girl + ': grade (' + girl.graded +'/'+ girl.nb_grades + '), quest :' + upgradeQuest);
-            if(!upgradeQuest && retry<2) {
-                logHHAuto('Can be loading time, retry in 1s');
-                setTimeout(() => {
-                    HaremGirl.goToGirlQuest(girl, retry + 1);
-                }, randomInterval(1000,1500));
-            }
-            return false;
-        }
-    };
-
-    static payGirlQuest(): boolean {
-        var proceedButtonMatch = $("#controls button.grade-complete-button:not([style*='display:none']):not([style*='display: none'])");
-        if (proceedButtonMatch.length > 0) {
-            var proceedButtonCost = $(".price", proceedButtonMatch);
-            if (proceedButtonCost.length === 0 || !proceedButtonCost[0].innerText) {
-                logHHAuto("ERROR No price node on grade-complete button, stopping.");
-                endHaremToolRun();
-                return false;
-            }
-            var proceedCost = parsePrice(proceedButtonCost[0].innerText);
-            var moneyCurrent = HeroHelper.getMoney();
-            markToolAction();
-            
-            console.log("Debug girl Quest MONEY for : "+proceedCost);
-            if(proceedCost <= moneyCurrent)
-            {
-                // We have money.
-                logHHAuto("Spending "+proceedCost+" Money to proceed.");
-                setTimeout(function () {
-                    proceedButtonMatch.trigger('click');
-                },randomInterval(500,800));
-                return true;
-            }
-            else
-            {
-                logHHAuto("Need "+proceedCost+" Money to proceed.");
-                if (toolAction.read() === HaremGirl.LEVEL_UP_TYPE) {
-                    // Level-up team: this grade waits, her levels and the
-                    // other girls do not.
-                    HaremGirl.blockLevelUpGrades(Number(readGirlIdOnPage()));
-                    gotoPage('/girl/' + readGirlIdOnPage(), { resource: HaremGirl.EXPERIENCE_TYPE }, randomInterval(1500, 2500));
-                    return true;
-                }
-                endHaremToolRun();
-                return false;
-            }
-        } else {
-            const haremGirlPayLast = toolPaysLastGrade.read() === true;
-            if (haremGirlPayLast) {
-                // back
-                gotoPage('/girl/' + readGirlIdOnPage(), { resource: 'affection' }, randomInterval(1500, 2500));
-                return true;
-            } else {
-                logHHAuto("ERROR No pay button found stopping.");
-                endHaremToolRun();
-                return false;
-            }
-        }
-    }
-
-    /** Level-up team: no more trips to this girl's quest. */
-    static blockLevelUpGrades(girlId: number): void {
-        const team = toolTeam.read();
-        if (!team) return;
-        team.levelUpTrips = { ...(team.levelUpTrips ?? {}), ['' + girlId]: Number.MAX_SAFE_INTEGER };
-        toolTeam.write(team);
-    }
-
-    static async maxOutAndAwake(haremItem:string, selectedGirl: KKHaremGirl){
-        await HaremGirl.maxOutButtonAndConfirm(haremItem, selectedGirl);
-        setTimeout(function() {
-            HaremGirl.awakGirl(selectedGirl);
-        }, randomInterval(1500,2500));
-    }
-    
     static async giveHaremGirlItem(haremItem:string){
         const selectedGirl = HaremGirl.getCurrentGirl();
         await girlPage.openTab(haremItem);
@@ -360,12 +80,12 @@ export class HaremGirl {
             markToolAction();
 
             if((Number(selectedGirl.level) + 50) >= Number(userHaremGirlLimit)) {
-                await HaremGirl.maxOutButtonAndConfirm(haremItem, selectedGirl);
+                await girlPage.maxOut(haremItem, selectedGirl);
                 HaremGirl.HaremClearGirlPopup();
             }
             else {
                 setTimeout(function() {
-                    HaremGirl.maxOutAndAwake(haremItem, selectedGirl);
+                    girlPage.raiseToNextAwakening(haremItem, selectedGirl);
                 }, randomInterval(500,1000));
             }
         } else{
@@ -376,60 +96,6 @@ export class HaremGirl {
         }
     }
 
-    static async fillAllAffection() {
-        const haremItem = HaremGirl.AFFECTION_TYPE;
-        const selectedGirl: KKHaremGirl = HaremGirl.getCurrentGirl();
-        await girlPage.openTab(haremItem);
-        const haremGirlPayLast = toolPaysLastGrade.read() === true;
-        const canGiftGirl = selectedGirl.nb_grades > selectedGirl.graded;
-        const lastGirlGrad = selectedGirl.nb_grades <= (selectedGirl.graded+1);
-        const maxOutAllButton = HaremGirl.getMaxOutAllButton(haremItem);
-
-        if(canGiftGirl) {
-
-            if (haremGirlPayLast && maxOutAllButton.length > 0) {
-                // Paying takes the game to the girl's quest by itself.
-                if ((await HaremGirl.maxOutAllButtonAndConfirm(haremItem, selectedGirl)) >= 0) return true;
-                // Not paid: the gifts she can take from the inventory are
-                // still worth giving, one grade at a time.
-            }
-            // A filled bar: the grade's quest is there to be paid. Also the
-            // way on when Max out found nothing to confirm (measured: a full
-            // bar with the quest link, Max out did not answer).
-            const filled = HaremGirl.getMaxOutButton(haremItem).length > 0
-                && await HaremGirl.maxOutButtonAndConfirm(haremItem, selectedGirl);
-            if (filled || $('.upgrade_girl').length > 0) {
-                if (!lastGirlGrad || haremGirlPayLast) {
-                    setTimeout(function () {
-                        HaremGirl.goToGirlQuest(selectedGirl);
-                    }, randomInterval(1500, 2000));
-                    return true;
-                } else {
-                    logHHAuto("Girl grade reach, keep last to buy manually");
-                }
-            } else {
-                logHHAuto(`No affection to give and no grade to pay for girl ${selectedGirl.name} (${selectedGirl.id_girl})`);
-            }
-        } else{
-            logHHAuto("Girl grade is already maxed out");
-        }
-        return false;
-    }
-
-    static async fillAllExperience() {
-        const haremItem = HaremGirl.EXPERIENCE_TYPE;
-        const selectedGirl: KKHaremGirl = HaremGirl.getCurrentGirl();
-        await girlPage.openTab(haremItem);
-        const maxOutAllButton = HaremGirl.getMaxOutAllButton(haremItem);
-
-        if (maxOutAllButton.length > 0) {
-            return (await HaremGirl.maxOutAllButtonAndConfirm(haremItem, selectedGirl)) >= 0;
-        } else{
-            logHHAuto("Girl level is already maxed out");
-        }
-        return false;
-    }
-    
     static addGirlMenu(){
         const girlMenuButtonId = 'girlMenu';
         if($('#'+girlMenuButtonId).length > 0) return;
@@ -494,7 +160,7 @@ export class HaremGirl {
                     toolGoesToEnd.write(true);
                     markToolAction();
                     if (payLast) toolPaysLastGrade.write(true);
-                    setTimeout(HaremGirl.fillAllAffection, randomInterval(500,800));
+                    setTimeout(girlPage.fillAffection, randomInterval(500,800));
                 }
                 $('#'+menuIDMaxGifts+'Button').on("click",  () => {
                     fillGirlGifts(false);
@@ -564,16 +230,6 @@ export class HaremGirl {
         });
     }
 
-    static canGiftGirl(): boolean {
-        try {
-            const girl = HaremGirl.getCurrentGirl();
-            return girl.nb_grades > girl.graded && HaremGirl.getMaxOutButton(HaremGirl.AFFECTION_TYPE).length > 0;
-        } catch {
-            logHHAuto("ERROR can't compute canGiftGirl");
-            return false;
-        }
-    }
-
     static canAwakeGirl(): boolean {
         try {
             const girl = HaremGirl.getCurrentGirl();
@@ -641,18 +297,18 @@ export class HaremGirl {
                     await girlPage.openTab(haremItem);
                     HaremGirl.HaremDisplayGirlPopup(haremItem, girl.name + ' ' + girl.Xp.cur + "xp, level " + girl.level + "/" + haremGirlLimit, (1) * 5, haremGirlSpent);
                     if ((Number(girl.level) + 50) >= Number(haremGirlLimit)) {
-                        await HaremGirl.maxOutButtonAndConfirm(haremItem, girl);
+                        await girlPage.maxOut(haremItem, girl);
                         HaremGirl.HaremClearGirlPopup();
 
                         endHaremToolRun();
                     }
                     else
-                        HaremGirl.maxOutAndAwake(haremItem, girl);
+                        girlPage.raiseToNextAwakening(haremItem, girl);
                 } else if (haremItem === HaremGirl.AFFECTION_TYPE && girl.nb_grades > girl.graded) {
-                    // fillAllAffection opens the tab and waits for the inventory
+                    // fillAffection opens the tab and waits for the inventory
                     // before it decides; the max-out button is not read here.
                     HaremGirl.HaremDisplayGirlPopup(haremItem, girl.name + ' ' + girl.graded + "/" + girl.nb_grades + "star", 2, haremGirlSpent);
-                    if (!(await HaremGirl.fillAllAffection())) {
+                    if (!(await girlPage.fillAffection())) {
                         logHHAuto("No more quest");
                         // No more quest
                         HaremGirl.HaremClearGirlPopup();
@@ -690,13 +346,13 @@ export class HaremGirl {
                 if (haremGirlEnd && haremItem === HaremGirl.AFFECTION_TYPE) {
                     if (Number(girl.graded) === Number(girl.nb_grades) && nextGirlId < 0) girlListProgress += lastGirlListProgress;
                     HaremGirl.HaremDisplayGirlPopup(haremItem, girl.name + ' ' + girl.graded + "/" + girl.nb_grades + "star : Girl " + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
-                    if (await HaremGirl.fillAllAffection()) {
+                    if (await girlPage.fillAffection()) {
                         logHHAuto("Going to girl quest");
                         return true;
                     }
                 } else if (haremGirlEnd && haremItem === HaremGirl.EXPERIENCE_TYPE ) {
                     HaremGirl.HaremDisplayGirlPopup(haremItem, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
-                    await HaremGirl.fillAllExperience();
+                    await girlPage.raiseAllLevels();
 
                 } else if (haremItem === HaremGirl.SKILLS_TYPE) {
                     HaremGirl.HaremDisplayGirlPopup(haremItem, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
@@ -708,11 +364,11 @@ export class HaremGirl {
                     await sleep(randomInterval(400, 700));
                 } else {
                     await girlPage.openTab(haremItem);
-                    const canMaxOut = HaremGirl.getMaxOutButton(haremItem).length > 0;
+                    const canMaxOut = girlPage.canMaxOut(haremItem);
                     if (nextGirlId < 0) girlListProgress += lastGirlListProgress;
                     if (canMaxOut) {
                         HaremGirl.HaremDisplayGirlPopup(haremItem, getTextForUI("giveMaxingOut", "elementText") + ' ' + girl.name + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
-                        await HaremGirl.maxOutButtonAndConfirm(haremItem, girl);
+                        await girlPage.maxOut(haremItem, girl);
                     } else {
                         logHHAuto("Max out button not clickable or not found");
                         HaremGirl.HaremDisplayGirlPopup(haremItem, girl.name + ' ' + getTextForUI("giveMaxedOut", "elementText") + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
@@ -765,7 +421,7 @@ export class HaremGirl {
                         trips['' + girl.id_girl] = tripsSoFar + 1;
                         toolTeam.write({ ...team, levelUpTrips: trips });
                         HaremGirl.HaremDisplayGirlPopup(HaremGirl.AFFECTION_TYPE, girl.name + ' ' + girl.graded + '/' + girl.nb_grades + ' : ' + girlListProgress, (remainingGirls + 1) * 5, haremGirlSpent);
-                        if (await HaremGirl.fillAllAffection()) {
+                        if (await girlPage.fillAffection()) {
                             logHHAuto(`Level-up team: ${girl.name} (${girl.id_girl}) on to her next grade`);
                             return true;
                         }
@@ -776,9 +432,9 @@ export class HaremGirl {
                     // The awakening reloads the page, which runs this again.
                     if (Number(girl.level) >= Number(girl.level_cap) && Number(girl.level) < 750) {
                         await girlPage.openTab(HaremGirl.EXPERIENCE_TYPE);
-                        if (await HaremGirl.awakGirlAndWait(girl)) return true;
+                        if (await girlPage.awakenAndWait(girl)) return true;
                     }
-                    await HaremGirl.fillAllExperience();
+                    await girlPage.raiseAllLevels();
                     await sleep(randomInterval(400, 700));
                 }
 

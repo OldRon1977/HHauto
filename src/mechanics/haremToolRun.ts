@@ -10,7 +10,8 @@
 //
 // Used by: Module/harem/HaremGirl.ts,
 //          Module/TeamModule.ts, Service/WorkPause.ts,
-//          Service/AutoLoopPageHandlers.ts, features/haremList
+//          Service/AutoLoopPageHandlers.ts, features/haremList,
+//          features/girlPage
 import { logHHAuto } from "../core/log/log";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
 import { lastAction } from "../core/scheduler/lastAction";
