@@ -122,6 +122,17 @@ Files: `feature.ts`, `state.ts`, `ui.ts`
 | --- | --- |
 | `Setting_hideOwnedGirls` | setting |
 
+## heroStats
+
+Buys stat points for the hero with the money above the reserve.
+
+Files: `act.ts`, `decide.ts`, `feature.ts`, `state.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_autoStatsSwitch` | setting |
+| `Setting_autoStats` | setting |
+
 ## kinkyCumpetition
 
 Keeps track of the end of the Kinky Cumpetition and whether its girls are won.

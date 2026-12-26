@@ -101,11 +101,6 @@ defineState({
     key: SK.autoSalaryMinSalary, kind: "setting", type: numberType, default: 20000,
     menu: { hasThousandsSeparators: true, onNewValue: () => clearTimer('nextSalaryTime') },
 });
-defineState({
-    key: SK.autoStats, kind: "setting", type: numberType, default: 500000000,
-    menu: { hasThousandsSeparators: true },
-});
-defineState({ key: SK.autoStatsSwitch, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });

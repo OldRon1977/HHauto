@@ -16,6 +16,7 @@ import '../../../src/features/contest/state';
 import '../../../src/features/dailyGoals/state';
 import '../../../src/features/doublePenetration/state';
 import '../../../src/features/eventMarks/state';
+import '../../../src/features/heroStats/state';
 import '../../../src/features/labyrinth/state';
 import '../../../src/features/league/state';
 import '../../../src/features/livelyScene/state';

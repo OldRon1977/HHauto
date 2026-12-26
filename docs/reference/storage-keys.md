@@ -195,8 +195,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `autoSalary` | `Setting_autoSalary` | `Storage()` | `Setting` | collect salaries automatically |
 | `autoSalaryMinSalary` | `Setting_autoSalaryMinSalary` | `Storage()` | `Setting` | the minimum salary |
-| `autoStats` | `Setting_autoStats` | `Storage()` | `Setting` | auto stats |
-| `autoStatsSwitch` | `Setting_autoStatsSwitch` | `Storage()` | `Setting` | the stats switch |
 | `showHaremAvatarMissingGirls` | `Setting_showHaremAvatarMissingGirls` | `Storage()` | `Setting` | show missing girls |
 | `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
 | `showHaremSkillsButtons` | `Setting_showHaremSkillsButtons` | `Storage()` | `Setting` | skill buttons |

@@ -24,7 +24,7 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
-import { doStatUpgrades } from "../Helper/HeroActions";
+import { heroStats } from "../features/heroStats/feature";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { readJQuery, readNutakuData } from "../game/pageData";
@@ -700,10 +700,7 @@ function start() {
     if (getBurst())
     {
         market.onActiveStart();
-        if ( getStoredValue(HHStoredVarPrefixKey+SK.autoStatsSwitch) ==="true" )
-        {
-            doStatUpgrades();
-        }
+        heroStats.onActiveStart();
     }
 
     if (readNutakuData() && window.top)

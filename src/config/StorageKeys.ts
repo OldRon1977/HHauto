@@ -63,8 +63,6 @@ export const SK = {
     // Harem / Salary
     autoSalary: "Setting_autoSalary",
     autoSalaryMinSalary: "Setting_autoSalaryMinSalary",
-    autoStats: "Setting_autoStats",
-    autoStatsSwitch: "Setting_autoStatsSwitch",
     showHaremAvatarMissingGirls: "Setting_showHaremAvatarMissingGirls",
     showHaremTools: "Setting_showHaremTools",
     showHaremSkillsButtons: "Setting_showHaremSkillsButtons",
