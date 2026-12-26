@@ -247,11 +247,6 @@ defineState({ key: TK.girlGearUpgradeQueue, kind: "persistent", type: listOfUnkn
 // lets the marks reappear on the upgrade page, which is a different page and
 // where the material is actually picked.
 defineState({ key: TK.gearKeepKeys, kind: "setting", type: stringListType, default: [], storage: "localStorage" });
-// What the sell dialog on the market remembers for the next visit: the
-// amount to load, the amount to sell and the locks (Shop.pure.ts,
-// SellMenuPrefs). A user decision like gearKeepKeys, hence localStorage and
-// HHType Setting: it survives "clear temp storage" and is in the export.
-defineState({ key: TK.menuSellPrefs, kind: "setting", type: objectType, default: {}, storage: "localStorage" });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the

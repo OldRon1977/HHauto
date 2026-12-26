@@ -182,7 +182,7 @@ Stored values: none
 
 Visits the market and buys boosters, gifts and books there.
 
-Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`, `visit.ts`
+Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `sellLocks.ts`, `sellPresets.ts`, `sellTable.ts`, `state.ts`, `ui.ts`, `visit.ts`
 
 | Stored value | Kind |
 | --- | --- |
@@ -195,6 +195,7 @@ Files: `act.ts`, `buyList.ts`, `decide.ts`, `feature.ts`, `state.ts`, `ui.ts`, `
 | `Setting_autoExpW` | setting |
 | `Setting_autoExp` | setting |
 | `Setting_maxExp` | setting |
+| `Temp_menuSellPrefs` | setting |
 | `Temp_haveAff` | cache |
 | `Temp_haveExp` | cache |
 | `Temp_charLevel` | cache |

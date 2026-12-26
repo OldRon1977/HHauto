@@ -1,4 +1,4 @@
-// Shop.pure.ts -- The presets of the sell dialog (#1948).
+// sellPresets.ts -- The presets of the sell dialog (#1948).
 //
 // What the player set in the sell dialog is kept for the next visit: the
 // amount of inventory to load, the amount to sell, and the locks.
@@ -10,7 +10,9 @@
 // item stores an exception for that item's id_member_armor, which wins over
 // the rules in both directions.
 
-export type SellMenuPrefs = {
+import { sellPresets } from "./state";
+
+export type SellPresets = {
     /** "all" or a whole number, exactly as the player typed it. */
     maxItems: string;
     sellNumber: number;
@@ -31,8 +33,8 @@ export function parseSellMaxItems(raw: string): number | null {
     return null;
 }
 
-/** Whatever the store holds, turned into a complete SellMenuPrefs. */
-export function readSellMenuPrefs(stored: unknown): SellMenuPrefs {
+/** Whatever the store holds, turned into complete SellPresets. */
+export function toSellPresets(stored: unknown): SellPresets {
     const o = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored as Record<string, unknown> : {};
     const maxItems = typeof o.maxItems === 'string' && parseSellMaxItems(o.maxItems) !== null ? o.maxItems.trim() : 'all';
     const sellNumber = typeof o.sellNumber === 'number' && Number.isInteger(o.sellNumber) && o.sellNumber >= 0 ? o.sellNumber : 0;
@@ -55,7 +57,7 @@ export function ruleKeyFromCellFilter(filter: string): string | null {
 
 /**
  * The rule key of an inventory slot, from its data-d. Read with the same
- * substrings the table counts with (Shop.menuSellListItems), so a slot is
+ * substrings the table counts with (drawSellTable, sellTable.ts), so a slot is
  * locked by exactly the cell it is counted in. Mythics have their own row.
  */
 export function ruleKeyFromSlotData(dataD: string): string | null {
@@ -81,7 +83,7 @@ export function setLockRules(rules: string[], keys: string[], lock: boolean): st
 }
 
 /** Whether a slot is locked: its own exception first, then the rule of its cell. */
-export function isSlotLocked(prefs: SellMenuPrefs, ruleKey: string | null, id: string | null): boolean {
+export function isSlotLocked(prefs: SellPresets, ruleKey: string | null, id: string | null): boolean {
     if (id !== null && Object.prototype.hasOwnProperty.call(prefs.lockOverrides, id)) {
         return prefs.lockOverrides[id];
     }
@@ -93,7 +95,7 @@ export function isSlotLocked(prefs: SellMenuPrefs, ruleKey: string | null, id: s
  * exception that only repeats its cell's rule is dropped, so the list holds
  * the items that really differ from their cell.
  */
-export function setLockOverride(prefs: SellMenuPrefs, ruleKey: string | null, id: string, locked: boolean): Record<string, boolean> {
+export function setLockOverride(prefs: SellPresets, ruleKey: string | null, id: string, locked: boolean): Record<string, boolean> {
     const next = { ...prefs.lockOverrides };
     const byRule = ruleKey !== null && prefs.lockRules.includes(ruleKey);
     if (locked === byRule) delete next[id]; else next[id] = locked;
@@ -108,4 +110,12 @@ export function pruneLockOverrides(overrides: Record<string, boolean>, presentId
         if (present.has(id)) next[id] = v;
     }
     return next;
+}
+
+export function readSellPresets(): SellPresets {
+    return toSellPresets(sellPresets.read());
+}
+
+export function storeSellPresets(presets: SellPresets): void {
+    sellPresets.write(presets);
 }

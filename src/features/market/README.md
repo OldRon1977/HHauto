@@ -5,18 +5,21 @@ books for money.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the settings, the owned affection and experience, the level at the last visit |
+| `state.ts` | the settings, the presets of the sell dialog, the owned affection and experience, the level at the last visit |
 | `buyList.ts` | the syntax of "Boosters to buy", its check in the menu and its migration |
 | `visit.ts` | when the script goes to the market and what it stores there |
 | `decide.ts` | the choice of the next purchase |
 | `act.ts` | the purchase and what is stored after it |
+| `sellPresets.ts` | the amounts and locks of the sell dialog: reading, storing, the rules |
+| `sellLocks.ts` | the locks on the inventory slots, Lock, Mask, the sellable slots |
+| `sellTable.ts` | the table of the sell dialog and what a click in it does |
 | `ui.ts` | the two rows of the status panel |
 | `feature.ts` | the manifest |
 
 The offer of the shop and the owned boosters are in
 `mechanics/boosterInventory.ts`, the readers of the page in
-`game/marketPage.ts`, the requests in `game/market.ts`. The sell tools are
-still in `Module/Shop.ts`.
+`game/marketPage.ts`, the requests in `game/market.ts`. The sell dialog, the
+loading of the inventory for it and the sale are in `Module/Shop.ts`.
 
 ## Rules
 
@@ -49,3 +52,11 @@ Purchases:
   money reserve of the books, buying one gift that of the gifts.
 - The level at the last visit set to 0 asks for a new visit: without a stored
   offer, after an error, and when buying a whole shelf leaves it empty.
+
+Locks of the sell dialog:
+
+- A rule per table cell (stat or mythics, slot type, rarity), so pieces loaded
+  later are locked too. Mythic pieces follow the cell of the mythic row.
+- The Lock button stores an exception per piece, which wins over the rule.
+- A click on a cell, row or column header decides for all loaded pieces in it
+  and drops their exceptions.

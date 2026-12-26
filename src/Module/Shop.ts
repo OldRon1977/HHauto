@@ -1,15 +1,14 @@
 // Shop.ts -- The manual sell tools of the market page.
 //
-// Draws the sell menu and its filters on the page (moduleShopActions). The
-// visit of the market and the buying live in features/market.
+// Draws the sell dialog on the page (moduleShopActions), loads the inventory
+// for it and runs the sale. The visit of the market, the buying, and the locks,
+// presets and table of the dialog are in features/market.
 //
 // Used by: Service/AutoLoopPageHandlers.ts
 //
-import { POWER_CALC_IMAGES } from "../core/images";
-import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getStoredJSON, setStoredValue } from "../core/storage/storage";
+import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "../game/ajax";
@@ -20,90 +19,16 @@ import { safeJsonParse } from "../core/json";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { TK } from "../config/StorageKeys";
-import {
-    armorIdFromSlotData, isSlotLocked, parseSellMaxItems, pruneLockOverrides, readSellMenuPrefs,
-    ruleKeyFromCellFilter, ruleKeyFromSlotData, SellMenuPrefs, setLockOverride, setLockRules,
-} from "./Shop.pure";
+import { findArmorSlots } from "../game/marketPage";
+import { applyStoredLocks, findSellableSlots, toggleLockedVisibility, toggleSelectedLock } from "../features/market/sellLocks";
+import { armorIdFromSlotData, parseSellMaxItems, pruneLockOverrides, readSellPresets, storeSellPresets } from "../features/market/sellPresets";
+import { drawSellTable } from "../features/market/sellTable";
 
 // The data-d of an armor slot; only the fields this module reads. The carac fields are addressed by a name built at runtime ('carac' + class),
 // hence the open index signature next to the two fixed fields.
 type ArmorSlotData = { id_equip: string; subtype: number } & Record<string, unknown>;
 
-// Slot counts of the sell menu, keyed carac -> type -> rarity -> lock status.
-type ItemLockCounts = Record<string, number>;
-type ItemRarityCounts = Record<string, ItemLockCounts>;
-type ItemTypeCounts = Record<number, ItemRarityCounts>;
-type ItemCaracCounts = Record<string | number, ItemTypeCounts>;
-
 export class Shop {
-
-    /**
-     * Build a jQuery selector for armor inventory slots matching the given
-     * carac/type/rarity/lock filter. A pure string builder, so it can be
-     * unit-tested. "*" means
-     * "any" for carac/type/rarity; inLockedValue true/"locked" selects locked
-     * slots, anything else selects unlocked.
-     *
-     * `name_add` and `subtype` are numbers in data-d and are always followed
-     * by a comma (measured 2026-09-11 on all 65 armour slots of an
-     * inventory). Quoting them, as this did before, matched nothing; leaving
-     * the comma off lets "name_add":1 match 10 to 16 as well.
-     */
-    private static buildSlotFilter(inCaracsValue: string, inTypeValue: string, inRarityValue: string, inLockedValue: string | boolean): string
-    {
-        let filter='#player-inventory.armor .slot:not(.empty)';
-        if (inCaracsValue === "mythic")
-        {
-            // The mythic row of the table is not a stat: mythics are counted
-            // there by their rarity, so they are selected by it as well.
-            filter+='[data-d*=\'"rarity":"mythic"\']';
-        }
-        else if (inCaracsValue !== "*" )
-        {
-            filter+='[data-d*=\'"name_add":'+inCaracsValue+',\']';
-        }
-        if (inTypeValue !== "*" )
-        {
-            filter+='[data-d*=\'"subtype":'+inTypeValue+',\']';
-        }
-        if (inRarityValue !== "*" )
-        {
-            filter+='[data-d*=\'"rarity":"'+inRarityValue+'"\']';
-        }
-        if (inLockedValue === "locked" || inLockedValue === true)
-        {
-            filter+='[menuSellLocked]';
-        }
-        else
-        {
-            filter+=':not([menuSellLocked])';
-        }
-        return filter;
-    }
-
-    /**
-     * Build a jQuery selector for the sell-menu table cells matching the given
-     * carac/type/rarity filter. A pure string builder, so it can be
-     * unit-tested. "*" means "any".
-     */
-    private static buildCellsFilter(inCaracsValue: string, inTypeValue: string, inRarityValue: string): string
-    {
-        let filter='table.tItems [menuSellFilter*="';
-        if (inCaracsValue !== "*" )
-        {
-            filter+='c:'+inCaracsValue+';';
-        }
-        if (inTypeValue !== "*" )
-        {
-            filter+='t:'+inTypeValue+';';
-        }
-        if (inRarityValue !== "*" )
-        {
-            filter+='r:'+inRarityValue;
-        }
-        filter+='"]';
-        return filter;
-    }
 
     /**
      * Items the amount to load is compared with. The market sends every
@@ -168,52 +93,9 @@ export class Shop {
 
     static moduleShopActions()
     {
-        const itemsQuery = '#player-inventory.armor .slot:not(.empty):not([menuSellLocked]):not(.mythic)';
-        const armorSlots = '#player-inventory.armor .slot:not(.empty)';
-        const loadPrefs = (): SellMenuPrefs => readSellMenuPrefs(getStoredJSON(HHStoredVarPrefixKey+TK.menuSellPrefs, {}));
-        const savePrefs = (prefs: SellMenuPrefs) => setStoredValue(HHStoredVarPrefixKey+TK.menuSellPrefs, JSON.stringify(prefs));
+        const drawTable = () => drawSellTable((id) => getTextForUI(id, "elementText"));
         appendMenuSell();
 
-        function setSlotLock(slot: HTMLElement, lock: boolean)
-        {
-            const isLocked = slot.hasAttribute("menuSellLocked");
-            if (lock && !isLocked)
-            {
-                slot.setAttribute("menuSellLocked", "");
-                $(slot).prepend('<img class="menuSellLocked" style="position:absolute;width:32px;height:32px" src="' + POWER_CALC_IMAGES.minus + '">');
-            }
-            else if (!lock && isLocked)
-            {
-                slot.removeAttribute("menuSellLocked");
-                slot.querySelector("img.menuSellLocked")?.remove();
-            }
-        }
-
-        /**
-         * Lock every loaded slot the stored rules and exceptions lock, and
-         * unlock the others. Runs whenever slots may have appeared: on the
-         * page, after each inventory page the market loads, after a change.
-         */
-        function applyStoredLocks()
-        {
-            const prefs = loadPrefs();
-            $(armorSlots).each(function(){
-                const d = this.getAttribute('data-d') || '';
-                setSlotLock(this, isSlotLocked(prefs, ruleKeyFromSlotData(d), armorIdFromSlotData(d)));
-            });
-        }
-
-        /** The data cells a table cell, row or column header covers, as rule keys. */
-        function coveredRuleKeys(c: string, t: string, r: string): string[]
-        {
-            const keys: string[] = [];
-            $(Shop.buildCellsFilter(c,t,r)).filter('td.tItemsTdItems').each(function(){
-                const key = ruleKeyFromCellFilter(this.getAttribute("menuSellFilter") || '');
-                if (key !== null) keys.push(key);
-            });
-            return keys;
-        }
-    
         /**
          * @return "potion" / "gift" / player-stats / armor / booster / null
          */
@@ -228,203 +110,6 @@ export class Shop {
             {
                 return null;
             }
-        }
-    
-        function menuSellListItems()
-        {
-            if ($('#menuSellList>.tItems').length === 0)
-            {
-                GM_addStyle('.tItems {border-collapse: collapse;} '
-                            +'.tItems td,th {border: 1px solid #1B4F72;} '
-                            +'.tItemsColGroup {border: 3px solid #1B4F72;} '
-                            +'.tItemsTh1 {background-color: #2874A6;color: #fff;} '
-                            +'.tItemsTh2 {background-color: #3498DB;color: #fff;} '
-                            +'.tItemsTBody tr:nth-child(odd) {background-color: #85C1E9;} '
-                            +'.tItemsTBody tr:nth-child(even) {background-color: #D6EAF8;} '
-                            +'.tItemsTdItems[itemsLockStatus="allLocked"] {color: #FF0000} '
-                            +'.tItemsTdItems[itemsLockStatus="noneLocked"] {color: #1B4F72}'
-                            +'.tItemsTdItems[itemsLockStatus="someLocked"] {color: #FFA500}');
-            }
-    
-            const itemsCaracsNb=16;
-            const itemsCaracs:(number | string)[]=[];
-            for (let i=1;i<itemsCaracsNb+1;i++)
-            {
-                itemsCaracs.push(i);
-            }
-            itemsCaracs.push('mythic'); // Needed for mythic equipement, can't use generic method for them
-    
-            const itemsRarity=["common", "rare", "epic", "legendary", "mythic"];
-            const itemsLockedStatus=["not_locked","locked"];
-    
-            const itemsTypeNb=6;
-            const itemsType:number[]=[];
-            for (let i=1;i<itemsTypeNb+1;i++)
-            {
-                itemsType.push(i);
-            }
-    
-            const itemsList: ItemCaracCounts = {};
-            for (const c of itemsCaracs)
-            {
-                let filteredCarac;
-                if(c === 'mythic') {
-                    filteredCarac = $('#player-inventory.armor .slot:not(.empty)[data-d*=\'"rarity":"mythic"\']');
-                } else {
-                    // The comma closes the number: without it carac 1 also counted 10 to 16.
-                    filteredCarac = $('#player-inventory.armor .slot:not(.empty)[data-d*=\'"name_add":'+c+',\']');
-                }
-
-                itemsList[c] = {};
-                for (const t of itemsType)
-                {
-                    const filteredType = filteredCarac.filter('[data-d*=\'"subtype":'+t+',\']');
-                    itemsList[c][t] = {};
-                    for (const r of itemsRarity)
-                    {
-                        const filteredRarity = filteredType.filter('[data-d*=\'"rarity":"'+r+'"\']');
-                        itemsList[c][t][r] = {};
-                        for (const l of itemsLockedStatus)
-                        {
-                            const filteredStatus = filteredRarity.filter(l==="locked"?'[menuSellLocked]':':not([menuSellLocked])');
-                            itemsList[c][t][r][l]=filteredStatus.length;
-                        }
-                    }
-                }
-            }
-    
-            const prefs = loadPrefs();
-            let itemsListMenu = '<table class="tItems">'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity">'
-            +' </colgroup>'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity" span="6">'
-            +' </colgroup>'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity" span="6">'
-            +' </colgroup>'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity" span="6">'
-            +' </colgroup>'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity" span="6">'
-            +' </colgroup>'
-            +' <colgroup class="tItemsColGroup">'
-            +'  <col class="tItemsColRarity" span="6">'
-            +' </colgroup>'
-            +' <thead class="tItemsTHead">'
-            +'  <tr>'
-            +'   <th class="tItemsTh1">'+getTextForUI("Rarity","elementText")+'</th>'
-            +'   <th class="tItemsTh1" menuSellFilter="c:*;t:*;r:'+itemsRarity[0]+'" colspan="6">'+getTextForUI("RarityCommon","elementText")+'</th>'
-            +'   <th class="tItemsTh1" menuSellFilter="c:*;t:*;r:'+itemsRarity[1]+'" colspan="6">'+getTextForUI("RarityRare","elementText")+'</th>'
-            +'   <th class="tItemsTh1" menuSellFilter="c:*;t:*;r:'+itemsRarity[2]+'" colspan="6">'+getTextForUI("RarityEpic","elementText")+'</th>'
-            +'   <th class="tItemsTh1" menuSellFilter="c:*;t:*;r:'+itemsRarity[3]+'" colspan="6">'+getTextForUI("RarityLegendary","elementText")+'</th>'
-            +'   <th class="tItemsTh1" menuSellFilter="c:*;t:*;r:'+itemsRarity[4]+'" colspan="6">'+getTextForUI("RarityMythic","elementText")+'</th>'
-            +'  </tr>'
-            +'  <tr>'
-            +'   <th class="tItemsTh2">'+getTextForUI("equipementCaracs","elementText")+'/'+getTextForUI("equipementType","elementText")+'</th>';
-    
-            for (const r of itemsRarity)
-            {
-                itemsListMenu+='   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[0]+';r:'+r+'">'+getTextForUI("equipementHead","elementText")+'</th>'
-                    +'   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[1]+';r:'+r+'">'+getTextForUI("equipementBody","elementText")+'</th>'
-                    +'   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[2]+';r:'+r+'">'+getTextForUI("equipementLegs","elementText")+'</th>'
-                    +'   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[3]+';r:'+r+'">'+getTextForUI("equipementFlag","elementText")+'</th>'
-                    +'   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[4]+';r:'+r+'">'+getTextForUI("equipementPet","elementText")+'</th>'
-                    +'   <th class="tItemsTh2" menuSellFilter="c:*;t:'+itemsType[5]+';r:'+r+'">'+getTextForUI("equipementWeapon","elementText")+'</th>';
-            }
-    
-            itemsListMenu+='  </tr>'
-                +' </thead>'
-                +' <tbody class="tItemsTBody">';
-    
-            for (const c of itemsCaracs)
-            {
-                if(c === 'mythic') {
-                    itemsListMenu +='  <tr>'
-                        +'   <td class="type" menuSellFilter="c:'+c+';t:*;r:*">'+getTextForUI("RarityMythic","elementText")+'</td>';
-                } else {
-                    const ext= (c === 16)?"svg":"png";
-                    itemsListMenu +='  <tr>'
-                        +'   <td class="type" menuSellFilter="c:'+c+';t:*;r:*"><img style="height:20px;width:20px" src="'+ConfigHelper.getHHScriptVars("baseImgPath")+'/pictures/misc/items_icons/'+c+'.'+ext+'"></td>';
-                }
-    
-                for (const r of itemsRarity)
-                {
-                    for (const t of itemsType)
-                    {
-                        const allItems = itemsList[c][t][r];
-                        const total = allItems[itemsLockedStatus[0]]+allItems[itemsLockedStatus[1]];
-                        let displayNb = allItems[itemsLockedStatus[0]]+'/'+total;
-                        let itemsLockStatus;
-                        if (total === 0)
-                        {
-                            // Nothing to count: the stored rule says what the cell is.
-                            displayNb = "";
-                            itemsLockStatus = prefs.lockRules.includes(c+';'+t+';'+r) ? "allLocked" : "noneLocked";
-                        }
-                        else if (allItems[itemsLockedStatus[1]] === 0)
-                        {
-                            //no lock
-                            itemsLockStatus="noneLocked";
-                        }
-                        else if (allItems[itemsLockedStatus[1]] === total)
-                        {
-                            //all locked
-                            itemsLockStatus="allLocked";
-                        }
-                        else
-                        {
-                            itemsLockStatus="someLocked";
-                        }
-    
-                        itemsListMenu +='   <td class="tItemsTdItems" itemsLockStatus="'+itemsLockStatus+'" menuSellFilter="c:'+c+';t:'+t+';r:'+r+'"'+'>'+displayNb+'</td>';
-                    }
-                }
-    
-                itemsListMenu +='  </tr>';
-            }
-    
-    
-    
-            itemsListMenu +=' </tbody>'
-                +'</table>';
-            $("#menuSellList").html(itemsListMenu);
-
-            const splitFilter = (el: Element) => {
-                const f = (el.getAttribute("menuSellFilter") || '').split(";");
-                return { c: f[0].split(":")[1], t: f[1].split(":")[1], r: f[2].split(":")[1] };
-            };
-            // A row or column header is locked when every cell it covers is.
-            $('table.tItems [menuSellFilter]:not(td.tItemsTdItems)').each(function(){
-                const { c, t, r } = splitFilter(this);
-                const keys = coveredRuleKeys(c, t, r);
-                const allLocked = keys.length > 0 && keys.every(k => prefs.lockRules.includes(k));
-                this.setAttribute("itemsLockStatus", allLocked ? "allLocked" : "noneLocked");
-            });
-
-            $('table.tItems [menuSellFilter] ').each(function(){
-                this.addEventListener("click", function(){
-                    const { c, t, r } = splitFilter(this);
-                    const toLock = !(this.getAttribute("itemsLockStatus") === "allLocked");
-                    const keys = coveredRuleKeys(c, t, r);
-                    const next = loadPrefs();
-                    next.lockRules = setLockRules(next.lockRules, keys, toLock);
-                    // A click on a cell decides for every item in it, the
-                    // exceptions of its loaded items included.
-                    $(armorSlots).each(function(){
-                        const d = this.getAttribute('data-d') || '';
-                        const key = ruleKeyFromSlotData(d);
-                        const id = armorIdFromSlotData(d);
-                        if (key !== null && id !== null && keys.includes(key)) delete next.lockOverrides[id];
-                    });
-                    savePrefs(next);
-                    applyStoredLocks();
-                    menuSellListItems();
-                    (<HTMLElement>document.getElementById("menuSellCurrentCount")).innerHTML = $(itemsQuery).length+'';
-                });
-            });
         }
     
         let menuSellStop = false;
@@ -468,7 +153,7 @@ export class Shop {
             else if (document.getElementById(menuID) !== null)
             {
                 applyStoredLocks();
-                (<HTMLElement>document.getElementById("menuSellCurrentCount")).innerHTML = $(itemsQuery).length+'';
+                (<HTMLElement>document.getElementById("menuSellCurrentCount")).innerHTML = findSellableSlots().length+'';
                 return;
             }
     
@@ -519,8 +204,8 @@ export class Shop {
             initMenuSellMaskLocked();
             applyStoredLocks();
             GM_registerMenuCommand(getTextForUI("menuSell","elementText"), displayMenuSell);
-            GM_registerMenuCommand(getTextForUI("menuSellLock","elementText"), launchMenuSellLock);
-            GM_registerMenuCommand(getTextForUI("menuSellMaskLocked","elementText"), launchMenuSellMaskLocked);
+            GM_registerMenuCommand(getTextForUI("menuSellLock","elementText"), toggleSelectedLock);
+            GM_registerMenuCommand(getTextForUI("menuSellMaskLocked","elementText"), toggleLockedVisibility);
             $(document).on('ajaxComplete',checkAjaxComplete);
     
             function initMenuSell()
@@ -555,12 +240,12 @@ export class Shop {
                 });
                 $("#menuSellNumber").on("change", function(){
                     const n = Number((<HTMLInputElement>this).value);
-                    if (Number.isInteger(n) && n >= 0) { const prefs = loadPrefs(); prefs.sellNumber = n; savePrefs(prefs); }
+                    if (Number.isInteger(n) && n >= 0) { const prefs = readSellPresets(); prefs.sellNumber = n; storeSellPresets(prefs); }
                 });
 
                 $("#menuSellButton").on("click", function(){
                     const n = Number((<HTMLInputElement>document.getElementById("menuSellNumber")).value);
-                    if (Number.isInteger(n) && n >= 0) { const prefs = loadPrefs(); prefs.sellNumber = n; savePrefs(prefs); }
+                    if (Number.isInteger(n) && n >= 0) { const prefs = readSellPresets(); prefs.sellNumber = n; storeSellPresets(prefs); }
                     if (n > 0)
                     {
                         logHHAuto("Starting selling "+Number((<HTMLInputElement>document.getElementById("menuSellNumber")).value)+" items.");
@@ -579,14 +264,14 @@ export class Shop {
                 }
                 // The presets of the last visit; the player can still change
                 // both before loading and before selling.
-                const prefs = loadPrefs();
+                const prefs = readSellPresets();
                 (<HTMLInputElement>document.getElementById("menuSellMaxItems")).value = prefs.maxItems;
                 (<HTMLInputElement>document.getElementById("menuSellNumber")).value = prefs.sellNumber+'';
                 applyStoredLocks();
-                (<HTMLElement>document.getElementById("menuSellCurrentCount")).innerHTML = $(itemsQuery).length+'';
+                (<HTMLElement>document.getElementById("menuSellCurrentCount")).innerHTML = findSellableSlots().length+'';
                 if ($('#menuSellList>.tItems').length === 0)
                 {
-                    menuSellListItems();
+                    drawTable();
                 }
                 $("#menuSellHide").css("display","block");
                 SellDialog.showModal();
@@ -604,9 +289,9 @@ export class Shop {
                     field.focus();
                     return;
                 }
-                const prefs = loadPrefs();
+                const prefs = readSellPresets();
                 prefs.maxItems = field.value.trim();
-                savePrefs(prefs);
+                storeSellPresets(prefs);
                 menuSellMaxItems = max;
                 logHHAuto(`Going to load ${menuSellMaxItems} items`);
                 $("#menuSellStop").css("display","block");
@@ -623,35 +308,13 @@ export class Shop {
             function initMenuSellMaskLocked()
             {
                 $('#player-inventory.armor').append(menuSellMaskLocked);
-                $("#menuSellMaskLocked").on("click", launchMenuSellMaskLocked);
+                $("#menuSellMaskLocked").on("click", toggleLockedVisibility);
             }
-            function launchMenuSellMaskLocked()
-            {
-                $("#player-inventory.armor .slot[menuSellLocked]").each(function(){
-                    $(this).parent().toggle();
-                });
-            }
-    
+
             function initMenuSellLock()
             {
                 $('#player-inventory.armor').append(menuSellLock);
-                $("#menuSellLock").on("click", launchMenuSellLock);
-            }
-            function launchMenuSellLock()
-            {
-                const filterText = "#player-inventory.armor .slot.selected";
-                if ($(filterText).length >0)
-                {
-                    const toLock=$(filterText)[0].getAttribute("menuSellLocked") === null;
-                    const prefs = loadPrefs();
-                    $(filterText).each(function(){
-                        const d = this.getAttribute('data-d') || '';
-                        const id = armorIdFromSlotData(d);
-                        if (id !== null) prefs.lockOverrides = setLockOverride(prefs, ruleKeyFromSlotData(d), id, toLock);
-                        setSlotLock(this, toLock);
-                    });
-                    savePrefs(prefs);
-                }
+                $("#menuSellLock").on("click", toggleSelectedLock);
             }
         }
     
@@ -672,7 +335,7 @@ export class Shop {
         {
           try {
             const oldCount = Shop.countLoadedItems();
-            $("#menuSellCurrentCount").html($(itemsQuery).length +'');
+            $("#menuSellCurrentCount").html(findSellableSlots().length +'');
             if (allLoaded) {
                 logHHAuto(`No more items to load, currently: ${oldCount}/${menuSellMaxItems}`);
             }else if (loadStalled) {
@@ -692,20 +355,20 @@ export class Shop {
                 {
                     // The whole inventory is on the page: exceptions of sold
                     // items can go.
-                    const prefs = loadPrefs();
+                    const prefs = readSellPresets();
                     const ids: string[] = [];
-                    $(armorSlots).each(function(){ const id = armorIdFromSlotData(this.getAttribute('data-d') || ''); if (id !== null) ids.push(id); });
+                    findArmorSlots().each(function(){ const id = armorIdFromSlotData(this.getAttribute('data-d') || ''); if (id !== null) ids.push(id); });
                     const pruned = pruneLockOverrides(prefs.lockOverrides, ids);
                     if (Object.keys(pruned).length !== Object.keys(prefs.lockOverrides).length)
                     {
                         prefs.lockOverrides = pruned;
-                        savePrefs(prefs);
+                        storeSellPresets(prefs);
                     }
                 }
                 if (SellDialog.open)
                 {
                     $("#menuSellHide").css("display","block");
-                    menuSellListItems();
+                    drawTable();
                 }
                 else
                 {
@@ -776,14 +439,14 @@ export class Shop {
             $("#menuSoldHide").css("display","block");
 
             $('#player-inventory').animate({scrollTop: 0});
-            var initialNumberOfItems = $(itemsQuery).length;
+            var initialNumberOfItems = findSellableSlots().length;
             var itemsToSell = Number((<HTMLInputElement>(<HTMLInputElement>document.getElementById("menuSellNumber"))).value);
             $("#menuSoldCurrentCount").html("0/"+itemsToSell);
             $("#menuSoldMessage").html("");
             const PlayerClass = HeroHelper.getClass() === null ? $('#equiped > div.icon.class_change_btn').attr('carac') : HeroHelper.getClass();
             function sellingEnd(message:string){
                 $("#menuSoldMessage").html(message);
-                menuSellListItems();
+                drawTable();
                 sellArmorEnded();
             }
             function selling_func()
@@ -801,7 +464,7 @@ export class Shop {
                     sellArmorEnded();
                     return;
                 }
-                const availebleItems = $(itemsQuery);
+                const availebleItems = findSellableSlots();
                 const currentNumberOfItems = availebleItems.length;
                 if (currentNumberOfItems === 0)
                 {
@@ -834,7 +497,7 @@ export class Shop {
                         $('#shops .menu-switch-tab-content.active button.green_text_button[rel=sell]').click();
                         const currSellNumber = Number((initialNumberOfItems - currentNumberOfItems) +1);
                         $("#menuSoldCurrentCount").html( currSellNumber+"/"+itemsToSell );
-                        $("#menuSellCurrentCount").html($(itemsQuery).length+'');
+                        $("#menuSellCurrentCount").html(findSellableSlots().length+'');
                         setTimeout(selling_func, randomInterval(300,700));
                         return;
                     }

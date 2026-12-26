@@ -3,12 +3,12 @@ import {
     isSlotLocked,
     parseSellMaxItems,
     pruneLockOverrides,
-    readSellMenuPrefs,
+    toSellPresets,
     ruleKeyFromCellFilter,
     ruleKeyFromSlotData,
     setLockOverride,
     setLockRules,
-} from "../../src/Module/Shop.pure";
+} from "../../../src/features/market/sellPresets";
 
 describe("Sell dialog presets (#1948)", function () {
     // data-d in the measured form: name_add and subtype are numbers followed by a comma.
@@ -26,11 +26,11 @@ describe("Sell dialog presets (#1948)", function () {
     });
 
     it("fills missing or broken stored values with the defaults", function () {
-        expect(readSellMenuPrefs(undefined)).toEqual({ maxItems: "all", sellNumber: 0, lockRules: [], lockOverrides: {} });
-        expect(readSellMenuPrefs("x")).toEqual({ maxItems: "all", sellNumber: 0, lockRules: [], lockOverrides: {} });
-        expect(readSellMenuPrefs({ maxItems: "abc", sellNumber: -1, lockRules: "rare", lockOverrides: { 5: "yes", 6: false } }))
+        expect(toSellPresets(undefined)).toEqual({ maxItems: "all", sellNumber: 0, lockRules: [], lockOverrides: {} });
+        expect(toSellPresets("x")).toEqual({ maxItems: "all", sellNumber: 0, lockRules: [], lockOverrides: {} });
+        expect(toSellPresets({ maxItems: "abc", sellNumber: -1, lockRules: "rare", lockOverrides: { 5: "yes", 6: false } }))
             .toEqual({ maxItems: "all", sellNumber: 0, lockRules: [], lockOverrides: { 6: false } });
-        expect(readSellMenuPrefs({ maxItems: "100", sellNumber: 12, lockRules: ["8;3;rare", "8;3;rare", 4], lockOverrides: {} }))
+        expect(toSellPresets({ maxItems: "100", sellNumber: 12, lockRules: ["8;3;rare", "8;3;rare", 4], lockOverrides: {} }))
             .toEqual({ maxItems: "100", sellNumber: 12, lockRules: ["8;3;rare"], lockOverrides: {} });
     });
 
@@ -51,7 +51,7 @@ describe("Sell dialog presets (#1948)", function () {
     });
 
     it("lets the exception of one item win over its cell in both directions", function () {
-        const prefs = readSellMenuPrefs({ lockRules: ["8;3;rare"], lockOverrides: { 1: false, 2: true } });
+        const prefs = toSellPresets({ lockRules: ["8;3;rare"], lockOverrides: { 1: false, 2: true } });
         expect(isSlotLocked(prefs, "8;3;rare", "1")).toBe(false);
         expect(isSlotLocked(prefs, "8;3;rare", "3")).toBe(true);
         expect(isSlotLocked(prefs, "1;1;epic", "2")).toBe(true);
@@ -60,11 +60,11 @@ describe("Sell dialog presets (#1948)", function () {
     });
 
     it("stores an exception only where the item differs from its cell", function () {
-        const prefs = readSellMenuPrefs({ lockRules: ["8;3;rare"] });
+        const prefs = toSellPresets({ lockRules: ["8;3;rare"] });
         expect(setLockOverride(prefs, "8;3;rare", "1", true)).toEqual({});
         expect(setLockOverride(prefs, "8;3;rare", "1", false)).toEqual({ 1: false });
         expect(setLockOverride(prefs, "1;1;epic", "2", true)).toEqual({ 2: true });
-        const withOne = readSellMenuPrefs({ lockRules: ["8;3;rare"], lockOverrides: { 1: false } });
+        const withOne = toSellPresets({ lockRules: ["8;3;rare"], lockOverrides: { 1: false } });
         expect(setLockOverride(withOne, "8;3;rare", "1", true)).toEqual({});
     });
 

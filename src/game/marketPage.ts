@@ -40,6 +40,21 @@ export function readOwnedBoosters(): OwnedBoosterSlot[] {
     return readSlots<OwnedBoosterSlot>('#shops div.booster.player-inventory-content .slot');
 }
 
+/** The filled slots of the player's armor inventory. */
+export function findArmorSlots(): JQuery<HTMLElement> {
+    return $('#player-inventory.armor .slot:not(.empty)');
+}
+
+/** The armor slots the player has selected. */
+export function findSelectedArmorSlots(): JQuery<HTMLElement> {
+    return $('#player-inventory.armor .slot.selected');
+}
+
+/** The armor slots the script has marked as locked (sellLocks.ts). */
+export function findLockedArmorSlots(): JQuery<HTMLElement> {
+    return $('#player-inventory.armor .slot[menuSellLocked]');
+}
+
 /** 0 without a countdown. */
 export function readSecondsToNextOffer(): number {
     const text = $('.shop div.shop_count span[rel="expires"]').first().text();

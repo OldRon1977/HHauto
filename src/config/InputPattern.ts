@@ -4,7 +4,7 @@
 
 import { MYTHIC_LIST_PATTERN } from "../Module/Booster.pure";
 import { BUY_LIST_PATTERN } from "../features/market/buyList";
-import { SELL_MAX_ITEMS_PATTERN } from "../Module/Shop.pure";
+import { SELL_MAX_ITEMS_PATTERN } from "../features/market/sellPresets";
 
 const thousandsSeparator = (11111).toLocaleString().replace(/1+/g, '');
 

@@ -1,9 +1,9 @@
-// state.ts -- the settings of the visit and the purchases and what the market
-// page last showed. The offer and the owned boosters are in
-// mechanics/boosterInventory.ts.
+// state.ts -- the settings of the visit and the purchases, the presets of the
+// sell dialog and what the market page last showed. The offer and the owned
+// boosters are in mechanics/boosterInventory.ts.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, textType } from "../../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, numberType, textType } from "../../core/state/stateTypes";
 
 // Not the default for a text without a number: the menu stores what is in the
 // input at that moment, and an emptied field counts as 0.
@@ -89,6 +89,20 @@ export const maxExperience = defineState({
     type: amountType,
     default: 10000,
     menu: { hasThousandsSeparators: true },
+});
+
+/**
+ * What the sell dialog remembers for the next visit: the amount to load, the
+ * amount to sell and the locks, read by toSellPresets (sellPresets.ts). The
+ * player's decision, hence a setting in localStorage: it survives "clear temp
+ * storage" and is in the settings export.
+ */
+export const sellPresets = defineState({
+    key: "Temp_menuSellPrefs",
+    kind: "setting",
+    type: jsonType(isRecord),
+    default: {},
+    storage: "localStorage",
 });
 
 /** What all owned gifts give together; undefined until the market was read. */
