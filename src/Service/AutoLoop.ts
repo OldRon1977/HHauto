@@ -37,7 +37,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { updateData } from "./InfoService";
-import { isUserPauseActive } from "./MouseService";
+import { isUserPauseActive } from "../core/scheduler/mousePause";
 import { isPostInFlight } from '../game/ajaxTracker';
 import { countPlannedSpending } from "../mechanics/paranoiaSpendings";
 import { ParanoiaService } from "./ParanoiaService";

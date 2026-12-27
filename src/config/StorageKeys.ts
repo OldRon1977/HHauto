@@ -87,8 +87,6 @@ export const SK = {
     showTooltips: "Setting_showTooltips",
     menuSingleColumn: "Setting_menuSingleColumn",
     menuCompact: "Setting_menuCompact",
-    mousePause: "Setting_mousePause",
-    mousePauseTimeout: "Setting_mousePauseTimeout",
     saveDefaults: "Setting_saveDefaults",
 
     // Reward Masks
@@ -165,8 +163,6 @@ export const TK = {
     featurePopupShown: "Temp_featurePopupShown",
     featurePopupDismissCount: "Temp_featurePopupDismissCount",
 
-    // Mouse pause activity (issue #1774)
-    mouseLastActivity: "Temp_mouseLastActivity",
     // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
     workPause: "Temp_workPause",
 

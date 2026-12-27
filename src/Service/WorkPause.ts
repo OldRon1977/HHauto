@@ -231,7 +231,7 @@ export function workPauseHolds(page: string): boolean {
 
 /**
  * On the zone's pages, the player's hand is the sign of work. Listeners of
- * their own, in the capture phase: MouseService owns document.onmousemove,
+ * their own, in the capture phase: mousePause.ts owns document.onmousemove,
  * and the popup's buttons stop nothing from reaching the document this way.
  *
  * Only the hand: an event a script dispatched (isTrusted false) does not

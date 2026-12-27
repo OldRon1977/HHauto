@@ -67,9 +67,7 @@ import { FeaturePopupService } from "./FeaturePopupService";
 import { SurveyService } from "./SurveyService";
 import { PipelineOrderService } from "./PipelineOrderService";
 import { MenuOrderService } from "./MenuOrderService";
-import {
-    bindMouseEvents
-} from "./MouseService";
+import { bindMouseEvents, mousePauseEnabled } from "../core/scheduler/mousePause";
 import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
 import { installAjaxTracker, setOnAjaxForbidden } from '../game/ajaxTracker';
 import {
@@ -490,7 +488,7 @@ function start() {
 
     setDefaults();
 
-    if (getStoredValue(HHStoredVarPrefixKey+SK.mousePause) === "true") {
+    if (mousePauseEnabled.read()) {
         bindMouseEvents();
     }
 

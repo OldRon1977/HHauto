@@ -232,8 +232,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `showClubButtonInPoa` | `Setting_showClubButtonInPoa` | `Storage()` | `Setting` | the club button in PoA |
 | `showRewardsRecap` | `Setting_showRewardsRecap` | `Storage()` | `Setting` | the rewards recap |
 | `showTooltips` | `Setting_showTooltips` | `Storage()` | `Setting` | show tooltips |
-| `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
-| `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 
 ### Reward Masks
@@ -334,11 +332,12 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `featurePopupShown` | `Temp_featurePopupShown` | `localStorage` | `Temp` | the feature popup was shown |
 | `featurePopupDismissCount` | `Temp_featurePopupDismissCount` | `localStorage` | `Temp` | the feature popup dismissal |
 
-### Mouse pause (issue #1774)
+### Pauses for the player
+
+The mouse pause declares its values in `src/core/scheduler/mousePause.ts`.
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `mouseLastActivity` | `Temp_mouseLastActivity` | `sessionStorage` | `Temp` | the timestamp of the last mouse activity (`MouseService`) |
 | `workPause` | `Temp_workPause` | `sessionStorage` | `Temp` | the player is working on a team or on the hero's gear: start, last sign of work, the zone (`team` or `gear`) and its page URL, and whether a finished run is on its way back (`WorkPause`) |
 
 ### Scheduler

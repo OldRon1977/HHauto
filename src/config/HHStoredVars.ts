@@ -20,6 +20,8 @@ import "../core/scheduler/blockState";
 import "../core/scheduler/forbiddenBackoff";
 // Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
 import "../core/scheduler/lastAction";
+// Declares the mouse pause.
+import "../core/scheduler/mousePause";
 // Declares Setting_paranoia, which other files still use by its key alone.
 import "../core/scheduler/paranoiaSwitch";
 // Declares Temp_pipelineLogContext, which the debug export carries.
@@ -106,8 +108,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 export { HHStoredVarPrefixKey };
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.mousePause, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, default: 5000, menu: {} });
 // Replaced by the amounts in autoBuyBoostersFilter (#1844). The key stays
 // registered for one release so the migration in StartService can delete the
 // stored value -- deleteStoredValue is a no-op for an unregistered key, so
@@ -180,7 +180,6 @@ defineState({ key: TK.surveyLastHash, kind: "persistent", type: textType });
 // Feature Popup (What's New)
 defineState({ key: TK.featurePopupShown, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.featurePopupDismissCount, kind: "persistent", type: numberType, default: 0 });
-defineState({ key: TK.mouseLastActivity, kind: "session", type: numberType });
 // The work pause of the team popup and the HH Gear menu (WorkPause.ts).
 // sessionStorage: it has to survive the reloads of Apply, Team gear and the
 // gear equip, and belongs to the tab the player works in.
