@@ -2,29 +2,25 @@
 // A field that fails it turns red. It is stored all the same: whoever reads the
 // value has to check it again.
 
-/** By the id of the field: the message that turns it red, "" means fine. */
-export type FieldValidators = Record<string, (value: string) => string>;
+import { findFieldMistake } from "./menuValues";
 
 const findCheckedFields = () => document.querySelectorAll<HTMLInputElement>("div#sMenu input[pattern]");
 
 /** Checks every field now and whenever the player types. */
-export function bindFieldChecks(validators: FieldValidators): void {
+export function bindFieldChecks(): void {
     for (const field of findCheckedFields()) {
         // A pattern cannot say "no code twice", so the one field where a
         // repeat is ambiguous gets a second opinion before every check
         // (#1844). setCustomValidity feeds straight into checkValidity, so
         // the red below needs no special case.
-        const validate = validators[field.id];
-        const applyValidator = () => {
-            if (validate) field.setCustomValidity(validate(field.value));
-        };
+        const applyMistake = () => field.setCustomValidity(findFieldMistake(field.id, field.value));
         field.addEventListener("input", () => {
             field.style.backgroundColor = "";
-            applyValidator();
+            applyMistake();
             field.checkValidity();
         });
         field.addEventListener("invalid", () => { field.style.backgroundColor = "red"; });
-        applyValidator();
+        applyMistake();
         field.checkValidity();
     }
 }

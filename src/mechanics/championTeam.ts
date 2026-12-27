@@ -28,7 +28,8 @@ import { chooseFightOrder, chooseGirlsToKeep, NO_GIRL, sortWeakestFirst } from "
 import { clickAndSettle } from "./settledClick";
 
 const maxDraftLoops = defineState({
-    key: "Setting_autoChampsTeamLoop", kind: "setting", type: numberType, default: 10, menu: {},
+    key: "Setting_autoChampsTeamLoop", kind: "setting", type: numberType, default: 10,
+    menu: { pattern: "[1-9][0-9]|[1-9]" },
 });
 const minGirlDamage = defineState({
     key: "Setting_autoChampsGirlThreshold", kind: "setting", type: numberType, default: 0,

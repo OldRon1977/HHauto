@@ -11,7 +11,7 @@ export const championFilter = defineState({
     kind: "setting",
     type: listType,
     default: ["1", "2", "3", "4", "5", "6"],
-    menu: { onNewValue: () => clearTimer("nextChampionTime") },
+    menu: { pattern: "[1-6](;[1-6])*", onNewValue: () => clearTimer("nextChampionTime") },
 });
 
 /** Also fight a champion nobody has started. */

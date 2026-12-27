@@ -17,7 +17,7 @@ export const firstTeam = defineState({
     kind: "setting",
     type: numberType,
     default: 5,
-    menu: {},
+    menu: { pattern: "[1-5]" },
 });
 
 /**

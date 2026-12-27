@@ -4,8 +4,7 @@
 // a fixed header (name, version, master switch), the tabbed body built by
 // MenuTabs, and a fixed footer with the save/load and tool buttons.
 // `debugEnabled` gates rows that were hidden by survey feedback. Pure string
-// production; the returned markup is injected by buildMenu.ts, the patterns of
-// the text fields come from app/inputPatterns.ts.
+// production; the returned markup is injected by buildMenu.ts.
 //
 // The panel carries the layout as a class (menuStacked, #1834) so the tab rail
 // and the stacked list share one markup and one set of element ids.
@@ -17,12 +16,11 @@
 
 import { debugEnabled } from "../../core/log/debugMode";
 import { getTextForUI } from "../i18n/getTextForUI";
-import type { InputPatterns } from "./menuAreas";
 import { buildTabbedBody } from "./MenuTabs";
 import { hhButton, hhMenuSwitch } from "./MenuWidgets";
 import { singlePageMenuEnabled } from "./state";
 
-export function getMenu(patterns: InputPatterns) {
+export function getMenu() {
     const header = `<div class="menuHead">`
         + `<div class="menuBrand">`
             + `<span class="menuName">HH Automatic ++</span>`
@@ -52,7 +50,7 @@ export function getMenu(patterns: InputPatterns) {
 
     return `<div id="sMenu" class="HHAutoScriptMenu${layoutClass}" style="display: none;">`
         + header
-        + buildTabbedBody(patterns, debugEnabled.read())
+        + buildTabbedBody(debugEnabled.read())
         + footer
     + `</div>`;
 }

@@ -40,7 +40,6 @@ import '../../../src/features/season/state';
 import '../../../src/features/seasonal/state';
 import '../../../src/features/sultryMysteries/state';
 import '../../../src/features/troll/state';
-import { INPUT_PATTERNS } from '../../../src/app/inputPatterns';
 import { buildTabbedBody } from '../../../src/ui/menu/MenuTabs';
 
 describe('menu block definitions', () => {
@@ -48,7 +47,7 @@ describe('menu block definitions', () => {
 
     beforeEach(() => {
         (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
-        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(INPUT_PATTERNS, true)}</div>`;
+        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(true)}</div>`;
         root = document.getElementById('sMenu') as HTMLElement;
     });
 

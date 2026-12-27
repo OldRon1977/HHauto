@@ -38,7 +38,7 @@ export interface FeatureDeclaration {
     /**
      * Input patterns of the settings menu that depend on the account, by the id
      * of the input. Read once per page load, before the menu is built; an input
-     * that is not named keeps its pattern from app/inputPatterns.ts.
+     * that is not named keeps the pattern its setting declares.
      */
     readInputPatterns?: () => Record<string, string>;
     /** Runs once per page load, as soon as the hero is loaded and before the menu is built. */

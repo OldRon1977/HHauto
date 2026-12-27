@@ -1,5 +1,4 @@
 import "../../../src/app/stateSetup";
-import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import "../../../src/features/troll/state";
 import { setBlockOrderSource } from "../../../src/ui/blockOrderPopup";
 import { isDisplayedHHPopUp } from "../../../src/ui/HHPopup";
@@ -22,7 +21,7 @@ function setWorld(world: number, choices: number): void {
 }
 
 function buildMenu(): void {
-    addMenu(INPUT_PATTERNS);
+    addMenu({ autoTrollThreshold: "[0-7]" });
     fillMenu(LABYRINTH);
     bindMenuTools();
     bindMenuPopups();
@@ -57,6 +56,12 @@ describe("the settings menu on the page", () => {
         delete page.GM_info;
         document.body.innerHTML = "";
         restoreLocation();
+    });
+
+    it("gives a field the pattern of the account, and the others their own", () => {
+        buildMenu();
+        expect(byId("autoTrollThreshold").getAttribute("pattern")).toBe("[0-7]");
+        expect(byId("autoTrollRunThreshold").getAttribute("pattern")).toBe("(20|[1]?[0-9])");
     });
 
     describe("lists the main trolls", () => {

@@ -48,6 +48,14 @@ export interface StateMenu {
     /** Id of the input, when it is not the key without "Setting_". */
     elementId?: string;
     hasThousandsSeparators?: boolean;
+    /**
+     * What the text field accepts, as the HTML attribute: without anchors. Any
+     * other text turns the field red but is stored all the same. A field with
+     * thousands separators has its pattern from the menu.
+     */
+    pattern?: string;
+    /** For what a pattern cannot say: the message that turns the field red, "" means fine. */
+    findMistake?: (text: string) => string;
     /** Runs when the menu holds another value than the storage did. */
     onNewValue?: () => void;
     /** Runs when the player switches a checkbox on. */
@@ -107,6 +115,8 @@ export function defineState<T>(declaration: StateDeclaration<T>): State<T | unde
             menuType: menu.control ?? (type.valueType === "Boolean" ? "checked" : "value"),
         }),
         ...(menu?.elementId && { customMenuID: menu.elementId }),
+        ...(menu?.pattern !== undefined && { menuPattern: menu.pattern }),
+        ...(menu?.findMistake && { findMistake: menu.findMistake }),
         ...(menu?.onNewValue && { newValueFunction: menu.onNewValue }),
         ...(onSwitchedOn && {
             events: { change(this: HTMLInputElement) { if (this.checked) onSwitchedOn(); } },

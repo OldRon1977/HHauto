@@ -1,5 +1,12 @@
-import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
+// These declare the settings behind the inputs.
+import "../../../src/features/league/state";
+import "../../../src/features/pantheon/state";
+import "../../../src/features/pentaDrill/state";
+import "../../../src/features/season/state";
+import "../../../src/features/troll/state";
+import "../../../src/mechanics/questNeeds";
 import { monthlyCard } from "../../../src/features/monthlyCard/feature";
+import { findFieldPattern } from "../../../src/ui/menu/menuValues";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // Every energy as a diamond card has it.
@@ -47,9 +54,9 @@ describe("monthlyCard.readInputPatterns", () => {
     it("names only inputs the menu has a pattern for", () => {
         MockHelper.mockGameGlobals({ heroLevel: 500, energies: DIAMOND });
 
-        for (const input of Object.keys(monthlyCard.readInputPatterns())) {
-            expect(INPUT_PATTERNS).toHaveProperty(input);
-        }
+        const withoutPattern = Object.keys(monthlyCard.readInputPatterns())
+            .filter((input) => findFieldPattern(input) === undefined);
+        expect(withoutPattern).toEqual([]);
     });
 
     it("leaves out an activity the game does not have", () => {

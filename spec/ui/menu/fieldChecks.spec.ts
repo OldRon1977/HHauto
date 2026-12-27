@@ -1,4 +1,5 @@
-import { FIELD_VALIDATORS } from "../../../src/app/inputPatterns";
+// Declares autoBuyBoostersFilter with its second check.
+import "../../../src/features/market/state";
 import { bindFieldChecks, recheckMenuFields } from "../../../src/ui/menu/fieldChecks";
 
 const field = (id: string) => document.getElementById(id) as HTMLInputElement;
@@ -24,13 +25,13 @@ describe("the check of the menu fields", () => {
 
     it("turns a field red at once when its text does not fit, and no other", () => {
         showFields("text");
-        bindFieldChecks({});
+        bindFieldChecks();
         expect(["digits", "autoBuyBoostersFilter", "free", "outside"].map(isRed)).toEqual([true, false, false, false]);
     });
 
     it("follows what the player types", () => {
         showFields("12");
-        bindFieldChecks({});
+        bindFieldChecks();
         expect(isRed("digits")).toBe(false);
         type("digits", "12a");
         expect(isRed("digits")).toBe(true);
@@ -38,29 +39,22 @@ describe("the check of the menu fields", () => {
         expect(isRed("digits")).toBe(false);
     });
 
-    it("asks the validator of the field as well, from the start and while typing", () => {
-        showFields("1", "twice");
-        bindFieldChecks({ autoBuyBoostersFilter: (value) => value === "twice" ? "no code twice" : "" });
-        expect(isRed("autoBuyBoostersFilter")).toBe(true);
-        expect(field("autoBuyBoostersFilter").validationMessage).toBe("no code twice");
-        type("autoBuyBoostersFilter", "once");
-        expect(isRed("autoBuyBoostersFilter")).toBe(false);
-        type("autoBuyBoostersFilter", "twice");
-        expect(isRed("autoBuyBoostersFilter")).toBe(true);
-    });
-
     // The same booster on two entries: which amount counts is not clear (#1844).
-    it("rejects a booster that stands twice in the list to buy", () => {
+    it("rejects a booster that stands twice in the list to buy, from the start and while typing", () => {
         showFields("1", "B1:5;B1:9");
-        bindFieldChecks(FIELD_VALIDATORS);
+        bindFieldChecks();
         expect(isRed("autoBuyBoostersFilter")).toBe(true);
+        expect(field("autoBuyBoostersFilter").validationMessage)
+            .toBe("Each booster may appear only once -- B1 is listed twice.");
         type("autoBuyBoostersFilter", "B1:5;B2:9");
         expect(isRed("autoBuyBoostersFilter")).toBe(false);
+        type("autoBuyBoostersFilter", "B1:5;B1:9");
+        expect(isRed("autoBuyBoostersFilter")).toBe(true);
     });
 
     it("finds a wrong value the script has written itself", () => {
         showFields("12");
-        bindFieldChecks({});
+        bindFieldChecks();
         field("digits").value = "text";
         expect(isRed("digits")).toBe(false);
         recheckMenuFields();

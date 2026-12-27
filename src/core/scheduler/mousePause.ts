@@ -42,7 +42,7 @@ const mousePauseTimeoutMs = defineState({
     // An emptied input field means no pause, not the default.
     type: { ...numberType, parse: (text) => Number.isInteger(Number(text)) ? Number(text) : undefined },
     default: 5000,
-    menu: {},
+    menu: { pattern: "[0-9]+" },
 });
 
 const lastActivityAtMs = defineState({

@@ -28,6 +28,8 @@ export interface StateEntry {
     setMenu?: boolean;
     menuType?: string;
     customMenuID?: string;
+    menuPattern?: string;
+    findMistake?: (text: string) => string;
     kobanUsing?: boolean;
     newValueFunction?: () => void;
     events?: Record<string, (this: HTMLInputElement) => void>;

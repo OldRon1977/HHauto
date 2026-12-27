@@ -13,7 +13,7 @@ export const ticketLimit = defineState({
     // the input at that moment, and an emptied field counts as 0.
     type: { ...numberType, parse: Number },
     default: 999,
-    menu: {},
+    menu: { pattern: "[0-9]+" },
 });
 
 /** Also fight a champion the player has not fought yet. */

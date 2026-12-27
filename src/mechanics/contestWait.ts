@@ -30,7 +30,7 @@ const contestSafeSeconds = defineState({
     // An emptied input field means no safety time, not the default.
     type: { ...numberType, parse: (text) => Number(text) >= 0 ? Number(text) : undefined },
     default: 120,
-    menu: {},
+    menu: { pattern: "[0-9]+" },
 });
 
 /** Seconds before the end of a contest in which nothing is spent any more; 0 when not waiting. */

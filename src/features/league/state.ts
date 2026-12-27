@@ -45,7 +45,7 @@ export const runThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "1[0-5]|[0-9]" },
 });
 
 /** The league to reach or to stay in, from 0. */
@@ -78,7 +78,7 @@ export const threshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "1[0-4]|[0-9]" },
 });
 
 /** The league points one fight may bring, for the limits of the leagues. */
@@ -87,7 +87,7 @@ export const maxPointsPerFight = defineState({
     kind: "setting",
     type: numberType,
     default: 40,
-    menu: {},
+    menu: { pattern: "[0-9]+" },
 });
 
 /** True from the first fight at the run threshold on. */

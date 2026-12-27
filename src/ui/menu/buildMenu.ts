@@ -17,7 +17,6 @@ import { showSurvey } from "../surveyPopup";
 import { showTooltips, tooltipsEnabled } from "../tooltips";
 import { bindMenuStateUpdates, refreshMenuState } from "./blockMarks";
 import { maskInactiveMenus } from "./inactiveMenus";
-import type { InputPatterns } from "./menuAreas";
 import { addMenuButton } from "./menuButton";
 import { showMenuOrder } from "./menuOrderPopup";
 import {
@@ -33,8 +32,15 @@ import { compactMenuEnabled } from "./state";
 const WIKI_URL = "https://github.com/OldRon1977/HHauto/wiki";
 const ISSUES_URL = "https://github.com/OldRon1977/HHauto/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc";
 
-export function addMenu(patterns: InputPatterns): void {
-    $("#contains_all").prepend(getMenu(patterns));
+/**
+ * accountPatterns: by the id of the field, what it accepts for this player
+ * instead of the pattern of its declaration.
+ */
+export function addMenu(accountPatterns: Record<string, string>): void {
+    $("#contains_all").prepend(getMenu());
+    for (const [id, pattern] of Object.entries(accountPatterns)) {
+        document.getElementById(id)?.setAttribute("pattern", pattern);
+    }
     addMenuButton();
     addEventsOnMenuItems();
     onSwitch("showTooltips", showTooltips);

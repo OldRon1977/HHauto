@@ -1,3 +1,5 @@
+// Declares buyCombat, which spends kobans, and buyCombTimer with its pattern.
+import '../../../src/mechanics/fightPurchase';
 import {
     hhMenuInput,
     hhMenuInputWithImg,
@@ -37,8 +39,8 @@ describe('MenuWidgets', () => {
     };
 
     describe('hhMenuSwitch', () => {
-        it('supports enabling div id, koban and styling flags', () => {
-            const el = parse(hhMenuSwitch('autoSeason', 'isEnabledSeason', true, true));
+        it('supports enabling div id and styling flag, and colours a setting that spends kobans', () => {
+            const el = parse(hhMenuSwitch('buyCombat', 'isEnabledSeason', true));
             expect(el.id).toBe('isEnabledSeason');
             const slider = el.querySelector('span.slider') as HTMLSpanElement;
             expect(slider.classList.contains('kobans')).toBe(true);
@@ -48,7 +50,7 @@ describe('MenuWidgets', () => {
 
     describe('hhMenuSwitchWithImg', () => {
         it('prefixes the image with baseImgPath and renders the switch', () => {
-            const el = parse(hhMenuSwitchWithImg('spendKobans0', 'design/menu/affil_prog.svg', true));
+            const el = parse(hhMenuSwitchWithImg('spendKobans0', 'design/menu/affil_prog.svg'));
             const img = el.querySelector('img.iconImg') as HTMLImageElement;
             expect(img.getAttribute('src')).toBe('https://hh2.hh-content.com/design/menu/affil_prog.svg');
             const input = el.querySelector('input') as HTMLInputElement;
@@ -59,19 +61,26 @@ describe('MenuWidgets', () => {
 
     describe('hhMenuInput', () => {
         it('defaults inputMode to text', () => {
-            const el = parse(hhMenuInput('x', '.*'));
+            const el = parse(hhMenuInput('x'));
             expect(el.querySelector('input')!.getAttribute('inputMode')).toBe('text');
+        });
+
+        it('checks a field only when its setting declares a pattern', () => {
+            const checked = parse(hhMenuInput('buyCombTimer')).querySelector('input')!;
+            expect([checked.required, checked.getAttribute('pattern')]).toEqual([true, '[0-9]+']);
+            const free = parse(hhMenuInput('x')).querySelector('input')!;
+            expect([free.required, free.getAttribute('pattern')]).toEqual([false, null]);
         });
     });
 
     describe('hhMenuInputWithImg', () => {
         it('uses a root-absolute src for paths containing images/', () => {
-            const el = parse(hhMenuInputWithImg('t', '.*', '', 'images/penta_drill/penta_drill.png'));
+            const el = parse(hhMenuInputWithImg('t', '','images/penta_drill/penta_drill.png'));
             expect(el.querySelector('img')!.getAttribute('src')).toBe('/images/penta_drill/penta_drill.png');
         });
 
         it('prefixes other paths with baseImgPath', () => {
-            const el = parse(hhMenuInputWithImg('t', '.*', '', 'pictures/design/ic_kiss.png'));
+            const el = parse(hhMenuInputWithImg('t', '','pictures/design/ic_kiss.png'));
             expect(el.querySelector('img')!.getAttribute('src')).toBe('https://hh2.hh-content.com/pictures/design/ic_kiss.png');
         });
     });

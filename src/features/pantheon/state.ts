@@ -18,7 +18,7 @@ export const worshipThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "[0-9]" },
 });
 
 /** The worship at which a run begins; 0 for no runs, one fight at a time. */
@@ -27,7 +27,7 @@ export const worshipRunThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "10|[0-9]" },
 });
 
 export const boostedOnlyEnabled = defineState({

@@ -4,6 +4,7 @@
 
 import { defineState } from "../../core/state/defineState";
 import { booleanType, isRecord, jsonType, numberType, textType } from "../../core/state/stateTypes";
+import { BUY_LIST_PATTERN, buyListValidationMessage } from "./buyList";
 
 // Not the default for a text without a number: the menu stores what is in the
 // input at that moment, and an emptied field counts as 0.
@@ -36,7 +37,7 @@ export const boosterBuyList = defineState({
     kind: "setting",
     type: { ...textType, valueType: "List" },
     default: "B1:10;B2:10;B3:10;B4:10",
-    menu: {},
+    menu: { pattern: BUY_LIST_PATTERN, findMistake: buyListValidationMessage },
 });
 
 export const giftBuyingEnabled = defineState({

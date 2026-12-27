@@ -35,7 +35,8 @@ const perfumeForSkins = defineState({
 });
 /** With this many shards missing or fewer, a girl gets no perfume any more. */
 const minMissingShards = defineState({
-    key: "Setting_sandalwoodMinShardsThreshold", kind: "setting", type: numberType, default: 0, menu: {},
+    key: "Setting_sandalwoodMinShardsThreshold", kind: "setting", type: numberType, default: 0,
+    menu: { pattern: "(100|[1-9][0-9]|[0-9])" },
 });
 /** The doses the last perfume had when it was put on. */
 export const freshPerfumeDoses = defineState({

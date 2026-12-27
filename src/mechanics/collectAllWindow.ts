@@ -19,7 +19,7 @@ const collectAllHours = defineState({
     type: { ...numberType, parse: Number },
     default: 12,
     isValid: /^([1-9][0-9]|[1-9])$/,
-    menu: {},
+    menu: { pattern: "[1-9][0-9]|[1-9]" },
 });
 
 /** Seconds before the end of an event at which the final window opens. */

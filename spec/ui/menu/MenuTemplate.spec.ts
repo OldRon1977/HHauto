@@ -1,4 +1,3 @@
-import { INPUT_PATTERNS } from '../../../src/app/inputPatterns';
 import { getMenu } from '../../../src/ui/menu/MenuTemplate';
 import { buildTabbedBody } from '../../../src/ui/menu/MenuTabs';
 
@@ -91,12 +90,12 @@ describe('MenuTemplate', () => {
     // to see the complete inventory.
     const fullMenu = (): HTMLElement => {
         sessionStorage.setItem(DEBUG_KEY, 'true');
-        return parse(getMenu(INPUT_PATTERNS));
+        return parse(getMenu());
     };
 
     describe('getMenu', () => {
         it('produces parse-stable markup (no dangling elements)', () => {
-            const menu = parse(getMenu(INPUT_PATTERNS));
+            const menu = parse(getMenu());
             const ids = Array.from(menu.querySelectorAll('input, select')).map((el) => el.id);
             expect(new Set(ids).size).toBe(ids.length);
         });
@@ -122,23 +121,18 @@ describe('MenuTemplate', () => {
         });
 
         it('is one stacked list only when the player wants it', () => {
-            expect(parse(getMenu(INPUT_PATTERNS)).className).toBe('HHAutoScriptMenu');
+            expect(parse(getMenu()).className).toBe('HHAutoScriptMenu');
             localStorage.setItem('HHAuto_Setting_menuSingleColumn', 'true');
-            expect(parse(getMenu(INPUT_PATTERNS)).className).toBe('HHAutoScriptMenu menuStacked');
-        });
-
-        it('gives a text field the pattern of the caller', () => {
-            const menu = parse(getMenu({ ...INPUT_PATTERNS, autoQuestThreshold: '[0-7]' }));
-            expect(menu.querySelector('#autoQuestThreshold')!.getAttribute('pattern')).toBe('[0-7]');
+            expect(parse(getMenu()).className).toBe('HHAutoScriptMenu menuStacked');
         });
 
         it('hides survey-hidden rows unless debug is enabled', () => {
-            const hidden = parse(getMenu(INPUT_PATTERNS));
+            const hidden = parse(getMenu());
             expect(hidden.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .not.toBeNull();
 
             sessionStorage.setItem(DEBUG_KEY, 'true');
-            const debug = parse(getMenu(INPUT_PATTERNS));
+            const debug = parse(getMenu());
             expect(debug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .toBeNull();
         });
@@ -146,7 +140,7 @@ describe('MenuTemplate', () => {
 
     describe('buildTabbedBody', () => {
         it('gives every tab a matching pane', () => {
-            const body = parse(buildTabbedBody(INPUT_PATTERNS, true));
+            const body = parse(buildTabbedBody(true));
             const tabs = Array.from(body.querySelectorAll('.menuTab'))
                 .map((el) => (el as HTMLElement).dataset.tab);
             const panes = Array.from(body.querySelectorAll('.menuPane'))
@@ -157,7 +151,7 @@ describe('MenuTemplate', () => {
         });
 
         it('gives every group a heading', () => {
-            const body = parse(buildTabbedBody(INPUT_PATTERNS, true));
+            const body = parse(buildTabbedBody(true));
             for (const grp of Array.from(body.querySelectorAll('.menuGroup'))) {
                 const title = grp.querySelector('.menuGroupTitle');
                 expect(title).not.toBeNull();
@@ -166,7 +160,7 @@ describe('MenuTemplate', () => {
         });
 
         it('keeps the masking ids maskInactiveMenus() switches on', () => {
-            const body = parse(buildTabbedBody(INPUT_PATTERNS, true));
+            const body = parse(buildTabbedBody(true));
             for (const id of ['isEnabledMission', 'isEnabledPoV', 'isEnabledPantheon',
                 'isEnabledLabyrinth', 'isEnabledSideQuest', 'isEnabledBossBangEvent']) {
                 expect(body.querySelector(`#${id}`)).not.toBeNull();
@@ -174,10 +168,10 @@ describe('MenuTemplate', () => {
         });
 
         it('gates debug-only rows on its parameter', () => {
-            const noDebug = parse(buildTabbedBody(INPUT_PATTERNS, false));
+            const noDebug = parse(buildTabbedBody(false));
             expect(noDebug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .not.toBeNull();
-            const withDebug = parse(buildTabbedBody(INPUT_PATTERNS, true));
+            const withDebug = parse(buildTabbedBody(true));
             expect(withDebug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .toBeNull();
             expect(withDebug.querySelector('#autoLeaguesSelector')).not.toBeNull();

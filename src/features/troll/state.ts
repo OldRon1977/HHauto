@@ -24,7 +24,7 @@ export const fightThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "[1]?[0-9]" },
 });
 
 /** The fight energy at which a run begins; 0 for no runs. */
@@ -33,7 +33,7 @@ export const fightRunThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "(20|[1]?[0-9])" },
 });
 
 /** Whether the fights for a raid girl may use the energy to keep. */
@@ -71,7 +71,7 @@ export const x10MinShards = defineState<number | null>({
     type: nullableType({ ...numberType, parse: Number }),
     default: 10,
     isValid: /^(\d)+$/,
-    menu: {},
+    menu: { pattern: "(100|[1-9][0-9]|[0-9])" },
 });
 
 /** A run goes on until the energy is down to the threshold. */

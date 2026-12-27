@@ -12,15 +12,10 @@
 
 import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
 import { setDefaults } from "../../core/state/defaults";
-import { STATE_KEY_PREFIX, stateRegistry } from "../../core/state/stateRegistry";
-import type { StateEntry } from "../../core/state/stateRegistry";
+import { stateRegistry } from "../../core/state/stateRegistry";
 import { getStorageItem, setStoredValue } from "../../core/storage/storage";
 import { isDisplayedHHPopUp } from "../HHPopup";
-
-/** The id of the menu element of a value. */
-function menuIdOf(key: string, entry: StateEntry): string {
-    return entry.customMenuID ?? key.replace(STATE_KEY_PREFIX + entry.HHType + "_", "");
-}
+import { menuIdOf } from "./menuValues";
 
 export function setMenuValues()
 {

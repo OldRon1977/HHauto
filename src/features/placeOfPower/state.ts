@@ -21,7 +21,7 @@ export const allPlacesEnabled = defineState({
 });
 export const placeFilter = defineState({
     key: "Setting_autoPowerPlacesIndexFilter", kind: "setting", type: listType, default: ["1", "2", "3"],
-    menu: { onNewValue: startOver },
+    menu: { pattern: "[1-9][0-9]{0,1}(;[1-9][0-9]{0,1})*", onNewValue: startOver },
 });
 export const invertedOrderEnabled = defineState({
     key: "Setting_autoPowerPlacesInverted", kind: "setting", type: booleanType, default: false, menu: {},

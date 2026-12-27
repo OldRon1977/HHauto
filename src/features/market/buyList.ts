@@ -1,7 +1,7 @@
 // buyList.ts -- parsing and validation of the "Boosters to buy" setting.
 //
-// Pure: no DOM, no storage, no imports, because app/inputPatterns.ts loads
-// it for the pattern of the menu field.
+// Pure: no DOM, no storage, no imports. state.ts declares the setting with the
+// pattern and the check of the menu field from here.
 //
 // The field replaces the former pair "Filter" (which boosters) and "Max
 // Booster" (how many of each) with one list of code:amount pairs, so the two

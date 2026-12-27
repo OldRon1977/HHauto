@@ -31,7 +31,8 @@ export const sideQuestsEnabled = defineState({
 
 /** The quest energy to keep. */
 export const questThreshold = defineState({
-    key: "Setting_autoQuestThreshold", kind: "setting", type: numberType, default: 0, menu: {},
+    key: "Setting_autoQuestThreshold", kind: "setting", type: numberType, default: 0,
+    menu: { pattern: "[1-9]?[0-9]" },
 });
 
 /** The quest needs a battle against the last troll, whatever the player's choice of the troll is. */

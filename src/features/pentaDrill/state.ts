@@ -47,7 +47,7 @@ export const drillThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "[0-9]" },
 });
 
 /** The drills at which a run begins; 0 for no runs, one fight at a time. */
@@ -56,7 +56,7 @@ export const drillRunThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "10|[0-9]" },
 });
 
 export const returnDelaySeconds = defineState({
@@ -65,7 +65,7 @@ export const returnDelaySeconds = defineState({
     type: numberType,
     default: 6,
     isValid: /^(1[0-9]|20|[3-9])$/,
-    menu: {},
+    menu: { pattern: "1[0-9]|20|[3-9]" },
 });
 
 export const boostedOnlyEnabled = defineState({

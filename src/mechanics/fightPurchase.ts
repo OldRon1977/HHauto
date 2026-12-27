@@ -37,32 +37,35 @@ const amountType: StateType<number> = {
     parse: (text) => Math.min(Number(text) || DEFAULT_AMOUNT, MAX_AMOUNT),
 };
 
+const hoursField = { pattern: "[0-9]+" };
+const amountField = { pattern: "200|1[0-9][0-9]|[1-9]?[0-9]" };
+
 const eventPurchaseEnabled = defineState({
     key: "Setting_buyCombat", kind: "setting", type: booleanType, default: false, isSpending: true, menu: {},
 });
 /** Buy only in the last hours of the event, 0 for the whole event. */
 const eventPurchaseHours = defineState({
-    key: "Setting_buyCombTimer", kind: "setting", type: emptyIsZero, default: 16, menu: {},
+    key: "Setting_buyCombTimer", kind: "setting", type: emptyIsZero, default: 16, menu: hoursField,
 });
 const eventPurchaseAmount = defineState({
-    key: "Setting_autoBuyTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: {},
+    key: "Setting_autoBuyTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: amountField,
 });
 
 const mythicPurchaseEnabled = defineState({
     key: "Setting_buyMythicCombat", kind: "setting", type: booleanType, default: false, isSpending: true, menu: {},
 });
 const mythicPurchaseHours = defineState({
-    key: "Setting_buyMythicCombTimer", kind: "setting", type: emptyIsZero, default: 16, menu: {},
+    key: "Setting_buyMythicCombTimer", kind: "setting", type: emptyIsZero, default: 16, menu: hoursField,
 });
 const mythicPurchaseAmount = defineState({
-    key: "Setting_autoBuyMythicTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: {},
+    key: "Setting_autoBuyMythicTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: amountField,
 });
 
 const raidPurchaseEnabled = defineState({
     key: "Setting_buyLoveRaidCombat", kind: "setting", type: booleanType, default: false, isSpending: true, menu: {},
 });
 const raidPurchaseAmount = defineState({
-    key: "Setting_autoBuyLoveRaidTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: {},
+    key: "Setting_autoBuyLoveRaidTrollNumber", kind: "setting", type: amountType, default: DEFAULT_AMOUNT, menu: amountField,
 });
 
 export const x50Enabled = defineState({
@@ -74,7 +77,8 @@ export const x50ForRegularEvents = defineState({
 });
 /** How many shards have to be missing for x50; null while the field is empty, which the fight takes as "never". */
 export const x50MinShards = defineState<number | null>({
-    key: "Setting_minShardsX50", kind: "setting", type: nullableType(emptyIsZero), default: 50, menu: {},
+    key: "Setting_minShardsX50", kind: "setting", type: nullableType(emptyIsZero), default: 50,
+    menu: { pattern: "(100|[1-9][0-9]|[0-9])" },
 });
 
 export interface FightPurchase {

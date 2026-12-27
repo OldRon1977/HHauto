@@ -2,7 +2,7 @@
 //
 // A threshold goes up to one below the cap, a run threshold up to the cap.
 // Without a card (or with a cap the game has not been seen to use) there is no
-// pattern here, and the menu keeps the one from app/inputPatterns.ts.
+// pattern here, and the menu keeps the one the setting declares.
 
 import type { EnergyName } from "../../game/HeroHelper";
 

@@ -3,7 +3,7 @@
 
 import { defineState } from "../../core/state/defineState";
 import { isRecord, jsonType, textType } from "../../core/state/stateTypes";
-import { MYTHIC_LIST_RE } from "./mythicList";
+import { MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "./mythicList";
 
 // Kept as text: listType would drop what it cannot read, but an unreadable
 // plan is replaced as a whole.
@@ -15,7 +15,7 @@ export const slotPlan = defineState({
     kind: "setting",
     type: listTextType,
     default: "B1;B2;B3;B4",
-    menu: {},
+    menu: { pattern: "B[1-4](;B[1-4]){0,3}" },
 });
 
 /** Read by parseMythicList (mythicList.ts). */
@@ -25,7 +25,7 @@ export const mythicPriority = defineState({
     type: listTextType,
     default: "",
     isValid: MYTHIC_LIST_RE,
-    menu: {},
+    menu: { pattern: MYTHIC_LIST_PATTERN },
 });
 
 /**

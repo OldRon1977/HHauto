@@ -7,6 +7,7 @@
 import { deleteTempValues } from "../core/state/storedValues";
 import { LABY_PATH_STRATEGIES } from "../features/labyrinth/plannedPath";
 import { LABY_DIFFICULTY } from "../features/labyrinth/state";
+import { monthlyCard } from "../features/monthlyCard/feature";
 import { saveDebugLog } from "../ui/debugLogFile";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { addInfoPanel } from "../ui/infoPanel";
@@ -16,7 +17,6 @@ import { isNewsDue, showNews } from "../ui/newsPopup";
 import { isSurveyDue, showSurvey } from "../ui/surveyPopup";
 import { showTranslationPopup } from "../ui/translationPopup";
 import { bootScript } from "./boot";
-import { FIELD_VALIDATORS, readInputPatterns } from "./inputPatterns";
 import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "./pageStart";
 
 export function startScript(): void {
@@ -25,12 +25,13 @@ export function startScript(): void {
 
 function setUpScript(): void {
     prepareStart(deleteTempValues);
-    addMenu(readInputPatterns());
+    // A monthly card raises the limits of some fields.
+    addMenu(monthlyCard.readInputPatterns());
     addInfoPanel();
     addFeatureStyles();
     fillMenu({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES });
     bindMenuTools();
-    bindFieldChecks(FIELD_VALIDATORS);
+    bindFieldChecks();
 
     if (!beginPage()) return;
 

@@ -3,6 +3,14 @@
 // The areas of the settings menu and the groups of rows in each. MenuTabs.ts
 // arranges them as tabs or as one list.
 //
+// The order and the groups are written by hand and not derived from the
+// declarations of the settings: a group follows what the player looks for, so
+// it mixes values of several features (the timing group has three owners), and
+// the order in which the values are declared is the import order. What the
+// input of a row accepts and whether it spends kobans does come from the
+// declaration (menuValues.ts). spec/ui/menu/menuValues.spec.ts checks that
+// every setting with a menu input has its row here and the other way round.
+//
 // Two rules keep a long translation from running into its control:
 //   - a row is a two-column grid (label | control, see the #sMenu CSS in
 //     build/HHAuto.template.js), so a label may wrap to any length and can
@@ -13,26 +21,11 @@
 //
 // Element ids are fixed: MenuSettings binds values by id, maskInactiveMenus()
 // hides by id, and feature modules look rows up by id.
-//
-// What a field accepts comes from the caller: app/inputPatterns.ts takes some
-// of the patterns from the features, which ui/ does not import.
 
 import { getTextForUI } from "../i18n/getTextForUI";
-import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "./MenuWidgets";
-
-/** The regex each text field is checked against. */
-export type InputPatterns = Record<
-    'nWith1000sSeparator' | 'mousePauseTimeout' | 'collectAllTimer' | 'safeSecondsForContest'
-    | 'autoPowerPlacesIndexFilter' | 'autoQuestThreshold'
-    | 'autoTrollThreshold' | 'autoTrollRunThreshold' | 'eventTrollOrder' | 'autoBuyTrollNumber'
-    | 'buyCombTimer' | 'buyMythicCombTimer' | 'sandalwoodLimit' | 'minShardsX'
-    | 'autoSeasonThreshold' | 'autoSeasonRunThreshold' | 'autoSeasonMaxTierNb'
-    | 'autoLeaguesThreshold' | 'autoLeaguesRunThreshold' | 'autoLeaguesSecurityThreshold'
-    | 'autoChampsFilter' | 'autoChampsTeamLoop' | 'autoClubChampMax'
-    | 'autoPantheonThreshold' | 'autoPantheonRunThreshold'
-    | 'autoBuyBoostersFilter' | 'autoEquipBoostersSlots' | 'autoEquipMythicBooster'
-    | 'autoPentaDrillThreshold' | 'autoPentaDrillRunThreshold' | 'autoPentaDrillDelay'
-    | 'bossBangMinTeam', string>;
+import {
+    checkedFieldAttributes, hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg,
+} from "./MenuWidgets";
 
 const t = (key: string): string => getTextForUI(key, "elementText");
 
@@ -68,13 +61,13 @@ function block(masters: readonly string[], requires: readonly string[] = [], opt
 }
 
 /** A row the widgets cannot build: a switch with its own number field next to it. */
-function switchWithInput(switchId: string, inputId: string, pattern: string, width: string): string {
+function switchWithInput(switchId: string, inputId: string, width: string): string {
     return `<div class="labelAndButton">`
         + `<span class="HHMenuItemName">${t(switchId)}</span>`
         + `<div class="tooltipHH menuPair">`
             + `<span class="tooltipHHtext">${getTextForUI(switchId, "tooltip")}</span>`
             + `<label class="switch"><input id="${switchId}" type="checkbox"><span class="slider round"></span></label>`
-            + `<input style="text-align:center; width:${width}" id="${inputId}" required pattern="${pattern}" type="text">`
+            + `<input style="text-align:center; width:${width}" id="${inputId}" ${checkedFieldAttributes(inputId)}type="text">`
         + `</div>`
     + `</div>`;
 }
@@ -91,29 +84,29 @@ export interface MenuArea {
     nameKey: string;
     /** Heading of the pane. */
     titleKey: string;
-    buildGroups: (P: InputPatterns, debugEnabled: boolean) => string;
+    buildGroups: (debugEnabled: boolean) => string;
 }
 
 export const MENU_AREAS: readonly MenuArea[] = [
     {
         id: 'global', icon: '⚙️', nameKey: 'menuTabGlobal', titleKey: 'globalTitle',
-        buildGroups: (P) =>
+        buildGroups: () =>
             group('menuSecBasics',
                 hhMenuSwitch('paranoia')
-                + switchWithInput('mousePause', 'mousePauseTimeout', P.mousePauseTimeout, '40px')
+                + switchWithInput('mousePause', 'mousePauseTimeout', '40px')
                 + hhMenuSwitch('settPerTab')
                 + hhMenuSwitch('showTooltips')
-                + hhMenuSwitch('menuSingleColumn', '', false, true)
-                + hhMenuSwitch('menuCompact', '', false, true))
+                + hhMenuSwitch('menuSingleColumn', '', true)
+                + hhMenuSwitch('menuCompact', '', true))
             + group('menuSecTiming',
-                hhMenuInput('collectAllTimer', P.collectAllTimer, 'text-align:center; width:30px')
-                + switchWithInput('waitforContest', 'safeSecondsForContest', P.safeSecondsForContest, '40px')
+                hhMenuInput('collectAllTimer', 'text-align:center; width:30px')
+                + switchWithInput('waitforContest', 'safeSecondsForContest', '40px')
                 + hhMenuSwitch('paranoiaSpendsBefore')
-                + hhMenuInput('autoPentaDrillDelay', P.autoPentaDrillDelay, 'text-align:center; width:30px')
+                + hhMenuInput('autoPentaDrillDelay', 'text-align:center; width:30px')
                 + hhMenuSwitch('pipelineDiagnose'))
             + group('menuSecKobans',
-                hhMenuSwitchWithImg('spendKobans0', 'design/menu/affil_prog.svg', true)
-                + hhMenuInputWithImg('kobanBank', P.nWith1000sSeparator, '', 'pictures/design/ic_hard_currency.png', 'text', 'maxMoneyInputField'))
+                hhMenuSwitchWithImg('spendKobans0', 'design/menu/affil_prog.svg')
+                + hhMenuInputWithImg('kobanBank', '', 'pictures/design/ic_hard_currency.png', 'text', 'maxMoneyInputField'))
             + group('menuSecAutoCollect',
                 hhMenuSwitch('autoFreeBundlesCollect', 'isEnabledFreeBundles')
                 + hhMenuSwitch('collectEventChest'),
@@ -124,56 +117,56 @@ export const MENU_AREAS: readonly MenuArea[] = [
         buildGroups: () =>
             group('menuSecInfoPanel',
                 hhMenuSwitch('showInfo')
-                + hhMenuSwitch('showInfoLeft', '', false, true)
+                + hhMenuSwitch('showInfoLeft', '', true)
                 + hhMenuSwitch('showCalculatePower'))
             + group('menuSecRewards',
                 hhMenuSwitch('showRewardsRecap')
-                + hhMenuSwitch('AllMaskRewards', '', false, true))
+                + hhMenuSwitch('AllMaskRewards', '', true))
             + group('menuSecAds',
-                hhMenuSwitch('showAdsBack', '', false, true)
+                hhMenuSwitch('showAdsBack', '', true)
                 + hhMenuSwitch('autoAdsClick'),
                 '', false, block(['autoAdsClick'])),
     },
     {
         id: 'daily', icon: '📅', nameKey: 'menuTabDaily', titleKey: 'menuTabDaily',
-        buildGroups: (P, debugEnabled) =>
+        buildGroups: (debugEnabled) =>
             group('autoActivitiesTitle',
                 hhMenuSwitch('autoMission')
                 + hhMenuSwitch('autoMissionCollect')
                 + hhMenuSwitch('autoMissionKFirst')
-                + hhMenuSwitch('compactMissions', '', false, true)
-                + hhMenuSwitch('invertMissions', '', false, true),
+                + hhMenuSwitch('compactMissions', '', true)
+                + hhMenuSwitch('invertMissions', '', true),
                 'isEnabledMission', false, block(['autoMission', 'autoMissionCollect'], [], ['autoMissionKFirst']))
             + group('menuSecContests',
                 hhMenuSwitch('autoContest')
-                + hhMenuSwitch('compactEndedContests', '', false, true),
+                + hhMenuSwitch('compactEndedContests', '', true),
                 'isEnabledContest', false, block(['autoContest']))
             + group('dailyGoalsTitle',
                 debugOnly(debugEnabled, hhMenuSwitch('autoDailyGoals'))
                 + hhMenuSwitch('autoDailyGoalsCollect')
-                + hhMenuSwitch('compactDailyGoals', '', false, true),
+                + hhMenuSwitch('compactDailyGoals', '', true),
                 'isEnabledDailyGoals', false, block(['autoDailyGoals', 'autoDailyGoalsCollect']))
             + group('menuSecPachinko',
                 hhMenuSwitch('autoFreePachinko'),
                 'isEnabledPachinko', false, block(['autoFreePachinko']))
             + group('menuSecSalary',
                 hhMenuSwitch('autoSalary')
-                + hhMenuInput('autoSalaryMinSalary', P.nWith1000sSeparator, '', 'maxMoneyInputField'),
+                + hhMenuInput('autoSalaryMinSalary', '', 'maxMoneyInputField'),
                 'isEnabledSalary', false, block(['autoSalary']))
             + group('powerPlacesTitle',
                 hhMenuSwitch('autoPowerPlaces')
-                + hhMenuInput('autoPowerPlacesIndexFilter', P.autoPowerPlacesIndexFilter, '', 'menuListInput menuListWide')
+                + hhMenuInput('autoPowerPlacesIndexFilter', '', 'menuListInput menuListWide')
                 + hhMenuSwitch('autoPowerPlacesAll')
                 + hhMenuSwitch('autoPowerPlacesPrecision')
                 + hhMenuSwitch('autoPowerPlacesInverted')
                 + hhMenuSwitch('autoPowerPlacesWaitMax')
-                + hhMenuSwitch('compactPowerPlace', '', false, true),
+                + hhMenuSwitch('compactPowerPlace', '', true),
                 'isEnabledPowerPlaces', true, block(['autoPowerPlaces'], [],
                     ['autoPowerPlacesAll', 'autoPowerPlacesPrecision', 'autoPowerPlacesInverted', 'autoPowerPlacesWaitMax']))
             + group('menuSecQuests',
                 hhMenuSwitch('autoQuest')
                 + hhMenuSwitch('autoSideQuest', 'isEnabledSideQuest')
-                + hhMenuInputWithImg('autoQuestThreshold', P.autoQuestThreshold, 'text-align:center; width:34px', 'pictures/design/ic_energy_quest.png', 'numeric'),
+                + hhMenuInputWithImg('autoQuestThreshold', 'text-align:center; width:34px', 'pictures/design/ic_energy_quest.png', 'numeric'),
                 'isEnabledQuest', false, block(['autoQuest', 'autoSideQuest']))
             + group('povTitle',
                 hhMenuSwitch('autoPoVCollect')
@@ -191,27 +184,27 @@ export const MENU_AREAS: readonly MenuArea[] = [
         // for the place. The key itself stays -- Troll.ts still labels the
         // energy bar with it on the adventure page.
         id: 'adventure', icon: '🗺️', nameKey: 'menuTabAdventure', titleKey: 'menuTabAdventure',
-        buildGroups: (P, debugEnabled) =>
+        buildGroups: (debugEnabled) =>
             group('menuSecStandardTroll',
                 hhMenuSwitch('autoTrollBattle')
                 + hhMenuSelect('autoTrollSelector', 'max-width:170px;')
-                + hhMenuInputWithImg('autoTrollThreshold', P.autoTrollThreshold, 'text-align:center; width:34px', 'pictures/design/ic_energy_fight.png', 'numeric')
-                + hhMenuInputWithImg('autoTrollRunThreshold', P.autoTrollRunThreshold, 'text-align:center; width:34px', 'pictures/design/ic_energy_fight.png', 'numeric'),
+                + hhMenuInputWithImg('autoTrollThreshold', 'text-align:center; width:34px', 'pictures/design/ic_energy_fight.png', 'numeric')
+                + hhMenuInputWithImg('autoTrollRunThreshold', 'text-align:center; width:34px', 'pictures/design/ic_energy_fight.png', 'numeric'),
                 'isEnabledTrollBattle', true, block(['autoTrollBattle']))
             + group('menuSecEventTrolls',
                 hhMenuSwitch('plusEvent')
-                + hhMenuInput('eventTrollOrder', P.eventTrollOrder, 'width:150px')
-                + hhMenuSwitch('buyCombat', '', true)
-                + hhMenuInput('buyCombTimer', P.buyCombTimer, 'text-align:center; width:44px', '', 'numeric')
-                + hhMenuInput('autoBuyTrollNumber', P.autoBuyTrollNumber, 'text-align:center; width:44px')
+                + hhMenuInput('eventTrollOrder', 'width:150px')
+                + hhMenuSwitch('buyCombat')
+                + hhMenuInput('buyCombTimer', 'text-align:center; width:44px', '', 'numeric')
+                + hhMenuInput('autoBuyTrollNumber', 'text-align:center; width:44px')
                 + hhMenuSwitch('plusEventSandalWood'),
                 '', true, block(['plusEvent'], [], ['buyCombat', 'plusEventSandalWood']))
             + group('menuSecMythicEvent',
                 hhMenuSwitch('plusEventMythic')
                 + hhMenuSwitch('autoTrollMythicByPassParanoia')
-                + hhMenuSwitch('buyMythicCombat', '', true)
-                + hhMenuInput('autoBuyMythicTrollNumber', P.autoBuyTrollNumber, 'text-align:center; width:44px')
-                + hhMenuInput('buyMythicCombTimer', P.buyMythicCombTimer, 'text-align:center; width:44px', '', 'numeric')
+                + hhMenuSwitch('buyMythicCombat')
+                + hhMenuInput('autoBuyMythicTrollNumber', 'text-align:center; width:44px')
+                + hhMenuInput('buyMythicCombTimer', 'text-align:center; width:44px', '', 'numeric')
                 + hhMenuSwitch('plusEventMythicSandalWood'),
                 '', true, block(['plusEventMythic'], [],
                     ['autoTrollMythicByPassParanoia', 'buyMythicCombat', 'plusEventMythicSandalWood']))
@@ -220,26 +213,26 @@ export const MENU_AREAS: readonly MenuArea[] = [
                 + hhMenuSelect('loveRaidSelector', 'max-width:170px;')
                 + hhMenuSwitch('autoTrollLoveRaidByPassThreshold')
                 + hhMenuSelect('raidStarsSelector', 'max-width:90px;')
-                + hhMenuSwitch('buyLoveRaidCombat', '', true)
-                + hhMenuInput('autoBuyLoveRaidTrollNumber', P.autoBuyTrollNumber, 'text-align:center; width:44px')
+                + hhMenuSwitch('buyLoveRaidCombat')
+                + hhMenuInput('autoBuyLoveRaidTrollNumber', 'text-align:center; width:44px')
                 + hhMenuSwitch('plusEventLoveRaidSandalWood'),
                 '', true, block(['plusLoveRaid'], [],
                     ['autoTrollLoveRaidByPassThreshold', 'buyLoveRaidCombat', 'plusEventLoveRaidSandalWood']))
             + group('menuSecShardsSkins',
                 hhMenuSwitch('plusGirlSkins')
                 + hhMenuSwitch('plusSkinSandalWood')
-                + hhMenuInput('sandalwoodMinShardsThreshold', P.sandalwoodLimit, 'text-align:center; width:90px'))
+                + hhMenuInput('sandalwoodMinShardsThreshold', 'text-align:center; width:90px'))
             + debugOnly(debugEnabled, group('menuSecMultiFights',
-                hhMenuSwitch('useX10Fights', '', true)
+                hhMenuSwitch('useX10Fights')
                 + hhMenuSwitch('useX10FightsAllowNormalEvent')
-                + hhMenuInput('minShardsX10', P.minShardsX, 'text-align:center; width:90px')
-                + hhMenuSwitch('useX50Fights', '', true)
+                + hhMenuInput('minShardsX10', 'text-align:center; width:90px')
+                + hhMenuSwitch('useX50Fights')
                 + hhMenuSwitch('useX50FightsAllowNormalEvent')
-                + hhMenuInput('minShardsX50', P.minShardsX, 'text-align:center; width:90px'), '', true)),
+                + hhMenuInput('minShardsX50', 'text-align:center; width:90px'), '', true)),
     },
     {
         id: 'season', icon: '❄️', nameKey: 'menuTabSeason', titleKey: 'autoSeasonTitle',
-        buildGroups: (P, debugEnabled) =>
+        buildGroups: (debugEnabled) =>
             group('menuSecFightCollect',
                 hhMenuSwitch('autoSeason')
                 + hhMenuSwitch('autoSeasonCollect')
@@ -249,18 +242,18 @@ export const MENU_AREAS: readonly MenuArea[] = [
             + group('menuSecOpponents',
                 hhMenuSwitch('autoSeasonBoostedOnly')
                 + hhMenuSwitch('autoSeasonPreferLowMojo')
-                + hhMenuSwitch('autoSeasonSkipLowMojo', '', false, false, 'autoSeasonPreferLowMojo')
-                + switchWithInput('autoSeasonMaxTier', 'autoSeasonMaxTierNb', P.autoSeasonMaxTierNb, '34px')
+                + hhMenuSwitch('autoSeasonSkipLowMojo', '', false, 'autoSeasonPreferLowMojo')
+                + switchWithInput('autoSeasonMaxTier', 'autoSeasonMaxTierNb', '34px')
                 + hhMenuSwitch('autoSeasonMaxTierHard')
-                + debugOnly(debugEnabled, hhMenuSwitch('autoSeasonPassReds', '', true)))
+                + debugOnly(debugEnabled, hhMenuSwitch('autoSeasonPassReds')))
             + group('menuSecThresholds',
-                hhMenuInputWithImg('autoSeasonThreshold', P.autoSeasonThreshold, 'text-align:center; width:34px', 'pictures/design/ic_kiss.png', 'numeric')
-                + hhMenuInputWithImg('autoSeasonRunThreshold', P.autoSeasonRunThreshold, 'text-align:center; width:34px', 'pictures/design/ic_kiss.png', 'numeric')
+                hhMenuInputWithImg('autoSeasonThreshold', 'text-align:center; width:34px', 'pictures/design/ic_kiss.png', 'numeric')
+                + hhMenuInputWithImg('autoSeasonRunThreshold', 'text-align:center; width:34px', 'pictures/design/ic_kiss.png', 'numeric')
                 + hhMenuSwitch('seasonDisplayPowerCalc')),
     },
     {
         id: 'leagues', icon: '🏆', nameKey: 'menuTabLeagues', titleKey: 'autoLeaguesTitle',
-        buildGroups: (P) =>
+        buildGroups: () =>
             group('menuSecFightCollect',
                 hhMenuSwitch('autoLeagues')
                 + hhMenuSwitch('autoLeaguesCollect')
@@ -273,37 +266,37 @@ export const MENU_AREAS: readonly MenuArea[] = [
                 + hhMenuSwitch('autoLeaguesForceOneFight')
                 + hhMenuSwitch('leagueListDisplayPowerCalc'), '', true)
             + group('menuSecThresholds',
-                hhMenuInputWithImg('autoLeaguesThreshold', P.autoLeaguesThreshold, 'text-align:center; width:34px', 'pictures/design/league_points.png', 'numeric')
-                + hhMenuInputWithImg('autoLeaguesRunThreshold', P.autoLeaguesRunThreshold, 'text-align:center; width:34px', 'pictures/design/league_points.png', 'numeric')
-                + hhMenuInput('autoLeaguesSecurityThreshold', P.autoLeaguesSecurityThreshold, 'text-align:center; width:34px', '', 'numeric')),
+                hhMenuInputWithImg('autoLeaguesThreshold', 'text-align:center; width:34px', 'pictures/design/league_points.png', 'numeric')
+                + hhMenuInputWithImg('autoLeaguesRunThreshold', 'text-align:center; width:34px', 'pictures/design/league_points.png', 'numeric')
+                + hhMenuInput('autoLeaguesSecurityThreshold', 'text-align:center; width:34px', '', 'numeric')),
     },
     {
         id: 'champions', icon: '🥊', nameKey: 'menuTabChampions', titleKey: 'autoChampsTitle',
-        buildGroups: (P) =>
+        buildGroups: () =>
             group('autoChampsTitle',
                 hhMenuSwitch('autoChamps')
                 + hhMenuSwitch('autoChampsForceStart')
                 + hhMenuSwitchWithImg('autoChampsUseEne', 'pictures/design/ic_energy_quest.png')
-                + hhMenuInput('autoChampsFilter', P.autoChampsFilter, 'text-align:center; width:70px')
+                + hhMenuInput('autoChampsFilter', 'text-align:center; width:70px')
                 + hhMenuSwitch('autoChampsForceStartEventGirl'),
                 'isEnabledChamps', false, block(['autoChamps'], [],
                     ['autoChampsForceStart', 'autoChampsUseEne', 'autoChampsForceStartEventGirl']))
             + group('menuSecClubChamp',
                 hhMenuSwitch('autoClubChamp')
                 + hhMenuSwitch('autoClubForceStart')
-                + hhMenuInputWithImg('autoClubChampMax', P.autoClubChampMax, 'text-align:center; width:50px', 'pictures/design/champion_ticket.png', 'numeric')
+                + hhMenuInputWithImg('autoClubChampMax', 'text-align:center; width:50px', 'pictures/design/champion_ticket.png', 'numeric')
                 + hhMenuSwitch('showClubButtonInPoa')
                 + hhMenuSwitch('autoChampAlignTimer'),
                 'isEnabledClubChamp', false, block(['autoClubChamp'], [], ['autoClubForceStart', 'autoChampAlignTimer']))
             + group('menuSecTeam',
-                hhMenuInput('autoChampsTeamLoop', P.autoChampsTeamLoop, 'text-align:center; width:34px', '', 'numeric')
-                + hhMenuInput('autoChampsGirlThreshold', P.nWith1000sSeparator, '', 'maxMoneyInputField')
+                hhMenuInput('autoChampsTeamLoop', 'text-align:center; width:34px', '', 'numeric')
+                + hhMenuInput('autoChampsGirlThreshold', '', 'maxMoneyInputField')
                 + hhMenuSwitch('autoChampsTeamKeepSecondLine')
                 + hhMenuSwitch('autoBuildChampsTeam'))
             + group('autoPantheonTitle',
                 hhMenuSwitch('autoPantheon')
-                + hhMenuInputWithImg('autoPantheonThreshold', P.autoPantheonThreshold, 'text-align:center; width:34px', 'pictures/design/ic_worship.svg', 'numeric')
-                + hhMenuInputWithImg('autoPantheonRunThreshold', P.autoPantheonRunThreshold, 'text-align:center; width:34px', 'pictures/design/ic_worship.svg', 'numeric')
+                + hhMenuInputWithImg('autoPantheonThreshold', 'text-align:center; width:34px', 'pictures/design/ic_worship.svg', 'numeric')
+                + hhMenuInputWithImg('autoPantheonRunThreshold', 'text-align:center; width:34px', 'pictures/design/ic_worship.svg', 'numeric')
                 + hhMenuSwitch('autoPantheonBoostedOnly'),
                 'isEnabledPantheon', false, block(['autoPantheon'], [], ['autoPantheonBoostedOnly'])),
     },
@@ -321,27 +314,27 @@ export const MENU_AREAS: readonly MenuArea[] = [
     },
     {
         id: 'shop', icon: '🛒', nameKey: 'menuTabShop', titleKey: 'autoBuy',
-        buildGroups: (P) =>
+        buildGroups: () =>
             group('menuSecStats',
                 hhMenuSwitchWithImg('autoStatsSwitch', 'design/ic_plus.svg')
-                + hhMenuInput('autoStats', P.nWith1000sSeparator, '', 'maxMoneyInputField'),
+                + hhMenuInput('autoStats', '', 'maxMoneyInputField'),
                 'isEnabledShop', false, block(['autoStatsSwitch']))
             + group('menuSecBooks',
                 hhMenuSwitchWithImg('autoExpW', 'design/ic_books_gray.svg')
-                + hhMenuInput('maxExp', P.nWith1000sSeparator, '', 'maxMoneyInputField')
-                + hhMenuInput('autoExp', P.nWith1000sSeparator, '', 'maxMoneyInputField'),
+                + hhMenuInput('maxExp', '', 'maxMoneyInputField')
+                + hhMenuInput('autoExp', '', 'maxMoneyInputField'),
                 '', false, block(['autoExpW']))
             + group('menuSecGifts',
                 hhMenuSwitchWithImg('autoAffW', 'design/ic_gifts_gray.svg')
-                + hhMenuInput('maxAff', P.nWith1000sSeparator, '', 'maxMoneyInputField')
-                + hhMenuInput('autoAff', P.nWith1000sSeparator, '', 'maxMoneyInputField'),
+                + hhMenuInput('maxAff', '', 'maxMoneyInputField')
+                + hhMenuInput('autoAff', '', 'maxMoneyInputField'),
                 '', false, block(['autoAffW']))
             + group('menuSecBoosters',
-                hhMenuSwitchWithImg('autoBuyBoosters', 'design/ic_boosters_gray.svg', true)
-                + hhMenuInput('autoBuyBoostersFilter', P.autoBuyBoostersFilter, '', 'menuListInput')
+                hhMenuSwitchWithImg('autoBuyBoosters', 'design/ic_boosters_gray.svg')
+                + hhMenuInput('autoBuyBoostersFilter', '', 'menuListInput')
                 + hhMenuSwitch('autoEquipBoosters')
-                + hhMenuInput('autoEquipBoostersSlots', P.autoEquipBoostersSlots, '', 'menuListInput')
-                + hhMenuInput('autoEquipMythicBooster', P.autoEquipMythicBooster, '', 'menuListInput'),
+                + hhMenuInput('autoEquipBoostersSlots', '', 'menuListInput')
+                + hhMenuInput('autoEquipMythicBooster', '', 'menuListInput'),
                 '', true, block(['autoBuyBoosters', 'autoEquipBoosters']))
             + group('menuSecMarketTools',
                 hhMenuSwitchWithImg('showMarketTools', 'design/menu/panel.svg')
@@ -349,16 +342,16 @@ export const MENU_AREAS: readonly MenuArea[] = [
     },
     {
         id: 'events', icon: '🎪', nameKey: 'menuTabEvents', titleKey: 'eventTitle',
-        buildGroups: (P) =>
+        buildGroups: () =>
             group('menuSecEventDisplay',
-                hhMenuSwitch('hideOwnedGirls', '', false, true), 'isEnabledEvents')
+                hhMenuSwitch('hideOwnedGirls', '', true), 'isEnabledEvents')
             + group('autoPentaDrillTitle',
                 hhMenuSwitch('autoPentaDrill')
                 + hhMenuSwitch('autoPentaDrillCollect')
                 + hhMenuSwitch('autoPentaDrillCollectAll')
                 + hhMenuSwitch('autoPentaDrillBoostedOnly')
-                + hhMenuInputWithImg('autoPentaDrillThreshold', P.autoPentaDrillThreshold, 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
-                + hhMenuInputWithImg('autoPentaDrillRunThreshold', P.autoPentaDrillRunThreshold, 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric'),
+                + hhMenuInputWithImg('autoPentaDrillThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
+                + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric'),
                 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [],
                     ['autoPentaDrillBoostedOnly']))
             + group('seasonalEventTitle',
@@ -381,7 +374,7 @@ export const MENU_AREAS: readonly MenuArea[] = [
                 'isEnabledSultryMysteriesEvent', false, block(['sultryMysteriesEventRefreshShop', 'sultryMysteriesAutoOpen']))
             + group('bossBangEventTitle',
                 hhMenuSwitch('bossBangEvent')
-                + hhMenuInput('bossBangMinTeam', P.bossBangMinTeam, 'text-align:center; width:34px', '', 'numeric'),
+                + hhMenuInput('bossBangMinTeam', 'text-align:center; width:34px', '', 'numeric'),
                 'isEnabledBossBangEvent', false, block(['bossBangEvent']))
             + group('poaTitle',
                 hhMenuSwitch('autoPoACollect')
@@ -392,7 +385,7 @@ export const MENU_AREAS: readonly MenuArea[] = [
         id: 'harem', icon: '💕', nameKey: 'menuTabHarem', titleKey: 'haremTitle',
         buildGroups: () =>
             group('haremTitle',
-                hhMenuSwitch('showHaremAvatarMissingGirls', '', false, true)
+                hhMenuSwitch('showHaremAvatarMissingGirls', '', true)
                 + hhMenuSwitchWithImg('showHaremTools', 'design/menu/panel.svg')
                 + hhMenuSwitchWithImg('showHaremSkillsButtons', 'design/menu/panel.svg')),
     },

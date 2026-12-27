@@ -38,7 +38,7 @@ export const kissThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "[0-9]" },
 });
 
 /** The kisses at which a run begins; 0 for no runs, one fight at a time. */
@@ -47,7 +47,7 @@ export const kissRunThreshold = defineState({
     kind: "setting",
     type: numberType,
     default: 0,
-    menu: {},
+    menu: { pattern: "10|[0-9]" },
 });
 
 export const maxTierEnabled = defineState({
@@ -63,7 +63,7 @@ export const maxTierNumber = defineState({
     kind: "setting",
     type: numberType,
     default: LAST_TIER,
-    menu: {},
+    menu: { pattern: "[1-7][0-9]|[1-9]" },
 });
 
 /** On: never a fight past the highest tier, whatever the girl focus says. */

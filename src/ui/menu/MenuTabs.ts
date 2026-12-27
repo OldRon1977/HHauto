@@ -12,14 +12,14 @@
 
 import { getTextForUI } from "../i18n/getTextForUI";
 import { MENU_AREAS, menuAreaIds } from "./menuAreas";
-import type { InputPatterns, MenuArea } from "./menuAreas";
+import type { MenuArea } from "./menuAreas";
 import { resolveMenuOrder } from "./MenuOrder";
 import { chosenMenuOrder, openMenuTab } from "./state";
 
 const t = (key: string): string => getTextForUI(key, "elementText");
 
 /** The rail of area buttons plus one pane per area. */
-export function buildTabbedBody(patterns: InputPatterns, debugEnabled: boolean): string {
+export function buildTabbedBody(debugEnabled: boolean): string {
     // The user's order, repaired against the areas of this build.
     const areas = resolveMenuOrder(chosenMenuOrder.read(), menuAreaIds())
         .map(id => MENU_AREAS.find(area => area.id === id))
@@ -40,7 +40,7 @@ export function buildTabbedBody(patterns: InputPatterns, debugEnabled: boolean):
         `<div class="menuPane" data-pane="${area.id}">`
             + `<div class="menuPaneTitle">${t(area.titleKey)}`
                 + `<span class="menuTabBadge menuPaneBadge" data-badge="${area.id}"></span></div>`
-            + `<div class="menuGroups">${area.buildGroups(patterns, debugEnabled)}</div>`
+            + `<div class="menuGroups">${area.buildGroups(debugEnabled)}</div>`
         + `</div>`).join('');
     return `<div class="menuBody">`
         + `<div class="menuTabs" id="sMenuTabs">${rail}</div>`

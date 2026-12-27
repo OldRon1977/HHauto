@@ -9,16 +9,16 @@
  */
 import "../../../src/app/stateSetup";
 import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRegistry";
-import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import { MYTHIC_CODE_RE, MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "../../../src/features/boosters/mythicList";
 import "../../../src/features/boosters/state";
+import { findFieldPattern } from "../../../src/ui/menu/menuValues";
 
 const ALL_TWELVE = "MB1;MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 /** What the reporter typed: everything but MB1, which the event owns. */
 const REPORTED = "MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 
 const matchesField = (value: string) =>
-    new RegExp("^" + INPUT_PATTERNS.autoEquipMythicBooster + "$").test(value);
+    new RegExp("^" + findFieldPattern("autoEquipMythicBooster") + "$").test(value);
 const storedIsValid = (value: string) =>
     stateRegistry[STATE_KEY_PREFIX + "Setting_autoEquipMythicBooster"].isValid!.test(value);
 
@@ -48,7 +48,7 @@ describe("Mythic Slot list -- the field and the stored value agree", () => {
     });
 
     it("is literally the same definition on both sides", () => {
-        expect(INPUT_PATTERNS.autoEquipMythicBooster).toBe(MYTHIC_LIST_PATTERN);
+        expect(findFieldPattern("autoEquipMythicBooster")).toBe(MYTHIC_LIST_PATTERN);
         expect(stateRegistry[STATE_KEY_PREFIX + "Setting_autoEquipMythicBooster"].isValid).toBe(MYTHIC_LIST_RE);
     });
 
