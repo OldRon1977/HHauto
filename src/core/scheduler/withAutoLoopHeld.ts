@@ -3,7 +3,8 @@
 // Both ways of autoLoopHold.ts are needed: the switch stops new ticks, the
 // hold keeps a tick that runs anyway from navigating away in the middle.
 //
-// Used by: features/gear/teamGearPreview.ts, features/gear/teamGearRun.ts
+// Used by: features/gear/teamGearPreview.ts, features/gear/teamGearRun.ts,
+//   features/team/rubricButtons.ts
 
 import { holdAutoLoop, releaseAutoLoopHold } from "./autoLoopHold";
 import { kickAutoLoop } from "./autoLoopKick";

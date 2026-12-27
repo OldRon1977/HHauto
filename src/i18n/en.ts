@@ -522,7 +522,7 @@ HHAuto_ToolTips.en['giveequipment'] = { version: "7.30.0", elementText: "Give eq
 HHAuto_ToolTips.en['giveskills'] = { version: "7.30.0", elementText: "Give skills", tooltip: "Automatically give all skills to selected girl."};
 HHAuto_ToolTips.en['costexperience'] = { version: "7.18.0", elementText: "For a total cost of ", tooltip: ""};
 
-// Team optimization popup (TeamSelectionPopup)
+// Team optimization popup (features/team)
 HHAuto_ToolTips.en['teamSelOpen'] = { version: "8.16.0", elementText: "Team optimization", tooltip: "Open the team optimization: this week by stats, this week against the open league opponents, next week preview, and the team's gear."};
 HHAuto_ToolTips.en['teamSelTitle'] = { version: "8.16.0", elementText: "Team optimization", tooltip: ""};
 HHAuto_ToolTips.en['teamSelCalculate'] = { version: "8.14.0", elementText: "Calculate", tooltip: ""};

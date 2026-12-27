@@ -58,7 +58,6 @@ import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { showTeamSelectionButton } from "../app/teamSelection";
-import { TeamSelectionPopup } from "../Module/TeamSelectionPopup";
 import { updateHaremSize } from "../mechanics/haremSize";
 import { endHaremToolRun, toolAction, toolMode } from "../mechanics/haremToolRun";
 import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath";
@@ -367,7 +366,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 getTooltip: (labelId) => getTextForUI(labelId, "tooltip"),
                 popup: scriptPopup,
                 workPause: workPauseControl,
-            }, (actions) => { TeamSelectionPopup.open(actions); });
+            });
             haremList.showExportButton(
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"));

@@ -19,7 +19,7 @@
 // applying the result, the reloads of Apply and Team gear, the runs over
 // other pages -- is WorkPause.ts.
 //
-// Used by: AutoLoop.ts and WorkPause.ts (read it), TeamSelectionPopup.ts,
+// Used by: AutoLoop.ts and WorkPause.ts (read it),
 //   features/team/unequipAndUnskill.ts and withAutoLoopHeld.ts (hold it)
 
 let holder: string | null = null;

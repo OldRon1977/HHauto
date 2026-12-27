@@ -3,16 +3,14 @@
 
 import { gear } from "../features/gear/feature";
 import { team } from "../features/team/feature";
+import type { TeamGearActions } from "../features/team/selectionPopup";
 import type { TeamToolPorts } from "../features/team/stuffTeam";
-import type { TeamGearActions, TeamSelectionActions } from "../features/team/teamSelection";
 import { readAvailableGirls } from "../game/teamPage";
 import { readOtherGirlsWithGear, readTeamGirlsWithGear } from "../mechanics/teamGearGirls";
 import type { TeamGearMode } from "../mechanics/teamGearPlan";
 
-export function showTeamSelectionButton(
-    ports: TeamToolPorts, openSelection: (actions: TeamSelectionActions) => void,
-): void {
-    team.showSelectionButton({ ...ports, openSelection, gearActions: buildGearActions(ports) });
+export function showTeamSelectionButton(ports: TeamToolPorts): void {
+    team.showSelectionButton({ ...ports, gearActions: buildGearActions(ports) });
 }
 
 function buildGearActions({ getText, getTooltip, popup, workPause }: TeamToolPorts): TeamGearActions {

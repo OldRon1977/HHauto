@@ -5,7 +5,7 @@
 //   (AvailableGirl)
 // Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
 //   teamModel.ts, teamSwaps.ts, leagueScore.ts, gearTieBreak.ts,
-//   effectivePower.ts, teamSelection.ts, rubricText.ts, whyNot.ts,
+//   effectivePower.ts, rubricText.ts, whyNot.ts,
 //   whyNotText.ts
 
 import type { AvailableGirl } from "../../game/teamPage";

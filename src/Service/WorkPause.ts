@@ -31,7 +31,7 @@
 //
 // The decision is WorkPause.pure.ts; this file reads its input and acts.
 //
-// Used by: AutoLoop.ts (asks it every tick), TeamSelectionPopup.ts;
+// Used by: AutoLoop.ts (asks it every tick);
 //   features/gear, features/girlPage and features/team get workPauseControl
 //   from their callers
 

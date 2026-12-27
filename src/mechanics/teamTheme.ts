@@ -69,7 +69,7 @@ export function themeFromElementCounts(counts: Record<string, number>): TeamThem
  *     for a team that does not exist.
  *
  * The girls in this payload carry `element: null`, so counting elements the
- * way features/team/teamSelection.ts does is not an option here.
+ * way features/team/applyTeam.ts does is not an option here.
  */
 export function themeFromTeamData(team: any): TeamTheme | null {
     if (!team || typeof team !== 'object') return null;

@@ -521,7 +521,7 @@ HHAuto_ToolTips.fr['giveequipment'] = { version: "7.30.0", elementText: "Donner 
 HHAuto_ToolTips.fr['giveskills'] = { version: "7.30.0", elementText: "Donner les compétences", tooltip: "Donne automatiquement toutes les compétences à la fille sélectionnée."};
 HHAuto_ToolTips.fr['costexperience'] = { version: "7.18.0", elementText: "Pour un coût total de ", tooltip: ""};
 
-// Team optimization popup (TeamSelectionPopup)
+// Team optimization popup (features/team)
 HHAuto_ToolTips.fr['teamSelOpen'] = { version: "8.16.0", elementText: "Optimisation d'équipe", tooltip: "Ouvre l'optimisation d'équipe : cette semaine selon les stats, cette semaine contre les adversaires de ligue restants, aperçu de la semaine prochaine, et l'équipement de l'équipe."};
 HHAuto_ToolTips.fr['teamSelTitle'] = { version: "8.16.0", elementText: "Optimisation d'équipe", tooltip: ""};
 HHAuto_ToolTips.fr['teamSelCalculate'] = { version: "8.14.0", elementText: "Calculer", tooltip: ""};

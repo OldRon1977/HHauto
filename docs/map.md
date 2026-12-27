@@ -486,7 +486,7 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 Keeps the blessings of the week, which the team selection weighs, and gives a team the grades, levels and skills it needs.
 
-Files: `act.ts`, `baseStats.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `breakdownText.ts`, `calculateRubric.ts`, `definitions.ts`, `effectivePower.ts`, `feature.ts`, `gearTieBreak.ts`, `girlRating.ts`, `leagueScore.ts`, `levelUpTeam.ts`, `pageModel.ts`, `rubric.ts`, `rubricPool.ts`, `rubricScore.ts`, `rubricTeams.ts`, `rubricText.ts`, `scrollHint.ts`, `skillModel.ts`, `skillScrolls.ts`, `state.ts`, `stuffTeam.ts`, `teamCandidates.ts`, `teamGirl.ts`, `teamModel.ts`, `teamSelection.ts`, `teamSwaps.ts`, `traits.ts`, `unequipAll.ts`, `unequipAndUnskill.ts`, `whyNot.ts`, `whyNotText.ts`
+Files: `act.ts`, `applyTeam.ts`, `baseStats.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `breakdownText.ts`, `calculateRubric.ts`, `definitions.ts`, `effectivePower.ts`, `feature.ts`, `gearTieBreak.ts`, `girlRating.ts`, `leagueScore.ts`, `levelUpTeam.ts`, `pageModel.ts`, `rubric.ts`, `rubricButtons.ts`, `rubricPool.ts`, `rubricScore.ts`, `rubricTeams.ts`, `rubricText.ts`, `scrollHint.ts`, `selectionLayout.ts`, `selectionPopup.ts`, `skillModel.ts`, `skillScrolls.ts`, `state.ts`, `stuffTeam.ts`, `teamCandidates.ts`, `teamGirl.ts`, `teamModel.ts`, `teamSelection.ts`, `teamSwaps.ts`, `traits.ts`, `unequipAll.ts`, `unequipAndUnskill.ts`, `whyNot.ts`, `whyNotText.ts`
 
 | Stored value | Kind |
 | --- | --- |
