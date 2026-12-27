@@ -40,7 +40,7 @@ function loadPage(name: "home" | "shop", body = "") {
     MockHelper.mockPage(name, body);
     jest.resetModules();
     const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
-    const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     timers.setTimers({});
     return {

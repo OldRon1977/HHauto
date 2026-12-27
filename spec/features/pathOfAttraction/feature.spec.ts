@@ -105,7 +105,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventReadable, isEventVisitDue, isEventVisitWanted, visitEvent } = loadEventScript();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     timers.setTimers({});
     return {
         timers,
@@ -146,6 +146,9 @@ describe("Path of Attraction", () => {
         };
         localStorage.clear();
         sessionStorage.clear();
+        // On by default.
+        localStorage.setItem(SHOW_RECAP, "false");
+        localStorage.setItem(SHOW_CLUB, "false");
         clicks = [];
         popupClicks = 0;
         MockHelper.mockDomain("www.hentaiheroes.com", "event.html", `tab=${EVENT_ID}`);

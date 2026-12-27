@@ -93,7 +93,7 @@ function loadPage() {
     jest.resetModules();
     const { installAjaxTracker } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
     installAjaxTracker();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: "none",

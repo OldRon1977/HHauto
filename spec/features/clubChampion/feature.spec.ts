@@ -21,7 +21,7 @@ function loadPage() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { disableFeatureFlag } = require("../../../src/game/ConfigHelper") as typeof import("../../../src/game/ConfigHelper");
     const { acquirePostMutex, installAjaxTracker } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");

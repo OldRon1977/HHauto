@@ -5,7 +5,7 @@
 // collect the claimable tiers the collect list allows, and sweep everything in
 // the final window when "Collect all" is on.
 //
-// Used by: AutoLoopPageHandlers.ts, features/pathOfGlory, features/pathOfValor
+// Used by: app/pageHandlers.ts, features/pathOfGlory, features/pathOfValor
 
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";

@@ -97,7 +97,7 @@ class GirlPage {
 
 function loadPage(currentPage: string) {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: "none",

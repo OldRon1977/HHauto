@@ -57,7 +57,6 @@ export const SK = {
     autoBuyBoostersFilter: "Setting_autoBuyBoostersFilter",
     autoEquipBoostersSlots: "Setting_autoEquipBoostersSlots",
     autoEquipMythicBooster: "Setting_autoEquipMythicBooster",
-    showMarketTools: "Setting_showMarketTools",
 
     // Harem
     showHaremTools: "Setting_showHaremTools",
@@ -75,16 +74,12 @@ export const SK = {
     // Display / UI
     showInfo: "Setting_showInfo",
     showInfoLeft: "Setting_showInfoLeft",
-    showCalculatePower: "Setting_showCalculatePower",
-    showClubButtonInPoa: "Setting_showClubButtonInPoa",
-    showRewardsRecap: "Setting_showRewardsRecap",
     showTooltips: "Setting_showTooltips",
     menuSingleColumn: "Setting_menuSingleColumn",
     menuCompact: "Setting_menuCompact",
     saveDefaults: "Setting_saveDefaults",
 
     // Reward Masks
-    AllMaskRewards: "Setting_AllMaskRewards",
     PoAMaskRewards: "Setting_PoAMaskRewards",
     PoGMaskRewards: "Setting_PoGMaskRewards",
     PoVMaskRewards: "Setting_PoVMaskRewards",

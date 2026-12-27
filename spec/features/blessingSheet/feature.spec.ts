@@ -7,7 +7,7 @@ const LINK = "#blessings_popup .blessings_wrapper > a.hhauto-spreadsheet-link";
 // The feature is reached the way the script reaches it, through the page handlers.
 function loadPage() {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     return {
         tick: (currentPage = "home") => handlePageSpecific(
             { currentPage, lastActionPerformed: "none" } as unknown as AutoLoopContext),

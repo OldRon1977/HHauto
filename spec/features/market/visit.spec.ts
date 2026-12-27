@@ -15,7 +15,7 @@ const readLog = () => jest.mocked(console.log).mock.calls.join("\n");
 function loadPage() {
     jest.resetModules();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { restoreTimers, setTimer, getSecondsLeft } = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     restoreTimers();

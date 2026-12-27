@@ -23,6 +23,7 @@
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
 import { lastRunVersion } from "../core/lastRunVersion";
+import { hideClaimedEnabled } from "../app/pageSettings";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
 import { ads } from "../features/ads/feature";
@@ -144,7 +145,7 @@ class StartService {
                 if (getStoredValue(HHStoredVarPrefixKey + SK.PoGMaskRewards) === "true") maskReward = true;
                 if (getStoredValue(HHStoredVarPrefixKey + SK.SeasonMaskRewards) === "true") maskReward = true;
                 if (getStoredValue(HHStoredVarPrefixKey + SK.SeasonalEventMaskRewards) === "true") maskReward = true;
-                setStoredValue(HHStoredVarPrefixKey + SK.AllMaskRewards, maskReward);
+                hideClaimedEnabled.write(maskReward);
 
                 // delete old individual mask rewards settings
                 deleteStoredValue(HHStoredVarPrefixKey + SK.PoAMaskRewards);

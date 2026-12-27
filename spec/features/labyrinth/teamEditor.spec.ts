@@ -22,7 +22,7 @@ function makeContext(): AutoLoopContext {
 // script anew stands for a page load.
 function loadPage() {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { getSecondsLeft } = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const block = pipeline.find(({ name }) => name === "handleLabyrinth")!;

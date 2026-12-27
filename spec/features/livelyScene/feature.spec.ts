@@ -90,7 +90,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventVisitWanted, visitEvent } = loadEventScript();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     timers.setTimers({});
     return {
         timers,
@@ -126,6 +126,8 @@ describe("Lively Scene", () => {
         };
         localStorage.clear();
         sessionStorage.clear();
+        // On by default.
+        localStorage.setItem(SHOW_RECAP, "false");
         pieceClicks = [];
         claimClicks = 0;
         popupClicks = 0;

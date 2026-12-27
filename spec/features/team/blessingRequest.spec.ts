@@ -19,7 +19,7 @@ const blessing = (condition: string, bonus: number, where = "") => ({
 function openHomePage(): () => Promise<void> {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     return async () => {
         await handlePageSpecific({ currentPage: "home", lastActionPerformed: "none" } as unknown as AutoLoopContext);
     };

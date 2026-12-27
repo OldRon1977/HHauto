@@ -66,7 +66,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventVisitWanted, visitEvent } = loadEventScript();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     timers.setTimers({});
     return {
         timers,
@@ -105,6 +105,9 @@ describe("Double Penetration", () => {
         };
         localStorage.clear();
         sessionStorage.clear();
+        // On by default.
+        localStorage.setItem(SHOW_RECAP, "false");
+        localStorage.setItem(SHOW_CLUB, "false");
         clicked = [];
         MockHelper.mockDomain("www.hentaiheroes.com", "event.html", "tab=dp_event_1");
         MockHelper.mockHeroLevel(500);

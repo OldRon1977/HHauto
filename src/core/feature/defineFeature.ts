@@ -85,7 +85,7 @@ export interface FeatureDeclaration {
     /** Like showSellTools, for the menu of the gear tools; goes on with their upgrade run, too. */
     showGearMenu?: (getText: GetText, getTooltip: GetText, popup: ScriptPopup, workPause: WorkPauseControl) => void;
     /**
-     * Runs on every tick on the pages Service/AutoLoopPageHandlers.ts names for
+     * Runs on every tick on the pages app/pageHandlers.ts names for
      * it, also while the script is switched off.
      */
     onPage?: (getText: GetText, getTooltip: GetText) => void;

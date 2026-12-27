@@ -11,7 +11,7 @@ const pageData = unsafeWindow as unknown as Record<string, unknown>;
 // for a page load, calling showPage again for the next tick.
 function loadPage(currentPage: string) {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     // The page of the teams has a button of the team tools, which asks the menu for its text.
     const { MenuPorts } = require("../../../src/Helper/menu/MenuPorts") as typeof import("../../../src/Helper/menu/MenuPorts");
     const { getTextForUI } = require("../../../src/ui/i18n/getTextForUI") as typeof import("../../../src/ui/i18n/getTextForUI");

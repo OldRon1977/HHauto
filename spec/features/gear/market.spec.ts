@@ -27,7 +27,7 @@ let answers: Record<string, (request: Request) => unknown>;
 
 function loadPage() {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const context: AutoLoopContext = {
         busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
         eventIDs: [], bossBangEventIDs: [], currentPage: "shop",

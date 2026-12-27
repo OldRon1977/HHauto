@@ -5,7 +5,7 @@ import { MockHelper } from "../../testHelpers/MockHelpers";
 // Everything goes through the page handler, the button and the answers of the game.
 function loadPage() {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
     const kick = jest.fn();
     setAutoLoopKick(kick);

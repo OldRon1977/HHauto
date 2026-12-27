@@ -32,7 +32,7 @@ let handlePageSpecific: (context: AutoLoopContext) => Promise<void>;
 
 function loadPage() {
     jest.resetModules();
-    ({ handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers"));
+    ({ handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers"));
     // index.ts connects these; the button of the team page needs its text.
     const { MenuPorts } = require("../../../src/Helper/menu/MenuPorts") as typeof import("../../../src/Helper/menu/MenuPorts");
     const { getTextForUI } = require("../../../src/ui/i18n/getTextForUI") as typeof import("../../../src/ui/i18n/getTextForUI");

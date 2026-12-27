@@ -23,7 +23,7 @@ function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
     const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
-    const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
     const { seasonTarget } = require("../../src/features/seasonTarget/feature") as typeof import("../../src/features/seasonTarget/feature");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     /** Runs something that pauses between the opponents. */

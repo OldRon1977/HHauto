@@ -37,7 +37,7 @@ async function openGirl() {
     MockHelper.mockDomain("www.hentaiheroes.com", "/girl/11", "?resource=experience");
     showPage();
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: "none",

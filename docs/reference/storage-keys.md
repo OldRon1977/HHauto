@@ -186,7 +186,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `autoBuyBoostersFilter` | `Setting_autoBuyBoostersFilter` | `Storage()` | `Setting` | "Boosters to buy": `code:amount` pairs, `;`-separated, no spaces, every code at most once. The amount is the inventory stock wanted (equipped boosters do not count), `0` = unlimited, not named = not bought, empty = buy nothing. Since 8.11.0 the amounts too, before that only the codes. The syntax and the runtime read `BUY_LIST_PATTERN` from `features/market/buyList.ts` |
 | `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
-| `showMarketTools` | `Setting_showMarketTools` | `Storage()` | `Setting` | show the market tools |
 
 ### Harem
 
@@ -219,9 +218,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `showInfo` | `Setting_showInfo` | `Storage()` | `Setting` | show the info panel |
 | `showInfoLeft` | `Setting_showInfoLeft` | `Storage()` | `Setting` | info on the left |
-| `showCalculatePower` | `Setting_showCalculatePower` | `Storage()` | `Setting` | the power calculation |
-| `showClubButtonInPoa` | `Setting_showClubButtonInPoa` | `Storage()` | `Setting` | the club button in PoA |
-| `showRewardsRecap` | `Setting_showRewardsRecap` | `Storage()` | `Setting` | the rewards recap |
 | `showTooltips` | `Setting_showTooltips` | `Storage()` | `Setting` | show tooltips |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 
@@ -229,7 +225,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `AllMaskRewards` | `Setting_AllMaskRewards` | `Storage()` | `Setting` | the global reward mask |
 | `PoAMaskRewards` | `Setting_PoAMaskRewards` | `**--**` | `**--**` | the PoA mask |
 | `PoGMaskRewards` | `Setting_PoGMaskRewards` | `**--**` | `**--**` | the PoG mask |
 | `PoVMaskRewards` | `Setting_PoVMaskRewards` | `**--**` | `**--**` | the PoV mask |

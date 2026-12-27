@@ -18,7 +18,7 @@ function makeContext(): AutoLoopContext {
 // The board is asked through the page handler, the relics also through the block.
 function loadPage() {
     jest.resetModules();
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const block = pipeline.find(({ name }) => name === "handleLabyrinth")!;
     return {

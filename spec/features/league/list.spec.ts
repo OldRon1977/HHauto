@@ -23,7 +23,7 @@ function loadPage() {
     require("../../../src/config/HHStoredVars");
     // The texts of the buttons.
     require("../../../src/ui/i18n/en");
-    const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     return {
         tick: () => handlePageSpecific(makeContext()),
         /** One tick, and the simulations it starts. */

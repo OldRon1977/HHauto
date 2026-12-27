@@ -11,7 +11,7 @@
 //      block scheduler (the pipeline in app/pipeline.ts), which runs at
 //      most one block's step -- skipped while a POST is in flight. While a
 //      season target runs (features/seasonTarget) it gets the tick instead.
-//   3. Runs the page handlers (AutoLoopPageHandlers) regardless of burst
+//   3. Runs the page handlers (app/pageHandlers.ts) regardless of burst
 //   4. Manages paranoia flip if enabled
 //   5. Schedules the next iteration
 //
@@ -45,7 +45,7 @@ import { isBurstOngoing, paranoiaEnabled } from "../core/scheduler/paranoiaSwitc
 import { setDefaults } from "./StartService";
 import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { decideBurst } from './AutoLoop.pure';
-import { handlePageSpecific } from './AutoLoopPageHandlers';
+import { handlePageSpecific } from '../app/pageHandlers';
 import { autoLoopHolder } from '../core/scheduler/autoLoopHold';
 import { workPauseHolds } from '../app/workPause';
 

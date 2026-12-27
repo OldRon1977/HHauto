@@ -8,7 +8,7 @@ It has no settings, no timer and no block in the pipeline.
 | File | Content |
 | --- | --- |
 | `ui.ts` | the link and its styles |
-| `feature.ts` | `onPage`, called by `Service/AutoLoopPageHandlers.ts` on every tick on the home page |
+| `feature.ts` | `onPage`, called by `app/pageHandlers.ts` on every tick on the home page |
 
 The popup and the request that fills it are in `game/blessingsPopup.ts`.
 

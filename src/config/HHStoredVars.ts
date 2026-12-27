@@ -106,7 +106,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
-defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
 // Replaced by the amounts in autoBuyBoostersFilter (#1844). The key stays
 // registered for one release so the migration in StartService can delete the
 // stored value -- deleteStoredValue is a no-op for an unregistered key, so
@@ -121,12 +120,8 @@ defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, d
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.showRewardsRecap, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
-defineState({ key: SK.showMarketTools, kind: "setting", type: booleanType, default: false, menu: {} });
 // Settings-menu layout: false = tab rail (default), true = every area stacked
 // in one scrolling list (#1834). localStorage so the choice does not depend on
 // settPerTab -- it describes the menu, not the automation.

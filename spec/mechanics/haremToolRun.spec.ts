@@ -33,7 +33,7 @@ function storeRun() {
 function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
+    const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
     return (page: string) =>
         handlePageSpecific({ currentPage: page, lastActionPerformed: "none" } as unknown as AutoLoopContext);
 }
