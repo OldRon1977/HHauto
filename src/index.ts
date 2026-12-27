@@ -12,15 +12,10 @@ import { buildRegistryAndOrder } from "./app/schedulerSetup";
 import { setBlockOrderSource } from "./ui/blockOrderPopup";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
-import { setDefaults } from "./core/state/defaults";
-import { setMenuPorts } from "./ui/menu/MenuPorts";
-import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
-import { getTextForUI } from "./ui/i18n/getTextForUI";
-import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
-import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
+import { setOnUnknownHost } from "./game/ConfigHelper";
+import { getStoredValue } from "./core/storage/storage";
+import { HHStoredVarPrefixKey } from "./config/HHStoredVars";
 import { TK } from "./config/StorageKeys";
-import { isDisplayedHHPopUp } from "./ui/HHPopup";
-import { logHHAuto } from "./core/log/log";
 
 // The shared seam for every module that switches autoLoop off for an action
 // and has to start it again (core/scheduler/autoLoopKick.ts).
@@ -34,25 +29,6 @@ setOnUnknownHost(showUnknownGamePopup);
 // The Block Order popup shows the blocks of the pipeline.
 setBlockOrderSource(buildRegistryAndOrder);
 
-// Inject the SCC-bound helpers the menu modules need. The menu/* files read
-// these from MenuPorts instead of importing them statically, which keeps them
-// as graph leaves and out of the circular-dependency baseline (WART-002).
-// Wrapped in a function so the
-// HHStoredVarPrefixKey reference is not evaluated at module top level.
-function wireMenuPorts() {
-    setMenuPorts({
-        getTextForUI,
-        getHHScriptVars: (id: string) => ConfigHelper.getHHScriptVars(id),
-        getStorageItem,
-        setStoredValue,
-        HHStoredVars,
-        storedVarPrefix: HHStoredVarPrefixKey,
-        logHHAuto,
-        setDefaults,
-        isDisplayedHHPopUp,
-    });
-}
-wireMenuPorts();
 // mechanics/ visits and reads the events but does not import their features.
 registerEventKinds();
 

@@ -6,7 +6,7 @@
 // is in menuAreas.ts.
 
 import { areaState, blockState, countBlocks, formatBadge, BlockState } from "./MenuBadge";
-import { MenuPorts } from "./MenuPorts";
+import { getTextForUI } from "../i18n/getTextForUI";
 
 /**
  * Read a switch straight from the panel rather than from storage, so the marks
@@ -76,7 +76,7 @@ export function refreshMenuState(): void {
             // What the colour means, in words, for anyone who does not read a
             // dot the way the panel intends it.
             const dot = groupEl.querySelector('.menuBlockDot');
-            if (dot !== null) dot.setAttribute('title', MenuPorts.getTextForUI(STATE_TEXT_KEY[state], "elementText"));
+            if (dot !== null) dot.setAttribute('title', getTextForUI(STATE_TEXT_KEY[state], "elementText"));
         }
         refreshDisabledRows(paneEl);
         const count = countBlocks(states);

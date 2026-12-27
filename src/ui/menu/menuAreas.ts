@@ -17,7 +17,7 @@
 // What a field accepts comes from the caller: config/InputPattern.ts takes some
 // of the patterns from the features, which ui/ does not import.
 
-import { MenuPorts } from "./MenuPorts";
+import { getTextForUI } from "../i18n/getTextForUI";
 import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "./MenuWidgets";
 
 /** The regex each text field is checked against. */
@@ -34,7 +34,7 @@ export type InputPatterns = Record<
     | 'autoPentaDrillThreshold' | 'autoPentaDrillRunThreshold' | 'autoPentaDrillDelay'
     | 'bossBangMinTeam', string>;
 
-const t = (key: string): string => MenuPorts.getTextForUI(key, "elementText");
+const t = (key: string): string => getTextForUI(key, "elementText");
 
 /**
  * One settings group. `maskId` goes on the group element so the existing
@@ -72,7 +72,7 @@ function switchWithInput(switchId: string, inputId: string, pattern: string, wid
     return `<div class="labelAndButton">`
         + `<span class="HHMenuItemName">${t(switchId)}</span>`
         + `<div class="tooltipHH menuPair">`
-            + `<span class="tooltipHHtext">${MenuPorts.getTextForUI(switchId, "tooltip")}</span>`
+            + `<span class="tooltipHHtext">${getTextForUI(switchId, "tooltip")}</span>`
             + `<label class="switch"><input id="${switchId}" type="checkbox"><span class="slider round"></span></label>`
             + `<input style="text-align:center; width:${width}" id="${inputId}" required pattern="${pattern}" type="text">`
         + `</div>`

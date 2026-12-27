@@ -1,14 +1,9 @@
-import { HHStoredVarPrefixKey, HHStoredVars } from "../../../src/config/HHStoredVars";
-import { logHHAuto } from "../../../src/core/log/log";
-import { setDefaults } from "../../../src/core/state/defaults";
-import { getStorageItem, setStoredValue } from "../../../src/core/storage/storage";
-import { isDisplayedHHPopUp } from "../../../src/ui/HHPopup";
+// Declares the values written by hand and configures the storage.
+import "../../../src/config/HHStoredVars";
 import { addMenuButton, showActivity } from "../../../src/ui/menu/menuButton";
-import { setMenuPorts } from "../../../src/ui/menu/MenuPorts";
 // Declares Setting_showTooltips, the setting in the menu of this spec.
 import "../../../src/ui/tooltips";
 import { MockHelper } from "../../testHelpers/MockHelpers";
-import { buildTestPorts } from "./menuTestPorts";
 
 const TOOLTIPS_KEY = "HHAuto_Setting_showTooltips";
 const MASTER_KEY = "HHAuto_Setting_master";
@@ -38,10 +33,6 @@ describe("the menu button", () => {
         jest.spyOn(globalThis as unknown as { GM_addStyle: (css: string) => void }, "GM_addStyle")
             .mockImplementation((css) => { styles.push(css.replace(/\s+/g, "")); });
         MockHelper.mockDomain("www.hentaiheroes.com", "/shop.html");
-        setMenuPorts(buildTestPorts({
-            getStorageItem, setStoredValue, HHStoredVars, storedVarPrefix: HHStoredVarPrefixKey,
-            logHHAuto, setDefaults, isDisplayedHHPopUp,
-        }));
         showPage("shop");
         localStorage.setItem(MASTER_KEY, "true");
     });

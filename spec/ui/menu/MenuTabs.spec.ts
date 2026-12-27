@@ -1,8 +1,6 @@
-import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
 import { bindMenuStateUpdates, refreshMenuState } from '../../../src/ui/menu/blockMarks';
 import { buildTabbedBody, initMenuTabs } from '../../../src/ui/menu/MenuTabs';
-import { buildTestPorts } from './menuTestPorts';
 
 const TAB_KEY = 'HHAuto_Temp_menuTab';
 const ORDER_KEY = 'HHAuto_Temp_menuOrder';
@@ -14,7 +12,6 @@ const showMenu = () => {
 beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    setMenuPorts(buildTestPorts());
 });
 
 describe('buildTabbedBody', () => {

@@ -1,34 +1,26 @@
-import { setMenuPorts, MenuStoredVarEntry } from '../../../src/ui/menu/MenuPorts';
+import { STATE_KEY_PREFIX, stateRegistry } from '../../../src/core/state/stateRegistry';
+import type { StateEntry } from '../../../src/core/state/stateRegistry';
+import { displayHHPopUp, fillHHPopUp } from '../../../src/ui/HHPopup';
 import {
     addEventsOnMenuItems,
     getMenuValues,
     preventKobanUsingSwitchUnauthorized,
     setMenuValues,
 } from '../../../src/ui/menu/MenuSettings';
-import { buildTestPorts } from './menuTestPorts';
-
-const PREFIX = 'HHAuto_';
 
 describe('MenuSettings', () => {
     let thousandsSeparator: string;
-    let storage: Record<string, string>;
-    let setDefaults: jest.Mock;
-    let setStoredValue: jest.Mock;
-    let logHHAuto: jest.Mock;
-    let popupState: string | boolean;
-    let storedVars: Record<string, MenuStoredVarEntry>;
+    let added: string[];
 
-    const wirePorts = () => {
-        setMenuPorts(buildTestPorts({
-            getStorageItem: () => storage as unknown as Storage,
-            HHStoredVars: storedVars,
-            storedVarPrefix: PREFIX,
-            setDefaults,
-            setStoredValue,
-            logHHAuto,
-            isDisplayedHHPopUp: () => popupState,
-        }));
+    /** Puts a setting of this spec into the registry and returns its key. */
+    const register = (name: string, entry: Partial<StateEntry>): string => {
+        const key = STATE_KEY_PREFIX + 'Setting_' + name;
+        stateRegistry[key] = { storage: 'localStorage', HHType: 'Setting', ...entry };
+        added.push(key);
+        return key;
     };
+    /** A value with a default and nothing stored: setDefaults() writes it. */
+    const registerProbe = () => register('specProbe', { default: 'set' });
 
     beforeAll(() => {
         thousandsSeparator = (11111).toLocaleString().replace(/1+/g, '');
@@ -36,13 +28,15 @@ describe('MenuSettings', () => {
 
     beforeEach(() => {
         document.body.innerHTML = '';
-        storage = {};
-        storedVars = {};
-        setDefaults = jest.fn();
-        setStoredValue = jest.fn();
-        logHHAuto = jest.fn();
-        popupState = false;
-        wirePorts();
+        localStorage.clear();
+        sessionStorage.clear();
+        added = [];
+        jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+        for (const key of added) delete stateRegistry[key];
+        jest.restoreAllMocks();
     });
 
     const addMenuHtml = (inner: string) => {
@@ -51,98 +45,91 @@ describe('MenuSettings', () => {
 
     describe('setMenuValues', () => {
         it('does nothing when the menu is not in the DOM', () => {
+            const probe = registerProbe();
             setMenuValues();
-            expect(setDefaults).not.toHaveBeenCalled();
+            expect(localStorage[probe]).toBeUndefined();
         });
 
         it('writes a Boolean stored value onto a checkbox', () => {
-            storedVars[PREFIX + 'Setting_myToggle'] = {
-                storage: 'localStorage', HHType: 'Setting', setMenu: true,
-                valueType: 'Boolean', menuType: 'checked',
-            };
-            storage[PREFIX + 'Setting_myToggle'] = 'true';
+            const probe = registerProbe();
+            const key = register('myToggle', { setMenu: true, valueType: 'Boolean', menuType: 'checked' });
+            localStorage[key] = 'true';
             addMenuHtml('<input id="myToggle" type="checkbox">');
-            wirePorts();
 
             setMenuValues();
             expect((document.getElementById('myToggle') as HTMLInputElement).checked).toBe(true);
-            expect(setDefaults).toHaveBeenCalledTimes(1);
+            expect(localStorage[probe]).toBe('set');
+        });
+
+        it('shows the default of a value that was never stored', () => {
+            register('fresh', { default: '42', setMenu: true, valueType: 'String', menuType: 'value' });
+            addMenuHtml('<input id="fresh" type="text">');
+
+            setMenuValues();
+            expect((document.getElementById('fresh') as HTMLInputElement).value).toBe('42');
         });
 
         it('formats a Long Integer stored value into the input', () => {
-            storedVars[PREFIX + 'Setting_bank'] = {
-                storage: 'localStorage', HHType: 'Setting', setMenu: true,
-                valueType: 'Long Integer', menuType: 'value',
-            };
-            storage[PREFIX + 'Setting_bank'] = '12345';
+            const key = register('bank', { setMenu: true, valueType: 'Long Integer', menuType: 'value' });
+            localStorage[key] = '12345';
             addMenuHtml('<input id="bank" type="text">');
-            wirePorts();
 
             setMenuValues();
             expect((document.getElementById('bank') as HTMLInputElement).value)
                 .toBe('12' + thousandsSeparator + '345');
         });
 
-        it('honours customMenuID and logs entries without storage/type', () => {
-            storedVars[PREFIX + 'Setting_custom'] = {
-                storage: 'localStorage', HHType: 'Setting', setMenu: true,
-                valueType: 'String', menuType: 'value', customMenuID: 'customField',
-            };
-            storage[PREFIX + 'Setting_custom'] = 'abc';
-            storedVars['brokenEntry'] = {};
+        it('honours customMenuID', () => {
+            const key = register('custom', {
+                setMenu: true, valueType: 'String', menuType: 'value', customMenuID: 'customField',
+            });
+            localStorage[key] = 'abc';
             addMenuHtml('<input id="customField" type="text">');
-            wirePorts();
 
             setMenuValues();
             expect((document.getElementById('customField') as HTMLInputElement).value).toBe('abc');
-            expect(logHHAuto).toHaveBeenCalledWith('HHStoredVar brokenEntry has no storage or type defined.');
         });
     });
 
     describe('getMenuValues', () => {
         it('is skipped while the loadConfig popup is displayed', () => {
+            const probe = registerProbe();
             addMenuHtml('');
-            popupState = 'loadConfig';
-            wirePorts();
+            fillHHPopUp('loadConfig', 'title', 'content');
+            displayHHPopUp();
             getMenuValues();
-            expect(setDefaults).not.toHaveBeenCalled();
+            expect(localStorage[probe]).toBeUndefined();
         });
 
         it('reads a Long Integer input back into storage without separators', () => {
-            storedVars[PREFIX + 'Setting_bank'] = {
-                storage: 'localStorage', HHType: 'Setting', getMenu: true,
-                valueType: 'Long Integer', menuType: 'value',
-            };
-            storage[PREFIX + 'Setting_bank'] = '1';
+            const probe = registerProbe();
+            const key = register('bank', { getMenu: true, valueType: 'Long Integer', menuType: 'value' });
+            localStorage[key] = '1';
             addMenuHtml('<input id="bank" type="text">');
             (document.getElementById('bank') as HTMLInputElement).value = '12' + thousandsSeparator + '345';
-            wirePorts();
 
             getMenuValues();
-            expect(storage[PREFIX + 'Setting_bank']).toBe('12345');
-            expect(setDefaults).toHaveBeenCalledTimes(1);
+            expect(localStorage[key]).toBe('12345');
+            expect(localStorage[probe]).toBe('set');
         });
 
         it('invokes newValueFunction only when the value changed', () => {
             const changed = jest.fn();
             const unchanged = jest.fn();
-            storedVars[PREFIX + 'Setting_a'] = {
-                storage: 'localStorage', HHType: 'Setting', getMenu: true,
-                valueType: 'String', menuType: 'value', newValueFunction: { apply: changed },
-            };
-            storedVars[PREFIX + 'Setting_b'] = {
-                storage: 'localStorage', HHType: 'Setting', getMenu: true,
-                valueType: 'String', menuType: 'value', newValueFunction: { apply: unchanged },
-            };
-            storage[PREFIX + 'Setting_a'] = 'old';
-            storage[PREFIX + 'Setting_b'] = 'same';
+            const a = register('a', {
+                getMenu: true, valueType: 'String', menuType: 'value', newValueFunction: changed,
+            });
+            const b = register('b', {
+                getMenu: true, valueType: 'String', menuType: 'value', newValueFunction: unchanged,
+            });
+            localStorage[a] = 'old';
+            localStorage[b] = 'same';
             addMenuHtml('<input id="a" type="text"><input id="b" type="text">');
             (document.getElementById('a') as HTMLInputElement).value = 'new';
             (document.getElementById('b') as HTMLInputElement).value = 'same';
-            wirePorts();
 
             getMenuValues();
-            expect(storage[PREFIX + 'Setting_a']).toBe('new');
+            expect(localStorage[a]).toBe('new');
             expect(changed).toHaveBeenCalledTimes(1);
             expect(unchanged).not.toHaveBeenCalled();
         });
@@ -174,30 +161,26 @@ describe('MenuSettings', () => {
     });
 
     describe('addEventsOnMenuItems', () => {
-        it('persists checkbox changes through setStoredValue and runs newValueFunction', () => {
+        it('persists checkbox changes into the storage and runs newValueFunction', () => {
             const onNewValue = jest.fn();
-            storedVars[PREFIX + 'Setting_myToggle'] = {
-                storage: 'localStorage', HHType: 'Setting',
-                valueType: 'Boolean', menuType: 'checked', newValueFunction: { apply: onNewValue },
-            };
+            const key = register('myToggle', {
+                valueType: 'Boolean', menuType: 'checked', newValueFunction: onNewValue,
+            });
             addMenuHtml('<input id="myToggle" type="checkbox">');
-            wirePorts();
 
             addEventsOnMenuItems();
             const input = document.getElementById('myToggle') as HTMLInputElement;
             input.checked = true;
             input.dispatchEvent(new Event('change'));
             expect(onNewValue).toHaveBeenCalledTimes(1);
-            expect(setStoredValue).toHaveBeenCalledWith(PREFIX + 'Setting_myToggle', true);
+            // The storage of the tests keeps a boolean as it is.
+            expect(localStorage[key]).toBe(true);
         });
 
         it('wires custom events declared on the entry', () => {
             const onClick = jest.fn();
-            storedVars[PREFIX + 'Setting_field'] = {
-                HHType: 'Setting', events: { click: onClick },
-            };
+            register('field', { events: { click: onClick } });
             addMenuHtml('<input id="field" type="text">');
-            wirePorts();
 
             addEventsOnMenuItems();
             document.getElementById('field')!.dispatchEvent(new Event('click'));
@@ -205,13 +188,10 @@ describe('MenuSettings', () => {
         });
 
         it('ignores entries whose element is missing from the DOM', () => {
-            storedVars[PREFIX + 'Setting_ghost'] = {
-                HHType: 'Setting', valueType: 'Boolean', menuType: 'checked',
-            };
+            const key = register('ghost', { valueType: 'Boolean', menuType: 'checked' });
             addMenuHtml('');
-            wirePorts();
             expect(() => addEventsOnMenuItems()).not.toThrow();
-            expect(setStoredValue).not.toHaveBeenCalled();
+            expect(localStorage[key]).toBeUndefined();
         });
     });
 });

@@ -3,56 +3,56 @@
 // Settings binding: moves values between the DOM menu inputs and persistent
 // storage. `setMenuValues` writes stored settings into the inputs, `getMenuValues`
 // reads inputs back into storage, and `addEventsOnMenuItems` wires the change/keyup
-// listeners declared on each HHStoredVars entry. `preventKobanUsingSwitchUnauthorized`
-// is the guard used by koban-spending toggles.
+// listeners declared on each entry of the state registry.
+// `preventKobanUsingSwitchUnauthorized` is the guard used by koban-spending
+// toggles.
 //
-// Storage, HHStoredVars, the defaults and the open popup come from MenuPorts
-// (see MenuPorts.ts).
+// The storage of an entry is asked for one entry at a time: settPerTab is the
+// first of the registry and decides where the "Storage()" values after it are.
 
 import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
-import { MenuPorts } from "./MenuPorts";
+import { setDefaults } from "../../core/state/defaults";
+import { STATE_KEY_PREFIX, stateRegistry } from "../../core/state/stateRegistry";
+import type { StateEntry } from "../../core/state/stateRegistry";
+import { getStorageItem, setStoredValue } from "../../core/storage/storage";
+import { isDisplayedHHPopUp } from "../HHPopup";
+
+/** The id of the menu element of a value. */
+function menuIdOf(key: string, entry: StateEntry): string {
+    return entry.customMenuID ?? key.replace(STATE_KEY_PREFIX + entry.HHType + "_", "");
+}
 
 export function setMenuValues()
 {
-    const { setDefaults, getStorageItem, HHStoredVars, storedVarPrefix, logHHAuto } = MenuPorts;
     if (document.getElementById("sMenu") === null)
     {
         return;
     }
     setDefaults();
 
-    for (const i of Object.keys(HHStoredVars))
+    for (const [key, entry] of Object.entries(stateRegistry))
     {
-        if (HHStoredVars[i].storage !== undefined && HHStoredVars[i].HHType !== undefined)
+        const storageItem = getStorageItem(entry.storage);
+        const menuElement = document.getElementById(menuIdOf(key, entry));
+        if (
+            storageItem[key] !== undefined
+            && entry.setMenu
+            && entry.valueType !== undefined
+            && entry.menuType !== undefined
+            && menuElement != null
+        )
         {
-            const storageItem = getStorageItem(HHStoredVars[i].storage);
-            const menuID:string = HHStoredVars[i].customMenuID !== undefined?HHStoredVars[i].customMenuID:i.replace(storedVarPrefix+HHStoredVars[i].HHType+"_","");
-            const menuElement = document.getElementById(menuID);
-            if (
-                HHStoredVars[i].setMenu !== undefined
-                && storageItem[i] !== undefined
-                && HHStoredVars[i].setMenu
-                && HHStoredVars[i].valueType !== undefined
-                && HHStoredVars[i].menuType !== undefined
-                && menuElement != null
-            )
+            let itemValue = storageItem[key];
+            switch (entry.valueType)
             {
-                let itemValue = storageItem[i];
-                switch (HHStoredVars[i].valueType)
-                {
-                    case "Long Integer":
-                        itemValue = NumberHelper.add1000sSeparator(itemValue);
-                        break;
-                    case "Boolean":
-                        itemValue = itemValue === "true";
-                        break;
-                }
-                (menuElement as any)[HHStoredVars[i].menuType] = itemValue;
+                case "Long Integer":
+                    itemValue = NumberHelper.add1000sSeparator(itemValue);
+                    break;
+                case "Boolean":
+                    itemValue = itemValue === "true";
+                    break;
             }
-        }
-        else
-        {
-            logHHAuto("HHStoredVar "+i+" has no storage or type defined.");
+            (menuElement as unknown as Record<string, unknown>)[entry.menuType] = itemValue;
         }
     }
 }
@@ -60,47 +60,36 @@ export function setMenuValues()
 
 export function getMenuValues()
 {
-    const { setDefaults, getStorageItem, HHStoredVars, storedVarPrefix, logHHAuto, isDisplayedHHPopUp } = MenuPorts;
     if (document.getElementById("sMenu") === null)
     {
         return;
     }
     if (isDisplayedHHPopUp() === 'loadConfig') {return}
 
-    for (const i of Object.keys(HHStoredVars))
+    for (const [key, entry] of Object.entries(stateRegistry))
     {
-        if (HHStoredVars[i].storage !== undefined && HHStoredVars[i].HHType !== undefined)
+        const storageItem = getStorageItem(entry.storage);
+        const menuElement = document.getElementById(menuIdOf(key, entry));
+        if (
+            entry.getMenu
+            && entry.valueType !== undefined
+            && entry.menuType !== undefined
+            && menuElement != null
+        )
         {
-            const storageItem = getStorageItem(HHStoredVars[i].storage);
-            const menuID = HHStoredVars[i].customMenuID !== undefined?HHStoredVars[i].customMenuID:i.replace(storedVarPrefix+HHStoredVars[i].HHType+"_","");
-            const menuElement = document.getElementById(menuID);
-            if (
-                HHStoredVars[i].getMenu !== undefined
-                && document.getElementById(menuID) !== null
-                && HHStoredVars[i].getMenu
-                && HHStoredVars[i].valueType !== undefined
-                && HHStoredVars[i].menuType !== undefined
-                && menuElement != null
-            )
+            const currentValue = storageItem[key];
+            let menuValue = String((menuElement as unknown as Record<string, unknown>)[entry.menuType]);
+            switch (entry.valueType)
             {
-                const currentValue = storageItem[i];
-                let menuValue = String((menuElement as any)[HHStoredVars[i].menuType]);
-                switch (HHStoredVars[i].valueType)
-                {
-                    case "Long Integer":
-                        menuValue = String(NumberHelper.remove1000sSeparator(menuValue));
-                        break;
-                }
-                storageItem[i] = menuValue;
-                if (currentValue !== menuValue && HHStoredVars[i].newValueFunction !== undefined)
-                {
-                    HHStoredVars[i].newValueFunction.apply();
-                }
+                case "Long Integer":
+                    menuValue = String(NumberHelper.remove1000sSeparator(menuValue));
+                    break;
             }
-        }
-        else
-        {
-            logHHAuto("HHStoredVar "+i+" has no storage or type defined.");
+            storageItem[key] = menuValue;
+            if (currentValue !== menuValue && entry.newValueFunction !== undefined)
+            {
+                entry.newValueFunction.apply(undefined);
+            }
         }
     }
     setDefaults();
@@ -119,40 +108,35 @@ export function preventKobanUsingSwitchUnauthorized(this: any)
 
 export function addEventsOnMenuItems()
 {
-    const { HHStoredVars, storedVarPrefix, setStoredValue } = MenuPorts;
-    for (const i of Object.keys(HHStoredVars))
+    for (const [key, entry] of Object.entries(stateRegistry))
     {
-        if (HHStoredVars[i].HHType !== undefined )
-        {
-            const menuID = HHStoredVars[i].customMenuID !== undefined?HHStoredVars[i].customMenuID:i.replace(storedVarPrefix+HHStoredVars[i].HHType+"_","");
-            const menuElement = document.getElementById(menuID);
-            if(menuElement != null) {
-                if ( HHStoredVars[i].valueType === "Long Integer")
+        const menuElement = document.getElementById(menuIdOf(key, entry));
+        if(menuElement != null) {
+            if (entry.valueType === "Long Integer")
+            {
+                menuElement.addEventListener("keyup",add1000sSeparator1);
+            }
+            if (entry.events !== undefined)
+            {
+                for (const [event, listener] of Object.entries(entry.events))
                 {
-                    menuElement.addEventListener("keyup",add1000sSeparator1);
+                    menuElement.addEventListener(event, listener);
                 }
-                if (HHStoredVars[i].events !== undefined )
-                {
-                    for (const event of Object.keys(HHStoredVars[i].events))
+            }
+            if (entry.kobanUsing)
+            {
+                menuElement.addEventListener("change", preventKobanUsingSwitchUnauthorized);
+            }
+            if (entry.menuType === "checked")
+            {
+                menuElement.addEventListener("change",function (this: HTMLElement)
+                                                                {
+                    if (entry.newValueFunction !== undefined)
                     {
-                        menuElement.addEventListener(event,HHStoredVars[i].events[event]);
+                        entry.newValueFunction.apply(undefined);
                     }
-                }
-                if (HHStoredVars[i].kobanUsing !== undefined && HHStoredVars[i].kobanUsing)
-                {
-                    menuElement.addEventListener("change", preventKobanUsingSwitchUnauthorized);
-                }
-                if (HHStoredVars[i].menuType !== undefined && HHStoredVars[i].menuType === "checked")
-                {
-                    menuElement.addEventListener("change",function ()
-                                                                    {
-                        if (HHStoredVars[i].newValueFunction !== undefined)
-                        {
-                            HHStoredVars[i].newValueFunction.apply();
-                        }
-                        setStoredValue(i,(<HTMLInputElement>this).checked)
-                    });
-                }
+                    setStoredValue(key,(<HTMLInputElement>this).checked)
+                });
             }
         }
     }

@@ -1,11 +1,10 @@
-import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import {
     hhMenuInput,
     hhMenuInputWithImg,
     hhMenuSwitch,
     hhMenuSwitchWithImg,
 } from '../../../src/ui/menu/MenuWidgets';
-import { buildTestPorts } from './menuTestPorts';
+import { MockHelper } from '../../testHelpers/MockHelpers';
 
 /**
  * What is left here are the widget branches: the flags that change the
@@ -17,11 +16,17 @@ import { buildTestPorts } from './menuTestPorts';
  * menu refactor, frozen since.
  */
 describe('MenuWidgets', () => {
+    const restoreLocation = MockHelper.snapshotLocation();
+
     beforeEach(() => {
-        setMenuPorts(buildTestPorts({
-            getTextForUI: (id: string, type: string) => `${id}:${type}`,
-            getHHScriptVars: (id: string) => (id === 'baseImgPath' ? 'https://img.example' : ''),
-        }));
+        // Some ids here have no text, which is logged.
+        jest.spyOn(console, 'log').mockImplementation(() => undefined);
+        MockHelper.mockDomain('www.hentaiheroes.com', '/home.html');
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+        restoreLocation();
     });
 
     const parse = (html: string): HTMLElement => {
@@ -45,7 +50,7 @@ describe('MenuWidgets', () => {
         it('prefixes the image with baseImgPath and renders the switch', () => {
             const el = parse(hhMenuSwitchWithImg('spendKobans0', 'design/menu/affil_prog.svg', true));
             const img = el.querySelector('img.iconImg') as HTMLImageElement;
-            expect(img.getAttribute('src')).toBe('https://img.example/design/menu/affil_prog.svg');
+            expect(img.getAttribute('src')).toBe('https://hh2.hh-content.com/design/menu/affil_prog.svg');
             const input = el.querySelector('input') as HTMLInputElement;
             expect(input.id).toBe('spendKobans0');
             expect(el.querySelector('span.slider')!.classList.contains('kobans')).toBe(true);
@@ -67,7 +72,7 @@ describe('MenuWidgets', () => {
 
         it('prefixes other paths with baseImgPath', () => {
             const el = parse(hhMenuInputWithImg('t', '.*', '', 'pictures/design/ic_kiss.png'));
-            expect(el.querySelector('img')!.getAttribute('src')).toBe('https://img.example/pictures/design/ic_kiss.png');
+            expect(el.querySelector('img')!.getAttribute('src')).toBe('https://hh2.hh-content.com/pictures/design/ic_kiss.png');
         });
     });
 });

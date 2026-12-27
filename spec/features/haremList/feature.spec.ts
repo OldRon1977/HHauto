@@ -12,10 +12,6 @@ const pageData = unsafeWindow as unknown as Record<string, unknown>;
 function loadPage(currentPage: string) {
     jest.resetModules();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    // The page of the teams has a button of the team tools, which asks the menu for its text.
-    const { MenuPorts } = require("../../../src/ui/menu/MenuPorts") as typeof import("../../../src/ui/menu/MenuPorts");
-    const { getTextForUI } = require("../../../src/ui/i18n/getTextForUI") as typeof import("../../../src/ui/i18n/getTextForUI");
-    MenuPorts.getTextForUI = getTextForUI;
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: "none",

@@ -1,10 +1,7 @@
 import { HHAuto_inputPattern } from "../../../src/config/InputPattern";
 import { isDisplayedHHPopUp } from "../../../src/ui/HHPopup";
-import { getTextForUI } from "../../../src/ui/i18n/getTextForUI";
 import { showMenuOrder } from "../../../src/ui/menu/menuOrderPopup";
-import { setMenuPorts } from "../../../src/ui/menu/MenuPorts";
 import { applyMenuDensity, applyMenuLayout, buildTabbedBody, initMenuTabs } from "../../../src/ui/menu/MenuTabs";
-import { buildTestPorts } from "./menuTestPorts";
 
 const ORDER_KEY = "HHAuto_Temp_menuOrder";
 const DEFAULT_ORDER = ["global", "display", "daily", "adventure", "season", "leagues", "champions",
@@ -48,7 +45,6 @@ describe("the Menu Order popup", () => {
         sessionStorage.clear();
         logged = [];
         jest.spyOn(console, "log").mockImplementation((line: string) => { logged.push(line); });
-        setMenuPorts(buildTestPorts({ getTextForUI }));
         showMenu();
     });
 
@@ -156,7 +152,6 @@ describe("the layout of the menu", () => {
     const menuClasses = () => Array.from(document.getElementById("sMenu")!.classList);
 
     beforeEach(() => {
-        setMenuPorts(buildTestPorts());
         showMenu();
     });
 

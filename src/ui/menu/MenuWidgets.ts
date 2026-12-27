@@ -4,12 +4,11 @@
 // into a labelled menu row (button, toggle switch, dropdown, text input,
 // optionally with an icon). These are pure string-producing helpers of the menu
 // DOM template (MenuTemplate).
-//
-// getTextForUI and the config lookups come from MenuPorts (see MenuPorts.ts).
 
 import { selectRow } from "../../core/selectRow";
 import { switchRow } from "../../core/switchRow";
-import { MenuPorts } from "./MenuPorts";
+import { ConfigHelper } from "../../game/ConfigHelper";
+import { getTextForUI } from "../i18n/getTextForUI";
 
 /**
  * `labelPrefix` is prepended to the translated label -- meant for a step
@@ -17,7 +16,6 @@ import { MenuPorts } from "./MenuPorts";
  * translations. No caller passes one at present.
  */
 export function hhButton(textKeyId: string, buttonId: string, mainStyle='', labelSyle='', labelPrefix=''){
-    const { getTextForUI } = MenuPorts;
     return `<div ${mainStyle ? 'style="' + mainStyle + '"' : '' } class="tooltipHH" >`
                 +`<span class="tooltipHHtext">${getTextForUI(textKeyId,"tooltip")}</span>`
                 + `<label ${labelSyle ? 'style="' + labelSyle + '"' : '' } class="myButton" id="${buttonId}">${labelPrefix}${getTextForUI(textKeyId,"elementText")}</label>`
@@ -32,17 +30,15 @@ export function hhButton(textKeyId: string, buttonId: string, mainStyle='', labe
  * is untouched, so it returns as it was when the other switch goes off.
  */
 export function hhMenuSwitch(textKeyAndInputId: string, isEnabledDivId='', isKobanSwitch=false, isStylingSwitch=false, disabledBy=''){
-    const { getTextForUI } = MenuPorts;
     return switchRow(textKeyAndInputId, getTextForUI(textKeyAndInputId,"elementText"), getTextForUI(textKeyAndInputId,"tooltip"),
         { rowId: isEnabledDivId, isKobanSwitch, isStylingSwitch, disabledBy });
 }
 
 export function hhMenuSwitchWithImg(textKeyAndInputId: string, imgPath: string, isKobanSwitch=false) {
-    const { getTextForUI, getHHScriptVars } = MenuPorts;
     return `<div class="labelAndButton">`
         +`<span class="HHMenuItemName">${getTextForUI(textKeyAndInputId,"elementText")}</span>`
         +`<div class="imgAndObjectRow">`
-            +`<img class="iconImg" src="${getHHScriptVars("baseImgPath")}/${imgPath}" />`
+            +`<img class="iconImg" src="${ConfigHelper.getHHScriptVars("baseImgPath")}/${imgPath}" />`
             +`<div style="padding-left:5px">`
                 +`<div class="tooltipHH">`
                     +`<span class="tooltipHHtext">${getTextForUI(textKeyAndInputId,"tooltip")}</span>`
@@ -54,13 +50,11 @@ export function hhMenuSwitchWithImg(textKeyAndInputId: string, imgPath: string, 
 }
 
 export function hhMenuSelect(textKeyAndInputId: string, inputStyle = '', options = '') {
-    const { getTextForUI } = MenuPorts;
     return selectRow(textKeyAndInputId, getTextForUI(textKeyAndInputId,"elementText"), getTextForUI(textKeyAndInputId,"tooltip"),
         { style: inputStyle, options });
 }
 
 export function hhMenuInput(textKeyAndInputId: string, inputPattern: string, inputStyle='', inputClass='', inputMode='text') {
-    const { getTextForUI } = MenuPorts;
     return `<div class="labelAndButton">`
         +`<span class="HHMenuItemName">${getTextForUI(textKeyAndInputId,"elementText")}</span>`
         +`<div class="tooltipHH">`
@@ -71,14 +65,13 @@ export function hhMenuInput(textKeyAndInputId: string, inputPattern: string, inp
 }
 
 export function hhMenuInputWithImg(textKeyAndInputId: string, inputPattern: string, inputStyle: string, imgPath: string, inputMode='text', inputClass='') {
-    const { getTextForUI, getHHScriptVars } = MenuPorts;
     let htmlRet = `<div class="labelAndButton">`
         +`<span class="HHMenuItemName">${getTextForUI(textKeyAndInputId,"elementText")}</span>`
         +`<div class="imgAndObjectRow">`;
     if (imgPath && imgPath.indexOf('images/') >= 0) {
     htmlRet +=`<img class="iconImg" src="/${imgPath}" />`
     }else {
-    htmlRet += `<img class="iconImg" src="${getHHScriptVars("baseImgPath")}/${imgPath}" />`
+    htmlRet += `<img class="iconImg" src="${ConfigHelper.getHHScriptVars("baseImgPath")}/${imgPath}" />`
     }
     htmlRet +=
             `<div style="padding-left:5px">`

@@ -10,13 +10,13 @@
 // layout is CSS only (#sMenu.menuStacked), so switching costs no rebuild and no
 // reload. The area order is the user's (chosenMenuOrder) in both.
 
+import { getTextForUI } from "../i18n/getTextForUI";
 import { MENU_AREAS, menuAreaIds } from "./menuAreas";
 import type { InputPatterns, MenuArea } from "./menuAreas";
 import { resolveMenuOrder } from "./MenuOrder";
-import { MenuPorts } from "./MenuPorts";
 import { chosenMenuOrder, openMenuTab } from "./state";
 
-const t = (key: string): string => MenuPorts.getTextForUI(key, "elementText");
+const t = (key: string): string => getTextForUI(key, "elementText");
 
 /** The rail of area buttons plus one pane per area. */
 export function buildTabbedBody(patterns: InputPatterns, debugEnabled: boolean): string {

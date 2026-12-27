@@ -16,15 +16,13 @@
 // MenuSettings.
 
 import { debugEnabled } from "../../core/log/debugMode";
+import { getTextForUI } from "../i18n/getTextForUI";
 import type { InputPatterns } from "./menuAreas";
-import { MenuPorts } from "./MenuPorts";
 import { buildTabbedBody } from "./MenuTabs";
 import { hhButton, hhMenuSwitch } from "./MenuWidgets";
 import { singlePageMenuEnabled } from "./state";
 
 export function getMenu(patterns: InputPatterns) {
-    const { getTextForUI } = MenuPorts;
-
     const header = `<div class="menuHead">`
         + `<div class="menuBrand">`
             + `<span class="menuName">HH Automatic ++</span>`

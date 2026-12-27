@@ -1,8 +1,6 @@
-import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
 import { getMenu } from '../../../src/ui/menu/MenuTemplate';
 import { buildTabbedBody } from '../../../src/ui/menu/MenuTabs';
-import { buildTestPorts } from './menuTestPorts';
 
 const DEBUG_KEY = 'HHAuto_Temp_Debug';
 
@@ -80,9 +78,6 @@ describe('MenuTemplate', () => {
         (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
         localStorage.clear();
         sessionStorage.clear();
-        setMenuPorts(buildTestPorts({
-            getHHScriptVars: (id: string) => (id === 'baseImgPath' ? 'https://img.example' : ''),
-        }));
     });
 
     const parse = (html: string): HTMLElement => {
