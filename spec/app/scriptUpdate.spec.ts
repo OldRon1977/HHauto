@@ -1,7 +1,6 @@
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { resetAfterUpdate } from "../../src/app/scriptUpdate";
-import { debugDeleteTempVars, setSetDefaultsRef } from "../../src/Helper/StorageHelper";
-import { setDefaults } from "../../src/Service/StartService";
+import { debugDeleteTempVars } from "../../src/Helper/StorageHelper";
 
 const VERSION = "HHAuto_Temp_scriptversion";
 const MASTER = "HHAuto_Setting_master";
@@ -13,7 +12,6 @@ beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
     MockHelper.mockDomain("www.hentaiheroes.com", "/home.html");
-    setSetDefaultsRef(setDefaults);
     gm.info = { script: { version: "2.0.0" } };
     localStorage.setItem(MASTER, "true");
     localStorage.setItem(TEMP, "5000");

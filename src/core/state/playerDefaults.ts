@@ -1,7 +1,7 @@
 // playerDefaults.ts -- the defaults the player saved with "Save as default".
 //
 // A value that is missing gets the player's default before the declared one
-// (setHHStoredVarToDefault).
+// (defaults.ts).
 import { defineState } from "./defineState";
 import { isRecord, jsonType } from "./stateTypes";
 

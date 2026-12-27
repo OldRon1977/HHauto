@@ -1,7 +1,6 @@
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { migrateOldSettings } from "../../src/app/settingsMigration";
-import { setSetDefaultsRef } from "../../src/Helper/StorageHelper";
-import { setDefaults } from "../../src/Service/StartService";
+import { setDefaults } from "../../src/core/state/defaults";
 
 const STARS = "HHAuto_Setting_autoLoveRaidMythicOnly";
 const FOCUS = "HHAuto_Setting_autoSeasonIgnoreNoGirls";
@@ -17,7 +16,6 @@ beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
     MockHelper.mockDomain("www.hentaiheroes.com", "/home.html");
-    setSetDefaultsRef(setDefaults);
 });
 
 describe("Stars of the love raids", () => {

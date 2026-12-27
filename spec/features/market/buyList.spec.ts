@@ -166,7 +166,7 @@ describe("Boosters to buy -- migration from Filter + Max Booster", () => {
 
 describe("Boosters to buy -- the user's own saved defaults", () => {
     // Taken from a live 8.11.0 upgrade log: the saved defaults still held the
-    // old pair, so setHHStoredVarToDefault kept re-creating the Max Booster key
+    // old pair, so setDefaults kept re-creating the Max Booster key
     // right after the migration deleted it, and the migration ran on every
     // load. A reset to defaults would also have written "MB1" back into a field
     // that now refuses a bare code.

@@ -10,13 +10,13 @@
 // then sets up the menu, timers and auto-loop.
 
 import { registerEventKinds } from "./app/eventKinds";
-import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
+import { hardened_start, showUnknownGamePopup } from "./Service/StartService";
 import { autoLoop } from "./app/autoLoop";
 import { buildRegistryAndOrder } from "./app/schedulerSetup";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
-import { setSetDefaultsRef } from "./Helper/StorageHelper";
+import { setDefaults } from "./core/state/defaults";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
 import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
 import { getTextForUI } from "./ui/i18n/getTextForUI";
@@ -32,9 +32,6 @@ setAutoLoopKick(autoLoop);
 // game/ does not know the loop: a page without hero data is not ready yet, so
 // the loop tries again.
 setOnMissingHero(() => kickAutoLoop(Number(getStoredValue(HHStoredVarPrefixKey + TK.autoLoopTimeMili)) || 1000));
-// And for StorageHelper's settings-reset path (ARCH-001: the static
-// StorageHelper -> StartService import sat in 127 baseline cycles).
-setSetDefaultsRef(setDefaults);
 // game/ is below the popup and does not import it.
 setOnUnknownHost(showUnknownGamePopup);
 

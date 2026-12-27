@@ -1,19 +1,20 @@
 // StorageHelper.ts
 //
 // What the script does with the whole set of its stored values: export them
-// (settings file, debug log), reset them to the defaults or to the player's
-// own defaults, delete them. Also the popup for selecting which reward types
-// to auto-collect.
+// (settings file, debug log), save them as the player's own defaults, delete
+// them. Also the popup for selecting which reward types to auto-collect.
 //
-// Reading and writing a single value is core/storage/storage.ts.
+// Reading and writing a single value is core/storage/storage.ts, setting the
+// defaults is core/state/defaults.ts.
 //
 // Used by: StartService (menu buttons, start), DebugLogExport, HHStoredVars.
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../ui/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { readLogAsObject } from "../core/log/logStore";
+import { setDefaults } from "../core/state/defaults";
 import { playerDefaults } from "../core/state/playerDefaults";
-import { deleteStoredValue, getStorageItem, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { deleteStoredValue, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { HHStoredVars } from "../config/HHStoredVars";
 // The prefix from the leaf module: GENERIC_COLLECT_LISTS below is built while
 // this file loads, which may be in the middle of loading HHStoredVars.
@@ -23,22 +24,6 @@ import { ConfigHelper } from "../game/ConfigHelper";
 // helper does not join HHMenuHelper's import cycles (ARCH-001).
 import { getMenuValues } from "./menu/MenuSettings";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
-
-// setDefaults reference, injected from the boot path (src/index.ts) instead
-// of a static Helper -> Service/StartService import: that edge sat in 127 of
-// the baseline import cycles (ARCH-001; pattern: setAutoLoopKick).
-// Loud guard instead of a silent noop: a missed wiring must fail visibly, not
-// skip the defaults reset.
-let setDefaultsRef: ((forceDefault?: boolean) => void) | null = null;
-export function setSetDefaultsRef(fn: (forceDefault?: boolean) => void) {
-    setDefaultsRef = fn;
-}
-function setDefaults(forceDefault?: boolean) {
-    if (!setDefaultsRef) {
-        throw new Error("StorageHelper.setDefaults used before setSetDefaultsRef() was called");
-    }
-    setDefaultsRef(forceDefault);
-}
 
 export function extractHHVars(dataToSave: Record<string, any>,extractLog = false,extractTemp=true,extractSettings=true)
 {
@@ -80,11 +65,6 @@ export function saveHHVarsSettingsAsJSON() {
     a.click();
 }
 
-function getUserHHStoredVarDefault(inVarName: string)
-{
-    return playerDefaults.read()?.[inVarName] ?? null;
-}
-
 export function saveHHStoredVarsDefaults()
 {
     const dataToSave: Record<string, any> = {};
@@ -101,59 +81,6 @@ export function saveHHStoredVarsDefaults()
     }
     playerDefaults.write(savedHHStoredVars);
     logHHAuto("HHStoredVar defaults saved !");
-}
-
-export function setHHStoredVarToDefault(inVarName: string)
-{
-    const entry = (HHStoredVars as any)[inVarName];
-    if (entry === undefined)
-    {
-        logHHAuto("HHStoredVar "+inVarName+" doesn't exist.");
-        return;
-    }
-    if (entry.default === undefined || entry.storage === undefined)
-    {
-        logHHAuto("HHStoredVar "+inVarName+" either have no storage or default defined.");
-        return;
-    }
-    const storageItem = getStorageItem(entry.storage);
-    const userDefinedDefault = getUserHHStoredVarDefault(inVarName);
-    // Null-check first, then validate: avoids running a regex against
-    // the literal string "null" (JavaScript coerces null to "null"
-    // when fed to RegExp.test). The previous implementation worked by
-    // accident through the userDefinedDefault !== null guard, but the
-    // ordering was fragile -- a refactor that simplified the guard
-    // could re-introduce the issue.
-    if (userDefinedDefault !== null
-        && (entry.isValid === undefined || entry.isValid.test(userDefinedDefault)))
-    {
-        logHHAuto("HHStoredVar "+inVarName+" set to user default value : "+userDefinedDefault);
-        storageItem[inVarName] = userDefinedDefault;
-    }
-    else
-    {
-        logHHAuto("HHStoredVar "+inVarName+" set to default value : "+entry.default);
-        storageItem[inVarName] = entry.default;
-    }
-}
-
-export function getHHStoredVarDefault(inVarName: string)
-{
-    if ((HHStoredVars as any)[inVarName] !== undefined)
-    {
-        if ((HHStoredVars as any)[inVarName].default !== undefined)
-        {
-            return (HHStoredVars as any)[inVarName].default;
-        }
-        else
-        {
-            logHHAuto("HHStoredVar "+inVarName+" have no default defined.");
-        }
-    }
-    else
-    {
-        logHHAuto("HHStoredVar "+inVarName+" doesn't exist.");
-    }
 }
 
 export function debugDeleteAllVars()

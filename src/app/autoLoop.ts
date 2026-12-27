@@ -11,8 +11,8 @@
 //   4. changes between burst and rest when that is due (paranoia.ts)
 //   5. forgets the last action after an idle tick
 //
-// The panel, the menu button and the defaults come from connectAutoLoop: their
-// files are in no layer yet, and app/ does not import those.
+// The panel and the menu button come from connectAutoLoop: their files are in
+// no layer yet, and app/ does not import those.
 //
 // Used by: index.ts (wires it as the kick), StartService (first tick, connects it)
 import { nowMs } from "../core/clock";
@@ -23,6 +23,7 @@ import { autoLoopEnabled, masterEnabled, readStoredIntervalMs } from "../core/sc
 import { lastAction } from "../core/scheduler/lastAction";
 import { isUserPauseActive } from "../core/scheduler/mousePause";
 import { paranoiaEnabled } from "../core/scheduler/paranoiaSwitch";
+import { setDefaults } from "../core/state/defaults";
 import { checkTimer } from "../core/timers/timers";
 import { contest } from "../features/contest/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
@@ -43,8 +44,6 @@ import { workPauseHolds } from "./workPause";
 export interface AutoLoopPorts {
     refreshPanel: () => void;
     showActivity: (isActive: boolean) => void;
-    /** Sets every stored value to its default, the settings of the player too. */
-    resetToDefaults: () => void;
 }
 
 let ports: AutoLoopPorts | undefined;
@@ -139,7 +138,7 @@ export async function autoLoop(): Promise<void> {
     const intervalMs = readStoredIntervalMs();
     if (Number.isNaN(intervalMs)) {
         logHHAuto("AutoLoopTimeMili is not a number.");
-        ports.resetToDefaults();
+        setDefaults(true);
     } else if (autoLoopEnabled.read()) {
         setTimeout(autoLoop, intervalMs);
     } else {

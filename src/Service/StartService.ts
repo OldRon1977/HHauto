@@ -5,7 +5,7 @@
 //
 //   - Stored values: runs the reset after an update (app/scriptUpdate.ts)
 //     and the migration of old settings (app/settingsMigration.ts), then
-//     sets the defaults
+//     sets the defaults (core/state/defaults.ts)
 //   - Environment checks: verifies jQuery is loaded, Hero object
 //     exists, and the user is logged in before proceeding
 //   - Menu setup: creates the HHAuto settings menu, populates
@@ -41,8 +41,9 @@ import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from "../game/PageHelper";
 import { watchHistoryRestore } from "../game/pageHistory";
-import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
-import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON } from "../Helper/StorageHelper";
+import { setDefaults } from "../core/state/defaults";
+import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
 import { club } from "../features/club/feature";
@@ -63,7 +64,7 @@ import { importLegacyLog } from "../core/log/logStore";
 import { logHHAuto } from "../core/log/log";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
 import { myfileLoad_onChange, replaceCheatClick } from "../Utils/Utils";
-import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
+import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK, TK } from "../config/StorageKeys";
 import { createPInfo, updateData } from "./InfoService";
@@ -134,54 +135,10 @@ export function showUnknownGamePopup(hostname: string)
     fillHHPopUp("unknownURL","Game URL unknown",'<p>This HH URL is unknown to the script.<br>To add it please open an issue in <a href="https://github.com/OldRon1977/HHauto/issues" target="_blank">Github</a> with following informations : <br>Hostname : '+hostname+'<br>gameID : '+gameID+'<br>You can also use this direct link : <a  target="_blank" href="https://github.com/OldRon1977/HHauto/issues/new?template=enhancement_request.md&title=Support%20for%20'+hostname+'&body=Please%20add%20new%20URL%20with%20these%20infos%20%3A%20%0A-%20hostname%20%3A%20'+hostname+'%0A-%20gameID%20%3A%20'+gameID+'%0AThanks">Github issue</a></p>');
 }
 
-export function setDefaults(force = false)
-{
-    for (const i of Object.keys(HHStoredVars))
-    {
-        if ((HHStoredVars as any)[i].storage !== undefined )
-        {
-            const storageItem = getStorageItem((HHStoredVars as any)[i].storage);
-            let isInvalid = false;
-            if ((HHStoredVars as any)[i].isValid !== undefined && storageItem[i] !== undefined)
-            {
-                isInvalid = !(HHStoredVars as any)[i].isValid.test(storageItem[i]);
-                if (isInvalid)
-                {
-                    logHHAuto("HHStoredVar "+i+" is invalid, reseting.");
-                    logHHAuto("HHStoredVar "+i+" current value : "+storageItem[i]);
-                }
-            }
-            if ((HHStoredVars as any)[i].default !== undefined )
-            {
-                if (storageItem[i] === undefined || force || isInvalid)
-                {
-                    setHHStoredVarToDefault(i);
-                }
-            }
-            else
-            {
-                if (force ||isInvalid)
-                {
-                    storageItem.removeItem(i);
-                }
-            }
-        }
-        else
-        {
-            logHHAuto("HHStoredVar "+i+" has no storage defined.");
-        }
-    }
-}
-
-
-/** What the loop shows in the info panel and on the menu button, and how it resets broken settings. */
+/** What the loop shows in the info panel and on the menu button. */
 export function connectLoopToMenu(): void
 {
-    connectAutoLoop({
-        refreshPanel: updateData,
-        showActivity: switchHHMenuButton,
-        resetToDefaults: () => setDefaults(true),
-    });
+    connectAutoLoop({ refreshPanel: updateData, showActivity: switchHHMenuButton });
 }
 
 export function hardened_start()
