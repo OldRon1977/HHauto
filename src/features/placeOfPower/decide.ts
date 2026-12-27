@@ -60,5 +60,5 @@ export function isStayTooLong(remainingText: string): boolean {
     // A unit at position 0 counts as 9 h or 59 min; a missing one reads as NaN.
     const hours = hoursAt ? parseInt(remainingText.substring(hoursAt - 2, hoursAt)) : 9;
     const minutes = minutesAt ? parseInt(remainingText.substring(minutesAt - 2, minutesAt)) : 59;
-    return remainingText.includes("d") || hours > 9 || (hours == 9 && minutes > 30);
+    return remainingText.includes("d") || hours > 9 || (hours === 9 && minutes > 30);
 }

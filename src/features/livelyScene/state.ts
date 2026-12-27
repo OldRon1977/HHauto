@@ -1,9 +1,9 @@
 // state.ts -- the stored values of Lively Scene.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, stringListType } from "../../core/state/stateTypes";
+import { booleanType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const livelySceneCollectEnabled = defineState({
     key: "Setting_autoLivelySceneEventCollect",
@@ -12,18 +12,13 @@ export const livelySceneCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(livelySceneCollectables.key, "menuCollectableText");
+            askWhatToCollect(livelySceneCollectables, "menuCollectableText");
             clearTimer('nextLivelySceneEventCollectTime');
         },
     },
 });
 
-export const livelySceneCollectables = defineState({
-    key: "Setting_autoLivelySceneEventCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const livelySceneCollectables = defineCollectList("Setting_autoLivelySceneEventCollectablesList");
 
 export const livelySceneCollectAllEnabled = defineState({
     key: "Setting_autoLivelySceneEventCollectAll",

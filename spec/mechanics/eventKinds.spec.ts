@@ -14,7 +14,7 @@ describe("the kinds of events", function() {
 
     function createEventTab(eventId: string) {
         document.body.innerHTML = HTML_START + `<div id="contains_all"><div id="events"><div class="events-list">
-                <a class="event-title ${eventId != '' ? 'active' : ''}" href="/event.html?tab=event_${eventId}">Event Name</a>
+                <a class="event-title ${eventId !== '' ? 'active' : ''}" href="/event.html?tab=event_${eventId}">Event Name</a>
                 <a class="event-title" href="/event.html?tab=event_0">Event Name</a>
             </div></div></div>`;
     }

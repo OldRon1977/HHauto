@@ -6,16 +6,18 @@ function load() {
 
 describe("askWhatToCollect", () => {
     it("fails loudly while no popup is handed in", () => {
-        const { askWhatToCollect } = load();
-        expect(() => askWhatToCollect("HHAuto_Setting_list", "label"))
+        const { askWhatToCollect, defineCollectList } = load();
+        const list = defineCollectList("Setting_list");
+        expect(() => askWhatToCollect(list, "label"))
             .toThrow("askWhatToCollect used before setCollectChoicePopup() was called");
     });
 
     it("opens the popup for the list and the text it is asked for", () => {
-        const { askWhatToCollect, setCollectChoicePopup } = load();
+        const { askWhatToCollect, defineCollectList, setCollectChoicePopup } = load();
+        const list = defineCollectList("Setting_list");
         const popup = jest.fn();
         setCollectChoicePopup(popup);
-        askWhatToCollect("HHAuto_Setting_list", "label");
-        expect(popup.mock.calls).toEqual([["HHAuto_Setting_list", "label"]]);
+        askWhatToCollect(list, "label");
+        expect(popup.mock.calls).toEqual([[list, "label", undefined]]);
     });
 });

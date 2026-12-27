@@ -28,13 +28,13 @@ const RELOADING_POPUP_POLLS = 60;
 const RELOADING_POPUP_RELOAD_WAIT_MS = 10000;
 
 export function closeRewardPopupIfAny(logging = true, popupId = ''): boolean {
-    const rewardQuery = `div#${popupId != '' ? popupId : 'rewards_popup'} button.blue_button_L:not([disabled]):visible`;
+    const rewardQuery = `div#${popupId !== '' ? popupId : 'rewards_popup'} button.blue_button_L:not([disabled]):visible`;
     if ($(rewardQuery).length > 0) {
         if ($(rewardQuery).attr('id') === 'redirect-to-harem') {
             logHHAuto("Redirect to harem button detected.");
             return closeGirlRewardPopupIfAny(logging, popupId);
         }
-        if (logging) logHHAuto(`Close reward popup ${popupId != '' ? popupId : 'rewards_popup'}.`);
+        if (logging) logHHAuto(`Close reward popup ${popupId !== '' ? popupId : 'rewards_popup'}.`);
         $(rewardQuery).trigger('click');
         return true;
     }
@@ -42,9 +42,9 @@ export function closeRewardPopupIfAny(logging = true, popupId = ''): boolean {
 }
 
 export function closeGirlRewardPopupIfAny(logging = true, popupId = ''): boolean {
-    const rewardQuery = `div#${popupId != '' ? popupId : 'rewards_popup'} button.purple_button_L:not([disabled]):visible`;
+    const rewardQuery = `div#${popupId !== '' ? popupId : 'rewards_popup'} button.purple_button_L:not([disabled]):visible`;
     if ($(rewardQuery).length > 0) {
-        if (logging) logHHAuto(`Close girl reward popup ${popupId != '' ? popupId : 'rewards_popup'}.`);
+        if (logging) logHHAuto(`Close girl reward popup ${popupId !== '' ? popupId : 'rewards_popup'}.`);
         $(rewardQuery).trigger('click');
         return true;
     }

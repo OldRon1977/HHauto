@@ -1,23 +1,31 @@
-// Declare the lists of these features; a key that is not declared is not written.
-import '../../src/features/dailyGoals/state';
-import '../../src/features/pathOfGlory/state';
-import '../../src/features/pathOfValor/state';
-import '../../src/features/season/state';
-import '../../src/features/seasonal/state';
-import '../../src/features/sultryMysteries/state';
-import { showCollectChoice } from '../../src/ui/collectChoicePopup';
-import { getStoredArray } from '../../src/core/storage/storage';
 import '../../src/app/stateSetup';
-import { STATE_KEY_PREFIX } from '../../src/core/state/stateRegistry';
+// These two load the features, and with them all lists "copy to all" writes.
+import '../../src/app/eventKinds';
+import '../../src/app/pipeline';
+import { povCollectables } from '../../src/features/pathOfValor/state';
+import { rewardsToFind } from '../../src/features/sultryMysteries/state';
+import { genericCollectLists } from '../../src/mechanics/collectChoice';
+import { showCollectChoice } from '../../src/ui/collectChoicePopup';
 
-const POV = STATE_KEY_PREFIX + "Setting_autoPoVCollectablesList";
-const SEASON = STATE_KEY_PREFIX + "Setting_autoSeasonCollectablesList";
-const DAILY = STATE_KEY_PREFIX + "Setting_autoDailyGoalsCollectablesList";
-const SULTRY = STATE_KEY_PREFIX + "Setting_sultryMysteriesAutoOpenCollectablesList";
+// The texts in the player's storage: the keys stand here as they are stored.
+const POV = "HHAuto_Setting_autoPoVCollectablesList";
+const SULTRY = "HHAuto_Setting_sultryMysteriesAutoOpenCollectablesList";
+const OTHER_GENERIC_LISTS = [
+    "HHAuto_Setting_autoDailyGoalsCollectablesList",
+    "HHAuto_Setting_autoFreeBundlesCollectablesList",
+    "HHAuto_Setting_autoLivelySceneEventCollectablesList",
+    "HHAuto_Setting_autoPentaDrillCollectablesList",
+    "HHAuto_Setting_autoPoACollectablesList",
+    "HHAuto_Setting_autoPoGCollectablesList",
+    "HHAuto_Setting_autoSeasonCollectablesList",
+    "HHAuto_Setting_autoSeasonalEventCollectablesList",
+    "HHAuto_Setting_autodpEventCollectablesList",
+];
 
 const popup = () => document.querySelector('#HHAutoPopupGlobalPopup.menuCollectable')!;
 const box = (id: string) => popup().querySelector<HTMLInputElement>('input#' + id)!;
 const click = (id: string) => document.getElementById(id)!.click();
+const stored = (key: string): string[] => JSON.parse(localStorage.getItem(key)!);
 
 describe("collect preferences popup", function() {
     beforeEach(() => {
@@ -27,52 +35,53 @@ describe("collect preferences popup", function() {
     });
 
     it("shows checkboxes, no switches, and a clicked label stores its type", function() {
-        showCollectChoice(POV, 'menuCollectableText');
+        showCollectChoice(povCollectables, 'menuCollectableText');
         expect(popup().querySelectorAll('.switch')).toHaveLength(0);
         popup().querySelector<HTMLElement>('label.HHCollectablesItem span')!.click();
-        expect(getStoredArray<string>(POV)).toEqual(['energy_kiss']);
+        expect(stored(POV)).toEqual(['energy_kiss']);
     });
 
     it("ticks what is stored and shows the text of the list", function() {
         localStorage.setItem(POV, JSON.stringify(['gems', 'orbs']));
-        showCollectChoice(POV, 'menuCollectableText');
+        showCollectChoice(povCollectables, 'menuCollectableText');
         const ticked = [...popup().querySelectorAll<HTMLInputElement>('input:checked')].map(input => input.id);
         expect(ticked).toEqual(['orbs', 'gems']);
         expect(popup().querySelector('p')!.textContent).not.toBe('');
     });
 
     it("\"All but XP\" ticks every box except XP", function() {
-        showCollectChoice(POV, 'menuCollectableText');
+        showCollectChoice(povCollectables, 'menuCollectableText');
         click('collectAllButXp');
-        const stored = getStoredArray<string>(POV);
-        expect(stored).not.toContain('xp');
-        expect(stored).toContain('girl_shards');
-        expect(stored).toHaveLength(popup().querySelectorAll('.menuCollectablesItem').length - 1);
+        expect(stored(POV)).not.toContain('xp');
+        expect(stored(POV)).toContain('girl_shards');
+        expect(stored(POV)).toHaveLength(popup().querySelectorAll('.menuCollectablesItem').length - 1);
     });
 
     it("\"Toggle All\" still inverts every box", function() {
-        showCollectChoice(POV, 'menuCollectableText');
+        showCollectChoice(povCollectables, 'menuCollectableText');
         box('gems').click();
         click('toggleCollectables');
-        const stored = getStoredArray<string>(POV);
-        expect(stored).not.toContain('gems');
-        expect(stored).toContain('xp');
+        expect(stored(POV)).not.toContain('gems');
+        expect(stored(POV)).toContain('xp');
     });
 
     it("\"Copy to all\" copies the selection to the other generic lists, not to Sultry Mysteries", function() {
         localStorage.setItem(SULTRY, JSON.stringify(['item']));
-        showCollectChoice(POV, 'menuCollectableText');
+        showCollectChoice(povCollectables, 'menuCollectableText');
         box('gems').click();
         box('orbs').click();
         click('collectApplyToAll');
-        expect(getStoredArray<string>(SEASON)).toEqual(['orbs', 'gems']);
-        expect(getStoredArray<string>(DAILY)).toEqual(['orbs', 'gems']);
-        expect(getStoredArray<string>(SULTRY)).toEqual(['item']);
+        for (const key of OTHER_GENERIC_LISTS) expect([key, stored(key)]).toEqual([key, ['orbs', 'gems']]);
+        expect(stored(SULTRY)).toEqual(['item']);
         expect(document.getElementById('collectApplyToAllDone')!.textContent).toContain('9');
     });
 
+    it("knows the ten generic lists", function() {
+        expect(genericCollectLists.map(list => list.key).sort()).toEqual([...OTHER_GENERIC_LISTS, POV].sort());
+    });
+
     it("the Sultry Mysteries popup has neither of the two new buttons", function() {
-        showCollectChoice(SULTRY, 'menuCollectableText', 'sultryMysteriesRewardsList');
+        showCollectChoice(rewardsToFind, 'menuCollectableText', 'sultryMysteriesRewardsList');
         expect(document.getElementById('collectAllButXp')).toBeNull();
         expect(document.getElementById('collectApplyToAll')).toBeNull();
         expect(document.getElementById('toggleCollectables')).not.toBeNull();

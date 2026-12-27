@@ -39,7 +39,7 @@ export function readFightConditions(): EnergyFightConditions {
 }
 
 function findHeroFighter(pageOpponents: KKLeagueOpponent[] | undefined): unknown {
-    const heroFighter = pageOpponents?.find((el) => el.player.id_fighter == HeroHelper.getPlayerId())?.player;
+    const heroFighter = pageOpponents?.find((el) => String(el.player.id_fighter) === String(HeroHelper.getPlayerId()))?.player;
     if (!heroFighter) logHHAuto('Error, falback to not use powercalc');
     return heroFighter;
 }

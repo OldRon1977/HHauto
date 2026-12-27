@@ -18,10 +18,10 @@ function jsdomInstance(): { reconfigure(settings: { url?: string }): void } {
 export class MockHelper{
 
     static mockDomain(domain: string = 'www.hentaiheroes.com', page: string = '', search:string = '') {
-        if(search != '' && search.indexOf('?') < 0) {
+        if(search !== '' && search.indexOf('?') < 0) {
             search = '?' + search;
         } 
-        if (page != '' && page.indexOf('/') < 0) {
+        if (page !== '' && page.indexOf('/') < 0) {
             page = '/' + page;
         } 
         jsdomInstance().reconfigure({ url: 'https://' + domain + page + search });

@@ -22,7 +22,7 @@ export function readTabInAddress(): string {
 
 /** Whether no piece is left to unlock or to claim. */
 export function isEveryPieceTaken(): boolean {
-    return $(".puzzle_piece.locked:visible,.puzzle_piece.claimable").length == 0;
+    return $(".puzzle_piece.locked:visible,.puzzle_piece.claimable").length === 0;
 }
 
 export function hasUnclaimedRewards(): boolean {

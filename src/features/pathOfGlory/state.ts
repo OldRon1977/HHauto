@@ -1,9 +1,9 @@
 // state.ts -- the stored values of Path of Glory.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, stringListType } from "../../core/state/stateTypes";
+import { booleanType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const pogCollectEnabled = defineState({
     key: "Setting_autoPoGCollect",
@@ -12,7 +12,7 @@ export const pogCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(pogCollectables.key, "menuCollectableText");
+            askWhatToCollect(pogCollectables, "menuCollectableText");
             clearTimer("nextPoGCollectTime");
         },
     },
@@ -26,12 +26,7 @@ export const pogCollectAllEnabled = defineState({
     menu: {},
 });
 
-export const pogCollectables = defineState({
-    key: "Setting_autoPoGCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const pogCollectables = defineCollectList("Setting_autoPoGCollectablesList");
 
 export const pogEndAtSeconds = defineState({
     key: "Temp_PoGEndDate",

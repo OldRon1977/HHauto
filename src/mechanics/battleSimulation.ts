@@ -178,13 +178,13 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
     setup(_player);
     setup(_opponent);
 
-    _player.playerShield = (_player.tier5.id == 12) ? _player.tier5.value * player.hp : 0;
+    _player.playerShield = (_player.tier5.id === 12) ? _player.tier5.value * player.hp : 0;
     _opponent.opponentShield = 0;
 
     _player.stunned = 0;
-    _opponent.stunned = (_player.tier5.id == 11) ? 2 : 0;
+    _opponent.stunned = (_player.tier5.id === 11) ? 2 : 0;
 
-    _player.reflect = (_player.tier5.id == 13) ? 2 : 0;
+    _player.reflect = (_player.tier5.id === 13) ? 2 : 0;
     _opponent.reflect = 0;
 
     let ret;
@@ -305,7 +305,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         opponentShield = Math.max(0, opponentShield - attack.damageAmount);
 
         //Tier 5 skill : Player Execute
-        if (_player.tier5.id == 14) {
+        if (_player.tier5.id === 14) {
             const opponentHPRate = opponentHP / _opponent.hp;
             if (opponentHPRate <= _player.tier5.value) opponentHP = 0;
         }
@@ -332,10 +332,10 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
     }
 
     function opponentTurn(playerHP: any, opponentHP: any, playerShield: any, opponentShield: any, playerStunned: any, opponentStunned: any, playerReflect: any, opponentReflect: any, turns: any): BDSMSimu {
-        if (turns == 1) {
-            playerStunned = (_opponent.tier5.id == 11) ? 2 : 0;
-            opponentShield = (_opponent.tier5.id == 12) ? (_opponent.tier5.value * _opponent.hp) : 0;
-            opponentReflect = (_opponent.tier5.id == 13) ? 2 : 0;
+        if (turns === 1) {
+            playerStunned = (_opponent.tier5.id === 11) ? 2 : 0;
+            opponentShield = (_opponent.tier5.id === 12) ? (_opponent.tier5.value * _opponent.hp) : 0;
+            opponentReflect = (_opponent.tier5.id === 13) ? 2 : 0;
         }
 
         //Simulate base attack and critical attack
@@ -363,7 +363,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         playerShield = Math.max(0, playerShield - attack.damageAmount);
 
         //Tier 5 skill : Opponent Execute
-        if (_opponent.tier5.id == 14) {
+        if (_opponent.tier5.id === 14) {
             const playerHPRate = playerHP / _player.hp;
             if (playerHPRate <= _opponent.tier5.value) playerHP = 0;
         }
@@ -422,22 +422,22 @@ function estimateTier5SkillValue(teamGirlsArray: any): { id: number, value: numb
     if (skill5_girl) {
         const skill5_girl_element = girl.girl.element_data.type;
         //Stun
-        if (skill5_girl_element == 'sun' || skill5_girl_element == 'darkness') {
+        if (skill5_girl_element === 'sun' || skill5_girl_element === 'darkness') {
             skill_tier_5.id = 11;
             skill_tier_5.value = skill5_girl.skill_points_used * 0.07;
         }
         //Shield
-        else if (skill5_girl_element == 'stone' || skill5_girl_element == 'light') {
+        else if (skill5_girl_element === 'stone' || skill5_girl_element === 'light') {
             skill_tier_5.id = 12;
             skill_tier_5.value = skill5_girl.skill_points_used * 0.08;
         }
         //Reflect
-        if (skill5_girl_element == 'psychic' || skill5_girl_element == 'nature') {
+        if (skill5_girl_element === 'psychic' || skill5_girl_element === 'nature') {
             skill_tier_5.id = 13;
             skill_tier_5.value = skill5_girl.skill_points_used * 0.2;
         }
         //Execute
-        if (skill5_girl_element == 'fire' || skill5_girl_element == 'water') {
+        if (skill5_girl_element === 'fire' || skill5_girl_element === 'water') {
             skill_tier_5.id = 14;
             skill_tier_5.value = skill5_girl.skill_points_used * 0.08;
         }

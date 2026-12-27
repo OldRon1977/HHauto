@@ -1,9 +1,9 @@
 // state.ts -- the stored values of Path of Attraction.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, stringListType } from "../../core/state/stateTypes";
+import { booleanType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const pathOfAttractionCollectEnabled = defineState({
     key: "Setting_autoPoACollect",
@@ -12,18 +12,13 @@ export const pathOfAttractionCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(pathOfAttractionCollectables.key, "menuCollectableText");
+            askWhatToCollect(pathOfAttractionCollectables, "menuCollectableText");
             clearTimer('nextPoACollectTime');
         },
     },
 });
 
-export const pathOfAttractionCollectables = defineState({
-    key: "Setting_autoPoACollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const pathOfAttractionCollectables = defineCollectList("Setting_autoPoACollectablesList");
 
 export const pathOfAttractionCollectAllEnabled = defineState({
     key: "Setting_autoPoACollectAll",

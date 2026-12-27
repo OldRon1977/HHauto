@@ -1,9 +1,9 @@
 // state.ts -- the stored values of Path of Valor.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, stringListType } from "../../core/state/stateTypes";
+import { booleanType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const povCollectEnabled = defineState({
     key: "Setting_autoPoVCollect",
@@ -12,7 +12,7 @@ export const povCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(povCollectables.key, "menuCollectableText");
+            askWhatToCollect(povCollectables, "menuCollectableText");
             clearTimer("nextPoVCollectTime");
         },
     },
@@ -26,12 +26,7 @@ export const povCollectAllEnabled = defineState({
     menu: {},
 });
 
-export const povCollectables = defineState({
-    key: "Setting_autoPoVCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const povCollectables = defineCollectList("Setting_autoPoVCollectablesList");
 
 export const povEndAtSeconds = defineState({
     key: "Temp_PoVEndDate",

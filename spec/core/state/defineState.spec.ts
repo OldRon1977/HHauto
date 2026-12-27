@@ -165,6 +165,14 @@ describe("defineState", () => {
             expect(seen.read()).toBeUndefined();
         });
 
+        it("readText tells apart what read answers with the default", () => {
+            const focus = defineState({ key: uniqueKey(), kind: "setting", type: oneOfType("off", "girl"), default: "off" });
+            expect(focus.readText()).toBeUndefined();
+            localStorage.setItem(focus.key, "true");
+            expect(focus.readText()).toBe("true");
+            expect(focus.read()).toBe("off");
+        });
+
         it("follows settPerTab", () => {
             const isEnabled = defineState({ key: uniqueKey(), kind: "setting", type: booleanType, default: false });
             localStorage.setItem(STATE_KEY_PREFIX + "Setting_settPerTab", "true");

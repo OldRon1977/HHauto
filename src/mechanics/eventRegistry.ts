@@ -10,7 +10,6 @@
 import { nowMs } from "../core/clock";
 import { defineState } from "../core/state/defineState";
 import { jsonType } from "../core/state/stateTypes";
-import { getStoredValue } from "../core/storage/storage";
 import { checkTimerMustExist, setTimer } from "../core/timers/timers";
 import { readEventEndText } from "../game/eventPage";
 import { lastNavTarget } from "../game/PageNavigationService";
@@ -149,7 +148,7 @@ function dropExpiredEvents(list: EventList, now: number): void {
  */
 export function readStaleEventIds(now: number = nowMs()): string[] {
     const list = eventList.read();
-    if (!list) return getStoredValue(eventList.key) ? ["__parse_error__"] : [];
+    if (!list) return eventList.readText() ? ["__parse_error__"] : [];
     dropExpiredEvents(list, now);
     const isMythicWaveDue = mythicEventEnabled.read() && checkTimerMustExist("eventMythicNextWave");
     return Object.keys(list).filter((id) => {

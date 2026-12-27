@@ -12,7 +12,8 @@
  *   - call defineFeature once in that file, with an object literal whose id
  *     (the name of the folder) and summary are plain texts
  *   - declare its values with defineState and an object literal whose key and
- *     kind are plain texts.
+ *     kind are plain texts, or with defineCollectList and the key as a plain
+ *     text.
  *
  * Usage:
  *   node scripts/check-map.mjs            # check mode (CI)
@@ -34,13 +35,12 @@ const mapPath = join(repoRoot, "docs", "map.md");
 
 const problems = [];
 
-/** The object literals handed to every call of the given function; null for an argument of another form. */
-function findDeclarations(file, functionName) {
+/** The name and the first argument of every call of one of the given functions. */
+function findCalls(file, ...functionNames) {
   const found = [];
   const visit = (node) => {
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === functionName) {
-      const argument = node.arguments[0];
-      found.push(argument && ts.isObjectLiteralExpression(argument) ? argument : null);
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && functionNames.includes(node.expression.text)) {
+      found.push({ functionName: node.expression.text, argument: node.arguments[0] });
     }
     ts.forEachChild(node, visit);
   };
@@ -48,9 +48,19 @@ function findDeclarations(file, functionName) {
   return found;
 }
 
-/** The plain text of a property, or null after noting the problem. */
+/** The stored value a call declares. defineCollectList gets the key alone, its lists are settings. */
+function describeValue({ functionName, argument }, file) {
+  const where = `${file}, ${functionName}`;
+  if (functionName === "defineState") return { key: readText(argument, "key", where), kind: readText(argument, "kind", where) };
+  if (argument && ts.isStringLiteralLike(argument)) return { key: argument.text, kind: "setting" };
+  problems.push(`${where}: the key is not a plain text`);
+  return { key: null, kind: "setting" };
+}
+
+/** The plain text of a property of an object literal, or null after noting the problem. */
 function readText(declaration, property, where) {
-  const assignment = declaration?.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === property);
+  const properties = declaration && ts.isObjectLiteralExpression(declaration) ? declaration.properties : [];
+  const assignment = properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText() === property);
   if (assignment && ts.isStringLiteralLike(assignment.initializer)) return assignment.initializer.text;
   problems.push(`${where}: ${property} is not a plain text`);
   return null;
@@ -70,7 +80,7 @@ function describeFeature(folder) {
     return "";
   }
 
-  const manifests = findDeclarations(join(root, "feature.ts"), "defineFeature");
+  const manifests = findCalls(join(root, "feature.ts"), "defineFeature").map(({ argument }) => argument);
   if (manifests.length !== 1) {
     problems.push(`${where}/feature.ts: defineFeature is called ${manifests.length} times instead of once`);
     return "";
@@ -79,10 +89,8 @@ function describeFeature(folder) {
   const summary = readText(manifests[0], "summary", `${where}/feature.ts`);
   if (id !== null && id !== folder) problems.push(`${where}/feature.ts: id "${id}" is not the name of the folder`);
 
-  const values = files.flatMap((name) => findDeclarations(join(root, name), "defineState").map((declaration) => {
-    const place = `${where}/${name}, defineState`;
-    return { key: readText(declaration, "key", place), kind: readText(declaration, "kind", place) };
-  }));
+  const values = files.flatMap((name) => findCalls(join(root, name), "defineState", "defineCollectList")
+    .map((call) => describeValue(call, `${where}/${name}`)));
 
   const lines = [`## ${folder}`, "", summary, "", `Files: ${files.map((name) => `\`${name}\``).join(", ")}`, ""];
   if (values.length === 0) lines.push("Stored values: none");

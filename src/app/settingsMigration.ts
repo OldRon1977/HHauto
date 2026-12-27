@@ -5,13 +5,12 @@
 // imported settings file can bring an old text back at any time, so nothing
 // remembers that a migration is done; each one leaves today's texts alone.
 //
-// Every old text is read by its key, because read() of the handle gives the
-// default for a text it does not know.
+// Every old text is read with readText(), because read() gives the default for a
+// text it does not know.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { playerDefaults } from "../core/state/playerDefaults";
 import { booleanType, numberType } from "../core/state/stateTypes";
-import { getStoredValue } from "../core/storage/storage";
 import { pathStrategy } from "../features/labyrinth/state";
 import { migratedLabyPath } from "../features/labyrinth/plannedPath";
 import { migrateBuyList, migrateSavedDefaults } from "../features/market/buyList";
@@ -34,8 +33,6 @@ const retiredMaxBooster = defineState({
 /** "Hard mode" of the labyrinth, replaced by the "Most red" path (#1581). */
 const retiredHardMode = defineState({ key: "Setting_autoLabyHard", kind: "setting", type: booleanType });
 
-const readText = (state: { readonly key: string }): string | undefined => getStoredValue(state.key);
-
 type WantedStars = ReturnType<typeof wantedStars.read>;
 type GirlFocus = ReturnType<typeof girlFocus.read>;
 
@@ -52,7 +49,7 @@ const STARS_BY_OLD_TEXT = new Map<string | undefined, WantedStars>([
 const FOCUS_BY_OLD_TEXT = new Map<string | undefined, GirlFocus>([["true", "girlAndSkin"], ["false", "off"]]);
 
 function migrateWantedStars(): void {
-    const oldText = readText(wantedStars);
+    const oldText = wantedStars.readText();
     const stars = STARS_BY_OLD_TEXT.get(oldText);
     if (stars === undefined) return;
     wantedStars.write(stars);
@@ -60,7 +57,7 @@ function migrateWantedStars(): void {
 }
 
 function migrateGirlFocus(): void {
-    const oldText = readText(girlFocus);
+    const oldText = girlFocus.readText();
     const focus = FOCUS_BY_OLD_TEXT.get(oldText);
     if (focus === undefined) return;
     girlFocus.write(focus);
@@ -79,11 +76,11 @@ function migrateGirlFocus(): void {
 function migrateBoosterAmounts(): void {
     const defaults = playerDefaults.read();
     const savedMax = defaults?.[retiredMaxBooster.key];
-    const oldMax = readText(retiredMaxBooster);
+    const oldMax = retiredMaxBooster.readText();
     if (oldMax === undefined && savedMax === undefined) return;
 
     const max = oldMax ?? savedMax;
-    const oldList = readText(boosterBuyList);
+    const oldList = boosterBuyList.readText();
     const list = migrateBuyList(oldList, max);
     if (list !== oldList) {
         boosterBuyList.write(list);
@@ -98,9 +95,9 @@ function migrateBoosterAmounts(): void {
 }
 
 function migrateHardMode(): void {
-    const hardMode = readText(retiredHardMode);
+    const hardMode = retiredHardMode.readText();
     if (hardMode === undefined) return;
-    const path = migratedLabyPath(hardMode, readText(pathStrategy));
+    const path = migratedLabyPath(hardMode, pathStrategy.readText());
     if (path !== null) {
         pathStrategy.write(path);
         logHHAuto(`Migrated Labyrinth Hard mode -> path '${path}'`);

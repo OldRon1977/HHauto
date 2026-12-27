@@ -103,7 +103,7 @@ function storeShards({ listed, aimedAt }: Girls): { eventId: string; isRaidGirlW
 
 function logUnexpectedTroll({ aimedAt }: Girls): void {
     const fought = readFoughtTrollId();
-    const isExpected = aimedAt.some((girl) => !girl.troll_id || girl.troll_id == fought)
+    const isExpected = aimedAt.some((girl) => !girl.troll_id || Number(girl.troll_id) === fought)
         || readStoredRaids().some((raid) => raid.trollId === fought);
     if (isExpected) return;
     const [mythicGirl, eventGirl] = aimedAt;

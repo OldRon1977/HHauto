@@ -1,9 +1,9 @@
 // state.ts -- the stored values of the seasonal event.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, stringListType } from "../../core/state/stateTypes";
+import { booleanType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const seasonalCollectEnabled = defineState({
     key: "Setting_autoSeasonalEventCollect",
@@ -12,7 +12,7 @@ export const seasonalCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(seasonalCollectables.key, "menuCollectableText");
+            askWhatToCollect(seasonalCollectables, "menuCollectableText");
             clearTimer("nextSeasonalEventCollectTime");
         },
     },
@@ -26,12 +26,7 @@ export const seasonalCollectAllEnabled = defineState({
     menu: {},
 });
 
-export const seasonalCollectables = defineState({
-    key: "Setting_autoSeasonalEventCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const seasonalCollectables = defineCollectList("Setting_autoSeasonalEventCollectablesList");
 
 export const seasonalFreeCardEnabled = defineState({
     key: "Setting_autoSeasonalBuyFreeCard",

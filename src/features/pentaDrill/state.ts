@@ -1,9 +1,9 @@
 // state.ts -- the stored values of the penta drill.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, stringListType } from "../../core/state/stateTypes";
+import { booleanType, numberType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const pentaDrillEnabled = defineState({
     key: "Setting_autoPentaDrill",
@@ -20,7 +20,7 @@ export const pentaDrillCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(pentaDrillCollectables.key, "menuCollectableText");
+            askWhatToCollect(pentaDrillCollectables, "menuCollectableText");
             clearTimer("nextPentaDrillCollectTime");
         },
     },
@@ -34,12 +34,7 @@ export const pentaDrillCollectAllEnabled = defineState({
     menu: {},
 });
 
-export const pentaDrillCollectables = defineState({
-    key: "Setting_autoPentaDrillCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const pentaDrillCollectables = defineCollectList("Setting_autoPentaDrillCollectablesList");
 
 /** The drills to keep. */
 export const drillThreshold = defineState({

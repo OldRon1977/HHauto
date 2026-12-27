@@ -1,9 +1,9 @@
 // state.ts -- the stored values of Double Penetration.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, stringListType } from "../../core/state/stateTypes";
+import { booleanType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const doublePenetrationCollectEnabled = defineState({
     key: "Setting_autodpEventCollect",
@@ -12,19 +12,14 @@ export const doublePenetrationCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(doublePenetrationCollectables.key, "menuCollectableText");
+            askWhatToCollect(doublePenetrationCollectables, "menuCollectableText");
             // Not the name of the collect timer, nextDpEventCollectTime.
             clearTimer("nextdpEventCollectTime");
         },
     },
 });
 
-export const doublePenetrationCollectables = defineState({
-    key: "Setting_autodpEventCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const doublePenetrationCollectables = defineCollectList("Setting_autodpEventCollectablesList");
 
 export const doublePenetrationCollectAllEnabled = defineState({
     key: "Setting_autodpEventCollectAll",

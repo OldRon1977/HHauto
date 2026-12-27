@@ -1,9 +1,9 @@
 // state.ts -- the settings of the daily goals feature.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, stringListType } from "../../core/state/stateTypes";
+import { booleanType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 
 export const dailyGoalsCollectEnabled = defineState({
     key: "Setting_autoDailyGoalsCollect",
@@ -12,18 +12,13 @@ export const dailyGoalsCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(dailyGoalsCollectables.key, "menuDailyCollectableText");
+            askWhatToCollect(dailyGoalsCollectables, "menuDailyCollectableText");
             clearTimer("nextDailyGoalsCollectTime");
         },
     },
 });
 
-export const dailyGoalsCollectables = defineState({
-    key: "Setting_autoDailyGoalsCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const dailyGoalsCollectables = defineCollectList("Setting_autoDailyGoalsCollectablesList");
 
 export const compactDailyGoalsEnabled = defineState({
     key: "Setting_compactDailyGoals",

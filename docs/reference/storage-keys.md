@@ -9,7 +9,7 @@ this file names a key that `src/` does not know.
 ## Files
 
 - `src/core/state/stateRegistry.ts` -- the registry object `stateRegistry` and the prefix `STATE_KEY_PREFIX`
-- `src/core/state/defineState.ts` -- declares a value: registers it and returns a typed handle (`read`, `write`, `clear`)
+- `src/core/state/defineState.ts` -- declares a value: registers it and returns a typed handle (`read`, `readText` for the stored text without the default, `write`, `clear`)
 - `src/app/stateSetup.ts` -- loads the files in `core/` and `mechanics/` that declare values, configures the storage layer, and declares five keys no other file owns
 - `src/features/<name>/state.ts` -- declares the values of one feature
 - `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it

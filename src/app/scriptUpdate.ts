@@ -5,7 +5,6 @@
 // version and built up again. The settings stay.
 import { lastRunVersion } from "../core/lastRunVersion";
 import { logHHAuto } from "../core/log/log";
-import { getStoredValue } from "../core/storage/storage";
 
 /**
  * Deletes the temporary values when another version ran last. Has to run before
@@ -13,10 +12,10 @@ import { getStoredValue } from "../core/storage/storage";
  */
 export function resetAfterUpdate(deleteTempValues: () => void): void {
     const version = GM.info.script.version;
-    // By key: on a first start nothing is stored yet, and the log line says
+    // The text: on a first start nothing is stored yet, and the log line says
     // "undefined" instead of the default.
-    const previousVersion = getStoredValue(lastRunVersion.key);
-    if (previousVersion == version) return;
+    const previousVersion = lastRunVersion.readText();
+    if (previousVersion === version) return;
     logHHAuto(`New script version detected from ${previousVersion} to ${version}`);
     // Before the deletion as well: should it fail, the next page load does not
     // try again.

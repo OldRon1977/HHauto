@@ -48,7 +48,7 @@ function boot(ports: BootPorts, wait: HeroWait): void {
     GM_registerMenuCommand(getTextForUI("saveDebug", "elementText"), ports.saveDebugLog);
     trackRequests();
 
-    if (readJQuery() == undefined) {
+    if (readJQuery() == null) {
         console.log("HHAUTO WARNING: No jQuery found.");
         if (isForbiddenPage()) reloadForbiddenPage();
         return;

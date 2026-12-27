@@ -10,7 +10,7 @@ import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
 
 function prefixIfNeeded(infoSearched:string){
-    if (!!unsafeWindow.shared && infoSearched.indexOf('Hero.')==0) {
+    if (!!unsafeWindow.shared && infoSearched.indexOf('Hero.') === 0) {
         infoSearched = 'shared.' + infoSearched;
     }
     return infoSearched;

@@ -95,7 +95,7 @@ function selectGirlsForPower(): void {
 
     selectable.forEach((girl) => {
         chosenTeam.forEach((chosenGirl) => {
-            if (girl.id == chosenGirl.id) girl.click();
+            if (girl.id === chosenGirl.id) girl.click();
         });
     });
 }

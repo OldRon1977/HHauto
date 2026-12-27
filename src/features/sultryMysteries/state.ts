@@ -20,7 +20,7 @@ export const autoOpenEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(rewardsToFind.key, "sultryMysteriesAutoOpenCollectableText", "sultryMysteriesRewardsList");
+            askWhatToCollect(rewardsToFind, "sultryMysteriesAutoOpenCollectableText", "sultryMysteriesRewardsList");
             clearTimer('eventSultryMysteryAutoOpen');
         },
     },

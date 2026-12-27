@@ -69,7 +69,7 @@ function showChances(getText: GetText, getTooltip: GetText): void {
         logHHAuto('ERROR: Can\'t find opponent list');
         return;
     }
-    const heroFighter = opponents.find((el) => el.player.id_fighter == HeroHelper.getPlayerId())!.player;
+    const heroFighter = opponents.find((el) => String(el.player.id_fighter) === String(HeroHelper.getPlayerId()))!.player;
     const opponentsToSimulate = opponents.filter((opponent) =>
         countAvailableFights(opponent) > 0 && !isRatedByAnotherScript(opponent.player.id_fighter));
     // Before the buttons: the first opponent is done when this call returns,
@@ -118,7 +118,7 @@ async function simulateList(heroFighter: unknown, opponents: KKLeagueOpponent[])
 
 function findStoredSimu(list: OpponentList, opponent: KKLeagueOpponent): BDSMSimu | undefined {
     try {
-        return list.opponentsList.find((el) => el.opponent_id == opponent.player.id_fighter)?.simu;
+        return list.opponentsList.find((el) => String(el.opponent_id) === String(opponent.player.id_fighter))?.simu;
     } catch (error) {
         logHHAuto("Error when getting oppo " + opponent.player.id_fighter + "from storage");
         if (debugEnabled.read()) logHHAuto(error);
@@ -212,7 +212,7 @@ function addBeatenButton(getText: GetText, getTooltip: GetText): void {
     // The first two are the buttons of the HH OCD script.
     if (["beaten_opponents", "league_filter", "HideBeatenOppo"].some((id) => findById(id).length > 0)) return;
 
-    if (findHeaderRow().length == 0) {
+    if (findHeaderRow().length === 0) {
         addHeaderRow();
         GM_addStyle('.leagues_middle_header_script {'
             + 'display: flow-root;'

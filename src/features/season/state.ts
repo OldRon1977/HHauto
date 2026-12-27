@@ -2,9 +2,9 @@
 // rewards.
 
 import { defineState } from "../../core/state/defineState";
-import { booleanType, numberType, oneOfType, stringListType } from "../../core/state/stateTypes";
+import { booleanType, numberType, oneOfType } from "../../core/state/stateTypes";
 import { clearTimer } from "../../core/timers/timers";
-import { askWhatToCollect } from "../../mechanics/collectChoice";
+import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
 import { LAST_TIER } from "./decide";
 
 export const seasonEnabled = defineState({
@@ -113,7 +113,7 @@ export const seasonCollectEnabled = defineState({
     default: false,
     menu: {
         onSwitchedOn: () => {
-            askWhatToCollect(seasonCollectables.key, "menuCollectableText");
+            askWhatToCollect(seasonCollectables, "menuCollectableText");
             clearTimer("nextSeasonCollectTime");
         },
     },
@@ -127,9 +127,4 @@ export const seasonCollectAllEnabled = defineState({
     menu: {},
 });
 
-export const seasonCollectables = defineState({
-    key: "Setting_autoSeasonCollectablesList",
-    kind: "setting",
-    type: stringListType,
-    default: [],
-});
+export const seasonCollectables = defineCollectList("Setting_autoSeasonCollectablesList");

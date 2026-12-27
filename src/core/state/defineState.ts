@@ -83,6 +83,12 @@ export interface State<T> {
     /** The full key, prefix included. */
     readonly key: string;
     read(): T;
+    /**
+     * The stored text as it is, undefined when nothing is stored. For what read()
+     * hides behind the default: a missing value, a text of an older version, a
+     * text that cannot be read.
+     */
+    readText(): string | undefined;
     write(value: T): void;
     clear(): void;
 }
@@ -124,15 +130,17 @@ export function defineState<T>(declaration: StateDeclaration<T>): State<T | unde
     };
 
     const parse = (text: string | undefined) => text === undefined ? undefined : type.parse(text);
+    const readText = (): string | undefined => getStoredValue(key);
     return {
         key,
         // The default is parsed anew each time, so a caller that changes the
         // list it got does not change the default.
         // Not "??": null is a value of its own (nullableType).
         read: () => {
-            const value = parse(getStoredValue(key));
+            const value = parse(readText());
             return value === undefined ? parse(defaultText) : value;
         },
+        readText,
         write: (value) => {
             if (value === undefined) deleteStoredValue(key);
             else setStoredValue(key, type.format(value));
