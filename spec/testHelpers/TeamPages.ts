@@ -27,11 +27,14 @@ export interface TeamPageGirl {
     grades: number;
     /** The skill points spent on each tier. */
     spent?: number[];
+    level?: number;
+    /** The number of grades she has. */
+    graded?: number;
 }
 
-const toPageGirl = ({ id, rarity, grades, spent = [] }: TeamPageGirl) => ({
+const toPageGirl = ({ id, rarity, grades, spent = [], level = 1, graded = 0 }: TeamPageGirl) => ({
     id_girl: id, name: `Girl_${id}`, class: 1, element: "fire", figure: 1, armor: [],
-    rarity, nb_grades: grades,
+    rarity, nb_grades: grades, level, graded,
     skill_tiers_info: Object.fromEntries(spent.map((points, tier) => [tier + 1, { skill_points_used: points }])),
 });
 

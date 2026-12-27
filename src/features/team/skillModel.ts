@@ -30,7 +30,7 @@
 //
 // Depends on: teamGirl.ts (types), girlRating.ts (Tier-3 category and trait)
 // Used by: TeamSelectionPopup.ts, TeamModule.ts, gearTieBreak.ts,
-//   baseStats.ts
+//   baseStats.ts, levelUpTeam.ts
 
 import { tier3Category, traitValue } from './girlRating';
 import type { GirlData, RarityType, SkillTierInfo } from './teamGirl';
@@ -47,7 +47,8 @@ const MAX_POINTS: Partial<Record<RarityType, Record<Tier, number>>> = {
 
 const TIER_LEVEL: Record<Tier, number> = { 1: 10, 2: 200, 3: 350, 4: 500, 5: 650 };
 
-const FULL_LEVEL = 750;
+/** The level every girl can reach, whatever the level of the player. */
+export const FULL_LEVEL = 750;
 
 /** Tier 2: the flat node first (5 points, +70 per point), then the percent node. */
 const T2_FLAT_POINTS = 5;

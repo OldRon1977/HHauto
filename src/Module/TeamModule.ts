@@ -3,8 +3,8 @@
 // Puts the "Team optimization" button on the edit-team page and hands the
 // popup behind it (TeamSelectionPopup) its actions: read the hexagons and
 // the saved team, save a team in place, Unequip All, Prepare for Calculation
-// (gear off and skills reset for every girl), Level-up team (grades
-// and levels), Stuff Team (skill scrolls, features/team), and the Team gear
+// (gear off and skills reset for every girl), Level-up team (grades and
+// levels) and Stuff Team (skill scrolls) from features/team, and the Team gear
 // block: Best gear, Possibly best gear and Level-up gear (features/gear).
 // What the page is read for and the team requests are in game/teamPage.ts.
 //
@@ -19,9 +19,8 @@ import {
     findAvailableGirl, readAvailableGirls, readEditTeamGirlIds, readFirstTeamGirlId, readSavedTeamIds,
     saveTeam, unequipAllGirls,
 } from "../game/teamPage";
-import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
-import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
+import { addNutakuSession, safeReload } from '../game/PageNavigationService';
 import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { gear } from '../features/gear/feature';
@@ -35,20 +34,6 @@ import { logHHAuto } from "../core/log/log";
 import { callGame } from "../game/ajax";
 import { prepareSummary, RESET_COST_PER_POINT } from '../features/team/skillModel';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { TK } from "../config/StorageKeys";
-import { KKTeamGirl } from "../game/types/KKTeamGirl";
-import { TeamData } from "../mechanics/TeamData";
-import {
-    markToolAction, toolAction, toolMode, toolMoneyAtStart, toolPaysLastGrade, toolTeam,
-    type ToolAction,
-} from "../mechanics/haremToolRun";
-
-const AFFECTION: ToolAction = "affection";
-const LEVEL_UP: ToolAction = "levelup";
-
-/** The level every girl can reach, whatever the hero's level. */
-const GIRL_MAX_LEVEL = 750;
 
 export class TeamModule {
 
@@ -181,51 +166,6 @@ export class TeamModule {
     }
 
     /**
-     * Level-up team: every hexagon girl that is not fully developed gets all
-     * her grades and then all her levels, girl by girl, with the game's own
-     * "Max Grade-up" (gifts, money for missing gifts, the grade quests) and
-     * "Max Level-up" (books, gems for the awakenings). The run goes over the
-     * girl pages and returns to this page (WorkPause). Skills unlock by grade
-     * and level, so this comes before Stuff Team.
-     */
-    static levelUpTeam(): boolean {
-        const available = readAvailableGirls();
-        if (!available) {
-            logHHAuto('Error: availableGirls not found on the edit team page, cancel action');
-            return false;
-        }
-        type Girl = { id_girl: number; name: string; level: number; graded: number; nb_grades: number };
-        const girls: Girl[] = [];
-        for (const id of readEditTeamGirlIds()) {
-            const g = findAvailableGirl(available, id);
-            if (!g) continue;
-            const girl: Girl = { id_girl: id, name: String(g.name ?? id), level: Number(g.level), graded: Number(g.graded), nb_grades: Number(g.nb_grades) };
-            if (girl.graded < girl.nb_grades || girl.level < GIRL_MAX_LEVEL) girls.push(girl);
-        }
-        if (girls.length === 0) {
-            logHHAuto('Level-up team: every hexagon girl is fully developed');
-            return false;
-        }
-
-        const team = new TeamData();
-        team.team = girls.map(g => ({ id_girl: g.id_girl }) as KKTeamGirl);
-        team.girlIds = team.team.map(g => g.id_girl);
-        logHHAuto('Level-up team: ' + girls.map(g => `${g.name} (${g.id_girl}) level ${g.level}, grade ${g.graded}/${g.nb_grades}`).join(', '));
-
-        toolTeam.write(team);
-        toolAction.write(LEVEL_UP);
-        toolMode.write('team');
-        // Every grade, the last one included (the harem's "Upgrade max").
-        toolPaysLastGrade.write(true);
-        toolMoneyAtStart.write(HeroHelper.getMoney());
-        markToolAction();
-        setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
-        startWorkPause('team');
-        gotoPage('/girl/' + team.girlIds[0], { resource: AFFECTION });
-        return true;
-    }
-
-    /**
      * The Team optimization popup (TeamSelectionPopup). A team it applies is
      * saved and the page reloaded, so the hexagons show the saved team, and
      * Stuff Team and the Team gear block work on the girls that will
@@ -262,7 +202,7 @@ export class TeamModule {
             }),
             unequipAll: () => TeamModule.unequipAllGirls(),
             prepareCalc: () => TeamModule.buildPrepareCalcPopUp(),
-            levelUpTeam: () => TeamModule.levelUpTeam(),
+            levelUpTeam: () => team.startLevelUpTeam(workPauseControl),
             stuffTeam: () => team.openStuffTeam({
                 getText,
                 getTooltip: (labelId) => getTextForUI(labelId, 'tooltip'),

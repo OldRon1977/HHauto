@@ -129,7 +129,7 @@ export interface TeamSelectionActions {
     unequipAll: () => void;
     /** Info window of "Unequip & Unskill" (TeamModule.buildPrepareCalcPopUp). */
     prepareCalc: () => void;
-    /** Grades and levels for the hexagon girls (TeamModule.levelUpTeam);
+    /** Grades and levels for the hexagon girls (startLevelUpTeam, features/team);
      *  false when none of them needs any. */
     levelUpTeam: () => boolean;
     stuffTeam: () => void;

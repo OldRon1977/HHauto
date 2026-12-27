@@ -21,7 +21,7 @@
 // fetched once (definitions.ts).
 
 import { calculateBlessingMultiplier } from './blessings';
-import { withoutTier2 } from './skillModel';
+import { FULL_LEVEL, withoutTier2 } from './skillModel';
 
 export type Definition = [number, number, number];
 
@@ -43,8 +43,6 @@ export interface BaseRawGirl {
     blessing_bonuses?: unknown;
     [key: string]: unknown;
 }
-
-const FULL_LEVEL = 750;
 
 export function gearPieces(raw: BaseRawGirl): number {
     const armor = raw.armor;

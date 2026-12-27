@@ -26,6 +26,7 @@ teams built from them. The popup that ranks them is in
 | `skillScrolls.ts` | the scrolls a team still needs for its skills |
 | `scrollHint.ts` | the hint with them on the team list |
 | `stuffTeam.ts` | the popup "Stuff Team" and the start of its run |
+| `levelUpTeam.ts` | the start of the run "Level-up team" |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
@@ -63,6 +64,9 @@ takes the gear off every girl.
 - "Stuff Team" stores team and choice and opens the waifu page when girls are to
   be reset for more scrolls, the harem page otherwise; `features/haremList` and
   `features/girlPage` go on from there.
+- "Level-up team" takes the girls in the hexagons that lack a grade or are below
+  level 750 and starts on the page of the first one; `features/girlPage` goes on
+  from there. Skills unlock by grade and level, so it comes before "Stuff Team".
 - The definitions of a girl never change and do not expire.
 - A definition stored as `null` means not found; it is not searched for again.
 - A girl with gear and no definition stays as she is in the calculation.
