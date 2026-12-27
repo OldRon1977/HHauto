@@ -4,7 +4,7 @@
 // the choice. The chances to win are simulated and put on the fight buttons,
 // the chosen opponent gets a mark.
 //
-// Declares "Pass 3 reds". config/HHStoredVars.ts loads this file, so that it
+// Declares "Pass 3 reds". app/stateSetup.ts loads this file, so that it
 // is registered whoever else imports it.
 
 import { POWER_CALC_IMAGES } from "../core/images";

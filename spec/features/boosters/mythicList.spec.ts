@@ -7,9 +7,9 @@
  * a preference order, not a slot assignment -- its length and the five mythic
  * slots are two different numbers -- so nothing here caps it.
  */
-import { HHStoredVars, HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRegistry";
 import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
-import { SK } from "../../../src/config/StorageKeys";
 import { MYTHIC_CODE_RE, MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "../../../src/features/boosters/mythicList";
 import "../../../src/features/boosters/state";
 
@@ -20,7 +20,7 @@ const REPORTED = "MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 const matchesField = (value: string) =>
     new RegExp("^" + INPUT_PATTERNS.autoEquipMythicBooster + "$").test(value);
 const storedIsValid = (value: string) =>
-    HHStoredVars[HHStoredVarPrefixKey + SK.autoEquipMythicBooster].isValid.test(value);
+    stateRegistry[STATE_KEY_PREFIX + "Setting_autoEquipMythicBooster"].isValid!.test(value);
 
 describe("Mythic Slot list -- the field and the stored value agree", () => {
     it.each([
@@ -49,7 +49,7 @@ describe("Mythic Slot list -- the field and the stored value agree", () => {
 
     it("is literally the same definition on both sides", () => {
         expect(INPUT_PATTERNS.autoEquipMythicBooster).toBe(MYTHIC_LIST_PATTERN);
-        expect(HHStoredVars[HHStoredVarPrefixKey + SK.autoEquipMythicBooster].isValid).toBe(MYTHIC_LIST_RE);
+        expect(stateRegistry[STATE_KEY_PREFIX + "Setting_autoEquipMythicBooster"].isValid).toBe(MYTHIC_LIST_RE);
     });
 
     it("caps nothing, because the list is a priority order and not a slot count", () => {

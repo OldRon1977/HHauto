@@ -18,7 +18,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // The arena is used by the season block, by the season target and by the preview on the page.
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
     const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
     const { seasonTarget } = require("../../src/features/seasonTarget/feature") as typeof import("../../src/features/seasonTarget/feature");

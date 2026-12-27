@@ -1,124 +1,101 @@
----
-last-verified: 2026-09-11
-verified-against-version: 8.13.1
-status: current
----
-
 # Storage keys reference
 
-Every localStorage / sessionStorage key of the HHauto script.
+How the script stores its values, and what the code does not say about single
+keys. There is no list of all keys here: `spec/app/stateRegistry.spec.ts` holds
+a table of every entry (storage, default, validation, menu binding), and
+`docs/map.md` lists the values of each feature. `npm run check:docs` fails when
+this file names a key that `src/` does not know.
 
-**Cross-checked (2026-09-11, 8.13.1).** Every table row -- constant, storage
-key, storage type, HHType -- agrees with `StorageKeys.ts` and `HHStoredVars.ts`;
-`npm run check:docs` holds that every constant appears here. Counts
-deliberately no longer stand here: they trailed the code every time, and
-`check:docs` names them.
+## Files
 
-**Where they are stored, measured 2026-09-11** after a page tour with HHauto on
-the test account: 233 `HHAuto_*` keys in the browser, 230 of them in the store
-the registry prescribes (`Storage()` without `settPerTab` = localStorage). The
-other three: `Temp_LogIdx` and `Temp_Log0` (the log ring, deliberately not
-registered, see below) and `Temp_Debug` (see its row). The descriptions are
-**not** checked individually against the behaviour; where a row makes a
-checkable statement (a default, a range), it says whether that was measured or
-read from the code.
-
----
-
-## Architecture
-
-### Files
-
-- `src/config/StorageKeys.ts` -- the SK and TK constants (the definitions)
-- `src/core/state/stateRegistry.ts` -- the registry object and the prefix
+- `src/core/state/stateRegistry.ts` -- the registry object `stateRegistry` and the prefix `STATE_KEY_PREFIX`
 - `src/core/state/defineState.ts` -- declares a value: registers it and returns a typed handle (`read`, `write`, `clear`)
-- `src/config/HHStoredVars.ts` -- the entries with defaults, validation and UI metadata; hands out the registry under the name `HHStoredVars`
+- `src/app/stateSetup.ts` -- loads the files in `core/` and `mechanics/` that declare values, configures the storage layer, and declares five keys no other file owns
+- `src/features/<name>/state.ts` -- declares the values of one feature
 - `src/core/storage/storage.ts` -- reads, writes and deletes one value; every handle and every access by key goes through it
 - `src/core/storage/storageSize.ts` -- how full the two web storages are
 - `src/core/timers/timers.ts` -- the cooldown timers; declares `Temp_Timers` itself and is the only one that reads and writes it
-- `src/core/log/debugMode.ts` -- declares `Temp_Debug`
-- `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
-- `src/mechanics/collectAllWindow.ts` -- declares `Setting_collectAllTimer`, also without a constant
-- `src/features/<name>/state.ts` -- declares the values of one feature, also without constants; `docs/map.md` lists them
 - `src/core/state/storedValues.ts` -- all values at once: export, the player's own defaults, deletion
 - `src/ui/settingsFile.ts` -- saves and loads the settings file
 - `src/ui/collectChoicePopup.ts` -- the popup for the collect lists
 
-### The prefix system
+Where a key is declared, read or written, a `grep` for its text answers.
 
-- Every key is prefixed with `HHStoredVarPrefixKey` (= `"HHAuto_"`)
-- Example: `HHStoredVarPrefixKey + SK.master` becomes `"HHAuto_Setting_master"`
+## The prefix
 
-### The storage type
+Every key in the browser starts with `STATE_KEY_PREFIX` (`HHAuto_`):
+`Setting_master` is stored as `HHAuto_Setting_master`. A declaration names the
+key without the prefix, a handle carries it in `key`.
 
-Three possible values for the `storage` field in `HHStoredVars.ts`:
+## The storage type
 
 | Value | Meaning |
 |---|---|
 | `"localStorage"` | persistent, survives a browser restart |
 | `"sessionStorage"` | the current tab only |
-| `"Storage()"` | chosen at runtime by `SK.settPerTab`: when it is on -> sessionStorage, otherwise localStorage |
+| `"Storage()"` | chosen at runtime by `Setting_settPerTab`: when it is on -> sessionStorage, otherwise localStorage |
 
-### HHType
+## HHType
 
 | HHType | Meaning |
 |---|---|
-| `Setting` | a user setting (visible in the UI) |
-| `Temp` | runtime state (internal) |
+| `Setting` | a choice of the player: exported, survives "delete temp vars" |
+| `Temp` | runtime state |
 
-### The core functions (`core/storage/storage.ts`)
+The `kind` of the declaration decides, not the prefix of the key:
+`Temp_menuOrder` and `Temp_pipelineOrder` carry `HHType: "Setting"` despite
+their names, because they are choices of the player. `exportSettings` filters by
+`HHType`.
 
-- `getStoredValue(key)` -- read a value. Returns `undefined` when the key is not registered in `HHStoredVars`.
+## The core functions (`core/storage/storage.ts`)
+
+- `getStoredValue(key)` -- read a value. Returns `undefined` when the key is not registered.
 - `setStoredValue(key, value)` -- write a value. On a storage-full error: one cleanup retry. Unregistered keys are discarded without an error.
 - `deleteStoredValue(key)` -- delete a value.
 - `getStoredJSON<T>(key, default, reviver?)` -- parse JSON with a fallback to the default on a parse **error**. Careful: the type parameter is erased at runtime. `JSON.parse` also succeeds on `"null"`, `"5"` or `"{}"`, so a `<string[]>` read returns exactly those values instead of the default. The default only applies when the key is missing or the JSON is broken.
-- `getStoredArray<T>(key)` -- read array-typed settings. Checks `Array.isArray()` and returns `[]` otherwise. Use it for every setting whose result has `.includes()` or the like called on it (see below).
-- `getStorage()` -- the current default storage, depending on `SK.settPerTab`.
+- `getStoredArray<T>(key)` -- read array-typed settings. Checks `Array.isArray()` and returns `[]` otherwise.
+- `getStorage()` -- the current default storage, depending on `Setting_settPerTab`.
 - `getStorageItem(type)` -- the resolver for `"localStorage"` / `"sessionStorage"` / `"Storage()"`.
-- `configureStorage({ spendingSwitchKey, dropWhenFullKeys })` -- called once in `HHStoredVars.ts`: the switch that allows spending, and the values deleted when a write is refused (`TK.LeagueOpponentList`).
+- `configureStorage({ spendingSwitchKey, dropWhenFullKeys })` -- called once in `app/stateSetup.ts`: the switch that allows spending (`Setting_spendKobans0`), and the values deleted when a write is refused (`Temp_LeagueOpponentList`).
 
-### Array and list fields
+A value declared with `isSpending` reads as `"false"` while
+`Setting_spendKobans0` is off, whatever is stored.
 
-For JSON arrays use `getStoredArray` (see above). For the `;`-separated text
-lists: the syntax belongs defined **once** and read by the input field and the
-runtime together. `autoBuyBoostersFilter` does that through `BUY_LIST_PATTERN`
-in `features/market/buyList.ts`. Before that the field regex and the
-parser stood apart, with the result that `MB10` could not be entered for years
-although the tooltip listed it (#1844).
+## Registration is mandatory
 
-Careful with the red: `input[pattern]` is coloured red generically in
-`ui/menu/fieldChecks.ts`, but saving does **not** check validity. Whoever wants a red
-field to actually prevent something has to do that in the module itself --
-`autoBuyBoostersFilter` is so far the only field that does, because kobans are
-spent there.
+A value has to be declared with `defineState`, and the file that declares it has
+to be loaded. A missing registration is silently ignored at runtime -- reading
+returns `undefined`, writing is dropped. The `state.ts` of a feature is loaded
+through its manifest; a file in `core/` or `mechanics/` that declares a value
+goes into the imports of `app/stateSetup.ts`.
 
-### The value `"null"` (issue #1846)
+A new, changed or removed value changes one line in the table of
+`spec/app/stateRegistry.spec.ts`, and nothing else may.
 
-`exportAllValues` and `exportSettings` deliberately hand out a key that was
-never written as `null`, so that a debug log can tell "never set" from "not
-exported". Written straight into web storage, such a null turns into the string
-`"null"`, and `setDefaults` does not repair that, because the list settings have
-no `isValid` regex.
+## Array and list fields
+
+For the `;`-separated text lists the syntax is defined **once** and read by the
+input field and the runtime together: `BUY_LIST_PATTERN` in
+`features/market/buyList.ts` does that for the booster shopping list. With two
+copies the field refuses values the parser knows (#1844).
+
+`input[pattern]` is coloured red generically in `ui/menu/fieldChecks.ts`, but
+saving does **not** check validity. Whoever wants a red field to actually
+prevent something has to do that in the module itself -- the booster shopping
+list is the only field that does, because kobans are spent there.
+
+## The value `"null"` (#1846)
+
+`exportAllValues` and `exportSettings` hand out a key that was never written as
+`null`, so that a debug log can tell "never set" from "not exported". Written
+straight into web storage, such a null turns into the string `"null"`, and
+`setDefaults` does not repair that where a setting has no `isValid`.
 
 The importer (`loadSettings`) and `deleteTempValues` therefore skip null values,
-and the lists are read through `getStoredArray`. Whoever adds
-a new array setting: use `getStoredArray`, not `getStoredJSON<T[]>(key, [])`.
+and lists are read with a type that checks the shape (`defineState`) or through
+`getStoredArray`, not with `getStoredJSON<T[]>(key, [])`.
 
-### Registration is mandatory
-
-A constant in `StorageKeys.ts` (SK or TK) alone is **not enough**. The value
-has to be declared with `defineState`. A missing registration
-is silently ignored at runtime -- reading returns `undefined`, writing is
-dropped.
-
-`spec/config/stateRegistry.spec.ts` holds a table of every entry. A new, changed
-or removed value changes one line there, and nothing else may.
-
-The `kobanUsing: true` flag on a setting additionally ties it to the global
-switch `SK.spendKobans0`: when the master switch is off, `getStoredValue`
-always returns `"false"`, whatever the stored value is.
-
-### Migration
+## Migration
 
 `src/app/settingsMigration.ts` turns old texts of today's settings into the
 current ones on every page load, before `setDefaults` would reset them. It also
@@ -132,231 +109,34 @@ version ran last.
 key from the prefix `HHAuto_` to another one. It returns at once while
 `STATE_KEY_PREFIX` is `HHAuto_`. It does not handle renamed keys.
 
----
+## Single keys
 
-> **Code references:** where a key is read or written is answered more reliably
-> by a `grep` for the SK/TK constant than by a maintained table. Such a table
-> stood in data-sources-inventory.md until 2026-09-01 and was nine keys behind
-> at that point.
+| Key | What to know |
+|---|---|
+| `Temp_Debug` | No code writes it; it is set by hand in the console, into **sessionStorage**. A value in localStorage is not read. |
+| `Temp_Logging` | A name in the export only. The log lives in the ring below; the key itself is read once at the start and deleted. |
+| `Temp_heroMaxLevel` | `<hero id>:<level>`, the highest level seen for that hero. `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser. |
+| `Temp_freshStart`, `Temp_teamInfoCollapsed`, `Temp_raidGirls`, `Temp_TrollInvalid` | No code reads or writes them by name. They are registered so that the export, the defaults and "delete temp vars" cover them. |
 
-## SK -- Setting Keys
+Before a key is removed as dead: commented-out code does not count as access,
+the declarations hold callbacks with real writes, and the menu, the export, the
+defaults and the deletions walk the whole registry, so they touch every entry.
 
-The complete list of SK constants, in the order of `StorageKeys.ts`. Source: the code, generated automatically. The descriptions are carried over from the previous version of this document.
+## The log ring buffer
 
-The "Storage" column shows the value from the registry. `--` means: not registered in `HHStoredVars.ts` (the key does not work).
-
-### Master switch
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `master` | `Setting_master` | `Storage()` | `Setting` | the master switch on/off |
-| `settPerTab` | `Setting_settPerTab` | `localStorage` | `Setting` | sessionStorage instead of localStorage |
-| `spendKobans0` | `Setting_spendKobans0` | `Storage()` | `Setting` | the master switch for koban spending |
-
-### Troll
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
-| `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
-
-### League
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoLeagues` | `Setting_autoLeagues` | `Storage()` | `Setting` | league enabled |
-
-### Season
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoSeason` | `Setting_autoSeason` | `Storage()` | `Setting` | season enabled |
-
-### Pantheon
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
-
-### Shop / Market
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
-| `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
-
-### Harem
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
-
-### Girl Skins (applies to Events and Raids)
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `plusGirlSkins` | `Setting_plusGirlSkins` | `Storage()` | `Setting` | girl skins |
-
-### Boosters / Events
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `plusEvent` | `Setting_plusEvent` | `Storage()` | `Setting` | event enabled |
-| `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
-
-The two switches of the info panel (`Setting_showInfo`, `Setting_showInfoLeft`)
-are declared in `src/ui/infoPanel.ts`.
-
-The defaults the player saved (`Setting_saveDefaults`) are declared in
-`src/core/state/playerDefaults.ts`.
-
----
-
-## TK -- Temp Keys
-
-### (unsorted)
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoLoop` | `Temp_autoLoop` | `sessionStorage` | `Temp` | the auto loop is on |
-| `autoLoopTimeMili` | `Temp_autoLoopTimeMili` | `Storage()` | `Temp` | the loop interval (ms) |
-| `Debug` | `Temp_Debug` | `sessionStorage` | `Temp` | debug mode. No code writes it; it is set by hand in the console -- and into **sessionStorage**; a value in localStorage is not read. Measured 2026-09-11: in the test profile `HHAuto_Temp_Debug` sat in localStorage and therefore had no effect |
-| `Logging` | `Temp_Logging` | `sessionStorage` | `Temp` | **An export name only.** Since 8.10.47 the log lives in the ring buffer (see below); the key itself is read once at the start and deleted. |
-| `Timers` | `Temp_Timers` | `sessionStorage` | `Temp` | the timer state (JSON) |
-| `freshStart` | `Temp_freshStart` | `Storage()` | `Temp` | read and written by nothing but its default |
-
-### Harem
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `teamInfoCollapsed` | `Temp_teamInfoCollapsed` | `localStorage` | `Temp` | no reader and no writer in `src`; registered so that a stored value stays known |
-| `gearUpgradeQueue` | `Temp_gearUpgradeQueue` | `localStorage` | `Temp` | the items "Upgrade Gear" still has to level; worked through across the navigations to the upgrade page |
-| `girlGearUpgradeQueue` | `Temp_girlGearUpgradeQueue` | `localStorage` | `Temp` | the team girls' items "Level-up gear" still has to level, with the money floor; handed on from the girl page the game returns to after each item reaches level 10 |
-
-### Resources
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `heroMaxLevel` | `Temp_heroMaxLevel` | `localStorage` | `Temp` | `<hero id>:<level>`, the highest level seen for that hero; `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser |
-
-### Troll
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | read and written by nothing |
-
-### Events
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `lastNavTarget` | `Temp_lastNavTarget` | `sessionStorage` | `Temp` | the page id, the `tab` argument and the time of the last navigation the script sent; the next page load compares it with where it landed |
-| `raidGirls` | `Temp_raidGirls` | `sessionStorage` | `Temp` | raid girls |
-
-### League
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `LeagueOpponentList` | `Temp_LeagueOpponentList` | `sessionStorage` | `Temp` | the opponent list |
-
-### Misc
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `sandalwoodMaxUsages` | `Temp_sandalwoodMaxUsages` | `sessionStorage` | `Temp` | Sandalwood max |
-| `unknownPagesList` | `Temp_unknownPagesList` | `sessionStorage` | `Temp` | unknown pages |
-
-### Popups of one version
-
-The news popup declares its values in `src/ui/newsPopup.ts`, the settings survey
-in `src/ui/surveyPopup.ts`.
-
-The switch of the help tooltips (`Setting_showTooltips`) is declared in
-`src/ui/tooltips.ts`.
-
-### Pauses for the player
-
-The mouse pause declares its values in `src/core/scheduler/mousePause.ts`, the
-pause during the player's work on a team or on the hero's gear
-(`Temp_workPause`) in `src/app/workPause.ts`.
-
-### Scheduler
-
-What the block scheduler stores is declared in `src/core/scheduler/blockState.ts`,
-the count and the time of the "Forbidden" answers in
-`src/core/scheduler/forbiddenBackoff.ts`, the script version that ran last in
-`src/core/lastRunVersion.ts`.
-
-### Settings menu
-
-The layout of the menu, the order of its areas and the area opened last are
-declared in `src/ui/menu/state.ts`.
-
-`Temp_menuOrder` carries `HHType: "Setting"` despite the `Temp_` prefix -- the same
-decision as `Temp_pipelineOrder`: a user decision should survive "delete temp
-storage" and be part of the JSON settings export (`exportSettings` filters by
-`HHType`, not by key prefix).
-
----
-
-## Known unregistered keys
-
-None.
-
-## Dead keys (cleanup candidates)
-
-**None.** The analysis of 2026-08-19 against v8.9.0 had found eight keys with no
-code access at all; they were removed the same day:
-
-| Key | was registered | Finding |
-|-----|-----------------|--------|
-| SK.autoTrollMythicByPassThreshold | no | a parked feature: a commented-out block in `ParanoiaService.ts`, with the i18n entries in de/en/es commented out as well (version marker 5.6.24) |
-| TK.trollToFight | no | an orphan, no occurrence besides the definition |
-| TK.fought | yes | the registration only, nothing else |
-| TK.LeagueSavedData | yes | the registration only, nothing else |
-| TK.LeagueTempOpponentList | no | an orphan |
-| TK.leaguesTarget | no | an orphan |
-| TK.userLink | no | an orphan |
-
-The commented-out blocks of the two parked features were deliberately left in
-place. Whoever reactivates one of them has to create the matching constant
-again -- one line.
-
-### The method for the next round
-
-A key counts as dead when no code touches it outside its definition in
-`StorageKeys.ts` and its registration in `HHStoredVars.ts`. Three traps a naive
-search walks into:
-
-1. **Commented-out code does not count as access.** Without stripping comments,
-   parked features falsely look alive.
-2. **The declarations have to be searched too.** `HHStoredVars.ts` and the
-   `state.ts` of a feature hold callbacks with real writes -- that is how
-   `Temp_PopToStart` is deleted, for example.
-3. **`setMenuValues` / `getMenuValues` iterate over the whole registry** and
-   read or write every entry with `storage` and `HHType`. A registered key is
-   therefore touched on every menu operation, even when no feature code knows
-   it. So remove the `HHStoredVars` entry first, then the constant.
-
-Two further dynamic consumers were checked and are harmless:
-`readSettingTexts` (`src/core/state/settingTexts.ts`, used by the settings
-survey) and `deleteAllValues` iterate the registry instead of SK/TK.
-
-## The log ring buffer (since 8.10.47)
-
-The debug log no longer lives as one JSON object under `Temp_Logging` but as a
-ring of text blocks. These keys are **deliberately not** registered in
-`HHStoredVars`: they are not state of the script but the logger's own storage,
-and the registry path (`setStoredValue`) clears exactly this log on a quota
-error -- a loop `core/log/logStore.ts` avoids by writing to `sessionStorage` directly.
+The debug log is a ring of text blocks. Its keys are **deliberately not**
+registered: they are not state of the script but the logger's own storage, and
+the registry path (`setStoredValue`) clears exactly this log on a quota error --
+a loop `core/log/logStore.ts` avoids by writing to `sessionStorage` directly.
 
 | Key | Storage | Content |
 |---|---|---|
 | `Temp_LogIdx` | `sessionStorage` | `{cur, used[]}` -- the current block and the age order |
-| `Temp_Log0` .. `Temp_Log63` | `sessionStorage` | up to 128 KB of log text each, `<ms base36>\t<caller>\t<text>` per line |
+| `Temp_Log<n>`, n from 0 to 63 | `sessionStorage` | up to 128 KB of log text each, `<ms base36>\t<caller>\t<text>` per line |
 
 The ring occupies 8 MB nominally and shrinks by itself: when the browser
 refuses a write, the oldest block drops out and the write is retried. The debug
-export rebuilds the old form from it (`{"<date>.<ms>:<caller>": text}`), so that
-existing log readers keep working unchanged.
+export rebuilds the form of one object from it (`{"<date>.<ms>:<caller>": text}`),
+which log readers expect.
 
 `clearLog()` (from the quota emergency path `cleanLogsInStorage`) empties the whole ring.

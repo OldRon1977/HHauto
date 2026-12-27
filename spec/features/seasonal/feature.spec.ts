@@ -5,7 +5,8 @@ import { gotoPage } from '../../../src/game/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft, getTimer, setTimer } from '../../../src/core/timers/timers';
 import * as AjaxTracker from '../../../src/game/ajaxTracker';
-import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
+import '../../../src/app/stateSetup';
+import { STATE_KEY_PREFIX } from '../../../src/core/state/stateRegistry';
 import { seasonal } from '../../../src/features/seasonal/feature';
 import { isPassOwned, readSecondsToRankReset } from '../../../src/features/seasonal/read';
 import { countRewards } from '../../../src/features/seasonal/ui';
@@ -27,10 +28,10 @@ jest.mock("../../../src/core/log/log", () => ({
 const gotoPageMock = gotoPage as jest.Mock;
 const { collect, rankRewards, freeCard } = seasonal.blocks;
 const getText = (labelId: string) => labelId;
-const COLLECT = HHStoredVarPrefixKey + "Setting_autoSeasonalEventCollect";
-const COLLECT_ALL = HHStoredVarPrefixKey + "Setting_autoSeasonalEventCollectAll";
-const COLLECT_LIST = HHStoredVarPrefixKey + "Setting_autoSeasonalEventCollectablesList";
-const FREE_CARD = HHStoredVarPrefixKey + "Setting_autoSeasonalBuyFreeCard";
+const COLLECT = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollect";
+const COLLECT_ALL = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollectAll";
+const COLLECT_LIST = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollectablesList";
+const FREE_CARD = STATE_KEY_PREFIX + "Setting_autoSeasonalBuyFreeCard";
 
 function noEvent() {
     unsafeWindow.seasonal_event_active = false;
@@ -327,9 +328,9 @@ describe("Seasonal event", function () {
             for (const timer of ['SeasonalEventRemainingTime', 'nextSeasonalEventCollectTime',
                 'nextSeasonalEventCollectAllTime', 'nextMegaEventRankCollectTime', 'nextSeasonalCardCollectTime',
                 'contestRemainingTime', 'nextContestTime']) clearTimer(timer);
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_waitforContest", "true");
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_safeSecondsForContest", "120");
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_collectAllTimer", "12");
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_waitforContest", "true");
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_safeSecondsForContest", "120");
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_collectAllTimer", "12");
             noEvent();
         });
         afterEach(() => {
@@ -433,7 +434,7 @@ describe("Seasonal event", function () {
             };
             // The end is remembered per page load, so load the feature anew.
             jest.resetModules();
-            require("../../../src/config/HHStoredVars");
+            require("../../../src/app/stateSetup");
             const feature = require("../../../src/features/seasonal/feature").seasonal as typeof seasonal;
             const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
 

@@ -1,46 +1,37 @@
 #!/usr/bin/env node
-// Prüft die Dokumente, die eine Liste aus dem Code führen, gegen den Code.
+// Prüft die Dokumente, die Namen aus dem Code führen, gegen den Code.
 //
-// Zwei Drifts haben das nötig gemacht: storage-keys.md stand einmal neun Keys
-// hinter StorageKeys.ts, und eine zweite Kopie derselben Liste lag in
-// data-sources-inventory.md mit wieder anderen Zahlen. Beides fiel erst bei
-// einem Durchgang von Hand auf.
+// Eine Kopie einer Liste driftet: Die Schlüssel stehen deshalb nur in ihren
+// Deklarationen, vollständig hält sie spec/app/stateRegistry.spec.ts fest.
+// storage-keys.md erklärt einzelne davon und darf keinen nennen, den es nicht
+// mehr gibt.
 import fs from 'fs';
+import path from 'path';
 
 const read = p => fs.readFileSync(p, 'utf8');
 let failed = 0;
 const fail = (what, detail) => { console.error(`DRIFT ${what}\n       ${detail}`); failed++; };
 const ok = what => console.log(`OK    ${what}`);
 
-// --- SK/TK-Konstanten gegen storage-keys.md -------------------------------
-const src = read('src/config/StorageKeys.ts');
+// --- Schlüssel in storage-keys.md gegen src/ ------------------------------
 const doc = read('docs/reference/storage-keys.md');
+const sources = fs.readdirSync('src', { recursive: true })
+  .filter(file => file.endsWith('.ts'))
+  .map(file => read(path.join('src', file)));
 
-const constants = kind => {
-  const block = src.split(`export const ${kind} = {`)[1];
-  if (!block) return [];
-  // Das Objekt endet mit "} as const;" -- nicht mit der ersten "};"-Zeile.
-  const body = block.slice(0, block.indexOf('\n} as const;'));
-  return [...body.matchAll(/^\s{4}(\w+)\s*:/gm)].map(m => m[1]);
-};
-// Nur Zeilen der Key-Tabellen: `konstante` | `Setting_...` | ...
-const documented = [...doc.matchAll(/^\|\s*`(\w+)`\s*\|\s*`(Setting|Temp)_\w+`/gm)].map(m => m[1]);
+// Im Code zählt nur der Schlüssel als Text in Anführungszeichen, eine
+// Erwähnung im Kommentar hält ihn nicht am Leben.
+const known = new Set(sources.flatMap(text =>
+  [...text.matchAll(/["']((?:Setting|Temp)_\w+)["']/g)].map(m => m[1])));
+const documented = [...new Set([...doc.matchAll(/`((?:Setting|Temp)_\w+)`/g)].map(m => m[1]))];
 
-for (const kind of ['SK', 'TK']) {
-  const code = constants(kind);
-  const missing = code.filter(k => !documented.includes(k));
-  if (missing.length) {
-    fail(`storage-keys.md: ${missing.length} ${kind}-Konstanten fehlen`,
-         missing.slice(0, 8).join(', ') + (missing.length > 8 ? ' …' : ''));
-  } else ok(`storage-keys.md kennt alle ${code.length} ${kind}-Konstanten`);
-}
-
-const codeAll = [...constants('SK'), ...constants('TK')];
-const ghosts = documented.filter(k => !codeAll.includes(k));
-if (ghosts.length) {
-  fail(`storage-keys.md: ${ghosts.length} Einträge ohne Konstante im Code`,
+const ghosts = documented.filter(key => !known.has(key));
+if (documented.length === 0) {
+  fail('storage-keys.md: kein einziger Schlüssel gefunden', 'Schreibweise geändert? Erwartet wird `Setting_x` oder `Temp_x`');
+} else if (ghosts.length) {
+  fail(`storage-keys.md: ${ghosts.length} Schlüssel gibt es in src/ nicht`,
        ghosts.slice(0, 8).join(', ') + (ghosts.length > 8 ? ' …' : ''));
-} else ok('storage-keys.md führt keine Karteileichen');
+} else ok(`storage-keys.md: alle ${documented.length} genannten Schlüssel stehen in src/`);
 
 // --- Seiten-IDs: page-mapping.md darf keine eigene Liste führen -----------
 const mapping = read('docs/reference/page-mapping.md');

@@ -17,7 +17,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // Everything is asked the way the loop asks it.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");

@@ -26,7 +26,7 @@ const makeGirl = (girl_id: number, event_id: string, changes: object = {}) => ({
 
 function loadScript() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     return loadEventScript();
 }
 

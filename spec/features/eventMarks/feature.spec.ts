@@ -13,7 +13,7 @@ const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 // The home page is marked once per page load, so each test loads the script anew.
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     loadEventScript();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     return {

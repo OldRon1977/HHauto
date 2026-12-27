@@ -4,7 +4,7 @@
 // The values stand here and not in a feature because others answer to them as
 // well: the troll fight (a step can demand a battle), the ticket purchase of
 // the champions, the missions and the plan before a rest.
-// config/HHStoredVars.ts loads this file, so that they are registered whoever
+// app/stateSetup.ts loads this file, so that they are registered whoever
 // else imports it.
 
 import { defineState } from "../core/state/defineState";

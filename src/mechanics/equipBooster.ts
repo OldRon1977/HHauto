@@ -4,7 +4,7 @@
 // means that the stored list of equipped boosters is wrong, most likely because
 // another tab has equipped one, so the list is read anew after it.
 //
-// config/HHStoredVars.ts loads this file, so that the count is registered.
+// app/stateSetup.ts loads this file, so that the count is registered.
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";
 import { kickAutoLoop } from "../core/scheduler/autoLoopKick";

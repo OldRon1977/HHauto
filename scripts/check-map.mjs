@@ -12,8 +12,7 @@
  *   - call defineFeature once in that file, with an object literal whose id
  *     (the name of the folder) and summary are plain texts
  *   - declare its values with defineState and an object literal whose key and
- *     kind are plain texts. A constant from config/StorageKeys.ts would be an
- *     import out of the layers anyway.
+ *     kind are plain texts.
  *
  * Usage:
  *   node scripts/check-map.mjs            # check mode (CI)

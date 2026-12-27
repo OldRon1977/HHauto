@@ -5,7 +5,7 @@
 // needs is stored. While toolMode is stored a run is under way: the loop is off
 // then, and the start of a page leaves it off (app/pageStart.ts).
 //
-// Declares the values. config/HHStoredVars.ts loads this file, so that they are
+// Declares the values. app/stateSetup.ts loads this file, so that they are
 // registered whoever else imports them.
 //
 // Used by: app/workPause.ts,

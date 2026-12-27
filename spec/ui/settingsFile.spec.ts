@@ -10,7 +10,8 @@
  */
 // Declares the list below; only declared values are exported.
 import "../../src/features/pathOfAttraction/state";
-import { HHStoredVars } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { stateRegistry } from "../../src/core/state/stateRegistry";
 import { _resetPageNavigationServiceForTests } from "../../src/game/PageNavigationService";
 import { isDisplayedHHPopUp } from "../../src/ui/HHPopup";
 import { loadSettings, saveSettingsFile, showSettingsFileLoader } from "../../src/ui/settingsFile";
@@ -58,7 +59,7 @@ describe("loading a settings file", () => {
     });
 
     it("writes no setting for a file in which all are null", () => {
-        const settings = Object.keys(HHStoredVars).filter(key => HHStoredVars[key].HHType === "Setting");
+        const settings = Object.keys(stateRegistry).filter(key => stateRegistry[key].HHType === "Setting");
         expect(settings.length).toBeGreaterThan(50);
         loadSettings(JSON.stringify(Object.fromEntries(settings.map(key => ["localStorage." + key, null]))));
         expect(Object.keys(localStorage).filter(key => key.startsWith("HHAuto_Setting_"))).toEqual([]);

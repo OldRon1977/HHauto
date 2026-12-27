@@ -5,8 +5,9 @@
 // Nothing here re-tests blockState -- that is MenuBadge.spec. This asks the
 // narrower question the pure unit test cannot: are these the right names?
 
-import { HHStoredVarPrefixKey, HHStoredVars } from '../../../src/config/HHStoredVars';
-// Declares switches itself; HHStoredVars does not import it for them.
+import '../../../src/app/stateSetup';
+import { STATE_KEY_PREFIX, stateRegistry } from '../../../src/core/state/stateRegistry';
+// Declares switches itself; stateSetup does not import it for them.
 import '../../../src/app/pageSettings';
 import '../../../src/features/ads/state';
 import '../../../src/features/boosters/state';
@@ -59,7 +60,7 @@ describe('menu block definitions', () => {
     const allKeys = () => [...keysOf('data-block'), ...keysOf('data-requires'), ...keysOf('data-options')];
     /** The registry entry behind a switch id; the ids are the setting names. */
     const entryFor = (key: string) =>
-        HHStoredVars[`${HHStoredVarPrefixKey}Setting_${key}`];
+        stateRegistry[`${STATE_KEY_PREFIX}Setting_${key}`];
 
     it('has blocks to mark at all', () => {
         // A refactor that silently dropped every data-block would leave the

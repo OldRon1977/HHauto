@@ -7,8 +7,8 @@
 // IMPORTANT: getStoredValue / setStoredValue / deleteStoredValue ONLY work for
 // keys that are registered (core/state/stateRegistry.ts). Unregistered keys
 // are silently dropped on write and return undefined on read -- no error, no
-// log, just a no-op. A new SK/TK entry in StorageKeys.ts MUST also be declared
-// with defineState, otherwise nothing will be persisted.
+// log, just a no-op. A value is registered by defineState, and only once the
+// file that declares it is loaded.
 //
 // Key design decisions:
 //   - Settings use localStorage (survive tab close); temp vars use
@@ -19,8 +19,8 @@
 //     allowed spending.
 //
 // Which key allows spending, and which values are given up on a full storage,
-// is the script's business and not this file's: config/HHStoredVars.ts hands
-// both in with configureStorage, where it declares the values.
+// is the script's business and not this file's: app/stateSetup.ts hands
+// both in with configureStorage.
 //
 // Direct access to localStorage or sessionStorage is reserved for this folder,
 // the log ring (core/log/logStore.ts, which this file clears when the storage

@@ -12,7 +12,7 @@
  *     throw on demand without monkey-patching the prototypes. We
  *     swap the relevant storages with a Proxy-based fake just for the
  *     quota cases, and restore the originals between tests.
- *   - The HHStoredVars registry is module state we cannot easily mock,
+ *   - The stateRegistry is module state we cannot easily mock,
  *     so we register / deregister test keys at runtime. The script\'s
  *     real registry (configured at import time) is untouched between
  *     runs because Jest re-uses the module instance within a file but
@@ -27,12 +27,12 @@ import {
     getStoredArray,
 } from "../../../src/core/storage/storage";
 // Declares the real values and calls configureStorage.
-import { HHStoredVarPrefixKey, HHStoredVars } from "../../../src/config/HHStoredVars";
-import { SK, TK } from "../../../src/config/StorageKeys";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRegistry";
 
-const TEST_KEY = HHStoredVarPrefixKey + "Setting_storageHelperSpecKey";
-const TEST_KEY_KOBAN = HHStoredVarPrefixKey + "Setting_storageHelperSpecKobanKey";
-const MASTER_KEY = HHStoredVarPrefixKey + SK.spendKobans0;
+const TEST_KEY = STATE_KEY_PREFIX + "Setting_storageHelperSpecKey";
+const TEST_KEY_KOBAN = STATE_KEY_PREFIX + "Setting_storageHelperSpecKobanKey";
+const MASTER_KEY = STATE_KEY_PREFIX + "Setting_spendKobans0";
 
 interface RegistryEntry {
     storage: string;
@@ -43,11 +43,11 @@ interface RegistryEntry {
 }
 
 function registerKey(key: string, entry: RegistryEntry): void {
-    (HHStoredVars as Record<string, RegistryEntry>)[key] = entry;
+    (stateRegistry as Record<string, RegistryEntry>)[key] = entry;
 }
 
 function deregisterKey(key: string): void {
-    delete (HHStoredVars as Record<string, RegistryEntry>)[key];
+    delete (stateRegistry as Record<string, RegistryEntry>)[key];
 }
 
 describe("registered key gating", () => {
@@ -128,7 +128,7 @@ describe("kobanUsing master-switch (I1)", () => {
         // an unbounded call stack via getStoredValue. The patched
         // implementation short-circuits via a direct storage read on
         // the master key, so this case must NOT throw RangeError.
-        const masterEntry = (HHStoredVars as Record<string, RegistryEntry>)[MASTER_KEY];
+        const masterEntry = (stateRegistry as Record<string, RegistryEntry>)[MASTER_KEY];
         const original = masterEntry ? { ...masterEntry } : undefined;
         registerKey(MASTER_KEY, { storage: "localStorage", HHType: "Setting", kobanUsing: true });
         try {
@@ -152,8 +152,8 @@ describe("setStoredValue catch robustness (C1, I2-A)", () => {
     // (storage[key] = value), not a setItem call. To make a write of
     // a SPECIFIC key throw on demand, we install an Object.defineProperty
     // setter on that exact key. The setter is per-key, so it does not
-    // affect cleanLogsInStorage's deletes on TK.Logging /
-    // TK.LeagueOpponentList.
+    // affect cleanLogsInStorage's deletes on Temp_Logging /
+    // Temp_LeagueOpponentList.
     function installThrowingSetter(
         storage: Storage,
         key: string,
@@ -257,7 +257,7 @@ describe("setStoredValue catch robustness (C1, I2-A)", () => {
     });
 
     it("gives up the league opponent cache on a refused write, and no other value", () => {
-        const opponentsKey = HHStoredVarPrefixKey + TK.LeagueOpponentList;
+        const opponentsKey = STATE_KEY_PREFIX + "Temp_LeagueOpponentList";
         const otherKey = "HHAuto_Temp_blockFailureCount";
         setStoredValue(opponentsKey, '{"opponentsList":[]}');
         setStoredValue(otherKey, '{"A:fail":2}');
@@ -307,7 +307,7 @@ describe("setStoredValue catch robustness (C1, I2-A)", () => {
  * back to Web Storage stringifies it.
  */
 describe("getStoredArray", () => {
-    const KEY = HHStoredVarPrefixKey + "Setting_storageHelperArraySpecKey";
+    const KEY = STATE_KEY_PREFIX + "Setting_storageHelperArraySpecKey";
 
     beforeEach(() => {
         localStorage.clear();

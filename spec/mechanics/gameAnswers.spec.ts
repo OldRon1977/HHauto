@@ -21,7 +21,7 @@ const readUses = (): Record<string, number> => Object.fromEntries(readTemp("boos
 // A page navigation can be scheduled once per page load, so each test loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { listenToGameAnswers } = require("../../src/mechanics/gameAnswers") as typeof import("../../src/mechanics/gameAnswers");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     listenToGameAnswers();

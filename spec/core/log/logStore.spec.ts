@@ -1,5 +1,6 @@
 import { appendLog, clearLog, dropOldestChunks, flushLog, importLegacyLog, readLogAsObject, readLogText } from '../../../src/core/log/logStore';
-import { HHStoredVarPrefixKey } from '../../../src/config/HHStoredVars';
+import '../../../src/app/stateSetup';
+import { STATE_KEY_PREFIX } from '../../../src/core/state/stateRegistry';
 
 describe('LogStore', () => {
     beforeEach(() => {
@@ -60,7 +61,7 @@ describe('LogStore', () => {
             // until a batch is worth writing, which is the whole point.
             for (let i = 0; i < 20; i++) appendLog(1_700_000_000_000 + i, 'fn', 'short line ' + i);
             const inStorage = Object.keys(sessionStorage)
-                .filter(k => k.startsWith(HHStoredVarPrefixKey + 'Temp_Log') && !k.endsWith('Idx'))
+                .filter(k => k.startsWith(STATE_KEY_PREFIX + 'Temp_Log') && !k.endsWith('Idx'))
                 .map(k => (sessionStorage.getItem(k) ?? '').split('\n').length - 1)
                 .reduce((a, b) => a + b, 0);
             expect(inStorage).toBeLessThan(20);
@@ -119,7 +120,7 @@ describe('LogStore', () => {
                 key: (i: number) => real.key(i),
                 get length() { return real.length; },
                 setItem: (k: string, v: string) => {
-                    if (throwsLeft > 0 && k.startsWith(HHStoredVarPrefixKey + 'Temp_Log') && !k.endsWith('Idx')) {
+                    if (throwsLeft > 0 && k.startsWith(STATE_KEY_PREFIX + 'Temp_Log') && !k.endsWith('Idx')) {
                         throwsLeft--;
                         throw new DOMException('QuotaExceededError');
                     }
@@ -178,7 +179,7 @@ describe('LogStore', () => {
 
     describe('taking over an old log', () => {
         it('carries the running session into the ring', () => {
-            sessionStorage.setItem(HHStoredVarPrefixKey + 'Temp_Logging', JSON.stringify({
+            sessionStorage.setItem(STATE_KEY_PREFIX + 'Temp_Logging', JSON.stringify({
                 '18/07/2026, 01:40:05.378:autoLoop': 'Mouse pause active, holding automation.',
                 '18/07/2026, 01:40:06.406:logEvent': '[PIPE] tick=1 block=handleSeason ev=start',
             }));
@@ -189,7 +190,7 @@ describe('LogStore', () => {
                 '[PIPE] tick=1 block=handleSeason ev=start',
             ]);
             // and the old key is gone, so it is imported once, not on every load
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + 'Temp_Logging')).toBeNull();
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + 'Temp_Logging')).toBeNull();
         });
 
         it('does nothing when there is no old log', () => {
@@ -217,7 +218,7 @@ describe('LogStore deadlines (found in the 8.10.47 night log)', () => {
         try {
             appendLog(1_700_000_000_000, 'start', 'Not a game page (/), skipping init in this frame.');
             const written = () => Object.keys(sessionStorage)
-                .filter(k => k.startsWith(HHStoredVarPrefixKey + 'Temp_Log') && !k.endsWith('Idx'))
+                .filter(k => k.startsWith(STATE_KEY_PREFIX + 'Temp_Log') && !k.endsWith('Idx'))
                 .map(k => sessionStorage.getItem(k) ?? '').join('');
             expect(written()).toBe('');
             jest.advanceTimersByTime(1000);

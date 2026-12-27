@@ -1,4 +1,4 @@
-import "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
 import { loadDefinitions } from "../../../src/features/team/definitions";
 
 // The definitions of girls out of the harem list of the game, and which of

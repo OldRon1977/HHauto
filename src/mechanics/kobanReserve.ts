@@ -1,8 +1,8 @@
 // kobanReserve.ts -- whether kobans may be spent, and those the player wants to
 // keep whatever is bought.
 //
-// Declares both settings. config/HHStoredVars.ts loads this file, because
-// other files still use them by their keys alone.
+// Declares both settings. app/stateSetup.ts loads this file, because
+// core/storage reads the switch by its key alone.
 //
 // canPayAboveReserve does not ask whether kobans may be spent: core/storage
 // reads every switch that spends them as off while Setting_spendKobans0 is.

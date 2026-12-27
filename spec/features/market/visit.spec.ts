@@ -14,7 +14,7 @@ const readLog = () => jest.mocked(console.log).mock.calls.join("\n");
 // Loading the script anew stands for a page load.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");

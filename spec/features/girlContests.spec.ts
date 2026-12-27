@@ -1,4 +1,5 @@
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 import { getSecondsLeft, setTimers } from "../../src/core/timers/timers";
 import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
@@ -12,7 +13,7 @@ const CONTESTS = [
 
 describe.each(CONTESTS)("$name", (contest) => {
     const restoreLocation = MockHelper.snapshotLocation();
-    const LIST = HHStoredVarPrefixKey + "Temp_eventsList";
+    const LIST = STATE_KEY_PREFIX + "Temp_eventsList";
     const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 
     function showEventTab(timeToEnd?: string) {

@@ -5,7 +5,7 @@
 // there. Many features ask for it, so it stands here and not in the contest
 // feature, which only sets the two timers it reads.
 //
-// Declares the two settings behind it. config/HHStoredVars.ts loads this file,
+// Declares the two settings behind it. app/stateSetup.ts loads this file,
 // so that they are registered whoever else imports it.
 import { defineState } from "../core/state/defineState";
 import { booleanType, numberType } from "../core/state/stateTypes";

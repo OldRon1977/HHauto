@@ -1,4 +1,5 @@
-import { HHStoredVarPrefixKey as PREFIX } from "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX as PREFIX } from "../../../src/core/state/stateRegistry";
 import { getTimer, setTimers } from "../../../src/core/timers/timers";
 import { market } from "../../../src/features/market/feature";
 import { refreshInfoPanel } from "../../../src/app/infoPanel";

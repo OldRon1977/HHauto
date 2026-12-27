@@ -6,7 +6,7 @@
 // go.
 //
 // Declares the two switches and what the timers depend on.
-// config/HHStoredVars.ts loads this file, so that they are registered whoever
+// app/stateSetup.ts loads this file, so that they are registered whoever
 // else imports it.
 
 import { randomInterval } from "../core/random";

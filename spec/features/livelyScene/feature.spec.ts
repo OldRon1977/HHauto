@@ -87,7 +87,7 @@ function showPage({ pieces = PIECES, countdown = "2h 30m", hasRewardPopup = fals
 // modules anew.
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventVisitWanted, visitEvent } = loadEventScript();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");

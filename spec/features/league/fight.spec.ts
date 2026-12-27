@@ -21,7 +21,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // Everything is asked the way the loop asks it.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     // The texts of the status row.
     require("../../../src/ui/i18n/en");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");

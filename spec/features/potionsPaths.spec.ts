@@ -29,7 +29,7 @@ describe.each(PATHS)("$id", (path) => {
     // The end of the path is remembered per page load, so each test loads the feature anew.
     function loadPage() {
         jest.resetModules();
-        require("../../src/config/HHStoredVars");
+        require("../../src/app/stateSetup");
         const module = require(`../../src/features/${path.id}/feature`);
         const feature = module[path.id] as typeof import("../../src/features/pathOfValor/feature").pathOfValor;
         const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");

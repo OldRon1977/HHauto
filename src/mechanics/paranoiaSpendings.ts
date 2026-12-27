@@ -10,7 +10,7 @@
 // starts although the points were never spent. A block lasts until the plan is
 // cleared.
 //
-// Declares the plan and the two blocks. config/HHStoredVars.ts loads this file,
+// Declares the plan and the two blocks. app/stateSetup.ts loads this file,
 // so that they are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";

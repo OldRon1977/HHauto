@@ -3,7 +3,7 @@
 // Declares the settings behind it and the girls the event pages named. They
 // stand here and not in a feature because the troll and champion fights and
 // the boosters depend on them as well; the settings are still read by their
-// keys there. config/HHStoredVars.ts loads this file, so that they are
+// keys there. app/stateSetup.ts loads this file, so that they are
 // registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";

@@ -15,7 +15,7 @@ const readPlan = () => (JSON.parse(readTemp(PLAN) ?? "null") as { value: [string
 /** Loads the script anew: a navigation can be scheduled only once per page load. */
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { isBurstActive } = require("../../src/app/burst") as typeof import("../../src/app/burst");
     const { flipParanoia, forgetRestPlan } = require("../../src/app/paranoia") as typeof import("../../src/app/paranoia");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");

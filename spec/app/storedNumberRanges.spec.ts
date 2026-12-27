@@ -1,4 +1,5 @@
-import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX, stateRegistry } from "../../src/core/state/stateRegistry";
 import "../../src/features/troll/state";
 
 // Characterization tests for the two isValid regexes hardened in step 10.3-A.
@@ -11,10 +12,10 @@ import "../../src/features/troll/state";
 type Entry = { isValid?: RegExp; default?: string };
 
 function entryFor(key: string): Entry {
-    return (HHStoredVars as Record<string, Entry>)[HHStoredVarPrefixKey + key];
+    return (stateRegistry as Record<string, Entry>)[STATE_KEY_PREFIX + key];
 }
 
-describe("HHStoredVars isValid regexes", function () {
+describe("ranges of the stored numbers", function () {
     describe("autoTrollSelectedIndex (valid domain 0-99)", function () {
         const entry = entryFor("Setting_autoTrollSelectedIndex");
 

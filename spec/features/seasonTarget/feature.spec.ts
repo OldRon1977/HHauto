@@ -7,7 +7,7 @@ const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 // Everything goes through the loop, which decides who gets the tick.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { autoLoop } = require("../../../src/app/autoLoop") as typeof import("../../../src/app/autoLoop");
     const { getBlockScheduler } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");

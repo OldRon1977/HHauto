@@ -16,10 +16,11 @@ import {
     storeEventList,
     wasSentAway,
 } from "../../src/mechanics/eventRegistry";
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 import { getSecondsLeft, setTimers } from "../../src/core/timers/timers";
 
-const LIST_KEY = HHStoredVarPrefixKey + "Temp_eventsList";
+const LIST_KEY = STATE_KEY_PREFIX + "Temp_eventsList";
 
 describe("eventRegistry: the entries", function () {
     const NOW = Date.UTC(2026, 0, 5, 12);
@@ -49,7 +50,7 @@ describe("eventRegistry: the entries", function () {
     });
 
     describe("the events due for a visit", function () {
-        const MYTHIC_ENABLED = HHStoredVarPrefixKey + "Setting_plusEventMythic";
+        const MYTHIC_ENABLED = STATE_KEY_PREFIX + "Setting_plusEventMythic";
         const HOUR = 3_600_000;
 
         const store = (list: object) => sessionStorage.setItem(LIST_KEY, JSON.stringify(list));
@@ -250,7 +251,7 @@ describe("eventRegistry: is the event still there", function () {
     });
 
     describe("gone ids", function () {
-        beforeEach(() => sessionStorage.removeItem(HHStoredVarPrefixKey + "Temp_eventsGone"));
+        beforeEach(() => sessionStorage.removeItem(STATE_KEY_PREFIX + "Temp_eventsGone"));
 
         it("hold without a time limit, until the game shows the event again", function () {
             markEventGone('sm_event_49', LOAD);
@@ -262,7 +263,7 @@ describe("eventRegistry: is the event still there", function () {
 
         it("keep only the newest ones", function () {
             for (let i = 0; i <= EVENTS_GONE_MAX; i++) markEventGone('event_' + i, LOAD + i);
-            const stored = JSON.parse(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_eventsGone") || '{}');
+            const stored = JSON.parse(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_eventsGone") || '{}');
             expect(Object.keys(stored).length).toBe(EVENTS_GONE_MAX);
             expect(isEventGone('event_0')).toBe(false);
             expect(isEventGone('event_' + EVENTS_GONE_MAX)).toBe(true);
@@ -270,7 +271,7 @@ describe("eventRegistry: is the event still there", function () {
     });
 
     it("removeEventEntry drops one id and the whole key with the last one", function () {
-        const key = HHStoredVarPrefixKey + "Temp_eventsList";
+        const key = STATE_KEY_PREFIX + "Temp_eventsList";
         sessionStorage.setItem(key, JSON.stringify({ a: { id: 'a' }, b: { id: 'b' } }));
         expect(removeEventEntry('a')).toBe(true);
         expect(JSON.parse(sessionStorage.getItem(key) || '{}')).toEqual({ b: { id: 'b' } });

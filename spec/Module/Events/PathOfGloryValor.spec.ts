@@ -2,7 +2,8 @@ import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
 import { pathOfValor } from "../../../src/features/pathOfValor/feature";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
@@ -109,7 +110,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
         // getLimitTimeBeforeEnd reads this as hours.
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
         // No timer element on the page, so getRemainingTime() leaves whatever
         // each test set -- that is how the three cases below are controlled.
         document.body.innerHTML = '';
@@ -130,14 +131,14 @@ describe.each(PATHS)("$label -- collecting", (path) => {
             // request went out for five tiers and the rest stayed open.
             jest.useFakeTimers();
             try {
-                localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'true');
-                localStorage.setItem(HHStoredVarPrefixKey + path.collectAllSetting, 'false');
+                localStorage.setItem(STATE_KEY_PREFIX + path.collectSetting, 'true');
+                localStorage.setItem(STATE_KEY_PREFIX + path.collectAllSetting, 'false');
                 setTimer(path.remainingTimer, (HOURS_BEFORE_END + 24) * 3600);
                 let pending = false;
                 let accepted = 0;
                 let ignored = 0;
                 showTiers(tier(1, 'unclaimed', 'gems') + tier(2, 'unclaimed', 'gems') + tier(3, 'unclaimed', 'gems'));
-                localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
+                localStorage.setItem(STATE_KEY_PREFIX + path.collectList, JSON.stringify(['gems']));
                 document.querySelectorAll('button[rel="claim"]').forEach((button) => {
                     button.addEventListener('click', () => {
                         if (pending) { ignored++; return; }
@@ -173,7 +174,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
                 showPage();
                 path.run();
                 // 12:00 is 1749988800 s; 2 h 30 min are 9000 s.
-                expect(localStorage.getItem(HHStoredVarPrefixKey + path.endKey)).toBe('1749997800');
+                expect(localStorage.getItem(STATE_KEY_PREFIX + path.endKey)).toBe('1749997800');
                 expect(Timers[path.remainingTimer]).toBe(1749997800000);
             } finally {
                 jest.useRealTimers();
@@ -184,8 +185,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
             jest.useFakeTimers();
             try {
                 showPage();
-                localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'true');
-                localStorage.setItem(HHStoredVarPrefixKey + path.collectList, JSON.stringify(['gems']));
+                localStorage.setItem(STATE_KEY_PREFIX + path.collectSetting, 'true');
+                localStorage.setItem(STATE_KEY_PREFIX + path.collectList, JSON.stringify(['gems']));
                 const clicked: string[] = [];
                 document.querySelectorAll('button[rel="claim"]').forEach((button) => {
                     button.addEventListener('click', () => clicked.push(button.getAttribute('tier')!));
@@ -203,8 +204,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
     });
 
     const enableCollectAllOnly = () => {
-        localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'false');
-        localStorage.setItem(HHStoredVarPrefixKey + path.collectAllSetting, 'true');
+        localStorage.setItem(STATE_KEY_PREFIX + path.collectSetting, 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + path.collectAllSetting, 'true');
     };
 
     describe("the collect-all sweep", () => {
@@ -260,8 +261,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
         });
 
         it("runs on the 'collect' switch", () => {
-            localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'true');
-            localStorage.setItem(HHStoredVarPrefixKey + path.collectAllSetting, 'false');
+            localStorage.setItem(STATE_KEY_PREFIX + path.collectSetting, 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + path.collectAllSetting, 'false');
             setTimer(path.remainingTimer, (HOURS_BEFORE_END + 24) * 3600);
 
             path.run();
@@ -270,8 +271,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
         });
 
         it("stays out of the way with both switches off", () => {
-            localStorage.setItem(HHStoredVarPrefixKey + path.collectSetting, 'false');
-            localStorage.setItem(HHStoredVarPrefixKey + path.collectAllSetting, 'false');
+            localStorage.setItem(STATE_KEY_PREFIX + path.collectSetting, 'false');
+            localStorage.setItem(STATE_KEY_PREFIX + path.collectAllSetting, 'false');
             setTimer(path.remainingTimer, 3600);
 
             path.run();

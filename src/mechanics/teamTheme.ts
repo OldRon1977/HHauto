@@ -3,7 +3,7 @@
 //
 // The team pages write it, the gear tools on the market read it.
 //
-// Declares the stored theme. config/HHStoredVars.ts loads this file, so that
+// Declares the stored theme. app/stateSetup.ts loads this file, so that
 // it is registered whoever else imports it.
 import { defineState } from "../core/state/defineState";
 import { nullableType, oneOfType } from "../core/state/stateTypes";

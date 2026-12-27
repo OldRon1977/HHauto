@@ -18,7 +18,7 @@ const blessing = (condition: string, bonus: number, where = "") => ({
 // Each test loads the script anew, some handlers run once per page load only.
 function openHomePage(): () => Promise<void> {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     return async () => {
         await handlePageSpecific({ currentPage: "home", lastActionPerformed: "none" } as unknown as AutoLoopContext);

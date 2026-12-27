@@ -46,7 +46,7 @@ async function readNavigation(): Promise<string | null> {
 // One navigation per page load, so each test loads the script anew.
 function loadScript() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     const { scanForDueEvents, visitEvent } = loadEventScript();
     timers.setTimers({});

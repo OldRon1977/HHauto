@@ -133,7 +133,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // One grid run and one navigation per page load, so each test loads the script anew.
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");

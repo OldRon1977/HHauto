@@ -15,7 +15,7 @@
 // main trolls as well.
 //
 // Declares the switch of the troll battles, the answers and the stored main
-// world. config/HHStoredVars.ts loads this file, so that they are registered
+// world. app/stateSetup.ts loads this file, so that they are registered
 // whoever else imports it.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";

@@ -1,6 +1,6 @@
 // Declares the list below, so that it counts as a stored setting.
 import "../../src/features/pathOfAttraction/state";
-import "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
 import { setTimers, Timers } from "../../src/core/timers/timers";
 import { _resetPageNavigationServiceForTests } from "../../src/game/PageNavigationService";
 import { showDebugDialog } from "../../src/ui/debugDialog";

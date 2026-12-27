@@ -4,7 +4,7 @@
 // for it. The pantheon asks for it, so it stands here and not in the daily goals
 // feature, which only fills the list.
 //
-// Declares the switch and the list. config/HHStoredVars.ts loads this file,
+// Declares the switch and the list. app/stateSetup.ts loads this file,
 // so that they are registered whoever else imports it.
 import { defineState } from "../core/state/defineState";
 import { booleanType, jsonType } from "../core/state/stateTypes";

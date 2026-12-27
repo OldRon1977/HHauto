@@ -1,5 +1,6 @@
 import { getTimer, setTimer, setTimers } from "../../src/core/timers/timers";
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 import { isEventActive, readRunningEventIds } from "../../src/mechanics/eventRegistry";
 import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
@@ -33,13 +34,13 @@ describe("the kinds of events", function() {
 
     beforeEach(() => {
         document.body.innerHTML = HTML_START;
-        sessionStorage.removeItem(HHStoredVarPrefixKey + "Temp_eventsList");
+        sessionStorage.removeItem(STATE_KEY_PREFIX + "Temp_eventsList");
 
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'false');
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'false');
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_bossBangEvent", 'false');
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_sultryMysteriesEventRefreshShop", 'false');
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_autodpEventCollect", 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEventMythic", 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_bossBangEvent", 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_sultryMysteriesEventRefreshShop", 'false');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_autodpEventCollect", 'false');
         MockHelper.mockDomain();
     });
     
@@ -48,12 +49,12 @@ describe("the kinds of events", function() {
     // An event the script only collects on needs one of its collect switches,
     // or a pending manual collect-all; being unlocked is not enough.
     describe("isEventVisitWanted: which collect-only events are worth a visit", function () {
-        const setting = (key: string, value: string) => localStorage.setItem(HHStoredVarPrefixKey + key, value);
+        const setting = (key: string, value: string) => localStorage.setItem(STATE_KEY_PREFIX + key, value);
         afterEach(() => {
             jest.restoreAllMocks();
             for (const key of ["Setting_autodpEventCollectAll","Setting_autoLivelySceneEventCollect",
                 "Setting_autoLivelySceneEventCollectAll", "Temp_lseManualCollectAll"]) {
-                localStorage.removeItem(HHStoredVarPrefixKey + key);
+                localStorage.removeItem(STATE_KEY_PREFIX + key);
             }
         });
 
@@ -69,7 +70,7 @@ describe("the kinds of events", function() {
 
     describe("isEventActive", function () {
         beforeEach(() => {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", JSON.stringify({}))
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", JSON.stringify({}))
         });
 
         it("default", function () {
@@ -79,7 +80,7 @@ describe("the kinds of events", function() {
         });
 
         it("Event date", function () {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${pastTime},"next_refresh":${nextTime},"isCompleted":false}}`);
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${pastTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
             expect(isEventActive('')).toBeFalsy();
             expect(isEventActive('event_666')).toBeTruthy();
@@ -87,7 +88,7 @@ describe("the kinds of events", function() {
         });
 
         it("Event completed", function () {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
 
             expect(isEventActive('')).toBeFalsy();
             expect(isEventActive('event_666')).toBeTruthy();
@@ -120,7 +121,7 @@ describe("the kinds of events", function() {
     describe("isEventVisitDue", function () {
 
         beforeEach(() => {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", JSON.stringify({}))
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", JSON.stringify({}))
         });
 
         it("default", function () {
@@ -131,7 +132,7 @@ describe("the kinds of events", function() {
         });
 
         it("plusEvent activated and no event stored", function () {
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
             expect(isEventVisitDue('')).toBeFalsy();
             expect(isEventVisitDue('event_666')).toBeTruthy();
             expect(isEventVisitDue('mythic_event_99')).toBeFalsy();
@@ -139,7 +140,7 @@ describe("the kinds of events", function() {
         });
 
         it("mythic activated and no event stored", function () {
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEventMythic", 'true');
             expect(isEventVisitDue('')).toBeFalsy();
             expect(isEventVisitDue('event_666')).toBeFalsy();
             expect(isEventVisitDue('mythic_event_99')).toBeTruthy();
@@ -147,9 +148,9 @@ describe("the kinds of events", function() {
         });
 
         it("Event completed", function () {
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEventMythic", 'true');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":true}}`)
 
             expect(isEventVisitDue('')).toBeFalsy();
             expect(isEventVisitDue('event_666')).toBeTruthy();
@@ -157,9 +158,9 @@ describe("the kinds of events", function() {
         });
 
         it("Need refresh", function () {
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEventMythic", 'true');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false},"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
 
             expect(isEventVisitDue('')).toBeFalsy();
             expect(isEventVisitDue('event_666')).toBeFalsy();
@@ -167,9 +168,9 @@ describe("the kinds of events", function() {
         });
 
         it("Mythic next wave", function () {
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEventMythic", 'true');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEventMythic", 'true');
             setTimers({ "eventMythicNextWave": pastTime});
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
             expect(isEventVisitDue('mythic_event_99')).toBeTruthy();
         });
@@ -185,7 +186,7 @@ describe("the kinds of events", function() {
         });
 
         it("No more event active but some saved", function () {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"mythic_event_99":{"id":"mythic_event_99","type":"mythic","isMythic":true,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
             const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual([]);
@@ -194,7 +195,7 @@ describe("the kinds of events", function() {
 
         it("New event active but not activated in settings", function () {
             createEventTab('666');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'false');
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'false');
 
             const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual([]);
@@ -203,8 +204,8 @@ describe("the kinds of events", function() {
 
         it("New event active but some saved", function () {
             createEventTab('666');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_99":{"id":"event_99","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_99":{"id":"event_99","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
             const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_666', 'event_0']);
@@ -213,8 +214,8 @@ describe("the kinds of events", function() {
 
         it("Event active and already saved", function () {
             createEventTab('666');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${nextTime},"isCompleted":false}}`);
 
             const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_0']);
@@ -223,8 +224,8 @@ describe("the kinds of events", function() {
 
         it("Event active and to be checked again", function () {
             createEventTab('666');
-            localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_eventsList", `{"event_666":{"id":"event_666","type":"event","isMythic":false,"seconds_before_end":${nextTime},"next_refresh":${pastTime},"isCompleted":false}}`);
 
             const { eventIDs, bossBangEventIDs } = scanForDueEvents();
             expect(eventIDs).toEqual(['event_666', 'event_0']);
@@ -236,9 +237,9 @@ describe("the kinds of events", function() {
     // navigated to the dead tab, the game sent it home, for hours.
     describe("events the game no longer has", function () {
         const HOME_START = `<!DOCTYPE html><div id="hh_hentai" page="home"><p>Hello world</p></div>`;
-        const LIST = HHStoredVarPrefixKey + "Temp_eventsList";
-        const GONE = HHStoredVarPrefixKey + "Temp_eventsGone";
-        const NAV = HHStoredVarPrefixKey + "Temp_lastNavTarget";
+        const LIST = STATE_KEY_PREFIX + "Temp_eventsList";
+        const GONE = STATE_KEY_PREFIX + "Temp_eventsGone";
+        const NAV = STATE_KEY_PREFIX + "Temp_lastNavTarget";
         const sm = (end: number) => `{"sm_event_49":{"id":"sm_event_49","type":"sultryMysteries","seconds_before_end":${end},"next_refresh":${end},"isCompleted":false}}`;
 
         // The widget markup as measured on home.html.
@@ -294,7 +295,7 @@ describe("the kinds of events", function() {
             const LOAD = (new Date('2020-03-01')).getTime();
             const asked = (tab: string) => sessionStorage.setItem(NAV, JSON.stringify({ page: 'event', tab, at: LOAD - 2000 }));
 
-            afterEach(() => localStorage.removeItem(HHStoredVarPrefixKey + "Setting_sultryMysteriesAutoOpen"));
+            afterEach(() => localStorage.removeItem(STATE_KEY_PREFIX + "Setting_sultryMysteriesAutoOpen"));
 
             it("sent back to home: the event is dropped, and the event page's list does not bring it back", function () {
                 sessionStorage.setItem(LIST, sm(nextTime));
@@ -304,7 +305,7 @@ describe("the kinds of events", function() {
                 expect(sessionStorage.getItem(LIST)).toBeNull();
                 expect(sessionStorage.getItem(NAV)).toBeNull();
 
-                localStorage.setItem(HHStoredVarPrefixKey + "Setting_sultryMysteriesAutoOpen", 'true');
+                localStorage.setItem(STATE_KEY_PREFIX + "Setting_sultryMysteriesAutoOpen", 'true');
                 document.body.innerHTML = HTML_START + `<div id="contains_all"><div id="events"><div class="events-list">
                     <a class="event-title active" href="/event.html?tab=event_1">A</a>
                     <a class="event-title" href="/event.html?tab=sm_event_49">B</a></div></div></div>`;
@@ -319,7 +320,7 @@ describe("the kinds of events", function() {
                 checkNavigationAnswer(LOAD);
                 expect(sessionStorage.getItem(GONE)).not.toBeNull();
 
-                localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
+                localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
                 const { eventIDs } = scanForDueEvents();
                 expect(eventIDs).toContain('event_7');
                 expect(JSON.parse(sessionStorage.getItem(GONE) || '{}')).toEqual({});
@@ -337,7 +338,7 @@ describe("the kinds of events", function() {
             it("an event page that shows a refused id again lifts the refusal", function () {
                 sessionStorage.setItem(GONE, JSON.stringify({ event_666: LOAD }));
                 createEventTab('666');
-                localStorage.setItem(HHStoredVarPrefixKey + "Setting_plusEvent", 'true');
+                localStorage.setItem(STATE_KEY_PREFIX + "Setting_plusEvent", 'true');
                 const { eventIDs } = scanForDueEvents();
                 expect(eventIDs).toContain('event_666');
             });
@@ -371,11 +372,11 @@ describe("the kinds of events", function() {
             homeWithBossBang(false);
             const keys = ['Setting_autodpEventCollect', 'Setting_autoLivelySceneEventCollect',
                 'Setting_autoSeasonalEventCollect', 'Setting_autoSeasonalEventCollectAll'];
-            keys.forEach(key => localStorage.setItem(HHStoredVarPrefixKey + key, 'true'));
+            keys.forEach(key => localStorage.setItem(STATE_KEY_PREFIX + key, 'true'));
 
             scanForDueEvents();
 
-            keys.forEach(key => expect(localStorage.getItem(HHStoredVarPrefixKey + key)).toEqual('true'));
+            keys.forEach(key => expect(localStorage.getItem(STATE_KEY_PREFIX + key)).toEqual('true'));
         });
 
         it("keeps the timers while the event is still running", function () {

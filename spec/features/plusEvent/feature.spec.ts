@@ -56,7 +56,7 @@ const setGirls = (...girls: object[]) => setEventData({
 
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");

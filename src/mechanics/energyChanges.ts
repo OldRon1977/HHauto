@@ -4,7 +4,7 @@
 // Points refill one at a time, so two more at once were bought, by the player
 // or the script: the feature then does not wait for its timer any longer.
 //
-// Declares the remembered points. config/HHStoredVars.ts loads this file, so
+// Declares the remembered points. app/stateSetup.ts loads this file, so
 // that they are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";

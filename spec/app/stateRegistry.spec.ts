@@ -10,9 +10,9 @@
 // an absent `kobanUsing`, `getMenu` or `setMenu` reads the same as `false`,
 // and `valueType` only makes a difference as "Boolean" (menu, settings survey)
 // and "Long Integer" (menu).
-import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVars";
-import { SK, TK } from "../../src/config/StorageKeys";
-// These declare a value themselves; HHStoredVars does not import them for it.
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX, stateRegistry } from "../../src/core/state/stateRegistry";
+// These declare a value themselves; stateSetup does not import them for it.
 import "../../src/app/pageSettings";
 import "../../src/app/settingsMigration";
 import "../../src/app/workPause";
@@ -77,12 +77,12 @@ interface Entry {
     events?: Record<string, (this: { checked: boolean }) => void>;
 }
 
-const registry = HHStoredVars as Record<string, Entry>;
+const registry = stateRegistry as Record<string, Entry>;
 const SEED = "seed";
-const TIMERS_KEY = HHStoredVarPrefixKey + TK.Timers;
-const PER_TAB_KEY = HHStoredVarPrefixKey + SK.settPerTab;
+const TIMERS_KEY = STATE_KEY_PREFIX + "Temp_Timers";
+const PER_TAB_KEY = STATE_KEY_PREFIX + "Setting_settPerTab";
 
-const withoutPrefix = (key: string) => key.slice(HHStoredVarPrefixKey.length);
+const withoutPrefix = (key: string) => key.slice(STATE_KEY_PREFIX.length);
 
 // Runs a callback against a fully written storage and names what it did.
 function effectsOf(run: () => void): string[] {
@@ -110,7 +110,7 @@ function effectsOf(run: () => void): string[] {
         const store = registry[key].storage === "sessionStorage" ? sessionStorage : localStorage;
         const value = store.getItem(key);
         if (value === null) effects.push(`deletes ${withoutPrefix(key)}`);
-        else if (value !== SEED && key !== HHStoredVarPrefixKey + TK.Logging) effects.push(`writes ${withoutPrefix(key)}`);
+        else if (value !== SEED && key !== STATE_KEY_PREFIX + "Temp_Logging") effects.push(`writes ${withoutPrefix(key)}`);
     }
     return effects;
 }

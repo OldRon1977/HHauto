@@ -14,7 +14,7 @@ const setTemp = (name: string, value: string) => sessionStorage.setItem(`HHAuto_
 // The page navigation can be scheduled once per page load, so each test loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
     const { setTimer, getTimer } = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     return {

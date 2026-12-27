@@ -1,5 +1,5 @@
 // Declares the values written by hand and configures the storage.
-import "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
 import { addMenuButton, showActivity } from "../../../src/ui/menu/menuButton";
 // Declares Setting_showTooltips, the setting in the menu of this spec.
 import "../../../src/ui/tooltips";

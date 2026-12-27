@@ -20,7 +20,7 @@ const setWorld = (world: number, choices = 0) => {
 /** Loads the script anew, as every page load does, with the block scheduler replaced. */
 function startPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { getBlockScheduler } = require("../../src/app/schedulerSetup") as typeof import("../../src/app/schedulerSetup");
     const runBlocks = jest.spyOn(getBlockScheduler(), "tick").mockResolvedValue();
     // The entry point starts the script while it loads.

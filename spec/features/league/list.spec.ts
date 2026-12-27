@@ -17,7 +17,7 @@ function makeContext(): AutoLoopContext {
 // What the script does once per page load is remembered in its modules, so each test loads it anew.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     // The texts of the buttons.
     require("../../../src/ui/i18n/en");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");

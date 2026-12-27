@@ -1,4 +1,4 @@
-import "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
 import { incrementPantheonDailyGoal, isPantheonDailyGoal, openDailyGoals } from "../../src/mechanics/pantheonDailyGoal";
 
 const goal = (anchor: string, current: number, max: number) => ({ anchor, progress_data: { current, max } });

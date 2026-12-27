@@ -28,7 +28,7 @@ const hero = () => unsafeWindow.shared!.Hero as unknown as Record<string, Record
 // A navigation can be scheduled once per page load, so each page loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { registerEventKinds } = require("../../../src/app/eventKinds") as typeof import("../../../src/app/eventKinds");
     const { troll } = require("../../../src/features/troll/feature") as typeof import("../../../src/features/troll/feature");
     const { acquirePostMutex, isPostInFlight } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");

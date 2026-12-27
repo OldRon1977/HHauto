@@ -7,12 +7,13 @@ import '../../src/features/seasonal/state';
 import '../../src/features/sultryMysteries/state';
 import { showCollectChoice } from '../../src/ui/collectChoicePopup';
 import { getStoredArray } from '../../src/core/storage/storage';
-import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
+import '../../src/app/stateSetup';
+import { STATE_KEY_PREFIX } from '../../src/core/state/stateRegistry';
 
-const POV = HHStoredVarPrefixKey + "Setting_autoPoVCollectablesList";
-const SEASON = HHStoredVarPrefixKey + "Setting_autoSeasonCollectablesList";
-const DAILY = HHStoredVarPrefixKey + "Setting_autoDailyGoalsCollectablesList";
-const SULTRY = HHStoredVarPrefixKey + "Setting_sultryMysteriesAutoOpenCollectablesList";
+const POV = STATE_KEY_PREFIX + "Setting_autoPoVCollectablesList";
+const SEASON = STATE_KEY_PREFIX + "Setting_autoSeasonCollectablesList";
+const DAILY = STATE_KEY_PREFIX + "Setting_autoDailyGoalsCollectablesList";
+const SULTRY = STATE_KEY_PREFIX + "Setting_sultryMysteriesAutoOpenCollectablesList";
 
 const popup = () => document.querySelector('#HHAutoPopupGlobalPopup.menuCollectable')!;
 const box = (id: string) => popup().querySelector<HTMLInputElement>('input#' + id)!;

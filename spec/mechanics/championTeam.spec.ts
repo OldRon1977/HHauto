@@ -101,7 +101,7 @@ describe("Champion team", () => {
     // Navigation is possible once per page load, so each test loads the script anew.
     function loadScript() {
         jest.resetModules();
-        require("../../src/config/HHStoredVars");
+        require("../../src/app/stateSetup");
         const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
         const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
         const makeContext = (page: string) => ({ currentPage: page, busy: false, lastActionPerformed: "none" }) as unknown as AutoLoopContext;

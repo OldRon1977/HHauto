@@ -13,7 +13,7 @@ const RELOAD_MS = 1000;
 /** Loads the script anew, as every page load does. */
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { bootScript, haltScript } = require("../../src/app/boot") as typeof import("../../src/app/boot");
     const saveDebugLog = jest.fn();
     const onHeroLoaded = jest.fn();

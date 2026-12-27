@@ -116,7 +116,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // One navigation per page load, so each test loads the script anew.
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const ajaxTracker = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
     const { rememberDueEvents } = require("../../../src/mechanics/dueEvents") as typeof import("../../../src/mechanics/dueEvents");

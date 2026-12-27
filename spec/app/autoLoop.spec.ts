@@ -17,7 +17,7 @@ const readLog = () => {
 /** Loads the script anew, with the block scheduler replaced: which block runs is not decided here. */
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { autoLoop } = require("../../src/app/autoLoop") as typeof import("../../src/app/autoLoop");
     const { getBlockScheduler } = require("../../src/app/schedulerSetup") as typeof import("../../src/app/schedulerSetup");
     const { acquirePostMutex } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");

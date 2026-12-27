@@ -5,7 +5,7 @@
 // over what was written in between. The harem tools write it too, between two
 // ticks or before they leave the page.
 //
-// Declares the value. config/HHStoredVars.ts loads this file, so that it is
+// Declares the value. app/stateSetup.ts loads this file, so that it is
 // registered whoever else imports it.
 import { defineState } from "../state/defineState";
 import { textType } from "../state/stateTypes";

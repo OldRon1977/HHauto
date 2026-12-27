@@ -21,7 +21,7 @@ const readTemp = (name: string) => sessionStorage.getItem(`${PREFIX}Temp_${name}
 
 function loadBlock() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { registerEventKinds } = require("../../../src/app/eventKinds") as typeof import("../../../src/app/eventKinds");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { setTimers } = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");

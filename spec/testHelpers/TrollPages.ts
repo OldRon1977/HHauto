@@ -1,9 +1,9 @@
 // The game's answers to "can this troll be fought", which the script fetches
 // from the troll's pre-battle page and stores per troll.
-import { HHStoredVarPrefixKey } from "../../src/config/StorageKeys";
+import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 
-export const TROLL_ANSWERS_KEY = HHStoredVarPrefixKey + "Temp_sideTrollsOpen";
-export const MAIN_WORLD_KEY = HHStoredVarPrefixKey + "Temp_MainWorld";
+export const TROLL_ANSWERS_KEY = STATE_KEY_PREFIX + "Temp_sideTrollsOpen";
+export const MAIN_WORLD_KEY = STATE_KEY_PREFIX + "Temp_MainWorld";
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 

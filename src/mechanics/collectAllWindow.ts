@@ -4,7 +4,7 @@
 // is left: how long before the end it opens (the player's setting, in hours)
 // and when to look again.
 //
-// Declares that setting. config/HHStoredVars.ts loads this file, so that it is
+// Declares that setting. app/stateSetup.ts loads this file, so that it is
 // registered whoever else imports it.
 import { randomInterval } from "../core/random";
 import { defineState } from "../core/state/defineState";

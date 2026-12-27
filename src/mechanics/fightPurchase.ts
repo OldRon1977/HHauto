@@ -5,7 +5,7 @@
 // purchase from here has no energy left.
 //
 // It stands here and not in a feature because the paranoia rest and the
-// pipeline ask as well whether fights can be bought. config/HHStoredVars.ts
+// pipeline ask as well whether fights can be bought. app/stateSetup.ts
 // loads this file, because the menu needs its settings.
 //
 // None of the functions asks whether kobans may be spent: core/storage reads

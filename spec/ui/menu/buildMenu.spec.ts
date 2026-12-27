@@ -1,4 +1,4 @@
-import "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
 import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import "../../../src/features/troll/state";
 import { setBlockOrderSource } from "../../../src/ui/blockOrderPopup";

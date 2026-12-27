@@ -35,7 +35,7 @@ const MYTHIC_GIRL = makeGirl(2, { event_id: "mythic_event_1", is_mythic: true })
 // A page navigation can be scheduled once per page load, so each test loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
     const { leaveBattlePage } = require("../../src/app/battlePages") as typeof import("../../src/app/battlePages");
     const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");

@@ -5,7 +5,7 @@
 // asks the feature of the open event for the entry. What a single event needs
 // of the list stands here, below all of them.
 //
-// Declares the list and the ids the game refused. config/HHStoredVars.ts loads
+// Declares the list and the ids the game refused. app/stateSetup.ts loads
 // this file, so that they are registered whoever else imports it.
 import { nowMs } from "../core/clock";
 import { defineState } from "../core/state/defineState";

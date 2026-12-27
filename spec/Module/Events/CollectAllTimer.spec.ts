@@ -5,7 +5,8 @@ import { seasonal } from "../../../src/features/seasonal/feature";
 import { pentaDrill } from "../../../src/features/pentaDrill/feature";
 import { ConfigHelper } from "../../../src/game/ConfigHelper";
 import { Timers, setTimer } from "../../../src/core/timers/timers";
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import * as PageHelper from "../../../src/game/PageHelper";
 import * as Log from "../../../src/core/log/log";
@@ -126,9 +127,9 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
         localStorage.clear();
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
-        localStorage.setItem(HHStoredVarPrefixKey + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
-        localStorage.setItem(HHStoredVarPrefixKey + mod.collectSetting, 'true');
-        localStorage.setItem(HHStoredVarPrefixKey + mod.collectAllSetting, 'true');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
+        localStorage.setItem(STATE_KEY_PREFIX + mod.collectSetting, 'true');
+        localStorage.setItem(STATE_KEY_PREFIX + mod.collectAllSetting, 'true');
         // A claim-all button and no tiers. Seasonal has no claim-all button
         // and logs its sweep before looking for tiers.
         document.body.innerHTML = '<button id="claim-all"></button>';

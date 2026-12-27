@@ -19,7 +19,7 @@ export function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopCon
  */
 export function loadBlock(id: string, dueEventIds: string[] = []) {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { rememberDueEvents } = require("../../src/mechanics/dueEvents") as typeof import("../../src/mechanics/dueEvents");
     rememberDueEvents({ eventIDs: dueEventIds, bossBangEventIDs: [] });
     const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");

@@ -1,4 +1,4 @@
-import "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
 import { pipeline } from "../../src/app/pipeline";
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { loadBlock } from "../testHelpers/PipelineBlock";

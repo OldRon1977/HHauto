@@ -31,7 +31,7 @@ const setMainQuest = (id_quest: number, current_url: string) =>
 // A navigation can be scheduled once per page load, so each test loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const { registerEventKinds } = require("../../../src/app/eventKinds") as typeof import("../../../src/app/eventKinds");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");

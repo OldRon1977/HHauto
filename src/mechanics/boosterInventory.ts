@@ -3,7 +3,7 @@
 //
 // features/market writes the three values on the market page and updates two
 // of them after a purchase.
-// config/HHStoredVars.ts loads this file, so that they are registered.
+// app/stateSetup.ts loads this file, so that they are registered.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { isRecord, jsonType } from "../core/state/stateTypes";

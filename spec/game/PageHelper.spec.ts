@@ -1,6 +1,6 @@
 import { getPage, getPopFallbackIndex } from "../../src/game/PageHelper";
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
-import { SK, TK } from "../../src/config/StorageKeys";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 describe("Page Helper", function () {
@@ -11,7 +11,7 @@ describe("Page Helper", function () {
         document.body.innerHTML = `<!DOCTYPE html>`;
         restoreLocation = MockHelper.snapshotLocation();
         MockHelper.mockDomain();
-        sessionStorage.removeItem(HHStoredVarPrefixKey + "Temp_unknownPagesList");
+        sessionStorage.removeItem(STATE_KEY_PREFIX + "Temp_unknownPagesList");
     });
 
     afterEach(() => {
@@ -102,7 +102,7 @@ describe("Page Helper", function () {
         it("checkUnknown known", function () {
             MockHelper.mockPage('home');
             expect(getPage(true)).toBe('home');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBeNull();
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBeNull();
         });
 
         it("checkUnknown does not record a single place of power", function () {
@@ -111,22 +111,22 @@ describe("Page Helper", function () {
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop&pop_id=3');
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="activities"><p>Hello world</p></div>`;
             expect(getPage(true)).toBe('powerplace3');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBeNull();
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBeNull();
         });
 
         it("checkUnknown Unknown", function () {
             MockHelper.mockDomain('www.hentaiheroes.com', 'XXX-page.html');
             MockHelper.mockPage('XXX');
             expect(getPage(true)).toBe('XXX');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
         });
 
         it("checkUnknown Unknown twice", function () {
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_unknownPagesList", '{"XXX":"/XXX-page.html"}')
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_unknownPagesList", '{"XXX":"/XXX-page.html"}')
             MockHelper.mockDomain('www.hentaiheroes.com', 'ZZZ-page.html');
             MockHelper.mockPage('ZZZ');
             expect(getPage(true)).toBe('ZZZ');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html","ZZZ":"/ZZZ-page.html"}');
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html","ZZZ":"/ZZZ-page.html"}');
         });
 
         it("checkUnknown idempotent: does not rewrite when same page already recorded", function () {
@@ -136,7 +136,7 @@ describe("Page Helper", function () {
             // re-serializes via JSON.stringify, the sentinel is lost and the value
             // changes; if the idempotency guard holds, the sentinel survives untouched.
             const sentinel = '{ "XXX" : "/XXX-page.html" }';
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_unknownPagesList", sentinel);
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_unknownPagesList", sentinel);
 
             MockHelper.mockDomain('www.hentaiheroes.com', 'XXX-page.html');
             MockHelper.mockPage('XXX');
@@ -145,40 +145,40 @@ describe("Page Helper", function () {
 
             // The whitespace-laden sentinel is still byte-identical only if the code
             // skipped the JSON.stringify+setStoredValue round-trip.
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe(sentinel);
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBe(sentinel);
         });
 
         it("checkUnknown rewrites when pathname changes for a known page id", function () {
             // Same page id, different pathname -> must write.
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_unknownPagesList", '{"XXX":"/old-path.html"}');
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_unknownPagesList", '{"XXX":"/old-path.html"}');
             MockHelper.mockDomain('www.hentaiheroes.com', 'XXX-page.html');
             MockHelper.mockPage('XXX');
 
             expect(getPage(true)).toBe('XXX');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
         });
 
         it("checkUnknown starts a new list when the stored text is no list of pages", function () {
             // "null" parses as JSON, so only the shape check keeps it out.
-            sessionStorage.setItem(HHStoredVarPrefixKey + "Temp_unknownPagesList", "null");
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_unknownPagesList", "null");
             MockHelper.mockDomain('www.hentaiheroes.com', 'XXX-page.html');
             MockHelper.mockPage('XXX');
 
             expect(getPage(true)).toBe('XXX');
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_unknownPagesList")).toBe('{"XXX":"/XXX-page.html"}');
         });
 
         it("missing root element: getPage stays a pure read", function () {
             // The master+autoLoop kill switch is haltScript in app/boot.ts.
-            // SK.master is a Setting (localStorage), TK.autoLoop is a Temp value
+            // Setting_master is a Setting (localStorage), Temp_autoLoop is a Temp value
             // (sessionStorage), so we read each from the matching backend.
-            localStorage.setItem(HHStoredVarPrefixKey + SK.master, "true");
-            sessionStorage.setItem(HHStoredVarPrefixKey + TK.autoLoop, "true");
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_master", "true");
+            sessionStorage.setItem(STATE_KEY_PREFIX + "Temp_autoLoop", "true");
 
             // Pure read: no throw, no storage mutation.
             expect(getPage()).toBe("");
-            expect(localStorage.getItem(HHStoredVarPrefixKey + SK.master)).toBe("true");
-            expect(sessionStorage.getItem(HHStoredVarPrefixKey + TK.autoLoop)).toBe("true");
+            expect(localStorage.getItem(STATE_KEY_PREFIX + "Setting_master")).toBe("true");
+            expect(sessionStorage.getItem(STATE_KEY_PREFIX + "Temp_autoLoop")).toBe("true");
         });
 
         it("pop tab uses unsafeWindow.pop_list as truthy fallback when DOM list is missing", function () {

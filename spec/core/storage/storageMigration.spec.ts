@@ -3,8 +3,8 @@ import '../../../src/features/season/state';
 import '../../../src/features/boosters/state';
 import { looksLikeJson, safeJsonParse } from '../../../src/core/json';
 import { getStoredJSON, getStoredValue, setStoredValue } from "../../../src/core/storage/storage";
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { SK, TK } from "../../../src/config/StorageKeys";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 
 /**
  * Storage migration spec.
@@ -125,7 +125,7 @@ describe("storage migration -- looksLikeJson", () => {
 });
 
 describe("storage migration -- getStoredJSON", () => {
-    const KEY = HHStoredVarPrefixKey + "Setting_autoSeasonCollectablesList";
+    const KEY = STATE_KEY_PREFIX + "Setting_autoSeasonCollectablesList";
 
     beforeEach(() => {
         localStorage.clear();
@@ -176,14 +176,14 @@ describe("storage migration -- stored value shapes", () => {
     // None of these keys spends Koban, so getStoredValue returns the slot as it
     // is; settPerTab is unset, so the settings are read from localStorage.
     it.each<[string, "localStorage" | "sessionStorage", string, string, unknown]>([
-        ["boolean", "localStorage", SK.master, "true", true],
-        ["integer", "localStorage", SK.kobanBank, "123000000", 123000000],
-        ["semicolon list", "localStorage", SK.autoEquipBoostersSlots, "B1;B2;B4", ["fallback"]],
+        ["boolean", "localStorage", "Setting_master", "true", true],
+        ["integer", "localStorage", "Setting_kobanBank", "123000000", 123000000],
+        ["semicolon list", "localStorage", "Setting_autoEquipBoostersSlots", "B1;B2;B4", ["fallback"]],
         ["empty JSON array", "localStorage", "Setting_autoSeasonCollectablesList", "[]", []],
         ["paranoia settings", "localStorage", "Setting_paranoiaSettings", PARANOIA, ["fallback"]],
-        ["sessionStorage entry", "sessionStorage", TK.sandalwoodMaxUsages, "7", 7],
+        ["sessionStorage entry", "sessionStorage", "Temp_sandalwoodMaxUsages", "7", 7],
     ])("reads a %s back unchanged", (_shape, bucket, name, stored, json) => {
-        const key = HHStoredVarPrefixKey + name;
+        const key = STATE_KEY_PREFIX + name;
         window[bucket].setItem(key, stored);
 
         expect(getStoredValue(key)).toBe(stored);

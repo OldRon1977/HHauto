@@ -32,7 +32,7 @@ function storeRun() {
 // The home page ends a run once per page load, so each test loads the script anew.
 function loadPage() {
     jest.resetModules();
-    require("../../src/config/HHStoredVars");
+    require("../../src/app/stateSetup");
     const { handlePageSpecific } = require("../../src/app/pageHandlers") as typeof import("../../src/app/pageHandlers");
     return (page: string) =>
         handlePageSpecific({ currentPage: page, lastActionPerformed: "none" } as unknown as AutoLoopContext);

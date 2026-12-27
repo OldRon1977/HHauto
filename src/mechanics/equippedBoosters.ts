@@ -9,7 +9,7 @@
 // entry of a mythic booster counts as equipped for as long as it is in the list.
 //
 // Declares the stored list, its age and the switch for equipping boosters on
-// its own. config/HHStoredVars.ts loads this file, so that they are registered
+// its own. app/stateSetup.ts loads this file, so that they are registered
 // whoever else imports it.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";

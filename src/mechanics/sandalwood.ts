@@ -6,7 +6,7 @@
 // perfume is a mythic booster (#1843).
 //
 // It stands here and not in features/troll because features/boosters keeps a
-// slot free for the perfume. config/HHStoredVars.ts loads this file, so that
+// slot free for the perfume. app/stateSetup.ts loads this file, so that
 // the settings are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import type { State } from "../core/state/defineState";

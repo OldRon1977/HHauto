@@ -14,6 +14,14 @@
 //
 // Reading and writing go through core/storage, where the storage rules are
 // (settPerTab, the spending switch, the retry on a full storage).
+//
+// A value that carries work across a reload -- the page is gone, the next one
+// has to go on -- follows one rule: write it before the action that leaves the
+// page, and clear it on the new page once that page shows the work done, not
+// when the action is sent. A flag cleared on the old page is gone before the
+// new page can read it. Examples: Temp_poaManualCollectAll,
+// Temp_lseManualCollectAll, Temp_gearReopenArmorTab, Temp_questNextWorld. Such
+// a value is a "session" one unless it has to outlive the tab.
 import { deleteStoredValue, getStoredValue, setStoredValue } from "../storage/storage";
 import { STATE_KEY_PREFIX, stateRegistry } from "./stateRegistry";
 import type { StateStorage } from "./stateRegistry";
@@ -47,7 +55,7 @@ export interface StateMenu {
 }
 
 export interface StateDeclaration<T> {
-    /** Without the prefix, as in config/StorageKeys.ts. */
+    /** Without the prefix (STATE_KEY_PREFIX): "Setting_..." or "Temp_...". */
     key: string;
     kind: StateKind;
     type: StateType<T>;

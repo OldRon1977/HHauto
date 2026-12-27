@@ -6,8 +6,7 @@ import { STATE_KEY_PREFIX, stateRegistry } from "../../../src/core/state/stateRe
 import { booleanType, jsonType, listType, nullableType, numberType, oneOfType, textType } from "../../../src/core/state/stateTypes";
 import { setStoredValue } from "../../../src/core/storage/storage";
 // Declares the spending switch and calls configureStorage.
-import "../../../src/config/HHStoredVars";
-import { SK } from "../../../src/config/StorageKeys";
+import "../../../src/app/stateSetup";
 
 const isStringList = (value: unknown): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -168,7 +167,7 @@ describe("defineState", () => {
 
         it("follows settPerTab", () => {
             const isEnabled = defineState({ key: uniqueKey(), kind: "setting", type: booleanType, default: false });
-            localStorage.setItem(STATE_KEY_PREFIX + SK.settPerTab, "true");
+            localStorage.setItem(STATE_KEY_PREFIX + "Setting_settPerTab", "true");
             isEnabled.write(true);
             expect(sessionStorage.getItem(isEnabled.key)).toBe("true");
             expect(localStorage.getItem(isEnabled.key)).toBeNull();
@@ -178,7 +177,7 @@ describe("defineState", () => {
             const isBuying = defineState({ key: uniqueKey(), kind: "setting", type: booleanType, default: false, isSpending: true });
             isBuying.write(true);
             expect(isBuying.read()).toBe(false);
-            setStoredValue(STATE_KEY_PREFIX + SK.spendKobans0, "true");
+            setStoredValue(STATE_KEY_PREFIX + "Setting_spendKobans0", "true");
             expect(isBuying.read()).toBe(true);
         });
     });

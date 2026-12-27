@@ -1,6 +1,6 @@
 // Declares the list below; only declared values are exported.
 import "../../src/features/pathOfAttraction/state";
-import "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
 import { describeTimeZone, saveDebugLog } from "../../src/ui/debugLogFile";
 
 const LIST_KEY = "HHAuto_Setting_autoPoACollectablesList";

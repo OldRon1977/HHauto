@@ -2,7 +2,7 @@ import type { AppBlock } from "../../src/app/AppBlock";
 import { fromApp, fromFeature } from "../../src/app/pipelineBlock";
 import type { FeatureBlock } from "../../src/core/feature/defineFeature";
 import type { BlockResult } from "../../src/core/scheduler/ModuleHandlerDescriptor";
-import "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
 import { makeContext } from "../testHelpers/PipelineBlock";
 
 const setAutoLoop = (value: string) => sessionStorage.setItem("HHAuto_Temp_autoLoop", value);

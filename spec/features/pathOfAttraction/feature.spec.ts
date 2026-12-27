@@ -102,7 +102,7 @@ function showPage({ tiers = TIERS, countdown = "2h 30m", hasPass = false, hasRew
 // the modules anew.
 function loadScript() {
     jest.resetModules();
-    require("../../../src/config/HHStoredVars");
+    require("../../../src/app/stateSetup");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventReadable, isEventVisitDue, isEventVisitWanted, visitEvent } = loadEventScript();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");

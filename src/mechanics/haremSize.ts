@@ -7,7 +7,7 @@
 // Only the waifu page and the team-edit page list the owned girls, so the
 // number is stored there (updateHaremSize) and read everywhere else.
 //
-// Declares the stored number. config/HHStoredVars.ts loads this file, so that
+// Declares the stored number. app/stateSetup.ts loads this file, so that
 // it is registered whoever else imports it.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";

@@ -110,9 +110,8 @@ jobs:
       - name: GM grant list matches GM API usage (blocking)
         run: npm run check:gm-grants
 
-      # Both gates exist because both drifted unnoticed: storage-keys.md stood
-      # nine keys behind the code, and 17 file headers named modules that no
-      # longer import the file.
+      # Documents and file headers that name keys or modules of the code go
+      # stale unnoticed otherwise.
       - name: Documents that mirror the code still match it (blocking)
         run: npm run check:docs
 

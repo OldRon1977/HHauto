@@ -4,9 +4,8 @@
 // settings menu, the defaults, the export and "delete all" walk this list; a
 // key that is not in it is ignored on write and undefined on read.
 //
-// Values get in through defineState (defineState.ts). Entries that are still
-// written by hand stand in config/HHStoredVars.ts, which hands out this same
-// object under its old name.
+// Values get in through defineState (defineState.ts), once the file that
+// declares them is loaded; app/stateSetup.ts loads those no feature brings in.
 //
 // This file imports nothing. Modules declare their values while they load, so
 // the list has to exist before any of them, import cycles included.

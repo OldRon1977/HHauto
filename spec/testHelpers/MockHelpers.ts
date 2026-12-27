@@ -1,5 +1,5 @@
-import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
-import { TK } from '../../src/config/StorageKeys';
+import '../../src/app/stateSetup';
+import { STATE_KEY_PREFIX } from '../../src/core/state/stateRegistry';
 import type { KKHero } from '../../src/game/types/KKHero';
 import type { KKEnergy } from '../../src/game/types/KKEnergy';
 
@@ -121,7 +121,7 @@ export class MockHelper{
      *   MockHelper.mockSetting('autoLeaguesBoostedOnly', 'true');
      */
     static mockSetting(key: string, value: string) {
-        localStorage.setItem(HHStoredVarPrefixKey + 'Setting_' + key, value);
+        localStorage.setItem(STATE_KEY_PREFIX + 'Setting_' + key, value);
     }
 
     /**
@@ -135,14 +135,14 @@ export class MockHelper{
     static mockTimer(name: string, secondsLeft: number) {
         // Direct localStorage write instead of importing setTimer to avoid circular helper dependency.
         // Production setTimer stores future epoch ms in unsafeWindow Timers and persists JSON to storage.
-        const raw = localStorage.getItem(HHStoredVarPrefixKey + TK.Timers);
+        const raw = localStorage.getItem(STATE_KEY_PREFIX + 'Temp_Timers');
         const timers = raw ? JSON.parse(raw) : {};
         if (secondsLeft <= 0) {
             delete timers[name];
         } else {
             timers[name] = Date.now() + secondsLeft * 1000;
         }
-        localStorage.setItem(HHStoredVarPrefixKey + TK.Timers, JSON.stringify(timers));
+        localStorage.setItem(STATE_KEY_PREFIX + 'Temp_Timers', JSON.stringify(timers));
     }
 
     /**

@@ -5,7 +5,7 @@
 // Stands here and not in a feature because both champions use the same page
 // and share the settings.
 //
-// Declares those settings and the team built last. config/HHStoredVars.ts
+// Declares those settings and the team built last. app/stateSetup.ts
 // loads this file, so that they are registered whoever else imports it.
 
 import { nowMs } from "../core/clock";

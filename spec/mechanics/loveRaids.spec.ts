@@ -1,4 +1,5 @@
-import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
+import "../../src/app/stateSetup";
+import { STATE_KEY_PREFIX as PREFIX } from "../../src/core/state/stateRegistry";
 import { chooseTroll } from "../../src/features/troll/target";
 import { fillLoveRaidSelect } from "../../src/ui/menu/menuSelects";
 import { MockHelper } from "../testHelpers/MockHelpers";

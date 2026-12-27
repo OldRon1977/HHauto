@@ -13,7 +13,7 @@
 // During the pause AutoLoop runs neither the block pipeline nor the change
 // between paranoia burst and rest.
 //
-// Declares the two settings and the stored time. config/HHStoredVars.ts loads
+// Declares the two settings and the stored time. app/stateSetup.ts loads
 // this file, so that they are registered whoever else imports it.
 import { nowMs } from "../clock";
 import { defineState } from "../state/defineState";

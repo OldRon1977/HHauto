@@ -5,7 +5,7 @@
 //
 // The raids stand here and not in a feature because the troll and season
 // fights, the boosters and the menu depend on them as well. The raid page is
-// read in features/loveRaids. config/HHStoredVars.ts loads this file, so that
+// read in features/loveRaids. app/stateSetup.ts loads this file, so that
 // the values are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";

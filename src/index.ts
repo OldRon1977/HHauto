@@ -14,8 +14,8 @@ import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { readStoredIntervalMs } from "./core/scheduler/autoLoopSwitch";
 import { setOnUnknownHost } from "./game/ConfigHelper";
-// Registers the stored values that no other file declares.
-import "./config/HHStoredVars";
+// Registers the stored values outside the features.
+import "./app/stateSetup";
 
 // The shared seam for every module that switches autoLoop off for an action
 // and has to start it again (core/scheduler/autoLoopKick.ts).
