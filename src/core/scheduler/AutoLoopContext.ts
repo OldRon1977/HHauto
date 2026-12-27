@@ -11,14 +11,8 @@ export interface AutoLoopContext {
     busy: boolean | undefined;
     /** The last action that was performed in this loop iteration */
     lastActionPerformed: string;
-    /** Current troll fight energy */
-    currentPower: number;
     /** Whether competition collection is currently allowed */
     canCollectCompetitionActive: boolean;
-    /** Detected event IDs on the page */
-    eventIDs: string[];
-    /** Detected boss bang event IDs on the page */
-    bossBangEventIDs: string[];
     /** The current page the user is on */
     currentPage: string;
 }

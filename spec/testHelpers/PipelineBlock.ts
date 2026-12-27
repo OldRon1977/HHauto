@@ -6,19 +6,22 @@ export function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopCon
     return {
         busy: false,
         lastActionPerformed: "none",
-        currentPower: 0,
         canCollectCompetitionActive: true,
-        eventIDs: [],
-        bossBangEventIDs: [],
         currentPage: "home",
         ...changes,
     };
 }
 
-/** Loads the script anew: a navigation can be scheduled only once per page load. */
-export function loadBlock(id: string) {
+/**
+ * Loads the script anew: a navigation can be scheduled only once per page load.
+ *
+ * @param dueEventIds The events the scan of this tick has found.
+ */
+export function loadBlock(id: string, dueEventIds: string[] = []) {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
+    const { rememberDueEvents } = require("../../src/mechanics/dueEvents") as typeof import("../../src/mechanics/dueEvents");
+    rememberDueEvents({ eventIDs: dueEventIds, bossBangEventIDs: [] });
     const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
     const block = pipeline.find(({ name }) => name === id)!;
     return {

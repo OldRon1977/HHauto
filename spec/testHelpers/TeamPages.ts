@@ -42,8 +42,7 @@ const toPageGirl = ({ id, rarity, grades, spent = [], level = 1, graded = 0, fie
 });
 
 const tick = (currentPage: string) => handlePageSpecific({
-    busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-    eventIDs: [], bossBangEventIDs: [], currentPage,
+    busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true, currentPage,
 });
 
 /**

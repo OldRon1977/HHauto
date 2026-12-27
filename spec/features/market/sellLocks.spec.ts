@@ -17,8 +17,8 @@ function loadPage() {
     jest.resetModules();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
     const context: AutoLoopContext = {
-        busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-        eventIDs: [], bossBangEventIDs: [], currentPage: "shop",
+        busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+        currentPage: "shop",
     };
     tick = () => { void handlePageSpecific(context); };
 }

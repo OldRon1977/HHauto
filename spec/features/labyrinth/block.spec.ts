@@ -20,8 +20,8 @@ function loadPage() {
     restoreTimers();
     const block = pipeline.find(({ name }) => name === "handleLabyrinth")!;
     const makeContext = (changes: Partial<AutoLoopContext> = {}): AutoLoopContext => ({
-        busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-        eventIDs: [], bossBangEventIDs: [], currentPage: "labyrinth", ...changes,
+        busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+        currentPage: "labyrinth", ...changes,
     });
     return {
         setTimer,

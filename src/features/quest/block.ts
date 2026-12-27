@@ -52,14 +52,14 @@ function isQuestReady(context: AutoLoopContext): boolean {
     if (ConfigHelper.getHHScriptVars("isEnabledQuest", false) !== true || !isAnyQuestEnabled()) return false;
     if (nowMs() < idleUntilMs) return false;
     if (isOnQuestPage(context)) return true;
-    const action = chooseAction(context);
+    const action = chooseAction();
     if (action !== "wait" && action !== "waitForOthers" && action !== "leaveBattleToTrolls") return true;
     if (action === "waitForOthers") letRestStart();
     idleUntilMs = nowMs() + RECHECK_MS;
     return false;
 }
 
-function chooseAction({ currentPower }: AutoLoopContext): QuestAction {
+function chooseAction(): QuestAction {
     const need = questRequirement.read();
     return chooseQuestAction(need, {
         energy: readEnergy("quest"),
@@ -67,7 +67,7 @@ function chooseAction({ currentPower }: AutoLoopContext): QuestAction {
         plannedSpending: readPlannedSpending("quest"),
         money: HeroHelper.getMoney(),
         isMoneyTrusted: checkTimer(NO_MONEY_TIMER),
-        fightEnergy: currentPower,
+        fightEnergy: readEnergy("fight"),
         // Asking can end a pause, so only when the answer counts.
         isQuestDue: need === "none" && (isMainQuestDue() || isSideQuestDue()),
         hasTrolls: Boolean(ConfigHelper.getHHScriptVars("isEnabledTrollBattle", false)),
@@ -78,7 +78,7 @@ function chooseAction({ currentPower }: AutoLoopContext): QuestAction {
 
 async function playQuest(context: AutoLoopContext, takeFightStep: TakeFightStep): Promise<boolean> {
     const need = questRequirement.read();
-    switch (chooseAction(context)) {
+    switch (chooseAction()) {
         case "takeStep":
             if (need !== "none") {
                 logHHAuto(`Continuing quest, it has what it needed: ${need}.`);

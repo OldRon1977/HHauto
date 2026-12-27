@@ -27,10 +27,10 @@ import { checkTimer } from "../core/timers/timers";
 import { contest } from "../features/contest/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
 import { isPostInFlight } from "../game/ajaxTracker";
-import { readEnergy } from "../game/HeroHelper";
 import { closeMessagePopup } from "../game/messagePopup";
 import { getPage } from "../game/PageHelper";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
+import { rememberDueEvents } from "../mechanics/dueEvents";
 import { trackEnergies } from "../mechanics/energyChanges";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
@@ -79,7 +79,7 @@ async function act(context: AutoLoopContext): Promise<void> {
     // of the tick tell it apart from false.
     if (contest.isTickDue()) context.busy = contest.onTick();
     context.canCollectCompetitionActive = canCollectCompetitionActive();
-    Object.assign(context, scanForDueEvents());
+    rememberDueEvents(scanForDueEvents());
 
     // The blocks are what sends state-changing requests, so they wait while one
     // is in flight or another caller holds the mutex (#1598,
@@ -104,10 +104,7 @@ export async function autoLoop(): Promise<void> {
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: lastAction.read(),
-        currentPower: readEnergy("fight"),
         canCollectCompetitionActive: false,
-        eventIDs: [],
-        bossBangEventIDs: [],
         currentPage: getPage(),
     };
 

@@ -107,10 +107,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
     return {
         busy: false,
         lastActionPerformed: "none",
-        currentPower: 0,
         canCollectCompetitionActive: true,
-        eventIDs: [],
-        bossBangEventIDs: [],
         currentPage: shownPage,
         ...changes,
     };
@@ -122,6 +119,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const ajaxTracker = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
+    const { rememberDueEvents } = require("../../../src/mechanics/dueEvents") as typeof import("../../../src/mechanics/dueEvents");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
@@ -139,6 +137,8 @@ function loadScript() {
     return {
         timers,
         ajaxTracker,
+        /** What the scan of the home page has found. */
+        findOnHome: (eventId: string) => rememberDueEvents({ eventIDs: [], bossBangEventIDs: [eventId] }),
         parse: () => events.visitEvent(),
         isVisitWanted: () => events.isEventVisitWanted(EVENT_ID),
         clearEventData: () => events.clearEventData("event_1"),
@@ -274,17 +274,19 @@ describe("Boss Bang", () => {
     describe("the block that reads the event", () => {
         it("is ready for an event the home page shows", () => {
             showHome();
-            const { isParseReady } = loadScript();
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID] })).toBe(true);
+            const { isParseReady, findOnHome } = loadScript();
             expect(isParseReady()).toBe(false);
+            findOnHome(EVENT_ID);
+            expect(isParseReady()).toBe(true);
         });
 
         it("is ready on an open tab the list does not know yet", () => {
             showEventTab({ slots: READY });
-            const { isParseReady } = loadScript();
+            const { isParseReady, findOnHome } = loadScript();
             expect(isParseReady()).toBe(true);
             register();
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID] })).toBe(false);
+            findOnHome(EVENT_ID);
+            expect(isParseReady()).toBe(false);
         });
 
         it("is not ready on the tab of another event", () => {
@@ -295,19 +297,21 @@ describe("Boss Bang", () => {
 
         it("is not ready while switched off or after another action", () => {
             showHome();
-            const { isParseReady } = loadScript();
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID], busy: true })).toBe(false);
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID], lastActionPerformed: "league" })).toBe(false);
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID], lastActionPerformed: "event" })).toBe(true);
+            const { isParseReady, findOnHome } = loadScript();
+            findOnHome(EVENT_ID);
+            expect(isParseReady({ busy: true })).toBe(false);
+            expect(isParseReady({ lastActionPerformed: "league" })).toBe(false);
+            expect(isParseReady({ lastActionPerformed: "event" })).toBe(true);
             switchOff();
-            expect(isParseReady({ bossBangEventIDs: [EVENT_ID] })).toBe(false);
+            expect(isParseReady()).toBe(false);
         });
 
         it("opens the tab of the event", async () => {
             showHome();
-            const { runParse } = loadScript();
+            const { runParse, findOnHome } = loadScript();
+            findOnHome(EVENT_ID);
 
-            expect(await runParse({ bossBangEventIDs: [EVENT_ID] })).toEqual({ ok: true, isBusy: true, action: "event" });
+            expect(await runParse()).toEqual({ ok: true, isBusy: true, action: "event" });
 
             expect(readNavigation()).toBe(EVENT_ID);
         });
@@ -328,17 +332,20 @@ describe("Boss Bang", () => {
         it("goes to the event the home page shows before one from the list", async () => {
             showHome();
             register();
-            const { isReady, run } = loadScript();
+            const { isReady, run, findOnHome } = loadScript();
+            findOnHome("boss_bang_event_8");
 
-            expect(isReady({ bossBangEventIDs: ["boss_bang_event_8"] })).toBe(true);
-            await run({ bossBangEventIDs: ["boss_bang_event_8"] });
+            expect(isReady()).toBe(true);
+            await run();
 
             expect(readNavigation()).toBe("boss_bang_event_8");
         });
 
         it("is ready for an event only the home page knows", () => {
             showHome();
-            expect(loadScript().isReady({ bossBangEventIDs: [EVENT_ID] })).toBe(true);
+            const { isReady, findOnHome } = loadScript();
+            findOnHome(EVENT_ID);
+            expect(isReady()).toBe(true);
         });
 
         it.each([

@@ -60,7 +60,7 @@ function loadScript() {
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const context = { busy: false, currentPower: 0, eventIDs: [], bossBangEventIDs: [], currentPage: "home" } as unknown as AutoLoopContext;
+    const context = { busy: false, currentPage: "home" } as unknown as AutoLoopContext;
     return {
         timers,
         parse: () => events.visitEvent(),

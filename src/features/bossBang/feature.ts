@@ -6,6 +6,7 @@ import { checkTimer, getTimer } from "../../core/timers/timers";
 import { findChestButtons, findRewardPopupButton, isBattlePage, isBossBangTabOpen, isTeamPage } from "../../game/bossBangPage";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { readDisplayedEventId } from "../../game/eventPage";
+import { readDueEvents } from "../../mechanics/dueEvents";
 import type { EventKind } from "../../mechanics/eventKinds";
 import { readEventList, readRunningEventIds } from "../../mechanics/eventRegistry";
 import { visitEvent } from "../../mechanics/eventVisit";
@@ -37,14 +38,14 @@ function isOpenTabUnread(): boolean {
 function isVisitDue(context: AutoLoopContext): boolean {
     if (!isInGame() || !bossBangEnabled.read()) return false;
     const isOnEventPage = context.currentPage === ConfigHelper.getHHScriptVars("pagesIDEvent");
-    return (context.bossBangEventIDs.length > 0 && !isOnEventPage) || isOpenTabUnread();
+    return (readDueEvents().bossBangEventIDs.length > 0 && !isOnEventPage) || isOpenTabUnread();
 }
 
 /**
  * Asked again after every reload while the block holds the slot, so it has to
  * say yes on every page of a running event.
  */
-function isStepDue(context: AutoLoopContext): boolean {
+function isStepDue(): boolean {
     if (!isInGame()) return false;
     const isTabOpen = isBossBangTabOpen();
     // Asks neither for the switch nor for the pause: the player may have
@@ -62,7 +63,7 @@ function isStepDue(context: AutoLoopContext): boolean {
     }
     // The home page only names events that are due for a visit; one that was
     // read already is in the list.
-    return context.bossBangEventIDs.length > 0 || readRunningEventIds('bossBang').length > 0;
+    return readDueEvents().bossBangEventIDs.length > 0 || readRunningEventIds('bossBang').length > 0;
 }
 
 export const bossBang = defineFeature({
@@ -77,7 +78,7 @@ export const bossBang = defineFeature({
             action: "event",
             requiresAutoLoop: false,
             isReady: isVisitDue,
-            execute: (context: AutoLoopContext) => visitEvent(context.bossBangEventIDs[0]),
+            execute: () => visitEvent(readDueEvents().bossBangEventIDs[0]),
         },
         play: {
             id: "handleBossBangFight",
@@ -85,7 +86,7 @@ export const bossBang = defineFeature({
             name: "Time to go on with the Boss Bang.",
             action: "bossBang",
             isReady: isStepDue,
-            execute: (context: AutoLoopContext) => takeStep(context.bossBangEventIDs[0]),
+            execute: () => takeStep(readDueEvents().bossBangEventIDs[0]),
         },
     },
     timerRow: {

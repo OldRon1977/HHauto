@@ -46,8 +46,8 @@ function loadPage(name: "home" | "shop", body = "") {
     return {
         startFight: troll.takeFightStep,
         runPageHandler: () => handlePageSpecific({
-            busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-            eventIDs: [], bossBangEventIDs: [], currentPage: name,
+            busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+            currentPage: name,
         }),
         ...timers,
     };

@@ -63,8 +63,8 @@ describe("The block of the troll fights", () => {
     const makeContext = (energy: number, changes: Partial<AutoLoopContext> = {}): AutoLoopContext => {
         MockHelper.mockEnergiesFight(energy, 20);
         return {
-            busy: false, lastActionPerformed: "none", currentPower: energy, canCollectCompetitionActive: true,
-            eventIDs: [], bossBangEventIDs: [], currentPage: "home", ...changes,
+            busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+            currentPage: "home", ...changes,
         };
     };
     const runEvents = () => block.setTimers({ eventGoing: now + HOUR, eventMythicGoing: now + HOUR });

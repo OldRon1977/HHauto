@@ -47,12 +47,12 @@ describe("The visit to an event page", () => {
     it("is not due without events or for a fresh one, even if the page shows it (#1673)", () => {
         expect(loadBlock("handleEventParsing").isReady()).toBe(false);
         register(FRESH);
-        expect(loadBlock("handleEventParsing").isReady({ eventIDs: ["event_2"] })).toBe(false);
+        expect(loadBlock("handleEventParsing", ["event_2"]).isReady()).toBe(false);
     });
 
     it("is due for an event the page shows and the list does not know: the first visit", () => {
         register(FRESH);
-        expect(loadBlock("handleEventParsing").isReady({ eventIDs: ["event_2", "mythic_event_3"] })).toBe(true);
+        expect(loadBlock("handleEventParsing", ["event_2", "mythic_event_3"]).isReady()).toBe(true);
     });
 
     // Going there on every tick kept the script between event.html and leagues.html.
@@ -74,13 +74,13 @@ describe("The visit to an event page", () => {
 
     it("goes to the due event before the one the page shows", async () => {
         register(FRESH, DUE);
-        await loadBlock("handleEventParsing").run({ eventIDs: ["mythic_event_3"] });
+        await loadBlock("handleEventParsing", ["mythic_event_3"]).run();
         expect(readNavigation()).toBe("/event.html?tab=event_1 in 300ms");
     });
 
     it("goes to the one the page shows when none is due", async () => {
         register(FRESH);
-        await loadBlock("handleEventParsing").run({ eventIDs: ["event_2", "mythic_event_3"] });
+        await loadBlock("handleEventParsing", ["event_2", "mythic_event_3"]).run();
         expect(readNavigation()).toBe("/event.html?tab=mythic_event_3 in 300ms");
     });
 

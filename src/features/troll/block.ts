@@ -3,11 +3,11 @@
 
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
-import type { AutoLoopContext } from "../../core/scheduler/AutoLoopContext";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import type { StoredEventGirl } from "../../game/EventGirl";
 import { getHHVars } from "../../game/gameVars";
+import { readEnergy } from "../../game/HeroHelper";
 import type { TrollRaid } from "../../game/LoveRaid";
 import { mythicEventEnabled, plusEventEnabled, readEventGirl, readMythicEventGirl } from "../../mechanics/eventGirls";
 import { chooseEventFightPurchase, chooseRaidFightPurchase } from "../../mechanics/fightPurchase";
@@ -47,10 +47,10 @@ function isActivated(): boolean {
  * others have to know: a block that starts only to find that out fills the log,
  * 9,000 times in twelve hours.
  */
-export function isFightReady({ currentPower }: AutoLoopContext): boolean {
+export function isFightReady(): boolean {
     if (!isActivated() || nowMs() < idleUntilMs) return false;
     const girls = readGirls();
-    const conditions = readConditions(currentPower, girls);
+    const conditions = readConditions(girls);
     if (isFightDue(conditions)) return true;
     rest(conditions, girls);
     idleUntilMs = nowMs() + RECHECK_MS;
@@ -58,9 +58,9 @@ export function isFightReady({ currentPower }: AutoLoopContext): boolean {
 }
 
 /** Asks again: the block goes on from step to step without isFightReady. */
-export async function fightOrRest({ currentPower }: AutoLoopContext): Promise<boolean> {
+export async function fightOrRest(): Promise<boolean> {
     const girls = readGirls();
-    const conditions = readConditions(currentPower, girls);
+    const conditions = readConditions(girls);
     if (!isFightDue(conditions)) {
         rest(conditions, girls);
         return false;
@@ -88,9 +88,9 @@ function readGirls(): Girls {
     };
 }
 
-function readConditions(energy: number, girls: Girls): FightConditions {
+function readConditions(girls: Girls): FightConditions {
     return {
-        energy,
+        energy: readEnergy("fight"),
         threshold: fightThreshold.read(),
         runThreshold: fightRunThreshold.read(),
         isRunOngoing: isRunOngoing.read() === true,

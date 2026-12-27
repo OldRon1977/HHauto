@@ -22,6 +22,7 @@ const readNeed = () => readTemp("questRequirement");
 const hero = () => unsafeWindow.shared!.Hero!;
 /** The points of quest energy the player has. */
 const setEnergy = (energy: number) => MockHelper.mockEnergiesQuest(energy, 100);
+const setFightEnergy = (energy: number) => MockHelper.mockEnergiesFight(energy, 20);
 const setMoney = (money: number) => { hero().currencies = { soft_currency: money, hard_currency: 750 } as never; };
 /** Where the game says the main adventure stands. */
 const setMainQuest = (id_quest: number, current_url: string) =>
@@ -40,8 +41,8 @@ function loadPage() {
     setAutoLoopKick(kick);
     const block = pipeline.find(({ name }) => name === "handleQuest")!;
     const makeContext = (changes: Partial<AutoLoopContext> = {}): AutoLoopContext => ({
-        busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true, eventIDs: [],
-        bossBangEventIDs: [], currentPage: document.getElementById("hh_hentai")!.getAttribute("page")!, ...changes,
+        busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+        currentPage: document.getElementById("hh_hentai")!.getAttribute("page")!, ...changes,
     });
     return {
         kick,
@@ -111,7 +112,7 @@ describe("the block of the quests", () => {
         globalThis.fetch = fetchPage;
         answerWorld(`<div id="msg_bunny"><p>You can't access this world yet.</p></div>`);
         MockHelper.mockGameGlobals({
-            heroLevel: 500, energies: { fight: { amount: 15, max: 20 } },
+            heroLevel: 500, energies: { fight: { amount: 9, max: 20 } },
             settings: { autoQuest: "true", autoSideQuest: "false", autoQuestThreshold: "10", autoTrollBattle: "false" },
         });
         setTemps({ autoLoop: "true", questRequirement: "none", autoTrollBattleSaveQuest: "false" });
@@ -157,9 +158,10 @@ describe("the block of the quests", () => {
             if (needs !== undefined) need(needs);
             if (energy !== undefined) setEnergy(energy);
             if (money !== undefined) setMoney(money);
+            if (power !== undefined) setFightEnergy(power);
             setTemps(temps);
             setSettings(settings);
-            expect(loadPage().canStart({ currentPower: power ?? 0 })).toBe(expected);
+            expect(loadPage().canStart()).toBe(expected);
         });
 
         it.each<{ title: string, changes: Partial<AutoLoopContext>, expected: boolean }>([
@@ -223,8 +225,9 @@ describe("the block of the quests", () => {
             { title: "energy", needs: "*20" }, { title: "money", needs: "$12000" }, { title: "fight energy", needs: "P10" },
         ])("goes on once it has the $title", async ({ needs }) => {
             need(needs);
+            setFightEnergy(10);
             showHome();
-            expect(await loadPage().run({ currentPower: 10 })).toEqual({ isBusy: true });
+            expect(await loadPage().run()).toEqual({ isBusy: true });
             expect([readNeed(), readTargets()]).toEqual(["none", ["/quest/205"]]);
         });
 

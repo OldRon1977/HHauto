@@ -150,10 +150,7 @@ describe("Buying fights", () => {
                 // The block keeps an idle answer for four seconds, across tests too.
                 elapsedMs += 5000;
                 jest.setSystemTime(NOW + elapsedMs);
-                return troll.block.isReady({
-                    busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-                    eventIDs: [], bossBangEventIDs: [], currentPage: "home",
-                });
+                return troll.block.isReady();
             };
             show({});
             expect(canStart()).toBe(true);

@@ -101,10 +101,7 @@ function loadPage(currentPage: string) {
     const context: AutoLoopContext = {
         busy: false,
         lastActionPerformed: "none",
-        currentPower: 0,
         canCollectCompetitionActive: true,
-        eventIDs: [],
-        bossBangEventIDs: [],
         currentPage,
     };
     return { context, tick: () => handlePageSpecific(context) };

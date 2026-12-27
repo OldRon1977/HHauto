@@ -12,8 +12,7 @@ const MINUTE = 60;
 const HOUR = 3600;
 
 const makeContext = (changes: Partial<AutoLoopContext> = {}) => ({
-    busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true, currentPage: "home", eventIDs: [],
-    bossBangEventIDs: [], currentPower: 0, ...changes,
+    busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true, currentPage: "home", ...changes,
 }) as AutoLoopContext;
 
 // The page navigation can be scheduled once per page load, so each test loads the script anew.

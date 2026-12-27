@@ -188,8 +188,8 @@ function openTeamPopup(teamIds = [LEADER, SECOND]) {
         id_girl: id, name, class: 1, element: "fire", figure: 1, armor: armory.armorOf(Number(id)),
     }));
     void handlePageSpecific({
-        busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-        eventIDs: [], bossBangEventIDs: [], currentPage: "edit-team",
+        busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+        currentPage: "edit-team",
     });
     $("#hhTeamSelectionOpen").trigger("click");
 }

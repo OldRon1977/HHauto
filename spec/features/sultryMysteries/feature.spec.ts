@@ -124,10 +124,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
     return {
         busy: false,
         lastActionPerformed: "none",
-        currentPower: 0,
         canCollectCompetitionActive: true,
-        eventIDs: [],
-        bossBangEventIDs: [],
         currentPage: "event",
         ...changes,
     };

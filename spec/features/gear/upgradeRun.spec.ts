@@ -41,8 +41,8 @@ function loadPage() {
 
 const tick = (currentPage = "") => {
     void handlePageSpecific({
-        busy: false, lastActionPerformed: "none", currentPower: 0, canCollectCompetitionActive: true,
-        eventIDs: [], bossBangEventIDs: [], currentPage,
+        busy: false, lastActionPerformed: "none", canCollectCompetitionActive: true,
+        currentPage,
     });
 };
 const pass = (ms: number) => jest.advanceTimersByTimeAsync(ms);

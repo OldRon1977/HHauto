@@ -24,9 +24,12 @@ function loadPage() {
     const { acquirePostMutex } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     const { holdAutoLoop } = require("../../src/core/scheduler/autoLoopHold") as typeof import("../../src/core/scheduler/autoLoopHold");
     const { setTimer, getTimer } = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
+    const { readDueEvents } = require("../../src/mechanics/dueEvents") as typeof import("../../src/mechanics/dueEvents");
+    const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
     const runBlocks = jest.spyOn(getBlockScheduler(), "tick").mockResolvedValue();
+    registerEventKinds();
     connectLoopToMenu();
-    return { tick: autoLoop, runBlocks, acquirePostMutex, holdAutoLoop, setTimer, isTimerSet: (name: string) => getTimer(name) !== -1 };
+    return { tick: autoLoop, runBlocks, readDueEvents, acquirePostMutex, holdAutoLoop, setTimer, isTimerSet: (name: string) => getTimer(name) !== -1 };
 }
 
 describe("autoLoop", () => {
@@ -73,7 +76,28 @@ describe("autoLoop", () => {
             const { tick, runBlocks } = loadPage();
             await tick();
             expect(runBlocks).toHaveBeenCalledTimes(1);
-            expect(runBlocks.mock.calls[0][0]).toMatchObject({ currentPage: "shop", currentPower: 5, eventIDs: [] });
+            expect(runBlocks.mock.calls[0][0]).toMatchObject({ currentPage: "shop", canCollectCompetitionActive: true });
+        });
+
+        it("after the scan for due events, whose answer holds for this tick only", async () => {
+            const { tick, runBlocks, readDueEvents } = loadPage();
+            const seen: unknown[] = [];
+            runBlocks.mockImplementation(async () => { seen.push(readDueEvents()); });
+            const showHome = (...ids: string[]) => MockHelper.mockPage("home", `<div id="contains_all"><div id="homepage">
+                ${ids.map((id) => `<div class="event-widget"><a rel="${id.replace(/_\d+$/, "")}" href="/event.html?tab=${id}"><p>Event Name</p></a></div>`).join("")}
+            </div></div>`);
+            setSetting("plusEvent", "true");
+            setSetting("bossBangEvent", "true");
+
+            showHome("event_1", "boss_bang_event_2");
+            await tick();
+            showHome();
+            await tick();
+
+            expect(seen).toEqual([
+                { eventIDs: ["event_1"], bossBangEventIDs: ["boss_bang_event_2"] },
+                { eventIDs: [], bossBangEventIDs: [] },
+            ]);
         });
 
         it("in a paranoia burst", async () => {

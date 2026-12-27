@@ -61,7 +61,7 @@ function loadScript() {
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
-    const context = { busy: false, currentPower: 0, eventIDs: [], bossBangEventIDs: [], currentPage: "home" } as unknown as AutoLoopContext;
+    const context = { busy: false, currentPage: "home" } as unknown as AutoLoopContext;
     return {
         timers,
         parse: () => events.visitEvent(),

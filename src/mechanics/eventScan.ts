@@ -5,16 +5,10 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { readDisplayedEventId, readOtherEventIds } from "../game/eventPage";
 import { readEventWidgets } from "../game/homePage";
 import { getPage } from "../game/PageHelper";
+import type { DueEvents } from "./dueEvents";
 import { reconcileEventList } from "./eventCleanup";
 import { getEventKinds, isEventVisitDue } from "./eventKinds";
 import { forgetEventGone, isEventGone } from "./eventRegistry";
-
-/** The ids of the events due for a visit. */
-export interface DueEvents {
-    eventIDs: string[];
-    /** The Boss Bang on the home page; it has a block of its own (features/bossBang). */
-    bossBangEventIDs: string[];
-}
 
 const isDue = (eventId: string) => eventId !== '' && !isEventGone(eventId) && isEventVisitDue(eventId);
 
