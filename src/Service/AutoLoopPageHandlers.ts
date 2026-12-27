@@ -105,6 +105,10 @@ const showGirlMenuOnce = callItOnce(() => girlPage.showMenu(
     (labelId) => getTextForUI(labelId, "tooltip"),
     scriptPopup));
 
+// Same lifetime: the scroll hint of the team list follows the clicks by itself.
+const showScrollHintOnce = callItOnce(() => team.showScrollHint(
+    (labelId) => getTextForUI(labelId, "elementText")));
+
 /** Runs on every tick: draws what is missing and hides what has been claimed since. */
 function drawPathOfAttractionPage(): void {
     if (getStoredValue(HHStoredVarPrefixKey+SK.AllMaskRewards) === "true")
@@ -364,7 +368,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             updateHaremSize();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDBattleTeams"):
-            TeamModule.moduleTeamList();
+            showScrollHintOnce();
             gear.onPage();
             haremList.showExportButton(
                 (labelId) => getTextForUI(labelId, "elementText"),

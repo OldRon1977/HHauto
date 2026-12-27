@@ -1,26 +1,23 @@
-// TeamModule.ts -- The edit-team page, and the skill scroll hint on the
-// team list.
+// TeamModule.ts -- The edit-team page.
 //
 // Puts the "Team optimization" button on the edit-team page and hands the
 // popup behind it (TeamSelectionPopup) its actions: read the hexagons and
 // the saved team, save a team in place, Unequip All, Prepare for Calculation
 // (gear off and skills reset for every girl), Level-up team (grades
-// and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear,
-// Possibly best gear and Level-up gear (features/gear). The team list
-// (teams.html) gets only the scroll hint; the popup does all of the rest.
-// What the two pages are read for and the team requests are in
-// game/teamPage.ts.
+// and levels), Stuff Team (skill scrolls, features/team), and the Team gear
+// block: Best gear, Possibly best gear and Level-up gear (features/gear).
+// What the page is read for and the team requests are in game/teamPage.ts.
 //
 // Used by: AutoLoopPageHandlers.ts (team building on the fight pages)
 //
 import { ConfigHelper } from "../game/ConfigHelper";
-import { HeroHelper, getHero } from "../game/HeroHelper";
-import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
+import { HeroHelper } from "../game/HeroHelper";
+import { hhButton } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
 import {
     findAvailableGirl, readAvailableGirls, readEditTeamGirlIds, readFirstTeamGirlId, readSavedTeamIds,
-    readSelectedGirls, saveTeam, unequipAllGirls,
+    saveTeam, unequipAllGirls,
 } from "../game/teamPage";
 import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
@@ -28,6 +25,7 @@ import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationSe
 import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme';
 import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { gear } from '../features/gear/feature';
+import { team } from '../features/team/feature';
 import { startWorkPause, workPauseControl } from '../Service/WorkPause';
 import { readOtherGirlsWithGear, readTeamGirlsWithGear } from '../mechanics/teamGearGirls';
 import type { TeamGearMode } from '../mechanics/teamGearPlan';
@@ -42,44 +40,15 @@ import { TK } from "../config/StorageKeys";
 import { KKTeamGirl } from "../game/types/KKTeamGirl";
 import { TeamData } from "../mechanics/TeamData";
 import {
-    markToolAction, stuffTeamSettings, toolAction, toolMode, toolMoneyAtStart, toolPaysLastGrade, toolTeam,
+    markToolAction, toolAction, toolMode, toolMoneyAtStart, toolPaysLastGrade, toolTeam,
     type ToolAction,
 } from "../mechanics/haremToolRun";
 
 const AFFECTION: ToolAction = "affection";
 const LEVEL_UP: ToolAction = "levelup";
-const SKILLS: ToolAction = "skills";
 
 /** The level every girl can reach, whatever the hero's level. */
 const GIRL_MAX_LEVEL = 750;
-
-/** Scrolls for all skills of a girl, the main girl's fifth tier included, by rarity and number of grades. */
-const SCROLLS_UP_TO_TIER_5: Record<string, number> = {
-    'mythic_6': 31,
-    'legendary_5': 27,
-    'legendary_3': 19,
-    'epic_5': 25,
-    'epic_3': 18,
-    'rare_5': 21,
-    'rare_3': 16,
-    'common_5': 19,
-    'common_3': 15,
-    'common_1': 9,
-};
-
-/** The same for the other girls, who go up to the fourth tier. */
-const SCROLLS_UP_TO_TIER_4: Record<string, number> = {
-    'mythic_6': 26,
-    'legendary_5': 23,
-    'legendary_3': 19,
-    'epic_5': 22,
-    'epic_3': 18,
-    'rare_5': 19,
-    'rare_3': 16,
-    'common_5': 18,
-    'common_3': 15,
-    'common_1': 9,
-};
 
 export class TeamModule {
 
@@ -109,21 +78,6 @@ export class TeamModule {
         $("#hhTeamSelectionOpen").on("click", () => TeamModule.openTeamSelection());
     }
 
-    private static teamListBound = false;
-
-    /**
-     * Team list (teams.html): the skill scroll hint for the selected team,
-     * redrawn when another team is picked. Once per page load -- the page
-     * handler runs on every loop tick.
-     */
-    static moduleTeamList()
-    {
-        if (TeamModule.teamListBound) return;
-        TeamModule.teamListBound = true;
-        $('.team-slot-container').on('click', TeamModule.manageSkillScrollTooltip);
-        TeamModule.manageSkillScrollTooltip();
-    }
-
     static unequipAllGirls(callback: (() => void) | null = null) {
         if (getPage() === ConfigHelper.getHHScriptVars("pagesIDEditTeam") || getPage() === ConfigHelper.getHHScriptVars("pagesIDBattleTeams")) {
             logHHAuto('Unequip from edit team');
@@ -144,67 +98,6 @@ export class TeamModule {
                 }
             });
         }
-    }
-
-    static manageSkillScrollTooltip() {
-        $('.hhScrollTooltip').remove();
-        setTimeout(() => {
-            const teamGirls = readSelectedGirls();
-            if (teamGirls.length == 7) {
-                TeamModule.createSkillScrollTooltip(teamGirls);
-            }
-        },100);
-    }
-
-    static createSkillScrollTooltip(teamGirls: KKTeamGirl[] = null as any, displayTooltip: boolean=true): TeamData {
-        const teamGirlWithoutMain = teamGirls.slice(1);
-        const heroCurrencies = getHero().currencies;
-        let scrollTooltipDetail = '';
-        const mainGirl = teamGirls[0];
-        const team = new TeamData();
-        team.team = teamGirls;
-
-        const neededMythicScrolls = TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'mythic', 6);
-        if (neededMythicScrolls > 0) {
-            team.scrolls_mythic = neededMythicScrolls;
-            scrollTooltipDetail += `<span class="scrolls_mythic_icn" style="width: 25px;height: 25px;"></span> Mythic: ${neededMythicScrolls}/${heroCurrencies.scrolls_mythic} <br/>`;
-        }
-        let neededLegendaryScrolls = TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'legendary', 5);
-        neededLegendaryScrolls += TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'legendary', 3);
-        if (neededLegendaryScrolls > 0) {
-            team.scrolls_legendary = neededLegendaryScrolls;
-            scrollTooltipDetail += `<span class="scrolls_legendary_icn" style="width: 25px;height: 25px;"></span> Legendary: ${neededLegendaryScrolls}/${heroCurrencies.scrolls_legendary} <br/>`;
-        }
-        let neededEpicScrolls = TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'epic', 5);
-        neededEpicScrolls += TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'epic', 3);
-        if (neededEpicScrolls > 0) {
-            team.scrolls_epic = neededEpicScrolls;
-            scrollTooltipDetail += `<span class="scrolls_epic_icn" style="width: 25px;height: 25px;"></span> Epic: ${neededEpicScrolls}/${heroCurrencies.scrolls_epic} <br/>`;
-        }
-        let neededRareScrolls = TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'rare', 5);
-        neededRareScrolls += TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'rare', 3);
-        if (neededRareScrolls > 0) {
-            team.scrolls_rare = neededRareScrolls;
-            scrollTooltipDetail += `<span class="scrolls_rare_icn" style="width: 25px;height: 25px;"></span> Rare: ${neededRareScrolls}/${heroCurrencies.scrolls_rare} <br/>`;
-        }
-        let neededCommonScrolls = TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'common', 5);
-        neededCommonScrolls += TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'common', 3);
-        neededCommonScrolls += TeamModule.getSkillNeededScrolls(mainGirl, teamGirlWithoutMain, 'common', 1);
-        if (neededCommonScrolls > 0) {
-            team.scrolls_common = neededCommonScrolls;
-            scrollTooltipDetail += `<span class="scrolls_common_icn" style="width: 25px;height: 25px;"></span> Common: ${neededCommonScrolls}/${heroCurrencies.scrolls_common} <br/>`;
-        }
-        logHHAuto(`Needed ${neededMythicScrolls} mythic scrolls, ${neededLegendaryScrolls} legendary scrolls, ${neededEpicScrolls} epic scrolls, ${neededRareScrolls} rare scrolls and ${neededCommonScrolls} common scrolls for the current team`);
-
-
-        const scrollTooltip = $('<div class="hhScrollTooltip"><span class="scrolls_common_icn" style="width: 25px;height: 25px;"></span></div>');
-        scrollTooltip.css('position', 'absolute').css('top', '110px').css('right', '30px');
-        scrollTooltip.attr('tooltip', `<div style="max-width: 290px;">${getTextForUI("skillPointTooltipTitle", "elementText") }<br />
-                            ${scrollTooltipDetail}<br />${getTextForUI("skillPointTooltipDescription", "elementText") }</div>`);
-
-        
-        if (displayTooltip) $('.team-right-part-container').append(scrollTooltip);
-        return team;
     }
 
     /**
@@ -287,89 +180,6 @@ export class TeamModule {
         safeReload(randomInterval(1500, 2500));
     }
 
-    static buildStuffTeamSelectPopUp() {
-        const teamGirls = readSelectedGirls();
-        if (teamGirls.length == 0) {
-            return;
-        }
-        const team = TeamModule.createSkillScrollTooltip(teamGirls, false);
-        team.girlIds = teamGirls.map(girl => girl.id_girl);
-        const heroCurrencies = getHero().currencies;
-
-        const displayScrollSwitch = function(rarity:string){
-            const showToggle = (team as any)['scrolls_' + rarity.toLowerCase()] > (heroCurrencies as any)['scrolls_' + rarity.toLowerCase()];
-            return `<span><span class="scrolls_${rarity.toLowerCase()}_icn" style="width: 25px;height: 25px;" title="${rarity} bulbs"></span>${rarity} bulbs:</span> 
-            <div ${showToggle ? '' : 'style="display:none;"'}> ${hhMenuSwitch('stuffTeamReset' + rarity + 'Girls')} </div>
-            <div ${!showToggle ? '' : 'style="display:none;"'}>${getTextForUI("enoughBulbsOwned", "elementText")}</div>
-            <span>Needed: ${(team as any)['scrolls_' + rarity.toLowerCase()]}/Owned: ${(heroCurrencies as any)['scrolls_'+rarity.toLowerCase()]} <span><br/>`;
-        };
-
-        const estimatedCost = 5 * ((team.scrolls_mythic || 0) + (team.scrolls_legendary || 0) + (team.scrolls_epic || 0) + (team.scrolls_rare || 0) + (team.scrolls_common || 0));
-
-        const stuffTeamMenu = `<div style="padding:5px; display:flex;flex-direction:column;font-size:15px; max-width:550px" class="HHAutoScriptMenu">
-            <div class="rowLine">
-                <p>${getTextForUI("StuffTeam", "tooltip")}</p>
-            </div>
-            <div class="rowLine">
-                ${getTextForUI("stuffTeaEstimatedCost", "elementText")}<span class="hudSC_mix_icn"></span>${Math.round(estimatedCost)}M
-            </div>
-            <hr style="border: 1px solid #ffa23e; width:100%"/>
-            <div class="rowLine" ${team.scrolls_mythic > 0    ? '' : 'style="display:none;"' }>${displayScrollSwitch('Mythic')}</div>
-            <div class="rowLine" ${team.scrolls_legendary > 0 ? '' : 'style="display:none;"' }>${displayScrollSwitch('Legendary')}</div>
-            <div class="rowLine" ${team.scrolls_epic > 0      ? '' : 'style="display:none;"' }>${displayScrollSwitch('Epic')}</div>
-            <div class="rowLine" ${team.scrolls_rare > 0      ? '' : 'style="display:none;"' }>${displayScrollSwitch('Rare')}</div>
-            <div class="rowLine" ${team.scrolls_common > 0    ? '' : 'style="display:none;"' }>${displayScrollSwitch('Common')}</div>
-            <hr/>
-            <div class="rowLine">
-                <span class="hudSC_mix_icn"></span>
-                <div style="padding:10px;" class="tooltipHH">
-                    <span class="tooltipHHtext">${getTextForUI("StuffTeamMoney", "tooltip")}</span>
-                    <label for"moneyToKeep">${getTextForUI("StuffTeamMoney", "elementText")}</label>
-                    <input id="moneyToKeep" class="maxMoneyInputField" style="width:150px;height:20px" required pattern="[0-9 ]+" type="text" value="500000000">
-                </div>
-            </div>
-            <hr style="border: 1px solid #ffa23e; width:100%"/>
-            <div class="rowLine">
-                <div style="padding:10px;width:50%" class="tooltipHH">
-                    <span class="tooltipHHtext">${getTextForUI("Launch", "tooltip")}</span>
-                    <label class="myButton" id="stuffTeamSubmit" style="font-size:15px; width:100%;text-align:center">${getTextForUI("Launch", "elementText")}</label>
-                </div>
-            </div>
-            <p style="color: red;" id="stuffTeamError"></p>
-        </div>`;
-        fillHHPopUp("stuffTeamMenu", getTextForUI("StuffTeam", "elementText"), stuffTeamMenu);
-
-        // Skills only. The gear moved to the Team gear block of the team
-        // selection popup (features/gear), which plans the whole
-        // team at once instead of girl by girl on the girl page.
-        $("#stuffTeamSubmit").on("click", function() {
-            logHHAuto('Stuff from edit team');
-            const teamSettings = {
-                moneyToKeep: (<HTMLInputElement>document.getElementById("moneyToKeep")).value,
-                resetMythicGirls: (<HTMLInputElement>document.getElementById("stuffTeamResetMythicGirls")).checked,
-                resetLegendaryGirls: (<HTMLInputElement>document.getElementById("stuffTeamResetLegendaryGirls")).checked,
-                resetEpicGirls: (<HTMLInputElement>document.getElementById("stuffTeamResetEpicGirls")).checked,
-                resetRareGirls: (<HTMLInputElement>document.getElementById("stuffTeamResetRareGirls")).checked,
-                resetCommonGirls: (<HTMLInputElement>document.getElementById("stuffTeamResetCommonGirls")).checked,
-            };
-            logHHAuto('Team settings: ' + JSON.stringify(teamSettings));
-            
-            toolTeam.write(team);
-            toolAction.write(SKILLS);
-            toolMode.write('team');
-            stuffTeamSettings.write(teamSettings);
-            markToolAction();
-            startWorkPause('team');
-
-            if(teamSettings.resetCommonGirls || teamSettings.resetRareGirls || teamSettings.resetEpicGirls || teamSettings.resetLegendaryGirls || teamSettings.resetMythicGirls) {
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDWaifu"));
-            } else {
-                logHHAuto('No skill to reset, going to harem.');
-                gotoPage(ConfigHelper.getHHScriptVars("pagesIDHarem"));
-            }
-        });
-    }
-
     /**
      * Level-up team: every hexagon girl that is not fully developed gets all
      * her grades and then all her levels, girl by girl, with the game's own
@@ -415,26 +225,6 @@ export class TeamModule {
         return true;
     }
 
-    static getSkillNeededScrolls(mainGirl: KKTeamGirl, teamGirls: KKTeamGirl[], rarity: string, nbGrades: number): number {
-        const girls = teamGirls.filter(girl => girl.girl && girl.girl.rarity === rarity && girl.girl.nb_grades == nbGrades);
-        if (girls.length > 0) logHHAuto(`Found ${girls.length} ${rarity} girls with ${nbGrades} grades in the team.`);
-        let usedScrolls = 0;
-        for (const girl of girls) {
-            const skills: any[] = Object.values(girl.skill_tiers_info);
-            usedScrolls += Number(skills.reduce((accumulator, skill) => accumulator + (skill.skill_points_used || 0), 0));
-        }
-        let fullNeededScrolls = girls.length * SCROLLS_UP_TO_TIER_4[rarity + '_' + nbGrades];
-
-        if (mainGirl.girl.rarity === rarity && mainGirl.girl.nb_grades == nbGrades) {
-            fullNeededScrolls += SCROLLS_UP_TO_TIER_5[rarity + '_' + nbGrades];
-            const skills: any[] = Object.values(mainGirl.skill_tiers_info);
-            usedScrolls += Number(skills.reduce((accumulator, skill) => accumulator + (skill.skill_points_used || 0), 0));
-        }
-
-        if (girls.length > 0) logHHAuto(`Total skill points used by ${rarity}_${nbGrades} girls in the team: ${usedScrolls}/${fullNeededScrolls}`);
-        return Math.max(0, fullNeededScrolls - usedScrolls);
-    }
-
     /**
      * The Team optimization popup (TeamSelectionPopup). A team it applies is
      * saved and the page reloaded, so the hexagons show the saved team, and
@@ -473,7 +263,12 @@ export class TeamModule {
             unequipAll: () => TeamModule.unequipAllGirls(),
             prepareCalc: () => TeamModule.buildPrepareCalcPopUp(),
             levelUpTeam: () => TeamModule.levelUpTeam(),
-            stuffTeam: () => TeamModule.buildStuffTeamSelectPopUp(),
+            stuffTeam: () => team.openStuffTeam({
+                getText,
+                getTooltip: (labelId) => getTextForUI(labelId, 'tooltip'),
+                popup: { open: fillHHPopUp },
+                workPause: workPauseControl,
+            }),
             bestGear: () => previewGear('best'),
             possibleGear: () => previewGear('possible'),
             levelUpGear: () => gear.previewGirlUpgrade(

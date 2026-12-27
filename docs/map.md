@@ -484,9 +484,9 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 
 ## team
 
-Keeps the blessings of the week, which the team selection weighs.
+Keeps the blessings of the week, which the team selection weighs, and gives a team the skills it needs.
 
-Files: `act.ts`, `baseStats.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `definitions.ts`, `effectivePower.ts`, `feature.ts`, `gearTieBreak.ts`, `girlRating.ts`, `leagueScore.ts`, `skillModel.ts`, `state.ts`, `teamCandidates.ts`, `teamGirl.ts`, `teamModel.ts`, `teamSwaps.ts`, `traits.ts`
+Files: `act.ts`, `baseStats.ts`, `blessingForecast.ts`, `blessingText.ts`, `blessings.ts`, `definitions.ts`, `effectivePower.ts`, `feature.ts`, `gearTieBreak.ts`, `girlRating.ts`, `leagueScore.ts`, `scrollHint.ts`, `skillModel.ts`, `skillScrolls.ts`, `state.ts`, `stuffTeam.ts`, `teamCandidates.ts`, `teamGirl.ts`, `teamModel.ts`, `teamSwaps.ts`, `traits.ts`
 
 | Stored value | Kind |
 | --- | --- |

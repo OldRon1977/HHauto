@@ -6,7 +6,7 @@
 // girl_equipment_unequip_all.
 //
 // Used by: Module/TeamModule.ts, mechanics/teamGearGirls.ts,
-//   features/team/teamGirl.ts (AvailableGirl)
+//   features/team (scrollHint.ts, stuffTeam.ts, teamGirl.ts)
 
 import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from './ajax';
@@ -133,6 +133,21 @@ function readGirlsFromEditTeamHexagons(): KKTeamGirl[] {
     }
     logHHAuto('Edit team selection: ' + girls.map(girl => girl.girl.name).join(', '));
     return girls;
+}
+
+/** `onPick` runs whenever the player clicks a team of the list. */
+export function onTeamPicked(onPick: () => void): void {
+    $('.team-slot-container').on('click', onPick);
+}
+
+/** Puts an element of the script next to the selected team of the list. */
+export function addToTeamPanel(element: JQuery<HTMLElement>): void {
+    $('.team-right-part-container').append(element);
+}
+
+/** Takes the script's scroll hint off the page. */
+export function removeScrollHint(): void {
+    $('.hhScrollTooltip').remove();
 }
 
 /** Girl ids of the saved team, as loaded with the page. */

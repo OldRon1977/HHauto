@@ -23,6 +23,9 @@ teams built from them. The popup that ranks them is in
 | `teamSwaps.ts` | element mixes, single swaps, the swap search and the pairing of replaced girls |
 | `leagueScore.ts` | the score of a team against the open league opponents |
 | `gearTieBreak.ts` | among equally scored teams, the one Best gear gives the most resonance |
+| `skillScrolls.ts` | the scrolls a team still needs for its skills |
+| `scrollHint.ts` | the hint with them on the team list |
+| `stuffTeam.ts` | the popup "Stuff Team" and the start of its run |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
@@ -53,6 +56,13 @@ takes the gear off every girl.
 - Every candidate is scored with the skills Stuff Team gives her, or with the
   points she holds if those are more. The measurements behind the formulas are
   in the header of `skillModel.ts`.
+- The scrolls a team needs are those for five tiers of the leader and four of
+  everybody else, less the points spent. Points a girl holds beyond that lower
+  what girls of the same rarity and number of grades need.
+- The scroll hint appears for a full team only, "Stuff Team" works on any.
+- "Stuff Team" stores team and choice and opens the waifu page when girls are to
+  be reset for more scrolls, the harem page otherwise; `features/haremList` and
+  `features/girlPage` go on from there.
 - The definitions of a girl never change and do not expire.
 - A definition stored as `null` means not found; it is not searched for again.
 - A girl with gear and no definition stays as she is in the calculation.

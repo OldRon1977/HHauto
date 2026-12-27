@@ -1,7 +1,8 @@
 // switchRow.ts -- the HTML of a switch with its label and hint, as the settings
 // menu and the script's popups show it.
 //
-// Used by: Helper/menu/MenuWidgets.ts, features/pachinko/orbPopup.ts
+// Used by: Helper/menu/MenuWidgets.ts, features/pachinko/orbPopup.ts,
+//   features/team/stuffTeam.ts
 
 export interface SwitchRowOptions {
     /** The id of the row itself. */
