@@ -4,7 +4,7 @@
 // answers of the calls the game makes itself.
 //
 // Used by: every module that sends an action to the game;
-//          mechanics/gameAnswers.ts and Spreadsheet for listening.
+//          mechanics/gameAnswers.ts and blessingsPopup.ts for listening.
 
 export function getHHAjax() {
     return unsafeWindow.shared?.general?.hh_ajax;

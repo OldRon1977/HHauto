@@ -20,7 +20,7 @@ import { getStoredValue } from "../core/storage/storage";
 import { ads } from "../features/ads/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { labyrinth } from "../features/labyrinth/feature";
-import { Spreadsheet } from '../Module/Spreadsheet';
+import { blessingSheet } from "../features/blessingSheet/feature";
 import { team } from "../features/team/feature";
 import { captureOpponentSnapshot } from "../mechanics/leagueOpponents";
 import { isBoosterStatusNeeded } from "../app/boosterStatus";
@@ -322,8 +322,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 completedEventsMarked = true;
                 setTimeout(() => eventMarks.addMarks((labelId) => getTextForUI(labelId, "tooltip")), 500);
             }
-            Spreadsheet.run = callItOnce(Spreadsheet.run);
-            Spreadsheet.run();
+            blessingSheet.onPage((labelId) => getTextForUI(labelId, "elementText"));
             team.onHomePage();
             dailyGoals.addMarks();
 

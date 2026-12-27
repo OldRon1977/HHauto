@@ -13,6 +13,14 @@ Files: `act.ts`, `feature.ts`, `state.ts`, `ui.ts`
 | `Setting_showAdsBack` | setting |
 | `Setting_autoAdsClick` | setting |
 
+## blessingSheet
+
+Adds a link to the community's blessing spreadsheet to the blessings popup of the home page.
+
+Files: `feature.ts`, `ui.ts`
+
+Stored values: none
+
 ## boosters
 
 Equips owned boosters into the empty slots.
