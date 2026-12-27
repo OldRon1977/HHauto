@@ -27,7 +27,7 @@ import { getPage } from "../game/PageHelper";
 import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
 import { contest } from "../features/contest/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";

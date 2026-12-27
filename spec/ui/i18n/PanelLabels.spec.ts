@@ -21,7 +21,7 @@ import { join } from 'path';
  * apart by reading both files: it does not care what the labels say, only
  * that no key is shared.
  */
-const SRC = join(__dirname, '..', '..', 'src');
+const SRC = join(__dirname, '..', '..', '..', 'src');
 
 function read(...parts: string[]): string {
     return readFileSync(join(SRC, ...parts), 'utf-8');

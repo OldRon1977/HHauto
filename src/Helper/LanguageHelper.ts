@@ -1,70 +1,14 @@
 // LanguageHelper.ts
 //
-// Handles UI text localization for the HHAuto menu and tooltips.
-// Resolves translated strings from the i18n dictionaries, in the language
-// game/language.ts reads from the page.
+// The translation popup (manageTranslationPopUp): players translate the texts
+// of the script on the game page and save them as a text file to send in.
 //
-// Fallback strategy: If a translation is missing or outdated (version
-// older than the English entry), English text is used. This ensures
-// new menu items are always visible before translators catch up.
-//
-// Also provides a translation popup (manageTranslationPopUp) that lets
-// community members contribute translations directly from the game UI,
-// exporting them as a downloadable text file.
-//
-// Used by: Nearly every Helper and Module that renders UI text.
+// Used by: StartService.ts
 import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../Utils/HHPopup";
-import { logHHAuto } from "../core/log/log";
 import { getLanguageCode } from "../game/language";
-import { HHAuto_ToolTips } from "../i18n/empty";
-// Side-effect imports populate HHAuto_ToolTips with translations.
-// The loading order below is what fills the table; keep it.
-import "../i18n/empty";
-import "../i18n/en";
-import "../i18n/fr";
-import "../i18n/de";
-import "../i18n/es";
-
-/**
- * Compares two version strings numerically.
- *
- * @returns `0` equal, `1` a is greater than b, `-1` b is greater than a
- */
-function cmpVersions(a: string, b: string)
-{
-    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }) ;
-}
-
-export function getTextForUI(id: string, type: string)
-{
-    const HHAuto_Lang = getLanguageCode();
-    let defaultLanguageText = null;
-    let defaultLanguageVersion = "0";
-
-    if (HHAuto_ToolTips['en'] !== undefined && HHAuto_ToolTips['en'][id] !== undefined && HHAuto_ToolTips['en'][id][type] !== undefined)
-    {
-        defaultLanguageText = HHAuto_ToolTips['en'][id][type];
-        defaultLanguageVersion = HHAuto_ToolTips['en'][id].version;
-    }
-
-    if (HHAuto_ToolTips[HHAuto_Lang] !== undefined && HHAuto_ToolTips[HHAuto_Lang][id] !== undefined && HHAuto_ToolTips[HHAuto_Lang][id][type] !== undefined && cmpVersions(HHAuto_ToolTips[HHAuto_Lang][id].version , defaultLanguageVersion) >= 0)
-    {
-        return HHAuto_ToolTips[HHAuto_Lang][id][type];
-    }
-    else
-    {
-        if (defaultLanguageText !== null)
-        {
-            return defaultLanguageText;
-        }
-        else
-        {
-            logHHAuto("not found text for "+HHAuto_Lang+"/"+id+"/"+type);
-            return HHAuto_Lang+"/"+id+"/"+type+" not found.";
-        }
-    }
-}
+import { HHAuto_ToolTips } from "../ui/i18n/empty";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 
 export function manageTranslationPopUp()
 {

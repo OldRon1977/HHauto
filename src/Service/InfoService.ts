@@ -17,7 +17,7 @@
 // Used by: StartService (creates the panel), AutoLoop (refreshes it)
 import type { GetText, TimerRow } from "../core/feature/defineFeature";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from "../game/PageHelper";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";

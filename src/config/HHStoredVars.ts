@@ -7,7 +7,7 @@
 // imports no Module or Service types, so game data and module objects are only
 // checked for being a list or an object.
 // spec/config/stateRegistry.spec.ts holds every entry in place.
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.

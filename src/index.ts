@@ -19,7 +19,7 @@ import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { setSetDefaultsRef } from "./Helper/StorageHelper";
 import { setMenuPorts } from "./Helper/menu/MenuPorts";
 import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
-import { getTextForUI } from "./Helper/LanguageHelper";
+import { getTextForUI } from "./ui/i18n/getTextForUI";
 import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
 import { TK } from "./config/StorageKeys";

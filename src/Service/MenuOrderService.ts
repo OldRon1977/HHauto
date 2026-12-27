@@ -20,7 +20,7 @@ import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { setStoredValue, deleteStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { logHHAuto } from "../core/log/log";
 import { isDefaultMenuOrder, resolveMenuOrder } from "../Helper/menu/MenuOrder";
 import { applyMenuOrder, menuAreaIds, visibleMenuAreas } from "../Helper/menu/MenuTabs";

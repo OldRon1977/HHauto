@@ -41,7 +41,7 @@ import { pathOfGlory } from "../features/pathOfGlory/feature";
 import { bossBang } from "../features/bossBang/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { readEnergy } from "../game/HeroHelper";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getStoredValue } from "../core/storage/storage";
 import { checkTimer } from "../core/timers/timers";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";

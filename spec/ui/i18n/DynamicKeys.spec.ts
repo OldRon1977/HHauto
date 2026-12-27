@@ -1,8 +1,8 @@
-import { HHAuto_ToolTips } from '../../src/i18n/empty';
-import '../../src/i18n/en';
-import '../../src/i18n/de';
-import '../../src/i18n/fr';
-import '../../src/i18n/es';
+import { HHAuto_ToolTips } from '../../../src/ui/i18n/empty';
+import '../../../src/ui/i18n/en';
+import '../../../src/ui/i18n/de';
+import '../../../src/ui/i18n/fr';
+import '../../../src/ui/i18n/es';
 
 /**
  * Keys the code never spells out in one piece: it builds them at runtime by

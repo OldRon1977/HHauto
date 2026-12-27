@@ -14,7 +14,7 @@ function loadPage(currentPage: string) {
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     // The page of the teams has a button of the team tools, which asks the menu for its text.
     const { MenuPorts } = require("../../../src/Helper/menu/MenuPorts") as typeof import("../../../src/Helper/menu/MenuPorts");
-    const { getTextForUI } = require("../../../src/Helper/LanguageHelper") as typeof import("../../../src/Helper/LanguageHelper");
+    const { getTextForUI } = require("../../../src/ui/i18n/getTextForUI") as typeof import("../../../src/ui/i18n/getTextForUI");
     MenuPorts.getTextForUI = getTextForUI;
     const context: AutoLoopContext = {
         busy: false,

@@ -24,7 +24,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 // Import from the leaf module directly (not the HHMenuHelper facade) so this
 // helper does not join HHMenuHelper's import cycles (ARCH-001).
 import { getMenuValues } from "./menu/MenuSettings";
-import { getTextForUI } from "./LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 
 // setDefaults reference, injected from the boot path (src/index.ts) instead
 // of a static Helper -> Service/StartService import: that edge sat in 127 of

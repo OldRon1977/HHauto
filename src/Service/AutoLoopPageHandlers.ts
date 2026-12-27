@@ -15,7 +15,7 @@
 
 import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getStoredValue } from "../core/storage/storage";
 import { ads } from "../features/ads/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";

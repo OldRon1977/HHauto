@@ -1,5 +1,5 @@
 import { updateData } from '../../src/Service/InfoService';
-import { getTextForUI } from '../../src/Helper/LanguageHelper';
+import { getTextForUI } from '../../src/ui/i18n/getTextForUI';
 import { setTimer } from '../../src/core/timers/timers';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 import { SK } from '../../src/config/StorageKeys';

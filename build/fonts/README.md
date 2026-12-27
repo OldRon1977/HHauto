@@ -33,7 +33,7 @@ Redistributing an unmodified copy is what the licence plainly allows, so the
 file is passed through untouched and keeps its own name.
 
 The `latin` slice (U+0000-00FF plus typographic punctuation) covers English,
-German, Spanish and French, which is every language in `src/i18n/`. The
+German, Spanish and French, which is every language in `src/ui/i18n/`. The
 `latin-ext`, `greek`, `cyrillic` and `vietnamese` slices are not shipped;
 anything outside the slice falls back to the system stack named in the CSS.
 

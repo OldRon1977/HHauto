@@ -35,7 +35,7 @@ function loadPage() {
     ({ handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers"));
     // index.ts connects these; the button of the team page needs its text.
     const { MenuPorts } = require("../../../src/Helper/menu/MenuPorts") as typeof import("../../../src/Helper/menu/MenuPorts");
-    const { getTextForUI } = require("../../../src/Helper/LanguageHelper") as typeof import("../../../src/Helper/LanguageHelper");
+    const { getTextForUI } = require("../../../src/ui/i18n/getTextForUI") as typeof import("../../../src/ui/i18n/getTextForUI");
     MenuPorts.getTextForUI = getTextForUI;
 }
 

@@ -26,7 +26,7 @@ function loadPage() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
     // The texts of the status row.
-    require("../../../src/i18n/en");
+    require("../../../src/ui/i18n/en");
     const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
     const { applySlotHold } = require("../../../src/Service/BlockPipeline") as typeof import("../../../src/Service/BlockPipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");

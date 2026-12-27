@@ -38,7 +38,7 @@
 import { nowMs } from "../core/clock";
 import type { WorkPauseControl } from "../core/feature/WorkPauseControl";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "../Helper/LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from "../game/PageHelper";
 import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { logHHAuto } from "../core/log/log";

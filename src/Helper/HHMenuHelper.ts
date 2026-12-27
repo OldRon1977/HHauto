@@ -31,7 +31,7 @@ import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { getTextForUI } from "./LanguageHelper";
+import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from '../game/PageHelper';
 import { getStoredValue } from "../core/storage/storage";
 import { getMenuValues, setMenuValues } from "./menu/MenuSettings";

@@ -47,7 +47,7 @@
 // font-src CSP on any game domain cannot break it. It is Google's `latin`
 // slice, unmodified -- IBM Plex carries the Reserved Font Name "Plex", so a
 // re-subset copy could not keep the name. That slice covers en/de/es/fr, i.e.
-// every language in src/i18n; anything outside it falls back to the stack
+// every language in src/ui/i18n; anything outside it falls back to the stack
 // below. See build/fonts/README.md and build/fonts/OFL.txt.
 //
 // One variable file serves both weights the menu uses (regular and bold), so
