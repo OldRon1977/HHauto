@@ -16,7 +16,7 @@
 // caller's to pass.
 //
 // Used by: autoLoopResume.ts, features/league, features/pachinko, features/quest,
-//   withAutoLoopHeld.ts, features/seasonTarget, WorkPause.ts, mechanics/equipBooster.ts;
+//   withAutoLoopHeld.ts, features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
 //   wired in index.ts
 
 let kick: () => void = () => {};

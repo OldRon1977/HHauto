@@ -334,11 +334,9 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 ### Pauses for the player
 
-The mouse pause declares its values in `src/core/scheduler/mousePause.ts`.
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `workPause` | `Temp_workPause` | `sessionStorage` | `Temp` | the player is working on a team or on the hero's gear: start, last sign of work, the zone (`team` or `gear`) and its page URL, and whether a finished run is on its way back (`WorkPause`) |
+The mouse pause declares its values in `src/core/scheduler/mousePause.ts`, the
+pause during the player's work on a team or on the hero's gear
+(`Temp_workPause`) in `src/app/workPause.ts`.
 
 ### Scheduler
 

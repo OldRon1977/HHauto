@@ -63,6 +63,11 @@ export function isOpenedByScript(): boolean {
     return lastPageCalled.read()?.page === getPage();
 }
 
+/** The address of the open page, with its query and without the domain. */
+export function readPageAddress(): string {
+    return window.location.pathname + window.location.search;
+}
+
 /** What a navigation leaves behind: the page id, the tab argument, the time. */
 export interface NavTarget { page: string; tab: string | null; at: number; }
 
@@ -287,7 +292,7 @@ export function safeReload(delay: number = -1): boolean {
     autoLoopEnabled.write(false);
     logHHAuto(`safeReload: scheduled in ${delay}ms`);
     scheduleAfterIdle(delay, 'safeReload', () => {
-        recordNavTarget(window.location.pathname + window.location.search);
+        recordNavTarget(readPageAddress());
         location.reload();
     });
     return true;

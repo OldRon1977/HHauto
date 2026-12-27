@@ -180,10 +180,6 @@ defineState({ key: TK.surveyLastHash, kind: "persistent", type: textType });
 // Feature Popup (What's New)
 defineState({ key: TK.featurePopupShown, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.featurePopupDismissCount, kind: "persistent", type: numberType, default: 0 });
-// The work pause of the team popup and the HH Gear menu (WorkPause.ts).
-// sessionStorage: it has to survive the reloads of Apply, Team gear and the
-// gear equip, and belongs to the tab the player works in.
-defineState({ key: TK.workPause, kind: "session", type: objectType });
 // User-defined order of the settings areas, written by the Menu Order popup.
 // "setting": user choice, survives "delete temp vars" and is exported.
 defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });

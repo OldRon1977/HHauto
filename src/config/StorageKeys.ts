@@ -163,8 +163,5 @@ export const TK = {
     featurePopupShown: "Temp_featurePopupShown",
     featurePopupDismissCount: "Temp_featurePopupDismissCount",
 
-    // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
-    workPause: "Temp_workPause",
-
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
 } as const;

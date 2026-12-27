@@ -33,8 +33,8 @@ stored theme is in `mechanics/teamTheme.ts`. The girls' equipment (inventory,
 equip and unequip requests) is in `game/girlArmor.ts`, who of the team gets
 which item in `mechanics/teamGearPlan.ts`, because the team selection plans
 with it too. The work pause comes from the
-caller as `WorkPauseControl`; `Service/WorkPause.ts` reads the two queues by
-their keys.
+caller as `WorkPauseControl`; `app/workPause.ts` reads the two queues
+from `state.ts`.
 
 - Items are ranked by tiers, not by a stat score: every stat model tried traded
   mythics for legendaries, which the strong players of the league do not do.

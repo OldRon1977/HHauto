@@ -1,11 +1,11 @@
-import { decideWorkPause, WorkPauseInput, WorkPauseState } from '../../src/Service/WorkPause.pure';
+import { decideWorkPause, WorkPauseInput, WorkPauseState } from '../../src/app/workPauseDecision';
 
 const IDLE = 15 * 60_000;
 const NOW = 1_000_000_000;
 
-function input(over: Partial<WorkPauseInput> = {}, state: Partial<WorkPauseState> | null = {}): WorkPauseInput {
+function input(over: Partial<WorkPauseInput> = {}, state: Partial<WorkPauseState> = {}): WorkPauseInput {
     return {
-        state: state === null ? null : { since: NOW - 60_000, lastActivity: NOW - 1_000, zone: 'team', ...state },
+        state: { since: NOW - 60_000, lastActivity: NOW - 1_000, zone: 'team', ...state },
         now: NOW,
         onZonePage: true,
         runActive: false,
@@ -15,10 +15,6 @@ function input(over: Partial<WorkPauseInput> = {}, state: Partial<WorkPauseState
 }
 
 describe('decideWorkPause', () => {
-    it('is no pause at all without a stored state', () => {
-        expect(decideWorkPause(input({}, null))).toEqual({ kind: 'none' });
-    });
-
     it('holds on a page of the zone -- the reloads of Apply, Team gear and the gear equip land there', () => {
         const d = decideWorkPause(input());
         expect(d.kind).toBe('hold');

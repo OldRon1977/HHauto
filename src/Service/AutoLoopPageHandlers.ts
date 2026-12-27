@@ -65,7 +65,7 @@ import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { workPauseControl } from "./WorkPause";
+import { workPauseControl } from "../app/workPause";
 
 // The league opponent snapshot is written once per page load; a reload starts this file anew.
 let opponentSnapshotTaken = false;

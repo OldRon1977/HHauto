@@ -54,7 +54,7 @@ export async function equipPlan({ changes }: GearPlan, getText: GetText, showSta
 
     // The game does not redraw the hero's stats after an equip; the
     // reload shows them, as Best gear does on the team page. The work
-    // pause holds on the market through it (WorkPause.ts).
+    // pause holds on the market through it (app/workPause.ts).
     showStatus(`${getText('HHGearDoneReload')} ${doneCount}`);
     logHHAuto(`Gear: finished, ${doneCount} slot(s) changed; reloading.`);
     isArmorTabWanted.write(true);

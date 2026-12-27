@@ -1,17 +1,14 @@
-// WorkPause.pure.ts -- Whether the player's work -- on a team or on the
+// workPauseDecision.ts -- Whether the player's work -- on a team or on the
 // hero's gear -- holds the pipeline: the decision, without storage, DOM or
 // clock.
 //
-// The impure half (WorkPause.ts) gathers the input every tick and acts on the
-// answer. Why the pause exists and why it is shaped this way is told there.
-//
-// Used by: WorkPause.ts
+// workPause.ts gathers the input every tick and acts on the answer. Why the
+// pause exists and why it is shaped this way is told there.
+
+import type { WorkZone } from "../core/feature/WorkPauseControl";
 
 /** How long the pause outlives the last sign of work. */
 export const WORK_PAUSE_IDLE_MS = 15 * 60_000;
-
-/** Where the work happens: the team pages, or the market for the hero's gear. */
-export type WorkZone = 'team' | 'gear';
 
 /** What the pause keeps in sessionStorage (Temp_workPause). */
 export interface WorkPauseState {
@@ -27,7 +24,7 @@ export interface WorkPauseState {
 }
 
 export interface WorkPauseInput {
-    state: WorkPauseState | null;
+    state: WorkPauseState;
     now: number;
     /** A page of the zone: edit-team or the team list, or the market. */
     onZonePage: boolean;
@@ -37,12 +34,11 @@ export interface WorkPauseInput {
 }
 
 export type WorkPauseDecision =
-    | { kind: 'none' }
     | { kind: 'hold'; remainingMs: number; goToZone: boolean; arrived: boolean }
     | { kind: 'end'; reason: 'idle' | 'left' };
 
 /**
- * Hold, end, or there is no pause at all.
+ * Hold or end.
  *
  * The idle limit comes first and applies to runs too: a run that stops
  * making progress -- a queue left behind by a closed tab, a step that
@@ -54,7 +50,6 @@ export type WorkPauseDecision =
  */
 export function decideWorkPause(input: WorkPauseInput): WorkPauseDecision {
     const { state, now, onZonePage, runActive, idleMs } = input;
-    if (state === null) return { kind: 'none' };
     const idle = Math.max(0, now - state.lastActivity);
     if (idle >= idleMs) return { kind: 'end', reason: 'idle' };
     const remainingMs = idleMs - idle;

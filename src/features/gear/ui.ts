@@ -106,7 +106,7 @@ function addButton(row: JQuery<HTMLElement>, getText: GetText, getTooltip: GetTe
         + `</div></div>`);
     // The gear work on the market is a sequence like the team's: preview,
     // Equip (a reload), Upgrade Gear over the upgrade pages. The pipeline
-    // waits from the first click (WorkPause.ts).
+    // waits from the first click (app/workPause.ts).
     findById(MENU_ID).on("click", () => {
         workPause.start("gear");
         openMenu(getText, getTooltip, popup);

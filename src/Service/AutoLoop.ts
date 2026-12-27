@@ -6,7 +6,7 @@
 // Each iteration:
 //   1. Checks if "burst" mode is active (master switch on, not in
 //      paranoia rest, menu not open), no user pause, no hold and no work
-//      pause (WorkPause.ts)
+//      pause (app/workPause.ts)
 //   2. If active, reads the events on the page and hands the tick to the
 //      block scheduler (the pipeline in app/pipeline.ts), which runs at
 //      most one block's step -- skipped while a POST is in flight. While a
@@ -46,7 +46,7 @@ import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { decideBurst } from './AutoLoop.pure';
 import { handlePageSpecific } from './AutoLoopPageHandlers';
 import { autoLoopHolder } from '../core/scheduler/autoLoopHold';
-import { workPauseHolds } from './WorkPause';
+import { workPauseHolds } from '../app/workPause';
 
 
 export function getBurst()
@@ -189,7 +189,7 @@ export async function autoLoop()
         logHHAuto("Automation held by " + heldBy + ".");
     }
     // The player is working on the team: a pause that outlives the reloads of
-    // that work (WorkPause.ts). Asked on every tick, acting or not, so its
+    // that work (app/workPause.ts). Asked on every tick, acting or not, so its
     // notice stays current and it can end itself.
     const workPaused = workPauseHolds(ctx.currentPage);
     if (burst && !userPaused && !heldBy && !workPaused)
