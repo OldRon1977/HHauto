@@ -29,14 +29,14 @@ import { buyListValidationMessage } from "../features/market/buyList";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
 import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
+import { isNewsDue, showNews } from "../ui/newsPopup";
+import { isSurveyDue, showSurvey } from "../ui/surveyPopup";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
 import { myfileLoad_onChange } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK } from "../config/StorageKeys";
 import { createPInfo, updateData } from "./InfoService";
-import { FeaturePopupService } from "./FeaturePopupService";
-import { SurveyService } from "./SurveyService";
 import { PipelineOrderService } from "./PipelineOrderService";
 import { MenuOrderService } from "./MenuOrderService";
 import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
@@ -253,20 +253,13 @@ function setUpScript(): void {
     if (!beginPage()) return;
 
     // Version-gated popups: show but don't block autoLoop
-    if (FeaturePopupService.shouldShowPopup()) {
-        FeaturePopupService.showPopup();
-    }
-
-    if (SurveyService.shouldShowSurvey()) {
-        SurveyService.showSurveyPopup();
-    }
+    if (isNewsDue()) showNews();
+    if (isSurveyDue()) showSurvey();
 
     scheduleFirstTick();
 
     // Manual survey button
-    $("#settingsSurvey").on("click", function() {
-        SurveyService.showSurveyPopup();
-    });
+    $("#settingsSurvey").on("click", showSurvey);
 
     // Settings-area order (menu reorder) button
     $("#menuOrder").on("click", function() {

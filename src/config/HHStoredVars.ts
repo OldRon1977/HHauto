@@ -81,7 +81,7 @@ import "../core/log/debugMode";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, numberType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -134,13 +134,6 @@ defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 // script triggers while automating, without leaking into another browser tab.
 defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
-// Survey
-defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });
-defineState({ key: TK.surveyDismissCount, kind: "persistent", type: numberType, default: 0 });
-defineState({ key: TK.surveyLastHash, kind: "persistent", type: textType });
-// Feature Popup (What's New)
-defineState({ key: TK.featurePopupShown, kind: "persistent", type: textType, default: "0" });
-defineState({ key: TK.featurePopupDismissCount, kind: "persistent", type: numberType, default: 0 });
 // User-defined order of the settings areas, written by the Menu Order popup.
 // "setting": user choice, survives "delete temp vars" and is exported.
 defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });

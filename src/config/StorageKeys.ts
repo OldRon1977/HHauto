@@ -114,14 +114,5 @@ export const TK = {
     sandalwoodMaxUsages: "Temp_sandalwoodMaxUsages",
     unknownPagesList: "Temp_unknownPagesList",
 
-    // Survey
-    surveyShown: "Temp_surveyShown",
-    surveyDismissCount: "Temp_surveyDismissCount",
-    surveyLastHash: "Temp_surveyLastHash",
-
-    // Feature Popup (What's New)
-    featurePopupShown: "Temp_featurePopupShown",
-    featurePopupDismissCount: "Temp_featurePopupDismissCount",
-
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
 } as const;

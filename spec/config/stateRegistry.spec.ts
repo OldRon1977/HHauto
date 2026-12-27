@@ -54,6 +54,8 @@ import "../../src/features/troll/state";
 import "../../src/game/HeroHelper";
 import "../../src/game/PageHelper";
 import "../../src/game/PageNavigationService";
+import "../../src/ui/newsPopup";
+import "../../src/ui/surveyPopup";
 import { setTimers } from "../../src/core/timers/timers";
 import { MockHelper } from "../testHelpers/MockHelpers";
 

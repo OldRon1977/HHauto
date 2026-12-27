@@ -270,20 +270,10 @@ The defaults the player saved (`Setting_saveDefaults`) are declared in
 | `sandalwoodMaxUsages` | `Temp_sandalwoodMaxUsages` | `sessionStorage` | `Temp` | Sandalwood max |
 | `unknownPagesList` | `Temp_unknownPagesList` | `sessionStorage` | `Temp` | unknown pages |
 
-### Survey
+### Popups of one version
 
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `surveyShown` | `Temp_surveyShown` | `localStorage` | `Temp` | the survey was shown |
-| `surveyDismissCount` | `Temp_surveyDismissCount` | `localStorage` | `Temp` | the survey dismissal count |
-| `surveyLastHash` | `Temp_surveyLastHash` | `localStorage` | `Temp` | the survey hash |
-
-### Feature Popup (What's New)
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `featurePopupShown` | `Temp_featurePopupShown` | `localStorage` | `Temp` | the feature popup was shown |
-| `featurePopupDismissCount` | `Temp_featurePopupDismissCount` | `localStorage` | `Temp` | the feature popup dismissal |
+The news popup declares its values in `src/ui/newsPopup.ts`, the settings survey
+in `src/ui/surveyPopup.ts`.
 
 ### Pauses for the player
 
@@ -354,9 +344,8 @@ search walks into:
    it. So remove the `HHStoredVars` entry first, then the constant.
 
 Two further dynamic consumers were checked and are harmless:
-`SurveyService.buildSettingsExport` iterates `Object.keys(SK)` but skips
-unregistered keys (`if (!varDef) continue`), and `debugDeleteAllVars` iterates
-the registry instead of SK/TK.
+`readSettingTexts` (`src/core/state/settingTexts.ts`, used by the settings
+survey) and `debugDeleteAllVars` iterate the registry instead of SK/TK.
 
 ## The log ring buffer (since 8.10.47)
 
