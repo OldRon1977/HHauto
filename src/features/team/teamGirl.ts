@@ -1,7 +1,7 @@
 // teamGirl.ts -- The girl as the team selection reads her.
 //
 // Depends on: game/types/FighterTypes.ts (ElementType)
-// Used by: girlRating.ts, skillModel.ts, TeamBuilderService.ts,
+// Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
 //   TeamSelectionService.ts, TeamGearTieBreakService.ts, TeamSelectionPopup.ts,
 //   TeamModule.ts
 

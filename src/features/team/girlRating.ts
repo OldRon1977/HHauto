@@ -1,4 +1,4 @@
-// girlRating.ts -- Pure scoring helpers for the Spec-driven team builder.
+// girlRating.ts -- Pure scoring helpers for the team builder.
 //
 // Public surface:
 //   - Scoring:  sumCaracs
@@ -11,7 +11,7 @@
 // leader priority, element coefficients -- are written out in the CHANGELOG.
 //
 // Depends on: teamGirl.ts (types)
-// Used by: skillModel.ts, TeamBuilderService.ts, TeamSelectionService.ts,
+// Used by: skillModel.ts, teamCandidates.ts, TeamSelectionService.ts,
 //   TeamGearTieBreakService.ts, TeamSelectionPopup.ts
 
 import type { ElementType } from "../../game/types/FighterTypes";

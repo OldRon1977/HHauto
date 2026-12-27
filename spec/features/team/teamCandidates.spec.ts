@@ -1,8 +1,8 @@
 // Spec-driven team builder tests.
 
-import { TeamBuilderService } from '../../src/Service/TeamBuilderService';
-import type { GirlData, RarityType } from '../../src/features/team/teamGirl';
-import type { ElementType } from '../../src/game/types/FighterTypes';
+import { buildTeamCandidates } from '../../../src/features/team/teamCandidates';
+import type { GirlData, RarityType } from '../../../src/features/team/teamGirl';
+import type { ElementType } from '../../../src/game/types/FighterTypes';
 
 let nextId = 1;
 
@@ -28,7 +28,7 @@ function girl(overrides: Partial<GirlData> & Record<string, any> = {}): GirlData
 beforeEach(() => { nextId = 1; });
 
 /** The first candidate: the stat-sum winner. */
-const strongest = (girls: GirlData[]): GirlData[] => TeamBuilderService.buildTeamCandidates(girls)[0];
+const strongest = (girls: GirlData[]): GirlData[] => buildTeamCandidates(girls)[0];
 const ids = (team: GirlData[]): number[] => team.map(g => g.id_girl);
 
 // Helper to attach a blessing percent list to a girl in a way that
@@ -41,10 +41,10 @@ function setBlessing(g: GirlData, percents: number[]): GirlData {
     return g;
 }
 
-describe('TeamBuilderService -- spec entry contract', () => {
+describe('teamCandidates -- entry contract', () => {
 
     it('returns no team when no eligible girls exist at all', () => {
-        expect(TeamBuilderService.buildTeamCandidates([girl({ rarity: 'epic' })])).toEqual([]);
+        expect(buildTeamCandidates([girl({ rarity: 'epic' })])).toEqual([]);
     });
 
     it('returns a 7-girl team when the eligible pool is large enough', () => {
@@ -58,7 +58,7 @@ describe('TeamBuilderService -- spec entry contract', () => {
     });
 });
 
-describe('TeamBuilderService -- spec step 4 emergency fallback (pool < 7)', () => {
+describe('teamCandidates -- emergency fallback (pool < 7)', () => {
 
     it('returns a team smaller than 7 sorted by caracs_sum desc when pool < 7', () => {
         const girls = [
@@ -69,7 +69,7 @@ describe('TeamBuilderService -- spec step 4 emergency fallback (pool < 7)', () =
         ];
         // The only candidate, sorted by caracs_sum desc:
         // 4 (9000) > 2 (8000) > 1 (7000) > 3 (6000)
-        expect(TeamBuilderService.buildTeamCandidates(girls).map(ids)).toEqual([[4, 2, 1, 3]]);
+        expect(buildTeamCandidates(girls).map(ids)).toEqual([[4, 2, 1, 3]]);
     });
 
     it('keeps the eligibility filter (no epic in fallback team)', () => {
@@ -81,7 +81,7 @@ describe('TeamBuilderService -- spec step 4 emergency fallback (pool < 7)', () =
     });
 });
 
-describe('TeamBuilderService -- spec step 3.1 (no blessings)', () => {
+describe('teamCandidates -- no blessings', () => {
 
     it('builds the cluster from the dominant trait sub-group', () => {
         // 7 girls in eyeColor=F00 cluster, all fire/darkness.
@@ -105,7 +105,7 @@ describe('TeamBuilderService -- spec step 3.1 (no blessings)', () => {
     });
 });
 
-describe('TeamBuilderService -- best of three candidate teams', () => {
+describe('teamCandidates -- best of three candidate teams', () => {
 
     // Helpers below mix Mythic and Legendary 5* so detectActiveBlessings
     // does not synthesise a rarity-as-blessing candidate (which fires
@@ -212,13 +212,13 @@ describe('TeamBuilderService -- best of three candidate teams', () => {
     });
 });
 
-describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
+describe('teamCandidates -- leader rule 7 keys', () => {
 
     function leaderOf(candidates: GirlData[]): GirlData {
         return strongest(candidates)[0];
     }
 
-    it('1: Mythic vor Legendary', () => {
+    it('1: Mythic before Legendary', () => {
         const team = [
             girl({ id_girl: 1, rarity: 'legendary', nb_grades: 5, element: 'light', hairColor: 'FFF' }),
             ...Array.from({ length: 7 }, (_, i) => girl({
@@ -231,17 +231,17 @@ describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
 
     it('2: Tier-5 Shield > Stun > Execute > Reflect', () => {
         // Build a flat eyeColor cluster but also include one stone-Shield mythic
-        // outside the cluster. Spec key 2 must beat key 3 (Element-Pair-Match).
+        // outside the cluster. Key 2 must beat key 3 (Element-Pair-Match).
         const shield = girl({ id_girl: 1, rarity: 'mythic', element: 'stone', zodiac: 'Bélier', carac3: 4000 });
         const eyeCluster = Array.from({ length: 8 }, (_, i) => girl({
             id_girl: 100 + i, rarity: 'mythic', element: 'darkness', eyeColor: 'F00', carac3: 5000,
         }));
         // The stone Shield must lead (Tier-5 priority 4 > Stun priority 3).
-        // Spec keys: 1 Mythic-Mythic tie, 2 Shield wins.
+        // Keys: 1 Mythic-Mythic tie, 2 Shield wins.
         expect(leaderOf([shield, ...eyeCluster]).element).toBe('stone');
     });
 
-    it('3: Element-Pair-Match zum Team-Cluster', () => {
+    it('3: element pair match to the team cluster', () => {
         // Two stone Shields (priority 4): one Bélier-zodiac (matches),
         // one Balance-zodiac. Both have the same caracs_sum. Trait-Match
         // (key 4) must decide; Bélier wins.
@@ -285,7 +285,7 @@ describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
         expect(team).toContain(2);
     });
 
-    it('5: blessed vor unblessed', () => {
+    it('5: blessed before unblessed', () => {
         // Two Mythic Stone Shield mythics with identical caracs_sum and
         // identical zodiac=Bélier. blessedOne carries a residual blessing
         // multiplier (>1), unblessedTie does not. Keys 1-4 tie, key 5
@@ -311,7 +311,7 @@ describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
         expect(leaderOf([blessedOne, unblessedTie, ...otherBlessed]).id_girl).toBe(1);
     });
 
-    it('6: caracs_sum absteigend', () => {
+    it('6: caracs_sum descending', () => {
         // Both Mythic Stone Shield, both Bélier, both unblessed -> caracs_sum decides.
         const stronger = girl({
             id_girl: 1, rarity: 'mythic', element: 'stone',
@@ -328,7 +328,7 @@ describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
         expect(leaderOf([stronger, weaker, ...filler]).id_girl).toBe(1);
     });
 
-    it('7: Element-Coeff hoeher zuerst (final tie-break)', () => {
+    it('7: higher element coefficient first (final tie-break)', () => {
         // Cluster forms around eyeColor=F00 (6 fire mythics). Stone and
         // Light are both out-of-pair (key 3 fail), both Shield (key 2
         // tie), both unblessed, same caracs. Key 7 (Element-Coeff)
@@ -349,11 +349,11 @@ describe('TeamBuilderService -- Leaderauswahl-Regel 7 keys', () => {
     });
 });
 
-describe('TeamBuilderService -- Pos-2-7-Regel sub-cluster ordering', () => {
+describe('teamCandidates -- positions 2-7 rule sub-cluster ordering', () => {
 
     it('builds the cluster around the largest sub-group in the cluster element pair', () => {
         // Pool: 5 stone-Bélier + 3 stone-Balance, all mythic.
-        // Cluster-Wahl-Regel: stone -> zodiac Tier-3 category, sub-group
+        // Cluster choice: stone -> zodiac Tier-3 category, sub-group
         // Bélier wins on size.
         const beliers = Array.from({ length: 5 }, (_, i) => girl({
             id_girl: 100 + i, rarity: 'mythic', element: 'stone',
@@ -375,7 +375,7 @@ describe('TeamBuilderService -- Pos-2-7-Regel sub-cluster ordering', () => {
     });
 });
 
-describe('TeamBuilderService -- leader from eligible pool', () => {
+describe('teamCandidates -- leader from eligible pool', () => {
 
     it('picks a Mythic Shield from outside the bless pool when the bless pool has none', () => {
         // Bless 2 (element nature +20%, hair=FF0 cluster) -- 6 strong
@@ -466,7 +466,7 @@ describe('TeamBuilderService -- leader from eligible pool', () => {
     });
 });
 
-describe('TeamBuilderService -- candidate list for the game-side ranking', () => {
+describe('teamCandidates -- candidate list for the game-side ranking', () => {
 
     // A pool where the strongest seven girls are spread over many elements,
     // so no stat-sum candidate ever stacks an element -- exactly the case
@@ -505,14 +505,14 @@ describe('TeamBuilderService -- candidate list for the game-side ranking', () =>
     });
 
     it('offers candidates that stack an element the stat-sum pick does not', () => {
-        const [first, ...others] = TeamBuilderService.buildTeamCandidates(spreadPool());
+        const [first, ...others] = buildTeamCandidates(spreadPool());
         // Precondition: the stat-sum winner really is unstacked.
         expect(largestStack(first)).toBe(1);
         expect(others.filter(team => largestStack(team) >= 3).length).toBeGreaterThan(0);
     });
 
     it('keeps every candidate a full team with the same leader rule', () => {
-        for (const team of TeamBuilderService.buildTeamCandidates(spreadPool())) {
+        for (const team of buildTeamCandidates(spreadPool())) {
             expect(new Set(ids(team)).size).toBe(7);
             expect(team).toHaveLength(7);
             expect(team[0].rarity).toBe('mythic');
@@ -520,7 +520,7 @@ describe('TeamBuilderService -- candidate list for the game-side ranking', () =>
     });
 
     it('never returns two candidates with the same roster', () => {
-        const list = TeamBuilderService.buildTeamCandidates(spreadPool());
+        const list = buildTeamCandidates(spreadPool());
         const keys = list.map(team => ids(team).sort((a, b) => a - b).join(','));
         expect(new Set(keys).size).toBe(keys.length);
     });
@@ -539,15 +539,15 @@ describe('TeamBuilderService -- candidate list for the game-side ranking', () =>
             })),
         ];
         // 40000 + 24000 = 64000, 8.6% below: kept.
-        expect(TeamBuilderService.buildTeamCandidates(pool(8000)).map(ids))
+        expect(buildTeamCandidates(pool(8000)).map(ids))
             .toEqual([[1, 2, 3, 4, 5, 6, 7], [1, 11, 12, 13, 2, 3, 4]]);
         // 40000 + 21000 = 61000, 12.9% below: dropped.
-        expect(TeamBuilderService.buildTeamCandidates(pool(7000)).map(ids))
+        expect(buildTeamCandidates(pool(7000)).map(ids))
             .toEqual([[1, 2, 3, 4, 5, 6, 7]]);
     });
 
     it('hands out at most eight candidates', () => {
         // Eight elements with a stack of three each, plus the stat-sum pick.
-        expect(TeamBuilderService.buildTeamCandidates(spreadPool())).toHaveLength(8);
+        expect(buildTeamCandidates(spreadPool())).toHaveLength(8);
     });
 });

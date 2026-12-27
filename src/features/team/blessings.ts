@@ -1,7 +1,7 @@
 // blessings.ts -- what the blessings of the week do to the girls, read from the
 // blessing fields on each girl.
 //
-// Used by: blessingForecast.ts, Service/TeamBuilderService.ts,
+// Used by: blessingForecast.ts, teamCandidates.ts,
 // baseStats.ts, Module/TeamSelectionPopup.ts
 //
 

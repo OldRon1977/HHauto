@@ -1,8 +1,8 @@
 # Team
 
 What the team selection knows about the girls: the blessings of the week, the
-names of their traits, their rating and their skill tiers. The team builder
-itself is in `Service/TeamBuilderService.ts`, its popup in
+names of their traits, their rating and their skill tiers, and the candidate
+teams built from them. The popup that ranks them is in
 `Module/TeamSelectionPopup.ts`.
 
 | File | Content |
@@ -17,6 +17,7 @@ itself is in `Service/TeamBuilderService.ts`, its popup in
 | `skillModel.ts` | the skill tiers the team calculation counts |
 | `baseStats.ts` | the girls without gear and skills, calculated from their definition |
 | `definitions.ts` | the definitions from storage and from the harem list |
+| `teamCandidates.ts` | the candidate teams, the strongest pick first |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
@@ -36,6 +37,11 @@ The requests themselves are in `game/girlBlessings.ts` (blessings) and
   (darkness, fire), hair colour (light, nature), zodiac (stone, psychic),
   position (water, sun).
 - The leader pick ranks the Tier-5 skills Shield > Stun > Execute > Reflect.
+- The first candidate is the one with the best leader skill among those within
+  2 % of the highest carac sum. At most 8 are handed out, none more than 10 %
+  below the first.
+- Candidates with three or four girls of one element are always built: the
+  league domination bonus needs three.
 - Every candidate is scored with the skills Stuff Team gives her, or with the
   points she holds if those are more. The measurements behind the formulas are
   in the header of `skillModel.ts`.

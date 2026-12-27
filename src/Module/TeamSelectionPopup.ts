@@ -75,10 +75,10 @@
 // The actions that live in TeamModule are handed in, so this file does not
 // import TeamModule (which opens it).
 //
-// Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
+// Depends on: TeamSelectionService.ts, TeamEvaluationService.ts,
 //   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, girlRating.ts,
-//   skillModel.ts, traits.ts), leagueOpponents.ts, TeamGearTieBreakService.ts, autoLoopHold.ts,
-//   WorkPause.ts
+//   skillModel.ts, teamCandidates.ts, traits.ts), leagueOpponents.ts,
+//   TeamGearTieBreakService.ts, autoLoopHold.ts, WorkPause.ts
 // Used by: TeamModule.ts
 
 import { getHHVars } from '../game/gameVars';
@@ -95,7 +95,7 @@ import { filterEligible, leaderPriority, sumCaracs } from '../features/team/girl
 import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoints, tier3Bonus, withTier2 } from '../features/team/skillModel';
 import type { GirlData } from '../features/team/teamGirl';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
-import { TeamBuilderService } from '../Service/TeamBuilderService';
+import { buildTeamCandidates } from '../features/team/teamCandidates';
 import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
@@ -463,7 +463,7 @@ export class TeamSelectionPopup {
 
     /** The builder's candidates plus single swaps around the stat-sum pick. */
     private static candidates(girls: GirlData[]): number[][] {
-        const built = TeamBuilderService.buildTeamCandidates(girls).map(team => team.map(g => g.id_girl));
+        const built = buildTeamCandidates(girls).map(team => team.map(g => g.id_girl));
         if (built.length === 0) return [];
         const base = built[0];
         const pool = filterEligible(girls);

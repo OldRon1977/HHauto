@@ -9,11 +9,11 @@
 //   - Winner: the highest stat sum among the candidates; within 2% of it the
 //     higher Tier-5 leader skill decides.
 
-import { TeamBuilderService } from '../../src/Service/TeamBuilderService';
-import { calculateBlessingMultiplier, detectActiveBlessings } from '../../src/features/team/blessings';
-import type { GirlData, RarityType } from '../../src/features/team/teamGirl';
-import type { ElementType } from '../../src/game/types/FighterTypes';
-import { BlessingRule, buildPool, PoolGirl } from '../testHelpers/GirlPool';
+import { buildTeamCandidates } from '../../../src/features/team/teamCandidates';
+import { calculateBlessingMultiplier, detectActiveBlessings } from '../../../src/features/team/blessings';
+import type { GirlData, RarityType } from '../../../src/features/team/teamGirl';
+import type { ElementType } from '../../../src/game/types/FighterTypes';
+import { BlessingRule, buildPool, PoolGirl } from '../../testHelpers/GirlPool';
 
 const BELIER = '\u2648\ufe0e B\u00e9lier';
 const TAUREAU = '\u2649\ufe0e Taureau';
@@ -30,7 +30,7 @@ function girl(
 }
 
 const names = (team: GirlData[]) => team.map(g => g.name);
-const build = (girls: GirlData[]) => TeamBuilderService.buildTeamCandidates(girls)[0];
+const build = (girls: GirlData[]) => buildTeamCandidates(girls)[0];
 
 // Trait-bless week: green hair +40%, red eyes +25%.
 //
