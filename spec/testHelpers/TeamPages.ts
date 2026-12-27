@@ -30,12 +30,15 @@ export interface TeamPageGirl {
     level?: number;
     /** The number of grades she has. */
     graded?: number;
+    /** Further fields of the page's entry. */
+    fields?: Record<string, unknown>;
 }
 
-const toPageGirl = ({ id, rarity, grades, spent = [], level = 1, graded = 0 }: TeamPageGirl) => ({
+const toPageGirl = ({ id, rarity, grades, spent = [], level = 1, graded = 0, fields = {} }: TeamPageGirl) => ({
     id_girl: id, name: `Girl_${id}`, class: 1, element: "fire", figure: 1, armor: [],
     rarity, nb_grades: grades, level, graded,
     skill_tiers_info: Object.fromEntries(spent.map((points, tier) => [tier + 1, { skill_points_used: points }])),
+    ...fields,
 });
 
 const tick = (currentPage: string) => handlePageSpecific({
@@ -43,14 +46,17 @@ const tick = (currentPage: string) => handlePageSpecific({
     eventIDs: [], bossBangEventIDs: [], currentPage,
 });
 
-/** The edit-team page with these girls in the hexagons, saved as they are, and the team popup open. */
-export function openTeamPopup(girls: TeamPageGirl[]): void {
+/**
+ * The edit-team page with these girls in the hexagons, saved as they are, and
+ * the team popup open. `others` are owned, but not in the hexagons.
+ */
+export function openTeamPopup(girls: TeamPageGirl[], others: TeamPageGirl[] = []): void {
     MockHelper.mockDomain("www.hentaiheroes.com", "edit-team.html", "battle_type=leagues");
     MockHelper.mockPage("edit-team", `<div id="contains_all"><section></section></div><div class="team-hexagon">${
         girls.map(({ id }, position) =>
             `<div class="team-member-container" data-team-member-position="${position}" data-girl-id="${id}"></div>`).join("")
     }</div>`);
-    game.availableGirls = girls.map(toPageGirl);
+    game.availableGirls = [...girls, ...others].map(toPageGirl);
     game.teamGirls = girls.map(({ id }) => ({ id_girl: id }));
     tickEditTeam();
     $("#hhTeamSelectionOpen").trigger("click");
