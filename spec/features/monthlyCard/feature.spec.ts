@@ -1,4 +1,4 @@
-import { HHAuto_inputPattern } from "../../../src/config/InputPattern";
+import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import { monthlyCard } from "../../../src/features/monthlyCard/feature";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
@@ -48,7 +48,7 @@ describe("monthlyCard.readInputPatterns", () => {
         MockHelper.mockGameGlobals({ heroLevel: 500, energies: DIAMOND });
 
         for (const input of Object.keys(monthlyCard.readInputPatterns())) {
-            expect(HHAuto_inputPattern).toHaveProperty(input);
+            expect(INPUT_PATTERNS).toHaveProperty(input);
         }
     });
 

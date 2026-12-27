@@ -1,14 +1,17 @@
-// Regex patterns used for input validation in the HHAuto settings menu.
-// Each pattern constrains what the user can enter in a specific settings field
-// (e.g., timers, thresholds, booster filters).
+// inputPatterns.ts -- what the text fields of the settings menu accept.
+//
+// It is in app/ because several fields take their pattern from the feature that
+// reads the value: written down twice, the field and the runtime drift apart.
 
 import { MYTHIC_LIST_PATTERN } from "../features/boosters/mythicList";
-import { BUY_LIST_PATTERN } from "../features/market/buyList";
+import { BUY_LIST_PATTERN, buyListValidationMessage } from "../features/market/buyList";
 import { SELL_MAX_ITEMS_PATTERN, SELL_NUMBER_PATTERN } from "../features/market/sellPresets";
+import { monthlyCard } from "../features/monthlyCard/feature";
+import type { FieldValidators } from "../ui/menu/fieldChecks";
 
 const thousandsSeparator = (11111).toLocaleString().replace(/1+/g, '');
 
-export const HHAuto_inputPattern = {
+export const INPUT_PATTERNS = {
     nWith1000sSeparator:"[0-9"+thousandsSeparator+"]+",
 
     buyCombTimer:"[0-9]+",
@@ -50,4 +53,14 @@ export const HHAuto_inputPattern = {
     autoClubChampMax:"[0-9]+",
     minShardsX:"(100|[1-9][0-9]|[0-9])",
     sandalwoodLimit:"(100|[1-9][0-9]|[0-9])"
+};
+
+/** The patterns for this player: a monthly card raises the limits of some fields. */
+export function readInputPatterns(): typeof INPUT_PATTERNS {
+    return { ...INPUT_PATTERNS, ...monthlyCard.readInputPatterns() };
 }
+
+/** The fields that need a check a pattern cannot express. */
+export const FIELD_VALIDATORS: FieldValidators = {
+    autoBuyBoostersFilter: buyListValidationMessage,
+};

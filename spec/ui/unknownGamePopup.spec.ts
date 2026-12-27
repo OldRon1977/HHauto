@@ -1,4 +1,4 @@
-import { showUnknownGamePopup } from '../../src/Service/StartService';
+import { showUnknownGamePopup } from '../../src/ui/unknownGamePopup';
 
 describe("showUnknownGamePopup", function () {
     it("names the host and the game id and links to a prefilled issue", function () {

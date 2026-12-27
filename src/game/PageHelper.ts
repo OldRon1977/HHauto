@@ -13,7 +13,7 @@
 // /activities.html as tabs, while the automation needs a distinct ID per
 // activity to route its actions.
 //
-// Used by: AutoLoop (page routing), StartService (initial setup),
+// Used by: AutoLoop (page routing), app/pageStart.ts (initial setup),
 //          PageNavigationService (navigation targets),
 //          features/placeOfPower (uses getPopFallbackIndex to detect locked POPs)
 import { logHHAuto } from "../core/log/log";

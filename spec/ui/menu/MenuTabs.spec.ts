@@ -1,4 +1,4 @@
-import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
+import { INPUT_PATTERNS } from '../../../src/app/inputPatterns';
 import { bindMenuStateUpdates, refreshMenuState } from '../../../src/ui/menu/blockMarks';
 import { buildTabbedBody, initMenuTabs } from '../../../src/ui/menu/MenuTabs';
 
@@ -6,7 +6,7 @@ const TAB_KEY = 'HHAuto_Temp_menuTab';
 const ORDER_KEY = 'HHAuto_Temp_menuOrder';
 
 const showMenu = () => {
-    document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(HHAuto_inputPattern, false)}</div>`;
+    document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(INPUT_PATTERNS, false)}</div>`;
 };
 
 beforeEach(() => {

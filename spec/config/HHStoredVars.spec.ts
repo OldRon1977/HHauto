@@ -3,8 +3,8 @@ import "../../src/features/troll/state";
 
 // Characterization tests for the two isValid regexes hardened in step 10.3-A.
 // Both regexes previously used an ungrouped alternation, so the ^/$ anchors
-// only bound to the first/last branch and the .test() guard (StartService /
-// StorageHelper default validation) accepted any digit-prefixed garbage
+// only bound to the first/last branch and the .test() guard (the check
+// of the stored value in setDefaults) accepted any digit-prefixed garbage
 // (e.g. "7abc"). These tests pin the corrected, fully-anchored domains and
 // would fail against the old regexes.
 

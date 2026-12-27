@@ -87,7 +87,7 @@ parser stood apart, with the result that `MB10` could not be entered for years
 although the tooltip listed it (#1844).
 
 Careful with the red: `input[pattern]` is coloured red generically in
-`StartService`, but saving does **not** check validity. Whoever wants a red
+`ui/menu/fieldChecks.ts`, but saving does **not** check validity. Whoever wants a red
 field to actually prevent something has to do that in the module itself --
 `autoBuyBoostersFilter` is so far the only field that does, because kobans are
 spent there.

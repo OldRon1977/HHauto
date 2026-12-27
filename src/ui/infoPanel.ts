@@ -33,7 +33,7 @@ export const infoPanelOnLeftEnabled = defineState({
 
 const isHomePage = () => getPage() === ConfigHelper.getHHScriptVars("pagesIDHome");
 
-export function createInfoPanel(): JQuery<HTMLElement> {
+export function addInfoPanel(): void {
     const panel = $(`<div id="${PANEL_ID}" ></div>`);
     panel.on("dblclick", toggleMaster);
     // Delegated, so that it survives the new content of every tick.
@@ -43,7 +43,7 @@ export function createInfoPanel(): JQuery<HTMLElement> {
         if (blockId) reactivateBlock(blockId);
     });
     addPanelStyle();
-    return panel;
+    $("#contains_all").append(panel);
 }
 
 /** The switch in the menu counts, also when it is not stored yet. */

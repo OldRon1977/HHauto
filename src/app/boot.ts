@@ -9,7 +9,7 @@
 //      a few times at most (core/scheduler/heroBootRecovery.ts)
 //   5. hands over to onHeroLoaded, unless nobody is logged in
 //
-// Used by: StartService, which hands in what is in no layer yet
+// Used by: start.ts
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { autoLoopEnabled, masterEnabled } from "../core/scheduler/autoLoopSwitch";

@@ -1,6 +1,6 @@
 // mythicList.ts -- syntax and parser of the "Mythic Slot" priority list.
 //
-// Pure and without imports: config/InputPattern.ts loads it.
+// Pure and without imports: app/inputPatterns.ts loads it.
 //
 // The one definition of what may stand in that field, so the menu's pattern
 // attribute, the isValid check setDefaults runs against the stored value on
@@ -15,7 +15,7 @@
 // (mythic.ts) are two different numbers, so the syntax caps nothing; the walk
 // down the list stops when no slot is free.
 //
-// Used by: config/InputPattern.ts, state.ts, mythic.ts
+// Used by: app/inputPatterns.ts, state.ts, mythic.ts
 
 /** One mythic booster code, MB1..MB12. MB1 is the Sandalwood perfume. */
 const MYTHIC_CODE = "MB(?:[1-9]|1[0-2])";

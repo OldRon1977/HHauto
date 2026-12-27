@@ -7,7 +7,7 @@
 //   beginPage           switches the loop on and takes note of the page
 //   scheduleFirstTick   starts the loop
 //
-// Used by: StartService, which builds the menu in between
+// Used by: start.ts, which builds the menu in between
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { importLegacyLog } from "../core/log/logStore";

@@ -1,4 +1,4 @@
-import { HHAuto_inputPattern } from "../../../src/config/InputPattern";
+import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import { isDisplayedHHPopUp } from "../../../src/ui/HHPopup";
 import { showMenuOrder } from "../../../src/ui/menu/menuOrderPopup";
 import { applyMenuDensity, applyMenuLayout, buildTabbedBody, initMenuTabs } from "../../../src/ui/menu/MenuTabs";
@@ -29,7 +29,7 @@ function fire(id: string, type: string, parts: object): void {
 }
 
 function showMenu(): void {
-    document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(HHAuto_inputPattern, false)}</div>`;
+    document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(INPUT_PATTERNS, false)}</div>`;
 }
 
 /** What maskInactiveMenus() does with an area this game does not have. */

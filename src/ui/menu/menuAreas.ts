@@ -14,7 +14,7 @@
 // Element ids are fixed: MenuSettings binds values by id, maskInactiveMenus()
 // hides by id, and feature modules look rows up by id.
 //
-// What a field accepts comes from the caller: config/InputPattern.ts takes some
+// What a field accepts comes from the caller: app/inputPatterns.ts takes some
 // of the patterns from the features, which ui/ does not import.
 
 import { getTextForUI } from "../i18n/getTextForUI";

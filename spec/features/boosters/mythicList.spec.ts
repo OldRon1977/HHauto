@@ -8,7 +8,7 @@
  * slots are two different numbers -- so nothing here caps it.
  */
 import { HHStoredVars, HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { HHAuto_inputPattern } from "../../../src/config/InputPattern";
+import { INPUT_PATTERNS } from "../../../src/app/inputPatterns";
 import { SK } from "../../../src/config/StorageKeys";
 import { MYTHIC_CODE_RE, MYTHIC_LIST_PATTERN, MYTHIC_LIST_RE } from "../../../src/features/boosters/mythicList";
 import "../../../src/features/boosters/state";
@@ -18,7 +18,7 @@ const ALL_TWELVE = "MB1;MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 const REPORTED = "MB2;MB3;MB4;MB5;MB6;MB7;MB8;MB9;MB10;MB11;MB12";
 
 const matchesField = (value: string) =>
-    new RegExp("^" + HHAuto_inputPattern.autoEquipMythicBooster + "$").test(value);
+    new RegExp("^" + INPUT_PATTERNS.autoEquipMythicBooster + "$").test(value);
 const storedIsValid = (value: string) =>
     HHStoredVars[HHStoredVarPrefixKey + SK.autoEquipMythicBooster].isValid.test(value);
 
@@ -48,7 +48,7 @@ describe("Mythic Slot list -- the field and the stored value agree", () => {
     });
 
     it("is literally the same definition on both sides", () => {
-        expect(HHAuto_inputPattern.autoEquipMythicBooster).toBe(MYTHIC_LIST_PATTERN);
+        expect(INPUT_PATTERNS.autoEquipMythicBooster).toBe(MYTHIC_LIST_PATTERN);
         expect(HHStoredVars[HHStoredVarPrefixKey + SK.autoEquipMythicBooster].isValid).toBe(MYTHIC_LIST_RE);
     });
 

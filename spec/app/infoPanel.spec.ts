@@ -1,6 +1,6 @@
 import { refreshInfoPanel } from "../../src/app/infoPanel";
 import { setTimer } from "../../src/core/timers/timers";
-import { createInfoPanel } from "../../src/ui/infoPanel";
+import { addInfoPanel } from "../../src/ui/infoPanel";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 const setSetting = (name: string, value: string) => localStorage.setItem(`HHAuto_Setting_${name}`, value);
@@ -13,7 +13,7 @@ const readPanel = () => {
 
 function showPage(page: string) {
     MockHelper.mockPage(page, `<div id="contains_all"></div><input type="checkbox" id="master">`);
-    $("#contains_all").append(createInfoPanel());
+    addInfoPanel();
 }
 
 describe("info panel", () => {

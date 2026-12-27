@@ -4,8 +4,8 @@
 // a fixed header (name, version, master switch), the tabbed body built by
 // MenuTabs, and a fixed footer with the save/load and tool buttons.
 // `debugEnabled` gates rows that were hidden by survey feedback. Pure string
-// production; the returned markup is injected by StartService, which also hands
-// in the patterns of the text fields.
+// production; the returned markup is injected by buildMenu.ts, the patterns of
+// the text fields come from app/inputPatterns.ts.
 //
 // The panel carries the layout as a class (menuStacked, #1834) so the tab rail
 // and the stacked list share one markup and one set of element ids.
