@@ -15,6 +15,12 @@ describe("applySlotHold (ADR-002 gate-hold-return)", () => {
         expect(r.repeat).toBeUndefined();
     });
 
+    // #1796: if a block releases the slot between two fights, another block
+    // navigates away on the next tick.
+    it("keeps an explicit repeat of the step even when it is not busy", () => {
+        expect(applySlotHold({ ok: true, repeat: true }, false)).toEqual({ ok: true, repeat: true });
+    });
+
     it("marks a step that switched the auto-loop off as having acted", () => {
         // handleLeague launches its fights, arms its timer and deliberately
         // releases the slot -- holding it on a battle-result page would starve
