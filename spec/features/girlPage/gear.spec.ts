@@ -270,6 +270,8 @@ describe("the inventory that loads on scrolling", () => {
     });
 
     it("waits out two passes without a new piece", async () => {
+        // A pass takes 650 ms then: the third ends after 1950 ms, with the piece there since 1700.
+        jest.spyOn(Math, "random").mockReturnValue(0.5);
         view.worn = [null];
         view.firstPage = 1;
         view.inventory = [gear(21, 1, { carac1: 1 }), gear(22, 1, { carac1: 2 })];
