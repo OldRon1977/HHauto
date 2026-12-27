@@ -2,15 +2,11 @@
 //
 // This is the Tampermonkey userscript entry point. It wires the injected
 // dependencies that keep the modules out of import cycles, and calls
-// hardened_start() once.
-//
-// hardened_start() installs the AJAX tracker, answers a "Forbidden" page
-// (no jQuery) with a backed-off reload, and otherwise hands over to start(),
-// which waits for the game's hero data with a bounded retry and reload and
-// then sets up the menu, timers and auto-loop.
+// startScript() once: app/boot.ts waits until the page is ready, then
+// Service/StartService.ts sets up the menu, timers and auto-loop.
 
 import { registerEventKinds } from "./app/eventKinds";
-import { hardened_start, showUnknownGamePopup } from "./Service/StartService";
+import { showUnknownGamePopup, startScript } from "./Service/StartService";
 import { autoLoop } from "./app/autoLoop";
 import { buildRegistryAndOrder } from "./app/schedulerSetup";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
@@ -61,4 +57,4 @@ wireMenuPorts();
 // mechanics/ visits and reads the events but does not import their features.
 registerEventKinds();
 
-hardened_start();
+startScript();

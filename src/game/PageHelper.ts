@@ -204,7 +204,7 @@ export function getPage(checkUnknown = false): string
     if (ob === null)
     {
         // Pure read: report the page id as empty and let the caller decide
-        // what to do. StartService halts the script on it (haltScript);
+        // what to do. StartService halts the script on it (haltScript in app/boot.ts);
         // transient missing-root states (tab redraw, slow first
         // paint) are tolerated by callers that compare against pagesIDFoo.
         logHHAuto("PageHelper.getPage: game root element missing, returning empty page id");

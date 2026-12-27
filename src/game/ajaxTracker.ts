@@ -37,7 +37,7 @@
 //   awaitServerSettleAfterPost(durMs) -- post-claim pause
 //
 // Used by:
-//   PageNavigationService (idle wait), AutoLoop (tick-gate), StartService
+//   PageNavigationService (idle wait), AutoLoop (tick-gate), app/boot.ts
 //   (install), and the POST paths of features/placeOfPower, BossBang, Champion,
 //   ClubChampion and Troll.
 import { nowMs } from "../core/clock";
@@ -71,7 +71,7 @@ export const POST_MUTEX_STALE_MS = 30_000;
 export const POST_SETTLE_MIN_MS = 2000;
 export const POST_SETTLE_FACTOR = 4;
 
-// Optional callback invoked when /ajax.php returns HTTP 403. StartService
+// Optional callback invoked when /ajax.php returns HTTP 403. app/boot.ts
 // hands in recordForbidden (core/scheduler/forbiddenBackoff.ts) right after
 // installAjaxTracker().
 let onAjaxForbidden: (() => void) | null = null;

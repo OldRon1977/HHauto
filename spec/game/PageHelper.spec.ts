@@ -25,7 +25,7 @@ describe("Page Helper", function () {
 
         it("default: missing game root returns empty string instead of throwing", function () {
             // getPage() is now a pure read. No game root means empty page id; bootstraps
-            // opt into shutting the script down themselves (StartService.haltScript).
+            // opt into shutting the script down themselves (haltScript in app/boot.ts).
             expect(getPage()).toBe("");
         });
         it("empty", function () {
@@ -169,7 +169,7 @@ describe("Page Helper", function () {
         });
 
         it("missing root element: getPage stays a pure read", function () {
-            // The master+autoLoop kill switch is StartService.haltScript.
+            // The master+autoLoop kill switch is haltScript in app/boot.ts.
             // SK.master is a Setting (localStorage), TK.autoLoop is a Temp value
             // (sessionStorage), so we read each from the matching backend.
             localStorage.setItem(HHStoredVarPrefixKey + SK.master, "true");

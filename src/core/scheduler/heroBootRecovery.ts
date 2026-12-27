@@ -2,24 +2,30 @@
 //
 // Self-heal for the boot path when a game page loads but never
 // populates the game data object (window.shared.Hero). When a target page
-// fails to build its game data, start() exhausts its Hero retry loop; without
-// this recovery the script only logs "give up, reload manually" and the
-// automation stays frozen until the user reloads by hand (#1788).
+// fails to build its game data, app/boot.ts exhausts its Hero retry loop;
+// without this recovery the script only logs "give up, reload manually" and
+// the automation stays frozen until the user reloads by hand (#1788). A page
+// that never loads the script cannot be recovered this way.
 //
-// This module holds the pure decision + counter math so it can be
-// unit-tested in isolation. The side effects (reading the counter from
-// sessionStorage, calling safeReload) stay in StartService.
+// The counter math is pure and tested in isolation; countHeroGiveupReload and
+// forgetHeroGiveupReloads apply it to the stored counter. The reload itself is
+// done by app/boot.ts.
 //
 // The counter lives in sessionStorage so it survives location.reload()
 // but resets when the tab is closed. It is also cleared the moment a
 // boot succeeds (Hero found), so a single slow load does not eat into
 // the reload budget of a later, unrelated slow load.
+import { STATE_KEY_PREFIX } from "../state/stateRegistry";
 
 // How many automatic reloads to attempt before giving up for real and
 // asking the user to reload manually. Each reload costs one full Hero
 // retry window (~75s) before it fires, so a small cap keeps the total
 // self-heal time bounded to a few minutes.
 export const HERO_GIVEUP_MAX_RELOADS = 3;
+
+// Not declared with defineState: a declared value would show up in the debug
+// export and be deleted with the temporary values.
+const RELOADS_KEY = STATE_KEY_PREFIX + "Temp_heroGiveupReloads";
 
 /**
  * Sanitise a raw stored reload count into a non-negative integer.
@@ -53,4 +59,24 @@ export function shouldReloadAfterHeroGiveup(
  */
 export function nextHeroGiveupReloadCount(prevReloadCount: number | string | null | undefined): number {
     return sanitizeHeroGiveupReloadCount(prevReloadCount) + 1;
+}
+
+/**
+ * Takes one reload off the budget of this tab. Returns its number, or null
+ * when the budget is spent. A storage that refuses counts as a full budget.
+ */
+export function countHeroGiveupReload(): number | null {
+    let reloadsBefore = 0;
+    try {
+        reloadsBefore = sanitizeHeroGiveupReloadCount(sessionStorage.getItem(RELOADS_KEY));
+    } catch { /* sessionStorage unavailable */ }
+    if (!shouldReloadAfterHeroGiveup(reloadsBefore)) return null;
+    const reloads = nextHeroGiveupReloadCount(reloadsBefore);
+    try { sessionStorage.setItem(RELOADS_KEY, String(reloads)); } catch { /* sessionStorage unavailable */ }
+    return reloads;
+}
+
+/** The hero was found: the next slow load has the whole budget again. */
+export function forgetHeroGiveupReloads(): void {
+    try { sessionStorage.removeItem(RELOADS_KEY); } catch { /* sessionStorage unavailable */ }
 }

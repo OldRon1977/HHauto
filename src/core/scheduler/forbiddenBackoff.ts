@@ -4,16 +4,18 @@
 // for issue #1598. Two layers:
 //
 // 1. Pure helpers (nextForbiddenDelaySeconds, nextStreakCount):
-//    deterministic math, unit-tested in isolation. Used by the
-//    StartService reload path that also needs to read the current
-//    counter and pick a delay before reloading.
+//    deterministic math, unit-tested in isolation.
 //
-// 2. recordForbidden(): the side-effecting "I just saw a 403"
-//    notifier. Called by game/ajaxTracker when a /ajax.php XHR ends
-//    with HTTP 403. It bumps the streak counter in sessionStorage so
-//    the next StartService reload picks a longer delay. It does NOT
-//    schedule a reload itself -- the actual reload still happens in
-//    StartService when the next page renders the "Forbidden" body.
+// 2. The two ways a Forbidden is noticed. Both extend the same streak:
+//    recordForbidden(), called by game/ajaxTracker when a /ajax.php XHR
+//    ends with HTTP 403, only counts, so that the next reload waits
+//    longer. recordForbiddenPage(), called by app/boot.ts on a page with
+//    the "Forbidden" body, also says how long to wait; the reload itself
+//    is done there.
+//
+// The streak ends only when no Forbidden came for FORBIDDEN_STREAK_WINDOW_MS.
+// A page that loads in between (one PoP claim that went through between two
+// Forbiddens) does not end it.
 //
 // The two values are declared so that the debug export carries them: it walks
 // the registry, not the storage. They are read and written directly all the
@@ -29,9 +31,7 @@ export const FORBIDDEN_CAP_SECONDS = 30 * 60;
 export const FORBIDDEN_MIN_DELAY_SECONDS = 30;
 export const FORBIDDEN_JITTER_RANGE = 0.4; // +/- 20%
 
-// Storage keys for the persistent counter. Shared between
-// recordForbidden() (writer on XHR-403) and StartService (reader on
-// Forbidden-page reload).
+// Storage keys for the persistent counter.
 export const FORBIDDEN_COUNT_KEY = defineState({
     key: "Temp_forbiddenCount",
     kind: "session",
@@ -112,15 +112,14 @@ export interface ForbiddenStreakStorage {
 
 /**
  * Record one Forbidden observation. Updates the persistent streak
- * counter and timestamp so the next StartService reload picks a delay
- * derived from the new count.
+ * counter and timestamp so the next reload picks a delay derived from
+ * the new count.
  *
- * Does NOT schedule a reload. The reload itself is handled by the
- * existing path in StartService when the next page actually renders
- * the "Forbidden" body. Calling recordForbidden() on an XHR-level 403
- * lets that delay be picked up by the very next reload, instead of
- * waiting for the script to bump the counter from a Forbidden-page
- * encounter.
+ * Does NOT schedule a reload: that happens when the next page actually
+ * renders the "Forbidden" body (recordForbiddenPage). Calling
+ * recordForbidden() on an XHR-level 403 lets that delay be picked up by
+ * the very next reload, instead of waiting for the script to bump the
+ * counter from a Forbidden-page encounter.
  *
  * Storage and now() are injected so unit tests can drive the function
  * without needing real sessionStorage or wall-clock time.
@@ -137,30 +136,52 @@ export function recordForbidden(
         logHHAuto('[ForbiddenBackoff] storage unavailable, Forbidden not recorded');
         return -1;
     }
+    const { count, isStored } = extendStreak(storage, now(), atStorage ?? storage);
+    if (!isStored) {
+        logHHAuto('[ForbiddenBackoff] storage write failed, Forbidden not persisted');
+        return -1;
+    }
+    logHHAuto('[ForbiddenBackoff] XHR 403 recorded (streak #' + count + ')');
+    return count;
+}
+
+/**
+ * Record a page that is the server's "Forbidden" and say how long to wait
+ * before it is loaded again. Without a storage the page is reloaded as well,
+ * as after a first Forbidden.
+ */
+export function recordForbiddenPage(): { count: number; delaySeconds: number } {
+    const storage = defaultStorage();
+    const count = storage ? extendStreak(storage, nowMs(), defaultAtStorage() ?? storage).count : 1;
+    return { count, delaySeconds: nextForbiddenDelaySeconds(count) };
+}
+
+function extendStreak(
+    storage: ForbiddenStreakStorage,
+    atMs: number,
+    atStorage: ForbiddenStreakStorage,
+): { count: number; isStored: boolean } {
     let prevCount = 0;
     let prevAt = 0;
     try {
         const rawCount = storage.getItem(FORBIDDEN_COUNT_KEY);
         prevCount = rawCount ? parseInt(rawCount, 10) : 0;
         if (!Number.isFinite(prevCount) || prevCount < 0) prevCount = 0;
-        const rawAt = (atStorage ?? storage).getItem(FORBIDDEN_LAST_AT_KEY);
+        const rawAt = atStorage.getItem(FORBIDDEN_LAST_AT_KEY);
         prevAt = rawAt ? parseInt(rawAt, 10) : 0;
         if (!Number.isFinite(prevAt) || prevAt < 0) prevAt = 0;
     } catch {
         // proceed with zeros; we still want to record this Forbidden
     }
 
-    const t = now();
-    const count = nextStreakCount(prevCount, prevAt, t);
+    const count = nextStreakCount(prevCount, prevAt, atMs);
     try {
         storage.setItem(FORBIDDEN_COUNT_KEY, String(count));
-        (atStorage ?? storage).setItem(FORBIDDEN_LAST_AT_KEY, String(t));
+        atStorage.setItem(FORBIDDEN_LAST_AT_KEY, String(atMs));
     } catch {
-        logHHAuto('[ForbiddenBackoff] storage write failed, Forbidden not persisted');
-        return -1;
+        return { count, isStored: false };
     }
-    logHHAuto('[ForbiddenBackoff] XHR 403 recorded (streak #' + count + ')');
-    return count;
+    return { count, isStored: true };
 }
 
 /** Where the timestamp lives: localStorage, so it survives a tab restart. */

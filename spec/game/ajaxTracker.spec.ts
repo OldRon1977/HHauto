@@ -63,7 +63,7 @@ describe("AjaxTracker", () => {
         // Patch the global XMLHttpRequest with our fake before installing the tracker.
         (global as any).XMLHttpRequest = FakeXhr as any;
         try { sessionStorage.clear(); } catch (e) { /* ignore */ }
-        // Wire the production-equivalent forbidden listener (StartService
+        // Wire the production-equivalent forbidden listener (app/boot.ts
         // does this at boot time; tests need to do it explicitly).
         setOnAjaxForbidden(() => { recordForbidden(); });
     });

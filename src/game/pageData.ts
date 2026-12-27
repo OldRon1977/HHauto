@@ -9,7 +9,7 @@
 //
 // Used by: the modules that read a page's own data (season, events, penta
 //   drill, league, troll, contest, daily goals, labyrinth, game tables,
-//   teams, gear and market, girl page), StartService
+//   teams, gear and market, girl page), app/boot.ts, StartService
 
 import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";
@@ -17,7 +17,7 @@ import type { KKDailyGoal } from "./types/KKDailyGoal";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
 
-// The page itself. StartService reads these before it knows that the game has
+// The page itself. The start reads these before it knows that the game has
 // loaded, so they must not throw on a page without any of its globals.
 
 export function readJQuery(): unknown {

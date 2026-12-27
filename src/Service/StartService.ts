@@ -6,8 +6,6 @@
 //   - Stored values: runs the reset after an update (app/scriptUpdate.ts)
 //     and the migration of old settings (app/settingsMigration.ts), then
 //     sets the defaults (core/state/defaults.ts)
-//   - Environment checks: verifies jQuery is loaded, Hero object
-//     exists, and the user is logged in before proceeding
 //   - Menu setup: creates the HHAuto settings menu, populates
 //     dynamic dropdowns (troll targets, league sort, labyrinth),
 //     and binds all event handlers
@@ -16,15 +14,14 @@
 //   - Auto-loop start: restores timers from storage, applies
 //     defaults, then kicks off the first autoLoop() call
 //
-// The hardened_start() function is the entry point, called once by
-// src/index.ts. It installs the AJAX tracker, answers a "Forbidden" page
-// (no jQuery) with a backed-off reload, and otherwise runs start(), which
-// waits for the game's hero data with a bounded retry and reload.
+// startScript() is called once by src/index.ts. Whether the page is ready for
+// all this is decided in app/boot.ts, which then calls setUpScript().
 //
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
 import { migrateKeyPrefix } from "../core/storage/keyPrefix";
 import { autoLoop, connectAutoLoop } from "../app/autoLoop";
+import { bootScript, haltScript } from "../app/boot";
 import { isBurstActive } from "../app/burst";
 import { resetAfterUpdate } from "../app/scriptUpdate";
 import { migrateOldSettings } from "../app/settingsMigration";
@@ -33,8 +30,7 @@ import { safeReload } from "../game/PageNavigationService";
 import { ads } from "../features/ads/feature";
 import { heroStats } from "../features/heroStats/feature";
 import { getHHVars } from "../game/gameVars";
-import { readLoadedHero } from "../game/HeroHelper";
-import { readJQuery, readNutakuData } from "../game/pageData";
+import { readNutakuData } from "../game/pageData";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { manageTranslationPopUp } from "../Helper/LanguageHelper";
@@ -74,41 +70,6 @@ import { PipelineOrderService } from "./PipelineOrderService";
 import { MenuOrderService } from "./MenuOrderService";
 import { bindMouseEvents, mousePauseEnabled } from "../core/scheduler/mousePause";
 import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
-import { installAjaxTracker, setOnAjaxForbidden } from '../game/ajaxTracker';
-import {
-    nextForbiddenDelaySeconds,
-    nextStreakCount,
-    recordForbidden,
-    FORBIDDEN_COUNT_KEY,
-    FORBIDDEN_LAST_AT_KEY,
-} from '../core/scheduler/forbiddenBackoff';
-import {
-    HERO_GIVEUP_MAX_RELOADS,
-    nextHeroGiveupReloadCount,
-    sanitizeHeroGiveupReloadCount,
-    shouldReloadAfterHeroGiveup,
-} from '../core/scheduler/heroBootRecovery';
-
-var started=false;
-var heroRetryTimer: ReturnType<typeof setTimeout> | null = null;
-var heroRetryCount = 0;
-var heroRetryFirstAt = 0;
-const HERO_MAX_RETRIES = 15;
-
-// sessionStorage key for the Hero-giveup auto-reload counter (issue #1788).
-// Built at call time (never at module top level) to avoid the HHStoredVars
-// TDZ/import-cycle hazard and the top-level-storage-key CI gate.
-function heroGiveupReloadKey(): string {
-    return HHStoredVarPrefixKey + 'Temp_heroGiveupReloads';
-}
-
-// Persistent Forbidden backoff (issue #1598).
-//
-// The reload-delay formula lives in forbiddenBackoff.ts so it can be
-// unit-tested in isolation. The counter itself lives in sessionStorage
-// so it survives location.reload() but resets when the user closes the
-// tab. On a successful start() (Hero object available), the counter is
-// cleared, so a single transient Forbidden does not penalise later runs.
 
 // Menu fields that need a check the HTML pattern cannot express. The value is
 // the message that turns the input red; "" means fine.
@@ -141,164 +102,14 @@ export function connectLoopToMenu(): void
     connectAutoLoop({ refreshPanel: updateData, showActivity: switchHHMenuButton });
 }
 
-export function hardened_start()
+export function startScript(): void
 {
-    // The handle GM_registerMenuCommand returns is only good for
-    // GM_unregisterMenuCommand, and nothing here unregisters it.
-    GM_registerMenuCommand(getTextForUI("saveDebug","elementText"), saveHHDebugLog);
-    // Install the AJAX request counter as early as possible so any later
-    // page-changing module call can wait for in-flight game POSTs to
-    // finish (prevents NS_BINDING_ABORTED -> Forbidden race, issue #1598).
-    try {
-        installAjaxTracker();
-        // Wire AjaxTracker's 403 hook to the persistent backoff counter.
-        // Done here (not via a direct import inside AjaxTracker) to keep
-        // AjaxTracker free of any HHStoredVars dependency: several modules import
-        // AjaxTracker, and a storage import there would pull it into their
-        // import cycles (issue #1598 follow-up).
-        setOnAjaxForbidden(() => { try { recordForbidden(); } catch {} });
-    } catch { /* tracker is best-effort */ }
-
-    if (readJQuery() == undefined) {
-        console.log("HHAUTO WARNING: No jQuery found.");
-
-        try {
-            const forbiddenWords = document.getElementsByTagName('body')[0].innerText === 'Forbidden';
-            if (forbiddenWords) {
-                // Persistent backoff: each consecutive Forbidden doubles
-                // the window. The counter only resets when no Forbidden
-                // has been seen for FORBIDDEN_STREAK_WINDOW_MS, so
-                // brief recoveries (e.g. one PoP claim succeeding
-                // between two Forbiddens) do not reset the streak.
-                let prevCount = 0;
-                let prevAt = 0;
-                try {
-                    const rawCount = sessionStorage.getItem(FORBIDDEN_COUNT_KEY);
-                    prevCount = rawCount ? parseInt(rawCount, 10) : 0;
-                    if (!Number.isFinite(prevCount) || prevCount < 0) prevCount = 0;
-                    const rawAt = localStorage.getItem(FORBIDDEN_LAST_AT_KEY);
-                    prevAt = rawAt ? parseInt(rawAt, 10) : 0;
-                    if (!Number.isFinite(prevAt) || prevAt < 0) prevAt = 0;
-                } catch { /* sessionStorage unavailable */ }
-
-                const now = nowMs();
-                const count = nextStreakCount(prevCount, prevAt, now);
-                try {
-                    sessionStorage.setItem(FORBIDDEN_COUNT_KEY, String(count));
-                    localStorage.setItem(FORBIDDEN_LAST_AT_KEY, String(now));
-                } catch {}
-
-                const time = nextForbiddenDelaySeconds(count);
-                logHHAuto('HHAUTO WARNING: "Forbidden" detected (#' + count + '), reloading the page in ' + time + ' seconds');
-                // C1: safeReload combines setTimeout + waitForAjaxIdle + location.reload
-                // and honors the navigation mutex, so concurrent forbidden
-                // pages cannot fire two reloads back-to-back.
-                safeReload(time * 1000);
-            }
-        } catch {}
-        return;
-    }
-    if (!started)
-    {
-        started=true;
-        // Before start(): a page without hero data kicks the loop while start() still waits.
-        connectLoopToMenu();
-        start();
-    }
-
+    // Before the wait for the hero: a page without hero data kicks the loop meanwhile.
+    connectLoopToMenu();
+    bootScript({ saveDebugLog: saveHHDebugLog, onHeroLoaded: setUpScript });
 }
 
-/**
- * Halts the script by clearing master and autoLoop in storage.
- *
- * The kill switch is explicit and separate from getPage(): a read that also
- * hard-stops the script lets any caller hitting a transient DOM state disable
- * everything without realising it, so callers opt into halting explicitly.
- */
-export function haltScript(reason: string): void
-{
-    logHHAuto(`haltScript: ${reason}`);
-    setStoredValue(HHStoredVarPrefixKey + SK.master, "false");
-    setStoredValue(HHStoredVarPrefixKey + TK.autoLoop, "false");
-    logHHAuto("setting autoloop to false");
-}
-
-function start() {
-
-    // Issue #1735: the userscript also runs in the non-game wrapper frame
-    // whose pathname is "/". The game is always served under a real path
-    // (/home.html, /quest/..., side-quests.html, ...), never bare "/". In that
-    // wrapper frame shared.Hero never appears, so the retry loop below spammed
-    // "no Hero" and gave up after ~75s, looking like a freeze. Skip init there;
-    // the actual game frame (e.g. /home.html) is unaffected and runs normally.
-    if (location.pathname === '/') {
-        logHHAuto('Not a game page (/), skipping init in this frame.');
-        return;
-    }
-
-    if (readLoadedHero() === undefined)
-    {
-        if (heroRetryCount === 0) heroRetryFirstAt = nowMs();
-        heroRetryCount++;
-        // Diagnostics (issue #1735): record which page the init is stuck on and
-        // how long shared.Hero has been missing, so real logs can tell a
-        // slow-loading game page apart from a non-game page where Hero never
-        // comes -- without needing console access (the game globals are not
-        // visible in the DevTools console context).
-        const elapsed = nowMs() - heroRetryFirstAt;
-        if (heroRetryCount > HERO_MAX_RETRIES) {
-            // Issue #1788: the page loaded but never populated the game data
-            // object (window.shared.Hero). Instead of freezing until the user
-            // reloads by hand, try a bounded number of automatic reloads. The
-            // counter lives in sessionStorage (survives reload, resets on tab
-            // close) and is cleared once a boot succeeds, so an isolated slow
-            // load does not eat into a later, unrelated load's reload budget.
-            // A page that never loads its script at all cannot be recovered
-            // this way -- there is no HHAuto code running on it.
-            let prevReloads = 0;
-            try {
-                prevReloads = sanitizeHeroGiveupReloadCount(sessionStorage.getItem(heroGiveupReloadKey()));
-            } catch { /* sessionStorage unavailable */ }
-            if (shouldReloadAfterHeroGiveup(prevReloads)) {
-                const nextReloads = nextHeroGiveupReloadCount(prevReloads);
-                try { sessionStorage.setItem(heroGiveupReloadKey(), String(nextReloads)); } catch { /* sessionStorage unavailable */ }
-                logHHAuto('Hero object not available after ' + HERO_MAX_RETRIES + ' retries. Auto-reloading (attempt ' + nextReloads + '/' + HERO_GIVEUP_MAX_RELOADS + ', page=' + location.pathname + ', elapsed=' + elapsed + 'ms).');
-                safeReload();
-            } else {
-                logHHAuto('Hero object not available after ' + HERO_MAX_RETRIES + ' retries and ' + HERO_GIVEUP_MAX_RELOADS + ' auto-reloads. Giving up. Try reloading the page. (page=' + location.pathname + ', elapsed=' + elapsed + 'ms)');
-            }
-            return;
-        }
-        logHHAuto('???no Hero??? (attempt ' + heroRetryCount + '/' + HERO_MAX_RETRIES + ', page=' + location.pathname + ', elapsed=' + elapsed + 'ms)');
-        started = false;
-        heroRetryTimer = setTimeout(hardened_start, 5000);
-        return;
-    }
-    // Hero available, cancel any pending retry and reset counter
-    if (heroRetryTimer !== null) {
-        clearTimeout(heroRetryTimer);
-        heroRetryTimer = null;
-    }
-    // Positive confirmation (issue #1735): the log only ever recorded the
-    // "no Hero" failures, so a successful load was silent. Emit a one-per-load
-    // line so it is verifiable that shared.Hero was actually found, including
-    // how long it took when there were retries.
-    if (heroRetryCount > 0) {
-        logHHAuto('Hero object available after ' + heroRetryCount + ' retries (elapsed=' + (nowMs() - heroRetryFirstAt) + 'ms, page=' + location.pathname + ').');
-    } else {
-        logHHAuto('Hero object available (page=' + location.pathname + ').');
-    }
-    heroRetryCount = 0;
-    heroRetryFirstAt = 0;
-    // Boot succeeded: reset the auto-reload budget so a later, unrelated slow
-    // load starts fresh (issue #1788).
-    try { sessionStorage.removeItem(heroGiveupReloadKey()); } catch { /* sessionStorage unavailable */ }
-    if($("a[rel='phoenix_member_login']").length > 0)
-    {    
-        logHHAuto('Not logged in, please login first!');
-        return;
-    }
-
+function setUpScript(): void {
     resetAfterUpdate(debugDeleteTempVars);
     club.onStart();
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
