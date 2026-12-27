@@ -305,11 +305,15 @@ describe("the grades of a girl", () => {
     });
 
     it("go on at the quest when its link comes late", async () => {
+        // The longest waits: the last of the three looks comes after the link.
+        jest.spyOn(Math, "random").mockReturnValue(0.999);
         page.maxOut = ["affection"];
         page.questUrl = "";
         const context = await openGirl(4000);
         expect(context.busy).toBe(true);
-        expect(readLog()).not.toContain("GotoPage");
+        const logBeforeLink = readLog();
+        expect(logBeforeLink).toContain("Can't upgrade girl 11");
+        expect(logBeforeLink).not.toContain("GotoPage");
         page.questUrl = "/quest/1234";
         page.showQuestLink();
         await jest.advanceTimersByTimeAsync(5000);
