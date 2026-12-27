@@ -1,6 +1,6 @@
 import { MockHelper } from "../testHelpers/MockHelpers";
 import { resetAfterUpdate } from "../../src/app/scriptUpdate";
-import { debugDeleteTempVars } from "../../src/Helper/StorageHelper";
+import { deleteTempValues } from "../../src/core/state/storedValues";
 
 const VERSION = "HHAuto_Temp_scriptversion";
 const MASTER = "HHAuto_Setting_master";
@@ -22,16 +22,16 @@ afterEach(() => { delete gm.info; });
 it.each([["another version", "1.0.0"], ["no version", null]])(
     "after %s the temporary values go back to their defaults and the settings stay", (_name, previous) => {
         if (previous !== null) localStorage.setItem(VERSION, previous);
-        resetAfterUpdate(debugDeleteTempVars);
+        resetAfterUpdate(deleteTempValues);
         expect(localStorage.getItem(TEMP)).toBe("1000");
         expect(localStorage.getItem(MASTER)).toBe("true");
         expect(localStorage.getItem(VERSION)).toBe("2.0.0");
     });
 
 it("the next page load with the same version deletes nothing", () => {
-    resetAfterUpdate(debugDeleteTempVars);
+    resetAfterUpdate(deleteTempValues);
     localStorage.setItem(TEMP, "5000");
-    resetAfterUpdate(debugDeleteTempVars);
+    resetAfterUpdate(deleteTempValues);
     expect(localStorage.getItem(TEMP)).toBe("5000");
 });
 

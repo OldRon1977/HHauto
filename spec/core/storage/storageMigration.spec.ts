@@ -1,11 +1,10 @@
 // Declares the season collect list; a key that is not declared is not written.
-import '../../src/features/season/state';
-import '../../src/features/boosters/state';
-import { isJSON } from '../../src/Utils/Utils';
-import { safeJsonParse } from '../../src/core/json';
-import { getStoredJSON, getStoredValue, setStoredValue } from "../../src/core/storage/storage";
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
-import { SK, TK } from "../../src/config/StorageKeys";
+import '../../../src/features/season/state';
+import '../../../src/features/boosters/state';
+import { looksLikeJson, safeJsonParse } from '../../../src/core/json';
+import { getStoredJSON, getStoredValue, setStoredValue } from "../../../src/core/storage/storage";
+import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
+import { SK, TK } from "../../../src/config/StorageKeys";
 
 /**
  * Storage migration spec.
@@ -17,7 +16,7 @@ import { SK, TK } from "../../src/config/StorageKeys";
  *
  * The spec exercises three layers:
  *   1. `safeJsonParse` -- the central try/catch + default-value helper
- *   2. `isJSON` -- the regex-based pre-check used as a guard before
+ *   2. `looksLikeJson` -- the regex-based pre-check used as a guard before
  *      direct `JSON.parse` calls in modules
  *   3. `getStoredJSON` -- the public reader that delegates to
  *      `safeJsonParse`
@@ -80,46 +79,46 @@ describe("storage migration -- safeJsonParse", () => {
     });
 });
 
-describe("storage migration -- isJSON", () => {
+describe("storage migration -- looksLikeJson", () => {
     it.each([
         [undefined, false],
         [null, false],
         ["", false],
         ["   ", false],
     ])("rejects empty/whitespace-ish input %p", (input, expected) => {
-        expect(isJSON(input)).toBe(expected);
+        expect(looksLikeJson(input)).toBe(expected);
     });
 
     it("recognises JSON arrays and objects", () => {
-        expect(isJSON("[]")).toBe(true);
-        expect(isJSON("[1,2,3]")).toBe(true);
-        expect(isJSON('{"a":1}')).toBe(true);
+        expect(looksLikeJson("[]")).toBe(true);
+        expect(looksLikeJson("[1,2,3]")).toBe(true);
+        expect(looksLikeJson('{"a":1}')).toBe(true);
     });
 
     it("recognises JSON primitives", () => {
-        expect(isJSON("true")).toBe(true);
-        expect(isJSON("false")).toBe(true);
-        expect(isJSON("null")).toBe(true);
-        expect(isJSON("42")).toBe(true);
-        expect(isJSON('"hello"')).toBe(true);
+        expect(looksLikeJson("true")).toBe(true);
+        expect(looksLikeJson("false")).toBe(true);
+        expect(looksLikeJson("null")).toBe(true);
+        expect(looksLikeJson("42")).toBe(true);
+        expect(looksLikeJson('"hello"')).toBe(true);
     });
 
     it("rejects clearly malformed JSON", () => {
-        // isJSON is the pre-check used in front of `JSON.parse` calls
+        // looksLikeJson is the pre-check used in front of `JSON.parse` calls
         // in modules. It is intentionally regex-based and not as strict
         // as `JSON.parse` itself -- some malformed payloads slip through
         // (e.g. `"[1,2,"`). The hard guard against malformed input
         // remains `safeJsonParse`, which catches the real `JSON.parse`
         // exception. The cases below are the unambiguous rejects.
-        expect(isJSON("{not: json}")).toBe(false);
-        expect(isJSON("undefined")).toBe(false);
-        expect(isJSON("not-json-at-all")).toBe(false);
+        expect(looksLikeJson("{not: json}")).toBe(false);
+        expect(looksLikeJson("undefined")).toBe(false);
+        expect(looksLikeJson("not-json-at-all")).toBe(false);
     });
 
     it("documents the known liberal-regex behavior", () => {
         // Trailing-comma input slips through the regex pre-check.
         // Callers must still wrap the parse in safeJsonParse (try/catch).
-        expect(isJSON("[1,2,")).toBe(true);
+        expect(looksLikeJson("[1,2,")).toBe(true);
         // The matching safeJsonParse call must not blow up:
         expect(safeJsonParse("[1,2,", null)).toBeNull();
     });

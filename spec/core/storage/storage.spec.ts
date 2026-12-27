@@ -302,7 +302,7 @@ describe("setStoredValue catch robustness (C1, I2-A)", () => {
  * getStoredJSON hands back whatever JSON.parse produced; its type parameter is
  * erased at runtime. The stored text "null" parses successfully, so a
  * <string[]> annotation can still yield null, and the next .includes() throws.
- * The string "null" is not a hand-edited curiosity: extractHHVars serialises a
+ * The string "null" is not a hand-edited curiosity: exportSettings hands out a
  * never-written key as null on purpose, and a writer that hands that straight
  * back to Web Storage stringifies it.
  */

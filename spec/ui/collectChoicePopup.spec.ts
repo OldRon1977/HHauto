@@ -5,7 +5,7 @@ import '../../src/features/pathOfValor/state';
 import '../../src/features/season/state';
 import '../../src/features/seasonal/state';
 import '../../src/features/sultryMysteries/state';
-import { getAndStoreCollectPreferences } from '../../src/Helper/StorageHelper';
+import { showCollectChoice } from '../../src/ui/collectChoicePopup';
 import { getStoredArray } from '../../src/core/storage/storage';
 import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
 
@@ -26,14 +26,22 @@ describe("collect preferences popup", function() {
     });
 
     it("shows checkboxes, no switches, and a clicked label stores its type", function() {
-        getAndStoreCollectPreferences(POV);
+        showCollectChoice(POV, 'menuCollectableText');
         expect(popup().querySelectorAll('.switch')).toHaveLength(0);
         popup().querySelector<HTMLElement>('label.HHCollectablesItem span')!.click();
         expect(getStoredArray<string>(POV)).toEqual(['energy_kiss']);
     });
 
+    it("ticks what is stored and shows the text of the list", function() {
+        localStorage.setItem(POV, JSON.stringify(['gems', 'orbs']));
+        showCollectChoice(POV, 'menuCollectableText');
+        const ticked = [...popup().querySelectorAll<HTMLInputElement>('input:checked')].map(input => input.id);
+        expect(ticked).toEqual(['orbs', 'gems']);
+        expect(popup().querySelector('p')!.textContent).not.toBe('');
+    });
+
     it("\"All but XP\" ticks every box except XP", function() {
-        getAndStoreCollectPreferences(POV);
+        showCollectChoice(POV, 'menuCollectableText');
         click('collectAllButXp');
         const stored = getStoredArray<string>(POV);
         expect(stored).not.toContain('xp');
@@ -42,7 +50,7 @@ describe("collect preferences popup", function() {
     });
 
     it("\"Toggle All\" still inverts every box", function() {
-        getAndStoreCollectPreferences(POV);
+        showCollectChoice(POV, 'menuCollectableText');
         box('gems').click();
         click('toggleCollectables');
         const stored = getStoredArray<string>(POV);
@@ -52,7 +60,7 @@ describe("collect preferences popup", function() {
 
     it("\"Copy to all\" copies the selection to the other generic lists, not to Sultry Mysteries", function() {
         localStorage.setItem(SULTRY, JSON.stringify(['item']));
-        getAndStoreCollectPreferences(POV);
+        showCollectChoice(POV, 'menuCollectableText');
         box('gems').click();
         box('orbs').click();
         click('collectApplyToAll');
@@ -63,7 +71,7 @@ describe("collect preferences popup", function() {
     });
 
     it("the Sultry Mysteries popup has neither of the two new buttons", function() {
-        getAndStoreCollectPreferences(SULTRY, 'text', 'sultryMysteriesRewardsList');
+        showCollectChoice(SULTRY, 'menuCollectableText', 'sultryMysteriesRewardsList');
         expect(document.getElementById('collectAllButXp')).toBeNull();
         expect(document.getElementById('collectApplyToAll')).toBeNull();
         expect(document.getElementById('toggleCollectables')).not.toBeNull();

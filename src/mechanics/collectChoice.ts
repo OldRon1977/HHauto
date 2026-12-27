@@ -1,8 +1,7 @@
 // collectChoice.ts -- Asks the player which kinds of reward to collect.
 //
-// The popup lives above the layers (Helper/StorageHelper.ts, its texts in
-// ui/i18n/getTextForUI.ts), which a feature cannot import. So it is handed in
-// with setCollectChoicePopup, in config/HHStoredVars.ts.
+// The popup is ui/collectChoicePopup.ts, which a feature cannot import. So it is
+// handed in with setCollectChoicePopup, in config/HHStoredVars.ts.
 
 type CollectChoicePopup = (listKey: string, labelId: string, rewardsListName?: string) => void;
 

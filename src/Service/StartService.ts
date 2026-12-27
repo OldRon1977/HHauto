@@ -31,7 +31,7 @@ import { getMenu } from "../ui/menu/MenuTemplate";
 import { compactMenuEnabled } from "../ui/menu/state";
 import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
-import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON } from "../Helper/StorageHelper";
+import { deleteAllValues, deleteTempValues, savePlayerDefaults } from "../core/state/storedValues";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { setTimer, Timers } from "../core/timers/timers";
 import { LABY_PATH_STRATEGIES } from "../features/labyrinth/plannedPath";
@@ -43,7 +43,7 @@ import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
 import { isNewsDue, showNews } from "../ui/newsPopup";
 import { isSurveyDue, showSurvey } from "../ui/surveyPopup";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
-import { myfileLoad_onChange } from "../Utils/Utils";
+import { saveSettingsFile, showSettingsFileLoader } from "../ui/settingsFile";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { createPInfo, updateData } from "./InfoService";
 import { showBlockOrder } from "../ui/blockOrderPopup";
@@ -76,7 +76,7 @@ export function startScript(): void
 }
 
 function setUpScript(): void {
-    prepareStart(debugDeleteTempVars);
+    prepareStart(deleteTempValues);
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
 
     $('#contains_all').prepend(getMenu(HHAuto_inputPattern));
@@ -132,14 +132,13 @@ function setUpScript(): void {
 
     $("#git").on("click", function(){ window.open("https://github.com/OldRon1977/HHauto/wiki"); });
     $("#ReportBugs").on("click", function(){ window.open("https://github.com/OldRon1977/HHauto/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"); });
-    $("#loadConfig").on("click", function(){
-        const LoadDialog='<p>After you select the file the settings will be automatically updated.</p><p> If nothing happened, then the selected file contains errors.</p><p id="LoadConfError"style="color:#f53939;"></p><p><label><input type="file" id="myfile" accept=".json" name="myfile"> </label></p>';
-        fillHHPopUp("loadConfig",getTextForUI("loadConfig","elementText"), LoadDialog);
-        $('#myfile').on('change', myfileLoad_onChange);
-
+    $("#loadConfig").on("click", showSettingsFileLoader);
+    $("#saveConfig").on("click", saveSettingsFile);
+    $("#saveDefaults").on("click", function(){
+        // What stands in the menu counts, also when it is not stored yet.
+        getMenuValues();
+        savePlayerDefaults();
     });
-    $("#saveConfig").on("click", saveHHVarsSettingsAsJSON);
-    $("#saveDefaults").on("click", saveHHStoredVarsDefaults);
     $("#DebugMenu").on("click", function(){
         const debugDialog =   '<div style="padding:10px; display:flex;flex-direction:column">'
         +    '<p>HHAuto : v'+GM_info.script.version+'</p>'
@@ -161,7 +160,7 @@ function setUpScript(): void {
         +  '</div>'
         fillHHPopUp("DebugMenu",getTextForUI("DebugMenu","elementText"), debugDialog);
         $("#DeleteTempVars").on("click", function(){
-            debugDeleteTempVars();
+            deleteTempValues();
             // C1: safeReload waits for any in-flight game AJAX (e.g. an
             // ongoing autoLoop tick) to settle before reloading; otherwise
             // the user-triggered reload could cancel an open POST and
@@ -169,7 +168,7 @@ function setUpScript(): void {
             safeReload();
         });
         $("#ResetAllVars").on("click", function(){
-            debugDeleteAllVars();
+            deleteAllValues();
             safeReload();
         });
         $("#saveDebug").on("click", saveHHDebugLog);

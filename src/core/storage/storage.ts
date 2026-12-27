@@ -144,9 +144,9 @@ export function getStoredJSON<T>(key: string, defaultValue: T, reviver?: (key: s
  * getStoredJSON hands back whatever JSON.parse produced -- the type
  * parameter is erased at runtime. The stored text "null" parses fine, so a
  * <string[]> annotation can still yield null, and the next .includes() throws
- * (#1846). That "null" is not only a hand-edited config: extractHHVars
- * serialises never-written keys as null on purpose and saveHHVarsSettingsAsJSON
- * exports them that way. The current writers skip null, but profiles carrying
+ * (#1846). That "null" is not only a hand-edited config: exportSettings
+ * (core/state/storedValues.ts) hands out never-written keys as null on purpose,
+ * and older versions wrote it back. The current writers skip null, but profiles carrying
  * it are still out there, so the read stays guarded.
  */
 export function getStoredArray<T>(key: string): T[] {

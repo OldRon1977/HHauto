@@ -100,8 +100,8 @@ describe("nextStreakCount", () => {
     });
 });
 
-// The two counters were invisible in the debug export: extractHHVars walks
-// HHStoredVars, so a key that is not registered there is never dumped, whatever
+// The two counters were invisible in the debug export: exportAllValues walks
+// the registry, so a key that is not registered there is never dumped, whatever
 // prefix it carries. They are registered now, and the timestamp lives in
 // localStorage so "when did this last happen" survives a tab restart.
 describe('Forbidden counters are exportable', () => {

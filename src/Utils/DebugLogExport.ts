@@ -6,7 +6,7 @@
  */
 
 import { nowMs } from "../core/clock";
-import { extractHHVars } from "../Helper/StorageHelper";
+import { exportAllValues } from "../core/state/storedValues";
 import { getLocalStorageSize, getStorageBreakdown } from "../core/storage/storageSize";
 import { getBrowserData } from "./BrowserUtils";
 
@@ -46,7 +46,7 @@ export function saveHHDebugLog()
     // says which part is whose, so a quota error is not pinned on HHAuto by
     // default.
     dataToSave['HHAuto_storageBreakdown'] = getStorageBreakdown();
-    extractHHVars(dataToSave,true);
+    Object.assign(dataToSave, exportAllValues());
     const a = document.createElement('a')
     a.download = name
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dataToSave, null, 2)], {type: 'application/json'}))

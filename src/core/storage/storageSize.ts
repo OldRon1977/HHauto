@@ -13,7 +13,7 @@ import { STATE_KEY_PREFIX } from "../state/stateRegistry";
  * culprit: measured on a real debug log, 9,867 KB were reported while the
  * registered HHAuto keys came to 50 KB and the log ring to ~5.3 MB -- the
  * remaining ~4.5 MB belonged to the game and appears nowhere in the export,
- * because extractHHVars only walks registered keys.
+ * because exportAllValues only walks registered keys.
  *
  * Sizes are approximate: two bytes per UTF-16 code unit, keys counted with
  * their values (getLocalStorageSize counts the values only).

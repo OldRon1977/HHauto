@@ -40,7 +40,9 @@ read from the code.
 - `src/mechanics/contestWait.ts` -- declares `Setting_waitforContest` and `Setting_safeSecondsForContest`; they have no constant, so they are not in the tables below
 - `src/mechanics/collectAllWindow.ts` -- declares `Setting_collectAllTimer`, also without a constant
 - `src/features/<name>/state.ts` -- declares the values of one feature, also without constants; `docs/map.md` lists them
-- `src/Helper/StorageHelper.ts` -- export, defaults and deletion of all values, and the popup for the collect lists
+- `src/core/state/storedValues.ts` -- all values at once: export, the player's own defaults, deletion
+- `src/ui/settingsFile.ts` -- saves and loads the settings file
+- `src/ui/collectChoicePopup.ts` -- the popup for the collect lists
 
 ### The prefix system
 
@@ -92,16 +94,14 @@ spent there.
 
 ### The value `"null"` (issue #1846)
 
-`extractHHVars` deliberately serialises a key that was never written as `null`,
-so that a debug log can tell "never set" from "not exported".
-`saveHHVarsSettingsAsJSON` uses the same function, and the config import used to
-write those null values straight into web storage -- which turns them into the
-string `"null"`. A simple save/load round trip of the settings file was
-therefore enough to set every untouched setting to `"null"`; `setDefaults` does
-not repair that, because the list settings have no `isValid` regex.
+`exportAllValues` and `exportSettings` deliberately hand out a key that was
+never written as `null`, so that a debug log can tell "never set" from "not
+exported". Written straight into web storage, such a null turns into the string
+`"null"`, and `setDefaults` does not repair that, because the list settings have
+no `isValid` regex.
 
-Since 8.10.1 the importer (`myfileLoad_onReaderLoad`) and `debugDeleteTempVars`
-skip null values, and the lists are read through `getStoredArray`. Whoever adds
+The importer (`loadSettings`) and `deleteTempValues` therefore skip null values,
+and the lists are read through `getStoredArray`. Whoever adds
 a new array setting: use `getStoredArray`, not `getStoredJSON<T[]>(key, [])`.
 
 ### Registration is mandatory
@@ -297,7 +297,7 @@ declared in `src/ui/menu/state.ts`.
 
 `Temp_menuOrder` carries `HHType: "Setting"` despite the `Temp_` prefix -- the same
 decision as `Temp_pipelineOrder`: a user decision should survive "delete temp
-storage" and be part of the JSON settings export (`extractHHVars` filters by
+storage" and be part of the JSON settings export (`exportSettings` filters by
 `HHType`, not by key prefix).
 
 ---
@@ -343,7 +343,7 @@ search walks into:
 
 Two further dynamic consumers were checked and are harmless:
 `readSettingTexts` (`src/core/state/settingTexts.ts`, used by the settings
-survey) and `debugDeleteAllVars` iterate the registry instead of SK/TK.
+survey) and `deleteAllValues` iterate the registry instead of SK/TK.
 
 ## The log ring buffer (since 8.10.47)
 
