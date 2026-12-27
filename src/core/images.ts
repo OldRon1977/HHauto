@@ -19,7 +19,7 @@
 // whichever size it is given (measured with both). close, minus and the menu
 // icon were 32x32 already and are the original bytes.
 //
-// Used by: Helper/HHMenuHelper.ts, features/market, features/league,
+// Used by: ui/menu/menuButton.ts, features/market, features/league,
 //          features/pentaDrill, features/labyrinth, mechanics/seasonArena.ts,
 //          features/eventMarks
 

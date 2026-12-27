@@ -20,10 +20,8 @@ import { HHStoredVars } from "../config/HHStoredVars";
 // this file loads, which may be in the middle of loading HHStoredVars.
 import { HHStoredVarPrefixKey, SK, TK } from "../config/StorageKeys";
 import { ConfigHelper } from "../game/ConfigHelper";
-// Import from the leaf module directly (not the HHMenuHelper facade) so this
-// helper does not join HHMenuHelper's import cycles (ARCH-001).
-import { getMenuValues } from "./menu/MenuSettings";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
+import { getMenuValues } from "../ui/menu/MenuSettings";
 
 export function extractHHVars(dataToSave: Record<string, any>,extractLog = false,extractTemp=true,extractSettings=true)
 {

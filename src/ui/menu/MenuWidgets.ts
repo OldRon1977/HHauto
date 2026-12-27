@@ -5,9 +5,7 @@
 // optionally with an icon). These are pure string-producing helpers of the menu
 // DOM template (MenuTemplate).
 //
-// Split out of HHMenuHelper as part of WART-002 (behavior-neutral). Reads
-// getTextForUI / config lookups from MenuPorts so this file stays a graph leaf
-// (see MenuPorts.ts).
+// getTextForUI and the config lookups come from MenuPorts (see MenuPorts.ts).
 
 import { selectRow } from "../../core/selectRow";
 import { switchRow } from "../../core/switchRow";

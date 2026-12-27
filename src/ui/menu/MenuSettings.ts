@@ -6,13 +6,11 @@
 // listeners declared on each HHStoredVars entry. `preventKobanUsingSwitchUnauthorized`
 // is the guard used by koban-spending toggles.
 //
-// Split out of HHMenuHelper as part of WART-002 (behavior-neutral). Reads its
-// SCC-bound dependencies (storage, HHStoredVars, popup/default helpers) from
-// MenuPorts so this file stays a graph leaf (see MenuPorts.ts). NumberHelper is
-// a dependency-free leaf module, so it is imported directly.
+// Storage, HHStoredVars, the defaults and the open popup come from MenuPorts
+// (see MenuPorts.ts).
 
 import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
-import { MenuPorts } from "../../ui/menu/MenuPorts";
+import { MenuPorts } from "./MenuPorts";
 
 export function setMenuValues()
 {

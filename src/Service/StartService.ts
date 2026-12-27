@@ -17,9 +17,15 @@ import { bootScript } from "../app/boot";
 import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "../app/pageStart";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
-import { addEventsOnMenuItems, getMenuValues, HHMenu, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { bindMenuStateUpdates, refreshMenuState } from "../ui/menu/blockMarks";
+import { maskInactiveMenus } from "../ui/menu/inactiveMenus";
+import { addMenuButton, showActivity } from "../ui/menu/menuButton";
 import { showMenuOrder } from "../ui/menu/menuOrderPopup";
+import {
+    fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillLoveRaidSelect,
+    fillRaidStarsSelect, fillSeasonFocusSelect, fillTrollSelect,
+} from "../ui/menu/menuSelects";
+import { addEventsOnMenuItems, getMenuValues, setMenuValues } from "../ui/menu/MenuSettings";
 import { applyMenuDensity, applyMenuLayout, initMenuTabs } from "../ui/menu/MenuTabs";
 import { getMenu } from "../ui/menu/MenuTemplate";
 import { compactMenuEnabled } from "../ui/menu/state";
@@ -28,6 +34,8 @@ import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON } from "../Helper/StorageHelper";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { setTimer, Timers } from "../core/timers/timers";
+import { LABY_PATH_STRATEGIES } from "../features/labyrinth/plannedPath";
+import { LABY_DIFFICULTY } from "../features/labyrinth/state";
 import { buyListValidationMessage } from "../features/market/buyList";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
@@ -57,7 +65,7 @@ export function showUnknownGamePopup(hostname: string)
 /** What the loop shows in the info panel and on the menu button. */
 export function connectLoopToMenu(): void
 {
-    connectAutoLoop({ refreshPanel: updateData, showActivity: switchHHMenuButton });
+    connectAutoLoop({ refreshPanel: updateData, showActivity });
 }
 
 export function startScript(): void
@@ -71,10 +79,9 @@ function setUpScript(): void {
     prepareStart(debugDeleteTempVars);
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
 
-    const hhAutoMenu = new HHMenu();
     $('#contains_all').prepend(getMenu(HHAuto_inputPattern));
 
-    hhAutoMenu.createMenuButton();
+    addMenuButton();
     addEventsOnMenuItems();
 
     $("#showTooltips").on("change",() => {
@@ -106,16 +113,13 @@ function setUpScript(): void {
             ? getMainTrollOfWorld(world)
             : ConfigHelper.getHHScriptVars("trollzList").length - 1;
     }
-    hhAutoMenu.fillTrollSelectMenu(lastTrollIdAvailable);
-    hhAutoMenu.fillLoveRaidSelectMenu();
-    hhAutoMenu.fillRaidStarsMenu();
-    hhAutoMenu.fillSeasonFocusMenu();
-
-    // Add league options
-    hhAutoMenu.fillLeagueSelectMenu();
-    hhAutoMenu.fillLeaguSortMenu();
-    hhAutoMenu.fillLabyDifficultyMenu();
-    hhAutoMenu.fillLabyPathMenu();
+    fillTrollSelect(lastTrollIdAvailable);
+    fillLoveRaidSelect();
+    fillRaidStarsSelect();
+    fillSeasonFocusSelect();
+    fillLeagueSelect();
+    fillLeagueSortSelect();
+    fillLabyrinthSelects({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES });
 
     setMenuValues();
     getMenuValues();

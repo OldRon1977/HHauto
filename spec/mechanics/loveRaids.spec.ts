@@ -1,6 +1,6 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../src/config/HHStoredVars";
-import { HHMenu } from "../../src/Helper/HHMenuHelper";
 import { chooseTroll } from "../../src/features/troll/target";
+import { fillLoveRaidSelect } from "../../src/ui/menu/menuSelects";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 // The stored love raids and the choice between them, through their callers: the
@@ -110,7 +110,7 @@ describe("Stored love raids", () => {
         document.body.innerHTML = '<select id="loveRaidSelector"></select>';
         storeRaids([...RUNNING, makeRaid(55, { trollId: 9 })]);
 
-        new HHMenu().fillLoveRaidSelectMenu();
+        fillLoveRaidSelect();
 
         const options = Array.from(document.querySelectorAll<HTMLOptionElement>("#loveRaidSelector option"));
         expect(options.map((option) => option.value)).toEqual(["0", "first", "2_11", "3_22"]);

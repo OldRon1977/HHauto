@@ -4,8 +4,8 @@ import {
     getMenuValues,
     preventKobanUsingSwitchUnauthorized,
     setMenuValues,
-} from '../../../src/Helper/menu/MenuSettings';
-import { buildTestPorts } from '../../ui/menu/menuTestPorts';
+} from '../../../src/ui/menu/MenuSettings';
+import { buildTestPorts } from './menuTestPorts';
 
 const PREFIX = 'HHAuto_';
 
