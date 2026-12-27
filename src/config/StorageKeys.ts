@@ -127,8 +127,6 @@ export const TK = {
     menuTab: "Temp_menuTab",
 
     // Harem
-    // A girl's definition caracs (harem list), for the stats without gear and skills.
-    girlDefinitions: "Temp_girlDefinitions",
     teamInfoCollapsed: "Temp_teamInfoCollapsed",
     // Items "Upgrade Gear" still has to level, worked off across the
     // navigations to the upgrade page.

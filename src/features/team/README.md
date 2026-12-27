@@ -7,7 +7,7 @@ itself is in `Service/TeamBuilderService.ts`, its popup in
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the kept blessings answer, `Temp_blessingsCache` |
+| `state.ts` | the kept blessings answer, `Temp_blessingsCache`; the kept definitions, `Temp_girlDefinitions` |
 | `blessingText.ts` | the current blessings out of the answer's display text |
 | `blessings.ts` | blessing multiplier and blessings from the fields of the girls |
 | `blessingForecast.ts` | the blessings of the coming week, matched to the girls |
@@ -15,10 +15,13 @@ itself is in `Service/TeamBuilderService.ts`, its popup in
 | `teamGirl.ts` | types: the girl as the team selection reads her |
 | `girlRating.ts` | carac sum, eligible pool, Tier-3 trait, leader priority, element coefficient |
 | `skillModel.ts` | the skill tiers the team calculation counts |
+| `baseStats.ts` | the girls without gear and skills, calculated from their definition |
+| `definitions.ts` | the definitions from storage and from the harem list |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
-The request itself is in `game/girlBlessings.ts`.
+The requests themselves are in `game/girlBlessings.ts` (blessings) and
+`game/ownedGirls.ts` (girl list).
 
 - On the home page the game is asked when the kept answer is 12 hours old or
   there is none. A refused request is not kept.
@@ -36,3 +39,6 @@ The request itself is in `game/girlBlessings.ts`.
 - Every candidate is scored with the skills Stuff Team gives her, or with the
   points she holds if those are more. The measurements behind the formulas are
   in the header of `skillModel.ts`.
+- The definitions of a girl never change and do not expire.
+- A definition stored as `null` means not found; it is not searched for again.
+- A girl with gear and no definition stays as she is in the calculation.

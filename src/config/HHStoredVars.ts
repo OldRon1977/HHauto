@@ -169,11 +169,6 @@ defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no"
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
 defineState({ key: TK.burst, kind: "session", type: booleanType });
-// The girls' definition caracs from the harem list. localStorage: they never
-// change for a girl, and reading them costs one request per 24 girls.
-defineState({
-    key: TK.girlDefinitions, kind: "cache", type: nullableType(objectType), default: null, storage: "localStorage",
-});
 // Collapsed state of the team-selection summary on the edit-team page.
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.

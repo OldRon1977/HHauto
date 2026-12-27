@@ -41,7 +41,7 @@
 // calibration teams therefore hold no girl with gear.
 //
 // With the model the girls can be scored in a state the game cannot
-// calculate: without their gear and skills (BaseStatsService), fully
+// calculate: without their gear and skills (features/team/baseStats.ts), fully
 // developed, or with next week's blessings.
 //
 // Depends on: mechanics/battleSimulation.ts (league fight simulation),

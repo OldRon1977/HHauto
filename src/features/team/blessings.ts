@@ -2,7 +2,7 @@
 // blessing fields on each girl.
 //
 // Used by: blessingForecast.ts, Service/TeamBuilderService.ts,
-// Service/BaseStatsService.ts, Module/TeamSelectionPopup.ts
+// baseStats.ts, Module/TeamSelectionPopup.ts
 //
 
 /**

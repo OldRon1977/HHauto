@@ -13,7 +13,7 @@
 //
 // Each group comes twice: the best team now, and the "possibly best" one --
 // every girl projected to full development (level 750, every grade;
-// BaseStatsService.baseCaracs).
+// baseCaracs in features/team/baseStats.ts).
 //
 // Every rubric can be applied. It saves into the team slot whose edit page
 // is open: players who keep more than one team set next week's or a
@@ -28,7 +28,7 @@
 // Tier-5 skill (TeamSelectionService.improveBySwaps).
 //
 // Every girl is scored without the gear and the skills she holds today, as
-// Unequip & Unskill would leave her (BaseStatsService, calculated -- nothing
+// Unequip & Unskill would leave her (features/team/baseStats.ts, calculated -- nothing
 // is reset), and then with what Stuff Team gives her: Tier 2 in her caracs,
 // Tier 3 in the team's damage, Tier 4/5 in the fight simulation
 // (features/team/skillModel.ts). Today's rubrics count the tiers her level and grades
@@ -76,8 +76,8 @@
 // import TeamModule (which opens it).
 //
 // Depends on: TeamSelectionService.ts, TeamEvaluationService.ts, TeamBuilderService.ts,
-//   features/team (blessingForecast.ts, blessings.ts, girlRating.ts, skillModel.ts, traits.ts),
-//   BaseStatsService.ts, leagueOpponents.ts, TeamGearTieBreakService.ts, autoLoopHold.ts,
+//   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, girlRating.ts,
+//   skillModel.ts, traits.ts), leagueOpponents.ts, TeamGearTieBreakService.ts, autoLoopHold.ts,
 //   WorkPause.ts
 // Used by: TeamModule.ts
 
@@ -89,7 +89,8 @@ import { ForecastCondition, RawGirl, projectGirl, upcomingLeagueConditions } fro
 import { calculateBlessingMultiplier } from '../features/team/blessings';
 import { traitLine } from '../features/team/traits';
 import type { BlessingsResponse } from '../game/girlBlessings';
-import { BaseStatsService, Definition } from '../Service/BaseStatsService';
+import { Definition, gearPieces, girlsNeedingDefinition, tierPoints, withoutGearAndSkills } from '../features/team/baseStats';
+import { loadDefinitions } from '../features/team/definitions';
 import { filterEligible, leaderPriority, sumCaracs } from '../features/team/girlRating';
 import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoints, tier3Bonus, withTier2 } from '../features/team/skillModel';
 import type { GirlData } from '../features/team/teamGirl';
@@ -407,8 +408,8 @@ export class TeamSelectionPopup {
     /** One calibration: the game calculates the teams, the model is fitted on them. */
     private static async calibrate(id: string): Promise<{ model: TeamStatModel; error: number } | null> {
         const a = TeamSelectionPopup.actions!;
-        const noGear = TeamSelectionPopup.rawGirls().filter(g => BaseStatsService.gearPieces(g) === 0);
-        const noTier3 = noGear.filter(g => BaseStatsService.tierPoints(g, 3) === 0);
+        const noGear = TeamSelectionPopup.rawGirls().filter(g => gearPieces(g) === 0);
+        const noTier3 = noGear.filter(g => tierPoints(g, 3) === 0);
         const raw = noTier3.length >= 7 ? noTier3 : noGear;
         const girls = raw.map(g => a.mapGirl(g));
         const teams = TeamSelectionService.calibrationTeams(girls);
@@ -445,7 +446,7 @@ export class TeamSelectionPopup {
     }
 
     /**
-     * Definitions of the girls who carry gear or Tier 2 (BaseStatsService);
+     * Definitions of the girls who carry gear or Tier 2 (features/team/definitions.ts);
      * only the eligible ones, the others never enter a team.
      */
     private static async ensureDefinitions(id: string): Promise<Map<number, Definition>> {
@@ -453,8 +454,8 @@ export class TeamSelectionPopup {
         const a = TeamSelectionPopup.actions!;
         const raw = TeamSelectionPopup.rawGirls();
         const eligible = new Set(filterEligible(raw.map(g => a.mapGirl(g))).map(g => g.id_girl));
-        const needed = BaseStatsService.needingDefinition(raw.filter(g => eligible.has(Number(g.id_girl))));
-        const defs = await BaseStatsService.loadDefinitions(needed,
+        const needed = girlsNeedingDefinition(raw.filter(g => eligible.has(Number(g.id_girl))));
+        const defs = await loadDefinitions(needed,
             page => TeamSelectionPopup.out(id, getTextForUI('teamSelReadingHarem', 'elementText').replace('{page}', String(page))));
         TeamSelectionPopup.definitions = defs;
         return defs;
@@ -546,7 +547,7 @@ export class TeamSelectionPopup {
         const a = TeamSelectionPopup.actions!;
         const defs = await TeamSelectionPopup.ensureDefinitions(id);
         const horizon = TeamSelectionPopup.horizon(r);
-        let raw = TeamSelectionPopup.rawGirls().map(g => BaseStatsService.strip(g, defs.get(Number(g.id_girl)), horizon));
+        let raw = TeamSelectionPopup.rawGirls().map(g => withoutGearAndSkills(g, defs.get(Number(g.id_girl)), horizon));
         let info = '';
         if (r.week === 'next') {
             const next = await TeamSelectionPopup.upcomingConditions();

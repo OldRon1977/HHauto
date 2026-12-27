@@ -30,7 +30,7 @@
 //
 // Depends on: teamGirl.ts (types), girlRating.ts (Tier-3 category and trait)
 // Used by: TeamSelectionPopup.ts, TeamModule.ts, TeamGearTieBreakService.ts,
-//   BaseStatsService.ts
+//   baseStats.ts
 
 import { tier3Category, traitValue } from './girlRating';
 import type { GirlData, RarityType, SkillTierInfo } from './teamGirl';
