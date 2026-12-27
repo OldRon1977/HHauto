@@ -120,7 +120,6 @@ defineState({
 defineState({
     key: SK.menuCompact, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
 });
-defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
 // Temp vars
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).

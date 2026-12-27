@@ -64,7 +64,6 @@ export const SK = {
     // Display / UI
     showInfo: "Setting_showInfo",
     showInfoLeft: "Setting_showInfoLeft",
-    showTooltips: "Setting_showTooltips",
     menuSingleColumn: "Setting_menuSingleColumn",
     menuCompact: "Setting_menuCompact",
 } as const;

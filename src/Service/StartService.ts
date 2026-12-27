@@ -37,9 +37,9 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK } from "../config/StorageKeys";
 import { createPInfo, updateData } from "./InfoService";
-import { PipelineOrderService } from "./PipelineOrderService";
+import { showBlockOrder } from "../ui/blockOrderPopup";
 import { MenuOrderService } from "./MenuOrderService";
-import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
+import { showTooltips, tooltipsEnabled } from "../ui/tooltips";
 
 // Menu fields that need a check the HTML pattern cannot express. The value is
 // the message that turns the input red; "" means fine.
@@ -78,14 +78,7 @@ function setUpScript(): void {
     addEventsOnMenuItems();
 
     $("#showTooltips").on("change",() => {
-        if ((<HTMLInputElement>$("#showTooltips")[0]).checked)
-        {
-            enableToolTipsDisplay(true);
-        }
-        else
-        {
-            disableToolTipsDisplay(true);
-        }
+        showTooltips((<HTMLInputElement>$("#showTooltips")[0]).checked);
     });
 
     const pInfoDiv = createPInfo();
@@ -131,7 +124,7 @@ function setUpScript(): void {
     refreshMenuState();
     bindMenuStateUpdates();
     applyMenuDensity(getStoredValue(HHStoredVarPrefixKey + SK.menuCompact) === "true");
-    manageToolTipsDisplay();
+    showTooltips(tooltipsEnabled.read());
 
     $("#git").on("click", function(){ window.open("https://github.com/OldRon1977/HHauto/wiki"); });
     $("#ReportBugs").on("click", function(){ window.open("https://github.com/OldRon1977/HHauto/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc"); });
@@ -279,7 +272,7 @@ function setUpScript(): void {
 
     // Block order (pipeline reorder) button
     $("#blockOrder").on("click", function() {
-        PipelineOrderService.showPopup();
+        showBlockOrder();
     });
 
     GM_registerMenuCommand(getTextForUI("translate","elementText"),manageTranslationPopUp);

@@ -9,7 +9,7 @@ import { registerEventKinds } from "./app/eventKinds";
 import { showUnknownGamePopup, startScript } from "./Service/StartService";
 import { autoLoop } from "./app/autoLoop";
 import { buildRegistryAndOrder } from "./app/schedulerSetup";
-import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
+import { setBlockOrderSource } from "./ui/blockOrderPopup";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { setDefaults } from "./core/state/defaults";
@@ -32,7 +32,7 @@ setOnMissingHero(() => kickAutoLoop(Number(getStoredValue(HHStoredVarPrefixKey +
 setOnUnknownHost(showUnknownGamePopup);
 
 // The Block Order popup shows the blocks of the pipeline.
-setPipelineRegistryProvider(buildRegistryAndOrder);
+setBlockOrderSource(buildRegistryAndOrder);
 
 // Inject the SCC-bound helpers the menu modules need. The menu/* files read
 // these from MenuPorts instead of importing them statically, which keeps them

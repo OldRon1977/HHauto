@@ -6,7 +6,7 @@
 // "Block Order" popup this has no constraints -- areas are independent, so every
 // row is movable and no order can be invalid.
 //
-// Two more differences to PipelineOrderService, both deliberate:
+// Two more differences to ui/blockOrderPopup.ts, both deliberate:
 //   - no reload on save. The pipeline order is read once at boot by the
 //     scheduler; the menu order is just DOM sequence, so applyMenuOrder moves
 //     the existing nodes and the user sees the result immediately, with every

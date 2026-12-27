@@ -210,7 +210,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `showInfo` | `Setting_showInfo` | `Storage()` | `Setting` | show the info panel |
 | `showInfoLeft` | `Setting_showInfoLeft` | `Storage()` | `Setting` | info on the left |
-| `showTooltips` | `Setting_showTooltips` | `Storage()` | `Setting` | show tooltips |
 
 The defaults the player saved (`Setting_saveDefaults`) are declared in
 `src/core/state/playerDefaults.ts`.
@@ -274,6 +273,9 @@ The defaults the player saved (`Setting_saveDefaults`) are declared in
 
 The news popup declares its values in `src/ui/newsPopup.ts`, the settings survey
 in `src/ui/surveyPopup.ts`.
+
+The switch of the help tooltips (`Setting_showTooltips`) is declared in
+`src/ui/tooltips.ts`.
 
 ### Pauses for the player
 

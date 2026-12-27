@@ -1,4 +1,4 @@
-// TooltipService.ts
+// tooltips.ts
 //
 // Controls the visibility and placement of help tooltips in the HHAuto settings
 // menu. Each menu item carries a hidden span (.tooltipHHtext) holding its help
@@ -20,14 +20,15 @@
 // Tooltips outside the panel (harem tools, team buttons, popups) use the same
 // box, placed next to their anchor and clamped to the viewport.
 //
-// The `important` flag is kept for API compatibility with the callers in
-// StartService; visibility is a plain flag, so no !important is needed.
-//
-// Used by: StartService (initial state), menu checkbox handler
-import { getStoredValue } from "../core/storage/storage";
+// showTooltips() switches them on and off; tooltipsEnabled is the player's
+// setting.
 import { logHHAuto } from "../core/log/log";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK } from "../config/StorageKeys";
+import { defineState } from "../core/state/defineState";
+import { booleanType } from "../core/state/stateTypes";
+
+export const tooltipsEnabled = defineState({
+    key: "Setting_showTooltips", kind: "setting", type: booleanType, default: true, menu: {},
+});
 
 const TOOLTIP_ID = 'HHAutoTooltip';
 const GAP = 8;
@@ -43,7 +44,7 @@ const WIDE_FROM = 600;
 /** Never squeeze the box below this, however short the window is. */
 const MIN_BOX_HEIGHT = 120;
 
-let tooltipsEnabled = false;
+let isShowing = false;
 let handlersBound = false;
 
 function styleOnce(): void {
@@ -215,7 +216,7 @@ function bindOnce(): void {
     handlersBound = true;
     // Delegated, so rows injected later are covered and nothing binds twice.
     $(document).on('mouseenter', '.tooltipHH', (event) => {
-        if (!tooltipsEnabled) return;
+        if (!isShowing) return;
         try {
             show(event.currentTarget as HTMLElement);
         } catch {
@@ -228,30 +229,8 @@ function bindOnce(): void {
     $(document).on('click', '#sMenuButton', hide);
 }
 
-export function manageToolTipsDisplay(important=false)
-{
-
-    if(getStoredValue(HHStoredVarPrefixKey+SK.showTooltips) === "true")
-    {
-        enableToolTipsDisplay(important);
-    }
-    else
-    {
-        disableToolTipsDisplay(important);
-    }
-}
-
-export function enableToolTipsDisplay(important=false)
-{
-    void important;
-    tooltipsEnabled = true;
+export function showTooltips(isEnabled: boolean): void {
+    isShowing = isEnabled;
     bindOnce();
-}
-
-export function disableToolTipsDisplay(important=false)
-{
-    void important;
-    tooltipsEnabled = false;
-    bindOnce();
-    hide();
+    if (!isEnabled) hide();
 }
