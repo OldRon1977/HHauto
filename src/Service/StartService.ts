@@ -17,12 +17,15 @@ import { bootScript } from "../app/boot";
 import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "../app/pageStart";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
-import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
-import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
+import { addEventsOnMenuItems, getMenuValues, HHMenu, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
+import { bindMenuStateUpdates, refreshMenuState } from "../ui/menu/blockMarks";
+import { showMenuOrder } from "../ui/menu/menuOrderPopup";
+import { applyMenuDensity, applyMenuLayout, initMenuTabs } from "../ui/menu/MenuTabs";
+import { getMenu } from "../ui/menu/MenuTemplate";
+import { compactMenuEnabled } from "../ui/menu/state";
 import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON } from "../Helper/StorageHelper";
-import { getStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { setTimer, Timers } from "../core/timers/timers";
 import { buyListValidationMessage } from "../features/market/buyList";
@@ -33,12 +36,9 @@ import { isNewsDue, showNews } from "../ui/newsPopup";
 import { isSurveyDue, showSurvey } from "../ui/surveyPopup";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
 import { myfileLoad_onChange } from "../Utils/Utils";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
-import { SK } from "../config/StorageKeys";
 import { createPInfo, updateData } from "./InfoService";
 import { showBlockOrder } from "../ui/blockOrderPopup";
-import { MenuOrderService } from "./MenuOrderService";
 import { showTooltips, tooltipsEnabled } from "../ui/tooltips";
 
 // Menu fields that need a check the HTML pattern cannot express. The value is
@@ -72,7 +72,7 @@ function setUpScript(): void {
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
 
     const hhAutoMenu = new HHMenu();
-    $('#contains_all').prepend(getMenu());
+    $('#contains_all').prepend(getMenu(HHAuto_inputPattern));
 
     hhAutoMenu.createMenuButton();
     addEventsOnMenuItems();
@@ -123,7 +123,7 @@ function setUpScript(): void {
     // earliest point at which the block marks and rail badges can be real.
     refreshMenuState();
     bindMenuStateUpdates();
-    applyMenuDensity(getStoredValue(HHStoredVarPrefixKey + SK.menuCompact) === "true");
+    applyMenuDensity(compactMenuEnabled.read());
     showTooltips(tooltipsEnabled.read());
 
     $("#git").on("click", function(){ window.open("https://github.com/OldRon1977/HHauto/wiki"); });
@@ -256,7 +256,7 @@ function setUpScript(): void {
 
     // Settings-area order (menu reorder) button
     $("#menuOrder").on("click", function() {
-        MenuOrderService.showPopup();
+        showMenuOrder();
     });
 
     // Menu density, and layout (tab rail vs one stacked list). Applied

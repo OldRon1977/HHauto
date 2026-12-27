@@ -54,6 +54,7 @@ import "../../src/features/troll/state";
 import "../../src/game/HeroHelper";
 import "../../src/game/PageHelper";
 import "../../src/game/PageNavigationService";
+import "../../src/ui/menu/state";
 import "../../src/ui/newsPopup";
 import "../../src/ui/surveyPopup";
 import "../../src/ui/tooltips";

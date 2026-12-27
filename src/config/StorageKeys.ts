@@ -64,8 +64,6 @@ export const SK = {
     // Display / UI
     showInfo: "Setting_showInfo",
     showInfoLeft: "Setting_showInfoLeft",
-    menuSingleColumn: "Setting_menuSingleColumn",
-    menuCompact: "Setting_menuCompact",
 } as const;
 
 // ── Temp_ keys (temporary / runtime data) ─────────────────────────
@@ -85,7 +83,6 @@ export const TK = {
     Logging: "Temp_Logging",
     Timers: "Temp_Timers",
     freshStart: "Temp_freshStart",
-    menuTab: "Temp_menuTab",
 
     // Harem
     teamInfoCollapsed: "Temp_teamInfoCollapsed",
@@ -112,6 +109,4 @@ export const TK = {
     // Misc
     sandalwoodMaxUsages: "Temp_sandalwoodMaxUsages",
     unknownPagesList: "Temp_unknownPagesList",
-
-    menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
 } as const;

@@ -1,7 +1,7 @@
 // MenuPorts.ts
 //
 // Dependency-injection "ports" for the extracted menu leaf modules
-// (MenuWidgets, MenuTemplate, MenuSettings, MenuTabs). Those files need a handful of
+// (MenuWidgets, MenuTemplate, MenuSettings, MenuTabs, ...). Those files need a handful of
 // helpers (translations, config lookups, storage access, popup/default
 // helpers) that all live inside the project's large import cycle ("SCC").
 // Importing them statically would drag every menu/* file back into that cycle
@@ -38,7 +38,6 @@ export interface MenuPortsShape {
     // Only ever called for "baseImgPath" from the leaf menu files, so the
     // string return type is accurate there.
     getHHScriptVars: (id: string) => string;
-    getStoredValue: (inVarName: string) => unknown;
     getStorageItem: (inStorageType: string) => Storage;
     setStoredValue: (inVarName: string, inValue: unknown) => void;
     HHStoredVars: Record<string, MenuStoredVarEntry>;
@@ -57,7 +56,6 @@ function notWired(name: string): never {
 export const MenuPorts: MenuPortsShape = {
     getTextForUI: () => notWired("getTextForUI"),
     getHHScriptVars: () => notWired("getHHScriptVars"),
-    getStoredValue: () => notWired("getStoredValue"),
     getStorageItem: () => notWired("getStorageItem"),
     setStoredValue: () => notWired("setStoredValue"),
     HHStoredVars: {},

@@ -1,11 +1,9 @@
-// MenuTabs.ts
+// menuAreas.ts
 //
-// DOM construction (layout): the tabbed body of the #sMenu panel — a rail of
-// area buttons on the left and one pane per area on the right. Replaces the
-// three fixed-width columns, which sized their labels for English and let
-// longer translations overlap.
+// The areas of the settings menu and the groups of rows in each. MenuTabs.ts
+// arranges them as tabs or as one list.
 //
-// Two rules keep that from coming back:
+// Two rules keep a long translation from running into its control:
 //   - a row is a two-column grid (label | control, see the #sMenu CSS in
 //     build/HHAuto.template.js), so a label may wrap to any length and can
 //     never run under its control;
@@ -13,25 +11,28 @@
 //     texts are reused across the menu ("Collect" alone appears eleven times),
 //     and the heading is what tells them apart.
 //
-// Element ids are unchanged from the column layout — MenuSettings binds values
-// by id, maskInactiveMenus() hides by id, and feature modules look rows up by
-// id. Only the arrangement moved.
+// Element ids are fixed: MenuSettings binds values by id, maskInactiveMenus()
+// hides by id, and feature modules look rows up by id.
 //
-// Two layouts share this markup (#1834): the tab rail, and -- with
-// SK.menuSingleColumn on -- every area stacked in one scrolling list, for
-// players who want the whole configuration under one pair of eyes. The stacked
-// layout is CSS only (#sMenu.menuStacked), so switching costs no rebuild and no
-// reload. The area order is the user's (TK.menuOrder) in both.
-//
-// Reads its storage/translation helpers from MenuPorts so this file stays a
-// graph leaf (see MenuPorts.ts).
+// What a field accepts comes from the caller: config/InputPattern.ts takes some
+// of the patterns from the features, which ui/ does not import.
 
-import { HHAuto_inputPattern } from "../../config/InputPattern";
-import { SK, TK } from "../../config/StorageKeys";
-import { MenuPorts } from "../../ui/menu/MenuPorts";
-import { resolveMenuOrder } from "../../ui/menu/MenuOrder";
-import { areaState, blockState, countBlocks, formatBadge, BlockState } from "../../ui/menu/MenuBadge";
-import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "../../ui/menu/MenuWidgets";
+import { MenuPorts } from "./MenuPorts";
+import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "./MenuWidgets";
+
+/** The regex each text field is checked against. */
+export type InputPatterns = Record<
+    'nWith1000sSeparator' | 'mousePauseTimeout' | 'collectAllTimer' | 'safeSecondsForContest'
+    | 'autoPowerPlacesIndexFilter' | 'autoQuestThreshold'
+    | 'autoTrollThreshold' | 'autoTrollRunThreshold' | 'eventTrollOrder' | 'autoBuyTrollNumber'
+    | 'buyCombTimer' | 'buyMythicCombTimer' | 'sandalwoodLimit' | 'minShardsX'
+    | 'autoSeasonThreshold' | 'autoSeasonRunThreshold' | 'autoSeasonMaxTierNb'
+    | 'autoLeaguesThreshold' | 'autoLeaguesRunThreshold' | 'autoLeaguesSecurityThreshold'
+    | 'autoChampsFilter' | 'autoChampsTeamLoop' | 'autoClubChampMax'
+    | 'autoPantheonThreshold' | 'autoPantheonRunThreshold'
+    | 'autoBuyBoostersFilter' | 'autoEquipBoostersSlots' | 'autoEquipMythicBooster'
+    | 'autoPentaDrillThreshold' | 'autoPentaDrillRunThreshold' | 'autoPentaDrillDelay'
+    | 'bossBangMinTeam', string>;
 
 const t = (key: string): string => MenuPorts.getTextForUI(key, "elementText");
 
@@ -83,20 +84,20 @@ function debugOnly(enabled: boolean, rows: string): string {
     return `<div${enabled ? '' : ' style="display:none;"'}>${rows}</div>`;
 }
 
-interface TabDef {
+export interface MenuArea {
     id: string;
     icon: string;
+    /** Text of the button on the rail. */
     nameKey: string;
+    /** Heading of the pane. */
     titleKey: string;
-    groups: string;
+    buildGroups: (P: InputPatterns, debugEnabled: boolean) => string;
 }
 
-function tabs(debugEnabled: boolean): TabDef[] {
-    const P = HHAuto_inputPattern;
-    return [
+export const MENU_AREAS: readonly MenuArea[] = [
     {
         id: 'global', icon: '⚙️', nameKey: 'menuTabGlobal', titleKey: 'globalTitle',
-        groups:
+        buildGroups: (P) =>
             group('menuSecBasics',
                 hhMenuSwitch('paranoia')
                 + switchWithInput('mousePause', 'mousePauseTimeout', P.mousePauseTimeout, '40px')
@@ -120,7 +121,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'display', icon: '👁️', nameKey: 'menuTabDisplay', titleKey: 'displayTitle',
-        groups:
+        buildGroups: () =>
             group('menuSecInfoPanel',
                 hhMenuSwitch('showInfo')
                 + hhMenuSwitch('showInfoLeft', '', false, true)
@@ -135,7 +136,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'daily', icon: '📅', nameKey: 'menuTabDaily', titleKey: 'menuTabDaily',
-        groups:
+        buildGroups: (P, debugEnabled) =>
             group('autoActivitiesTitle',
                 hhMenuSwitch('autoMission')
                 + hhMenuSwitch('autoMissionCollect')
@@ -190,7 +191,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
         // for the place. The key itself stays -- Troll.ts still labels the
         // energy bar with it on the adventure page.
         id: 'adventure', icon: '🗺️', nameKey: 'menuTabAdventure', titleKey: 'menuTabAdventure',
-        groups:
+        buildGroups: (P, debugEnabled) =>
             group('menuSecStandardTroll',
                 hhMenuSwitch('autoTrollBattle')
                 + hhMenuSelect('autoTrollSelector', 'max-width:170px;')
@@ -238,7 +239,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'season', icon: '❄️', nameKey: 'menuTabSeason', titleKey: 'autoSeasonTitle',
-        groups:
+        buildGroups: (P, debugEnabled) =>
             group('menuSecFightCollect',
                 hhMenuSwitch('autoSeason')
                 + hhMenuSwitch('autoSeasonCollect')
@@ -259,7 +260,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'leagues', icon: '🏆', nameKey: 'menuTabLeagues', titleKey: 'autoLeaguesTitle',
-        groups:
+        buildGroups: (P) =>
             group('menuSecFightCollect',
                 hhMenuSwitch('autoLeagues')
                 + hhMenuSwitch('autoLeaguesCollect')
@@ -278,7 +279,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'champions', icon: '🥊', nameKey: 'menuTabChampions', titleKey: 'autoChampsTitle',
-        groups:
+        buildGroups: (P) =>
             group('autoChampsTitle',
                 hhMenuSwitch('autoChamps')
                 + hhMenuSwitch('autoChampsForceStart')
@@ -308,7 +309,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'labyrinth', icon: '🌀', nameKey: 'menuTabLabyrinth', titleKey: 'autoLabyrinthTitle',
-        groups:
+        buildGroups: () =>
             group('autoLabyrinthTitle',
                 hhMenuSwitch('autoLabyrinth')
                 + hhMenuSelect('autoLabyDifficulty', 'max-width:110px;')
@@ -320,7 +321,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'shop', icon: '🛒', nameKey: 'menuTabShop', titleKey: 'autoBuy',
-        groups:
+        buildGroups: (P) =>
             group('menuSecStats',
                 hhMenuSwitchWithImg('autoStatsSwitch', 'design/ic_plus.svg')
                 + hhMenuInput('autoStats', P.nWith1000sSeparator, '', 'maxMoneyInputField'),
@@ -348,7 +349,7 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'events', icon: '🎪', nameKey: 'menuTabEvents', titleKey: 'eventTitle',
-        groups:
+        buildGroups: (P) =>
             group('menuSecEventDisplay',
                 hhMenuSwitch('hideOwnedGirls', '', false, true), 'isEnabledEvents')
             + group('autoPentaDrillTitle',
@@ -389,307 +390,15 @@ function tabs(debugEnabled: boolean): TabDef[] {
     },
     {
         id: 'harem', icon: '💕', nameKey: 'menuTabHarem', titleKey: 'haremTitle',
-        groups:
+        buildGroups: () =>
             group('haremTitle',
                 hhMenuSwitch('showHaremAvatarMissingGirls', '', false, true)
                 + hhMenuSwitchWithImg('showHaremTools', 'design/menu/panel.svg')
                 + hhMenuSwitchWithImg('showHaremSkillsButtons', 'design/menu/panel.svg')),
     },
-    ];
-}
+];
 
 /** Ids of every area this build has, in the order the code declares them. */
 export function menuAreaIds(): string[] {
-    return tabs(false).map(tab => tab.id);
-}
-
-/** Stored area order, or null when nothing was ever saved / the value is junk. */
-function storedMenuOrder(): unknown {
-    const raw = MenuPorts.getStoredValue(MenuPorts.storedVarPrefix + TK.menuOrder);
-    if (typeof raw !== "string" || raw === "") return null;
-    try {
-        return JSON.parse(raw);
-    } catch {
-        return null;
-    }
-}
-
-/** The order to render in: the user's, repaired against this build's areas. */
-function effectiveMenuOrder(defaultIds: readonly string[]): string[] {
-    return resolveMenuOrder(storedMenuOrder(), defaultIds);
-}
-
-/** True when the menu should render as one stacked list instead of tabs. */
-export function isMenuStacked(): boolean {
-    return MenuPorts.getStoredValue(MenuPorts.storedVarPrefix + SK.menuSingleColumn) === "true";
-}
-
-/** The rail of area buttons plus one pane per area. */
-export function buildTabbedBody(debugEnabled: boolean): string {
-    const declared = tabs(debugEnabled);
-    const order = effectiveMenuOrder(declared.map(tab => tab.id));
-    const defs = order
-        .map(id => declared.find(tab => tab.id === id))
-        .filter((tab): tab is TabDef => tab !== undefined);
-    // The badge is filled in by refreshMenuState() once the checkboxes carry
-    // their stored state; rendering it here would always read "0/n". An area
-    // with nothing to count (Harem) has its badge emptied and hidden there,
-    // for the same reason: only the repaint knows what this game shows.
-    const rail = defs.map(tab =>
-        `<div class="menuTab" data-tab="${tab.id}">`
-            + `<span class="menuTabIcon">${tab.icon}</span>`
-            + `<span class="menuTabName">${t(tab.nameKey)}</span>`
-            + `<span class="menuTabBadge" data-badge="${tab.id}"></span>`
-        + `</div>`).join('');
-    // The stacked layout hides the rail, so the area count needs a second home
-    // there: the pane heading. Same data-badge, so one repaint fills both.
-    const panes = defs.map(tab =>
-        `<div class="menuPane" data-pane="${tab.id}">`
-            + `<div class="menuPaneTitle">${t(tab.titleKey)}`
-                + `<span class="menuTabBadge menuPaneBadge" data-badge="${tab.id}"></span></div>`
-            + `<div class="menuGroups">${tab.groups}</div>`
-        + `</div>`).join('');
-    return `<div class="menuBody">`
-        + `<div class="menuTabs" id="sMenuTabs">${rail}</div>`
-        + `<div class="menuPanes" id="sMenuPanes">${panes}</div>`
-    + `</div>`;
-}
-
-/** Computed at call time, never at module top level (see StorageKeys guard). */
-function tabStorageKey(): string {
-    return MenuPorts.storedVarPrefix + TK.menuTab;
-}
-
-function selectTab(id: string): void {
-    for (const el of document.querySelectorAll('#sMenuTabs .menuTab')) {
-        el.classList.toggle('active', (el as HTMLElement).dataset.tab === id);
-    }
-    for (const el of document.querySelectorAll('#sMenuPanes .menuPane')) {
-        el.classList.toggle('active', (el as HTMLElement).dataset.pane === id);
-    }
-    const panes = document.getElementById('sMenuPanes');
-    if (panes !== null) panes.scrollTop = 0;
-}
-
-/**
- * Wires the tab rail and restores the area that was open before.
- *
- * Must run AFTER maskInactiveMenus(): a game without champions has every group
- * of that pane hidden, and an area with nothing left in it should not offer a
- * button at all. If the remembered area is one of those, the first remaining
- * one is opened instead.
- */
-export function initMenuTabs(): void {
-    const rail = document.getElementById('sMenuTabs');
-    if (rail === null) return;
-
-    const available: string[] = [];
-    for (const tabEl of Array.from(rail.querySelectorAll('.menuTab')) as HTMLElement[]) {
-        const id = tabEl.dataset.tab;
-        if (id === undefined) continue;
-        const pane = document.querySelector(`#sMenuPanes .menuPane[data-pane="${id}"]`);
-        const groups = pane === null ? [] : Array.from(pane.querySelectorAll('.menuGroup'));
-        const anyVisible = groups.some(g => (g as HTMLElement).style.display !== 'none');
-        if (anyVisible) {
-            available.push(id);
-            tabEl.addEventListener('click', () => {
-                selectTab(id);
-                MenuPorts.setStoredValue(tabStorageKey(), id);
-            });
-        } else {
-            tabEl.style.display = 'none';
-            // The stacked layout shows every pane, so an area with all groups
-            // hidden has to be taken out there as well -- otherwise it renders
-            // as a heading with nothing underneath it.
-            if (pane !== null) pane.classList.add('menuPaneEmpty');
-        }
-    }
-    if (available.length === 0) return;
-
-    const remembered = String(MenuPorts.getStoredValue(tabStorageKey()) ?? '');
-    selectTab(available.includes(remembered) ? remembered : available[0]);
-}
-
-/** Denser rows and smaller type. CSS-only, like applyMenuLayout. */
-export function applyMenuDensity(compact: boolean): void {
-    const menu = document.getElementById('sMenu');
-    if (menu === null) return;
-    menu.classList.toggle('menuCompact', compact);
-}
-
-/**
- * Switch between the tab rail and the stacked list. CSS-only, so no rebuild and
- * no reload: the panes keep their DOM, their bound inputs and their values. The
- * remembered area stays selected underneath, which is what makes switching back
- * land where the user left off.
- */
-export function applyMenuLayout(stacked: boolean): void {
-    const menu = document.getElementById('sMenu');
-    if (menu === null) return;
-    menu.classList.toggle('menuStacked', stacked);
-    const panes = document.getElementById('sMenuPanes');
-    if (panes !== null) panes.scrollTop = 0;
-}
-
-/**
- * Re-order rail and panes in place. appendChild on an element that is already a
- * child moves it, so walking the order once leaves the DOM in exactly that
- * sequence. Ids the DOM does not have (an area this game hides) are skipped.
- */
-export function applyMenuOrder(order: readonly string[]): void {
-    const rail = document.getElementById('sMenuTabs');
-    const panes = document.getElementById('sMenuPanes');
-    if (rail === null || panes === null) return;
-    for (const id of order) {
-        const tab = rail.querySelector(`.menuTab[data-tab="${id}"]`);
-        if (tab !== null) rail.appendChild(tab);
-        const pane = panes.querySelector(`.menuPane[data-pane="${id}"]`);
-        if (pane !== null) panes.appendChild(pane);
-    }
-}
-
-export interface MenuAreaRow {
-    id: string;
-    label: string;
-}
-
-/**
- * The areas the reorder popup lists: the ones actually on screen, in their
- * current order. An area this game has no features for is left out -- offering
- * a row for something the user cannot see would be noise. It is not lost
- * either: resolveMenuOrder puts any unmentioned area back at its default
- * position the next time the menu is built.
- */
-export function visibleMenuAreas(): MenuAreaRow[] {
-    const rail = document.getElementById('sMenuTabs');
-    if (rail === null) return [];
-    const rows: MenuAreaRow[] = [];
-    for (const tabEl of Array.from(rail.querySelectorAll('.menuTab')) as HTMLElement[]) {
-        const id = tabEl.dataset.tab;
-        if (id === undefined || tabEl.style.display === 'none') continue;
-        const iconEl = tabEl.querySelector('.menuTabIcon');
-        const nameEl = tabEl.querySelector('.menuTabName');
-        const icon = iconEl === null ? '' : String(iconEl.textContent ?? '');
-        const name = nameEl === null ? id : String(nameEl.textContent ?? id);
-        rows.push({ id, label: (icon + ' ' + name).trim() });
-    }
-    return rows;
-}
-
-/**
- * Read a switch straight from the panel rather than from storage, so the marks
- * follow a click immediately -- before the value is written. `undefined` means
- * the row is not in this build's markup (see blockState).
- */
-function switchState(key: string): boolean | undefined {
-    const el = document.getElementById(key);
-    return el === null ? undefined : (el as HTMLInputElement).checked;
-}
-
-/** `data-block="a,b"` as a list; `[]` when the attribute is absent or empty. */
-function attrList(el: HTMLElement, name: string): string[] {
-    const raw = el.getAttribute(name);
-    return raw === null || raw === '' ? [] : raw.split(',');
-}
-
-/**
- * Whether the game hid this group.
- *
- * maskInactiveMenus() sets display:none on the group element of a feature this
- * game does not have, and debugOnly() wraps whole groups in a hidden div --
- * both leave the switches in the DOM with their stored values. Counting those
- * would put a block in the denominator that the player cannot see, so the walk
- * goes up to the pane looking for either kind of hiding.
- */
-function isHidden(el: HTMLElement): boolean {
-    for (let node: HTMLElement | null = el; node !== null; node = node.parentElement) {
-        if (node.style.display === 'none') return true;
-        if (node.classList.contains('menuPane')) break;
-    }
-    return false;
-}
-
-/** Which label explains which colour, for the tooltip on a block's dot. */
-const STATE_TEXT_KEY: Record<'on' | 'conflict' | 'off', string> = {
-    on: 'menuBlockOn',
-    conflict: 'menuBlockConflict',
-    off: 'menuBlockOff',
-};
-
-/**
- * Repaint every block heading and every area count from the current checkbox
- * states (#1834).
- *
- * Everything is read off the panel: which blocks exist, which the game hides,
- * and what each switch is set to. Nothing here has to be kept in step with the
- * markup by hand.
- */
-export function refreshMenuState(): void {
-    const panes = document.getElementById('sMenuPanes');
-    if (panes === null) return;
-    for (const paneEl of Array.from(panes.querySelectorAll('.menuPane')) as HTMLElement[]) {
-        const states: BlockState[] = [];
-        for (const groupEl of Array.from(paneEl.querySelectorAll('.menuGroup[data-block]')) as HTMLElement[]) {
-            const state = isHidden(groupEl) ? 'none' : blockState({
-                masters: attrList(groupEl, 'data-block'),
-                requires: attrList(groupEl, 'data-requires'),
-                options: attrList(groupEl, 'data-options'),
-            }, switchState);
-            states.push(state);
-            if (state === 'none') {
-                groupEl.removeAttribute('data-state');
-                continue;
-            }
-            groupEl.setAttribute('data-state', state);
-            // What the colour means, in words, for anyone who does not read a
-            // dot the way the panel intends it.
-            const dot = groupEl.querySelector('.menuBlockDot');
-            if (dot !== null) dot.setAttribute('title', t(STATE_TEXT_KEY[state]));
-        }
-        refreshDisabledRows(paneEl);
-        const count = countBlocks(states);
-        const text = formatBadge(count);
-        const state = areaState(count);
-        for (const badge of Array.from(
-            panes.ownerDocument.querySelectorAll(`[data-badge="${paneEl.dataset.pane}"]`)) as HTMLElement[]) {
-            badge.textContent = text;
-            badge.setAttribute('data-state', state);
-        }
-    }
-}
-
-/**
- * Grey out the rows a switch elsewhere has taken out of play (see
- * `disabledBy` in MenuWidgets.hhMenuSwitch). Only the control is disabled and
- * the row dimmed -- the value stays in storage and in the checkbox, so the row
- * comes back exactly as the user left it. A row whose controller is not in
- * this build (a debug-only switch, a dropped setting) stays enabled: a switch
- * nobody can turn on cannot be blocking anything.
- */
-function refreshDisabledRows(paneEl: HTMLElement): void {
-    for (const rowEl of Array.from(paneEl.querySelectorAll('[data-disabled-by]')) as HTMLElement[]) {
-        const disabled = switchState(rowEl.getAttribute('data-disabled-by') ?? '') === true;
-        rowEl.classList.toggle('menuRowDisabled', disabled);
-        for (const input of Array.from(rowEl.querySelectorAll('input, select')) as (HTMLInputElement | HTMLSelectElement)[]) {
-            input.disabled = disabled;
-        }
-    }
-}
-
-let stateHandlersBound = false;
-
-/**
- * Keep the marks in step with the panel. Delegated on the panes container, so
- * it survives a layout switch and covers rows built later.
- */
-export function bindMenuStateUpdates(): void {
-    if (stateHandlersBound) return;
-    const panes = document.getElementById('sMenuPanes');
-    if (panes === null) return;
-    stateHandlersBound = true;
-    panes.addEventListener('change', (event) => {
-        const target = event.target as HTMLElement | null;
-        if (target === null || (target as HTMLInputElement).type !== 'checkbox') return;
-        refreshMenuState();
-    });
+    return MENU_AREAS.map(area => area.id);
 }

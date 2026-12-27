@@ -1,7 +1,10 @@
 import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
-import { getMenu } from '../../../src/Helper/menu/MenuTemplate';
-import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from '../../ui/menu/menuTestPorts';
+import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
+import { getMenu } from '../../../src/ui/menu/MenuTemplate';
+import { buildTabbedBody } from '../../../src/ui/menu/MenuTabs';
+import { buildTestPorts } from './menuTestPorts';
+
+const DEBUG_KEY = 'HHAuto_Temp_Debug';
 
 /**
  * Every input/select id the menu has to render. MenuSettings binds stored
@@ -72,17 +75,13 @@ const BUTTON_IDS = [
 ];
 
 describe('MenuTemplate', () => {
-    let storedValues: Record<string, string>;
-
     beforeEach(() => {
         // setup-jest.js provides `global.GM = {}`; give it the shape the header reads.
         (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
-        storedValues = {};
+        localStorage.clear();
+        sessionStorage.clear();
         setMenuPorts(buildTestPorts({
-            getTextForUI: (id: string, type: string) => `${id}:${type}`,
             getHHScriptVars: (id: string) => (id === 'baseImgPath' ? 'https://img.example' : ''),
-            getStoredValue: (name: string) => storedValues[name] ?? null,
-            storedVarPrefix: 'HHAuto_',
         }));
     });
 
@@ -96,13 +95,13 @@ describe('MenuTemplate', () => {
     // Debug-gated rows are rendered but hidden, so read the menu with debug on
     // to see the complete inventory.
     const fullMenu = (): HTMLElement => {
-        storedValues['HHAuto_Temp_Debug'] = 'true';
-        return parse(getMenu());
+        sessionStorage.setItem(DEBUG_KEY, 'true');
+        return parse(getMenu(HHAuto_inputPattern));
     };
 
     describe('getMenu', () => {
         it('produces parse-stable markup (no dangling elements)', () => {
-            const menu = parse(getMenu());
+            const menu = parse(getMenu(HHAuto_inputPattern));
             const ids = Array.from(menu.querySelectorAll('input, select')).map((el) => el.id);
             expect(new Set(ids).size).toBe(ids.length);
         });
@@ -127,13 +126,24 @@ describe('MenuTemplate', () => {
             }
         });
 
+        it('is one stacked list only when the player wants it', () => {
+            expect(parse(getMenu(HHAuto_inputPattern)).className).toBe('HHAutoScriptMenu');
+            localStorage.setItem('HHAuto_Setting_menuSingleColumn', 'true');
+            expect(parse(getMenu(HHAuto_inputPattern)).className).toBe('HHAutoScriptMenu menuStacked');
+        });
+
+        it('gives a text field the pattern of the caller', () => {
+            const menu = parse(getMenu({ ...HHAuto_inputPattern, autoQuestThreshold: '[0-7]' }));
+            expect(menu.querySelector('#autoQuestThreshold')!.getAttribute('pattern')).toBe('[0-7]');
+        });
+
         it('hides survey-hidden rows unless debug is enabled', () => {
-            const hidden = parse(getMenu());
+            const hidden = parse(getMenu(HHAuto_inputPattern));
             expect(hidden.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .not.toBeNull();
 
-            storedValues['HHAuto_Temp_Debug'] = 'true'; // TK.Debug
-            const debug = parse(getMenu());
+            sessionStorage.setItem(DEBUG_KEY, 'true');
+            const debug = parse(getMenu(HHAuto_inputPattern));
             expect(debug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .toBeNull();
         });
@@ -141,7 +151,7 @@ describe('MenuTemplate', () => {
 
     describe('buildTabbedBody', () => {
         it('gives every tab a matching pane', () => {
-            const body = parse(buildTabbedBody(true));
+            const body = parse(buildTabbedBody(HHAuto_inputPattern, true));
             const tabs = Array.from(body.querySelectorAll('.menuTab'))
                 .map((el) => (el as HTMLElement).dataset.tab);
             const panes = Array.from(body.querySelectorAll('.menuPane'))
@@ -152,7 +162,7 @@ describe('MenuTemplate', () => {
         });
 
         it('gives every group a heading', () => {
-            const body = parse(buildTabbedBody(true));
+            const body = parse(buildTabbedBody(HHAuto_inputPattern, true));
             for (const grp of Array.from(body.querySelectorAll('.menuGroup'))) {
                 const title = grp.querySelector('.menuGroupTitle');
                 expect(title).not.toBeNull();
@@ -161,7 +171,7 @@ describe('MenuTemplate', () => {
         });
 
         it('keeps the masking ids maskInactiveMenus() switches on', () => {
-            const body = parse(buildTabbedBody(true));
+            const body = parse(buildTabbedBody(HHAuto_inputPattern, true));
             for (const id of ['isEnabledMission', 'isEnabledPoV', 'isEnabledPantheon',
                 'isEnabledLabyrinth', 'isEnabledSideQuest', 'isEnabledBossBangEvent']) {
                 expect(body.querySelector(`#${id}`)).not.toBeNull();
@@ -169,10 +179,10 @@ describe('MenuTemplate', () => {
         });
 
         it('gates debug-only rows on its parameter', () => {
-            const noDebug = parse(buildTabbedBody(false));
+            const noDebug = parse(buildTabbedBody(HHAuto_inputPattern, false));
             expect(noDebug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .not.toBeNull();
-            const withDebug = parse(buildTabbedBody(true));
+            const withDebug = parse(buildTabbedBody(HHAuto_inputPattern, true));
             expect(withDebug.querySelector('#useX10Fights')!.closest('div[style*="display:none"]'))
                 .toBeNull();
             expect(withDebug.querySelector('#autoLeaguesSelector')).not.toBeNull();

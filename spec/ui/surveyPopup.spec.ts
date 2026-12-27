@@ -4,6 +4,7 @@ import "../../src/features/dailyGoals/state";
 import "../../src/features/missions/state";
 import "../../src/features/pantheon/state";
 import { isDisplayedHHPopUp } from "../../src/ui/HHPopup";
+import "../../src/ui/menu/state";
 import { isSurveyDue, showSurvey } from "../../src/ui/surveyPopup";
 import { MockHelper } from "../testHelpers/MockHelpers";
 

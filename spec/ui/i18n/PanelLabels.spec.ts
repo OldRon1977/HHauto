@@ -4,7 +4,7 @@ import { join } from 'path';
 /**
  * The pInfo panel must not label a row with a menu switch's key.
  *
- * MenuTabs.ts gives every group a visible heading on purpose: 23 label texts
+ * menuAreas.ts gives every group a visible heading on purpose: 23 label texts
  * are reused across the menu, and the heading is what tells them apart. Since
  * 8.10.42 that goes further -- a switch that turns a block on reads "Enabled",
  * one that collects reads "Collect", and only the heading above it says which
@@ -27,9 +27,9 @@ function read(...parts: string[]): string {
     return readFileSync(join(SRC, ...parts), 'utf-8');
 }
 
-/** Keys MenuTabs passes to a widget -- the texts that follow the label rule. */
+/** Keys menuAreas passes to a widget -- the texts that follow the label rule. */
 function menuSwitchKeys(): Set<string> {
-    const src = read('Helper', 'menu', 'MenuTabs.ts');
+    const src = read('ui', 'menu', 'menuAreas.ts');
     const widget = /(?:hhMenuSwitchWithImg|hhMenuSwitch|hhMenuInputWithImg|hhMenuInput|hhMenuSelect|switchWithInput)\(\s*'([A-Za-z0-9_]+)'/g;
     return new Set(Array.from(src.matchAll(widget), (m) => m[1]));
 }

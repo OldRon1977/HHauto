@@ -8,7 +8,6 @@ export function buildTestPorts(overrides: Partial<MenuPortsShape> = {}): MenuPor
     return {
         getTextForUI: (id: string, type: string) => `${id}:${type}`,
         getHHScriptVars: (id: string) => `[${id}]`,
-        getStoredValue: () => null,
         getStorageItem: () => ({} as unknown as Storage),
         setStoredValue: () => undefined,
         HHStoredVars: {},

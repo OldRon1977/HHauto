@@ -290,16 +290,12 @@ the count and the time of the "Forbidden" answers in
 `src/core/scheduler/forbiddenBackoff.ts`, the script version that ran last in
 `src/core/lastRunVersion.ts`.
 
-### Settings-Menue (Layout, ab 8.10.0)
+### Settings menu
 
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `menuSingleColumn` | `Setting_menuSingleColumn` | `localStorage` | `Setting` | the menu layout: `false` = a tab bar, `true` = all areas stacked |
-| `menuCompact` | `Setting_menuCompact` | `localStorage` | `Setting` | density: `true` = tighter rows and smaller type (from 8.10.12) |
-| `menuOrder` | `Temp_menuOrder` | `localStorage` | `Setting` | the order of the menu areas set by the user (a JSON array of area IDs) |
-| `menuTab` | `Temp_menuTab` | `sessionStorage` | `Temp` | the area opened last (the tab layout only) |
+The layout of the menu, the order of its areas and the area opened last are
+declared in `src/ui/menu/state.ts`.
 
-`menuOrder` carries `HHType: "Setting"` despite the `Temp_` prefix -- the same
+`Temp_menuOrder` carries `HHType: "Setting"` despite the `Temp_` prefix -- the same
 decision as `Temp_pipelineOrder`: a user decision should survive "delete temp
 storage" and be part of the JSON settings export (`extractHHVars` filters by
 `HHType`, not by key prefix).

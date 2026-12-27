@@ -6,10 +6,12 @@
 //
 //   - ui/menu/MenuWidgets — options rendering: labelled row builders (button,
 //                           switch, select, input, image variants)
-//   - menu/MenuTemplate   — DOM construction (layout): the full #sMenu HTML
+//   - ui/menu/MenuTemplate — DOM construction (layout): the full #sMenu HTML
 //   - menu/MenuSettings   — settings binding: reading/writing stored settings
 //                           from the menu inputs and wiring input events
-//   - menu/MenuTabs       — the tab rail and panes, block marks and area badges
+//   - ui/menu/menuAreas   — the areas and the groups of rows in each
+//   - ui/menu/MenuTabs    — the tab rail and panes, their order and layout
+//   - ui/menu/blockMarks  — the marks on the blocks and the area badges
 //   - ui/menu/MenuBadge   — the run-state of a block and an area (pure)
 //   - ui/menu/MenuOrder   — the user's order of the areas (pure)
 //   - ui/menu/MenuPorts   — dependency-injection ports that let the leaf menu
@@ -37,14 +39,8 @@ import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from '../game/PageHelper';
 import { getStoredValue } from "../core/storage/storage";
 import { getMenuValues, setMenuValues } from "./menu/MenuSettings";
-import { refreshMenuState } from "./menu/MenuTabs";
+import { refreshMenuState } from "../ui/menu/blockMarks";
 
-export { getMenu } from "./menu/MenuTemplate";
-export { applyMenuLayout, initMenuTabs } from "./menu/MenuTabs";
-export {
-    hhMenuSelect,
-    hhMenuSwitch,
-} from "../ui/menu/MenuWidgets";
 export {
     addEventsOnMenuItems,
     getMenuValues,

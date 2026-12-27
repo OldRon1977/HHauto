@@ -1,22 +1,42 @@
 import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
-import { bindMenuStateUpdates, buildTabbedBody, initMenuTabs, refreshMenuState } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from '../../ui/menu/menuTestPorts';
+import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
+import { bindMenuStateUpdates, refreshMenuState } from '../../../src/ui/menu/blockMarks';
+import { buildTabbedBody, initMenuTabs } from '../../../src/ui/menu/MenuTabs';
+import { buildTestPorts } from './menuTestPorts';
 
 const TAB_KEY = 'HHAuto_Temp_menuTab';
+const ORDER_KEY = 'HHAuto_Temp_menuOrder';
+
+const showMenu = () => {
+    document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(HHAuto_inputPattern, false)}</div>`;
+};
+
+beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    setMenuPorts(buildTestPorts());
+});
+
+describe('buildTabbedBody', () => {
+    const areaIds = () => Array.from(document.querySelectorAll<HTMLElement>('.menuPane')).map((el) => el.dataset.pane);
+    const DEFAULT_ORDER = ['global', 'display', 'daily', 'adventure', 'season', 'leagues', 'champions',
+        'labyrinth', 'shop', 'events', 'harem'];
+
+    it('shows the areas in the order the player chose', () => {
+        localStorage.setItem(ORDER_KEY, JSON.stringify([...DEFAULT_ORDER].reverse()));
+        showMenu();
+        expect(areaIds()).toEqual([...DEFAULT_ORDER].reverse());
+    });
+
+    it.each(['', 'no json', '{"a":1}'])('falls back to its own order for the stored text "%s"', (text) => {
+        localStorage.setItem(ORDER_KEY, text);
+        showMenu();
+        expect(areaIds()).toEqual(DEFAULT_ORDER);
+    });
+});
 
 describe('initMenuTabs', () => {
-    let stored: Record<string, string>;
-
-    beforeEach(() => {
-        (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
-        stored = {};
-        setMenuPorts(buildTestPorts({
-            getStoredValue: (name: string) => stored[name] ?? null,
-            setStoredValue: (name: string, value: unknown) => { stored[name] = String(value); },
-            storedVarPrefix: 'HHAuto_',
-        }));
-        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(false)}</div>`;
-    });
+    beforeEach(showMenu);
 
     const activeTab = () =>
         (document.querySelector('.menuTab.active') as HTMLElement | null)?.dataset.tab ?? null;
@@ -39,7 +59,7 @@ describe('initMenuTabs', () => {
     });
 
     it('reopens the area that was open before', () => {
-        stored[TAB_KEY] = 'leagues';
+        sessionStorage.setItem(TAB_KEY, 'leagues');
         initMenuTabs();
         expect(activeTab()).toBe('leagues');
         expect(activePane()).toBe('leagues');
@@ -48,7 +68,7 @@ describe('initMenuTabs', () => {
     it('remembers the area when one is clicked', () => {
         initMenuTabs();
         tabEl('shop').click();
-        expect(stored[TAB_KEY]).toBe('shop');
+        expect(sessionStorage.getItem(TAB_KEY)).toBe('shop');
         expect(activePane()).toBe('shop');
     });
 
@@ -67,7 +87,7 @@ describe('initMenuTabs', () => {
     });
 
     it('falls back to a visible area when the remembered one is gone', () => {
-        stored[TAB_KEY] = 'labyrinth';
+        sessionStorage.setItem(TAB_KEY, 'labyrinth');
         maskPane('labyrinth');
         initMenuTabs();
         expect(activeTab()).toBe('global');
@@ -80,11 +100,7 @@ describe('initMenuTabs', () => {
 });
 
 describe('refreshMenuState', () => {
-    beforeEach(() => {
-        (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
-        setMenuPorts(buildTestPorts());
-        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(false)}</div>`;
-    });
+    beforeEach(showMenu);
 
     const set = (id: string, on: boolean) => {
         (document.getElementById(id) as HTMLInputElement).checked = on;

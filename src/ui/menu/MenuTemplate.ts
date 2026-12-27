@@ -3,9 +3,9 @@
 // DOM construction (layout): assembles the full settings panel (div#sMenu) —
 // a fixed header (name, version, master switch), the tabbed body built by
 // MenuTabs, and a fixed footer with the save/load and tool buttons.
-// `debugEnabled` (read from storage) gates rows that were hidden by survey
-// feedback. Pure string production; the returned markup is injected by
-// StartService.
+// `debugEnabled` gates rows that were hidden by survey feedback. Pure string
+// production; the returned markup is injected by StartService, which also hands
+// in the patterns of the text fields.
 //
 // The panel carries the layout as a class (menuStacked, #1834) so the tab rail
 // and the stacked list share one markup and one set of element ids.
@@ -14,18 +14,16 @@
 // the one control that has to be reachable from every area. There is still
 // exactly one of it — a second copy would mean a duplicate DOM id and break
 // MenuSettings.
-//
-// Reads its storage/translation helpers from MenuPorts so this file stays a
-// graph leaf (see MenuPorts.ts).
 
-import { TK } from "../../config/StorageKeys";
-import { MenuPorts } from "../../ui/menu/MenuPorts";
-import { buildTabbedBody, isMenuStacked } from "./MenuTabs";
-import { hhButton, hhMenuSwitch } from "../../ui/menu/MenuWidgets";
+import { debugEnabled } from "../../core/log/debugMode";
+import type { InputPatterns } from "./menuAreas";
+import { MenuPorts } from "./MenuPorts";
+import { buildTabbedBody } from "./MenuTabs";
+import { hhButton, hhMenuSwitch } from "./MenuWidgets";
+import { singlePageMenuEnabled } from "./state";
 
-export function getMenu() {
-    const { getTextForUI, getStoredValue, storedVarPrefix } = MenuPorts;
-    const debugEnabled = getStoredValue(storedVarPrefix + TK.Debug) === 'true';
+export function getMenu(patterns: InputPatterns) {
+    const { getTextForUI } = MenuPorts;
 
     const header = `<div class="menuHead">`
         + `<div class="menuBrand">`
@@ -52,11 +50,11 @@ export function getMenu() {
 
     // The layout is a class on the panel, not a different markup: see
     // applyMenuLayout in MenuTabs.
-    const layoutClass = isMenuStacked() ? ' menuStacked' : '';
+    const layoutClass = singlePageMenuEnabled.read() ? ' menuStacked' : '';
 
     return `<div id="sMenu" class="HHAutoScriptMenu${layoutClass}" style="display: none;">`
         + header
-        + buildTabbedBody(debugEnabled)
+        + buildTabbedBody(patterns, debugEnabled.read())
         + footer
     + `</div>`;
 }

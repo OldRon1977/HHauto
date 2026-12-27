@@ -43,7 +43,6 @@ function wireMenuPorts() {
     setMenuPorts({
         getTextForUI,
         getHHScriptVars: (id: string) => ConfigHelper.getHHScriptVars(id),
-        getStoredValue,
         getStorageItem,
         setStoredValue,
         HHStoredVars,

@@ -81,7 +81,7 @@ import "../core/log/debugMode";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -106,20 +106,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 export { HHStoredVarPrefixKey };
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
-// Settings-menu layout: false = tab rail (default), true = every area stacked
-// in one scrolling list (#1834). localStorage so the choice does not depend on
-// settPerTab -- it describes the menu, not the automation.
-defineState({
-    key: SK.menuSingleColumn, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
-});
-// Denser rows and smaller type in the settings panel (#1834). The panel is a
-// fixed 820x540 CSS px inside the game's transformed container, so a bigger
-// screen renders it LARGER, not fuller -- more options per screen can only come
-// from less space per row. localStorage for the same reason as menuSingleColumn:
-// it describes the menu, not the automation.
-defineState({
-    key: SK.menuCompact, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
-});
 // Temp vars
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
@@ -129,10 +115,4 @@ defineState({ key: TK.Logging, kind: "session", type: objectType });
 // have to fold the panel away again on every pass through the workflow.
 defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-// Which settings tab was open. sessionStorage so it survives the page loads the
-// script triggers while automating, without leaking into another browser tab.
-defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
-// User-defined order of the settings areas, written by the Menu Order popup.
-// "setting": user choice, survives "delete temp vars" and is exported.
-defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });

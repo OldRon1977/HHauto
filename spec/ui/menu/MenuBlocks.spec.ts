@@ -40,8 +40,9 @@ import '../../../src/features/seasonal/state';
 import '../../../src/features/sultryMysteries/state';
 import '../../../src/features/troll/state';
 import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
-import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from '../../ui/menu/menuTestPorts';
+import { HHAuto_inputPattern } from '../../../src/config/InputPattern';
+import { buildTabbedBody } from '../../../src/ui/menu/MenuTabs';
+import { buildTestPorts } from './menuTestPorts';
 
 describe('menu block definitions', () => {
     let root: HTMLElement;
@@ -49,7 +50,7 @@ describe('menu block definitions', () => {
     beforeEach(() => {
         (global as { GM?: unknown }).GM = { info: { script: { version: '0.0.0-test' } } };
         setMenuPorts(buildTestPorts());
-        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(true)}</div>`;
+        document.body.innerHTML = `<div id="sMenu">${buildTabbedBody(HHAuto_inputPattern, true)}</div>`;
         root = document.getElementById('sMenu') as HTMLElement;
     });
 
