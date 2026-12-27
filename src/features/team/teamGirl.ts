@@ -1,10 +1,13 @@
-// teamGirl.ts -- The girl as the team selection reads her.
+// teamGirl.ts -- The girl as the team selection reads her, and the mapping of
+// an availableGirls entry onto it (toGirlData).
 //
-// Depends on: game/types/FighterTypes.ts (ElementType)
+// Depends on: game/types/FighterTypes.ts (ElementType), game/teamPage.ts
+//   (AvailableGirl)
 // Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
 //   teamModel.ts, teamSwaps.ts, leagueScore.ts, gearTieBreak.ts,
 //   effectivePower.ts, TeamSelectionPopup.ts, TeamModule.ts
 
+import type { AvailableGirl } from "../../game/teamPage";
 import type { ElementType } from "../../game/types/FighterTypes";
 
 export type RarityType =
@@ -41,3 +44,44 @@ export interface GirlData {
 }
 
 export type SkillTierInfo = Record<string, { skill_points_used?: number } & Record<string, unknown>>;
+
+/**
+ * Map one raw availableGirls entry (game DOM/window data) onto the
+ * GirlData interface the team builder consumes. Pure: no side effects,
+ * no DOM access.
+ *
+ * The game flags can_be_blessed / can_be_blessed_pvp4 are mapped to
+ * the speaking names can_be_blessed_league / can_be_blessed_labyrinth
+ * so features/team/blessings.ts has an authoritative blessed-or-not flag per
+ * context (league = pvp_v3 blessings, labyrinth = pvp_v4 incl. the
+ * weekly Role blessing).
+ */
+export function toGirlData(g: AvailableGirl): GirlData {
+    return ({
+        id_girl: Number(g.id_girl),
+        name: g.name || '',
+        carac1: Number(g.carac1 || 0),
+        carac2: Number(g.carac2 || 0),
+        carac3: Number(g.carac3 || 0),
+        level: Number(g.level || 1),
+        class: typeof g.class === 'number' ? g.class : undefined,
+        element: (g.element_data?.type || g.element || 'fire') as ElementType,
+        rarity: (g.rarity || 'common') as RarityType,
+        graded: Number(g.graded || 0),
+        nb_grades: Number(g.nb_grades || 0),
+        caracs: g.caracs ? {
+            carac1: Number(g.caracs.carac1 || 0),
+            carac2: Number(g.caracs.carac2 || 0),
+            carac3: Number(g.caracs.carac3 || 0),
+        } : undefined,
+        skill_tiers_info: g.skill_tiers_info,
+        // Keep raw zodiac glyph; traitLine strips it for display
+        zodiac: g.zodiac || undefined,
+        hairColor: g.hair_color1 || undefined,
+        eyeColor: g.eye_color1 || undefined,
+        position: g.position_img ? String(g.position_img).replace('.png', '') : undefined,
+        blessingBonuses: g.blessing_bonuses || undefined,
+        ...(typeof g.can_be_blessed === 'boolean' ? { can_be_blessed_league: g.can_be_blessed } : {}),
+        ...(typeof g.can_be_blessed_pvp4 === 'boolean' ? { can_be_blessed_labyrinth: g.can_be_blessed_pvp4 } : {}),
+    }) as GirlData;
+}

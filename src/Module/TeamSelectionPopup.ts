@@ -118,7 +118,7 @@ import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from '../game/ajax';
 
 export interface TeamSelectionActions {
-    /** availableGirls entry -> GirlData (TeamModule.mapAvailableGirl). */
+    /** availableGirls entry -> GirlData (toGirlData, features/team/teamGirl.ts). */
     mapGirl: (raw: RawGirl) => GirlData;
     /** Girl ids in the hexagons, leader first. */
     getHexagonIds: () => number[];

@@ -12,7 +12,7 @@ teams built from them. The popup that ranks them is in
 | `blessings.ts` | blessing multiplier and blessings from the fields of the girls |
 | `blessingForecast.ts` | the blessings of the coming week, matched to the girls |
 | `traits.ts` | the line of traits under a proposed girl |
-| `teamGirl.ts` | types: the girl as the team selection reads her |
+| `teamGirl.ts` | the girl as the team selection reads her, mapped from the entry on the page |
 | `girlRating.ts` | carac sum, eligible pool, Tier-3 trait, leader priority, element coefficient |
 | `skillModel.ts` | the skill tiers the team calculation counts |
 | `baseStats.ts` | the girls without gear and skills, calculated from their definition |
@@ -29,6 +29,8 @@ teams built from them. The popup that ranks them is in
 The requests themselves are in `game/girlBlessings.ts` (blessings),
 `game/ownedGirls.ts` (girl list) and `game/teamCaracs.ts` (the stats the game
 calculates for a team, the battle type and the harem synergies of the page).
+The team pages are read in `game/teamPage.ts`, which also saves a team and
+takes the gear off every girl.
 
 - On the home page the game is asked when the kept answer is 12 hours old or
   there is none. A refused request is not kept.

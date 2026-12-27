@@ -8,16 +8,20 @@
 // and levels), Stuff Team (skill scrolls), and the Team gear block: Best gear,
 // Possibly best gear and Level-up gear (features/gear). The team list
 // (teams.html) gets only the scroll hint; the popup does all of the rest.
+// What the two pages are read for and the team requests are in
+// game/teamPage.ts.
 //
 // Used by: AutoLoopPageHandlers.ts (team building on the fight pages)
 //
 import { ConfigHelper } from "../game/ConfigHelper";
 import { HeroHelper, getHero } from "../game/HeroHelper";
-import { getHHVars } from "../game/gameVars";
 import { hhButton, hhMenuSwitch } from "../Helper/HHMenuHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getPage } from "../game/PageHelper";
-import { readTeams } from "../game/pageData";
+import {
+    findAvailableGirl, readAvailableGirls, readEditTeamGirlIds, readFirstTeamGirlId, readSavedTeamIds,
+    readSelectedGirls, saveTeam, unequipAllGirls,
+} from "../game/teamPage";
 import { setStoredValue } from "../core/storage/storage";
 import { randomInterval } from "../core/random";
 import { addNutakuSession, gotoPage, safeReload } from '../game/PageNavigationService';
@@ -25,13 +29,12 @@ import { fieldedTeamTheme, themeFromElementCounts } from '../mechanics/teamTheme
 import { TeamSelectionPopup } from './TeamSelectionPopup';
 import { gear } from '../features/gear/feature';
 import { startWorkPause, workPauseControl } from '../Service/WorkPause';
-import type { GirlGearItem } from '../game/girlArmor';
-import type { TeamGearGirl, TeamGearMode } from '../mechanics/teamGearPlan';
-import type { GirlData, RarityType } from '../features/team/teamGirl';
-import type { ElementType } from '../game/types/FighterTypes';
+import { readOtherGirlsWithGear, readTeamGirlsWithGear } from '../mechanics/teamGearGirls';
+import type { TeamGearMode } from '../mechanics/teamGearPlan';
+import { toGirlData } from '../features/team/teamGirl';
 import { fillHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
-import { callGame, getHHAjax } from "../game/ajax";
+import { callGame } from "../game/ajax";
 import { prepareSummary, RESET_COST_PER_POINT } from '../features/team/skillModel';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
@@ -121,42 +124,24 @@ export class TeamModule {
         TeamModule.manageSkillScrollTooltip();
     }
 
-    static unequipAllGirls(callback: any = null) {
+    static unequipAllGirls(callback: (() => void) | null = null) {
         if (getPage() === ConfigHelper.getHHScriptVars("pagesIDEditTeam") || getPage() === ConfigHelper.getHHScriptVars("pagesIDBattleTeams")) {
             logHHAuto('Unequip from edit team');
             $("#UnequipAll").attr('disabled', 'disabled');
-            const girlId = TeamModule.getFirstSelectedGirlId();
+            const girlId = readFirstTeamGirlId();
             if (isNaN(girlId) || girlId < 0) {
                 logHHAuto('Error: can\'t get mandatory girl id, cancel action');
                 return;
             }
-            const currentPage = window.location.pathname + window.location.search;
-            // change referer
-            window.history.replaceState(null, '', addNutakuSession('/characters/' + girlId) as string);
-            var params1 = {
-                action: "girl_equipment_unequip_all_girls"
-            };
-            const finish = function() {
+            unequipAllGirls(girlId, () => {
                 $("#UnequipAll").removeAttr('disabled');
-                // change referer
-                window.history.replaceState(null, '', addNutakuSession(currentPage) as string);
-                if(callback && typeof callback === 'function') {
+                if (callback) {
                     callback();
                 } else {
                     // C1: safeReload(delay) does setTimeout + waitForAjaxIdle
                     // + reload, with mutex protection (issue #1598).
                     safeReload(randomInterval(200, 500));
                 }
-            };
-            getHHAjax()!(params1, function(_data:any) {
-                // Measured 2026-09-19: the server answers {success:true} and
-                // takes the gear off, but keeps serving the old girl data --
-                // armor and caracs of before -- through reloads and get_girl,
-                // so the next build still ranks the gear. The per-girl unequip
-                // of one team girl finds nothing left to take off
-                // (unequipped_armor: []) and after it every girl reads fresh.
-                // Hence the second call; its girl needs no gear to be removed.
-                getHHAjax()!({ action: "girl_equipment_unequip_all", id_girl: girlId }, function() { finish(); });
             });
         }
     }
@@ -164,7 +149,7 @@ export class TeamModule {
     static manageSkillScrollTooltip() {
         $('.hhScrollTooltip').remove();
         setTimeout(() => {
-            const teamGirls = TeamModule.getSelectedGirls();
+            const teamGirls = readSelectedGirls();
             if (teamGirls.length == 7) {
                 TeamModule.createSkillScrollTooltip(teamGirls);
             }
@@ -232,8 +217,7 @@ export class TeamModule {
      * the limit keep their skills.
      */
     static buildPrepareCalcPopUp() {
-        const available = getHHVars('availableGirls', false);
-        const summary = prepareSummary(Array.isArray(available) ? available : []);
+        const summary = prepareSummary(readAvailableGirls() ?? []);
         const cost = summary.points * RESET_COST_PER_POINT;
         const menu = `<div style="padding:5px; display:flex;flex-direction:column;gap:6px;font-size:15px; max-width:560px" class="HHAutoScriptMenu">
             <div class="rowLine"><p id="prepareCalcWarning" style="color: red; font-weight: bold; border: 2px solid red; padding: 6px;">${getTextForUI("prepareCalcWarning", "elementText")}</p></div>
@@ -304,7 +288,7 @@ export class TeamModule {
     }
 
     static buildStuffTeamSelectPopUp() {
-        const teamGirls = TeamModule.getSelectedGirls();
+        const teamGirls = readSelectedGirls();
         if (teamGirls.length == 0) {
             return;
         }
@@ -395,15 +379,15 @@ export class TeamModule {
      * and level, so this comes before Stuff Team.
      */
     static levelUpTeam(): boolean {
-        const available = getHHVars('availableGirls', false);
-        if (!Array.isArray(available)) {
+        const available = readAvailableGirls();
+        if (!available) {
             logHHAuto('Error: availableGirls not found on the edit team page, cancel action');
             return false;
         }
         type Girl = { id_girl: number; name: string; level: number; graded: number; nb_grades: number };
         const girls: Girl[] = [];
-        for (const id of TeamModule.getEditTeamGirlIds()) {
-            const g = available.find((a: { id_girl?: unknown }) => Number(a.id_girl) === id);
+        for (const id of readEditTeamGirlIds()) {
+            const g = findAvailableGirl(available, id);
             if (!g) continue;
             const girl: Girl = { id_girl: id, name: String(g.name ?? id), level: Number(g.level), graded: Number(g.graded), nb_grades: Number(g.nb_grades) };
             if (girl.graded < girl.nb_grades || girl.level < GIRL_MAX_LEVEL) girls.push(girl);
@@ -451,122 +435,6 @@ export class TeamModule {
         return Math.max(0, fullNeededScrolls - usedScrolls);
     }
 
-    static getFirstSelectedGirlId(): number{
-        const selectedPosition = $('.team-member-container[data-team-member-position="0"]');
-
-        if (selectedPosition.length > 0) {
-            return Number(selectedPosition.attr('data-girl-id'));
-        }
-        return -1;
-    }
-
-    static getSelectedGirls(): KKTeamGirl[]{
-        const selectedTeam = $('.team-slot-container.selected-team').attr('data-team-index');
-        // No team list on the page but girls in the hexagons -> edit-team
-        // page. teams_data does not exist there, and teamGirls still holds
-        // the team as it was loaded, which goes stale the moment the player
-        // assigns a new one. The hexagons are the current selection.
-        if (selectedTeam === undefined && TeamModule.getEditTeamGirlIds().length > 0) {
-            return TeamModule.getGirlsFromEditTeamHexagons();
-        }
-        if (isNaN(Number(selectedTeam))) {
-            logHHAuto('Error: can\'t get selected team index, cancel action');
-            return [];
-        }
-        const girls = [...readTeams()![selectedTeam!].girls];
-        // Not `!= 7`: a team that is not full is readable. Measured on a live
-        // account: a three-girl team carries three entries in girls, no
-        // nulls, next to its own max_team_size of 7 -- the game states
-        // capacity separately from occupancy, and the occupancy is the answer
-        // this function owes its callers. An empty team is the only case with
-        // nothing to give.
-        if (girls.length === 0) {
-            logHHAuto('Error: selected team has no girls, cancel action');
-            return [];
-        }
-        logHHAuto('Selected team: ' + selectedTeam + ', Team members to equip: ' + girls.map(girl => girl.girl.name).join(', '));
-        return girls;
-    }
-
-    /**
-     * Girl ids currently sitting in the edit-team hexagons, by position
-     * (index 0 = leader). Same read the game itself does when validating.
-     */
-    static getEditTeamGirlIds(): number[] {
-        const ids: number[] = [];
-        $('.team-hexagon .team-member-container[data-girl-id]').each(function () {
-            const position = Number($(this).attr('data-team-member-position'));
-            const id = Number($(this).attr('data-girl-id'));
-            if (!isNaN(position) && !isNaN(id)) ids[position] = id;
-        });
-        return ids.filter(id => !isNaN(id) && id > 0);
-    }
-
-    /**
-     * Edit-team equivalent of the teams_data girl objects: the shape the
-     * scroll calculation needs ({ id_girl, skill_tiers_info, girl }).
-     */
-    private static getGirlsFromEditTeamHexagons(): KKTeamGirl[] {
-        const ids = TeamModule.getEditTeamGirlIds();
-        const available = getHHVars('availableGirls', false);
-        if (!Array.isArray(available) || available.length === 0) {
-            logHHAuto('Error: availableGirls not found on the edit team page, cancel action');
-            return [];
-        }
-        const girls = ids.map(id => {
-            const g = available.find((a: any) => Number(a.id_girl) === id);
-            if (!g) return null;
-            return { id_girl: id, skill_tiers_info: g.skill_tiers_info, girl: g } as unknown as KKTeamGirl;
-        }).filter((g): g is KKTeamGirl => g !== null);
-
-        // Same point as in getSelectedGirls: a short hexagon list is a team
-        // that is not full, not a broken read. What does mean a broken read
-        // here is an id the hexagons carry that availableGirls does not know,
-        // because that girl is dropped by the filter above -- so the two
-        // lengths are compared against each other rather than against seven.
-        if (girls.length === 0 || girls.length !== ids.length) {
-            logHHAuto('Error: can\'t get all team members from the edit team page, cancel action');
-            return [];
-        }
-        logHHAuto('Edit team selection: ' + girls.map(girl => girl.girl.name).join(', '));
-        return girls;
-    }
-
-    /**
-     * Save a given team (leader first) with the request the game's Validate
-     * button sends (edit_team.js), WITHOUT leaving the page: Validate itself
-     * navigates back, which would drop the player out of the workflow before
-     * they can hit "Stuff Team". Reports the outcome instead of only logging
-     * it: the Team optimization popup shows it next to the team it applied.
-     */
-    static saveTeamIds(girls: number[], onDone: (ok: boolean, message: string) => void) {
-        const ajax = getHHAjax();
-        if (!ajax) {
-            logHHAuto('Can\'t save team: hh_ajax unavailable. Use the game\'s Validate button.');
-            onDone(false, 'hh_ajax unavailable');
-            return;
-        }
-        const params: Record<string, any> = {
-            class: 'Hero',
-            action: 'edit_team',
-            girls: girls.map(String),
-            battle_type: getHHVars('battle_type', false) || 'leagues',
-        };
-        const teamId = Number(getHHVars('teamId', false));
-        if (!isNaN(teamId) && teamId !== 0) params.id_team = teamId;
-
-        logHHAuto('Saving team in place: ' + girls.join(', '));
-        ajax(params, (data: any) => {
-            if (data && data.success === false) {
-                logHHAuto('Team save rejected by the game: ' + JSON.stringify(data));
-                onDone(false, String(data.error ?? data.message ?? JSON.stringify(data)));
-            } else {
-                logHHAuto('Team saved. Staying on the edit page -- "3 Stuff Team" is ready.');
-                onDone(true, '');
-            }
-        });
-    }
-
     /**
      * The Team optimization popup (TeamSelectionPopup). A team it applies is
      * saved and the page reloaded, so the hexagons show the saved team, and
@@ -579,27 +447,24 @@ export class TeamModule {
         startWorkPause('team');
         const getText = (labelId: string) => getTextForUI(labelId, 'elementText');
         const previewGear = (mode: TeamGearMode) => {
-            void gear.previewTeamGear(mode, TeamModule.getHexagonGirlsWithGear(), TeamModule.getOtherGirlsWithGear(),
+            void gear.previewTeamGear(mode, readTeamGirlsWithGear(), readOtherGirlsWithGear(),
                 getText, { open: fillHHPopUp }, workPauseControl);
         };
         TeamSelectionPopup.open({
-            mapGirl: raw => TeamModule.mapAvailableGirl(raw),
-            getHexagonIds: () => TeamModule.getEditTeamGirlIds(),
-            getSavedIds: () => {
-                const saved = getHHVars('teamGirls', false);
-                return Array.isArray(saved) ? saved.map((g: { id_girl?: unknown }) => Number(g?.id_girl)).filter((id: number) => id > 0) : [];
-            },
-            saveTeam: (ids, onDone) => TeamModule.saveTeamIds(ids, (ok, message) => {
+            mapGirl: raw => toGirlData(raw),
+            getHexagonIds: () => readEditTeamGirlIds(),
+            getSavedIds: () => readSavedTeamIds(),
+            saveTeam: (ids, onDone) => saveTeam(ids, (ok, message) => {
                 onDone(ok, message);
                 if (!ok) return;
                 // The gear optimiser on the market page needs the theme of the
                 // fielded team (equipment-resonance.md, section 5); the market
                 // page has no team data of its own.
-                const available = getHHVars('availableGirls', false);
+                const available = readAvailableGirls();
                 const counts: Record<string, number> = {};
                 for (const id of ids) {
-                    const g = Array.isArray(available) ? available.find((a: { id_girl?: unknown }) => Number(a.id_girl) === id) : undefined;
-                    const element = g?.element_data?.type || g?.element;
+                    const g = available ? findAvailableGirl(available, id) : undefined;
+                    const element = (g?.element_data?.type || g?.element) as string | undefined;
                     if (element) counts[element] = (counts[element] || 0) + 1;
                 }
                 fieldedTeamTheme.write(themeFromElementCounts(counts));
@@ -612,91 +477,17 @@ export class TeamModule {
             bestGear: () => previewGear('best'),
             possibleGear: () => previewGear('possible'),
             levelUpGear: () => gear.previewGirlUpgrade(
-                TeamModule.getHexagonGirlsWithGear(),
+                readTeamGirlsWithGear(),
                 getText,
                 (labelId) => getTextForUI(labelId, 'tooltip'),
                 { open: fillHHPopUp },
                 workPauseControl),
             readGearInventory: () => {
                 // The list does not depend on the girl asked for (game/girlArmor.ts).
-                const available = getHHVars('availableGirls', false);
-                const id = Array.isArray(available) && available.length > 0 ? Number(available[0].id_girl) : 0;
+                const available = readAvailableGirls();
+                const id = available && available.length > 0 ? Number(available[0].id_girl) : 0;
                 return id > 0 ? gear.readGirlInventory(id, getText) : Promise.resolve(null);
             },
         });
-    }
-
-    /**
-     * The hexagon girls in team order, leader first, with what they wear and
-     * the three resonance axes -- availableGirls carries all of it (measured).
-     */
-    static getHexagonGirlsWithGear(): TeamGearGirl[] {
-        const available = getHHVars('availableGirls', false);
-        if (!Array.isArray(available)) {
-            logHHAuto('Error: availableGirls not found on the edit team page, cancel action');
-            return [];
-        }
-        return TeamModule.getEditTeamGirlIds().map(id => {
-            const g = available.find((a: { id_girl?: unknown }) => Number(a.id_girl) === id);
-            return {
-                id_girl: id, name: String(g?.name ?? id),
-                class: g?.class, element: g?.element, figure: g?.figure,
-                armor: Array.isArray(g?.armor) ? g.armor : [],
-            };
-        });
-    }
-
-    /** Every girl outside the hexagons who wears gear, with what she wears. */
-    static getOtherGirlsWithGear(): TeamGearGirl[] {
-        const available = getHHVars('availableGirls', false);
-        if (!Array.isArray(available)) return [];
-        const inTeam = new Set(TeamModule.getEditTeamGirlIds());
-        return available
-            .filter((a: { id_girl?: unknown; armor?: unknown }) => !inTeam.has(Number(a.id_girl)) && Array.isArray(a.armor) && a.armor.length > 0)
-            .map((g: { id_girl?: unknown; name?: unknown; class?: unknown; element?: unknown; figure?: unknown; armor: GirlGearItem[] }) => ({
-                id_girl: Number(g.id_girl), name: String(g.name ?? g.id_girl),
-                class: g.class, element: g.element, figure: g.figure, armor: g.armor,
-            }) as TeamGearGirl);
-    }
-
-    /**
-     * Map one raw availableGirls entry (game DOM/window data) onto the
-     * GirlData interface the team builder consumes. Pure: no side effects,
-     * no DOM access.
-     *
-     * The game flags can_be_blessed / can_be_blessed_pvp4 are mapped to
-     * the speaking names can_be_blessed_league / can_be_blessed_labyrinth
-     * so features/team/blessings.ts has an authoritative blessed-or-not flag per
-     * context (league = pvp_v3 blessings, labyrinth = pvp_v4 incl. the
-     * weekly Role blessing).
-     */
-    static mapAvailableGirl(g: any): GirlData {
-        return ({
-            id_girl: Number(g.id_girl),
-            name: g.name || '',
-            carac1: Number(g.carac1 || 0),
-            carac2: Number(g.carac2 || 0),
-            carac3: Number(g.carac3 || 0),
-            level: Number(g.level || 1),
-            class: typeof g.class === 'number' ? g.class : undefined,
-            element: (g.element_data?.type || g.element || 'fire') as ElementType,
-            rarity: (g.rarity || 'common') as RarityType,
-            graded: Number(g.graded || 0),
-            nb_grades: Number(g.nb_grades || 0),
-            caracs: g.caracs ? {
-                carac1: Number(g.caracs.carac1 || 0),
-                carac2: Number(g.caracs.carac2 || 0),
-                carac3: Number(g.caracs.carac3 || 0),
-            } : undefined,
-            skill_tiers_info: g.skill_tiers_info,
-            // Keep raw zodiac glyph; traitLine strips it for display
-            zodiac: g.zodiac || undefined,
-            hairColor: g.hair_color1 || undefined,
-            eyeColor: g.eye_color1 || undefined,
-            position: g.position_img ? String(g.position_img).replace('.png', '') : undefined,
-            blessingBonuses: g.blessing_bonuses || undefined,
-            ...(typeof g.can_be_blessed === 'boolean' ? { can_be_blessed_league: g.can_be_blessed } : {}),
-            ...(typeof g.can_be_blessed_pvp4 === 'boolean' ? { can_be_blessed_labyrinth: g.can_be_blessed_pvp4 } : {}),
-        }) as GirlData;
     }
 }
