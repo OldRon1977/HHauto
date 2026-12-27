@@ -17,6 +17,7 @@ import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
 import { getStoredValue } from "../core/storage/storage";
+import { ads } from "../features/ads/feature";
 import { pentaDrill } from "../features/pentaDrill/feature";
 import { labyrinth } from "../features/labyrinth/feature";
 import { Spreadsheet } from '../Module/Spreadsheet';
@@ -64,7 +65,6 @@ import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath
 import { callItOnce } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK } from "../config/StorageKeys";
-import { AdsService } from "./AdsService";
 import { workPauseControl } from "./WorkPause";
 
 // The league opponent snapshot is written once per page load; a reload starts this file anew.
@@ -335,7 +335,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 endHaremToolRun();
             }
 
-            AdsService.closeHomeAds();
+            ads.onHomePage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHarem"):
             haremList.showTools(

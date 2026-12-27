@@ -232,8 +232,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `showClubButtonInPoa` | `Setting_showClubButtonInPoa` | `Storage()` | `Setting` | the club button in PoA |
 | `showRewardsRecap` | `Setting_showRewardsRecap` | `Storage()` | `Setting` | the rewards recap |
 | `showTooltips` | `Setting_showTooltips` | `Storage()` | `Setting` | show tooltips |
-| `showAdsBack` | `Setting_showAdsBack` | `Storage()` | `Setting` | the ads background |
-| `autoAdsClick` | `Setting_autoAdsClick` | `Storage()` | `Setting` | click and confirm the reward ads on the home page |
 | `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |

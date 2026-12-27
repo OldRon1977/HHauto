@@ -4,7 +4,7 @@
 // game opens its ad tabs through it, and mechanics/captureOpenedWindow.ts
 // replaces `open` for a moment to get hold of the tab.
 //
-// Used by: Service/AdsService.ts, mechanics/captureOpenedWindow.ts
+// Used by: features/ads/act.ts, mechanics/captureOpenedWindow.ts
 
 export interface WindowOpener {
     open: (...args: unknown[]) => Window | null;

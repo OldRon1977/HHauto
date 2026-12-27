@@ -7,6 +7,7 @@
 // within the constraints BlockPipeline declares.
 //
 // Used by: BlockPipeline.ts (adapts these entries into Blocks)
+import { ads } from "../features/ads/feature";
 import { league } from "../features/league/feature";
 import { market } from "../features/market/feature";
 import { boosters } from "../features/boosters/feature";
@@ -43,7 +44,6 @@ import { checkTimer } from "../core/timers/timers";
 import { chooseEventToVisit } from "../mechanics/eventRegistry";
 import { visitEvent } from "../mechanics/eventVisit";
 import { nowMs } from "../core/clock";
-import { AdsService } from "./AdsService";
 import { gotoPage } from "../game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -313,38 +313,7 @@ const handleContest = fromFeature(contest.block);
 // of another one.
 const handleMissions = fromFeature(missions.block, (ctx) => !isOnQuestPage(ctx) || !isAnyQuestEnabled());
 
-// Reward-ad clicker (issue #1746). Home-page only; clicks a whitelisted
-// "Try it now" tile, closes the ad tab it opens and confirms "Get the reward".
-// runAdCycle arms nextAdsTime on every exit path, so the isReady checkTimer
-// gate rate-limits re-entry -- no unbounded retry. Returns true when it acted,
-// so the applySlotHold wrapper (BlockPipeline.toBlock) keeps the slot for the
-// single-step cycle before releasing it once the timer is armed.
-//
-// The block sits in the low-cost/high-yield group near the front of the
-// pipeline: a reward ad is a few kobans for one click and the game usually
-// offers it once a day, so it must not wait behind the long battle blocks.
-// From the tail of the pipeline an ad waits minutes for its click: a long
-// block such as handleLabyrinth holds the slot across every page change and
-// releases it only on "nothing left to do", and the block scheduler never
-// preempts a running block.
-//
-// hasAdWork() is what makes the early position safe: the block claims a slot
-// only when a visible ad button (or our own pending reward confirm) is on the
-// page, instead of interrupting a running block on every Home tick to log
-// "no reward ad on the page".
-const handleKobanAds = fromDescriptor({
-  name: "Time to check reward ads.",
-  action: "ads",
-  isReady: () => AdsService.isAdClickActivated() && checkTimer('nextAdsTime'),
-  execute: () => AdsService.runAdCycle(),
-}, {
-  minIntervalMs: 5_000,
-  handlerName: "handleKobanAds",
-  // The reward-ad tiles live on the Home page only, and only an ad that is
-  // actually there is worth a slot.
-  extraPrecondition: (ctx) => ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDHome')
-    && AdsService.hasAdWork(),
-});
+const handleKobanAds = fromFeature(ads.block);
 
 const handleChampion = fromFeature(champion.blocks.fight);
 
@@ -538,9 +507,8 @@ const handleGoHome: HandlerConfig = {
 //     after handleShop in any order, so equip decisions see fresh inventory.
 //
 //  handleKobanAds follows that chain at slot 6: a reward ad is one click
-//  for a few kobans and expires within a day, and its precondition
-//  (AdsService.hasAdWork) is false unless an ad is on the page, so the
-//  early slot costs two DOM queries per Home tick and nothing else.
+//  for a few kobans and expires within a day, and the block is ready only
+//  while an ad is on the page (features/ads/README.md).
 //
 //  handleGoHome is locked at the tail because it closes the tick on a
 //  non-home page. handleGenericBattle is kept just before handleGoHome

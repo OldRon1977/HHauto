@@ -2,6 +2,17 @@
 
 Generated from `src/features/` by `npm run check:map -- --update`. Do not edit by hand.
 
+## ads
+
+Clicks the reward ads of the home page and keeps the other ads out of the way.
+
+Files: `act.ts`, `feature.ts`, `state.ts`, `ui.ts`
+
+| Stored value | Kind |
+| --- | --- |
+| `Setting_showAdsBack` | setting |
+| `Setting_autoAdsClick` | setting |
+
 ## boosters
 
 Equips owned boosters into the empty slots.

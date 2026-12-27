@@ -127,16 +127,6 @@ defineState({
 defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.showAdsBack, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({
-    key: SK.autoAdsClick, kind: "setting", type: booleanType, default: false,
-    menu: {
-        onSwitchedOn: () => {
-            // Re-check reward ads promptly once the user enables it.
-            clearTimer('nextAdsTime');
-        },
-    },
-});
 defineState({ key: SK.showRewardsRecap, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });

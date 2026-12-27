@@ -24,6 +24,7 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
+import { ads } from "../features/ads/feature";
 import { heroStats } from "../features/heroStats/feature";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
@@ -58,7 +59,6 @@ import { myfileLoad_onChange, replaceCheatClick } from "../Utils/Utils";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK, TK } from "../config/StorageKeys";
-import { AdsService } from './AdsService';
 import { autoLoop, getBurst } from "./AutoLoop";
 import { createPInfo } from "./InfoService";
 import { FeaturePopupService } from "./FeaturePopupService";
@@ -523,7 +523,7 @@ function start() {
         missions.addStyles();
     }
 
-    AdsService.moveAds(getPage());
+    ads.addStyles();
 
     listenToGameAnswers();
 

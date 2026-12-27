@@ -2,7 +2,7 @@
 //
 // Getting hold of a tab the game opens after a click.
 //
-// Used by: AdsService.ts
+// Used by: features/ads/act.ts
 
 import { WindowOpener } from "../game/windowOpener";
 import { waitFor } from "./waitFor";
