@@ -29,8 +29,8 @@
 //   grade t and the level of TIER_LEVEL.
 //
 // Depends on: teamGirl.ts (types), girlRating.ts (Tier-3 category and trait)
-// Used by: TeamSelectionPopup.ts, TeamModule.ts, gearTieBreak.ts,
-//   baseStats.ts, levelUpTeam.ts
+// Used by: TeamSelectionPopup.ts, gearTieBreak.ts, baseStats.ts,
+//   levelUpTeam.ts, unequipAndUnskill.ts
 
 import { tier3Category, traitValue } from './girlRating';
 import type { GirlData, RarityType, SkillTierInfo } from './teamGirl';

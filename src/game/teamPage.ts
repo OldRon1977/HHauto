@@ -6,7 +6,8 @@
 // girl_equipment_unequip_all.
 //
 // Used by: Module/TeamModule.ts, mechanics/teamGearGirls.ts,
-//   features/team (levelUpTeam.ts, scrollHint.ts, stuffTeam.ts, teamGirl.ts)
+//   features/team (levelUpTeam.ts, scrollHint.ts, stuffTeam.ts, teamGirl.ts,
+//   unequipAll.ts, unequipAndUnskill.ts)
 
 import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from './ajax';

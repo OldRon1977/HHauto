@@ -127,7 +127,7 @@ export interface TeamSelectionActions {
     /** Save the given team; reports success or the game's message. */
     saveTeam: (ids: number[], onDone: (ok: boolean, message: string) => void) => void;
     unequipAll: () => void;
-    /** Info window of "Unequip & Unskill" (TeamModule.buildPrepareCalcPopUp). */
+    /** Info window of "Unequip & Unskill" (features/team/unequipAndUnskill.ts). */
     prepareCalc: () => void;
     /** Grades and levels for the hexagon girls (startLevelUpTeam, features/team);
      *  false when none of them needs any. */

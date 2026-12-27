@@ -20,7 +20,7 @@
 // other pages -- is WorkPause.ts.
 //
 // Used by: AutoLoop.ts and WorkPause.ts (read it), TeamSelectionPopup.ts,
-//   TeamModule.ts and withAutoLoopHeld.ts (hold it)
+//   features/team/unequipAndUnskill.ts and withAutoLoopHeld.ts (hold it)
 
 let holder: string | null = null;
 

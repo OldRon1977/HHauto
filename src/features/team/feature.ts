@@ -5,6 +5,8 @@ import { refreshBlessings } from "./act";
 import { startLevelUpTeam } from "./levelUpTeam";
 import { showScrollHint } from "./scrollHint";
 import { openStuffTeam } from "./stuffTeam";
+import { unequipAll } from "./unequipAll";
+import { openUnequipAndUnskill } from "./unequipAndUnskill";
 
 export const team = defineFeature({
     id: "team",
@@ -15,4 +17,6 @@ export const team = defineFeature({
     // On the team page, for the team's popup.
     openStuffTeam,
     startLevelUpTeam,
+    unequipAll,
+    openUnequipAndUnskill,
 });
