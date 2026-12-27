@@ -1,8 +1,8 @@
 # Team
 
 What the team selection knows about the girls: the blessings of the week, the
-names of their traits, their rating and their skill tiers, and the candidate
-teams built from them. The popup that ranks them is in
+names of their traits, their rating and their skill tiers, the candidate teams
+built from them and their scores. The popup that shows them is in
 `Module/TeamSelectionPopup.ts`.
 
 | File | Content |
@@ -23,6 +23,12 @@ teams built from them. The popup that ranks them is in
 | `teamSwaps.ts` | element mixes, single swaps, the swap search and the pairing of replaced girls |
 | `leagueScore.ts` | the score of a team against the open league opponents |
 | `gearTieBreak.ts` | among equally scored teams, the one Best gear gives the most resonance |
+| `rubric.ts` | what one rubric of the popup asks for, and the steps it reports |
+| `calculateRubric.ts` | the best team of a rubric, compared with the hexagons |
+| `pageModel.ts` | the team model of this page load, and the player's consent to a large miss |
+| `rubricPool.ts` | the girls a rubric evaluates, with the blessings of its week |
+| `rubricTeams.ts` | the teams a rubric scores: candidates and swap search |
+| `rubricScore.ts` | the score of a team, and two teams compared by cause |
 | `teamSelection.ts` | the button "Team optimization", the actions of the popup behind it, and applying a team |
 | `skillScrolls.ts` | the scrolls a team still needs for its skills |
 | `scrollHint.ts` | the hint with them on the team list |
@@ -42,6 +48,10 @@ takes the gear off every girl. The gear block of the popup belongs to
 
 - Opening the popup starts the work pause: the blocks wait until the player
   leaves the team pages or stops.
+- Team model, definitions, free gear and the consent to a large miss are kept
+  until the next page load, not per popup.
+- The coming blessings are asked for with a limit of 15 s, for the possibly best
+  team of next week twice: its candidates include those of today's girls.
 - An applied team is saved and the page reloads, so that the hexagons show the
   saved team. Its theme is kept for the gear tools on the market
   (`mechanics/teamTheme.ts`). A refused team changes neither.

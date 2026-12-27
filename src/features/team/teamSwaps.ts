@@ -21,7 +21,7 @@
 //
 // Depends on: core/clock.ts, core/yieldToPage.ts, features/team/girlRating.ts,
 //   features/team/teamModel.ts (PowerBreakdown)
-// Used by: Module/TeamSelectionPopup.ts
+// Used by: rubricTeams.ts, calculateRubric.ts
 
 import { nowMs } from '../../core/clock';
 import { yieldToPage } from '../../core/yieldToPage';

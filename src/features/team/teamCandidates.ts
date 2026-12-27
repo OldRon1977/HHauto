@@ -78,7 +78,7 @@ function byScore(a: GirlData, b: GirlData): number {
 /**
  * Build the candidate teams, the stat-sum winner first, then by stat sum.
  *
- * TeamSelectionPopup scores each team by its calculated stats. The list
+ * calculateRubric.ts scores each team by its calculated stats. The list
  * therefore carries the alternatives the stat sum alone cannot separate:
  * teams that trade a little caracs_sum for an element stack (see
  * THEME_SIZES), which measurably wins fights the stat-sum pick loses.

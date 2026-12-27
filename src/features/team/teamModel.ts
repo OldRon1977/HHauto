@@ -25,7 +25,8 @@
 //
 // Depends on: features/team/effectivePower.ts (synergies),
 //   features/team/girlRating.ts, game/teamCaracs.ts (TeamCaracs)
-// Used by: Module/TeamSelectionPopup.ts, teamSwaps.ts (PowerBreakdown)
+// Used by: pageModel.ts, rubricScore.ts, rubricTeams.ts, calculateRubric.ts,
+//   teamSwaps.ts (PowerBreakdown), Module/TeamSelectionPopup.ts
 
 import { computeEffectivePower, ElementCounts, getSynergy } from './effectivePower';
 import type { TeamCaracs } from '../../game/teamCaracs';

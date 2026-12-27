@@ -23,3 +23,14 @@ export function requestGirlBlessings(onAnswer: (response: BlessingsResponse) => 
     ajax({ action: 'get_girls_blessings' }, onAnswer);
     return true;
 }
+
+/**
+ * The answer, or null without one in time. Not on callGame (ajax.ts): an error
+ * thrown while sending reaches the caller instead of reading as no answer.
+ */
+export function requestGirlBlessingsInTime(timeoutMs: number): Promise<BlessingsResponse | null> {
+    return new Promise((resolve) => {
+        setTimeout(() => { resolve(null); }, timeoutMs);
+        if (!requestGirlBlessings(resolve)) resolve(null);
+    });
+}

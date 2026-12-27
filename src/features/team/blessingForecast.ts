@@ -18,7 +18,7 @@
 //     (pvp_v3) never contains it. It is dropped here.
 //
 // Depends on: blessings.ts (today's multiplier)
-// Used by: Module/TeamSelectionPopup.ts
+// Used by: rubricPool.ts
 
 import type { GameTables } from '../../game/types/GameTables';
 import type { BlessingEntry, BlessingsResponse } from '../../game/girlBlessings';

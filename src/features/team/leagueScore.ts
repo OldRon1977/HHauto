@@ -8,7 +8,7 @@
 //   mechanics/leagueOpponents.ts (the open opponents),
 //   features/team/effectivePower.ts (synergies), game/teamCaracs.ts (TeamCaracs),
 //   core/clock.ts, core/yieldToPage.ts
-// Used by: Module/TeamSelectionPopup.ts
+// Used by: rubricScore.ts
 
 import { nowMs } from '../../core/clock';
 import { yieldToPage } from '../../core/yieldToPage';

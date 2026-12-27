@@ -23,7 +23,7 @@
 // ------------
 // The game exposes its own calculation as `action=team_calculate_caracs`
 // (the edit-team screen fires it on every girl swap) and answers with the
-// authoritative {ego, damage, defense, chance}. TeamSelectionPopup asks it
+// authoritative {ego, damage, defense, chance}. pageModel.ts asks it
 // (requestTeamCaracs in game/teamCaracs.ts) for the calibration teams of its
 // team model and scores every candidate on the stats that model gives. The
 // stats are folded into one scalar:

@@ -12,8 +12,8 @@
 // age, and a new league visit replaces it.
 //
 // Declares the stored snapshot.
-// Used by: AutoLoopPageHandlers.ts (writes it), TeamSelectionPopup.ts (reads
-// it), features/team/leagueScore.ts (weighs the opponents)
+// Used by: AutoLoopPageHandlers.ts (writes it), features/team/calculateRubric.ts
+// (reads it), features/team/leagueScore.ts (weighs the opponents)
 import { nowMs } from "../core/clock";
 import { defineState } from "../core/state/defineState";
 import { isRecord, jsonType, nullableType } from "../core/state/stateTypes";

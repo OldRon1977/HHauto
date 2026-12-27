@@ -1,7 +1,7 @@
 // gearTieBreak.ts -- Among the teams the team calculation cannot
 // tell apart, the one Best gear can give the most resonance.
 //
-// The team calculation scores girls without gear (TeamSelectionPopup), so
+// The team calculation scores girls without gear (rubricPool.ts), so
 // it does not see which girls the player's equipment fits. Many girls are
 // exactly alike for it: same stats, same element, same Tier-3 trait value.
 // Swapping one of them for another leaves every input of the team model
@@ -30,7 +30,7 @@
 //
 // Depends on: mechanics/teamGearPlan.ts, features/team (girlRating.ts, skillModel.ts,
 //   effectivePower.ts)
-// Used by: Module/TeamSelectionPopup.ts
+// Used by: calculateRubric.ts
 
 import type { GirlGearItem } from '../../game/girlArmor';
 import { TeamGearGirl, TeamGearMode, planTeamGear } from '../../mechanics/teamGearPlan';
@@ -39,7 +39,7 @@ import { filterEligible, SAME_SCORE, sumCaracs, sumTeamCaracs, tier3Trait } from
 import { SkillHorizon, targetPoints, tier3Bonus } from './skillModel';
 import type { GirlData } from './teamGirl';
 
-/** The girls of one rubric, as TeamSelectionPopup scores them. */
+/** The girls of one rubric (RubricPool in rubricPool.ts). */
 export interface TieBreakPool {
     /** Without gear and skills (Tier-3 points are read from these). */
     base: GirlData[];
@@ -83,7 +83,7 @@ interface ModelInputs { sum: number; counts: string; tier3: number }
 /** Rounds of single swaps at most; each round tries every partner on every position. */
 const MAX_ROUNDS = 10;
 
-/** What the team model reads of a team (TeamSelectionPopup.statsOf). */
+/** What the team model reads of a team (readInputs in rubricScore.ts). */
 function modelInputs(pool: TieBreakPool, ids: number[], horizon: SkillHorizon): ModelInputs {
     const evaluated = ids.map(id => pool.evaluated.find(g => g.id_girl === id)!);
     const base = ids.map(id => pool.base.find(g => g.id_girl === id)!);

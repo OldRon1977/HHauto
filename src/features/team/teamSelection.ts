@@ -1,8 +1,8 @@
 // teamSelection.ts -- the button "Team optimization" on the edit-team page, and
 // the actions of the popup behind it.
 //
-// The popup draws and calculates (Module/TeamSelectionPopup.ts); what its
-// buttons do is put together here.
+// The popup is Module/TeamSelectionPopup.ts, its calculation calculateRubric.ts;
+// what its buttons do is put together here.
 
 import { randomInterval } from "../../core/random";
 import { findById } from "../../game/elementById";
@@ -12,10 +12,8 @@ import {
     addToEditTeamPage, findAvailableGirl, readAvailableGirls, readEditTeamGirlIds, readSavedTeamIds, saveTeam,
 } from "../../game/teamPage";
 import { fieldedTeamTheme, themeFromElementCounts } from "../../mechanics/teamTheme";
-import type { RawGirl } from "./blessingForecast";
 import { startLevelUpTeam } from "./levelUpTeam";
 import { openStuffTeam, type TeamToolPorts } from "./stuffTeam";
-import { toGirlData, type GirlData } from "./teamGirl";
 import { unequipAll } from "./unequipAll";
 import { openUnequipAndUnskill } from "./unequipAndUnskill";
 
@@ -31,8 +29,6 @@ export interface TeamGearActions {
 }
 
 export interface TeamSelectionActions extends TeamGearActions {
-    /** availableGirls entry -> GirlData. */
-    mapGirl: (raw: RawGirl) => GirlData;
     /** Girl ids in the hexagons, leader first. */
     getHexagonIds: () => number[];
     /** Girl ids of the saved team (as loaded with the page). */
@@ -78,7 +74,6 @@ function openTeamSelection(ports: TeamSelectionPorts): void {
     ports.workPause.start("team");
     ports.openSelection({
         ...ports.gearActions,
-        mapGirl: toGirlData,
         getHexagonIds: readEditTeamGirlIds,
         getSavedIds: readSavedTeamIds,
         saveTeam: applyTeam,

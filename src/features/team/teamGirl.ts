@@ -45,6 +45,15 @@ export interface GirlData {
 
 export type SkillTierInfo = Record<string, { skill_points_used?: number } & Record<string, unknown>>;
 
+export function indexGirls(girls: GirlData[]): Map<number, GirlData> {
+    return new Map(girls.map((girl) => [girl.id_girl, girl]));
+}
+
+/** The girls of a team in the team's order; ids without a girl are left out. */
+export function pickGirls(girlsById: Map<number, GirlData>, ids: number[]): GirlData[] {
+    return ids.map((id) => girlsById.get(id)).filter((girl) => girl !== undefined);
+}
+
 /**
  * Map one raw availableGirls entry (game DOM/window data) onto the
  * GirlData interface the team builder consumes. Pure: no side effects,
