@@ -1,9 +1,8 @@
-// OrderResolver.ts -- pure resolution and validation of the block order.
+// orderResolver.ts -- pure resolution and validation of the block order.
 //
-// No DOM, no storage: the stored order is passed in and the resolved order is
-// returned, so this is fully unit-testable. Reading TK.pipelineOrder and the
-// settings export/import live in BlockPipeline.
-import { Block, BlockOrder, BlockRegistry, OrderConstraint } from "../core/scheduler/BlockTypes";
+// No DOM, no storage: the stored order (chosenBlockOrder in blockState.ts) is
+// passed in and the resolved order is returned, so this is fully unit-testable.
+import { Block, BlockOrder, BlockRegistry, OrderConstraint } from "./BlockTypes";
 
 type OrderWarningCode = 'inserted' | 'dropped' | 'fallback';
 

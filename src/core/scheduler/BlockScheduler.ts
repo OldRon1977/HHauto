@@ -7,10 +7,8 @@
 // AutoLoop, and AutoLoop runs one tick per iteration.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
-import { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
-import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, Step } from "../core/scheduler/BlockTypes";
-
-export interface DisabledEntry { reason: string; sinceVersion: string; }
+import { AutoLoopContext } from "./AutoLoopContext";
+import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, DisabledEntry, Step } from "./BlockTypes";
 
 /** Injected side-effecting dependencies; BlockPipeline supplies the real ones. */
 export interface SchedulerPorts {
@@ -34,7 +32,7 @@ export interface SchedulerPorts {
   /** Focused activity (#1841); null = the pipeline is free to pick anything. */
   getFocus(): BlockFocus | null;
   setFocus(v: BlockFocus | null): void;
-  /** Structured log sink; PipeLogger formats the [PIPE] lines. */
+  /** Structured log sink; pipeLogger.ts formats the [PIPE] lines. */
   log(event: Record<string, unknown>): void;
 }
 

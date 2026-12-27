@@ -9,7 +9,7 @@ import { booleanType, jsonType, stringListType } from "../../core/state/stateTyp
 /**
  * The pieces "Mark Keepers" decided to keep, as level-independent identity keys
  * (see keepKey, keep.ts). localStorage and a setting for the same reason as
- * pipelineOrder: it is a user decision, so it has to survive "clear temp
+ * chosenBlockOrder: it is a user decision, so it has to survive "clear temp
  * storage" and belongs in the settings export. It is what lets the marks
  * reappear on the upgrade page, which is a different page and where the
  * material is actually picked.

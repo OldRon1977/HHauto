@@ -1,15 +1,12 @@
 import {
     formatPipeLine,
     logEvent,
-    writeLogContext,
-    isDiagnose,
+    pipelineLogContext,
     _resetPipeLoggerForTests,
-} from "../../src/Service/PipeLogger";
-import { getStoredValue, setStoredValue } from "../../src/core/storage/storage";
-import { HHStoredVarPrefixKey } from "../../src/config/HHStoredVars";
-import { SK, TK } from "../../src/config/StorageKeys";
-import { clearLog, readLogAsObject } from '../../src/core/log/logStore';
-import { logHHAuto } from '../../src/core/log/log';
+} from "../../../src/core/scheduler/pipeLogger";
+import { pipelineDiagnoseEnabled } from "../../../src/core/scheduler/blockState";
+import { clearLog, readLogAsObject } from '../../../src/core/log/logStore';
+import { logHHAuto } from '../../../src/core/log/log';
 
 function loggedLines(): string[] {
     // The log lives in the ring buffer since 8.10.47; readLogAsObject is the
@@ -86,7 +83,7 @@ describe("PipeLogger.logEvent", () => {
     });
 
     it("suppresses per-step done in lean mode but keeps run-complete done", () => {
-        setStoredValue(HHStoredVarPrefixKey + SK.pipelineDiagnose, "false");
+        pipelineDiagnoseEnabled.write(false);
         logEvent({ ev: "done", block: "A", step: "s1" });          // per-step -> suppressed
         expect(pipeLines().length).toBe(0);
         logEvent({ ev: "done", block: "A", detail: "run complete" }); // lean -> logged
@@ -94,8 +91,7 @@ describe("PipeLogger.logEvent", () => {
     });
 
     it("logs per-step done when diagnose is on", () => {
-        setStoredValue(HHStoredVarPrefixKey + SK.pipelineDiagnose, "true");
-        expect(isDiagnose()).toBe(true);
+        pipelineDiagnoseEnabled.write(true);
         logEvent({ ev: "done", block: "A", step: "s1" });
         expect(pipeLines().length).toBe(1);
     });
@@ -113,7 +109,7 @@ describe("PipeLogger idle runs", () => {
         sessionStorage.clear();
         clearLog();
         _resetPipeLoggerForTests();
-        setStoredValue(HHStoredVarPrefixKey + SK.pipelineDiagnose, "false");
+        pipelineDiagnoseEnabled.write(false);
     });
 
     it("drops a run that neither logged nor acted, and says so once per block", () => {
@@ -165,13 +161,11 @@ describe("PipeLogger idle runs", () => {
     });
 });
 
-describe("PipeLogger.writeLogContext", () => {
+describe("pipelineLogContext", () => {
     beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
-    it("persists the non-rotating context block", () => {
-        writeLogContext({ version: "7.37.0", platform: "test", effectiveOrder: ["A", "B"], disabledBlocks: [], diagnose: false });
-        const raw = getStoredValue(HHStoredVarPrefixKey + TK.pipelineLogContext);
-        const ctx = JSON.parse(raw);
-        expect(ctx.version).toBe("7.37.0");
-        expect(ctx.effectiveOrder).toEqual(["A", "B"]);
+    it("keeps the context block across tabs", () => {
+        pipelineLogContext.write({ version: "7.37.0", platform: "test", effectiveOrder: ["A", "B"], disabledBlocks: [], diagnose: false });
+        expect(localStorage.getItem("HHAuto_Temp_pipelineLogContext")).toBe(
+            '{"version":"7.37.0","platform":"test","effectiveOrder":["A","B"],"disabledBlocks":[],"diagnose":false}');
     });
 });

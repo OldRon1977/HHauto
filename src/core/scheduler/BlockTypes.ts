@@ -93,6 +93,9 @@ export interface Block {
   runsDuringFocus?: boolean;
 }
 
+/** Why the watchdog switched a block off, and the script version it did so in. */
+export interface DisabledEntry { reason: string; sinceVersion: string; }
+
 /**
  * The activity the pipeline is currently seeing through (#1841).
  *

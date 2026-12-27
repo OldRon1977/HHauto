@@ -12,10 +12,14 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
+// Declares what the block scheduler remembers and the switch of its log detail.
+import "../core/scheduler/blockState";
 // Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
 import "../core/scheduler/lastAction";
 // Declares Setting_paranoia, which other files still use by its key alone.
 import "../core/scheduler/paranoiaSwitch";
+// Declares Temp_pipelineLogContext, which the debug export carries.
+import "../core/scheduler/pipeLogger";
 // Declares the boosters the player owns and those the shop sells.
 import "../mechanics/boosterInventory";
 // Declares how the team against a champion is built.
@@ -67,7 +71,7 @@ import "../core/log/debugMode";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, nullableType, numberType, stringListType, textType } from "../core/state/stateTypes";
+import { booleanType, isRecord, jsonType, numberType, stringListType, textType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
@@ -79,9 +83,6 @@ const numberRecordType = jsonType((value): value is Record<string, number> =>
     isRecord(value) && Object.values(value).every((item) => typeof item === "number"));
 // The player's own defaults: stored text by full key.
 const userDefaultsType = stringRecordType;
-
-const blockFocusType = jsonType((value): value is { blockId: string, lastRunAt: number } =>
-    isRecord(value) && typeof value.blockId === "string" && typeof value.lastRunAt === "number");
 
 // The registry itself, under the name the readers know. It already holds
 // settPerTab, which has to come first (core/state/stateRegistry.ts), and the
@@ -182,12 +183,6 @@ defineState({ key: TK.mouseLastActivity, kind: "session", type: numberType });
 // gear equip, and belongs to the tab the player works in.
 defineState({ key: TK.workPause, kind: "session", type: objectType });
 
-defineState({ key: TK.pipelineLastRunAt, kind: "session", type: numberRecordType });
-
-// Pipeline-block architecture
-defineState({ key: TK.activeBlockRun, kind: "session", type: objectType });
-defineState({ key: TK.blockCooldownUntil, kind: "session", type: numberRecordType });
-defineState({ key: TK.blockFocus, kind: "session", type: nullableType(blockFocusType) });
 // Forbidden backoff (#1598). Registered so the debug export carries them --
 // extractHHVars walks HHStoredVars, not the storage, so an unregistered key is
 // invisible there no matter which prefix it uses.
@@ -197,15 +192,6 @@ defineState({ key: TK.forbiddenCount, kind: "session", type: numberType });
 // unchanged -- nextStreakCount restarts at 1 whenever the count is missing,
 // which it always is after a restart.
 defineState({ key: TK.forbiddenLastAt, kind: "persistent", type: numberType });
-defineState({ key: TK.blockAutoDisabled, kind: "persistent", type: objectType });
-defineState({ key: TK.blockFailureCount, kind: "persistent", type: numberRecordType });
 // User-defined order of the settings areas, written by the Menu Order popup.
-// Same storage/type choice as pipelineOrder below, for the same two reasons.
 // "setting": user choice, survives "delete temp vars" and is exported.
 defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });
-// "setting": user choice, survives "delete temp vars".
-defineState({ key: TK.pipelineOrder, kind: "setting", type: stringListType, storage: "localStorage" });
-defineState({ key: TK.pipelineLogContext, kind: "persistent", type: objectType });
-defineState({
-    key: SK.pipelineDiagnose, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
-});

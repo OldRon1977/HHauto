@@ -235,7 +235,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `mousePause` | `Setting_mousePause` | `Storage()` | `Setting` | the mouse pause |
 | `mousePauseTimeout` | `Setting_mousePauseTimeout` | `Storage()` | `Setting` | the mouse pause timeout |
 | `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
-| `pipelineDiagnose` | `Setting_pipelineDiagnose` | `localStorage` | `Setting` | extra `[PIPE]` details per step in the log (off by default) |
 
 ### Reward Masks
 
@@ -343,25 +342,14 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `mouseLastActivity` | `Temp_mouseLastActivity` | `sessionStorage` | `Temp` | the timestamp of the last mouse activity (`MouseService`) |
 | `workPause` | `Temp_workPause` | `sessionStorage` | `Temp` | the player is working on a team or on the hero's gear: start, last sign of work, the zone (`team` or `gear`) and its page URL, and whether a finished run is on its way back (`WorkPause`) |
 
-### Pipeline scheduler
+### Forbidden answers
+
+What the block scheduler stores is declared in `src/core/scheduler/blockState.ts`.
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `pipelineLastRunAt` | `Temp_pipelineLastRunAt` | `sessionStorage` | `Temp` | `{blockId: ts}` the last run per block (`BlockPipeline`) |
-
-### Pipeline-Block-Architektur (ADR-004)
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `activeBlockRun` | `Temp_activeBlockRun` | `sessionStorage` | `Temp` | BlockRun progress (R4.4/R4.12) |
-| `blockCooldownUntil` | `Temp_blockCooldownUntil` | `sessionStorage` | `Temp` | `{blockId: ts}` cooldowns (R4.10/R5.2) |
-| `blockFocus` | `Temp_blockFocus` | `sessionStorage` | `Temp` | `{blockId,lastRunAt}` the focused activity, keeps the pipeline on one block (#1841) |
 | `forbiddenCount` | `Temp_forbiddenCount` | `sessionStorage` | `Temp` | consecutive 403 answers, drives the backoff (#1598) |
 | `forbiddenLastAt` | `Temp_forbiddenLastAt` | `localStorage` | `Temp` | the time of the last 403; deliberately persistent, so that it is still in the debug export after a tab restart |
-| `blockAutoDisabled` | `Temp_blockAutoDisabled` | `localStorage` | `Temp` | `{blockId:{reason,sinceVersion}}` automatically disabled blocks (R5.5) |
-| `blockFailureCount` | `Temp_blockFailureCount` | `localStorage` | `Temp` | `{signature: count}` the error counter (R5.3) |
-| `pipelineOrder` | `Temp_pipelineOrder` | `localStorage` | `Setting` | the effective block ID order (R2.5/R7.1); registered as a `Setting` despite the `Temp_` prefix |
-| `pipelineLogContext` | `Temp_pipelineLogContext` | `localStorage` | `Temp` | the non-rotating log context block (R6.16) |
 
 ### Settings-Menue (Layout, ab 8.10.0)
 

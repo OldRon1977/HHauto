@@ -1,6 +1,6 @@
-import { BlockScheduler, SchedulerPorts } from "../../src/Service/BlockScheduler";
-import { Block, BlockFocus, BlockRun, BlockStepResult, Step } from "../../src/core/scheduler/BlockTypes";
-import { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
+import { BlockScheduler, SchedulerPorts } from "../../../src/core/scheduler/BlockScheduler";
+import { Block, BlockFocus, BlockRun, BlockStepResult, Step } from "../../../src/core/scheduler/BlockTypes";
+import { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
 
 const CTX = {} as AutoLoopContext;
 

@@ -11,8 +11,8 @@ import { nowMs } from "../clock";
 import { appendLog } from "./logStore";
 
 // Called before every line is written. The pipeline logger uses it to write
-// out the lines it holds back for a run in progress (PipeLogger.flushHeld), so
-// they stay in front of the line that follows. A setter, because PipeLogger
+// out the lines it holds back for a run in progress (flushHeld in pipeLogger.ts), so
+// they stay in front of the line that follows. A setter, because pipeLogger
 // imports this module and not the other way round.
 let beforeLogHook: (() => void) | null = null;
 export function setBeforeLogHook(hook: (() => void) | null): void { beforeLogHook = hook; }

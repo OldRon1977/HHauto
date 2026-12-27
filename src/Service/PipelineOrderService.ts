@@ -5,20 +5,18 @@
 // uses up/down arrows) to reorder the user-movable blocks. Infra blocks
 // (EventParsing, GoHome -- userMovable:false) are shown greyed and pinned. On
 // save the proposed order is validated against the hard constraints
-// (OrderResolver.validateOrder); an illegal order is rejected with a message
-// and NOT persisted. A valid order is written to TK.pipelineOrder (localStorage,
-// persistent) and a reload applies it (the scheduler rebuilds the order at boot
-// via resolveOrder).
+// (validateOrder in orderResolver.ts); an illegal order is rejected with a
+// message and NOT persisted. A valid order is written to chosenBlockOrder
+// (localStorage, persistent) and a reload applies it (the scheduler rebuilds
+// the order at boot via resolveOrder).
 //
 // Enable/disable of a block is NOT done here -- that stays the feature switches
 // in the main menu (a block whose feature is off never runs, regardless of
 // position). This popup only reorders.
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
-import { getStoredJSON, setStoredValue, deleteStoredValue } from "../core/storage/storage";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
-import { resolveOrder, validateOrder } from "./OrderResolver";
+import { chosenBlockOrder } from "../core/scheduler/blockState";
+import { resolveOrder, validateOrder } from "../core/scheduler/orderResolver";
 import { safeReload } from "../game/PageNavigationService";
 import { BlockOrder, BlockRegistry } from "../core/scheduler/BlockTypes";
 
@@ -60,8 +58,7 @@ export class PipelineOrderService {
   static showPopup(): void {
     if (!registryProvider) { logHHAuto("Block order: registry provider not wired yet."); return; }
     const { registry, defaultOrder } = registryProvider();
-    const stored = getStoredJSON(HHStoredVarPrefixKey + TK.pipelineOrder, null) as BlockOrder | null;
-    const effective = resolveOrder(stored, registry, defaultOrder).order;
+    const effective = resolveOrder(chosenBlockOrder.read() ?? null, registry, defaultOrder).order;
     fillHHPopUp(POPUP_ID, POPUP_TITLE, PipelineOrderService.buildContent(effective, registry));
     PipelineOrderService.bindEvents(effective, registry, defaultOrder);
   }
@@ -149,7 +146,7 @@ export class PipelineOrderService {
     $('#pipeOrderCancel').off('click').on('click', function () { maskHHPopUp(); });
 
     $('#pipeOrderReset').off('click').on('click', function () {
-      deleteStoredValue(HHStoredVarPrefixKey + TK.pipelineOrder);
+      chosenBlockOrder.clear();
       logHHAuto("Block order reset to default.");
       maskHHPopUp();
       safeReload();
@@ -166,8 +163,8 @@ export class PipelineOrderService {
       }
       // No-op if identical to the code default: store nothing, clear any override.
       const isDefault = proposed.length === defaultOrder.length && proposed.every((id, i) => id === defaultOrder[i]);
-      if (isDefault) deleteStoredValue(HHStoredVarPrefixKey + TK.pipelineOrder);
-      else setStoredValue(HHStoredVarPrefixKey + TK.pipelineOrder, JSON.stringify(proposed));
+      if (isDefault) chosenBlockOrder.clear();
+      else chosenBlockOrder.write(proposed);
       logHHAuto("Block order saved.");
       maskHHPopUp();
       safeReload();

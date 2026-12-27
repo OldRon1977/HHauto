@@ -9,16 +9,19 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
-import { getStoredValue, getStoredJSON, setStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
-import { BlockScheduler, DisabledEntry, SchedulerPorts } from "./BlockScheduler";
-import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, BlockStepResult, OrderConstraint } from "../core/scheduler/BlockTypes";
+import { BlockScheduler, SchedulerPorts } from "../core/scheduler/BlockScheduler";
+import {
+  activeBlockRun, autoDisabledBlocks, blockCooldownUntil, blockFailureCounts, blockFocus, blockLastRunAt,
+  chosenBlockOrder, pipelineDiagnoseEnabled,
+} from "../core/scheduler/blockState";
+import { Block, BlockOrder, BlockRegistry, BlockStepResult, OrderConstraint } from "../core/scheduler/BlockTypes";
 import { gotoPage } from "../game/PageNavigationService";
-import { resolveOrder } from "./OrderResolver";
-import { loadBlockRun, saveBlockRun, clearBlockRun } from "./BlockRunStore";
-import { logEvent, writeLogContext, isDiagnose, PipeFields } from "./PipeLogger";
+import { resolveOrder } from "../core/scheduler/orderResolver";
+import { logEvent, pipelineLogContext, PipeFields } from "../core/scheduler/pipeLogger";
 import { pipeline } from "../app/pipeline";
 import type { HandlerConfig } from "../app/pipelineBlock";
 
@@ -138,14 +141,6 @@ export function buildRegistryAndOrder(): { registry: BlockRegistry; defaultOrder
 
 // --- real ports -----------------------------------------------------------
 
-function loadMap<T>(key: string): Record<string, T> {
-  const v = getStoredJSON(HHStoredVarPrefixKey + key, {});
-  return (v && typeof v === "object") ? (v as Record<string, T>) : {};
-}
-function saveMap(key: string, v: Record<string, unknown>): void {
-  setStoredValue(HHStoredVarPrefixKey + key, JSON.stringify(v));
-}
-
 const blockPorts: SchedulerPorts = {
   now: () => nowMs(),
   getCurrentPage: () => getPage(),
@@ -153,40 +148,36 @@ const blockPorts: SchedulerPorts = {
   isAutoLoopOff: () => getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== "true",
   routeHome: () => { gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome")); },
   scriptVersion: () => String(getStoredValue(HHStoredVarPrefixKey + TK.scriptversion) ?? ""),
-  loadRun: (): BlockRun | null => loadBlockRun(),
-  saveRun: (r: BlockRun) => saveBlockRun(r),
-  clearRun: () => clearBlockRun(),
-  getCooldowns: () => loadMap<number>(TK.blockCooldownUntil),
-  setCooldowns: (v) => saveMap(TK.blockCooldownUntil, v),
-  getFailureCounts: () => loadMap<number>(TK.blockFailureCount),
-  setFailureCounts: (v) => saveMap(TK.blockFailureCount, v),
-  getAutoDisabled: () => loadMap<DisabledEntry>(TK.blockAutoDisabled),
-  setAutoDisabled: (v) => saveMap(TK.blockAutoDisabled, v),
-  getLastRunAt: () => loadMap<number>(TK.pipelineLastRunAt),
-  setLastRunAt: (v) => saveMap(TK.pipelineLastRunAt, v),
-  getFocus: (): BlockFocus | null => {
-    const v = getStoredJSON(HHStoredVarPrefixKey + TK.blockFocus, null);
-    return (v && typeof v === "object" && typeof (v as BlockFocus).blockId === "string") ? (v as BlockFocus) : null;
-  },
-  setFocus: (v) => setStoredValue(HHStoredVarPrefixKey + TK.blockFocus, v === null ? "" : JSON.stringify(v)),
+  loadRun: () => activeBlockRun.read() ?? null,
+  saveRun: (run) => activeBlockRun.write(run),
+  clearRun: () => activeBlockRun.clear(),
+  getCooldowns: () => blockCooldownUntil.read() ?? {},
+  setCooldowns: (v) => blockCooldownUntil.write(v),
+  getFailureCounts: () => blockFailureCounts.read() ?? {},
+  setFailureCounts: (v) => blockFailureCounts.write(v),
+  getAutoDisabled: () => autoDisabledBlocks.read() ?? {},
+  setAutoDisabled: (v) => autoDisabledBlocks.write(v),
+  getLastRunAt: () => blockLastRunAt.read() ?? {},
+  setLastRunAt: (v) => blockLastRunAt.write(v),
+  getFocus: () => blockFocus.read() ?? null,
+  setFocus: (v) => blockFocus.write(v),
   // Structured [PIPE] logging through the existing log pipeline.
   log: (e: Record<string, unknown>) => logEvent(e as unknown as PipeFields),
 };
 
 function buildScheduler(): BlockScheduler {
   const { registry, defaultOrder } = buildRegistryAndOrder();
-  const stored = getStoredJSON(HHStoredVarPrefixKey + TK.pipelineOrder, null) as BlockOrder | null;
-  const resolved = resolveOrder(stored, registry, defaultOrder);
+  const resolved = resolveOrder(chosenBlockOrder.read() ?? null, registry, defaultOrder);
   for (const w of resolved.warnings) logHHAuto(`[Scheduler] order: ${w.message}`);
   // Refresh the non-rotating log context block: version, platform, effective
   // order, disabled blocks and the diagnose flag, prepended to the debug export.
   const disabledMap = blockPorts.getAutoDisabled();
-  writeLogContext({
+  pipelineLogContext.write({
     version: blockPorts.scriptVersion(),
     platform: (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "unknown",
     effectiveOrder: resolved.order,
     disabledBlocks: Object.keys(disabledMap).map((id) => ({ id, reason: disabledMap[id].reason, sinceVersion: disabledMap[id].sinceVersion })),
-    diagnose: isDiagnose(),
+    diagnose: pipelineDiagnoseEnabled.read(),
   });
   // No-progress watchdog: a block runs all its tasks and sets its own timer
   // before releasing, so the watchdog aborts only after 5 min without progress

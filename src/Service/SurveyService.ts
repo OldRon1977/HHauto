@@ -20,7 +20,8 @@
 // successful send. Duplicate submissions are silently skipped
 // (the "Thank you" popup still appears to avoid revealing the check).
 import { nowMs } from "../core/clock";
-import { getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { chosenBlockOrder } from "../core/scheduler/blockState";
+import { getStoredValue, setStoredValue } from "../core/storage/storage";
 import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
@@ -120,8 +121,8 @@ export class SurveyService {
         }
 
         // Block order: the user-defined pipeline order, or DEFAULT.
-        const pipelineOrder = getStoredJSON<string[] | null>(HHStoredVarPrefixKey + TK.pipelineOrder, null);
-        lines.push(`PipelineOrder: ${pipelineOrder && pipelineOrder.length > 0 ? pipelineOrder.join(',') : "DEFAULT"}`);
+        const blockOrder = chosenBlockOrder.read() ?? [];
+        lines.push(`PipelineOrder: ${blockOrder.length > 0 ? blockOrder.join(',') : "DEFAULT"}`);
 
         return lines.join('\n');
     }

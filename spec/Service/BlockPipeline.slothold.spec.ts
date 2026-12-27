@@ -1,6 +1,6 @@
 import { applySlotHold, buildRegistryAndOrder } from "../../src/Service/BlockPipeline";
 import { BlockStepResult } from "../../src/core/scheduler/BlockTypes";
-import { validateOrder } from "../../src/Service/OrderResolver";
+import { validateOrder } from "../../src/core/scheduler/orderResolver";
 
 describe("applySlotHold (ADR-002 gate-hold-return)", () => {
     it("repeats (holds the slot) when the handler acted (busy)", () => {

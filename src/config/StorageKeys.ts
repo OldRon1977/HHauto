@@ -90,7 +90,6 @@ export const SK = {
     mousePause: "Setting_mousePause",
     mousePauseTimeout: "Setting_mousePauseTimeout",
     saveDefaults: "Setting_saveDefaults",
-    pipelineDiagnose: "Setting_pipelineDiagnose",  // [PIPE] verbose diagnostic logging toggle
 
     // Reward Masks
     AllMaskRewards: "Setting_AllMaskRewards",
@@ -172,18 +171,7 @@ export const TK = {
     // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
     workPause: "Temp_workPause",
 
-    // Pipeline scheduler
-    pipelineLastRunAt: "Temp_pipelineLastRunAt",
-
-    // Pipeline-block architecture
-    activeBlockRun: "Temp_activeBlockRun",          // session: BlockRun progress
-    blockCooldownUntil: "Temp_blockCooldownUntil",  // session: {blockId: ts}
-    blockFocus: "Temp_blockFocus",                  // session: {blockId,lastRunAt} focused activity (#1841)
     forbiddenCount: "Temp_forbiddenCount",       // session: consecutive 403s (#1598)
     forbiddenLastAt: "Temp_forbiddenLastAt",     // local: when the last 403 was seen
-    blockAutoDisabled: "Temp_blockAutoDisabled",    // local: {blockId:{reason,sinceVersion}}
-    blockFailureCount: "Temp_blockFailureCount",    // local: {signature: count}
-    pipelineOrder: "Temp_pipelineOrder",            // local: effective block-id order
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
-    pipelineLogContext: "Temp_pipelineLogContext",  // local: non-rotating log context block
 } as const;

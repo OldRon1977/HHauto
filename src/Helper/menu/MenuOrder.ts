@@ -5,7 +5,7 @@
 // so this is fully unit-testable (spec/Helper/menu/MenuOrder.spec.ts) and stays
 // a graph leaf.
 //
-// The contract mirrors OrderResolver for the pipeline blocks, minus the
+// The contract mirrors orderResolver for the pipeline blocks, minus the
 // constraints -- settings areas may sit in any order:
 //   - an id the build does not know any more is dropped (an area removed in a
 //     later version must not leave a hole in the menu);

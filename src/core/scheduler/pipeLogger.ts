@@ -1,4 +1,4 @@
-// PipeLogger.ts -- structured [PIPE] logging for the block scheduler.
+// pipeLogger.ts -- structured [PIPE] logging for the block scheduler.
 //
 // One event per line, key=value, parseable, tagged [PIPE], emitted through the
 // existing logHHAuto pipeline, so the lines land in the same persisted buffer
@@ -22,11 +22,11 @@
 // block is named once -- `run=<block>@<start>` already holds it.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
-import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
-import { logHHAuto, setBeforeLogHook } from "../core/log/log";
-import { flushLog } from "../core/log/logStore";
+import { logHHAuto, setBeforeLogHook } from "../log/log";
+import { flushLog } from "../log/logStore";
+import { defineState } from "../state/defineState";
+import { isRecord, jsonType } from "../state/stateTypes";
+import { pipelineDiagnoseEnabled } from "./blockState";
 
 export interface PipeFields {
   ev: string;
@@ -69,11 +69,6 @@ export function formatPipeLine(fields: PipeFields): string {
     parts.push(key + "=" + sanitize(val));
   }
   return parts.join(" ");
-}
-
-/** Whether verbose diagnostic logging is enabled. */
-export function isDiagnose(): boolean {
-  return getStoredValue(HHStoredVarPrefixKey + SK.pipelineDiagnose) === "true";
 }
 
 // Skip-dedup state: last skip detail per block, so a block parked on one
@@ -148,7 +143,7 @@ export function logEvent(fields: PipeFields): void {
   const runComplete = ev === "done" && fields.detail === "run complete";
 
   // Per-step "done" is verbose; the run-complete "done" is lean.
-  if (ev === "done" && !runComplete && !isDiagnose()) return;
+  if (ev === "done" && !runComplete && !pipelineDiagnoseEnabled.read()) return;
 
   const line = formatPipeLine(fields);
 
@@ -185,7 +180,12 @@ export function logEvent(fields: PipeFields): void {
   logHHAuto(line);
 }
 
-/** Write/refresh the non-rotating context block. Prepended to the export via storage. */
-export function writeLogContext(ctx: LogContext): void {
-  setStoredValue(HHStoredVarPrefixKey + TK.pipelineLogContext, JSON.stringify(ctx));
-}
+/**
+ * The non-rotating context block. The script only writes it; the debug export
+ * carries it with the other stored values.
+ */
+export const pipelineLogContext = defineState({
+  key: "Temp_pipelineLogContext",
+  kind: "persistent",
+  type: jsonType((value): value is LogContext => isRecord(value)),
+});

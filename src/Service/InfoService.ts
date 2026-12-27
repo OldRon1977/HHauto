@@ -50,7 +50,7 @@ import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
-import { getAutoDisabledBlocks, reactivateBlock } from "./BlockDisabledState";
+import { autoDisabledBlocks, reactivateBlock } from "../core/scheduler/blockState";
 
 export function createPInfo():JQuery<HTMLElement> {
     const pInfo = $('<div id="pInfo" ></div>');
@@ -128,7 +128,7 @@ export function updateData() {
         // Watchdog ERROR markers: auto-disabled blocks. Shown red with an
         // <ERROR> prefix, the failure reason in the tooltip plus a request for a
         // logfile, and a clickable [reactivate] affordance.
-        const disabledBlocks = getAutoDisabledBlocks();
+        const disabledBlocks = autoDisabledBlocks.read() ?? {};
         for (const blockId of Object.keys(disabledBlocks)) {
             const label = blockId.replace(/^handle/, '');
             const tip = disabledBlocks[blockId].reason + ' -- please share a debug logfile to report this.';

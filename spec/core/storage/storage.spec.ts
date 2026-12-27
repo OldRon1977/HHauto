@@ -258,7 +258,7 @@ describe("setStoredValue catch robustness (C1, I2-A)", () => {
 
     it("gives up the league opponent cache on a refused write, and no other value", () => {
         const opponentsKey = HHStoredVarPrefixKey + TK.LeagueOpponentList;
-        const otherKey = HHStoredVarPrefixKey + TK.blockFailureCount;
+        const otherKey = "HHAuto_Temp_blockFailureCount";
         setStoredValue(opponentsKey, '{"opponentsList":[]}');
         setStoredValue(otherKey, '{"A:fail":2}');
         const probe = installThrowingSetter(
