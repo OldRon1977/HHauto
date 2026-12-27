@@ -228,8 +228,7 @@ The defaults the player saved (`Setting_saveDefaults`) are declared in
 | `Debug` | `Temp_Debug` | `sessionStorage` | `Temp` | debug mode. No code writes it; it is set by hand in the console -- and into **sessionStorage**; a value in localStorage is not read. Measured 2026-09-11: in the test profile `HHAuto_Temp_Debug` sat in localStorage and therefore had no effect |
 | `Logging` | `Temp_Logging` | `sessionStorage` | `Temp` | **An export name only.** Since 8.10.47 the log lives in the ring buffer (see below); the key itself is read once at the start and deleted. |
 | `Timers` | `Temp_Timers` | `sessionStorage` | `Temp` | the timer state (JSON) |
-| `LastPageCalled` | `Temp_LastPageCalled` | `sessionStorage` | `Temp` | the last page opened |
-| `freshStart` | `Temp_freshStart` | `Storage()` | `Temp` | the first start |
+| `freshStart` | `Temp_freshStart` | `Storage()` | `Temp` | read and written by nothing but its default |
 
 ### Harem
 
@@ -250,7 +249,6 @@ The defaults the player saved (`Setting_saveDefaults`) are declared in
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `TrollInvalid` | `Temp_TrollInvalid` | `sessionStorage` | `Temp` | read and written by nothing |
-| `SideAdventureWorldID` | `Temp_SideAdventureWorldID` | `localStorage` | `Temp` | the side world ID |
 
 ### Events
 

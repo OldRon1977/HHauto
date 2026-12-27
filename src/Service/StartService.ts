@@ -1,74 +1,44 @@
 // StartService.ts
 //
-// One-time initialization that runs when the script first loads on a
-// game page. Responsibilities:
+// Builds what the player sees of the script, once per page load:
 //
-//   - Stored values: runs the reset after an update (app/scriptUpdate.ts)
-//     and the migration of old settings (app/settingsMigration.ts), then
-//     sets the defaults (core/state/defaults.ts)
-//   - Menu setup: creates the HHAuto settings menu, populates
-//     dynamic dropdowns (troll targets, league sort, labyrinth),
-//     and binds all event handlers
-//   - UI injection: adds the pInfo overlay, hides cross-game promo
-//     banners, moves ads, and sets up the debug dialog
-//   - Auto-loop start: restores timers from storage, applies
-//     defaults, then kicks off the first autoLoop() call
+//   - the settings menu with its dropdowns (troll targets, league sort,
+//     labyrinth) and event handlers
+//   - the info panel and the debug dialog
+//   - the popups for news and surveys
 //
 // startScript() is called once by src/index.ts. Whether the page is ready for
-// all this is decided in app/boot.ts, which then calls setUpScript().
+// all this is decided in app/boot.ts, which then calls setUpScript(). What the
+// start does besides the menu is in app/pageStart.ts.
 //
 // Used by: src/index.ts (entry point)
-import { nowMs } from "../core/clock";
-import { migrateKeyPrefix } from "../core/storage/keyPrefix";
-import { autoLoop, connectAutoLoop } from "../app/autoLoop";
-import { bootScript, haltScript } from "../app/boot";
-import { isBurstActive } from "../app/burst";
-import { resetAfterUpdate } from "../app/scriptUpdate";
-import { migrateOldSettings } from "../app/settingsMigration";
+import { connectAutoLoop } from "../app/autoLoop";
+import { bootScript } from "../app/boot";
+import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "../app/pageStart";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
-import { ads } from "../features/ads/feature";
-import { heroStats } from "../features/heroStats/feature";
-import { getHHVars } from "../game/gameVars";
-import { readNutakuData } from "../game/pageData";
 import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
-import { getPage } from "../game/PageHelper";
-import { watchHistoryRestore } from "../game/pageHistory";
 import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON } from "../Helper/StorageHelper";
-import { setDefaults } from "../core/state/defaults";
-import { deleteStoredValue, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
-import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
-import { club } from "../features/club/feature";
-import { contest } from "../features/contest/feature";
-import { dailyGoals } from "../features/dailyGoals/feature";
-import { checkNavigationAnswer } from "../mechanics/eventCleanup";
-import { listenToGameAnswers } from "../mechanics/gameAnswers";
-import { toolMode } from "../mechanics/haremToolRun";
-import { league } from "../features/league/feature";
+import { setTimer, Timers } from "../core/timers/timers";
 import { buyListValidationMessage } from "../features/market/buyList";
-import { market } from "../features/market/feature";
-import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
-import { placeOfPower } from "../features/placeOfPower/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
 import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
-import { importLegacyLog } from "../core/log/logStore";
-import { logHHAuto } from "../core/log/log";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";
-import { myfileLoad_onChange, replaceCheatClick } from "../Utils/Utils";
+import { myfileLoad_onChange } from "../Utils/Utils";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
-import { SK, TK } from "../config/StorageKeys";
+import { SK } from "../config/StorageKeys";
 import { createPInfo, updateData } from "./InfoService";
 import { FeaturePopupService } from "./FeaturePopupService";
 import { SurveyService } from "./SurveyService";
 import { PipelineOrderService } from "./PipelineOrderService";
 import { MenuOrderService } from "./MenuOrderService";
-import { bindMouseEvents, mousePauseEnabled } from "../core/scheduler/mousePause";
 import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } from "./TooltipService";
 
 // Menu fields that need a check the HTML pattern cannot express. The value is
@@ -76,18 +46,6 @@ import { disableToolTipsDisplay, enableToolTipsDisplay, manageToolTipsDisplay } 
 const EXTRA_FIELD_VALIDATORS: Record<string, (value: string) => string> = {
     autoBuyBoostersFilter: buyListValidationMessage,
 };
-
-// Cold-start delay (issue #1598).
-//
-// After a long inactivity (PC hibernation, tab in background, slow page
-// load) the very first AJAX call from this script tab can hit a
-// rate-limited server window. We delay the initial autoLoop tick by a
-// few seconds when the last recorded activity is older than the
-// threshold below, giving the page time to settle before any module
-// fires a navigation.
-const COLD_START_THRESHOLD_MS = 60 * 1000;
-const COLD_START_DELAY_MS = 4000;
-const NORMAL_START_DELAY_MS = 1000;
 
 /** Asks for an issue when the script runs on a host that is no known game. */
 export function showUnknownGamePopup(hostname: string)
@@ -110,40 +68,8 @@ export function startScript(): void
 }
 
 function setUpScript(): void {
-    resetAfterUpdate(debugDeleteTempVars);
-    club.onStart();
+    prepareStart(debugDeleteTempVars);
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
-    replaceCheatClick();
-    migrateKeyPrefix();
-    // A log written by 8.10.46 or older lives in the same tab as the reload
-    // that brings this version in -- carry it into the ring instead of
-    // dropping the session the user was collecting (#1841 log volume).
-    importLegacyLog();
-    
-    const id_world = getHHVars('Hero.infos.questing.id_world');
-    if (isMainAdventure()) mainWorld.write(id_world);
-    else setStoredValue(HHStoredVarPrefixKey + TK.SideAdventureWorldID, id_world);
-    // The key before Temp_MainWorld. On Pornstar, Gay and Trans Pornstar Harem it may hold
-    // a side world (issue #1964), so it is dropped, not carried over. A
-    // one-time cleanup: remove this line once the release has gone out.
-    localStorage.removeItem(HHStoredVarPrefixKey + 'Temp_MainAdventureWorldID');
-
-    league.onStart();
-
-    $('.redirect.gay').hide();
-    $('.redirect.comix').hide();
-
-    $('#starter_offer').hide();
-    $('#starter_offer_background').hide();
-
-    restoreTimers();
-
-    migrateOldSettings();
-    setDefaults();
-
-    if (mousePauseEnabled.read()) {
-        bindMouseEvents();
-    }
 
     const hhAutoMenu = new HHMenu();
     $('#contains_all').prepend(getMenu());
@@ -164,23 +90,7 @@ function setUpScript(): void {
 
     const pInfoDiv = createPInfo();
 
-    if(
-        getPage()==ConfigHelper.getHHScriptVars("pagesIDMissions")
-    || getPage()==ConfigHelper.getHHScriptVars("pagesIDContests")
-    || getPage()==ConfigHelper.getHHScriptVars("pagesIDPowerplacemain")
-    || getPage()==ConfigHelper.getHHScriptVars("pagesIDDailyGoals")
-    )
-    {
-        contest.addStyles();
-        placeOfPower.addStyles();
-        dailyGoals.addStyles();
-        setTimeout(dailyGoals.addMarks, 500);
-        missions.addStyles();
-    }
-
-    ads.addStyles();
-
-    listenToGameAnswers();
+    addFeatureStyles();
 
     $('#contains_all').append(pInfoDiv);
     maskInactiveMenus();
@@ -340,55 +250,7 @@ function setUpScript(): void {
         currentInput.checkValidity();
     });
 
-
-
-    // Don't re-enable autoLoop if a harem tool flow (Stuff Team, Give XP, etc.)
-    // is in progress — these multi-page flows rely on autoLoop staying disabled
-    // to prevent action handlers from interrupting with page navigations.
-    if (!toolMode.read()) {
-        setStoredValue(HHStoredVarPrefixKey+TK.autoLoop, "true");
-    }
-    if (typeof getStoredValue(HHStoredVarPrefixKey+TK.freshStart) == "undefined" || isNaN(Number(getStoredValue(HHStoredVarPrefixKey+TK.autoLoopTimeMili)))) {
-        setDefaults(true);
-    }
-
-    if (isBurstActive())
-    {
-        market.onActiveStart();
-        heroStats.onActiveStart();
-    }
-
-    if (readNutakuData() && window.top)
-    {
-        function Alive()
-        {
-            if(window.top) window.top.postMessage({ImAlive:true},'*');
-            if (getStoredValue(HHStoredVarPrefixKey+TK.autoLoop) =="true")
-            {
-                setTimeout(Alive,2000);
-            }
-        }
-        Alive();
-    }
-    if (getStoredJSON(HHStoredVarPrefixKey+TK.LastPageCalled, {page:'', dateTime:0}).page?.indexOf(".html") > 0 )
-    {
-        setStoredValue(HHStoredVarPrefixKey+TK.LastPageCalled, JSON.stringify({page:getPage(), dateTime:nowMs()}));
-    }
-    if (getStoredJSON(HHStoredVarPrefixKey+TK.LastPageCalled, {page:'', dateTime:0}).page === ConfigHelper.getHHScriptVars("pagesIDHome"))
-    {
-        deleteStoredValue(HHStoredVarPrefixKey+TK.LastPageCalled);
-    }
-    // getPage() is a pure read, so a bootstrap has to opt into halting on a
-    // missing game root explicitly -- hence the `true` argument.
-    if (getPage(true) === "")
-    {
-        haltScript("game root element missing on startup");
-        return;
-    }
-
-    // Did the game serve the event tab the last navigation asked for (#1925)?
-    checkNavigationAnswer();
-    watchHistoryRestore();
+    if (!beginPage()) return;
 
     // Version-gated popups: show but don't block autoLoop
     if (FeaturePopupService.shouldShowPopup()) {
@@ -399,20 +261,7 @@ function setUpScript(): void {
         SurveyService.showSurveyPopup();
     }
 
-    // Cold-start delay: if the script has been idle for a while (tab in
-    // background, hibernation, slow first paint) give the page extra
-    // time before the first navigation, otherwise the very first
-    // gotoPage() can race the server's rate-limit window (issue #1598).
-    let initialDelayMs: number = NORMAL_START_DELAY_MS;
-    try {
-        const last = getStoredJSON(HHStoredVarPrefixKey + TK.LastPageCalled, { page: '', dateTime: 0 });
-        const lastTs = typeof last?.dateTime === 'number' ? last.dateTime : 0;
-        if (lastTs > 0 && (nowMs() - lastTs) > COLD_START_THRESHOLD_MS) {
-            initialDelayMs = COLD_START_DELAY_MS;
-            logHHAuto('Cold start detected (last activity > ' + Math.round(COLD_START_THRESHOLD_MS/1000) + 's ago), delaying first autoLoop by ' + initialDelayMs + 'ms');
-        }
-    } catch { /* fall back to normal delay */ }
-    setTimeout(autoLoop, initialDelayMs);
+    scheduleFirstTick();
 
     // Manual survey button
     $("#settingsSurvey").on("click", function() {

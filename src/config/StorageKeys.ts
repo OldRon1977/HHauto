@@ -85,7 +85,6 @@ export const TK = {
     Debug: "Temp_Debug",
     Logging: "Temp_Logging",
     Timers: "Temp_Timers",
-    LastPageCalled: "Temp_LastPageCalled",
     freshStart: "Temp_freshStart",
     menuTab: "Temp_menuTab",
 
@@ -103,7 +102,6 @@ export const TK = {
 
     // Troll
     TrollInvalid: "Temp_TrollInvalid",
-    SideAdventureWorldID: "Temp_SideAdventureWorldID",
 
     // Events
     lastNavTarget: "Temp_lastNavTarget",        // session: {page,tab,at} the last navigation sent (#1925)

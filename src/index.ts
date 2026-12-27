@@ -3,7 +3,7 @@
 // This is the Tampermonkey userscript entry point. It wires the injected
 // dependencies that keep the modules out of import cycles, and calls
 // startScript() once: app/boot.ts waits until the page is ready, then
-// Service/StartService.ts sets up the menu, timers and auto-loop.
+// Service/StartService.ts builds the menu and app/pageStart.ts does the rest.
 
 import { registerEventKinds } from "./app/eventKinds";
 import { showUnknownGamePopup, startScript } from "./Service/StartService";

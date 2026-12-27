@@ -49,6 +49,9 @@ const trollAnswers = defineState({
  */
 export const mainWorld = defineState({ key: "Temp_MainWorld", kind: "persistent", type: numberType, default: 0 });
 
+/** The same for the side adventures. Only written; it shows in the debug log. */
+const sideWorld = defineState({ key: "Temp_SideAdventureWorldID", kind: "persistent", type: numberType, default: 0 });
+
 /** A "no" is asked again after this time, since playing the side adventure opens the troll. */
 const RECHECK_MS = 3600 * 1000;
 /** A question that got no answer is asked again after this time. */
@@ -74,6 +77,11 @@ function findSideAdventure(world: number): number[] | undefined {
 export function isMainAdventure(): boolean {
     if (Number(getHHVars("Hero.infos.questing.choices_adventure")) !== 0) return false;
     return findSideAdventure(readWorld()) === undefined;
+}
+
+/** Once per page load, before the menu asks for the trolls. */
+export function rememberWorld(): void {
+    (isMainAdventure() ? mainWorld : sideWorld).write(readWorld());
 }
 
 /**

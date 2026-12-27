@@ -13,12 +13,6 @@ export function isJSON(str: any)
 }
 
 
-export function replaceCheatClick()
-{
-}
-
-
-
 export function myfileLoad_onChange(event: any)
 {
     $('#LoadConfError')[0].innerText =' ';

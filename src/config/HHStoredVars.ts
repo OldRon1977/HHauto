@@ -134,7 +134,6 @@ defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 // script triggers while automating, without leaking into another browser tab.
 defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
-defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
 // Survey
 defineState({ key: TK.surveyShown, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.surveyDismissCount, kind: "persistent", type: numberType, default: 0 });

@@ -3,7 +3,7 @@
 // A run gives one girl, a list of girls or a team what the player chose. It goes
 // from girl page to girl page and to the quests in between, so everything it
 // needs is stored. While toolMode is stored a run is under way: the loop is off
-// then, and the start of a page leaves it off (Service/StartService.ts).
+// then, and the start of a page leaves it off (app/pageStart.ts).
 //
 // Declares the values. config/HHStoredVars.ts loads this file, so that they are
 // registered whoever else imports them.

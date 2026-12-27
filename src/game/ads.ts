@@ -58,6 +58,11 @@ export function closeHomeAd(): void {
     $(HOME_AD_CROSS).trigger("click");
 }
 
+/** Hides the links to two of the other games and the starter offer. */
+export function hideOffers(): void {
+    $(".redirect.gay, .redirect.comix, #starter_offer, #starter_offer_background").hide();
+}
+
 /** Whether the page has one of the sliding popups for another game, open or not. */
 export function hasCrossPromoPopup(): boolean {
     return $("#sliding-popups #crosspromo_show_ad, #sliding-popups #crosspromo_show_localreward").length > 0;

@@ -10,7 +10,7 @@ champions is in `features/clubChampion`.
 | --- | --- |
 | `read.ts` | the club membership from the chat data of the page |
 | `act.ts` | the buttons of the champions tab |
-| `feature.ts` | `onStart`, called by `Service/StartService.ts`; `onPage`, called by `app/pageHandlers.ts` on every tick on the club page |
+| `feature.ts` | `onStart`, called by `app/pageStart.ts`; `onPage`, called by `app/pageHandlers.ts` on every tick on the club page |
 
 The elements of the club page are in `game/clubPage.ts`.
 

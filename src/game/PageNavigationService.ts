@@ -34,7 +34,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 interface PageCall { page: string; dateTime: number; }
 
-/** The path gotoPage last went to, and when. StartService uses it by its key. */
+/** The path gotoPage last went to, and when; after the load see noteArrival. */
 const lastPageCalled = defineState({
     key: "Temp_LastPageCalled",
     kind: "session",
@@ -56,9 +56,20 @@ export function forgetLastPageCalled(): void {
 }
 
 /**
- * True on the page the script went to. After the load StartService replaces the
- * stored address with the id of the page.
+ * Once per page load: replaces the address the script went to with the id of
+ * the page it has come to, and starts the time there anew. On the home page
+ * nothing is kept.
  */
+export function noteArrival(): void {
+    const target = lastPageCalled.read();
+    if (!target) return;
+    const isAddress = target.page.includes(".html");
+    const page = isAddress ? getPage() : target.page;
+    if (page === ConfigHelper.getHHScriptVars("pagesIDHome")) lastPageCalled.clear();
+    else if (isAddress) lastPageCalled.write({ page, dateTime: nowMs() });
+}
+
+/** True on the page the script went to, once noteArrival has run. */
 export function isOpenedByScript(): boolean {
     return lastPageCalled.read()?.page === getPage();
 }

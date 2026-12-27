@@ -14,7 +14,7 @@
 // The panel and the menu button come from connectAutoLoop: their files are in
 // no layer yet, and app/ does not import those.
 //
-// Used by: index.ts (wires it as the kick), StartService (first tick, connects it)
+// Used by: index.ts (wires it as the kick), pageStart.ts (first tick), StartService (connects it)
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import type { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
