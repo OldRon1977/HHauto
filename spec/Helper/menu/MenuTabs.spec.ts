@@ -1,6 +1,6 @@
-import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
+import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { bindMenuStateUpdates, buildTabbedBody, initMenuTabs, refreshMenuState } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from './menuTestPorts';
+import { buildTestPorts } from '../../ui/menu/menuTestPorts';
 
 const TAB_KEY = 'HHAuto_Temp_menuTab';
 

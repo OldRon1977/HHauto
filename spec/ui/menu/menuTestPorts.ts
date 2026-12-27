@@ -2,7 +2,7 @@
 // defaults so each menu spec only overrides what it asserts on.
 // Not a .spec file on purpose — it must not register a test suite.
 
-import { MenuPortsShape } from '../../../src/Helper/menu/MenuPorts';
+import { MenuPortsShape } from '../../../src/ui/menu/MenuPorts';
 
 export function buildTestPorts(overrides: Partial<MenuPortsShape> = {}): MenuPortsShape {
     return {

@@ -22,7 +22,7 @@ import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { logHHAuto } from "../core/log/log";
-import { isDefaultMenuOrder, resolveMenuOrder } from "../Helper/menu/MenuOrder";
+import { isDefaultMenuOrder, resolveMenuOrder } from "../ui/menu/MenuOrder";
 import { applyMenuOrder, menuAreaIds, visibleMenuAreas } from "../Helper/menu/MenuTabs";
 
 const POPUP_ID = "menuOrderPopup";

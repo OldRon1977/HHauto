@@ -3,7 +3,7 @@
 // The cases that matter are the ones a user hits after an update: an area was
 // added, an area was removed, or the stored value is garbage. All three have to
 // leave a usable menu behind.
-import { isDefaultMenuOrder, resolveMenuOrder } from "../../../src/Helper/menu/MenuOrder";
+import { isDefaultMenuOrder, resolveMenuOrder } from "../../../src/ui/menu/MenuOrder";
 
 const DEFAULTS = ["global", "display", "daily", "adventure", "season", "harem"];
 

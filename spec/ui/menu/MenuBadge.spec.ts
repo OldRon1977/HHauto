@@ -1,4 +1,4 @@
-import { areaState, blockState, countBlocks, formatBadge } from '../../../src/Helper/menu/MenuBadge';
+import { areaState, blockState, countBlocks, formatBadge } from '../../../src/ui/menu/MenuBadge';
 
 /** A reader over a plain map, the way the panel reads its checkboxes. */
 const reader = (state: Record<string, boolean>) => (key: string) => state[key];

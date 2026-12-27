@@ -1,4 +1,4 @@
-import { MenuPorts, setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
+import { MenuPorts, setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { buildTestPorts } from './menuTestPorts';
 
 describe('MenuPorts', () => {
@@ -6,7 +6,7 @@ describe('MenuPorts', () => {
         // Use an isolated module registry so the singleton is in its pristine,
         // un-wired state regardless of what other tests in this file did.
         jest.isolateModules(() => {
-            const fresh = require('../../../src/Helper/menu/MenuPorts');
+            const fresh = require('../../../src/ui/menu/MenuPorts');
             expect(() => fresh.MenuPorts.getTextForUI('a', 'b'))
                 .toThrow(/getTextForUI used before setMenuPorts/);
             expect(() => fresh.MenuPorts.getHHScriptVars('a'))

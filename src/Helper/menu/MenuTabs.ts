@@ -28,10 +28,10 @@
 
 import { HHAuto_inputPattern } from "../../config/InputPattern";
 import { SK, TK } from "../../config/StorageKeys";
-import { MenuPorts } from "./MenuPorts";
-import { resolveMenuOrder } from "./MenuOrder";
-import { areaState, blockState, countBlocks, formatBadge, BlockState } from "./MenuBadge";
-import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "./MenuWidgets";
+import { MenuPorts } from "../../ui/menu/MenuPorts";
+import { resolveMenuOrder } from "../../ui/menu/MenuOrder";
+import { areaState, blockState, countBlocks, formatBadge, BlockState } from "../../ui/menu/MenuBadge";
+import { hhMenuInput, hhMenuInputWithImg, hhMenuSelect, hhMenuSwitch, hhMenuSwitchWithImg } from "../../ui/menu/MenuWidgets";
 
 const t = (key: string): string => MenuPorts.getTextForUI(key, "elementText");
 

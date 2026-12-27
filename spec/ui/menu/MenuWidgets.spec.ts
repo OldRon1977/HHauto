@@ -1,10 +1,10 @@
-import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
+import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import {
     hhMenuInput,
     hhMenuInputWithImg,
     hhMenuSwitch,
     hhMenuSwitchWithImg,
-} from '../../../src/Helper/menu/MenuWidgets';
+} from '../../../src/ui/menu/MenuWidgets';
 import { buildTestPorts } from './menuTestPorts';
 
 /**

@@ -1,18 +1,20 @@
 // HHMenuHelper.ts
 //
 // The HHAuto settings menu. Historically one ~1000-line class; split by
-// responsibility into src/Helper/menu/ (WART-002, behavior-neutral):
+// responsibility into src/Helper/menu/ and src/ui/menu/ (WART-002,
+// behavior-neutral):
 //
-//   - menu/MenuWidgets  — options rendering: labelled row builders (button,
-//                         switch, select, input, image variants)
-//   - menu/MenuTemplate — DOM construction (layout): the full #sMenu HTML
-//   - menu/MenuSettings — settings binding: reading/writing stored settings
-//                         from the menu inputs and wiring input events
-//   - menu/MenuTabs     — the tab rail and panes, block marks and area badges
-//   - menu/MenuBadge    — the run-state of a block and an area (pure)
-//   - menu/MenuOrder    — the user's order of the areas (pure)
-//   - menu/MenuPorts    — dependency-injection ports that let the leaf menu
-//                         files reach cycle-bound helpers without importing them
+//   - ui/menu/MenuWidgets — options rendering: labelled row builders (button,
+//                           switch, select, input, image variants)
+//   - menu/MenuTemplate   — DOM construction (layout): the full #sMenu HTML
+//   - menu/MenuSettings   — settings binding: reading/writing stored settings
+//                           from the menu inputs and wiring input events
+//   - menu/MenuTabs       — the tab rail and panes, block marks and area badges
+//   - ui/menu/MenuBadge   — the run-state of a block and an area (pure)
+//   - ui/menu/MenuOrder   — the user's order of the areas (pure)
+//   - ui/menu/MenuPorts   — dependency-injection ports that let the leaf menu
+//                           files reach cycle-bound helpers without importing
+//                           them
 //
 // This module keeps the pieces that are tightly bound to many feature modules
 // (the toggle button + dynamic <select> population, section masking and the
@@ -42,7 +44,7 @@ export { applyMenuLayout, initMenuTabs } from "./menu/MenuTabs";
 export {
     hhMenuSelect,
     hhMenuSwitch,
-} from "./menu/MenuWidgets";
+} from "../ui/menu/MenuWidgets";
 export {
     addEventsOnMenuItems,
     getMenuValues,

@@ -13,7 +13,7 @@ import { setBlockOrderSource } from "./ui/blockOrderPopup";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
 import { setDefaults } from "./core/state/defaults";
-import { setMenuPorts } from "./Helper/menu/MenuPorts";
+import { setMenuPorts } from "./ui/menu/MenuPorts";
 import { ConfigHelper, setOnUnknownHost } from "./game/ConfigHelper";
 import { getTextForUI } from "./ui/i18n/getTextForUI";
 import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";

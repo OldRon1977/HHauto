@@ -1,7 +1,7 @@
-import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
+import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { getMenu } from '../../../src/Helper/menu/MenuTemplate';
 import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from './menuTestPorts';
+import { buildTestPorts } from '../../ui/menu/menuTestPorts';
 
 /**
  * Every input/select id the menu has to render. MenuSettings binds stored

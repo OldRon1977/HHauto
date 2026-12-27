@@ -39,9 +39,9 @@ import '../../../src/features/season/state';
 import '../../../src/features/seasonal/state';
 import '../../../src/features/sultryMysteries/state';
 import '../../../src/features/troll/state';
-import { setMenuPorts } from '../../../src/Helper/menu/MenuPorts';
+import { setMenuPorts } from '../../../src/ui/menu/MenuPorts';
 import { buildTabbedBody } from '../../../src/Helper/menu/MenuTabs';
-import { buildTestPorts } from './menuTestPorts';
+import { buildTestPorts } from '../../ui/menu/menuTestPorts';
 
 describe('menu block definitions', () => {
     let root: HTMLElement;

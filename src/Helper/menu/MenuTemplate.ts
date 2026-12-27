@@ -19,9 +19,9 @@
 // graph leaf (see MenuPorts.ts).
 
 import { TK } from "../../config/StorageKeys";
-import { MenuPorts } from "./MenuPorts";
+import { MenuPorts } from "../../ui/menu/MenuPorts";
 import { buildTabbedBody, isMenuStacked } from "./MenuTabs";
-import { hhButton, hhMenuSwitch } from "./MenuWidgets";
+import { hhButton, hhMenuSwitch } from "../../ui/menu/MenuWidgets";
 
 export function getMenu() {
     const { getTextForUI, getStoredValue, storedVarPrefix } = MenuPorts;

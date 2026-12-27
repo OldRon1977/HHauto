@@ -12,7 +12,7 @@
 // a dependency-free leaf module, so it is imported directly.
 
 import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
-import { MenuPorts } from "./MenuPorts";
+import { MenuPorts } from "../../ui/menu/MenuPorts";
 
 export function setMenuValues()
 {

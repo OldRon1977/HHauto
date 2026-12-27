@@ -1,11 +1,11 @@
-import { setMenuPorts, MenuStoredVarEntry } from '../../../src/Helper/menu/MenuPorts';
+import { setMenuPorts, MenuStoredVarEntry } from '../../../src/ui/menu/MenuPorts';
 import {
     addEventsOnMenuItems,
     getMenuValues,
     preventKobanUsingSwitchUnauthorized,
     setMenuValues,
 } from '../../../src/Helper/menu/MenuSettings';
-import { buildTestPorts } from './menuTestPorts';
+import { buildTestPorts } from '../../ui/menu/menuTestPorts';
 
 const PREFIX = 'HHAuto_';
 

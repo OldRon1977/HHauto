@@ -2,7 +2,7 @@
 //
 // Pure order resolution for the settings-menu areas (#1834). No DOM, no
 // storage, no imports: the stored order goes in, the effective order comes out,
-// so this is fully unit-testable (spec/Helper/menu/MenuOrder.spec.ts) and stays
+// so this is fully unit-testable (spec/ui/menu/MenuOrder.spec.ts) and stays
 // a graph leaf.
 //
 // The contract mirrors orderResolver for the pipeline blocks, minus the
