@@ -42,7 +42,7 @@ export function hasMissingGirlImages(): boolean {
 export function readKnownGirl(girlId: number): KKHaremGirl | null {
     const girls = getHHVars('girlsDataList');
     if (girls === null) return null;
-    return Object.values(girls).find((girl: any) => Number(girl.id_girl) === Number(girlId)) as KKHaremGirl;
+    return Object.values<KKHaremGirl>(girls).find((girl) => Number(girl.id_girl) === Number(girlId)) as KKHaremGirl;
 }
 
 /** The ids of the owned girls in the list the player has filtered. */

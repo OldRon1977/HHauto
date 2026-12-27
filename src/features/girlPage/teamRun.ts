@@ -22,7 +22,7 @@ const pauseAfterStep = () => sleep(randomInterval(400, 700));
 export async function continueTeamRun(step: RunStep, workPause: WorkPauseControl): Promise<boolean> {
     const { girl, action } = step;
     const team = toolTeam.read() ?? {} as TeamData;
-    const place = findPlace(team.girlIds ?? [], girl.id_girl as number);
+    const place = findPlace(team.girlIds ?? [], girl.id_girl);
     if (place.index === 0) logHHAuto('Main girl from the team');
 
     if (action === 'levelup' && await levelUp(step, place, team)) return true;

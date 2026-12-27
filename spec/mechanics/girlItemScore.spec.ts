@@ -1,15 +1,15 @@
 import type { EquipmentItem } from "../../src/game/girlArmor";
-import type { KKHaremGirl } from "../../src/game/types/KKHaremGirl";
 import { findBestItem, isBetter, scoreItem } from "../../src/mechanics/girlItemScore";
+import type { EquipmentWearer } from "../../src/mechanics/girlItemScore";
 
 describe("girlItemScore", () => {
-    const girl = (overrides: Partial<KKHaremGirl> = {}): KKHaremGirl =>
+    const girl = (overrides: Partial<EquipmentWearer> = {}): EquipmentWearer =>
         ({
             class: 1,
             element: "fire",
             figure: "slim",
             ...overrides,
-        } as any);
+        });
 
     const item = (caracs: EquipmentItem["caracs"], extra: Partial<EquipmentItem> = {}): EquipmentItem => ({
         caracs,
