@@ -18,11 +18,13 @@ teams built from them. The popup that ranks them is in
 | `baseStats.ts` | the girls without gear and skills, calculated from their definition |
 | `definitions.ts` | the definitions from storage and from the harem list |
 | `teamCandidates.ts` | the candidate teams, the strongest pick first |
+| `effectivePower.ts` | element synergies and the effective power that ranks the teams |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 
-The requests themselves are in `game/girlBlessings.ts` (blessings) and
-`game/ownedGirls.ts` (girl list).
+The requests themselves are in `game/girlBlessings.ts` (blessings),
+`game/ownedGirls.ts` (girl list) and `game/teamCaracs.ts` (the stats the game
+calculates for a team, the battle type and the harem synergies of the page).
 
 - On the home page the game is asked when the kept answer is 12 hours old or
   there is none. A refused request is not kept.

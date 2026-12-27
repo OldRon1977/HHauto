@@ -5,7 +5,7 @@
  */
 import { callGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
 import { equipGirlArmor } from "../../src/game/girlArmor";
-import { TeamEvaluationService } from "../../src/Service/TeamEvaluationService";
+import { requestTeamCaracs } from "../../src/game/teamCaracs";
 
 type Ajax = (params: Record<string, unknown>, ok: (data: unknown) => void, err?: () => void) => void;
 const general = (unsafeWindow.shared as unknown as { general: { hh_ajax?: Ajax } }).general;
@@ -124,25 +124,25 @@ describe("timed game calls", () => {
         });
     });
 
-    describe("TeamEvaluationService.measureTeam", () => {
+    describe("requestTeamCaracs", () => {
         it("maps the answer", async () => {
             general.hh_ajax = (_p, ok) => ok({ caracs: { ego: '10', damage: 2, defense: 3, chance: 4 }, total_power: '99' });
-            await expect(TeamEvaluationService.measureTeam([1, 2], 'leagues'))
+            await expect(requestTeamCaracs([1, 2], 'leagues'))
                 .resolves.toEqual({ caracs: { ego: 10, damage: 2, defense: 3, chance: 4 }, totalPower: 99 });
         });
         it("null on an answer without caracs", async () => {
             general.hh_ajax = (_p, ok) => ok({ success: true });
-            await expect(TeamEvaluationService.measureTeam([1], 'leagues')).resolves.toBeNull();
+            await expect(requestTeamCaracs([1], 'leagues')).resolves.toBeNull();
         });
         it("null when hh_ajax throws", async () => {
             general.hh_ajax = () => { throw new Error('boom'); };
-            await expect(TeamEvaluationService.measureTeam([1], 'leagues')).resolves.toBeNull();
+            await expect(requestTeamCaracs([1], 'leagues')).resolves.toBeNull();
         });
         it("null after 15 s without an answer, not before", async () => {
             jest.useFakeTimers();
             general.hh_ajax = () => { /* never answers */ };
             let result: unknown = 'pending';
-            TeamEvaluationService.measureTeam([1], 'leagues').then((r) => { result = r; });
+            requestTeamCaracs([1], 'leagues').then((r) => { result = r; });
             await jest.advanceTimersByTimeAsync(14_999);
             expect(result).toBe('pending');
             await jest.advanceTimersByTimeAsync(1);
@@ -151,7 +151,7 @@ describe("timed game calls", () => {
         it("sends the team as strings with the battle type", async () => {
             let sent: Record<string, unknown> = {};
             general.hh_ajax = (p, ok) => { sent = p; ok({ caracs: {} }); };
-            await TeamEvaluationService.measureTeam([7, 8], 'trolls');
+            await requestTeamCaracs([7, 8], 'trolls');
             expect(sent).toEqual({ action: 'team_calculate_caracs', girls: ['7', '8'], battle_type: 'trolls' });
         });
     });

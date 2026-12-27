@@ -45,13 +45,15 @@
 // developed, or with next week's blessings.
 //
 // Depends on: mechanics/battleSimulation.ts (league fight simulation),
-//   mechanics/leagueOpponents.ts (the open opponents), TeamEvaluationService.ts (synergies)
+//   mechanics/leagueOpponents.ts (the open opponents),
+//   features/team/effectivePower.ts (synergies), game/teamCaracs.ts (TeamCaracs)
 // Used by: TeamSelectionPopup.ts
 
 import { nowMs } from '../core/clock';
 import { calculateBattleProbabilities, createBattlePlayers } from '../mechanics/battleSimulation';
 import { FighterData, FIGHTS_PER_OPPONENT, SkillTiers, SnapshotOpponent } from '../mechanics/leagueOpponents';
-import { TeamCaracs, TeamEvaluationService, ElementCounts } from './TeamEvaluationService';
+import { computeEffectivePower, countElements, ElementCounts, getSynergy } from '../features/team/effectivePower';
+import type { TeamCaracs } from '../game/teamCaracs';
 import { sumCaracs } from '../features/team/girlRating';
 import type { GirlData } from '../features/team/teamGirl';
 import type { ElementType } from '../game/types/FighterTypes';
@@ -261,7 +263,7 @@ export class TeamSelectionService {
 
     /** Element histogram of the girls. */
     static countElements(girls: GirlData[]): ElementCounts {
-        return TeamEvaluationService.countElements(girls.map(g => g.element));
+        return countElements(girls.map(g => g.element));
     }
 
     /**
@@ -282,7 +284,7 @@ export class TeamSelectionService {
                 theme_elements: ELEMENTS.filter(e => (counts[e] || 0) >= 3).map(type => ({ type })),
                 synergies: ELEMENTS.map(e => ({
                     element: { type: e },
-                    bonus_multiplier: TeamEvaluationService.getSynergy(counts, e, harem),
+                    bonus_multiplier: getSynergy(counts, e, harem),
                 })),
                 girls: girls.map(g => ({
                     skill_tiers_info: (g.skill_tiers_info || {}) as SkillTiers,
@@ -411,7 +413,7 @@ export class TeamSelectionService {
         const fit = (stat: keyof TeamCaracs): [number, number] | null => {
             const el = STAT_SYNERGY[stat];
             const xs = samples.map(s => s.sum);
-            const ys = samples.map(s => s.caracs[stat] / (1 + TeamEvaluationService.getSynergy(s.counts, el, harem))
+            const ys = samples.map(s => s.caracs[stat] / (1 + getSynergy(s.counts, el, harem))
                 / (stat === 'damage' ? 1 + s.tier3 : 1));
             const n = xs.length;
             const mx = xs.reduce((a, b) => a + b, 0) / n;
@@ -450,14 +452,14 @@ export class TeamSelectionService {
     /** Team stats for a carac sum, the team's elements and its Tier-3 bonus. */
     static modelCaracs(model: TeamStatModel, sum: number, counts: ElementCounts, tier3: number, harem: Record<ElementType, number>): TeamCaracs {
         const stat = (k: keyof TeamCaracs) =>
-            (model[k][0] + model[k][1] * sum) * (1 + TeamEvaluationService.getSynergy(counts, STAT_SYNERGY[k], harem));
+            (model[k][0] + model[k][1] * sum) * (1 + getSynergy(counts, STAT_SYNERGY[k], harem));
         return { ego: stat('ego'), damage: stat('damage') * (1 + tier3), defense: stat('defense'), chance: stat('chance') };
     }
 
     /** Effective power of a team from its model inputs. */
     static effectiveFromInputs(model: TeamStatModel, inputs: TeamInputs, harem: Record<ElementType, number>): number {
         const caracs = TeamSelectionService.modelCaracs(model, inputs.sum, inputs.counts, inputs.tier3, harem);
-        return TeamEvaluationService.computeEffectivePower(caracs, inputs.counts, harem);
+        return computeEffectivePower(caracs, inputs.counts, harem);
     }
 
     /**

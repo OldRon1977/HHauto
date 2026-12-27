@@ -75,9 +75,9 @@
 // The actions that live in TeamModule are handed in, so this file does not
 // import TeamModule (which opens it).
 //
-// Depends on: TeamSelectionService.ts, TeamEvaluationService.ts,
-//   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, girlRating.ts,
-//   skillModel.ts, teamCandidates.ts, traits.ts), leagueOpponents.ts,
+// Depends on: TeamSelectionService.ts, game/teamCaracs.ts,
+//   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, effectivePower.ts,
+//   girlRating.ts, skillModel.ts, teamCandidates.ts, traits.ts), leagueOpponents.ts,
 //   TeamGearTieBreakService.ts, autoLoopHold.ts, WorkPause.ts
 // Used by: TeamModule.ts
 
@@ -96,7 +96,8 @@ import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoi
 import type { GirlData } from '../features/team/teamGirl';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { buildTeamCandidates } from '../features/team/teamCandidates';
-import { TeamCaracs, TeamEvaluationService } from '../Service/TeamEvaluationService';
+import { computeEffectivePower } from '../features/team/effectivePower';
+import { readBattleType, readHaremSynergies, requestTeamCaracs, TeamCaracs } from '../game/teamCaracs';
 import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
 import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
 import type { GirlGearItem } from '../game/girlArmor';
@@ -414,16 +415,16 @@ export class TeamSelectionPopup {
         const girls = raw.map(g => a.mapGirl(g));
         const teams = TeamSelectionService.calibrationTeams(girls);
         if (teams.length < 3) return null;
-        const battleType = TeamEvaluationService.getBattleType();
-        const harem = TeamEvaluationService.getHaremSynergies();
+        const battleType = readBattleType();
+        const harem = readHaremSynergies();
         const samples: CalibrationSample[] = [];
         for (const team of teams) {
             TeamSelectionPopup.out(id, getTextForUI('teamSelMeasuring', 'elementText')
                 .replace('{done}', String(samples.length)).replace('{total}', String(teams.length)));
-            let result = await TeamEvaluationService.measureTeam(team, battleType);
+            let result = await requestTeamCaracs(team, battleType);
             for (let retry = 0; !result && retry < 2; retry++) {
                 await new Promise(r => setTimeout(r, 2000));
-                result = await TeamEvaluationService.measureTeam(team, battleType);
+                result = await requestTeamCaracs(team, battleType);
             }
             if (!result) {
                 logHHAuto('Team selection: the game calculated no stats for a calibration team, stopping.');
@@ -651,7 +652,7 @@ export class TeamSelectionPopup {
         const current = a.getHexagonIds();
 
         const model = TeamSelectionPopup.model!;
-        const harem = TeamEvaluationService.getHaremSynergies();
+        const harem = readHaremSynergies();
         const horizon = TeamSelectionPopup.horizon(r);
         const evaluatedById = new Map(pool.evaluated.map(g => [g.id_girl, g]));
         const baseById = new Map(pool.base.map(g => [g.id_girl, g]));
@@ -676,7 +677,7 @@ export class TeamSelectionPopup {
             const caracs = statsOf(ids);
             const teamGirls = TeamSelectionPopup.girlsById(pool.evaluated, ids);
             if (r.scoring === 'effective') {
-                return { ids, caracs, score: TeamEvaluationService.computeEffectivePower(caracs, TeamSelectionService.countElements(teamGirls), harem), detail: '' };
+                return { ids, caracs, score: computeEffectivePower(caracs, TeamSelectionService.countElements(teamGirls), harem), detail: '' };
             }
             const baseGirls = TeamSelectionPopup.girlsById(pool.base, ids);
             const tiers = fightSkillTiers(baseGirls, horizon);
@@ -693,7 +694,7 @@ export class TeamSelectionPopup {
         // still holds.
         await TeamSelectionPopup.addSwapSearch(r, teams, current, pool.evaluated, ids => {
             const caracs = statsOf(ids);
-            return TeamEvaluationService.computeEffectivePower(caracs, TeamSelectionService.countElements(pick(evaluatedById, ids)), harem);
+            return computeEffectivePower(caracs, TeamSelectionService.countElements(pick(evaluatedById, ids)), harem);
         });
 
         // Every candidate is scored, and in the league rubrics every candidate
