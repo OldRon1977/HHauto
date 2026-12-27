@@ -1,6 +1,6 @@
 /**
  * ModuleHandlerDescriptor -- the uniform shape a simple module is registered
- * with, read by `fromDescriptor` in Service/Pipeline.config.ts.
+ * with, read by `fromFeature` in Service/Pipeline.config.ts.
  */
 import type { GetText } from "../feature/GetText";
 import type { AutoLoopContext } from "./AutoLoopContext";
@@ -13,7 +13,7 @@ import type { AutoLoopContext } from "./AutoLoopContext";
  */
 export type BlockResult = boolean | void | "keepSlot" | "releaseSlot";
 
-/** A simple module's handler, turned into a pipeline block by fromDescriptor */
+/** A simple module's handler, turned into a pipeline block by fromFeature */
 export interface ModuleHandlerDescriptor {
     /** Display name for log output */
     name: string;

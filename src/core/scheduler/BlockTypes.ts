@@ -19,29 +19,18 @@ export type BlockStepResult =
   | { ok: false; reason: string; retryable: boolean };
 
 /**
- * How a Step relates to a page reload:
- * - 'trigger': the step itself triggers a reload (gotoPage / safeReload).
- * - 'wait':    the step waits for AJAX idle in the same page context.
- * - 'none':    a plain in-page step (default).
- */
-type StepReloadKind = 'trigger' | 'wait' | 'none';
-
-/**
  * Smallest execution unit of a Block (one AJAX call, one click, one reload
  * boundary). Receives the shared AutoLoop context and the active BlockRun so
- * it can read/write reload-persisted cursor state in `run.data`.
+ * it can read/write reload-persisted cursor state in `run.data`. A step has no
+ * time limit, nor has a run (SchedulerConfig.noProgressMs says why).
  */
 export interface Step {
   /** Human-readable step name for structured logging. */
   name: string;
   /** Performs the step. */
   fn: (ctx: AutoLoopContext, run: BlockRun) => Promise<BlockStepResult>;
-  /** Reload relationship. Default 'none'. Descriptive only: the scheduler does not read it. */
-  reload?: StepReloadKind;
   /** State-changing steps get an at-most-once dispatch marker. */
   stateChanging?: boolean;
-  /** Per-step timeout in ms. Not read by the block scheduler, which has no per-step or per-run cap (SchedulerConfig.noProgressMs). */
-  timeoutMs?: number;
   /**
    * After a reload, checks that the expected page/state is present before this
    * step runs. Returning false makes the scheduler abort the run instead
@@ -79,10 +68,6 @@ export interface Block {
   constraints?: OrderConstraint[];
   /** Cool-down between two runs of this block, in ms. */
   minIntervalMs: number;
-  /** Max ms for a single step. Not read by the block scheduler, which has no per-step or per-run cap (SchedulerConfig.noProgressMs). */
-  stepTimeoutMs?: number;
-  /** Max ms for the whole block-run. Not read by the block scheduler, which has no per-step or per-run cap (SchedulerConfig.noProgressMs). */
-  totalTimeoutMs?: number;
   /**
    * Whether finishing a run makes this block the focused activity (#1841).
    * Default true: a block that just did a piece of work keeps the pipeline's

@@ -116,14 +116,12 @@ function toBlock(c: HandlerConfig): Block {
         const autoLoopOff = getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== "true";
         return applySlotHold(result, ctx.busy, autoLoopOff);
       },
-      timeoutMs: s.timeoutMs,
     })),
     userMovable: !INFRA_BLOCKS.has(c.name),   // infra pinned, rest reorderable
     constraints: BLOCK_CONSTRAINTS[c.name],
     holdsFocus: !NEVER_FOCUS.has(c.name),     // #1841
     runsDuringFocus: FOCUS_INTERRUPTERS.has(c.name),
     minIntervalMs: c.minIntervalMs,
-    totalTimeoutMs: c.totalTimeoutMs,
   };
 }
 

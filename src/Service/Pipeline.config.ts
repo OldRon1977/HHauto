@@ -49,15 +49,7 @@ import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
 import type { FeatureBlock } from "../core/feature/defineFeature";
 import { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
-import { ModuleHandlerDescriptor } from "../core/scheduler/ModuleHandlerDescriptor";
 import { shouldRunStandardHandler } from "./AutoLoop.pure";
-
-/**
- * How a handler was meant to respond to higher-priority interrupts
- * ('always' / 'never'). BlockPipeline.toBlock does not carry it over, so the
- * block scheduler never sees it.
- */
-type InterruptPolicy = 'always' | 'never';
 
 /**
  * Result of a single pipeline step execution.
@@ -81,8 +73,6 @@ interface ChainStep {
   name: string;
   /** Async function that performs the step. Receives the shared AutoLoop context. */
   fn: (ctx: AutoLoopContext) => Promise<StepResult>;
-  /** Per-step timeout in ms. Handed on to the Block; the block scheduler does not read it. */
-  timeoutMs?: number;
 }
 
 /**
@@ -96,18 +86,10 @@ export interface HandlerConfig {
   name: string;
   /** Minimum milliseconds between two runs of this handler */
   minIntervalMs: number;
-  /** Uninterruptible chain. BlockPipeline.toBlock does not carry it over, so it has no effect. */
-  atomic: boolean;
-  /** Response to HARD interrupts. Not carried over to the Block either; no effect. */
-  interruptible: InterruptPolicy;
   /** Skip this handler if precondition returns false. Receives the shared AutoLoop context. */
   precondition: (ctx: AutoLoopContext) => boolean;
   /** Ordered list of steps to execute */
   steps: ChainStep[];
-  /** Cleanup on a failed step. Not carried over to the Block; no effect. */
-  onFailure?: (ctx: AutoLoopContext, failedStep: string, reason: string) => Promise<void>;
-  /** Max total ms for the chain. Handed on to the Block; the block scheduler does not read it. */
-  totalTimeoutMs?: number;
 }
 
 /**
@@ -123,8 +105,7 @@ function isOnQuestPage(ctx: AutoLoopContext): boolean {
 }
 
 /**
- * Build a HandlerConfig from a ModuleHandlerDescriptor -- the uniform
- * `name + action + isReady + execute` shape of the simple modules.
+ * Build a HandlerConfig from the block of a feature's manifest.
  *
  * The returned config is single-step. Its precondition is shouldRunStandardHandler
  * (AutoLoop.pure.ts):
@@ -136,53 +117,41 @@ function isOnQuestPage(ctx: AutoLoopContext): boolean {
  * the slot-hold rule does the same job with less machinery
  * (docs/decisions/ADR-006-nothing-bundled-nothing-split.md).
  */
-function fromDescriptor(
-  descriptor: ModuleHandlerDescriptor,
-  opts: { minIntervalMs: number; atomic?: boolean; handlerName?: string; extraPrecondition?: (ctx: AutoLoopContext) => boolean },
-): HandlerConfig {
-  const atomic = opts.atomic ?? false;
-  // The HandlerConfig.name becomes the block id: the key in
-  // TK.pipelineLastRunAt, the cooldown and focus maps and the Block Order
-  // list, and the name in the scheduler's log lines. Keep it short and
-  // identifier-like (e.g. 'handleMissions'). It must NOT collide with the
-  // descriptor.name, which is a user-facing log message ('Time to do
-  // missions.'). The user message is logged inside step.fn via descriptor.name.
-  // If opts.handlerName is omitted we fall back to descriptor.action so older
-  // call sites keep a stable, dot-free key.
-  const handlerName = opts.handlerName ?? descriptor.action;
+function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopContext) => boolean): HandlerConfig {
   return {
-    name: handlerName,
-    minIntervalMs: opts.minIntervalMs,
-    atomic,
-    interruptible: atomic ? 'never' : 'always',
+    // The key in TK.pipelineLastRunAt, the cooldown and focus maps and the
+    // Block Order list, and the name in the scheduler's log lines. block.name
+    // is something else: the message the step logs ('Time to do missions.').
+    name: block.id,
+    minIntervalMs: block.minIntervalMs,
     precondition: (ctx) => {
       // Optional handler-specific gate evaluated BEFORE the standard guard.
       // Used e.g. to make navigating handlers yield while the bot is mid-way
       // through another module's multi-reload action (issue: handleMissions
       // navigating away from the quest page kept restarting handleQuest).
-      if (opts.extraPrecondition && !opts.extraPrecondition(ctx)) return false;
+      if (extraPrecondition && !extraPrecondition(ctx)) return false;
       return shouldRunStandardHandler({
         ctxBusy: ctx.busy,
         autoLoopActive: getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) === "true",
         competitionActive: ctx.canCollectCompetitionActive,
         lastActionPerformed: ctx.lastActionPerformed,
-        requiresAutoLoop: descriptor.requiresAutoLoop,
-        requiresCompetition: descriptor.requiresCompetition,
-        handlerAction: descriptor.action,
-        continuesAfter: descriptor.continuesAfter,
-        ignoresLastAction: descriptor.ignoresLastAction,
-        isReady: () => descriptor.isReady(ctx),
+        requiresAutoLoop: block.requiresAutoLoop,
+        requiresCompetition: block.requiresCompetition,
+        handlerAction: block.action,
+        continuesAfter: block.continuesAfter,
+        ignoresLastAction: block.ignoresLastAction,
+        isReady: () => block.isReady(ctx),
       });
     },
     steps: [{
-      name: descriptor.action,
+      name: block.action,
       fn: async (ctx): Promise<StepResult> => {
         try {
-          logHHAuto(descriptor.name);
-          const result = await descriptor.execute(ctx,
+          logHHAuto(block.name);
+          const result = await block.execute(ctx,
             (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
           ctx.busy = result === 'keepSlot' ? false : typeof result === 'boolean' ? result : true;
-          if (result !== false || !descriptor.ignoresLastAction) ctx.lastActionPerformed = descriptor.action;
+          if (result !== false || !block.ignoresLastAction) ctx.lastActionPerformed = block.action;
           if (result === 'keepSlot') return { ok: true, repeat: true };
           if (result === 'releaseSlot') return { ok: true, done: true };
           return { ok: true };
@@ -194,16 +163,10 @@ function fromDescriptor(
   };
 }
 
-function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopContext) => boolean): HandlerConfig {
-  return fromDescriptor(block, { minIntervalMs: block.minIntervalMs, handlerName: block.id, extraPrecondition });
-}
-
 function fromApp(block: AppBlock): HandlerConfig {
   return {
     name: block.id,
     minIntervalMs: block.minIntervalMs,
-    atomic: false,
-    interruptible: 'always',
     precondition: (ctx) =>
       (!block.requiresAutoLoop || getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) === 'true') && block.isReady(ctx),
     steps: [{
@@ -235,8 +198,8 @@ const handleShop = fromFeature(market.createBlock(isBoosterStatusNeeded), () => 
 const handleAutoEquipBoosters = fromFeature(boosters.block);
 
 // ---------------------------------------------------------------------------
-//  Handlers built with fromDescriptor.
-//  Each one is a one-step wrapper around a ModuleHandlerDescriptor. isReady
+//  Handlers built with fromFeature.
+//  Each one is a one-step wrapper around the block of a manifest. isReady
 //  captures both the outer and the inner trigger: split between precondition
 //  and step.fn, the block would start a run whose step then does nothing.
 //  Each carries a minIntervalMs sized to the module's tick frequency.

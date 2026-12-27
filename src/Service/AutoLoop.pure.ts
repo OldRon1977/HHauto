@@ -5,7 +5,7 @@
 //     reads (sMenu visibility, nav content visibility), which stay in the
 //     adapter; this function takes booleans.
 //   - shouldRunStandardHandler: the precondition of every block built by
-//     fromDescriptor (Pipeline.config.ts). The handler invocation and the
+//     fromFeature (Pipeline.config.ts). The handler invocation and the
 //     ctx mutation stay in the step.
 
 export type BurstState = {
