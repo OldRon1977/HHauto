@@ -29,6 +29,10 @@ built from them and their scores. The popup that shows them is in
 | `rubricPool.ts` | the girls a rubric evaluates, with the blessings of its week |
 | `rubricTeams.ts` | the teams a rubric scores: candidates and swap search |
 | `rubricScore.ts` | the score of a team, and two teams compared by cause |
+| `rubricText.ts` | the progress and the result of a rubric as shown in the popup |
+| `whyNot.ts` | "Why not ...?": what a girl would change on each position of a proposed team |
+| `whyNotText.ts` | its name field and its answer |
+| `breakdownText.ts` | a change in strength and its causes as text |
 | `teamSelection.ts` | the button "Team optimization", the actions of the popup behind it, and applying a team |
 | `skillScrolls.ts` | the scrolls a team still needs for its skills |
 | `scrollHint.ts` | the hint with them on the team list |

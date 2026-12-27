@@ -5,7 +5,8 @@
 //   (AvailableGirl)
 // Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
 //   teamModel.ts, teamSwaps.ts, leagueScore.ts, gearTieBreak.ts,
-//   effectivePower.ts, teamSelection.ts, TeamSelectionPopup.ts
+//   effectivePower.ts, teamSelection.ts, rubricText.ts, whyNot.ts,
+//   whyNotText.ts
 
 import type { AvailableGirl } from "../../game/teamPage";
 import type { ElementType } from "../../game/types/FighterTypes";
@@ -47,6 +48,11 @@ export type SkillTierInfo = Record<string, { skill_points_used?: number } & Reco
 
 export function indexGirls(girls: GirlData[]): Map<number, GirlData> {
     return new Map(girls.map((girl) => [girl.id_girl, girl]));
+}
+
+/** Her name, or her id when she is not among the girls. */
+export function getGirlName(girls: GirlData[], id: number): string {
+    return girls.find((girl) => girl.id_girl === id)?.name ?? String(id);
 }
 
 /** The girls of a team in the team's order; ids without a girl are left out. */

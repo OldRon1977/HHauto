@@ -13,7 +13,8 @@
 // Depends on: teamGirl.ts (types)
 // Used by: skillModel.ts, teamCandidates.ts, teamModel.ts, teamSwaps.ts,
 //   gearTieBreak.ts, pageModel.ts, rubricPool.ts, rubricTeams.ts,
-//   rubricScore.ts, calculateRubric.ts, TeamSelectionPopup.ts
+//   rubricScore.ts, calculateRubric.ts, breakdownText.ts, rubricText.ts,
+//   whyNotText.ts
 
 import type { ElementType } from "../../game/types/FighterTypes";
 import type { GirlData, TraitCategory } from "./teamGirl";

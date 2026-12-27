@@ -13,8 +13,9 @@
 //
 // Each group comes twice: the best team now, and the "possibly best" one --
 // every girl projected to full development (level 750, every grade).
-// The calculation is features/team/calculateRubric.ts; this file shows its
-// progress and its outcome.
+// The calculation is features/team/calculateRubric.ts, its progress and result
+// become text in rubricText.ts, "Why not ...?" is whyNot.ts and whyNotText.ts;
+// this file holds the frame and the buttons.
 //
 // Every rubric can be applied. It saves into the team slot whose edit page
 // is open: players who keep more than one team set next week's or a
@@ -49,18 +50,18 @@
 // Used by: Service/AutoLoopPageHandlers.ts
 
 import { getTextForUI } from '../Helper/LanguageHelper';
-import { traitLine } from '../features/team/traits';
+import type { GetText } from '../core/feature/GetText';
 import { gearPieces } from '../features/team/baseStats';
-import { calculateRubric, HexagonComparison, OpponentSummary, RubricResult } from '../features/team/calculateRubric';
-import type { TieBreakResult } from '../features/team/gearTieBreak';
-import { SAME_SCORE, sumCaracs } from '../features/team/girlRating';
+import { calculateRubric, type RubricResult } from '../features/team/calculateRubric';
 import { acceptModelMiss } from '../features/team/pageModel';
-import type { Rubric, RubricProgress } from '../features/team/rubric';
-import { Forecast, readRawGirls } from '../features/team/rubricPool';
+import type { Rubric } from '../features/team/rubric';
+import { readRawGirls } from '../features/team/rubricPool';
+import { renderProgress, renderResult } from '../features/team/rubricText';
 import { prepareSummary } from '../features/team/skillModel';
-import { GirlData, indexGirls, pickGirls } from '../features/team/teamGirl';
 import type { TeamSelectionActions } from '../features/team/teamSelection';
-import { PowerBreakdown, teamKey } from '../features/team/teamModel';
+import { teamKey } from '../features/team/teamModel';
+import { answerWhyNot } from '../features/team/whyNot';
+import { renderWhyNotAnswer } from '../features/team/whyNotText';
 import { kickAutoLoop } from '../core/scheduler/autoLoopKick';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
 import { touchWorkPause } from '../Service/WorkPause';
@@ -70,6 +71,7 @@ import { TK } from '../config/StorageKeys';
 import { fillHHPopUp } from '../Utils/HHPopup';
 import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from '../game/ajax';
+import { findById } from '../game/elementById';
 
 interface PopupRubric extends Rubric {
     group: 'stats' | 'league' | 'next';
@@ -85,6 +87,8 @@ const RUBRICS: PopupRubric[] = [
     { id: 'N1', group: 'next',   titleKey: 'teamSelNextStats',          week: 'next', possible: false, scoring: 'effective', canApply: true },
     { id: 'N2', group: 'next',   titleKey: 'teamSelNextStatsPossible',  week: 'next', possible: true,  scoring: 'effective', canApply: true },
 ];
+
+const getText: GetText = labelId => getTextForUI(labelId, 'elementText');
 
 export class TeamSelectionPopup {
 
@@ -292,7 +296,7 @@ export class TeamSelectionPopup {
         const show = (cls: string, textKey: string) =>
             TeamSelectionPopup.out(r.id, `<span class="${cls}">${getTextForUI(textKey, 'elementText')}</span>`);
         const outcome = await calculateRubric(r, {
-            onProgress: progress => TeamSelectionPopup.out(r.id, TeamSelectionPopup.progressText(progress)),
+            onProgress: progress => TeamSelectionPopup.out(r.id, renderProgress(progress, getText)),
             readGearInventory: actions.readGearInventory,
         });
         switch (outcome.kind) {
@@ -303,7 +307,7 @@ export class TeamSelectionPopup {
             case 'modelMiss': TeamSelectionPopup.askToGoOn(r, outcome.miss); return;
             case 'calculated':
                 TeamSelectionPopup.results[r.id] = outcome.result;
-                TeamSelectionPopup.out(r.id, TeamSelectionPopup.describe(r, outcome.result));
+                TeamSelectionPopup.out(r.id, renderResult(r, outcome.result, actions.getHexagonIds(), getText));
                 TeamSelectionPopup.bindWhyNot(r);
                 if (r.canApply) $('#hhTsApply' + r.id).removeClass('tsDisabled');
         }
@@ -318,209 +322,24 @@ export class TeamSelectionPopup {
         });
     }
 
-    // ---- Output ----------------------------------------------------------
-
-    private static progressText(progress: RubricProgress): string {
-        switch (progress.step) {
-            case 'readingHarem':
-                return getTextForUI('teamSelReadingHarem', 'elementText').replace('{page}', String(progress.page));
-            case 'readingGear':
-                return getTextForUI('teamSelReadingGear', 'elementText');
-            default:
-                return getTextForUI(progress.step === 'measuring' ? 'teamSelMeasuring' : 'teamSelSimulating', 'elementText')
-                    .replace('{done}', String(progress.done)).replace('{total}', String(progress.total));
-        }
-    }
-
-    private static opponentsText(summary: OpponentSummary): string {
-        return getTextForUI('teamSelSnapshot', 'elementText')
-            .replace('{fights}', String(summary.openFights))
-            .replace('{opponents}', String(summary.opponents))
-            .replace('{minutes}', String(summary.ageMinutes));
-    }
-
-    private static forecastText({ conditions, unresolved, startsInSec }: Forecast): string {
-        const list = conditions.map(c => `${c.text} +${c.percent} %`).join(', ') || '--';
-        const h = Math.floor(startsInSec / 3600);
-        const when = startsInSec > 0 ? ' &middot; ' + getTextForUI('teamSelChangeIn', 'elementText').replace('{d}', String(Math.floor(h / 24))).replace('{h}', String(h % 24)) : '';
-        const miss = unresolved.length > 0 ? ` &middot; <span class="tsWarn">${getTextForUI('teamSelUnresolved', 'elementText')}: ${unresolved.join(', ')}</span>` : '';
-        return list + when + miss;
-    }
-
-    private static describeTie(tie: TieBreakResult, girls: GirlData[]): string {
-        const name = (id: number) => girls.find(g => g.id_girl === id)?.name ?? String(id);
-        const swaps = tie.swaps.map(s => `${s.position + 1}. ${name(s.from)} &rarr; ${name(s.to)}`).join(', ');
-        return `<div class="tsGood">${getTextForUI('teamSelGearTie', 'elementText')
-            .replace('{before}', String(tie.before.matches)).replace('{after}', String(tie.after.matches))
-            .replace('{swaps}', swaps)}</div>`;
-    }
-
-    private static describe(r: PopupRubric, result: RubricResult): string {
-        const { best, hexagonScore, comparison, girls } = result;
-        const hex = new Set(TeamSelectionPopup.actions!.getHexagonIds());
-        const reasons = comparison ? TeamSelectionPopup.replacementReasons(comparison, girls) : new Map<number, string>();
-        const traitLabels = {
-            eyes: getTextForUI('teamSelTraitEyes', 'elementText'),
-            hair: getTextForUI('teamSelTraitHair', 'elementText'),
-        };
-        const names = pickGirls(indexGirls(girls), best.ids).map((g, i) => {
-            const label = `${i === 0 ? '&#9733; ' : ''}${g.name} <span class="tsSub">(${g.element}, ${g.rarity})</span>`;
-            const traits = traitLine(g, traitLabels);
-            const traitsHtml = traits ? `<br/><span class="tsSub tsTraits">${traits}</span>` : '';
-            const reason = reasons.get(g.id_girl);
-            const reasonLine = reason ? `<br/><span class="tsSub tsTraits">${reason}</span>` : '';
-            return (hex.has(g.id_girl) ? label : `<b class="tsGood">${label}</b>`) + traitsHtml + reasonLine;
-        }).join('<br/>');
-        const caracs = `${getTextForUI('teamSelDamage', 'elementText')} ${Math.round(best.caracs.damage).toLocaleString()} &middot; `
-            + `${getTextForUI('teamSelEgo', 'elementText')} ${Math.round(best.caracs.ego).toLocaleString()} &middot; `
-            + `${getTextForUI('teamSelDefense', 'elementText')} ${Math.round(best.caracs.defense).toLocaleString()}`;
-        const headline = best.winChance !== null
-            ? getTextForUI('teamSelPoints', 'elementText').replace('{points}', best.score.toFixed(0)).replace('{win}', `${(best.winChance * 100).toFixed(1)} %`)
-            : getTextForUI('teamSelEff', 'elementText').replace('{eff}', best.score.toExponential(3));
-        // The tie-break line names swaps against the calculation's own pick.
-        // When the hexagons already hold the proposed girls, those swaps are
-        // done, and the line would ask for them again.
-        const otherGirls = teamKey(best.ids) !== teamKey([...hex]);
-        const tieLine = result.tie && otherGirls ? TeamSelectionPopup.describeTie(result.tie, girls) : '';
-        let delta = '';
-        if (hexagonScore && hexagonScore.score > 0) {
-            const gain = best.score / hexagonScore.score - 1;
-            // As strong as the hexagons but other girls: only the gear
-            // tie-break makes that, and then applying it is worth something.
-            // The bar is the one of the reasons under the girls (SAME_SCORE),
-            // so the headline never says "no better" above a girl shown as
-            // stronger.
-            delta = gain > SAME_SCORE
-                ? ` <span class="tsGood">(${TeamSelectionPopup.pct(gain)} ${getTextForUI('teamSelVsCurrent', 'elementText')})</span>`
-                : tieLine
-                    ? ` <span class="tsGood">(${getTextForUI('teamSelSameMoreResonance', 'elementText')})</span>`
-                    : ` <span class="tsSub">(${getTextForUI('teamSelIsCurrent', 'elementText')})</span>`;
-        }
-        const info = [
-            result.opponents ? TeamSelectionPopup.opponentsText(result.opponents) : '',
-            result.forecast ? TeamSelectionPopup.forecastText(result.forecast) : '',
-        ].filter(text => text).join(' &middot; ');
-        const infoLine = info ? `<div class="tsSub">${info}</div>` : '';
-        // The hexagons against the proposal, split by cause: the question a
-        // player with a hand-built team asks first.
-        const hexLine = comparison
-            ? `<div class="tsSub">${TeamSelectionPopup.breakdownText('teamSelHexBreakdown', comparison.breakdown)}</div>` : '';
-        // Every rubric scores the girls without today's gear and skills; next
-        // week and full development also change their blessings or level.
-        const model = r.week === 'next' || r.possible ? ` ${getTextForUI('teamSelModelNote', 'elementText')}` : '';
-        const note = `<div class="tsSub">${getTextForUI('teamSelSkillNote', 'elementText')}${model}</div>`;
-        return `${infoLine}<div>${headline}${delta}</div>${hexLine}<div class="tsSub">${caracs} &middot; ${result.candidateCount} ${getTextForUI('teamSelCandidates', 'elementText')}</div>${note}${tieLine}<div>${names}</div>`
-            + TeamSelectionPopup.whyNotHtml(r.id, result);
-    }
-
     // ---- Why not ...? ----------------------------------------------------
-
-    private static pct(x: number): string {
-        // Within SAME_SCORE the sign is float noise, not a direction
-        // ("-0.00 %" read as "worse"). Above it a real difference shows, with
-        // four decimals while two would round it to 0.00 -- measured, a
-        // proposed girl 0.004 % stronger read "0.00 %", as if for no reason.
-        if (Math.abs(x) <= SAME_SCORE) return '0.00 %';
-        const digits = Math.abs(x) < 0.0001 ? 4 : 2;
-        return `${x >= 0 ? '+' : ''}${(x * 100).toFixed(digits)} %`;
-    }
-
-    /**
-     * Why each proposed girl the hexagons do not hold is in: the hexagon girl
-     * she replaces, and what she brings over her, split by cause. A girl of
-     * the same strength says so -- she is the gear tie-break's.
-     */
-    private static replacementReasons({ replacements }: HexagonComparison, girls: GirlData[]): Map<number, string> {
-        const nameOf = (id: number) => girls.find(g => g.id_girl === id)?.name ?? String(id);
-        return new Map(replacements.map(({ inId, outId, gain }) => {
-            const text = Math.abs(gain.total) <= SAME_SCORE
-                ? getTextForUI('teamSelReplacesEqual', 'elementText')
-                : TeamSelectionPopup.breakdownText('teamSelReplaces', gain);
-            return [inId, text.replace('{girl}', nameOf(outId))];
-        }));
-    }
-
-    private static breakdownText(key: string, b: PowerBreakdown): string {
-        return getTextForUI(key, 'elementText')
-            .replace('{total}', TeamSelectionPopup.pct(b.total))
-            .replace('{stats}', TeamSelectionPopup.pct(b.stats))
-            .replace('{elements}', TeamSelectionPopup.pct(b.elements))
-            .replace('{tier3}', TeamSelectionPopup.pct(b.tier3));
-    }
-
-    private static escape(text: string): string {
-        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    /** Name field, its suggestions (the girls the rubric weighs) and the answer. */
-    private static whyNotHtml(id: string, { girls, eligible, best }: RubricResult): string {
-        const names = [...new Set(girls.filter(g => eligible.has(g.id_girl) && !best.ids.includes(g.id_girl)).map(g => g.name))]
-            .sort((a, b) => a.localeCompare(b));
-        return `<div class="tsWhy">
-                <input type="text" id="hhTsWhyIn${id}" list="hhTsWhyList${id}" placeholder="${TeamSelectionPopup.escape(getTextForUI('teamSelWhyPlaceholder', 'elementText'))}">
-                <datalist id="hhTsWhyList${id}">${names.map(n => `<option value="${TeamSelectionPopup.escape(n)}"></option>`).join('')}</datalist>
-                <label class="myButton" id="hhTsWhyGo${id}">${getTextForUI('teamSelWhyButton', 'elementText')}</label>
-            </div>
-            <div class="tsWhyOut" id="hhTsWhyOut${id}"></div>`;
-    }
 
     private static bindWhyNot(r: PopupRubric): void {
         const go = () => { void TeamSelectionPopup.explainWhyNot(r); };
-        $('#hhTsWhyGo' + r.id).on('click', go);
-        $('#hhTsWhyIn' + r.id).on('keydown', (e: JQuery.KeyDownEvent) => { if (e.key === 'Enter') go(); });
+        findById('hhTsWhyGo' + r.id).on('click', go);
+        findById('hhTsWhyIn' + r.id).on('keydown', (e: JQuery.KeyDownEvent) => { if (e.key === 'Enter') go(); });
     }
 
-    private static findGirl(girls: GirlData[], name: string): GirlData | undefined {
-        const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-        const wanted = norm(name);
-        return girls.find(g => g.name === name.trim()) ?? girls.find(g => norm(g.name) === wanted);
-    }
-
-    /**
-     * The asked girl on every position of the rubric's team: the change in
-     * effective power and its causes, and in the league rubrics the change in
-     * expected points as well.
-     */
     private static async explainWhyNot(r: PopupRubric): Promise<void> {
-        const ctx = TeamSelectionPopup.results[r.id];
-        if (!ctx || TeamSelectionPopup.busy) return;
-        const outId = '#hhTsWhyOut' + r.id;
-        const name = String($('#hhTsWhyIn' + r.id).val() ?? '').trim();
+        const result = TeamSelectionPopup.results[r.id];
+        if (!result || TeamSelectionPopup.busy) return;
+        const name = String(findById('hhTsWhyIn' + r.id).val() ?? '').trim();
         if (!name) return;
-        const girl = TeamSelectionPopup.findGirl(ctx.girls, name);
-        const show = (html: string) => $(outId).html(html);
-        if (!girl) { show(`<span class="tsWarn">${getTextForUI('teamSelWhyUnknown', 'elementText').replace('{name}', TeamSelectionPopup.escape(name))}</span>`); return; }
-        if (!ctx.eligible.has(girl.id_girl)) { show(`<span class="tsWarn">${getTextForUI('teamSelWhyRarity', 'elementText').replace('{name}', girl.name)}</span>`); return; }
-        if (ctx.best.ids.includes(girl.id_girl)) { show(getTextForUI('teamSelWhyInTeam', 'elementText').replace('{name}', girl.name)); return; }
-
-        const league = r.scoring === 'opponents';
-        if (league) show(getTextForUI('teamSelWhySimulating', 'elementText'));
+        const show = (html: string) => findById('hhTsWhyOut' + r.id).html(html);
         TeamSelectionPopup.busy = true;
         try {
-            const nameOf = (id: number) => ctx.girls.find(g => g.id_girl === id)?.name ?? String(id);
-            const rows: { pos: number; b: PowerBreakdown; points: number | null }[] = [];
-            for (let pos = 0; pos < ctx.best.ids.length; pos++) {
-                if (pos === 0 && !ctx.leaders.has(girl.id_girl)) continue;
-                const team = [...ctx.best.ids];
-                team[pos] = girl.id_girl;
-                const b = ctx.scorer.compareTeams(ctx.best.ids, team);
-                const points = league ? (await ctx.scorer.scoreTeam(team)).score - ctx.best.score : null;
-                rows.push({ pos, b, points });
-            }
-            const rank = (x: typeof rows[number]) => x.points ?? x.b.total;
-            const top = rows.reduce((a, b) => (rank(b) > rank(a) ? b : a), rows[0]);
-            const head = getTextForUI('teamSelWhyHead', 'elementText')
-                .replace('{name}', girl.name).replace('{element}', girl.element).replace('{rarity}', girl.rarity)
-                .replace('{stats}', Math.round(sumCaracs(girl)).toLocaleString());
-            const lines = rows.map(x => {
-                const text = TeamSelectionPopup.breakdownText('teamSelWhyRow', x.b).replace('{girl}', nameOf(ctx.best.ids[x.pos]));
-                const points = x.points === null ? '' : ' &middot; ' + getTextForUI('teamSelWhyPoints', 'elementText')
-                    .replace('{points}', `${x.points >= 0 ? '+' : ''}${x.points.toFixed(1)}`);
-                const line = text + points;
-                return x === top ? `<b>${line}</b>` : line;
-            });
-            const leaderNote = ctx.leaders.has(girl.id_girl) ? '' : `<div class="tsSub">${getTextForUI('teamSelWhyNoLeader', 'elementText')}</div>`;
-            show(`<div>${head}</div>${lines.join('<br/>')}${leaderNote}`);
+            const answer = await answerWhyNot(result, name, () => { show(getText('teamSelWhySimulating')); });
+            show(renderWhyNotAnswer(answer, result.girls, getText));
         } finally {
             TeamSelectionPopup.busy = false;
         }
