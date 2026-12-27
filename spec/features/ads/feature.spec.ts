@@ -21,7 +21,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // The block is asked the way the scheduler asks it, through the pipeline.
 function loadPage() {
     jest.resetModules();
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     const { ads } = require("../../../src/features/ads/feature") as typeof import("../../../src/features/ads/feature");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");

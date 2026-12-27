@@ -23,7 +23,7 @@ import { safeReload } from "../game/PageNavigationService";
 import { BlockOrder, BlockRegistry } from "../core/scheduler/BlockTypes";
 
 // Registry provider injected at boot (index.ts) instead of a static import of
-// BlockPipeline -- a static import would pull Pipeline.config (every handler)
+// BlockPipeline -- a static import would pull app/pipeline (every handler)
 // into StartService's module subtree and create a large import cycle / TDZ risk
 // (same decoupling as AutoLoop's setBlockTick).
 type RegistryProvider = () => { registry: BlockRegistry; defaultOrder: BlockOrder };

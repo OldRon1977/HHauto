@@ -19,7 +19,7 @@ export function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopCon
 export function loadBlock(id: string) {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { pipeline } = require("../../src/Service/Pipeline.config") as typeof import("../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
     const block = pipeline.find(({ name }) => name === id)!;
     return {
         isReady: (changes?: Partial<AutoLoopContext>) => block.precondition(makeContext(changes)),

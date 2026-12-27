@@ -32,7 +32,7 @@ export type BlockState = 'on' | 'conflict' | 'off' | 'none';
  * Curated per block, never derived by a name rule -- `autoLeagues` and
  * `autoSeasonSkipLowMojo` both start with "auto" and only one of them does
  * anything on its own. Seeded from the settings the pipeline actually gates its
- * blocks on (`SK.` reads in Pipeline.config.ts, plus the market gates in
+ * blocks on (`isReady` of the blocks in the manifests, plus the market gates in
  * features/market) and then split three ways:
  */
 export interface BlockDef {

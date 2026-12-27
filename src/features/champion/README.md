@@ -30,5 +30,5 @@ building the team is in `mechanics/championTeam.ts`.
   once per page load; after that the block does not set it on that page.
 - The team is built before the first fight of a stage only.
 - Buying a ticket keeps the quest energy the player wants to keep; that
-  condition is in `Service/Pipeline.config.ts`, with the quest setting. It does
+  condition is in `app/pipeline.ts`, with the quest setting. It does
   not depend on the switch of the champions.

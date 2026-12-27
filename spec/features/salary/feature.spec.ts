@@ -20,7 +20,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 // The block is asked the way the scheduler asks it, through the pipeline.
 function loadPage() {
     jest.resetModules();
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const block = pipeline.find(({ name }) => name === "handleSalary")!;

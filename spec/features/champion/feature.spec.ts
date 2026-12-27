@@ -28,7 +28,7 @@ const makeContext = (changes: Partial<AutoLoopContext> = {}) => ({
 function loadPage() {
     jest.resetModules();
     require("../../../src/config/HHStoredVars");
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { acquirePostMutex } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
@@ -385,7 +385,7 @@ describe("champion", () => {
         });
 
         it("holds the loop before it sends", async () => {
-            const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+            const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
             await pipeline.find(({ name }) => name === BUY)!.steps[0].fn(makeContext());
             expect(readTemp("autoLoop")).toBe("false");
             expect(sent).toEqual([]);

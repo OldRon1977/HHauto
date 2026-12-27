@@ -27,7 +27,7 @@ function loadPage() {
     require("../../../src/config/HHStoredVars");
     // The texts of the status row.
     require("../../../src/ui/i18n/en");
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { applySlotHold } = require("../../../src/Service/BlockPipeline") as typeof import("../../../src/Service/BlockPipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");

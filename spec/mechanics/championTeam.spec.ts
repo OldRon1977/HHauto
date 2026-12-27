@@ -103,7 +103,7 @@ describe("Champion team", () => {
         jest.resetModules();
         require("../../src/config/HHStoredVars");
         const { handlePageSpecific } = require("../../src/Service/AutoLoopPageHandlers") as typeof import("../../src/Service/AutoLoopPageHandlers");
-        const { pipeline } = require("../../src/Service/Pipeline.config") as typeof import("../../src/Service/Pipeline.config");
+        const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
         const makeContext = (page: string) => ({ currentPage: page, busy: false, lastActionPerformed: "none" }) as unknown as AutoLoopContext;
         return {
             handlePage: (page = "champions") => handlePageSpecific(makeContext(page)),

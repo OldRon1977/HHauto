@@ -139,7 +139,7 @@ function loadScript() {
     require("../../../src/config/HHStoredVars");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const events = loadEventScript();
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const block = pipeline.find(({ name }) => name === "handleSultryMysteries")!;
     return {

@@ -27,7 +27,7 @@ selectors in `game/questPage.ts`.
 - A demanded battle is marked in `isQuestBattleWanted`, and the troll block
   fights it. With the troll battles off that block does not, so the quest takes
   the fight step itself, on every run until the fight has been fought. The step
-  belongs to the troll feature; `Pipeline.config.ts` hands it to `createBlock`.
+  belongs to the troll feature; `app/pipeline.ts` hands it to `createBlock`.
 - An outfit change and an unknown button need the player: the quests are
   switched off and the page stays open.
 

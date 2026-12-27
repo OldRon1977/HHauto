@@ -9,7 +9,7 @@
 //
 // Used by: the modules that read a page's own data (season, events, penta
 //   drill, league, troll, contest, daily goals, labyrinth, game tables,
-//   teams, gear and market, girl page), StartService, Pipeline.config
+//   teams, gear and market, girl page), StartService
 
 import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";

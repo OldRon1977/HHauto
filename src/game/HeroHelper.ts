@@ -88,7 +88,7 @@ export class HeroHelper {
      *
      * A level never decreases, so remembering the maximum is safe. The raw
      * global stays available for callers that want exactly what this page
-     * was served -- `Pipeline.config` reads it directly for its shop-refresh
+     * was served -- `features/market` reads it directly for its shop-refresh
      * comparison, where a stale-low value only delays a check.
      *
      * The maximum is stored as `<hero id>:<level>` and only counts for that

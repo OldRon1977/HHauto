@@ -35,7 +35,7 @@ run going on it has to reach the run threshold as well.
 Rules around it:
 
 - The pages after a battle belong to `handleGenericBattle`, which reads the
-  reward; that condition is in `Service/Pipeline.config.ts`, the block and the
+  reward; that condition is in `app/pipeline.ts`, the block and the
   list of the pages in `app/battlePages.ts` (#1740).
 - While the quest saves fight energy, the step switches troll battles off
   instead of fighting for them.

@@ -8,7 +8,7 @@
 //      paranoia rest, menu not open), no user pause, no hold and no work
 //      pause (WorkPause.ts)
 //   2. If active, reads the events on the page and hands the tick to the
-//      block scheduler (the pipeline in Pipeline.config.ts), which runs at
+//      block scheduler (the pipeline in app/pipeline.ts), which runs at
 //      most one block's step -- skipped while a POST is in flight. While a
 //      season target runs (features/seasonTarget) it gets the tick instead.
 //   3. Runs the page handlers (AutoLoopPageHandlers) regardless of burst
@@ -143,7 +143,7 @@ function isAutoLoopActive(): boolean{
 }
 
 // Block-scheduler tick is injected from the boot path (index.ts) instead of a
-// static import, to avoid an AutoLoop->BlockPipeline->Pipeline.config->...->
+// static import, to avoid an AutoLoop->BlockPipeline->app/pipeline->...->
 // AutoLoop import cycle. Same pattern as setAutoLoopKick.
 let blockTick: ((ctx: AutoLoopContext) => Promise<void>) | null = null;
 export function setBlockTick(fn: (ctx: AutoLoopContext) => Promise<void>): void {

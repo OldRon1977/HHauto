@@ -28,7 +28,7 @@ const setTemp = (name: string, value: string) => sessionStorage.setItem(`HHAuto_
 // The block is asked the way the scheduler asks it, through the pipeline.
 function loadPage() {
     jest.resetModules();
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const tracker = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");

@@ -21,5 +21,5 @@ to come back.
   the game writes it too has not been measured.
 - A mission that has ended on the page but not in its data makes the page load
   again.
-- `Service/Pipeline.config.ts` keeps the block off a quest page while auto
+- `app/pipeline.ts` keeps the block off a quest page while auto
   quest is on.

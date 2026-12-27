@@ -45,7 +45,7 @@ export interface FeatureDeclaration {
     onStart?: () => void;
     /** Runs once per page load at the end of the start, unless the script is switched off or rests. */
     onActiveStart?: () => void;
-    /** Its place in the default order is in Service/Pipeline.config.ts. */
+    /** Its place in the default order is in app/pipeline.ts. */
     block?: FeatureBlock;
     /** Instead of block, for a feature with several; each has its own place like block. */
     blocks?: Record<string, FeatureBlock>;

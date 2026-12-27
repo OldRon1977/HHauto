@@ -1,12 +1,8 @@
 // AutoLoop.pure.ts -- Pure decision logic for the auto-loop scheduler.
 //
-// Two helpers:
-//   - decideBurst: the guard of getBurst() (AutoLoop.ts) without its DOM
-//     reads (sMenu visibility, nav content visibility), which stay in the
-//     adapter; this function takes booleans.
-//   - shouldRunStandardHandler: the precondition of every block built by
-//     fromFeature (Pipeline.config.ts). The handler invocation and the
-//     ctx mutation stay in the step.
+// decideBurst is the guard of getBurst() (AutoLoop.ts) without its DOM reads
+// (sMenu visibility, nav content visibility), which stay in the adapter; this
+// function takes booleans.
 
 export type BurstState = {
     /** sMenu element exists AND is visible (display !== "none"). */
@@ -33,39 +29,4 @@ export function decideBurst(state: BurstState): boolean {
     if (state.sMenuVisible) return false;
     if (state.navContentBlock) return false;
     return state.master && (!state.paranoia || state.burst);
-}
-
-/**
- * The precondition of a descriptor block: true if the handler should fire,
- * false if any guard rejects.
- */
-export type StandardHandlerGuard = {
-    /** ctx.busy at the moment the handler is evaluated. */
-    ctxBusy: boolean;
-    /** Result of isAutoLoopActive(). */
-    autoLoopActive: boolean;
-    /** ctx.canCollectCompetitionActive. */
-    competitionActive: boolean;
-    /** ctx.lastActionPerformed. */
-    lastActionPerformed: string;
-    /** Descriptor.requiresAutoLoop -- undefined defaults to true. */
-    requiresAutoLoop: boolean | undefined;
-    /** Descriptor.requiresCompetition -- undefined defaults to false. */
-    requiresCompetition: boolean | undefined;
-    /** Descriptor.action. */
-    handlerAction: string;
-    /** Descriptor.continuesAfter -- undefined for none. */
-    continuesAfter?: readonly string[];
-    /** Descriptor.ignoresLastAction -- undefined defaults to false. */
-    ignoresLastAction?: boolean;
-    /** Descriptor.isReady(). Asked last: it may store something. */
-    isReady: () => boolean;
-};
-
-export function shouldRunStandardHandler(g: StandardHandlerGuard): boolean {
-    if (g.ctxBusy) return false;
-    if (g.requiresAutoLoop !== false && !g.autoLoopActive) return false;
-    if (g.requiresCompetition && !g.competitionActive) return false;
-    const isContinued = ["none", g.handlerAction, ...(g.continuesAfter ?? [])].includes(g.lastActionPerformed);
-    return (isContinued || g.ignoresLastAction === true) && g.isReady();
 }

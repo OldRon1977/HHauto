@@ -65,7 +65,7 @@ jest.mock('../../src/game/PageNavigationService', () => ({
   safeReload: jest.fn(),
 }));
 
-import { pipeline } from '../../src/Service/Pipeline.config';
+import { pipeline } from '../../src/app/pipeline';
 import { applySlotHold } from '../../src/Service/BlockPipeline';
 import { getStoredValue, setStoredValue, deleteStoredValue } from '../../src/core/storage/storage';
 import { AutoLoopContext } from '../../src/core/scheduler/AutoLoopContext';

@@ -15,7 +15,7 @@ const setTemp = (name: string, value: string) => sessionStorage.setItem(`HHAuto_
 function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { pipeline } = require("../../src/Service/Pipeline.config") as typeof import("../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../src/app/pipeline") as typeof import("../../src/app/pipeline");
     const { setTimer, getTimer } = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     return {
         setTimer,

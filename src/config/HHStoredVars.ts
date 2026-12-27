@@ -14,6 +14,8 @@ import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 import "../core/scheduler/autoLoopSwitch";
 // Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
 import "../core/scheduler/lastAction";
+// Declares Setting_paranoia, which other files still use by its key alone.
+import "../core/scheduler/paranoiaSwitch";
 // Declares the boosters the player owns and those the shop sells.
 import "../mechanics/boosterInventory";
 // Declares how the team against a champion is built.
@@ -62,7 +64,6 @@ import "../mechanics/teamTheme";
 import "../mechanics/trolls";
 // Declares Temp_Debug, which many files still use by its key alone.
 import "../core/log/debugMode";
-import { clearTimer } from "../core/timers/timers";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { stateRegistry } from "../core/state/stateRegistry";
@@ -116,10 +117,6 @@ defineState({ key: SK.mousePauseTimeout, kind: "setting", type: numberType, defa
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-defineState({
-    key: SK.paranoia, kind: "setting", type: booleanType, default: true,
-    menu: { onNewValue: () => clearTimer('paranoiaSwitch') },
-});
 defineState({
     key: SK.paranoiaSettings, kind: "setting", type: textType,
     default: "140-320/Sleep:28800-30400|Active:250-460|Casual:1500-2700/6:Sleep|8:Casual|10:Active|12:Casual|14:Active|18:Casual|20:Active|22:Casual|24:Sleep",

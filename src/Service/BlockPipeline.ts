@@ -1,6 +1,6 @@
 // BlockPipeline.ts -- wires the block scheduler into the running script.
 //
-// Adapts the HandlerConfig entries of Pipeline.config.ts into Blocks, builds the
+// Adapts the HandlerConfig entries of app/pipeline.ts into Blocks, builds the
 // default order from their array order, and exposes the BlockScheduler singleton
 // with its side-effecting ports. Handler internals (precondition + step fn) are
 // used unchanged, so lastActionPerformed continuation keeps working.
@@ -19,7 +19,8 @@ import { gotoPage } from "../game/PageNavigationService";
 import { resolveOrder } from "./OrderResolver";
 import { loadBlockRun, saveBlockRun, clearBlockRun } from "./BlockRunStore";
 import { logEvent, writeLogContext, isDiagnose, PipeFields } from "./PipeLogger";
-import { HandlerConfig, pipeline } from "./Pipeline.config";
+import { pipeline } from "../app/pipeline";
+import type { HandlerConfig } from "../app/pipelineBlock";
 
 /**
  * Slot-hold decision after a handler step
@@ -195,7 +196,7 @@ function buildScheduler(): BlockScheduler {
 
 // Lazy singleton: built on the first tick from the boot path, not at module
 // eval, so reading the `pipeline` array cannot hit a TDZ when the cyclic module
-// graph evaluates BlockPipeline before Pipeline.config.
+// graph evaluates BlockPipeline before app/pipeline.
 let _scheduler: BlockScheduler | null = null;
 export function getBlockScheduler(): BlockScheduler {
   if (!_scheduler) _scheduler = buildScheduler();

@@ -1,6 +1,6 @@
 /**
  * ModuleHandlerDescriptor -- the uniform shape a simple module is registered
- * with, read by `fromFeature` in Service/Pipeline.config.ts.
+ * with, read by `fromFeature` in app/pipelineBlock.ts.
  */
 import type { GetText } from "../feature/GetText";
 import type { AutoLoopContext } from "./AutoLoopContext";

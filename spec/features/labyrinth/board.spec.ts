@@ -19,7 +19,7 @@ function makeContext(): AutoLoopContext {
 function loadPage() {
     jest.resetModules();
     const { handlePageSpecific } = require("../../../src/Service/AutoLoopPageHandlers") as typeof import("../../../src/Service/AutoLoopPageHandlers");
-    const { pipeline } = require("../../../src/Service/Pipeline.config") as typeof import("../../../src/Service/Pipeline.config");
+    const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const block = pipeline.find(({ name }) => name === "handleLabyrinth")!;
     return {
         showPage: async () => {
