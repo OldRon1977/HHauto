@@ -20,10 +20,8 @@ import { resolveOrder, validateOrder } from "../core/scheduler/orderResolver";
 import { safeReload } from "../game/PageNavigationService";
 import { BlockOrder, BlockRegistry } from "../core/scheduler/BlockTypes";
 
-// Registry provider injected at boot (index.ts) instead of a static import of
-// app/schedulerSetup -- a static import would pull app/pipeline (every handler)
-// into StartService's module subtree and create a large import cycle / TDZ risk
-// (same decoupling as AutoLoop's setBlockTick).
+// The registry and the default order, handed in by index.ts from
+// app/schedulerSetup.
 type RegistryProvider = () => { registry: BlockRegistry; defaultOrder: BlockOrder };
 let registryProvider: RegistryProvider | null = null;
 export function setPipelineRegistryProvider(p: RegistryProvider): void { registryProvider = p; }

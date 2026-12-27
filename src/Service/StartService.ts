@@ -23,6 +23,8 @@
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
 import { lastRunVersion } from "../core/lastRunVersion";
+import { autoLoop, connectAutoLoop } from "../app/autoLoop";
+import { isBurstActive } from "../app/burst";
 import { hideClaimedEnabled } from "../app/pageSettings";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
@@ -31,7 +33,7 @@ import { heroStats } from "../features/heroStats/feature";
 import { getHHVars } from "../game/gameVars";
 import { readLoadedHero } from "../game/HeroHelper";
 import { readJQuery, readNutakuData } from "../game/pageData";
-import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues } from "../Helper/HHMenuHelper";
+import { addEventsOnMenuItems, applyMenuLayout, getMenu, getMenuValues, HHMenu, initMenuTabs, maskInactiveMenus, setMenuValues, switchHHMenuButton } from "../Helper/HHMenuHelper";
 import { applyMenuDensity, bindMenuStateUpdates, refreshMenuState } from "../Helper/menu/MenuTabs";
 import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
@@ -62,8 +64,7 @@ import { myfileLoad_onChange, replaceCheatClick } from "../Utils/Utils";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { SK, TK } from "../config/StorageKeys";
-import { autoLoop, getBurst } from "./AutoLoop";
-import { createPInfo } from "./InfoService";
+import { createPInfo, updateData } from "./InfoService";
 import { FeaturePopupService } from "./FeaturePopupService";
 import { SurveyService } from "./SurveyService";
 import { PipelineOrderService } from "./PipelineOrderService";
@@ -222,6 +223,16 @@ export function setDefaults(force = false)
 }
 
 
+/** What the loop shows in the info panel and on the menu button, and how it resets broken settings. */
+export function connectLoopToMenu(): void
+{
+    connectAutoLoop({
+        refreshPanel: updateData,
+        showActivity: switchHHMenuButton,
+        resetToDefaults: () => setDefaults(true),
+    });
+}
+
 export function hardened_start()
 {
     // The handle GM_registerMenuCommand returns is only good for
@@ -282,6 +293,8 @@ export function hardened_start()
     if (!started)
     {
         started=true;
+        // Before start(): a page without hero data kicks the loop while start() still waits.
+        connectLoopToMenu();
         start();
     }
 
@@ -700,7 +713,7 @@ function start() {
         setDefaults(true);
     }
 
-    if (getBurst())
+    if (isBurstActive())
     {
         market.onActiveStart();
         heroStats.onActiveStart();

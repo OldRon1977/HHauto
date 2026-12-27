@@ -15,6 +15,7 @@
 // off. The two agree once setDefaults has run.
 import { defineState } from "../state/defineState";
 import { booleanType, numberType } from "../state/stateTypes";
+import { getStoredValue } from "../storage/storage";
 
 export const masterEnabled = defineState({
     key: "Setting_master",
@@ -38,3 +39,11 @@ export const autoLoopIntervalMs = defineState({
     default: 1000,
     storage: "Storage()",
 });
+
+/**
+ * The interval as it is stored: NaN without one, where read() gives the
+ * default. autoLoop() takes a missing interval for broken settings.
+ */
+export function readStoredIntervalMs(): number {
+    return Number(getStoredValue(autoLoopIntervalMs.key));
+}

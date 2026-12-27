@@ -18,7 +18,7 @@ import "../core/scheduler/autoLoopSwitch";
 import "../core/scheduler/blockState";
 // Declares the count and the time of the "Forbidden" answers.
 import "../core/scheduler/forbiddenBackoff";
-// Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
+// Declares the block that acted last.
 import "../core/scheduler/lastAction";
 // Declares the mouse pause.
 import "../core/scheduler/mousePause";
@@ -36,6 +36,8 @@ import "../mechanics/championTimers";
 import "../mechanics/collectAllWindow";
 // Declares the two settings of "wait for contest".
 import "../mechanics/contestWait";
+// Declares the energies as the loop last saw them.
+import "../mechanics/energyChanges";
 // Declares how often equipping the Sandalwood perfume has failed.
 import "../mechanics/equipBooster";
 // Declares the stored list of equipped boosters and whether they are equipped
@@ -85,8 +87,6 @@ const objectType = jsonType(isRecord);
 const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
 const stringRecordType = jsonType((value): value is Record<string, string> =>
     isRecord(value) && Object.values(value).every((item) => typeof item === "string"));
-const numberRecordType = jsonType((value): value is Record<string, number> =>
-    isRecord(value) && Object.values(value).every((item) => typeof item === "number"));
 // The player's own defaults: stored text by full key.
 const userDefaultsType = stringRecordType;
 
@@ -156,7 +156,6 @@ defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.
 defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
-defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });
 // Survey

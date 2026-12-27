@@ -11,7 +11,7 @@
 // run on their own pages. Unlike the pipeline blocks, nothing here is
 // picked one at a time; the page ID alone decides.
 //
-// Used by: AutoLoop.autoLoop() (called after action handlers)
+// Used by: autoLoop.ts (on every tick, after the blocks)
 
 import { callItOnce } from "../core/callItOnce";
 import type { ScriptPopup } from "../core/feature/ScriptPopup";

@@ -13,14 +13,13 @@
 // Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
 //   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
 //   rewardPopup.ts, features/placeOfPower/collect.ts
-import { getStoredValue } from "../storage/storage";
 import { kickAutoLoop } from "./autoLoopKick";
-import { autoLoopEnabled, autoLoopIntervalMs } from "./autoLoopSwitch";
+import { autoLoopEnabled, readStoredIntervalMs } from "./autoLoopSwitch";
 
 /** Temp_autoLoop on, and a tick after the player's loop interval. */
 export function resumeAutoLoop(): void {
     autoLoopEnabled.write(true);
-    // By key, not read(): without a stored interval the kick comes at once
-    // instead of after the default, and autoLoop() then restores the defaults.
-    kickAutoLoop(Number(getStoredValue(autoLoopIntervalMs.key)));
+    // Without a stored interval the kick comes at once instead of after the
+    // default, and autoLoop() then restores the defaults.
+    kickAutoLoop(readStoredIntervalMs());
 }

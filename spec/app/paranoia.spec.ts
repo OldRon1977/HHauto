@@ -16,12 +16,12 @@ const readPlan = () => (JSON.parse(readTemp(PLAN) ?? "null") as { value: [string
 function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
-    const { getBurst } = require("../../src/Service/AutoLoop") as typeof import("../../src/Service/AutoLoop");
+    const { isBurstActive } = require("../../src/app/burst") as typeof import("../../src/app/burst");
     const { flipParanoia, forgetRestPlan } = require("../../src/app/paranoia") as typeof import("../../src/app/paranoia");
     const timers = require("../../src/core/timers/timers") as typeof import("../../src/core/timers/timers");
     return {
         /** What the loop does once the timer of the current burst or rest is over. */
-        flip: () => flipParanoia(getBurst()),
+        flip: () => flipParanoia(isBurstActive()),
         forgetPlan: forgetRestPlan,
         setTimer: timers.setTimer,
         /** Seconds until the next change; undefined while the timer is not set. */

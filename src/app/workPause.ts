@@ -30,7 +30,7 @@
 // run then sends the player home.
 //
 // The decision is workPauseDecision.ts, the notice ui/workPauseNotice.ts; this
-// file stores the pause, gathers the input and acts. AutoLoop.ts asks it every
+// file stores the pause, gathers the input and acts. autoLoop.ts asks it every
 // tick; the features get workPauseControl from their callers.
 
 import { nowMs } from "../core/clock";

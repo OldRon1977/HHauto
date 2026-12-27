@@ -3,10 +3,8 @@
 //
 // A module that sets `Temp_autoLoop` to "false" for the length of an action
 // has to start the loop again afterwards, and the obvious way to do that --
-// `import { autoLoop } from "../Service/AutoLoop"` -- is what made seven
-// modules members of the baseline import cycles. Measured 2026-09-09 by
-// removing exactly those seven edges and re-running madge: **84 cycles with
-// them, 52 without** (ADR-008 / ARCH-001).
+// importing autoLoop -- closes an import cycle: the loop imports the pipeline,
+// and the pipeline every feature (ADR-008 / ARCH-001).
 //
 // So the reference comes from the boot path instead.
 //

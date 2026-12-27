@@ -10,7 +10,7 @@
 // the plan and kept, since the plan was made for that length. A running mythic
 // event can hold the rest off, and its next wave can end it early.
 //
-// AutoLoop.ts asks once the timer "paranoiaSwitch" is over.
+// autoLoop.ts asks once the timer "paranoiaSwitch" is over.
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";

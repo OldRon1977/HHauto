@@ -11,8 +11,8 @@
 
 import { registerEventKinds } from "./app/eventKinds";
 import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
-import { autoLoop, setBlockTick } from "./Service/AutoLoop";
-import { getBlockScheduler, buildRegistryAndOrder } from "./app/schedulerSetup";
+import { autoLoop } from "./app/autoLoop";
+import { buildRegistryAndOrder } from "./app/schedulerSetup";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
@@ -27,9 +27,7 @@ import { isDisplayedHHPopUp } from "./ui/HHPopup";
 import { logHHAuto } from "./core/log/log";
 
 // The shared seam for every module that switches autoLoop off for an action
-// and has to start it again: seven such static Module -> Service/AutoLoop
-// imports sat in 32 of the baseline cycles (measured 84 with them, 52
-// without).
+// and has to start it again (core/scheduler/autoLoopKick.ts).
 setAutoLoopKick(autoLoop);
 // game/ does not know the loop: a page without hero data is not ready yet, so
 // the loop tries again.
@@ -40,12 +38,7 @@ setSetDefaultsRef(setDefaults);
 // game/ is below the popup and does not import it.
 setOnUnknownHost(showUnknownGamePopup);
 
-// Inject the block-scheduler tick into AutoLoop from the boot path (instead of
-// a static AutoLoop->schedulerSetup import) to avoid an import cycle, in which
-// a cycle can hand a module an uninitialised binding at load.
-setBlockTick((ctx) => getBlockScheduler().tick(ctx));
-// Wire the Block-Order popup's registry provider (avoids a static
-// PipelineOrderService->schedulerSetup import cycle).
+// The Block Order popup shows the blocks of the pipeline.
 setPipelineRegistryProvider(buildRegistryAndOrder);
 
 // Inject the SCC-bound helpers the menu modules need. The menu/* files read
