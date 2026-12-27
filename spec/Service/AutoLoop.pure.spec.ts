@@ -135,6 +135,12 @@ describe("shouldRunStandardHandler", () => {
         expect(shouldRunStandardHandler(guard({ lastActionPerformed: "thirdAction", continuesAfter }))).toBe(false);
     });
 
+    it("goes on after any action when the handler ignores the last one, but only when it is ready", () => {
+        const ignoring = { lastActionPerformed: "thirdAction", ignoresLastAction: true };
+        expect(shouldRunStandardHandler(guard(ignoring))).toBe(true);
+        expect(shouldRunStandardHandler(guard({ ...ignoring, isReady: () => false }))).toBe(false);
+    });
+
     it("evaluates guards in the original order: ctxBusy beats autoLoopActive", () => {
         // ctx.busy must short-circuit before any other check, including
         // requiresAutoLoop/autoLoopActive.

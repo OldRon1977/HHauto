@@ -56,6 +56,8 @@ export type StandardHandlerGuard = {
     handlerAction: string;
     /** Descriptor.continuesAfter -- undefined for none. */
     continuesAfter?: readonly string[];
+    /** Descriptor.ignoresLastAction -- undefined defaults to false. */
+    ignoresLastAction?: boolean;
     /** Descriptor.isReady(). Asked last: it may store something. */
     isReady: () => boolean;
 };
@@ -65,5 +67,5 @@ export function shouldRunStandardHandler(g: StandardHandlerGuard): boolean {
     if (g.requiresAutoLoop !== false && !g.autoLoopActive) return false;
     if (g.requiresCompetition && !g.competitionActive) return false;
     const isContinued = ["none", g.handlerAction, ...(g.continuesAfter ?? [])].includes(g.lastActionPerformed);
-    return isContinued && g.isReady();
+    return (isContinued || g.ignoresLastAction === true) && g.isReady();
 }

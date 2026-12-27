@@ -15,8 +15,16 @@ function isEquipWanted(): boolean {
 export const boosters = defineFeature({
     id: "boosters",
     summary: "Equips owned boosters into the empty slots.",
-    isEquipDue: () => isEquipWanted() && checkTimer("nextAutoEquipBoosterTime"),
-    equipMissing: equipMissingBoosters,
+    block: {
+        id: "handleAutoEquipBoosters",
+        // Boosters can run out at any time; the timer takes care of the longer waits.
+        minIntervalMs: 5_000,
+        name: "Time to check boosters.",
+        action: "autoEquipBoosters",
+        ignoresLastAction: true,
+        isReady: () => isEquipWanted() && checkTimer("nextAutoEquipBoosterTime"),
+        execute: equipMissingBoosters,
+    },
     isBoosterStatusNeeded: isEquipWanted,
     timerRow: {
         labelId: "pinfoEquipBoosters",

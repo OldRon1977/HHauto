@@ -171,6 +171,7 @@ function fromDescriptor(
         requiresCompetition: descriptor.requiresCompetition,
         handlerAction: descriptor.action,
         continuesAfter: descriptor.continuesAfter,
+        ignoresLastAction: descriptor.ignoresLastAction,
         isReady: () => descriptor.isReady(ctx),
       });
     },
@@ -182,7 +183,7 @@ function fromDescriptor(
           const result = await descriptor.execute(ctx,
             (labelId) => getTextForUI(labelId, "elementText"), (labelId) => getTextForUI(labelId, "tooltip"));
           ctx.busy = result === 'keepSlot' ? false : typeof result === 'boolean' ? result : true;
-          ctx.lastActionPerformed = descriptor.action;
+          if (result !== false || !descriptor.ignoresLastAction) ctx.lastActionPerformed = descriptor.action;
           if (result === 'keepSlot') return { ok: true, repeat: true };
           if (result === 'releaseSlot') return { ok: true, done: true };
           return { ok: true };
@@ -256,40 +257,7 @@ function isParanoiaRest(): boolean {
 
 const handleShop = fromFeature(market.createBlock(isBoosterStatusNeeded), () => !isParanoiaRest());
 
-// ---------------------------------------------------------------------------
-//  Handler: handleAutoEquipBoosters
-//  Equips missing boosters (features/boosters).
-//  Not built with fromDescriptor: it has no lastActionPerformed gate, and it
-//  sets busy and lastActionPerformed only when something was equipped.
-// ---------------------------------------------------------------------------
-
-const handleAutoEquipBoosters: HandlerConfig = {
-  name: 'handleAutoEquipBoosters',
-  // Boosters can expire mid-session; keep the scheduler cool-down short so
-  // the next eligible tick reacts quickly. The feature's own timer (and the
-  // age of the stored booster list) handles longer waits.
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => !ctx.busy
-    && boosters.isEquipDue()
-    && getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) === 'true',
-  steps: [{
-    name: 'autoEquipBoosters',
-    fn: async (ctx) => {
-      try {
-        const equipped = await boosters.equipMissing();
-        if (equipped) {
-          ctx.busy = true;
-          ctx.lastActionPerformed = 'autoEquipBoosters';
-        }
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleAutoEquipBoosters = fromFeature(boosters.block);
 
 // ---------------------------------------------------------------------------
 //  Handlers built with fromDescriptor.

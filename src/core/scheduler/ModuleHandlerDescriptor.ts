@@ -22,6 +22,11 @@ export interface ModuleHandlerDescriptor {
     /** Actions of other handlers after which this one may go on as after its own. */
     continuesAfter?: readonly string[];
     /**
+     * The handler may run whatever was done last, and a run without anything to
+     * do leaves the last action as it is (default: false).
+     */
+    ignoresLastAction?: boolean;
+    /**
      * Guard: all conditions that must be true for this handler to execute. Only reads the context.
      * Asked last, only when nothing else is in the way.
      */

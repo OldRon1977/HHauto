@@ -13,8 +13,7 @@ Equips owned boosters into the empty slots.
 | `feature.ts` | the manifest |
 
 The selector of the conflict popup is in `game/market.ts`. The switch for the
-normal slots is in `mechanics/equippedBoosters.ts`. The block of the pipeline is
-in `Service/Pipeline.config.ts`.
+normal slots is in `mechanics/equippedBoosters.ts`.
 
 - The normal and the mythic slots are independent goals: the switch is for the
   normal ones, a priority list that names a booster is on by itself.
@@ -27,6 +26,8 @@ in `Service/Pipeline.config.ts`.
   it and keeps one slot free until it is on.
 - A mythic the game refused as conflicting is skipped as long as all mythics
   equipped at that moment still are. A pass ends with the third refusal.
+- The block runs whatever the script did last, and counts as the last action
+  only when it equipped something or opened the market.
 - `nextAutoEquipBoosterTime` runs 15 to 45 minutes past the end of the last
   normal booster; 5 to 8 minutes while a listed mythic could be equipped, 45 to
   60 while one waits on a conflict. It is not set when the market is opened to
