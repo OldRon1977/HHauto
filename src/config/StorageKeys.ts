@@ -12,12 +12,12 @@ export const HHStoredVarPrefixKey: string = STATE_KEY_PREFIX;
 
 /**
  * Centralized storage key constants.
- * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_paranoia"
+ * Use these instead of raw strings like HHStoredVarPrefixKey+"Setting_master"
  * to get autocomplete, refactoring safety, and typo prevention.
  *
  * Usage:
  *   import { SK } from '../config/StorageKeys';
- *   getStoredValue(HHStoredVarPrefixKey + SK.paranoia)
+ *   getStoredValue(HHStoredVarPrefixKey + SK.master)
  *
  * IMPORTANT: Adding an entry here is NOT enough to make the key work at
  * runtime. getStoredValue / setStoredValue / deleteStoredValue
@@ -35,7 +35,6 @@ export const SK = {
     spendKobans0: "Setting_spendKobans0",
 
     // Troll
-    autoTrollMythicByPassParanoia: "Setting_autoTrollMythicByPassParanoia",
     eventTrollOrder: "Setting_eventTrollOrder",
     kobanBank: "Setting_kobanBank",
 
@@ -62,11 +61,6 @@ export const SK = {
 
     // Harem
     showHaremTools: "Setting_showHaremTools",
-
-    // Paranoia
-    paranoia: "Setting_paranoia",
-    paranoiaSettings: "Setting_paranoiaSettings",
-    paranoiaSpendsBefore: "Setting_paranoiaSpendsBefore",
 
     // Girl Skins (applies to Events and Raids)
     plusGirlSkins: "Setting_plusGirlSkins",
@@ -117,7 +111,6 @@ export const TK = {
     LastPageCalled: "Temp_LastPageCalled",
     CheckSpentPoints: "Temp_CheckSpentPoints",
     freshStart: "Temp_freshStart",
-    pinfo: "Temp_pinfo",
     menuTab: "Temp_menuTab",
 
     // Harem
@@ -137,7 +130,6 @@ export const TK = {
     SideAdventureWorldID: "Temp_SideAdventureWorldID",
 
     // Battle
-    burst: "Temp_burst",
     lastActionPerformed: "Temp_lastActionPerformed",
 
     // Events
@@ -146,9 +138,6 @@ export const TK = {
 
     // League
     LeagueOpponentList: "Temp_LeagueOpponentList",
-
-    // Paranoia
-    NextSwitch: "Temp_NextSwitch",
 
     // Misc
     sandalwoodMaxUsages: "Temp_sandalwoodMaxUsages",

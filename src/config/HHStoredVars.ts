@@ -22,7 +22,7 @@ import "../core/scheduler/forbiddenBackoff";
 import "../core/scheduler/lastAction";
 // Declares the mouse pause.
 import "../core/scheduler/mousePause";
-// Declares Setting_paranoia, which other files still use by its key alone.
+// Declares the switch, the schedule and the state of the paranoia bursts and rests.
 import "../core/scheduler/paranoiaSwitch";
 // Declares Temp_pipelineLogContext, which the debug export carries.
 import "../core/scheduler/pipeLogger";
@@ -107,7 +107,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
 defineState({ key: SK.showClubButtonInPoa, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: booleanType, default: false, menu: {} });
 // Replaced by the amounts in autoBuyBoostersFilter (#1844). The key stays
 // registered for one release so the migration in StartService can delete the
 // stored value -- deleteStoredValue is a no-op for an unregistered key, so
@@ -122,11 +121,6 @@ defineState({ key: SK.autoTrollMythicByPassParanoia, kind: "setting", type: bool
 // branch of setDefaults applies: nothing is created, and a forced run removes
 // the key instead.
 defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
-defineState({
-    key: SK.paranoiaSettings, kind: "setting", type: textType,
-    default: "140-320/Sleep:28800-30400|Active:250-460|Casual:1500-2700/6:Sleep|8:Casual|10:Active|12:Casual|14:Active|18:Casual|20:Active|22:Casual|24:Sleep",
-});
-defineState({ key: SK.paranoiaSpendsBefore, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.AllMaskRewards, kind: "setting", type: booleanType, default: false, menu: {} });
 defineState({ key: SK.showCalculatePower, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showRewardsRecap, kind: "setting", type: booleanType, default: true, menu: {} });
@@ -159,17 +153,14 @@ defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
-defineState({ key: TK.burst, kind: "session", type: booleanType });
 // Collapsed state of the team-selection summary on the edit-team page.
 // localStorage: "Unequip All" reloads the page, and the player should not
 // have to fold the panel away again on every pass through the workflow.
 defineState({ key: TK.teamInfoCollapsed, kind: "persistent", type: booleanType, default: false });
 defineState({ key: TK.raidGirls, kind: "cache", type: listOfUnknownType });
-defineState({ key: TK.pinfo, kind: "session", type: textType });
 // Which settings tab was open. sessionStorage so it survives the page loads the
 // script triggers while automating, without leaking into another browser tab.
 defineState({ key: TK.menuTab, kind: "session", type: textType, default: "global" });
-defineState({ key: TK.NextSwitch, kind: "session", type: numberType });
 defineState({ key: TK.CheckSpentPoints, kind: "session", type: numberRecordType });
 defineState({ key: TK.TrollInvalid, kind: "session", type: booleanType, default: false });
 defineState({ key: TK.SideAdventureWorldID, kind: "persistent", type: numberType, default: 0 });

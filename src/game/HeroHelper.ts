@@ -53,6 +53,11 @@ export function readSecondsToNextEnergy(energy: EnergyName): number | null {
     return getHHVars('Hero.energies.' + energy + '.next_refresh_ts');
 }
 
+/** How long an energy takes to refill by one point. 0 when the page does not say. */
+export function readSecondsPerEnergyPoint(energy: EnergyName): number {
+    return Number(getHHVars('Hero.energies.' + energy + '.seconds_per_point'));
+}
+
 /** Up to where an energy refills by itself; a monthly card raises it. 0 when the page does not say. */
 export function readEnergyCap(energy: EnergyName): number {
     return Number(getHHVars('Hero.energies.' + energy + '.max_regen_amount'));

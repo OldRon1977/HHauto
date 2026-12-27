@@ -31,7 +31,7 @@ function loadPage() {
     const { applySlotHold } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
-    const { ParanoiaService } = require("../../../src/Service/ParanoiaService") as typeof import("../../../src/Service/ParanoiaService");
+    const { flipParanoia } = require("../../../src/app/paranoia") as typeof import("../../../src/app/paranoia");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const block = pipeline.find(({ name }) => name === "handleLeague")!;
@@ -48,7 +48,8 @@ function loadPage() {
             return { isOk: result.ok, isHeld: held.ok && held.repeat === true, isIdle: context.busy === false };
         },
         leaveBattle: () => leaveBattlePage("league-battle"),
-        planSpendings: () => ParanoiaService.setParanoiaSpendings(),
+        /** The end of a burst: the first call plans. */
+        planSpendings: () => flipParanoia(true),
         setAutoLoopKick,
         /** Seconds until the next look. */
         readWait: () => (timers.getTimer("nextLeaguesTime") - Date.now()) / 1000,

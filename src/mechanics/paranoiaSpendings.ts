@@ -1,7 +1,7 @@
 // paranoiaSpendings.ts
 //
 // What is still to be spent before the script rests. Before a rest period
-// ParanoiaService plans how many points of each energy would overflow while
+// app/paranoia.ts plans how many points of each energy would overflow while
 // nothing runs. The features ask here whether they have to spend some, below
 // their own threshold if need be, and the rest starts once nothing is left.
 //

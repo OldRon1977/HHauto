@@ -31,6 +31,15 @@ export const mythicEventEnabled = defineState({
     menu: {},
 });
 
+/** Whether the mythic event holds a paranoia rest off, and its next wave ends one. */
+export const mythicBypassesRest = defineState({
+    key: "Setting_autoTrollMythicByPassParanoia",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: {},
+});
+
 /** Whether to go on fighting for the skins of a girl already won, in events and love raids. */
 export const girlSkinsEnabled = defineState({
     key: "Setting_plusGirlSkins",

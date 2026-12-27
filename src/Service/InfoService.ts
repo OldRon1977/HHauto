@@ -49,8 +49,9 @@ import { troll } from "../features/troll/feature";
 import { logHHAuto } from "../core/log/log";
 import { pInfoRow } from "../core/pInfoRow";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { SK } from "../config/StorageKeys";
 import { autoDisabledBlocks, reactivateBlock } from "../core/scheduler/blockState";
+import { paranoiaEnabled, paranoiaStatus } from "../core/scheduler/paranoiaSwitch";
 
 export function createPInfo():JQuery<HTMLElement> {
     const pInfo = $('<div id="pInfo" ></div>');
@@ -136,9 +137,9 @@ export function updateData() {
                 + ' <span data-reactivate-block="' + blockId + '" style="cursor:pointer;text-decoration:underline">[reactivate]</span>',
                 '', { style: 'color:red', title: tip });
         }
-        if (getStoredValue(HHStoredVarPrefixKey+SK.paranoia) === "true")
+        if (paranoiaEnabled.read())
         {
-            Tegzd += pInfoRow(String(getStoredValue(HHStoredVarPrefixKey+TK.pinfo)), getTimeLeft('paranoiaSwitch'));
+            Tegzd += pInfoRow(String(paranoiaStatus.read()),getTimeLeft('paranoiaSwitch'));
         }
         Tegzd += contest.renderStatusRows();
         Tegzd += troll.renderStatusRows(getLabelText);

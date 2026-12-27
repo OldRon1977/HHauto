@@ -149,7 +149,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `autoTrollMythicByPassParanoia` | `Setting_autoTrollMythicByPassParanoia` | `Storage()` | `Setting` | mythic ignores paranoia |
 | `eventTrollOrder` | `Setting_eventTrollOrder` | `Storage()` | `Setting` | the event troll order |
 | `kobanBank` | `Setting_kobanBank` | `Storage()` | `Setting` | the koban reserve |
 
@@ -194,14 +193,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `showHaremTools` | `Setting_showHaremTools` | `Storage()` | `Setting` | harem tools |
-
-### Paranoia
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `paranoia` | `Setting_paranoia` | `Storage()` | `Setting` | paranoia enabled |
-| `paranoiaSettings` | `Setting_paranoiaSettings` | `Storage()` | `Setting` | the paranoia settings |
-| `paranoiaSpendsBefore` | `Setting_paranoiaSpendsBefore` | `Storage()` | `Setting` | spending before the pause |
 
 ### Girl Skins (applies to Events and Raids)
 
@@ -261,7 +252,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `LastPageCalled` | `Temp_LastPageCalled` | `sessionStorage` | `Temp` | the last page opened |
 | `CheckSpentPoints` | `Temp_CheckSpentPoints` | `sessionStorage` | `Temp` | check the points spent |
 | `freshStart` | `Temp_freshStart` | `Storage()` | `Temp` | the first start |
-| `pinfo` | `Temp_pinfo` | `sessionStorage` | `Temp` | the pInfo panel state |
 
 ### Harem
 
@@ -288,7 +278,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `burst` | `Temp_burst` | `sessionStorage` | `Temp` | burst mode |
 | `lastActionPerformed` | `Temp_lastActionPerformed` | `sessionStorage` | `Temp` | the last action |
 
 ### Events
@@ -303,12 +292,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `LeagueOpponentList` | `Temp_LeagueOpponentList` | `sessionStorage` | `Temp` | the opponent list |
-
-### Paranoia
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `NextSwitch` | `Temp_NextSwitch` | `sessionStorage` | `Temp` | the next switch |
 
 ### Misc
 

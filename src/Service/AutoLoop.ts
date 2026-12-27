@@ -40,7 +40,8 @@ import { updateData } from "./InfoService";
 import { isUserPauseActive } from "../core/scheduler/mousePause";
 import { isPostInFlight } from '../game/ajaxTracker';
 import { countPlannedSpending } from "../mechanics/paranoiaSpendings";
-import { ParanoiaService } from "./ParanoiaService";
+import { flipParanoia, forgetRestPlan } from "../app/paranoia";
+import { isBurstOngoing, paranoiaEnabled } from "../core/scheduler/paranoiaSwitch";
 import { setDefaults } from "./StartService";
 import { AutoLoopContext } from '../core/scheduler/AutoLoopContext';
 import { decideBurst } from './AutoLoop.pure';
@@ -61,8 +62,8 @@ export function getBurst()
         sMenuVisible,
         navContentBlock,
         master: getStoredValue(HHStoredVarPrefixKey + SK.master) === "true",
-        paranoia: getStoredValue(HHStoredVarPrefixKey + SK.paranoia) === "true",
-        burst: getStoredValue(HHStoredVarPrefixKey + TK.burst) === "true",
+        paranoia: paranoiaEnabled.read(),
+        burst: isBurstOngoing.read() === true,
     });
 }
 
@@ -197,7 +198,7 @@ export async function autoLoop()
 
         if (!checkTimer("paranoiaSwitch") )
         {
-            ParanoiaService.clearParanoiaSpendings();
+            forgetRestPlan();
         }
         CheckSpentPoints();
         if (seasonTarget.takeover.isActive()) {
@@ -243,12 +244,13 @@ export async function autoLoop()
     // --- Page-specific UI handlers ---
     await handlePageSpecific(ctx);
 
-    if (ctx.busy === false && !isUserPauseActive() && !autoLoopHolder() && !workPaused && getStoredValue(HHStoredVarPrefixKey + SK.paranoia) === "true" && getStoredValue(HHStoredVarPrefixKey + SK.master) === "true" && isAutoLoopActive()) {
+    if (ctx.busy === false && !isUserPauseActive() && !autoLoopHolder() && !workPaused && paranoiaEnabled.read() && getStoredValue(HHStoredVarPrefixKey + SK.master) === "true" && isAutoLoopActive()) {
         if (checkTimer("paranoiaSwitch")) {
             // Going to rest sends the script home; a season target must not
             // read that as the player leaving the season.
             if (burst) seasonTarget.takeover.suspendForRest();
-            ParanoiaService.flipParanoia();
+            // Asked again: the menu may have been opened since the tick began.
+            flipParanoia(getBurst());
         }
     }
 

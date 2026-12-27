@@ -181,7 +181,7 @@ describe("storage migration -- stored value shapes", () => {
         ["integer", "localStorage", SK.kobanBank, "123000000", 123000000],
         ["semicolon list", "localStorage", SK.autoEquipBoostersSlots, "B1;B2;B4", ["fallback"]],
         ["empty JSON array", "localStorage", "Setting_autoSeasonCollectablesList", "[]", []],
-        ["paranoia settings", "localStorage", SK.paranoiaSettings, PARANOIA, ["fallback"]],
+        ["paranoia settings", "localStorage", "Setting_paranoiaSettings", PARANOIA, ["fallback"]],
         ["sessionStorage entry", "sessionStorage", TK.sandalwoodMaxUsages, "7", 7],
     ])("reads a %s back unchanged", (_shape, bucket, name, stored, json) => {
         const key = HHStoredVarPrefixKey + name;
