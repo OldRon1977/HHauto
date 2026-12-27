@@ -52,7 +52,6 @@ jest.mock('../../src/config/StorageKeys', () => ({
     plusEventMythic: 'Setting_plusEventMythic',
   },
   TK: {
-    trollWaitForEnergy: 'Temp_trollWaitForEnergy',
     autoLoop: 'Temp_autoLoop',
   },
 }));
@@ -112,68 +111,6 @@ describe('Pipeline.config', () => {
     });
   });
 
-  describe('trollWaitForEnergy gate (issue #1700, #1708)', () => {
-    afterEach(() => {
-      getStoredValueMock.mockReset();
-    });
-
-    it('handleEventParsing precondition returns false when trollWaitForEnergy=true', () => {
-      const handler = pipeline.find(h => h.name === 'handleEventParsing')!;
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_trollWaitForEnergy')) return 'true';
-        if (key.endsWith('Temp_eventsList')) return JSON.stringify({
-          ev1: { id: 'ev1', isCompleted: false, next_refresh: 0 },
-        });
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('handleEventParsing precondition still triggers when trollWaitForEnergy=false', () => {
-      const handler = pipeline.find(h => h.name === 'handleEventParsing')!;
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_trollWaitForEnergy')) return 'false';
-        if (key.endsWith('Temp_eventsList')) return JSON.stringify({
-          ev1: { id: 'ev1', isCompleted: false, next_refresh: 0 },
-        });
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('handleEventParsing triggers on a freshly discovered event not yet in the registry (mythic first-visit)', () => {
-      // Symptom 3: a live mythic event the bot never parsed has no registry
-      // entry, so readStaleEventIds (registry-only) is empty. The home-page
-      // scan still reports it on ctx.eventIDs, and the handler must visit it
-      // so the mythic event is read and sets eventMythicGoing (the timer the
-      // mythic fight gates on). Without the fix the page was only parsed
-      // after a manual visit.
-      const handler = pipeline.find(h => h.name === 'handleEventParsing')!;
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_trollWaitForEnergy')) return 'false';
-        if (key.endsWith('Temp_eventsList')) return JSON.stringify({}); // empty registry
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx({ eventIDs: ['mythic_event_42'] }))).toBe(true);
-    });
-
-    it('handleEventParsing does NOT re-trigger via ctx.eventIDs for an already-registered fresh event', () => {
-      // Once parsed, the event is in the registry. If it is not stale
-      // (next_refresh in the future) and ctx.eventIDs still lists it, the
-      // handler must not keep firing -- chooseEventToVisit skips ids
-      // already present in the registry, so there is no per-tick ping-pong.
-      const handler = pipeline.find(h => h.name === 'handleEventParsing')!;
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_trollWaitForEnergy')) return 'false';
-        if (key.endsWith('Temp_eventsList')) return JSON.stringify({
-          mythic_event_42: { id: 'mythic_event_42', isCompleted: false, next_refresh: 9_999_999_999_999 },
-        });
-        return undefined;
-      });
-      expect(handler.precondition(makeCtx({ eventIDs: ['mythic_event_42'] }))).toBe(false);
-    });
-  });
-
   describe('handleShop (3.2.G.a)', () => {
     it('runs after handleEventParsing and before handleLeague', () => {
       const idxParsing = pipeline.findIndex(h => h.name === 'handleEventParsing');
@@ -184,100 +121,15 @@ describe('Pipeline.config', () => {
     });
   });
 
-  // Measured 2026-09-09: the cached girl count held 3 for a whole session
-  // while the account owned 13, and nothing on the run's path carries the
-  // girl list -- only this handler walks to the waifu page. On the weekly
-  // timer both Place of Power and Path of Attraction would have stayed shut
-  // for a week on an account that had already earned them.
-  describe('handleHaremSize refresh cadence', () => {
-    const handler = pipeline.find(h => h.name === 'handleHaremSize')!;
-    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-    const HOUR = 60 * 60;
-    const WEEK = 7 * 24 * HOUR;
-
-    const cachedHarem = (count: number, ageSeconds: number) => {
-      const stored = JSON.stringify({ count, count_date: Date.now() - ageSeconds * 1000 });
-      getStoredValueMock.mockImplementation((key: string) => {
-        if (key.endsWith('Temp_autoLoop')) return 'true';
-        return key === 'HHAuto_Temp_HaremSize' ? stored : undefined;
-      });
-    };
-
-    beforeEach(() => {
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => {
-        if (key === 'HaremSizeGate') return 10;
-        if (key === 'HaremSizeGateExpirationSecs') return HOUR;
-        if (key === 'HaremMaxSizeExpirationSecs') return WEEK;
-        return key;
-      });
-    });
-
-    afterEach(() => {
-      ConfigHelperMock.getHHScriptVars.mockReturnValue(true);
-      getStoredValueMock.mockReset();
-    });
-
-    it('refreshes hourly while the count is below the ten-girl gate', () => {
-      cachedHarem(3, 2 * HOUR);
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-
-    it('does not refresh again within that hour', () => {
-      cachedHarem(3, 10 * 60);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('goes back to the weekly cadence once the gate is passed', () => {
-      cachedHarem(13, 2 * HOUR);
-      expect(handler.precondition(makeCtx())).toBe(false);
-    });
-
-    it('still refreshes a week-old count above the gate', () => {
-      cachedHarem(13, 8 * 24 * HOUR);
-      expect(handler.precondition(makeCtx())).toBe(true);
-    });
-  });
-
+  // What handleGenericBattle does on these pages is in
+  // spec/app/battlePages.spec.ts, that handleTrollBattle leaves them to it in
+  // spec/features/troll/block.spec.ts.
   describe('battle-result page guard (issue #1740)', () => {
-    // handleGenericBattle reads the reward of a fight. That handleTrollBattle,
-    // which comes before it, yields these pages is in
-    // spec/features/troll/block.spec.ts.
-    const genericHandler = pipeline.find(h => h.name === 'handleGenericBattle')!;
-    const ConfigHelperMock = jest.requireMock('../../src/game/ConfigHelper').ConfigHelper as { getHHScriptVars: jest.Mock };
-    const originalGetHHScriptVars = ConfigHelperMock.getHHScriptVars.getMockImplementation();
-
-    beforeEach(() => {
-      getStoredValueMock.mockReset();
-      getStoredValueMock.mockImplementation((key: string) => key.endsWith('Temp_autoLoop') ? 'true' : undefined);
-      // Make page-ID lookups echo the key so currentPage can match exactly.
-      ConfigHelperMock.getHHScriptVars.mockImplementation((key: string) => key);
-    });
-
-    afterEach(() => {
-      getStoredValueMock.mockReset();
-      ConfigHelperMock.getHHScriptVars.mockImplementation(originalGetHHScriptVars ?? (() => true));
-    });
-
     it('handleTrollBattle runs before handleGenericBattle in the pipeline', () => {
       const idxTroll = pipeline.findIndex(h => h.name === 'handleTrollBattle');
       const idxGeneric = pipeline.findIndex(h => h.name === 'handleGenericBattle');
       expect(idxTroll).toBeGreaterThanOrEqual(0);
       expect(idxGeneric).toBeGreaterThan(idxTroll);
-    });
-
-    // pvp-arena: season fights end there since July 2026. A page missing in
-    // this list is never left by the script.
-    it.each([
-      'pagesIDLeagueBattle',
-      'pagesIDTrollBattle',
-      'pagesIDSeasonBattle',
-      'pagesIDPvpArena',
-      'pagesIDPentaDrillBattle',
-      'pagesIDPantheonBattle',
-      'pagesIDLabyrinthBattle',
-    ])('handleGenericBattle takes battle-result page %s', (page) => {
-      const ctx = makeCtx({ canCollectCompetitionActive: true, currentPage: page });
-      expect(genericHandler.precondition(ctx)).toBe(true);
     });
   });
 

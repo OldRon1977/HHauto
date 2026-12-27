@@ -4,6 +4,7 @@ import { defineFeature } from "../../core/feature/defineFeature";
 import { leaveBattlePage } from "./afterFight";
 import { fightOrRest, isFightReady, RECHECK_MS } from "./block";
 import { takeFightStep } from "./fight";
+import { isWaitingForEnergy } from "./state";
 import { renderStatusRows } from "./ui";
 
 export const troll = defineFeature({
@@ -21,6 +22,7 @@ export const troll = defineFeature({
         execute: fightOrRest,
     },
     takeFightStep,
+    isWaitingForEnergy: () => isWaitingForEnergy.read() === true,
     leaveBattlePage,
     renderStatusRows,
 });

@@ -22,12 +22,15 @@ import { clubChampion } from "../features/clubChampion/feature";
 import { seasonal } from "../features/seasonal/feature";
 import { season } from "../features/season/feature";
 import { dailyGoals } from "../features/dailyGoals/feature";
-import { isHaremSizeOlderThan, readStoredHaremSize } from "../mechanics/haremSize";
 import { isAnyQuestEnabled, questThreshold } from "../mechanics/questNeeds";
 import { labyrinth } from "../features/labyrinth/feature";
 import { salary } from "../features/salary/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
-import { isBattlePage, leaveBattlePage } from "../app/battlePages";
+import type { AppBlock } from "../app/AppBlock";
+import { afterFight, isBattlePage } from "../app/battlePages";
+import { eventParsing } from "../app/eventParsing";
+import { goHome } from "../app/goHome";
+import { haremSizeVisit } from "../app/haremSizeVisit";
 import { pachinko } from "../features/pachinko/feature";
 import { quest } from "../features/quest/feature";
 import { troll } from "../features/troll/feature";
@@ -39,12 +42,8 @@ import { bossBang } from "../features/bossBang/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { readEnergy } from "../game/HeroHelper";
 import { getTextForUI } from "../Helper/LanguageHelper";
-import { getStoredValue, getStoredJSON, deleteStoredValue } from "../core/storage/storage";
+import { getStoredValue } from "../core/storage/storage";
 import { checkTimer } from "../core/timers/timers";
-import { chooseEventToVisit } from "../mechanics/eventRegistry";
-import { visitEvent } from "../mechanics/eventVisit";
-import { nowMs } from "../core/clock";
-import { gotoPage } from "../game/PageNavigationService";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
 import { logHHAuto } from "../core/log/log";
@@ -199,53 +198,29 @@ function fromFeature(block: FeatureBlock, extraPrecondition?: (ctx: AutoLoopCont
   return fromDescriptor(block, { minIntervalMs: block.minIntervalMs, handlerName: block.id, extraPrecondition });
 }
 
-// ---------------------------------------------------------------------------
-//  Handler: handleEventParsing
-//  Wraps: visitEvent()
-// ---------------------------------------------------------------------------
-
-const handleEventParsing: HandlerConfig = {
-  name: 'handleEventParsing',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    // Events feature must be enabled
-    if (ConfigHelper.getHHScriptVars('isEnabledEvents', false) !== true) return false;
-
-    // Suppress event-page navigation while handleTrollBattle is waiting
-    // for an energy refill on a path that needs the same event data
-    // (issue #1700, #1708). Re-evaluating the event page every tick in
-    // that state collided with handleLeague and produced the ping-pong
-    // loop between event.html and leagues.html.
-    if (getStoredValue(HHStoredVarPrefixKey + TK.trollWaitForEnergy) === 'true') return false;
-
-    // ctx.eventIDs holds the ids the page scan found (scanForDueEvents) and
-    // only those for which isEventVisitDue() is true. Once visited, the event
-    // is in the list and is due only when its entry says so -- no per-tick
-    // ping-pong.
-    return chooseEventToVisit(ctx.eventIDs) !== undefined;
-  },
-  steps: [
-    {
-      name: 'parseEvents',
+function fromApp(block: AppBlock): HandlerConfig {
+  return {
+    name: block.id,
+    minIntervalMs: block.minIntervalMs,
+    atomic: false,
+    interruptible: 'always',
+    precondition: (ctx) =>
+      (!block.requiresAutoLoop || getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) === 'true') && block.isReady(ctx),
+    steps: [{
+      name: block.action,
       fn: async (ctx): Promise<StepResult> => {
         try {
-          const target = chooseEventToVisit(ctx.eventIDs);
-          if (!target) {
-            return { ok: true }; // nothing to parse
-          }
-          await visitEvent(target);
+          await block.execute(ctx);
           return { ok: true };
         } catch (err) {
           return { ok: false, reason: String(err), retryable: true };
         }
       },
-      timeoutMs: 15_000,
-    },
-  ],
-  totalTimeoutMs: 20_000,
-};
+    }],
+  };
+}
+
+const handleEventParsing = fromApp(eventParsing);
 
 const handleLeague = fromFeature(league.block);
 
@@ -297,81 +272,11 @@ const handleDailyGoals = fromFeature(dailyGoals.block);
 
 const handleLabyrinth = fromFeature(labyrinth.block);
 
-// ---------------------------------------------------------------------------
-//  Handlers that do not fit the fromDescriptor shape. Each one
-//  keeps its full logic in step.fn, with all gates in the precondition.
-//
-//  handleMythicWave is deliberately absent. Its only effect was setting
-//  ctx.lastActionPerformed = "troll" in the same tick to grant
-//  handleTrollBattle a slot reservation. The scheduler picks one handler per
-//  tick, so the reservation has no destination -- and handleTrollBattle's own
-//  gate already accepts lastActionPerformed = "none" anyway.
-// ---------------------------------------------------------------------------
-
-const handleHaremSize: HandlerConfig = {
-  name: 'handleHaremSize',
-  minIntervalMs: 5_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    // Below the ten-girl gate the count is a decision -- the unlock conditions
-    // in mechanics/featureGate.ts for the places of power and the Path of
-    // Attraction read it -- and a young account crosses it
-    // in hours, while nothing else on the run's path carries the girl list.
-    // Measured 2026-09-09: the cached count held 3 for a whole session while
-    // the account owned 13, and the weekly timer would have kept both features
-    // shut for a week. Above the gate the number decides nothing, so the weekly
-    // walk to the waifu page stands.
-    const haremSizeExpiry = readStoredHaremSize() < ConfigHelper.getHHScriptVars('HaremSizeGate')
-      ? ConfigHelper.getHHScriptVars('HaremSizeGateExpirationSecs')
-      : ConfigHelper.getHHScriptVars('HaremMaxSizeExpirationSecs');
-    if (!isHaremSizeOlderThan(haremSizeExpiry)) return false;
-    if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDWaifu')) return false;
-    if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDEditTeam')) return false;
-    if (ctx.lastActionPerformed !== 'none') return false;
-    return true;
-  },
-  steps: [{
-    name: 'gotoWaifu',
-    fn: async (ctx) => {
-      try {
-        ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDWaifu'));
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleHaremSize = fromApp(haremSizeVisit);
 
 const handlePlaceOfPower = fromFeature(placeOfPower.block);
 
-const handleGenericBattle: HandlerConfig = {
-  name: 'handleGenericBattle',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (!ctx.canCollectCompetitionActive) return false;
-    if (getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== 'true') return false;
-    return isBattlePage(ctx.currentPage);
-  },
-  steps: [{
-    name: 'doBattle',
-    fn: async (ctx) => {
-      try {
-        ctx.busy = true;
-        leaveBattlePage(ctx.currentPage);
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleGenericBattle = fromApp(afterFight);
 
 // Comes before handleGenericBattle and has to leave it the pages after a fight
 // (app/battlePages.ts, #1740).
@@ -412,34 +317,7 @@ const handleSultryMysteries = fromFeature(sultryMysteries.block);
 // While the event goes on the step is busy, and applySlotHold repeats the run.
 const handleBossBangFight = fromFeature(bossBang.blocks.play);
 
-const handleGoHome: HandlerConfig = {
-  name: 'handleGoHome',
-  minIntervalMs: 2_000,
-  atomic: false,
-  interruptible: 'always',
-  precondition: (ctx) => {
-    if (ctx.busy) return false;
-    if (ctx.currentPage === ConfigHelper.getHHScriptVars('pagesIDHome')) return false;
-    const lastPageCalled = getStoredJSON(HHStoredVarPrefixKey + TK.LastPageCalled, { page: '', dateTime: 0 });
-    if (ctx.currentPage !== lastPageCalled.page) return false;
-    const cooldown = ConfigHelper.getHHScriptVars('minSecsBeforeGoHomeAfterActions') as number;
-    if ((nowMs() - lastPageCalled.dateTime) <= cooldown * 1000) return false;
-    return true;
-  },
-  steps: [{
-    name: 'gotoHome',
-    fn: async (ctx) => {
-      try {
-        logHHAuto('Back to home page at the end of actions');
-        deleteStoredValue(HHStoredVarPrefixKey + TK.LastPageCalled);
-        ctx.busy = gotoPage(ConfigHelper.getHHScriptVars('pagesIDHome'));
-        return { ok: true };
-      } catch (err) {
-        return { ok: false, reason: String(err), retryable: true };
-      }
-    },
-  }],
-};
+const handleGoHome = fromApp(goHome);
 
 // ---------------------------------------------------------------------------
 //  Pipeline: ordered list of all handler configurations.
@@ -484,9 +362,10 @@ const handleGoHome: HandlerConfig = {
 // ---------------------------------------------------------------------------
 
 export const pipeline: HandlerConfig[] = [
-  // handleMythicWave is deliberately not listed: it was a slot reservation for
-  // the classic handleTrollBattle path and has no effect here. The mythic girl
-  // is fully covered by handleTrollBattle's activation paths.
+  // There is deliberately no block that names the troll as the last action when
+  // a mythic wave is due, to reserve the slot for handleTrollBattle: only one
+  // block runs per tick, so the reservation would reach nobody, and
+  // handleTrollBattle starts for a mythic girl by itself.
   handleEventParsing,
   handleHaremSize,
   handleSalary,

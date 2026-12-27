@@ -363,12 +363,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `pipelineOrder` | `Temp_pipelineOrder` | `localStorage` | `Setting` | the effective block ID order (R2.5/R7.1); registered as a `Setting` despite the `Temp_` prefix |
 | `pipelineLogContext` | `Temp_pipelineLogContext` | `localStorage` | `Temp` | the non-rotating log context block (R6.16) |
 
-### Troll wait-marker (issue #1708)
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `trollWaitForEnergy` | `Temp_trollWaitForEnergy` | `sessionStorage` | `Temp` | set when `handleTrollBattle` waits for energy while a fight path would fire; `handleEventParsing` then does not navigate. Per tab. |
-
 ### Settings-Menue (Layout, ab 8.10.0)
 
 | Constant | Storage key | Storage | HHType | Description |

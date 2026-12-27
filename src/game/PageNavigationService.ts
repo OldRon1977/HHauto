@@ -32,13 +32,28 @@ import { waitForAjaxIdle, AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS } from "./aj
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** The path gotoPage last went to. Pipeline.config and StartService use it by its key. */
+interface PageCall { page: string; dateTime: number; }
+
+/** The path gotoPage last went to, and when. StartService uses it by its key. */
 const lastPageCalled = defineState({
     key: "Temp_LastPageCalled",
     kind: "session",
-    type: jsonType((value): value is { page: string, dateTime: number } =>
+    type: jsonType((value): value is PageCall =>
         isRecord(value) && typeof value.page === "string" && typeof value.dateTime === "number"),
 });
+
+/**
+ * The page the script went to and since when it is there; see isOpenedByScript
+ * for the address before that. Without one the page is "", like a page the
+ * game gives no name, and the time is 0.
+ */
+export function readLastPageCalled(): PageCall {
+    return lastPageCalled.read() ?? { page: "", dateTime: 0 };
+}
+
+export function forgetLastPageCalled(): void {
+    lastPageCalled.clear();
+}
 
 /**
  * True on the page the script went to. After the load StartService replaces the

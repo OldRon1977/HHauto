@@ -13,6 +13,7 @@ import { pentaDrill } from "../features/pentaDrill/feature";
 import { season } from "../features/season/feature";
 import { troll } from "../features/troll/feature";
 import { ConfigHelper } from "../game/ConfigHelper";
+import type { AppBlock } from "./AppBlock";
 
 interface BattlePage {
     /** The name of the page id in the script variables. */
@@ -43,3 +44,17 @@ export function leaveBattlePage(page: string): void {
     logHHAuto("On battle page.");
     findBattlePage(page)?.feature.leaveBattlePage();
 }
+
+/** Takes the page a fight ends on from whichever block has fought. */
+export const afterFight: AppBlock = {
+    id: "handleGenericBattle",
+    minIntervalMs: 2_000,
+    action: "doBattle",
+    requiresAutoLoop: true,
+    isReady: ({ busy, canCollectCompetitionActive, currentPage }) =>
+        !busy && canCollectCompetitionActive && isBattlePage(currentPage),
+    execute: (context) => {
+        context.busy = true;
+        leaveBattlePage(context.currentPage);
+    },
+};

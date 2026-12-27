@@ -186,7 +186,4 @@ export const TK = {
     pipelineOrder: "Temp_pipelineOrder",            // local: effective block-id order
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
     pipelineLogContext: "Temp_pipelineLogContext",  // local: non-rotating log context block
-
-    // isWaitingForEnergy in features/troll/state.ts; handleEventParsing reads it.
-    trollWaitForEnergy: "Temp_trollWaitForEnergy",
 } as const;

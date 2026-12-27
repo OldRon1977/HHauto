@@ -103,6 +103,8 @@ export interface FeatureDeclaration {
      * quest. False when there is nothing to fight.
      */
     takeFightStep?: () => Promise<boolean>;
+    /** Whether a fight would start if there was energy for it. The block that visits the event pages waits then. */
+    isWaitingForEnergy?: () => boolean;
     /** Runs on the feature's battle page after a fight and leads back to where the next fight starts. */
     leaveBattlePage?: () => void;
     /** Further rows of the status panel as HTML, "" for none. */

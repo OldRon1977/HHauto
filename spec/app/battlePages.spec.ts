@@ -1,5 +1,5 @@
-import type { AutoLoopContext } from "../../src/core/scheduler/AutoLoopContext";
 import { MockHelper } from "../testHelpers/MockHelpers";
+import { loadBlock, readNavigation } from "../testHelpers/PipelineBlock";
 
 // Where the script goes from the page after a fight, asked through the block of
 // the pipeline. What a troll fight for a girl brought is in
@@ -10,28 +10,10 @@ const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 // World 6 is that of troll 5.
 const LAST_TROLL = 5;
 
-function makeContext(currentPage: string): AutoLoopContext {
-    return {
-        busy: false,
-        lastActionPerformed: "none",
-        currentPower: 0,
-        canCollectCompetitionActive: true,
-        eventIDs: [],
-        bossBangEventIDs: [],
-        currentPage,
-    };
-}
-
 const setSetting = (name: string, value: string) => localStorage.setItem(`HHAuto_Setting_${name}`, value);
 const readTemp = (name: string) => sessionStorage.getItem(`HHAuto_Temp_${name}`);
 const setTemp = (name: string, value: unknown) =>
     sessionStorage.setItem(`HHAuto_Temp_${name}`, typeof value === "string" ? value : JSON.stringify(value));
-
-/** The address the script goes to and after how many ms; null while it stays. The log is stored after a second. */
-function readNavigation(): string | null {
-    jest.advanceTimersByTime(1000);
-    return /GotoPage : (\S+ in \d+ms)/.exec(Object.values({ ...sessionStorage }).join("\n"))?.[1] ?? null;
-}
 
 function showPage(page: string, search = "") {
     MockHelper.mockDomain("www.hentaiheroes.com", `${page}.html`, search);
@@ -41,16 +23,11 @@ function showPage(page: string, search = "") {
         <div id="rewards_popup" style="display: none"></div></div>`);
 }
 
-// A navigation can be scheduled once per page load, so each test loads the script anew.
 async function leave(page: string) {
-    jest.resetModules();
-    require("../../src/config/HHStoredVars");
-    const { pipeline } = require("../../src/Service/Pipeline.config") as typeof import("../../src/Service/Pipeline.config");
-    const block = pipeline.find(({ name }) => name === "handleGenericBattle")!;
-    const context = makeContext(page);
-    if (block.precondition(context) !== true) return null;
-    const result = await block.steps[0].fn(context);
-    return { isBusy: context.busy, isOk: result.ok };
+    const block = loadBlock("handleGenericBattle");
+    if (block.isReady({ currentPage: page }) !== true) return null;
+    const { isBusy, isOk } = await block.run({ currentPage: page });
+    return { isBusy, isOk };
 }
 
 describe("The page after a fight", () => {
@@ -102,6 +79,28 @@ describe("The page after a fight", () => {
     it.each(["home", "troll-pre-battle", "pantheon-pre-battle"])("%s is none", async (page) => {
         showPage(page);
         expect(await leave(page)).toBeNull();
+    });
+
+    it.each([
+        { title: "the slot is taken", changes: { busy: true } },
+        { title: "a competition is about to end", changes: { canCollectCompetitionActive: false } },
+    ])("waits while $title", ({ changes }) => {
+        const block = loadBlock("handleGenericBattle");
+        expect(block.isReady({ currentPage: "troll-battle" })).toBe(true);
+        expect(block.isReady({ currentPage: "troll-battle", ...changes })).toBe(false);
+    });
+
+    it("waits while the loop is off", () => {
+        setTemp("autoLoop", "false");
+        expect(loadBlock("handleGenericBattle").isReady({ currentPage: "troll-battle" })).toBe(false);
+    });
+
+    it("comes after any action and leaves the last one as it was", async () => {
+        showPage("league-battle");
+        const block = loadBlock("handleGenericBattle");
+        const changes = { currentPage: "league-battle", lastActionPerformed: "league" };
+        expect(block.isReady(changes)).toBe(true);
+        expect(await block.run(changes)).toEqual({ isOk: true, isBusy: true, lastAction: "league" });
     });
 
     it("pantheon-battle is left for a daily goal as well", async () => {
