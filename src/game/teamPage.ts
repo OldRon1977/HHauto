@@ -5,9 +5,9 @@
 // requests: edit_team, girl_equipment_unequip_all_girls and
 // girl_equipment_unequip_all.
 //
-// Used by: Module/TeamModule.ts, mechanics/teamGearGirls.ts,
+// Used by: app/teamSelection.ts, mechanics/teamGearGirls.ts,
 //   features/team (levelUpTeam.ts, scrollHint.ts, stuffTeam.ts, teamGirl.ts,
-//   unequipAll.ts, unequipAndUnskill.ts)
+//   teamSelection.ts, unequipAll.ts, unequipAndUnskill.ts)
 
 import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from './ajax';
@@ -144,6 +144,11 @@ export function onTeamPicked(onPick: () => void): void {
 /** Puts an element of the script next to the selected team of the list. */
 export function addToTeamPanel(element: JQuery<HTMLElement>): void {
     $('.team-right-part-container').append(element);
+}
+
+/** Puts an element of the script on the edit-team page. */
+export function addToEditTeamPage(html: string): void {
+    $('#contains_all section').append(html);
 }
 
 /** Takes the script's scroll hint off the page. */

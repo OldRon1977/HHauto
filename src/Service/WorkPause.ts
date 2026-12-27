@@ -31,9 +31,9 @@
 //
 // The decision is WorkPause.pure.ts; this file reads its input and acts.
 //
-// Used by: AutoLoop.ts (asks it every tick), TeamModule.ts,
-//   TeamSelectionPopup.ts; features/gear and features/girlPage get
-//   workPauseControl from their callers
+// Used by: AutoLoop.ts (asks it every tick), TeamSelectionPopup.ts;
+//   features/gear, features/girlPage and features/team get workPauseControl
+//   from their callers
 
 import { nowMs } from "../core/clock";
 import type { WorkPauseControl } from "../core/feature/WorkPauseControl";

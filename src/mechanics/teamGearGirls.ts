@@ -1,7 +1,7 @@
 // teamGearGirls.ts -- The girls of the edit-team page as the team gear plan
 // takes them (teamGearPlan.ts).
 //
-// Used by: Module/TeamModule.ts
+// Used by: app/teamSelection.ts
 
 import { logHHAuto } from '../core/log/log';
 import type { GirlGearItem } from '../game/girlArmor';

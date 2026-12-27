@@ -2,11 +2,8 @@
 
 import { defineFeature } from "../../core/feature/defineFeature";
 import { refreshBlessings } from "./act";
-import { startLevelUpTeam } from "./levelUpTeam";
 import { showScrollHint } from "./scrollHint";
-import { openStuffTeam } from "./stuffTeam";
-import { unequipAll } from "./unequipAll";
-import { openUnequipAndUnskill } from "./unequipAndUnskill";
+import { showSelectionButton } from "./teamSelection";
 
 export const team = defineFeature({
     id: "team",
@@ -14,9 +11,6 @@ export const team = defineFeature({
     onHomePage: refreshBlessings,
     /** On the team list, once per page load. */
     showScrollHint,
-    // On the team page, for the team's popup.
-    openStuffTeam,
-    startLevelUpTeam,
-    unequipAll,
-    openUnequipAndUnskill,
+    /** On the edit-team page, on every tick. */
+    showSelectionButton,
 });

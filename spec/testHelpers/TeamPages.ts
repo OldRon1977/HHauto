@@ -52,9 +52,11 @@ export function openTeamPopup(girls: TeamPageGirl[]): void {
     }</div>`);
     game.availableGirls = girls.map(toPageGirl);
     game.teamGirls = girls.map(({ id }) => ({ id_girl: id }));
-    void tick("edit-team");
+    tickEditTeam();
     $("#hhTeamSelectionOpen").trigger("click");
 }
+
+export const tickEditTeam = () => { void tick("edit-team"); };
 
 /** The team list with these teams, the first one selected. */
 export function showTeamList(teams: TeamPageGirl[][]): void {

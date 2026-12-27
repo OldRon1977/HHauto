@@ -5,7 +5,7 @@
 //   (AvailableGirl)
 // Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
 //   teamModel.ts, teamSwaps.ts, leagueScore.ts, gearTieBreak.ts,
-//   effectivePower.ts, TeamSelectionPopup.ts, TeamModule.ts
+//   effectivePower.ts, teamSelection.ts, TeamSelectionPopup.ts
 
 import type { AvailableGirl } from "../../game/teamPage";
 import type { ElementType } from "../../game/types/FighterTypes";

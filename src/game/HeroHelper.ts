@@ -4,7 +4,7 @@
 // the game's global `window.shared.Hero`. Stat buys are in
 // features/heroStats, booster equips in mechanics/equipBooster.ts.
 //
-// Used by: the fight and shop modules, TeamModule, FeatureGate, features/heroStats
+// Used by: the fight and shop modules, FeatureGate, features/heroStats, features/team
 import { defineState } from "../core/state/defineState";
 import { textType } from "../core/state/stateTypes";
 import { getHHVars } from "./gameVars";

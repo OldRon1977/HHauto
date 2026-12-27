@@ -57,7 +57,8 @@ import { haremList } from "../features/haremList/feature";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { pachinko } from "../features/pachinko/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
-import { TeamModule } from "../Module/TeamModule";
+import { showTeamSelectionButton } from "../app/teamSelection";
+import { TeamSelectionPopup } from "../Module/TeamSelectionPopup";
 import { updateHaremSize } from "../mechanics/haremSize";
 import { endHaremToolRun, toolAction, toolMode } from "../mechanics/haremToolRun";
 import { hideClaimedTiers, showPotionsPathRecap } from "../mechanics/potionsPath";
@@ -361,7 +362,12 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
                 scriptPopup);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDEditTeam"):
-            TeamModule.moduleChangeTeam();
+            showTeamSelectionButton({
+                getText: (labelId) => getTextForUI(labelId, "elementText"),
+                getTooltip: (labelId) => getTextForUI(labelId, "tooltip"),
+                popup: scriptPopup,
+                workPause: workPauseControl,
+            }, (actions) => { TeamSelectionPopup.open(actions); });
             haremList.showExportButton(
                 (labelId) => getTextForUI(labelId, "elementText"),
                 (labelId) => getTextForUI(labelId, "tooltip"));

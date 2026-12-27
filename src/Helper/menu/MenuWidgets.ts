@@ -2,9 +2,8 @@
 //
 // Options rendering: small, reusable HTML builders that turn a text/input id
 // into a labelled menu row (button, toggle switch, dropdown, text input,
-// optionally with an icon). These are pure string-producing helpers shared by
-// the menu DOM template (MenuTemplate) and by feature modules that inject their
-// own rows (TeamModule).
+// optionally with an icon). These are pure string-producing helpers of the menu
+// DOM template (MenuTemplate).
 //
 // Split out of HHMenuHelper as part of WART-002 (behavior-neutral). Reads
 // getTextForUI / config lookups from MenuPorts so this file stays a graph leaf

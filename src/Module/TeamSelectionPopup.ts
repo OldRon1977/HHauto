@@ -72,14 +72,14 @@
 // shows the hexagon girl she replaces and what she brings over her. The split works on the effective power in every
 // rubric: the fight simulation does not split by cause.
 //
-// The actions that live in TeamModule are handed in, so this file does not
-// import TeamModule (which opens it).
+// What the buttons do is handed in (features/team/teamSelection.ts, which also
+// puts the button that opens the popup on the page).
 //
 // Depends on: game/teamCaracs.ts,
 //   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, effectivePower.ts,
 //   gearTieBreak.ts, girlRating.ts, leagueScore.ts, skillModel.ts, teamCandidates.ts, teamModel.ts,
 //   teamSwaps.ts, traits.ts), leagueOpponents.ts, autoLoopHold.ts, WorkPause.ts
-// Used by: TeamModule.ts
+// Used by: Service/AutoLoopPageHandlers.ts
 
 import { getHHVars } from '../game/gameVars';
 import { getTextForUI } from '../Helper/LanguageHelper';
@@ -94,6 +94,7 @@ import { loadDefinitions } from '../features/team/definitions';
 import { filterEligible, leaderPriority, SAME_SCORE, sumCaracs, sumTeamCaracs } from '../features/team/girlRating';
 import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoints, tier3Bonus, withTier2 } from '../features/team/skillModel';
 import type { GirlData } from '../features/team/teamGirl';
+import type { TeamSelectionActions } from '../features/team/teamSelection';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { buildTeamCandidates } from '../features/team/teamCandidates';
 import { computeEffectivePower, countTeamElements } from '../features/team/effectivePower';
@@ -116,31 +117,6 @@ import { TK } from '../config/StorageKeys';
 import { fillHHPopUp } from '../Utils/HHPopup';
 import { logHHAuto } from '../core/log/log';
 import { getHHAjax } from '../game/ajax';
-
-export interface TeamSelectionActions {
-    /** availableGirls entry -> GirlData (toGirlData, features/team/teamGirl.ts). */
-    mapGirl: (raw: RawGirl) => GirlData;
-    /** Girl ids in the hexagons, leader first. */
-    getHexagonIds: () => number[];
-    /** Girl ids of the saved team (as loaded with the page). */
-    getSavedIds: () => number[];
-    /** Save the given team; reports success or the game's message. */
-    saveTeam: (ids: number[], onDone: (ok: boolean, message: string) => void) => void;
-    unequipAll: () => void;
-    /** Info window of "Unequip & Unskill" (features/team/unequipAndUnskill.ts). */
-    prepareCalc: () => void;
-    /** Grades and levels for the hexagon girls (startLevelUpTeam, features/team);
-     *  false when none of them needs any. */
-    levelUpTeam: () => boolean;
-    stuffTeam: () => void;
-    /** Plan and equip the hexagon girls' gear (previewTeamGear, features/gear). */
-    bestGear: () => void;
-    possibleGear: () => void;
-    /** Level the hexagon girls' worn mythics (previewGirlUpgrade, features/gear). */
-    levelUpGear: () => void;
-    /** Every girl item not worn by anyone (readGirlInventory, features/gear); null when unreadable. */
-    readGearInventory: () => Promise<GirlGearItem[] | null>;
-}
 
 interface Rubric {
     id: string;

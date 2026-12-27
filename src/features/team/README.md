@@ -23,6 +23,7 @@ teams built from them. The popup that ranks them is in
 | `teamSwaps.ts` | element mixes, single swaps, the swap search and the pairing of replaced girls |
 | `leagueScore.ts` | the score of a team against the open league opponents |
 | `gearTieBreak.ts` | among equally scored teams, the one Best gear gives the most resonance |
+| `teamSelection.ts` | the button "Team optimization", the actions of the popup behind it, and applying a team |
 | `skillScrolls.ts` | the scrolls a team still needs for its skills |
 | `scrollHint.ts` | the hint with them on the team list |
 | `stuffTeam.ts` | the popup "Stuff Team" and the start of its run |
@@ -36,8 +37,14 @@ The requests themselves are in `game/girlBlessings.ts` (blessings),
 `game/ownedGirls.ts` (girl list) and `game/teamCaracs.ts` (the stats the game
 calculates for a team, the battle type and the harem synergies of the page).
 The team pages are read in `game/teamPage.ts`, which also saves a team and
-takes the gear off every girl.
+takes the gear off every girl. The gear block of the popup belongs to
+`features/gear`; `app/teamSelection.ts` hands it in.
 
+- Opening the popup starts the work pause: the blocks wait until the player
+  leaves the team pages or stops.
+- An applied team is saved and the page reloads, so that the hexagons show the
+  saved team. Its theme is kept for the gear tools on the market
+  (`mechanics/teamTheme.ts`). A refused team changes neither.
 - On the home page the game is asked when the kept answer is 12 hours old or
   there is none. A refused request is not kept.
 - Nothing reads the content of the kept answer, only its age.

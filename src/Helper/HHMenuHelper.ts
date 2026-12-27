@@ -20,8 +20,7 @@
 // importers keep working.
 //
 // Used by: StartService (on init), AutoLoop (button state refresh), and the
-// feature modules that inject menu rows (Champion, Labyrinth, Pachinko,
-// TeamModule).
+// feature modules that inject menu rows (Champion, Labyrinth, Pachinko).
 
 import { SCRIPT_MENU_ICON } from "../core/images";
 import { LABY_DIFFICULTY } from '../features/labyrinth/state';
@@ -41,7 +40,6 @@ import { refreshMenuState } from "./menu/MenuTabs";
 export { getMenu } from "./menu/MenuTemplate";
 export { applyMenuLayout, initMenuTabs } from "./menu/MenuTabs";
 export {
-    hhButton,
     hhMenuSelect,
     hhMenuSwitch,
 } from "./menu/MenuWidgets";
