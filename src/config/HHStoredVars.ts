@@ -11,6 +11,8 @@ import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
 // Declares the script version that ran last.
 import "../core/lastRunVersion";
+// Declares the defaults the player saved.
+import "../core/state/playerDefaults";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
@@ -85,10 +87,6 @@ import { HHStoredVarPrefixKey, SK, TK } from './StorageKeys';
 
 const objectType = jsonType(isRecord);
 const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
-const stringRecordType = jsonType((value): value is Record<string, string> =>
-    isRecord(value) && Object.values(value).every((item) => typeof item === "string"));
-// The player's own defaults: stored text by full key.
-const userDefaultsType = stringRecordType;
 
 // The registry itself, under the name the readers know. It already holds
 // settPerTab, which has to come first (core/state/stateRegistry.ts), and the
@@ -106,20 +104,6 @@ setCollectChoicePopup((listKey, labelId, rewardsListName) => getAndStoreCollectP
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
-// Replaced by the amounts in autoBuyBoostersFilter (#1844). The key stays
-// registered for one release so the migration in StartService can delete the
-// stored value -- deleteStoredValue is a no-op for an unregistered key, so
-// removing the entry outright would strand the value. Remove it entirely in
-// the release after.
-//
-// Deliberately WITHOUT a default and without a menu entry. setDefaults
-// re-creates every registered key that has a default and is missing, on every
-// page load, so leaving the default in place had the migration delete the key
-// and setDefaults put it straight back -- once per page load, forever, with a
-// log line each time. Seen in a live log. With no default, the "else"
-// branch of setDefaults applies: nothing is created, and a forced run removes
-// the key instead.
-defineState({ key: SK.maxBooster, kind: "setting", type: { ...numberType, valueType: "Long Integer" } });
 defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
 defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
 // Settings-menu layout: false = tab rail (default), true = every area stacked
@@ -137,13 +121,6 @@ defineState({
     key: SK.menuCompact, kind: "setting", type: booleanType, default: false, storage: "localStorage", menu: {},
 });
 defineState({ key: SK.showTooltips, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, storage: "localStorage" });
-// Retired "Hard mode" switch, replaced by the "Most red" path. Registered
-// only so that the migration in StartService can read and delete the stored
-// value (getStoredValue and deleteStoredValue ignore unregistered keys).
-// Without a default and a menu entry, setDefaults does not recreate it -- the
-// same pattern as maxBooster.
-defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
 // Temp vars
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).

@@ -14,6 +14,7 @@ import { HHStoredVarPrefixKey, HHStoredVars } from "../../src/config/HHStoredVar
 import { SK, TK } from "../../src/config/StorageKeys";
 // These declare a value themselves; HHStoredVars does not import them for it.
 import "../../src/app/pageSettings";
+import "../../src/app/settingsMigration";
 import "../../src/app/workPause";
 import "../../src/features/ads/state";
 import "../../src/features/boosters/state";

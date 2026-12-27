@@ -44,8 +44,11 @@ const raidChoice = defineState({
     menu: { elementId: "loveRaidSelector" },
 });
 
-/** Exactly 3 stars, 3 and more, or exactly 5. The key is older than the choice. */
-const wantedStars = defineState({
+/**
+ * Exactly 3 stars, 3 and more, or exactly 5. The key is older than the choice.
+ * Exported for app/settingsMigration.ts; everyone else asks readWantedStars.
+ */
+export const wantedStars = defineState({
     key: "Setting_autoLoveRaidMythicOnly",
     kind: "setting",
     type: oneOfType("off", "exact3", "min3", "exact5"),

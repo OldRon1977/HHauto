@@ -142,12 +142,12 @@ export function migrateBuyList(filter: string | undefined | null, oldMax: string
  * Returns the updated snapshot, or null when there is nothing to do.
  */
 export function migrateSavedDefaults(
-    defaults: Record<string, string> | null | undefined,
+    defaults: Record<string, string | null> | null | undefined,
     filterKey: string,
     maxKey: string,
-): Record<string, string> | null {
+): Record<string, string | null> | null {
     if (!defaults || defaults[maxKey] === undefined) return null;
-    const updated: Record<string, string> = { ...defaults };
+    const updated: Record<string, string | null> = { ...defaults };
     const savedList = updated[filterKey];
     if (savedList !== undefined) {
         updated[filterKey] = migrateBuyList(savedList, updated[maxKey]);

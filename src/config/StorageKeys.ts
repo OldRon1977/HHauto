@@ -43,18 +43,11 @@ export const SK = {
 
     // Season
     autoSeason: "Setting_autoSeason",
-    autoSeasonFocus: "Setting_autoSeasonIgnoreNoGirls", // now stores a focus mode (off|girl|girlAndSkin) instead of boolean
 
     // Pantheon
     autoPantheon: "Setting_autoPantheon",
 
-    // Labyrinth
-    autoLabyPath: "Setting_autoLabyPath",
-    autoLabyHard: "Setting_autoLabyHard",
-
     // Shop / Market
-    maxBooster: "Setting_maxBooster",
-    autoBuyBoostersFilter: "Setting_autoBuyBoostersFilter",
     autoEquipBoostersSlots: "Setting_autoEquipBoostersSlots",
     autoEquipMythicBooster: "Setting_autoEquipMythicBooster",
 
@@ -68,23 +61,12 @@ export const SK = {
     plusEvent: "Setting_plusEvent",
     plusEventMythic: "Setting_plusEventMythic",
 
-    // Love Raid
-    plusLoveRaidMythic: "Setting_autoLoveRaidMythicOnly", // raid-stars selection: off | exact3 | min3 | exact5 (key name kept from the old boolean)
-
     // Display / UI
     showInfo: "Setting_showInfo",
     showInfoLeft: "Setting_showInfoLeft",
     showTooltips: "Setting_showTooltips",
     menuSingleColumn: "Setting_menuSingleColumn",
     menuCompact: "Setting_menuCompact",
-    saveDefaults: "Setting_saveDefaults",
-
-    // Reward Masks
-    PoAMaskRewards: "Setting_PoAMaskRewards",
-    PoGMaskRewards: "Setting_PoGMaskRewards",
-    PoVMaskRewards: "Setting_PoVMaskRewards",
-    SeasonMaskRewards: "Setting_SeasonMaskRewards",
-    SeasonalEventMaskRewards: "Setting_SeasonalEventMaskRewards",
 } as const;
 
 // ── Temp_ keys (temporary / runtime data) ─────────────────────────

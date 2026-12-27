@@ -5,9 +5,6 @@
 // own defaults, delete them. Also the popup for selecting which reward types
 // to auto-collect.
 //
-// migrateHHVars copies settings over to a custom key prefix; dormant while the
-// prefix is hardcoded, see its comment.
-//
 // Reading and writing a single value is core/storage/storage.ts.
 //
 // Used by: StartService (menu buttons, start), DebugLogExport, HHStoredVars.
@@ -15,7 +12,8 @@ import { nowMs } from "../core/clock";
 import { fillHHPopUp } from "../ui/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { readLogAsObject } from "../core/log/logStore";
-import { deleteStoredValue, getStorageItem, getStoredArray, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
+import { playerDefaults } from "../core/state/playerDefaults";
+import { deleteStoredValue, getStorageItem, getStoredArray, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { HHStoredVars } from "../config/HHStoredVars";
 // The prefix from the leaf module: GENERIC_COLLECT_LISTS below is built while
 // this file loads, which may be in the middle of loading HHStoredVars.
@@ -82,51 +80,9 @@ export function saveHHVarsSettingsAsJSON() {
     a.click();
 }
 
-export function migrateHHVars()
-{
-    // Custom-prefix migration: when the user runs a forked build with a
-    // non-default HHStoredVarPrefixKey and "HHAuto_"-prefixed settings are
-    // still in storage, copy each registered key from the old slot to the
-    // active prefix.
-    //
-    // HHStoredVarPrefixKey is hardcoded to "HHAuto_" in
-    // src/config/HHStoredVars.ts, so this body is dormant. It is kept because
-    // flipping the prefix is the mechanism for multi-account isolation, the
-    // cost is one early-return check per script start, and enabling the custom
-    // prefix without this migration would cost every upgrading user their
-    // settings on the next reload. Remove it with the multi-account feature,
-    // not before.
-    if(HHStoredVarPrefixKey === 'HHAuto_' || !haveHHAutoSettings()) return;
-    for (const newKey of Object.keys(HHStoredVars))
-    {
-        const oldKeys = newKey.replace(HHStoredVarPrefixKey, 'HHAuto_');
-        const storageItem = getStorageItem((HHStoredVars as any)[newKey].storage);
-        const itemValue = storageItem[oldKeys];
-        storageItem.removeItem(oldKeys);
-        // Preserve the value if it is set at all -- including the empty string
-        // and "0", which are falsy in JS but legitimate stored values for some
-        // toggles. Only skip when the old slot was never populated.
-        if (itemValue !== undefined && itemValue !== null) {
-            setStoredValue(newKey, itemValue);
-        }
-    }
-}
-
-function haveHHAutoSettings() {
-    let have = false;
-    have = have || Object.keys(localStorage).some((key) => key.startsWith("HHAuto_"));
-    have = have || Object.keys(sessionStorage).some((key) => key.startsWith("HHAuto_"));
-    return have;
-}
-
 function getUserHHStoredVarDefault(inVarName: string)
 {
-    const currentDefaults = getStoredJSON<any>(HHStoredVarPrefixKey+SK.saveDefaults, null);
-    if (currentDefaults !== null && currentDefaults[inVarName] !== undefined)
-    {
-        return currentDefaults[inVarName];
-    }
-    return null;
+    return playerDefaults.read()?.[inVarName] ?? null;
 }
 
 export function saveHHStoredVarsDefaults()
@@ -138,12 +94,12 @@ export function saveHHStoredVarsDefaults()
     for (const i of Object.keys(dataToSave))
     {
         const variableName = i.split(".")[1];
-        if (variableName !== HHStoredVarPrefixKey+SK.saveDefaults && (HHStoredVars as any)[variableName].default !== dataToSave[i])
+        if (variableName !== playerDefaults.key && (HHStoredVars as any)[variableName].default !== dataToSave[i])
         {
             savedHHStoredVars[variableName] = dataToSave[i];
         }
     }
-    setStoredValue(HHStoredVarPrefixKey+SK.saveDefaults, JSON.stringify(savedHHStoredVars));
+    playerDefaults.write(savedHHStoredVars);
     logHHAuto("HHStoredVar defaults saved !");
 }
 

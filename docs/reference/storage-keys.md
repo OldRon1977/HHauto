@@ -120,9 +120,17 @@ always returns `"false"`, whatever the stored value is.
 
 ### Migration
 
-`migrateHHVars()` in `StorageHelper.ts` copies every registered key from the
-prefix `HHAuto_` to another one. It returns at once while
-`HHStoredVarPrefixKey` is `HHAuto_`. It does not handle renamed keys.
+`src/app/settingsMigration.ts` turns old texts of today's settings into the
+current ones on every page load, before `setDefaults` would reset them. It also
+declares the retired settings `Setting_maxBooster` and `Setting_autoLabyHard`,
+without a default, so that their stored text can be read and deleted.
+
+`src/app/scriptUpdate.ts` deletes the Temp values once when another script
+version ran last.
+
+`migrateKeyPrefix()` in `src/core/storage/keyPrefix.ts` moves every registered
+key from the prefix `HHAuto_` to another one. It returns at once while
+`STATE_KEY_PREFIX` is `HHAuto_`. It does not handle renamed keys.
 
 ---
 
@@ -163,7 +171,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
 | `autoSeason` | `Setting_autoSeason` | `Storage()` | `Setting` | season enabled |
-| `autoSeasonFocus` | `Setting_autoSeasonIgnoreNoGirls` | `Storage()` | `Setting` | the season focus (off/girl/girlAndSkin) |
 
 ### Pantheon
 
@@ -171,19 +178,10 @@ The "Storage" column shows the value from the registry. `--` means: not register
 |-----------|-------------|---------|--------|--------------|
 | `autoPantheon` | `Setting_autoPantheon` | `Storage()` | `Setting` | pantheon enabled |
 
-### Labyrinth
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `autoLabyHard` | `Setting_autoLabyHard` | `Storage()` | `Setting` | **Retired in 8.28.0** (#1581). Registered without a default and without a menu entry, so that the migration in `StartService` can read and delete the stored value. If it was `true` and the path was `off`, the path becomes `red`. |
-| `autoLabyPath` | `Setting_autoLabyPath` | `Storage()` | `Setting` | the path strategy (off/treasure/red/safe/xp/kisses) |
-
 ### Shop / Market
 
 | Constant | Storage key | Storage | HHType | Description |
 |-----------|-------------|---------|--------|--------------|
-| `maxBooster` | `Setting_maxBooster` | `Storage()` | `Setting` | **Retired in 8.11.0** (#1844). Registered without a default and without a menu entry, so that the migration in `StartService` can delete the stored value -- `deleteStoredValue` is a no-op for unregistered keys. Without a `default`, `setDefaults` does not recreate it. Remove the entry entirely in the version after next. |
-| `autoBuyBoostersFilter` | `Setting_autoBuyBoostersFilter` | `Storage()` | `Setting` | "Boosters to buy": `code:amount` pairs, `;`-separated, no spaces, every code at most once. The amount is the inventory stock wanted (equipped boosters do not count), `0` = unlimited, not named = not bought, empty = buy nothing. Since 8.11.0 the amounts too, before that only the codes. The syntax and the runtime read `BUY_LIST_PATTERN` from `features/market/buyList.ts` |
 | `autoEquipBoostersSlots` | `Setting_autoEquipBoostersSlots` | `Storage()` | `Setting` | booster slots |
 | `autoEquipMythicBooster` | `Setting_autoEquipMythicBooster` | `Storage()` | `Setting` | the priority list of mythic boosters for the free mythic slots |
 
@@ -206,12 +204,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `plusEvent` | `Setting_plusEvent` | `Storage()` | `Setting` | event enabled |
 | `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
 
-### Love Raid
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `plusLoveRaidMythic` | `Setting_autoLoveRaidMythicOnly` | `Storage()` | `Setting` | the raid stars selection: `off`, `exact3`, `min3` or `exact5` (the registry's `isValid`, default `off`); `StartService` maps older values onto those at the start. Measured 2026-09-11: the profile holds `off`. The comment on the constant ("0=off, 3, 5, 6") is outdated |
-
 ### Display / UI
 
 | Constant | Storage key | Storage | HHType | Description |
@@ -219,17 +211,9 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `showInfo` | `Setting_showInfo` | `Storage()` | `Setting` | show the info panel |
 | `showInfoLeft` | `Setting_showInfoLeft` | `Storage()` | `Setting` | info on the left |
 | `showTooltips` | `Setting_showTooltips` | `Storage()` | `Setting` | show tooltips |
-| `saveDefaults` | `Setting_saveDefaults` | `localStorage` | `Setting` | store the defaults |
 
-### Reward Masks
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `PoAMaskRewards` | `Setting_PoAMaskRewards` | `**--**` | `**--**` | the PoA mask |
-| `PoGMaskRewards` | `Setting_PoGMaskRewards` | `**--**` | `**--**` | the PoG mask |
-| `PoVMaskRewards` | `Setting_PoVMaskRewards` | `**--**` | `**--**` | the PoV mask |
-| `SeasonMaskRewards` | `Setting_SeasonMaskRewards` | `**--**` | `**--**` | the season mask |
-| `SeasonalEventMaskRewards` | `Setting_SeasonalEventMaskRewards` | `**--**` | `**--**` | the seasonal event mask |
+The defaults the player saved (`Setting_saveDefaults`) are declared in
+`src/core/state/playerDefaults.ts`.
 
 ---
 
@@ -334,14 +318,7 @@ storage" and be part of the JSON settings export (`extractHHVars` filters by
 
 ## Known unregistered keys
 
-The following 5 constants are defined in `StorageKeys.ts` but not registered anywhere. Reading returns `undefined`, writing is dropped:
-
-**SK:**
-- `SK.PoAMaskRewards`
-- `SK.PoGMaskRewards`
-- `SK.PoVMaskRewards`
-- `SK.SeasonMaskRewards`
-- `SK.SeasonalEventMaskRewards`
+None.
 
 ## Dead keys (cleanup candidates)
 

@@ -3,8 +3,9 @@
 // One-time initialization that runs when the script first loads on a
 // game page. Responsibilities:
 //
-//   - Version migration: detects script version changes and runs
-//     data migrations (e.g. consolidating mask reward settings)
+//   - Stored values: runs the reset after an update (app/scriptUpdate.ts)
+//     and the migration of old settings (app/settingsMigration.ts), then
+//     sets the defaults
 //   - Environment checks: verifies jQuery is loaded, Hero object
 //     exists, and the user is logged in before proceeding
 //   - Menu setup: creates the HHAuto settings menu, populates
@@ -22,10 +23,11 @@
 //
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
-import { lastRunVersion } from "../core/lastRunVersion";
+import { migrateKeyPrefix } from "../core/storage/keyPrefix";
 import { autoLoop, connectAutoLoop } from "../app/autoLoop";
 import { isBurstActive } from "../app/burst";
-import { hideClaimedEnabled } from "../app/pageSettings";
+import { resetAfterUpdate } from "../app/scriptUpdate";
+import { migrateOldSettings } from "../app/settingsMigration";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
 import { ads } from "../features/ads/feature";
@@ -39,7 +41,7 @@ import { manageTranslationPopUp } from "../Helper/LanguageHelper";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getPage } from "../game/PageHelper";
 import { watchHistoryRestore } from "../game/pageHistory";
-import { debugDeleteAllVars, debugDeleteTempVars, migrateHHVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
+import { debugDeleteAllVars, debugDeleteTempVars, saveHHStoredVarsDefaults, saveHHVarsSettingsAsJSON, setHHStoredVarToDefault } from "../Helper/StorageHelper";
 import { deleteStoredValue, getStorageItem, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { restoreTimers, setTimer, Timers } from "../core/timers/timers";
@@ -50,7 +52,7 @@ import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { listenToGameAnswers } from "../mechanics/gameAnswers";
 import { toolMode } from "../mechanics/haremToolRun";
 import { league } from "../features/league/feature";
-import { buyListValidationMessage, migrateBuyList, migrateSavedDefaults } from "../features/market/buyList";
+import { buyListValidationMessage } from "../features/market/buyList";
 import { market } from "../features/market/feature";
 import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
@@ -85,7 +87,6 @@ import {
     sanitizeHeroGiveupReloadCount,
     shouldReloadAfterHeroGiveup,
 } from '../core/scheduler/heroBootRecovery';
-import { migratedLabyPath } from "../features/labyrinth/plannedPath";
 
 var started=false;
 var heroRetryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -125,56 +126,6 @@ const EXTRA_FIELD_VALIDATORS: Record<string, (value: string) => string> = {
 const COLD_START_THRESHOLD_MS = 60 * 1000;
 const COLD_START_DELAY_MS = 4000;
 const NORMAL_START_DELAY_MS = 1000;
-
-class StartService {
-    static checkVersion()
-    {
-        // By key: on a first start nothing is stored yet, and the log line
-        // says "undefined" instead of the default.
-        const previousScriptVersion = getStoredValue(lastRunVersion.key);
-        if (previousScriptVersion != GM.info.script.version) {
-            logHHAuto(`New script version detected from ${previousScriptVersion} to ${GM.info.script.version}`);
-            lastRunVersion.write(GM.info.script.version);
-
-            // +Raid Stars migration handled below (outside version check)
-
-            if ('7.26.0' === GM.info.script.version) {
-                // sett all mask rewards to true if any of the previous individual mask rewards where true
-                let maskReward = false;
-                if (getStoredValue(HHStoredVarPrefixKey + SK.PoAMaskRewards) === "true") maskReward = true;
-                if (getStoredValue(HHStoredVarPrefixKey + SK.PoVMaskRewards) === "true") maskReward = true;
-                if (getStoredValue(HHStoredVarPrefixKey + SK.PoGMaskRewards) === "true") maskReward = true;
-                if (getStoredValue(HHStoredVarPrefixKey + SK.SeasonMaskRewards) === "true") maskReward = true;
-                if (getStoredValue(HHStoredVarPrefixKey + SK.SeasonalEventMaskRewards) === "true") maskReward = true;
-                hideClaimedEnabled.write(maskReward);
-
-                // delete old individual mask rewards settings
-                deleteStoredValue(HHStoredVarPrefixKey + SK.PoAMaskRewards);
-                deleteStoredValue(HHStoredVarPrefixKey + SK.PoVMaskRewards);
-                deleteStoredValue(HHStoredVarPrefixKey + SK.PoGMaskRewards);
-                deleteStoredValue(HHStoredVarPrefixKey + SK.SeasonMaskRewards);
-                deleteStoredValue(HHStoredVarPrefixKey + SK.SeasonalEventMaskRewards);
-            }
-
-            // Issue #1784: clear the temporary working data once whenever a
-            // new script version is installed. Some updates leave stale
-            // timing/rotation state behind that glitches the loop; wiping the
-            // Temp vars forces the script to rebuild them from scratch on the
-            // fresh version. This is the same operation as the manual "Delete
-            // Temp Storage" button (debugDeleteTempVars), which preserves all
-            // Settings and only resets Temp vars.
-            //
-            // Runs AFTER the per-version migrations above so it cannot clobber
-            // a migration mid-flight. lastRunVersion is itself a Temp var, so
-            // the wipe resets it to its "0" default; we MUST re-write it after
-            // the wipe, otherwise the next page load would see "0" != current
-            // version, detect a "new version" again and re-wipe on every load
-            // (exactly the update loop this feature is meant to prevent).
-            debugDeleteTempVars();
-            lastRunVersion.write(GM.info.script.version);
-        }
-    }
-}
 
 /** Asks for an issue when the script runs on a host that is no known game. */
 export function showUnknownGamePopup(hostname: string)
@@ -391,11 +342,11 @@ function start() {
         return;
     }
 
-    StartService.checkVersion();
+    resetAfterUpdate(debugDeleteTempVars);
     club.onStart();
     Object.assign(HHAuto_inputPattern, monthlyCard.readInputPatterns());
     replaceCheatClick();
-    migrateHHVars();
+    migrateKeyPrefix();
     // A log written by 8.10.46 or older lives in the same tab as the reload
     // that brings this version in -- carry it into the ring instead of
     // dropping the session the user was collecting (#1841 log volume).
@@ -419,87 +370,7 @@ function start() {
 
     restoreTimers();
 
-    // Migrate +Raid Stars stored value to string-based selection (runs every load).
-    // Handles: old boolean ("true"/"false"), old selectedIndex ("1"/"2"/"4"),
-    // old grade-based ("0"/"3"/"5"/"6"), current string ("off"/"exact3"/"min3"/"exact5").
-    const raidStarsVal = getStoredValue(HHStoredVarPrefixKey + SK.plusLoveRaidMythic);
-    if (raidStarsVal !== undefined && raidStarsVal !== null) {
-        const selectionMap: Record<string, string> = {
-            "true": "exact5", "false": "off",                           // old boolean format
-            "1": "exact3", "2": "exact5", "4": "exact5",                 // old selectedIndex format
-            "0": "off", "3": "exact3", "5": "exact5", "6": "exact5"      // old grade-based format
-            // "off","exact3","min3","exact5" are already valid
-        };
-        if (selectionMap[raidStarsVal] !== undefined) {
-            setStoredValue(HHStoredVarPrefixKey + SK.plusLoveRaidMythic, selectionMap[raidStarsVal]);
-            logHHAuto("Migrated +Raid Stars value '" + raidStarsVal + "' → '" + selectionMap[raidStarsVal] + "'");
-        }
-    }
-
-    // Migrate Season focus stored value to string-based selection (runs every load).
-    // Handles the old boolean "Ignore if no event girls" switch: "true" kept
-    // fighting for girls AND skins, so it maps to "girlAndSkin".
-    const seasonFocusVal = getStoredValue(HHStoredVarPrefixKey + SK.autoSeasonFocus);
-    if (seasonFocusVal !== undefined && seasonFocusVal !== null) {
-        const focusMap: Record<string, string> = {
-            "true": "girlAndSkin", "false": "off"
-            // "off","girl","girlAndSkin" are already valid
-        };
-        if (focusMap[seasonFocusVal] !== undefined) {
-            setStoredValue(HHStoredVarPrefixKey + SK.autoSeasonFocus, focusMap[seasonFocusVal]);
-            logHHAuto("Migrated Season focus value '" + seasonFocusVal + "' → '" + focusMap[seasonFocusVal] + "'");
-        }
-    }
-
-    // Migrate the booster buy settings to one field (#1844). "Filter" said
-    // which boosters, "Max Booster" how many of each; they are now one list of
-    // "code:amount" pairs, so the two halves of one decision cannot contradict
-    // each other. The conversion is per entry, so an entry that already carries
-    // an amount is left alone and the migration can meet its own output without
-    // damaging it.
-    //
-    // The user's own saved defaults have to be converted with it. They are
-    // consulted by setHHStoredVarToDefault whenever a key is missing, so
-    // leaving them in the old shape had two effects, both seen in a live log:
-    // deleting the Max Booster key was undone by setDefaults() on the very next
-    // line and the migration ran again on every load, and a reset to defaults
-    // would have restored the old "MB1" shape into a field that now paints such
-    // a value red and stops buying.
-    const legacyMaxBooster = getStoredValue(HHStoredVarPrefixKey + SK.maxBooster);
-    const userDefaults = getStoredJSON<Record<string, string> | null>(HHStoredVarPrefixKey + SK.saveDefaults, null);
-    const savedMaxBooster = userDefaults?.[HHStoredVarPrefixKey + SK.maxBooster];
-    if ((legacyMaxBooster !== undefined && legacyMaxBooster !== null) || savedMaxBooster !== undefined) {
-        const currentList = getStoredValue(HHStoredVarPrefixKey + SK.autoBuyBoostersFilter);
-        const migrated = migrateBuyList(currentList, legacyMaxBooster ?? savedMaxBooster);
-        if (migrated !== currentList) {
-            setStoredValue(HHStoredVarPrefixKey + SK.autoBuyBoostersFilter, migrated);
-            logHHAuto("Migrated boosters to buy: '" + currentList + "' + max " + (legacyMaxBooster ?? savedMaxBooster) + " -> '" + migrated + "'");
-        }
-        const updatedDefaults = migrateSavedDefaults(
-            userDefaults,
-            HHStoredVarPrefixKey + SK.autoBuyBoostersFilter,
-            HHStoredVarPrefixKey + SK.maxBooster,
-        );
-        if (updatedDefaults !== null) {
-            setStoredValue(HHStoredVarPrefixKey + SK.saveDefaults, JSON.stringify(updatedDefaults));
-            logHHAuto("Migrated boosters to buy in the saved defaults too.");
-        }
-        deleteStoredValue(HHStoredVarPrefixKey + SK.maxBooster);
-    }
-
-    // Retire the Labyrinth "Hard mode" switch (#1581): on, with no path
-    // chosen, becomes the "Most red" path. The key is deleted either way, so
-    // this runs once per user.
-    const labyHardMode = getStoredValue(HHStoredVarPrefixKey + SK.autoLabyHard);
-    if (labyHardMode !== undefined && labyHardMode !== null) {
-        const labyPath = migratedLabyPath(labyHardMode, getStoredValue(HHStoredVarPrefixKey + SK.autoLabyPath));
-        if (labyPath !== null) {
-            setStoredValue(HHStoredVarPrefixKey + SK.autoLabyPath, labyPath);
-            logHHAuto("Migrated Labyrinth Hard mode -> path '" + labyPath + "'");
-        }
-        deleteStoredValue(HHStoredVarPrefixKey + SK.autoLabyHard);
-    }
-
+    migrateOldSettings();
     setDefaults();
 
     if (mousePauseEnabled.read()) {
