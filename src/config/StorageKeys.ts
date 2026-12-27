@@ -119,7 +119,6 @@ export const TK = {
     LastPageCalled: "Temp_LastPageCalled",
     CheckSpentPoints: "Temp_CheckSpentPoints",
     freshStart: "Temp_freshStart",
-    scriptversion: "Temp_scriptversion",
     pinfo: "Temp_pinfo",
     menuTab: "Temp_menuTab",
 
@@ -171,7 +170,5 @@ export const TK = {
     // The player is working on a team or the hero's gear: the pipeline waits (WorkPause.ts)
     workPause: "Temp_workPause",
 
-    forbiddenCount: "Temp_forbiddenCount",       // session: consecutive 403s (#1598)
-    forbiddenLastAt: "Temp_forbiddenLastAt",     // local: when the last 403 was seen
     menuOrder: "Temp_menuOrder",                  // local: user-defined order of the settings areas
 } as const;

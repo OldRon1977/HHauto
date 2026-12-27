@@ -28,7 +28,7 @@ function loadPage() {
     // The texts of the status row.
     require("../../../src/ui/i18n/en");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { applySlotHold } = require("../../../src/Service/BlockPipeline") as typeof import("../../../src/Service/BlockPipeline");
+    const { applySlotHold } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
     const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
     const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
     const { ParanoiaService } = require("../../../src/Service/ParanoiaService") as typeof import("../../../src/Service/ParanoiaService");

@@ -143,7 +143,7 @@ function isAutoLoopActive(): boolean{
 }
 
 // Block-scheduler tick is injected from the boot path (index.ts) instead of a
-// static import, to avoid an AutoLoop->BlockPipeline->app/pipeline->...->
+// static import, to avoid an AutoLoop->schedulerSetup->pipeline->...->
 // AutoLoop import cycle. Same pattern as setAutoLoopKick.
 let blockTick: ((ctx: AutoLoopContext) => Promise<void>) | null = null;
 export function setBlockTick(fn: (ctx: AutoLoopContext) => Promise<void>): void {

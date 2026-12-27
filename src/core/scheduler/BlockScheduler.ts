@@ -3,14 +3,14 @@
 // Runs one uninterrupted BlockRun at a time and persists its progress across
 // reloads. All side-effecting dependencies (clock, storage, page, home-routing,
 // version, logging) are injected as ports, so the engine is unit-testable
-// without the DOM. BlockPipeline builds it, index.ts wires its tick into
+// without the DOM. app/schedulerSetup builds it, index.ts wires its tick into
 // AutoLoop, and AutoLoop runs one tick per iteration.
 //
 // See docs/decisions/ADR-004-pipeline-block-architecture.md.
 import { AutoLoopContext } from "./AutoLoopContext";
 import { Block, BlockFocus, BlockOrder, BlockRegistry, BlockRun, DisabledEntry, Step } from "./BlockTypes";
 
-/** Injected side-effecting dependencies; BlockPipeline supplies the real ones. */
+/** Injected side-effecting dependencies; app/schedulerSetup supplies the real ones. */
 export interface SchedulerPorts {
   now(): number;
   getCurrentPage(): string;

@@ -71,12 +71,9 @@ export const POST_MUTEX_STALE_MS = 30_000;
 export const POST_SETTLE_MIN_MS = 2000;
 export const POST_SETTLE_FACTOR = 4;
 
-// Optional callback invoked when /ajax.php returns HTTP 403. Decoupled
-// via setter: game/ does not import the backoff above it, and that import
-// would close a cycle (ForbiddenBackoff -> HHStoredVars -> StorageHelper ->
-// HHPopup -> Utils -> PageNavigationService -> ajaxTracker). StartService wires
-// recordForbidden in here right after installAjaxTracker() so the
-// dependency edge runs in the right direction.
+// Optional callback invoked when /ajax.php returns HTTP 403. StartService
+// hands in recordForbidden (core/scheduler/forbiddenBackoff.ts) right after
+// installAjaxTracker().
 let onAjaxForbidden: (() => void) | null = null;
 
 let pending = 0;
@@ -114,7 +111,7 @@ function isAjaxPostUrl(url: unknown): boolean {
  * Hooks XMLHttpRequest.prototype.open and send to:
  *   - count in-flight requests for waitForAjaxIdle()
  *   - track /ajax.php POSTs separately for isPostInFlight()
- *   - detect HTTP 403 responses on /ajax.php for ForbiddenBackoff
+ *   - detect HTTP 403 responses on /ajax.php for the backoff
  *
  * Returns true if the hook was installed (or was already installed),
  * false if no XMLHttpRequest constructor is available in this scope.
@@ -189,12 +186,6 @@ export function installAjaxTracker(): boolean {
 /**
  * Register a callback invoked when an /ajax.php POST returns HTTP 403.
  * Pass null to clear. The callback receives no arguments.
- *
- * Decoupled via setter (instead of importing recordForbidden from
- * ForbiddenBackoff directly) because ForbiddenBackoff imports
- * HHStoredVars, whose import graph reaches this module (see above). A
- * direct import would create a TDZ cycle that crashes the bundle at boot
- * ("Cannot access 'HHStoredVarPrefixKey' before initialization").
  */
 export function setOnAjaxForbidden(cb: (() => void) | null): void {
     onAjaxForbidden = cb;

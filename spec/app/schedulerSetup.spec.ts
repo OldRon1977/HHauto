@@ -1,4 +1,4 @@
-import { applySlotHold, buildRegistryAndOrder } from "../../src/Service/BlockPipeline";
+import { applySlotHold, buildRegistryAndOrder } from "../../src/app/schedulerSetup";
 import { BlockStepResult } from "../../src/core/scheduler/BlockTypes";
 import { validateOrder } from "../../src/core/scheduler/orderResolver";
 

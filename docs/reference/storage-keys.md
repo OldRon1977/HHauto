@@ -263,7 +263,6 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `LastPageCalled` | `Temp_LastPageCalled` | `sessionStorage` | `Temp` | the last page opened |
 | `CheckSpentPoints` | `Temp_CheckSpentPoints` | `sessionStorage` | `Temp` | check the points spent |
 | `freshStart` | `Temp_freshStart` | `Storage()` | `Temp` | the first start |
-| `scriptversion` | `Temp_scriptversion` | `localStorage` | `Temp` | the current version |
 | `pinfo` | `Temp_pinfo` | `sessionStorage` | `Temp` | the pInfo panel state |
 
 ### Harem
@@ -342,14 +341,12 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `mouseLastActivity` | `Temp_mouseLastActivity` | `sessionStorage` | `Temp` | the timestamp of the last mouse activity (`MouseService`) |
 | `workPause` | `Temp_workPause` | `sessionStorage` | `Temp` | the player is working on a team or on the hero's gear: start, last sign of work, the zone (`team` or `gear`) and its page URL, and whether a finished run is on its way back (`WorkPause`) |
 
-### Forbidden answers
+### Scheduler
 
-What the block scheduler stores is declared in `src/core/scheduler/blockState.ts`.
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `forbiddenCount` | `Temp_forbiddenCount` | `sessionStorage` | `Temp` | consecutive 403 answers, drives the backoff (#1598) |
-| `forbiddenLastAt` | `Temp_forbiddenLastAt` | `localStorage` | `Temp` | the time of the last 403; deliberately persistent, so that it is still in the debug export after a tab restart |
+What the block scheduler stores is declared in `src/core/scheduler/blockState.ts`,
+the count and the time of the "Forbidden" answers in
+`src/core/scheduler/forbiddenBackoff.ts`, the script version that ran last in
+`src/core/lastRunVersion.ts`.
 
 ### Settings-Menue (Layout, ab 8.10.0)
 

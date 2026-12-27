@@ -1,4 +1,4 @@
-// HeroBootRecovery.ts
+// heroBootRecovery.ts
 //
 // Self-heal for the boot path when a game page loads but never
 // populates the game data object (window.shared.Hero). When a target page
@@ -14,11 +14,6 @@
 // but resets when the tab is closed. It is also cleared the moment a
 // boot succeeds (Hero found), so a single slow load does not eat into
 // the reload budget of a later, unrelated slow load.
-//
-// NOTE: the sessionStorage key is built at call time in StartService,
-// never at module top level, to keep this module free of the
-// HHStoredVars import-cycle hazard (inside a cycle the prefix may not be
-// initialised yet) and the top-level-storage-key CI gate.
 
 // How many automatic reloads to attempt before giving up for real and
 // asking the user to reload manually. Each reload costs one full Hero

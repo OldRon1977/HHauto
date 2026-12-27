@@ -9,11 +9,15 @@
 // spec/config/stateRegistry.spec.ts holds every entry in place.
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { getAndStoreCollectPreferences } from "../Helper/StorageHelper";
+// Declares the script version that ran last.
+import "../core/lastRunVersion";
 // Declares Setting_master, Temp_autoLoop and Temp_autoLoopTimeMili, which many
 // files still use by their keys alone.
 import "../core/scheduler/autoLoopSwitch";
 // Declares what the block scheduler remembers and the switch of its log detail.
 import "../core/scheduler/blockState";
+// Declares the count and the time of the "Forbidden" answers.
+import "../core/scheduler/forbiddenBackoff";
 // Declares Temp_lastActionPerformed, which AutoLoop still uses by its key alone.
 import "../core/scheduler/lastAction";
 // Declares Setting_paranoia, which other files still use by its key alone.
@@ -152,7 +156,6 @@ defineState({ key: SK.saveDefaults, kind: "setting", type: userDefaultsType, sto
 // same pattern as maxBooster.
 defineState({ key: SK.autoLabyHard, kind: "setting", type: booleanType });
 // Temp vars
-defineState({ key: TK.scriptversion, kind: "persistent", type: textType, default: "0" });
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: TK.Logging, kind: "session", type: objectType });
@@ -182,16 +185,6 @@ defineState({ key: TK.mouseLastActivity, kind: "session", type: numberType });
 // sessionStorage: it has to survive the reloads of Apply, Team gear and the
 // gear equip, and belongs to the tab the player works in.
 defineState({ key: TK.workPause, kind: "session", type: objectType });
-
-// Forbidden backoff (#1598). Registered so the debug export carries them --
-// extractHHVars walks HHStoredVars, not the storage, so an unregistered key is
-// invisible there no matter which prefix it uses.
-defineState({ key: TK.forbiddenCount, kind: "session", type: numberType });
-// localStorage on purpose: the streak itself is per session, but "when did this
-// last happen" is the part worth having after a tab restart. Behaviour is
-// unchanged -- nextStreakCount restarts at 1 whenever the count is missing,
-// which it always is after a restart.
-defineState({ key: TK.forbiddenLastAt, kind: "persistent", type: numberType });
 // User-defined order of the settings areas, written by the Menu Order popup.
 // "setting": user choice, survives "delete temp vars" and is exported.
 defineState({ key: TK.menuOrder, kind: "setting", type: stringListType, storage: "localStorage" });

@@ -8,7 +8,7 @@ import type { BlockStepResult } from "../core/scheduler/BlockTypes";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import type { AppBlock } from "./AppBlock";
 
-/** An entry of the pipeline. BlockPipeline adds what the scheduler needs besides. */
+/** An entry of the pipeline. schedulerSetup.ts adds what the scheduler needs besides. */
 export interface HandlerConfig {
     /**
      * The block id: the key of the stored last runs, cooldowns and focus and of

@@ -24,9 +24,9 @@
 //
 // Direct access to localStorage or sessionStorage is reserved for this folder,
 // the log ring (core/log/logStore.ts, which this file clears when the storage
-// is full), the ForbiddenBackoff path (it must not import HHStoredVars, which
-// would pull it into an import cycle where a binding can still be
-// uninitialised at load), and game-side state that the script does not own
+// is full), the backoff after a "Forbidden" (core/scheduler/forbiddenBackoff.ts
+// takes the storage as a parameter; the start reads it on a page without the
+// game), and game-side state that the script does not own
 // (e.g. localStorage.sort_by, set by the game's harem UI). Anything else is a
 // bypass that defeats the registry, the spending switch and the quota retry.
 import { safeJsonParse } from "../json";

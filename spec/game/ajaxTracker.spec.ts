@@ -16,7 +16,7 @@ import {
     recordForbidden,
     FORBIDDEN_COUNT_KEY,
     FORBIDDEN_LAST_AT_KEY,
-} from "../../src/Service/ForbiddenBackoff";
+} from "../../src/core/scheduler/forbiddenBackoff";
 
 // `global` is provided by Jest (jsdom env) but the project's lint config
 // does not declare it, so keep this ambient declaration alongside the

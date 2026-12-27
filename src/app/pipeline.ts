@@ -46,7 +46,7 @@ function isOnQuestPage({ currentPage }: AutoLoopContext): boolean {
 
 /**
  * The position is the default order; the player can change it in the Block
- * Order popup, within the constraints of BlockPipeline. When no block holds the
+ * Order popup, within the constraints of schedulerSetup.ts. When no block holds the
  * slot or the focus, the scheduler runs the first one that is ready, one per
  * tick.
  *

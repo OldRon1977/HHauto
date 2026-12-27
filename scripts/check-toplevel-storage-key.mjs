@@ -45,14 +45,6 @@ const ALLOWLIST = new Set([
   // + "..."` here runs after HHStoredVarPrefixKey is declared in the same
   // module, so there is no TDZ risk within this file.
   "src/config/HHStoredVars.ts",
-  // FORBIDDEN_COUNT_KEY / FORBIDDEN_LAST_AT_KEY are top level here. This was
-  // the original TDZ crash source (issue #1598), fixed in v7.35.48 by the
-  // setter pattern: AjaxTracker no longer statically imports ForbiddenBackoff,
-  // so this module is only reached via StartService -- late in boot, after
-  // config/HHStoredVars has initialized. Accepted weakness (lesson
-  // zirkulaerer-import-tdz-crash, rule 4). Do NOT re-add a static
-  // AjaxTracker -> ForbiddenBackoff import or the TDZ returns here unguarded.
-  "src/Service/ForbiddenBackoff.ts",
 ]);
 
 function listTsFiles(dir) {

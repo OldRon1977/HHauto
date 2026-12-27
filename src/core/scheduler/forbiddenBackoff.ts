@@ -1,4 +1,4 @@
-// ForbiddenBackoff.ts
+// forbiddenBackoff.ts
 //
 // Persistent Forbidden counter and exponential backoff calculator
 // for issue #1598. Two layers:
@@ -9,15 +9,20 @@
 //    counter and pick a delay before reloading.
 //
 // 2. recordForbidden(): the side-effecting "I just saw a 403"
-//    notifier. Called by AjaxTracker when a /ajax.php XHR ends with
-//    HTTP 403. It bumps the streak counter in sessionStorage so the
-//    next StartService reload picks a longer delay. It does NOT
+//    notifier. Called by game/ajaxTracker when a /ajax.php XHR ends
+//    with HTTP 403. It bumps the streak counter in sessionStorage so
+//    the next StartService reload picks a longer delay. It does NOT
 //    schedule a reload itself -- the actual reload still happens in
 //    StartService when the next page renders the "Forbidden" body.
+//
+// The two values are declared so that the debug export carries them: it walks
+// the registry, not the storage. They are read and written directly all the
+// same, because recordForbidden takes the storage as a parameter.
 
-import { nowMs } from "../core/clock";
-import { logHHAuto } from "../core/log/log";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
+import { nowMs } from "../clock";
+import { logHHAuto } from "../log/log";
+import { defineState } from "../state/defineState";
+import { numberType } from "../state/stateTypes";
 
 export const FORBIDDEN_BASE_SECONDS = 60;
 export const FORBIDDEN_CAP_SECONDS = 30 * 60;
@@ -25,11 +30,21 @@ export const FORBIDDEN_MIN_DELAY_SECONDS = 30;
 export const FORBIDDEN_JITTER_RANGE = 0.4; // +/- 20%
 
 // Storage keys for the persistent counter. Shared between
-// AjaxTracker.recordForbidden() (writer on XHR-403) and StartService
-// (reader on Forbidden-page reload). Same prefix as the rest of the
-// script's sessionStorage so the dump-tool sees them.
-export const FORBIDDEN_COUNT_KEY = HHStoredVarPrefixKey + 'Temp_forbiddenCount';
-export const FORBIDDEN_LAST_AT_KEY = HHStoredVarPrefixKey + 'Temp_forbiddenLastAt';
+// recordForbidden() (writer on XHR-403) and StartService (reader on
+// Forbidden-page reload).
+export const FORBIDDEN_COUNT_KEY = defineState({
+    key: "Temp_forbiddenCount",
+    kind: "session",
+    type: numberType,
+}).key;
+// localStorage on purpose: the streak itself is per session, but "when did this
+// last happen" is the part worth having after a tab restart. nextStreakCount
+// restarts at 1 whenever the count is missing, which it always is then.
+export const FORBIDDEN_LAST_AT_KEY = defineState({
+    key: "Temp_forbiddenLastAt",
+    kind: "persistent",
+    type: numberType,
+}).key;
 
 /**
  * Compute the next reload delay in seconds for a given consecutive

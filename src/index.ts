@@ -12,7 +12,7 @@
 import { registerEventKinds } from "./app/eventKinds";
 import { hardened_start, setDefaults, showUnknownGamePopup } from "./Service/StartService";
 import { autoLoop, setBlockTick } from "./Service/AutoLoop";
-import { getBlockScheduler, buildRegistryAndOrder } from "./Service/BlockPipeline";
+import { getBlockScheduler, buildRegistryAndOrder } from "./app/schedulerSetup";
 import { setPipelineRegistryProvider } from "./Service/PipelineOrderService";
 import { setOnMissingHero } from "./game/HeroHelper";
 import { kickAutoLoop, setAutoLoopKick } from "./core/scheduler/autoLoopKick";
@@ -41,11 +41,11 @@ setSetDefaultsRef(setDefaults);
 setOnUnknownHost(showUnknownGamePopup);
 
 // Inject the block-scheduler tick into AutoLoop from the boot path (instead of
-// a static AutoLoop->BlockPipeline import) to avoid an import cycle, in which
+// a static AutoLoop->schedulerSetup import) to avoid an import cycle, in which
 // a cycle can hand a module an uninitialised binding at load.
 setBlockTick((ctx) => getBlockScheduler().tick(ctx));
 // Wire the Block-Order popup's registry provider (avoids a static
-// PipelineOrderService->BlockPipeline import cycle).
+// PipelineOrderService->schedulerSetup import cycle).
 setPipelineRegistryProvider(buildRegistryAndOrder);
 
 // Inject the SCC-bound helpers the menu modules need. The menu/* files read

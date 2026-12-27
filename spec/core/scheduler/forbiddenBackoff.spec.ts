@@ -9,7 +9,7 @@ import {
     FORBIDDEN_COUNT_KEY,
     FORBIDDEN_LAST_AT_KEY,
     recordForbidden,
-} from "../../src/Service/ForbiddenBackoff";
+} from "../../../src/core/scheduler/forbiddenBackoff";
 
 describe("nextForbiddenDelaySeconds", () => {
     // Pin random() so the jitter is deterministic per case.

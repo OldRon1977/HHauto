@@ -22,6 +22,7 @@
 //
 // Used by: src/index.ts (entry point)
 import { nowMs } from "../core/clock";
+import { lastRunVersion } from "../core/lastRunVersion";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { safeReload } from "../game/PageNavigationService";
 import { ads } from "../features/ads/feature";
@@ -77,13 +78,13 @@ import {
     recordForbidden,
     FORBIDDEN_COUNT_KEY,
     FORBIDDEN_LAST_AT_KEY,
-} from './ForbiddenBackoff';
+} from '../core/scheduler/forbiddenBackoff';
 import {
     HERO_GIVEUP_MAX_RELOADS,
     nextHeroGiveupReloadCount,
     sanitizeHeroGiveupReloadCount,
     shouldReloadAfterHeroGiveup,
-} from './HeroBootRecovery';
+} from '../core/scheduler/heroBootRecovery';
 import { migratedLabyPath } from "../features/labyrinth/plannedPath";
 
 var started=false;
@@ -101,7 +102,7 @@ function heroGiveupReloadKey(): string {
 
 // Persistent Forbidden backoff (issue #1598).
 //
-// The reload-delay formula lives in ForbiddenBackoff.ts so it can be
+// The reload-delay formula lives in forbiddenBackoff.ts so it can be
 // unit-tested in isolation. The counter itself lives in sessionStorage
 // so it survives location.reload() but resets when the user closes the
 // tab. On a successful start() (Hero object available), the counter is
@@ -128,10 +129,12 @@ const NORMAL_START_DELAY_MS = 1000;
 class StartService {
     static checkVersion()
     {
-        const previousScriptVersion = getStoredValue(HHStoredVarPrefixKey + TK.scriptversion);
+        // By key: on a first start nothing is stored yet, and the log line
+        // says "undefined" instead of the default.
+        const previousScriptVersion = getStoredValue(lastRunVersion.key);
         if (previousScriptVersion != GM.info.script.version) {
             logHHAuto(`New script version detected from ${previousScriptVersion} to ${GM.info.script.version}`);
-            setStoredValue(HHStoredVarPrefixKey + TK.scriptversion, GM.info.script.version);
+            lastRunVersion.write(GM.info.script.version);
 
             // +Raid Stars migration handled below (outside version check)
 
@@ -162,13 +165,13 @@ class StartService {
             // Settings and only resets Temp vars.
             //
             // Runs AFTER the per-version migrations above so it cannot clobber
-            // a migration mid-flight. scriptversion is itself a Temp var, so
+            // a migration mid-flight. lastRunVersion is itself a Temp var, so
             // the wipe resets it to its "0" default; we MUST re-write it after
             // the wipe, otherwise the next page load would see "0" != current
             // version, detect a "new version" again and re-wipe on every load
             // (exactly the update loop this feature is meant to prevent).
             debugDeleteTempVars();
-            setStoredValue(HHStoredVarPrefixKey + TK.scriptversion, GM.info.script.version);
+            lastRunVersion.write(GM.info.script.version);
         }
     }
 }

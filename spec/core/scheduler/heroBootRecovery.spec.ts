@@ -3,9 +3,9 @@ import {
     sanitizeHeroGiveupReloadCount,
     shouldReloadAfterHeroGiveup,
     nextHeroGiveupReloadCount,
-} from "../../src/Service/HeroBootRecovery";
+} from "../../../src/core/scheduler/heroBootRecovery";
 
-describe("HeroBootRecovery", () => {
+describe("heroBootRecovery", () => {
     describe("sanitizeHeroGiveupReloadCount", () => {
         it("passes through non-negative integers", () => {
             expect(sanitizeHeroGiveupReloadCount(0)).toBe(0);

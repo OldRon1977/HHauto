@@ -1,6 +1,6 @@
-// BlockPipeline.ts -- wires the block scheduler into the running script.
+// schedulerSetup.ts -- wires the block scheduler into the running script.
 //
-// Adapts the HandlerConfig entries of app/pipeline.ts into Blocks, builds the
+// Adapts the HandlerConfig entries of pipeline.ts into Blocks, builds the
 // default order from their array order, and exposes the BlockScheduler singleton
 // with its side-effecting ports. Handler internals (precondition + step fn) are
 // used unchanged, so lastActionPerformed continuation keeps working.
@@ -9,10 +9,9 @@
 import { nowMs } from "../core/clock";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
-import { getStoredValue } from "../core/storage/storage";
-import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
-import { SK, TK } from "../config/StorageKeys";
+import { lastRunVersion } from "../core/lastRunVersion";
 import { logHHAuto } from "../core/log/log";
+import { autoLoopEnabled, masterEnabled } from "../core/scheduler/autoLoopSwitch";
 import { BlockScheduler, SchedulerPorts } from "../core/scheduler/BlockScheduler";
 import {
   activeBlockRun, autoDisabledBlocks, blockCooldownUntil, blockFailureCounts, blockFocus, blockLastRunAt,
@@ -22,8 +21,8 @@ import { Block, BlockOrder, BlockRegistry, BlockStepResult, OrderConstraint } fr
 import { gotoPage } from "../game/PageNavigationService";
 import { resolveOrder } from "../core/scheduler/orderResolver";
 import { logEvent, pipelineLogContext, PipeFields } from "../core/scheduler/pipeLogger";
-import { pipeline } from "../app/pipeline";
-import type { HandlerConfig } from "../app/pipelineBlock";
+import { pipeline } from "./pipeline";
+import type { HandlerConfig } from "./pipelineBlock";
 
 /**
  * Slot-hold decision after a handler step
@@ -117,8 +116,7 @@ function toBlock(c: HandlerConfig): Block {
       // handler holds the run until it goes idle.
       fn: async (ctx: Parameters<typeof s.fn>[0]) => {
         const result = await s.fn(ctx);
-        const autoLoopOff = getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== "true";
-        return applySlotHold(result, ctx.busy, autoLoopOff);
+        return applySlotHold(result, ctx.busy, !autoLoopEnabled.read());
       },
     })),
     userMovable: !INFRA_BLOCKS.has(c.name),   // infra pinned, rest reorderable
@@ -144,10 +142,10 @@ export function buildRegistryAndOrder(): { registry: BlockRegistry; defaultOrder
 const blockPorts: SchedulerPorts = {
   now: () => nowMs(),
   getCurrentPage: () => getPage(),
-  isMasterOff: () => getStoredValue(HHStoredVarPrefixKey + SK.master) !== "true",
-  isAutoLoopOff: () => getStoredValue(HHStoredVarPrefixKey + TK.autoLoop) !== "true",
+  isMasterOff: () => !masterEnabled.read(),
+  isAutoLoopOff: () => !autoLoopEnabled.read(),
   routeHome: () => { gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome")); },
-  scriptVersion: () => String(getStoredValue(HHStoredVarPrefixKey + TK.scriptversion) ?? ""),
+  scriptVersion: () => lastRunVersion.read(),
   loadRun: () => activeBlockRun.read() ?? null,
   saveRun: (run) => activeBlockRun.write(run),
   clearRun: () => activeBlockRun.clear(),
@@ -187,7 +185,7 @@ function buildScheduler(): BlockScheduler {
 
 // Lazy singleton: built on the first tick from the boot path, not at module
 // eval, so reading the `pipeline` array cannot hit a TDZ when the cyclic module
-// graph evaluates BlockPipeline before app/pipeline.
+// graph evaluates this file before pipeline.ts.
 let _scheduler: BlockScheduler | null = null;
 export function getBlockScheduler(): BlockScheduler {
   if (!_scheduler) _scheduler = buildScheduler();

@@ -52,7 +52,7 @@ export type OrderConstraint =
 
 /**
  * Static definition of a user-visible script function (League, Quest, Salary,
- * ...), built from a HandlerConfig by BlockPipeline.toBlock. Carries only its
+ * ...), built from a HandlerConfig by toBlock in app/schedulerSetup. Carries only its
  * steps and declared metadata; it never hard-codes a global order assumption.
  */
 export interface Block {
