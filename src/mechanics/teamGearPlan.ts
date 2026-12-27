@@ -40,7 +40,7 @@
 // mythic look 5 points better than a real L10 one. Every other rarity counts
 // as it is: nothing in the script levels it.
 //
-// Used by: features/gear (the two buttons), Service/TeamGearTieBreakService.ts
+// Used by: features/gear (the two buttons), features/team/gearTieBreak.ts
 
 import { GIRL_GEAR_MAX_LEVEL } from '../game/gearUpgradePage';
 import { GIRL_GEAR_SLOTS } from '../game/girlArmor';

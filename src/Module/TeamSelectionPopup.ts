@@ -21,11 +21,11 @@
 //
 // All rubrics start from the same kind of candidates: the builder's picks,
 // one round of single swaps around the stat-sum pick, and the strongest team
-// of every element mix (TeamSelectionService), each with the builder's leader
+// of every element mix (features/team/teamSwaps.ts), each with the builder's leader
 // -- the Mythic with the Tier-5 Shield -- in position 1. A swap search then
 // goes on from the strongest candidate and from the hexagons until no single
 // swap helps; in position 1 it tries only girls of the leader's rarity and
-// Tier-5 skill (TeamSelectionService.improveBySwaps).
+// Tier-5 skill (improveBySwaps in features/team/teamSwaps.ts).
 //
 // Every girl is scored without the gear and the skills she holds today, as
 // Unequip & Unskill would leave her (features/team/baseStats.ts, calculated -- nothing
@@ -36,7 +36,7 @@
 // the game's caracs instead, the team that holds the gear and the skills
 // wins every calculation again -- measured, it returned the equipped team.
 //
-// The team stats come from the team model (TeamSelectionService): fitted
+// The team stats come from the team model (features/team/teamModel.ts): fitted
 // once per page on teams the game calculates (team_calculate_caracs), then
 // evaluated for every candidate without a further request.
 //
@@ -56,7 +56,7 @@
 //
 // Where the stats-and-blessings rubrics find several teams of exactly the same
 // score -- girls the team model cannot tell apart -- they take the one Best
-// gear can give the most resonance (TeamGearTieBreakService). The league
+// gear can give the most resonance (features/team/gearTieBreak.ts). The league
 // rubrics do not: their fight simulation reads the girls' skills, which the
 // tie check does not compare. Hexagons of the same score are one of those
 // teams and the start: a swap is proposed only for more resonance than they
@@ -66,7 +66,7 @@
 // "Why not ...?" answers the question players ask of every proposal: under a
 // result, a girl's name puts her on each position of the proposed team and
 // shows the change in effective power, split into stats, elements and Tier 3
-// (TeamSelectionService.breakdown); the league rubrics add the change in
+// (calculatePowerBreakdown); the league rubrics add the change in
 // expected points. The hexagons, when they hold another team, get the same
 // split against the proposal, and every proposed girl they do not hold
 // shows the hexagon girl she replaces and what she brings over her. The split works on the effective power in every
@@ -75,10 +75,10 @@
 // The actions that live in TeamModule are handed in, so this file does not
 // import TeamModule (which opens it).
 //
-// Depends on: TeamSelectionService.ts, game/teamCaracs.ts,
+// Depends on: game/teamCaracs.ts,
 //   features/team (baseStats.ts, blessingForecast.ts, blessings.ts, definitions.ts, effectivePower.ts,
-//   girlRating.ts, skillModel.ts, teamCandidates.ts, traits.ts), leagueOpponents.ts,
-//   TeamGearTieBreakService.ts, autoLoopHold.ts, WorkPause.ts
+//   gearTieBreak.ts, girlRating.ts, leagueScore.ts, skillModel.ts, teamCandidates.ts, teamModel.ts,
+//   teamSwaps.ts, traits.ts), leagueOpponents.ts, autoLoopHold.ts, WorkPause.ts
 // Used by: TeamModule.ts
 
 import { getHHVars } from '../game/gameVars';
@@ -91,15 +91,20 @@ import { traitLine } from '../features/team/traits';
 import type { BlessingsResponse } from '../game/girlBlessings';
 import { Definition, gearPieces, girlsNeedingDefinition, tierPoints, withoutGearAndSkills } from '../features/team/baseStats';
 import { loadDefinitions } from '../features/team/definitions';
-import { filterEligible, leaderPriority, sumCaracs } from '../features/team/girlRating';
+import { filterEligible, leaderPriority, SAME_SCORE, sumCaracs, sumTeamCaracs } from '../features/team/girlRating';
 import { currentPoints, fightSkillTiers, prepareSummary, SkillHorizon, targetPoints, tier3Bonus, withTier2 } from '../features/team/skillModel';
 import type { GirlData } from '../features/team/teamGirl';
 import { OpponentSnapshot, readOpponentSnapshot } from '../mechanics/leagueOpponents';
 import { buildTeamCandidates } from '../features/team/teamCandidates';
-import { computeEffectivePower } from '../features/team/effectivePower';
+import { computeEffectivePower, countTeamElements } from '../features/team/effectivePower';
 import { readBattleType, readHaremSynergies, requestTeamCaracs, TeamCaracs } from '../game/teamCaracs';
-import { CalibrationSample, PowerBreakdown, SAME_SCORE, TeamInputs, TeamSelectionService, TeamStatModel } from '../Service/TeamSelectionService';
-import { GearWearerRaw, TeamGearTieBreakService, TieBreakResult } from '../Service/TeamGearTieBreakService';
+import {
+    CalibrationSample, calculateModelCaracs, calculateModelError, calculatePowerBreakdown, calibrationTeams,
+    fitTeamModel, PowerBreakdown, TeamInputs, teamKey, TeamStatModel,
+} from '../features/team/teamModel';
+import { buildElementMixes, buildSwapNeighbours, improveBySwaps, pairReplacements } from '../features/team/teamSwaps';
+import { buildHeroFighter, scoreAgainstOpponents } from '../features/team/leagueScore';
+import { countGearMatches, GearWearerRaw, inventoryAfterUnequipAll, swapForGearMatches, TieBreakResult } from '../features/team/gearTieBreak';
 import type { GirlGearItem } from '../game/girlArmor';
 import { kickAutoLoop } from '../core/scheduler/autoLoopKick';
 import { holdAutoLoop, releaseAutoLoopHold } from '../core/scheduler/autoLoopHold';
@@ -347,7 +352,7 @@ export class TeamSelectionPopup {
         if (!a) return false;
         const hex = a.getHexagonIds();
         const saved = a.getSavedIds();
-        return hex.length > 0 && TeamSelectionService.teamKey(hex) === TeamSelectionService.teamKey(saved);
+        return hex.length > 0 && teamKey(hex) === teamKey(saved);
     }
 
     private static refreshStatus(): void {
@@ -382,7 +387,7 @@ export class TeamSelectionPopup {
 
     /**
      * Fit the team model once per page: the game calculates a few teams of
-     * girls without gear (TeamSelectionService.calibrationTeams), and without
+     * girls without gear (calibrationTeams), and without
      * Tier 3 where the harem allows -- the Tier-3 model is itself off by up to
      * 0.7 %, and measured live it took the fit from 0.06 % to 1.6 %.
      *
@@ -413,7 +418,7 @@ export class TeamSelectionPopup {
         const noTier3 = noGear.filter(g => tierPoints(g, 3) === 0);
         const raw = noTier3.length >= 7 ? noTier3 : noGear;
         const girls = raw.map(g => a.mapGirl(g));
-        const teams = TeamSelectionService.calibrationTeams(girls);
+        const teams = calibrationTeams(girls);
         if (teams.length < 3) return null;
         const battleType = readBattleType();
         const harem = readHaremSynergies();
@@ -432,16 +437,16 @@ export class TeamSelectionPopup {
             }
             const members = TeamSelectionPopup.girlsById(girls, team);
             samples.push({
-                sum: TeamSelectionService.caracSum(members),
-                counts: TeamSelectionService.countElements(members),
+                sum: sumTeamCaracs(members),
+                counts: countTeamElements(members),
                 tier3: tier3Bonus(members, g => currentPoints(g, 3)),
                 caracs: result.caracs,
             });
             await new Promise(r => setTimeout(r, MEASURE_DELAY_MS));
         }
-        const model = TeamSelectionService.fitTeamModel(samples, harem);
+        const model = fitTeamModel(samples, harem);
         if (!model) return null;
-        const error = TeamSelectionService.modelError(model, samples, harem);
+        const error = calculateModelError(model, samples, harem);
         logHHAuto(`Team selection: team model from ${samples.length} teams, largest miss ${(error * 100).toFixed(2)} %`);
         return { model, error };
     }
@@ -470,12 +475,12 @@ export class TeamSelectionPopup {
         const pool = filterEligible(girls);
         const all = [
             ...built,
-            ...TeamSelectionService.buildSwapNeighbours(base, pool),
-            ...TeamSelectionService.buildElementMixes(base[0], pool),
+            ...buildSwapNeighbours(base, pool),
+            ...buildElementMixes(base[0], pool),
         ];
         const seen = new Set<string>();
         return all.filter(t => {
-            const key = TeamSelectionService.teamKey(t);
+            const key = teamKey(t);
             if (t.length === 0 || seen.has(key)) return false;
             seen.add(key);
             return true;
@@ -495,7 +500,7 @@ export class TeamSelectionPopup {
         }
         const starts = [top, hexagons.length === 7 && hexagons.every(id => inPool.has(id)) ? hexagons : null]
             .filter((t): t is number[] => !!t);
-        const seen = new Set(teams.map(t => TeamSelectionService.teamKey(t)));
+        const seen = new Set(teams.map(t => teamKey(t)));
         const ids = pool.map(g => g.id_girl);
         for (const start of starts) {
             const head = pool.find(g => g.id_girl === start[0]);
@@ -503,8 +508,8 @@ export class TeamSelectionPopup {
             const tier5 = leaderPriority(head.element);
             const leaders = pool.filter(g => g.rarity === head.rarity && leaderPriority(g.element) === tier5)
                 .map(g => g.id_girl);
-            const found = await TeamSelectionService.improveBySwaps(start, ids, leaders, effective);
-            const key = TeamSelectionService.teamKey(found.ids);
+            const found = await improveBySwaps(start, ids, leaders, effective);
+            const key = teamKey(found.ids);
             logHHAuto(`Team selection ${r.id}: swap search from ${start === top ? 'the strongest candidate' : 'the hexagons'}, `
                 + `${found.rounds} rounds, ${found.ids.join(',')} effective ${found.score}`);
             if (!seen.has(key)) { seen.add(key); teams.push(found.ids); }
@@ -641,9 +646,9 @@ export class TeamSelectionPopup {
             // candidates are added, so the possibly-best team is never below it.
             const now = await TeamSelectionPopup.pool({ ...r, possible: false }, r.id);
             if (typeof now !== 'string') {
-                const seen = new Set(teams.map(t => TeamSelectionService.teamKey(t)));
+                const seen = new Set(teams.map(t => teamKey(t)));
                 for (const t of TeamSelectionPopup.candidates(now.evaluated)) {
-                    const key = TeamSelectionService.teamKey(t);
+                    const key = teamKey(t);
                     if (!seen.has(key)) { seen.add(key); teams.push(t); }
                 }
             }
@@ -662,14 +667,14 @@ export class TeamSelectionPopup {
             const evaluated = pick(evaluatedById, ids);
             const base = pick(baseById, ids);
             const tier3 = tier3Bonus(base, g => targetPoints(g, 3, horizon));
-            return TeamSelectionService.modelCaracs(model, TeamSelectionService.caracSum(evaluated), TeamSelectionService.countElements(evaluated), tier3, harem);
+            return calculateModelCaracs(model, sumTeamCaracs(evaluated), countTeamElements(evaluated), tier3, harem);
         };
         const inputsOf = (ids: number[]): TeamInputs => {
             const evaluated = pick(evaluatedById, ids);
             const base = pick(baseById, ids);
             return {
-                sum: TeamSelectionService.caracSum(evaluated),
-                counts: TeamSelectionService.countElements(evaluated),
+                sum: sumTeamCaracs(evaluated),
+                counts: countTeamElements(evaluated),
                 tier3: tier3Bonus(base, g => targetPoints(g, 3, horizon)),
             };
         };
@@ -677,15 +682,15 @@ export class TeamSelectionPopup {
             const caracs = statsOf(ids);
             const teamGirls = TeamSelectionPopup.girlsById(pool.evaluated, ids);
             if (r.scoring === 'effective') {
-                return { ids, caracs, score: computeEffectivePower(caracs, TeamSelectionService.countElements(teamGirls), harem), detail: '' };
+                return { ids, caracs, score: computeEffectivePower(caracs, countTeamElements(teamGirls), harem), detail: '' };
             }
             const baseGirls = TeamSelectionPopup.girlsById(pool.base, ids);
             const tiers = fightSkillTiers(baseGirls, horizon);
             const fighters = teamGirls.map((g, i) => ({ ...g, skill_tiers_info: tiers[i] }));
-            const s = await TeamSelectionService.scoreAgainstOpponentsSliced(TeamSelectionService.buildHeroFighter(caracs, fighters, harem), snap!.opponents);
+            const s = await scoreAgainstOpponents(buildHeroFighter(caracs, fighters, harem), snap!.opponents);
             return { ids, caracs, score: s.points, detail: `${(s.winChance * 100).toFixed(1)} %` };
         };
-        // The swap search (TeamSelectionService.improveBySwaps) adds the team
+        // The swap search (improveBySwaps) adds the team
         // it ends on, from the strongest candidate and from the hexagons. It
         // runs on the effective power in every rubric -- the fight simulation
         // is too slow for thousands of swaps --, and the league rubrics then
@@ -694,7 +699,7 @@ export class TeamSelectionPopup {
         // still holds.
         await TeamSelectionPopup.addSwapSearch(r, teams, current, pool.evaluated, ids => {
             const caracs = statsOf(ids);
-            return computeEffectivePower(caracs, TeamSelectionService.countElements(pick(evaluatedById, ids)), harem);
+            return computeEffectivePower(caracs, countTeamElements(pick(evaluatedById, ids)), harem);
         });
 
         // Every candidate is scored, and in the league rubrics every candidate
@@ -741,7 +746,7 @@ export class TeamSelectionPopup {
             }
         }
         TeamSelectionPopup.results[r.id] = best!;
-        const breakdown = (from: TeamInputs, to: TeamInputs) => TeamSelectionService.breakdown(model, harem, from, to);
+        const breakdown = (from: TeamInputs, to: TeamInputs) => calculatePowerBreakdown(model, harem, from, to);
         const eligible = filterEligible(pool.evaluated);
         const head = pool.evaluated.find(g => g.id_girl === best!.ids[0]);
         const tier5 = head ? leaderPriority(head.element) : null;
@@ -759,7 +764,7 @@ export class TeamSelectionPopup {
         // player with a hand-built team asks first.
         let hexLine = '';
         let reasons = new Map<number, string>();
-        if (current.length === 7 && TeamSelectionService.teamKey(current) !== TeamSelectionService.teamKey(best!.ids)) {
+        if (current.length === 7 && teamKey(current) !== teamKey(best!.ids)) {
             const b = breakdown(inputsOf(best!.ids), inputsOf(current));
             hexLine = `<div class="tsSub">${TeamSelectionPopup.breakdownText('teamSelHexBreakdown', b)}</div>`;
             reasons = TeamSelectionPopup.replacementReasons(best!.ids, current, pool.evaluated, inputsOf, breakdown);
@@ -785,13 +790,13 @@ export class TeamSelectionPopup {
         }
         const raw = TeamSelectionPopup.rawGirls() as unknown as GearWearerRaw[];
         const wearers = new Map(raw.map(g => [Number(g.id_girl), g] as [number, GearWearerRaw]));
-        const inventory = TeamGearTieBreakService.unequippedInventory(TeamSelectionPopup.inventory, raw);
+        const inventory = inventoryAfterUnequipAll(TeamSelectionPopup.inventory, raw);
         // Every rubric measures with Best gear on today's item levels: what
         // pressing Best gear gives. With 'possible' for the possibly-best
         // rubrics the two rubrics of a week proposed opposite swaps on the
         // same position.
-        return TeamGearTieBreakService.improve(ids, pool, horizon,
-            team => TeamGearTieBreakService.tally(team, wearers, inventory, 'best'));
+        return swapForGearMatches(ids, pool, horizon,
+            team => countGearMatches(team, wearers, inventory, 'best'));
     }
 
     private static describeTie(tie: TieBreakResult, girls: GirlData[]): string {
@@ -828,7 +833,7 @@ export class TeamSelectionPopup {
         // The tie-break line names swaps against the calculation's own pick.
         // When the hexagons already hold the proposed girls, those swaps are
         // done, and the line would ask for them again.
-        const otherGirls = TeamSelectionService.teamKey(res.ids) !== TeamSelectionService.teamKey([...hex]);
+        const otherGirls = teamKey(res.ids) !== teamKey([...hex]);
         if (!otherGirls) tieLine = '';
         let delta = '';
         if (current && current.score > 0) {
@@ -872,7 +877,7 @@ export class TeamSelectionPopup {
      * the hexagons: a girl who pays off only together with the other new
      * ones read negative as a single swap from the hexagons. The new girls
      * are paired with the girls they push out so that the gains are largest
-     * together (TeamSelectionService.pairReplacements). A girl of the same
+     * together (pairReplacements). A girl of the same
      * strength says so -- she is the gear tie-break's.
      */
     private static replacementReasons(proposal: number[], hexagons: number[], girls: GirlData[],
@@ -881,7 +886,7 @@ export class TeamSelectionPopup {
         const proposed = inputsOf(proposal);
         const gainOf = (inId: number, outId: number) => breakdown(inputsOf(proposal.map(id => (id === inId ? outId : id))), proposed);
         const nameOf = (id: number) => girls.find(g => g.id_girl === id)?.name ?? String(id);
-        for (const p of TeamSelectionService.pairReplacements(proposal, hexagons, gainOf)) {
+        for (const p of pairReplacements(proposal, hexagons, gainOf)) {
             const girl = nameOf(p.outId);
             out.set(p.inId, Math.abs(p.gain.total) <= SAME_SCORE
                 ? getTextForUI('teamSelReplacesEqual', 'elementText').replace('{girl}', girl)
@@ -930,7 +935,7 @@ export class TeamSelectionPopup {
 
     /**
      * The asked girl on every position of the rubric's team: the change in
-     * effective power and its causes (TeamSelectionService.breakdown), and in
+     * effective power and its causes (calculatePowerBreakdown), and in
      * the league rubrics the change in expected points as well.
      */
     private static async explainWhyNot(r: Rubric): Promise<void> {

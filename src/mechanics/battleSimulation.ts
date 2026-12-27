@@ -4,7 +4,7 @@
 // the fight can take. What the model is based on and what was measured
 // against real fights: docs/reference/bdsm-battle-simulator.md.
 //
-// Used by: seasonArena.ts, features/league, Service/TeamSelectionService.ts
+// Used by: seasonArena.ts, features/league, features/team/leagueScore.ts
 
 import { logHHAuto } from '../core/log/log';
 import { BDSMPlayer } from "./BDSMPlayer";

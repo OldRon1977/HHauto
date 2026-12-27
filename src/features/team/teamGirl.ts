@@ -2,8 +2,8 @@
 //
 // Depends on: game/types/FighterTypes.ts (ElementType)
 // Used by: girlRating.ts, skillModel.ts, teamCandidates.ts,
-//   TeamSelectionService.ts, TeamGearTieBreakService.ts, TeamSelectionPopup.ts,
-//   TeamModule.ts
+//   teamModel.ts, teamSwaps.ts, leagueScore.ts, gearTieBreak.ts,
+//   effectivePower.ts, TeamSelectionPopup.ts, TeamModule.ts
 
 import type { ElementType } from "../../game/types/FighterTypes";
 

@@ -19,6 +19,10 @@ teams built from them. The popup that ranks them is in
 | `definitions.ts` | the definitions from storage and from the harem list |
 | `teamCandidates.ts` | the candidate teams, the strongest pick first |
 | `effectivePower.ts` | element synergies and the effective power that ranks the teams |
+| `teamModel.ts` | the team stat model fitted on teams the game calculates, and the split of a difference by cause |
+| `teamSwaps.ts` | element mixes, single swaps, the swap search and the pairing of replaced girls |
+| `leagueScore.ts` | the score of a team against the open league opponents |
+| `gearTieBreak.ts` | among equally scored teams, the one Best gear gives the most resonance |
 | `act.ts` | asking the game for the blessings |
 | `feature.ts` | the manifest |
 

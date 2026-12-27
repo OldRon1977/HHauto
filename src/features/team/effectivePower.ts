@@ -40,6 +40,7 @@
 
 import type { TeamCaracs } from '../../game/teamCaracs';
 import type { ElementType } from '../../game/types/FighterTypes';
+import type { GirlData } from './teamGirl';
 
 /** Team-side synergy bonus per girl of that element (game payload). */
 const SYNERGY_PER_GIRL: Record<ElementType, number> = {
@@ -81,6 +82,11 @@ export function countElements(elements: ElementType[]): ElementCounts {
     const counts: ElementCounts = {};
     for (const e of elements) counts[e] = (counts[e] || 0) + 1;
     return counts;
+}
+
+/** Element histogram of the girls. */
+export function countTeamElements(girls: GirlData[]): ElementCounts {
+    return countElements(girls.map(g => g.element));
 }
 
 /**

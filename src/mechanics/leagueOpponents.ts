@@ -13,7 +13,7 @@
 //
 // Declares the stored snapshot.
 // Used by: AutoLoopPageHandlers.ts (writes it), TeamSelectionPopup.ts (reads
-// it), TeamSelectionService.ts (weighs the opponents)
+// it), features/team/leagueScore.ts (weighs the opponents)
 import { nowMs } from "../core/clock";
 import { defineState } from "../core/state/defineState";
 import { isRecord, jsonType, nullableType } from "../core/state/stateTypes";

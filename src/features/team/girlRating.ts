@@ -1,7 +1,7 @@
 // girlRating.ts -- Pure scoring helpers for the team builder.
 //
 // Public surface:
-//   - Scoring:  sumCaracs
+//   - Scoring:  sumCaracs, sumTeamCaracs, SAME_SCORE
 //   - Filters:  filterEligible (Mythic + Legendary 5*)
 //   - Tier-3 :  tier3Category, traitValue, tier3Trait
 //   - Tier-5 :  leaderPriority
@@ -11,11 +11,23 @@
 // leader priority, element coefficients -- are written out in the CHANGELOG.
 //
 // Depends on: teamGirl.ts (types)
-// Used by: skillModel.ts, teamCandidates.ts, TeamSelectionService.ts,
-//   TeamGearTieBreakService.ts, TeamSelectionPopup.ts
+// Used by: skillModel.ts, teamCandidates.ts, teamModel.ts, teamSwaps.ts,
+//   gearTieBreak.ts, TeamSelectionPopup.ts
 
 import type { ElementType } from "../../game/types/FighterTypes";
 import type { GirlData, TraitCategory } from "./teamGirl";
+
+/**
+ * Relative difference below which two scores -- or two girls' stat sums --
+ * count as equal. Reading a girl's stats back from her caracs leaves float
+ * noise: measured on a live account, two girls the game shows with the same
+ * stats (24,828) differed by 0.006 (2.4e-7), and their teams by 5.4e-8 in
+ * effective power. One stat point is about 4e-5 of a girl's sum and 5e-6 of
+ * a team's, so a real difference stays above this bound. With the former
+ * 1e-9 the noise counted as better: the popup proposed one of the two girls
+ * over the other, and the gear tie-break did not see them as equal.
+ */
+export const SAME_SCORE = 1e-6;
 
 // Tier-5 mapping. The priority controls the leader pick (Shield > Stun > Execute > Reflect).
 const ELEMENT_TO_LEADER_PRIORITY: Record<ElementType, number> = {
@@ -69,6 +81,11 @@ export function sumCaracs(girl: GirlData): number {
     return (Number(src.carac1) || 0)
          + (Number(src.carac2) || 0)
          + (Number(src.carac3) || 0);
+}
+
+/** Sum of carac1..3 over the girls. */
+export function sumTeamCaracs(girls: GirlData[]): number {
+    return girls.reduce((sum, g) => sum + sumCaracs(g), 0);
 }
 
 /**
