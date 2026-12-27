@@ -231,7 +231,7 @@ export function readLogText(): string {
  * including the ones in the issue threads -- keep working unchanged.
  * The milliseconds have three digits (".005", not ".5", which read as half a
  * second); the export names the time zone the dates are in once, in its head
- * (saveHHDebugLog).
+ * (saveDebugLog).
  */
 export function readLogAsObject(): Record<string, string> {
     const out: Record<string, string> = {};

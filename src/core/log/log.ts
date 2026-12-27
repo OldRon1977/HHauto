@@ -4,7 +4,7 @@
  * logHHAuto prints a line to the console and writes it into the log ring
  * (logStore.ts), which is in sessionStorage so that the history survives the
  * constant page reloads. The file a player attaches to a bug report is made
- * outside core/, in Utils/DebugLogExport.ts.
+ * outside core/, in ui/debugLogFile.ts.
  */
 
 import { nowMs } from "../clock";

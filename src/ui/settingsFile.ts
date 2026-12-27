@@ -6,15 +6,13 @@ import { logHHAuto } from "../core/log/log";
 import { exportSettings } from "../core/state/storedValues";
 import { getStorageItem } from "../core/storage/storage";
 import { safeReload } from "../game/PageNavigationService";
+import { downloadFile } from "./downloadFile";
 import { fillHHPopUp } from "./HHPopup";
 import { getTextForUI } from "./i18n/getTextForUI";
 
 /** Offers the settings as a download. */
 export function saveSettingsFile(): void {
-    const link = document.createElement("a");
-    link.download = `HH_SaveSettings_${nowMs()}.json`;
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(exportSettings())], { type: "application/json" }));
-    link.click();
+    downloadFile(`HH_SaveSettings_${nowMs()}.json`, JSON.stringify(exportSettings()), "application/json");
 }
 
 /** Opens the popup that takes a settings file. */

@@ -4,7 +4,8 @@
 // it knows that this is a page of the game. Nothing here may need the game's
 // globals, and nothing but isLoginMissing needs jQuery.
 //
-// Used by: app/boot.ts, ui/surveyPopup.ts (readHostName)
+// Used by: app/boot.ts, ui/surveyPopup.ts (readHostName), ui/debugLogFile.ts
+// (readPageOrigin)
 
 /**
  * True in the frame around the game. The game is always served under a real
@@ -21,6 +22,11 @@ export function readPagePath(): string {
 
 export function readHostName(): string {
     return location.hostname;
+}
+
+/** Scheme, host and port of the page. */
+export function readPageOrigin(): string {
+    return location.origin;
 }
 
 /** True on the server's error page, which has this one word for a body. */

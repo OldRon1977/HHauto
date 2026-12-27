@@ -3,7 +3,7 @@
 // The language the game page is shown in, read from <html lang>. Imports
 // nothing: HHEnvVariables calls it while the script is still loading.
 //
-// Used by: HHEnvVariables.ts (troll and league names), getTextForUI.ts, LanguageHelper.ts
+// Used by: HHEnvVariables.ts (troll and league names), getTextForUI.ts, translationPopup.ts
 
 export function getLanguageCode()
 {

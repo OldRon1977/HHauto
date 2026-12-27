@@ -4,7 +4,7 @@
 //
 //   - the settings menu with its dropdowns (troll targets, league sort,
 //     labyrinth) and event handlers
-//   - the info panel and the debug dialog
+//   - the info panel
 //   - the popups for news and surveys
 //
 // startScript() is called once by src/index.ts. Whether the page is ready for
@@ -16,7 +16,6 @@ import { connectAutoLoop } from "../app/autoLoop";
 import { bootScript } from "../app/boot";
 import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "../app/pageStart";
 import { ConfigHelper } from "../game/ConfigHelper";
-import { safeReload } from "../game/PageNavigationService";
 import { bindMenuStateUpdates, refreshMenuState } from "../ui/menu/blockMarks";
 import { maskInactiveMenus } from "../ui/menu/inactiveMenus";
 import { addMenuButton, showActivity } from "../ui/menu/menuButton";
@@ -29,20 +28,19 @@ import { addEventsOnMenuItems, getMenuValues, setMenuValues } from "../ui/menu/M
 import { applyMenuDensity, applyMenuLayout, initMenuTabs } from "../ui/menu/MenuTabs";
 import { getMenu } from "../ui/menu/MenuTemplate";
 import { compactMenuEnabled } from "../ui/menu/state";
-import { manageTranslationPopUp } from "../Helper/LanguageHelper";
+import { showTranslationPopup } from "../ui/translationPopup";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
-import { deleteAllValues, deleteTempValues, savePlayerDefaults } from "../core/state/storedValues";
-import { getTimeLeft } from "../mechanics/timeLeft";
-import { setTimer, Timers } from "../core/timers/timers";
+import { deleteTempValues, savePlayerDefaults } from "../core/state/storedValues";
 import { LABY_PATH_STRATEGIES } from "../features/labyrinth/plannedPath";
 import { LABY_DIFFICULTY } from "../features/labyrinth/state";
 import { buyListValidationMessage } from "../features/market/buyList";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
-import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
+import { fillHHPopUp } from "../ui/HHPopup";
 import { isNewsDue, showNews } from "../ui/newsPopup";
 import { isSurveyDue, showSurvey } from "../ui/surveyPopup";
-import { saveHHDebugLog } from "../Utils/DebugLogExport";
+import { saveDebugLog } from "../ui/debugLogFile";
+import { showDebugDialog } from "../ui/debugDialog";
 import { saveSettingsFile, showSettingsFileLoader } from "../ui/settingsFile";
 import { HHAuto_inputPattern } from "../config/InputPattern";
 import { createPInfo, updateData } from "./InfoService";
@@ -72,7 +70,7 @@ export function startScript(): void
 {
     // Before the wait for the hero: a page without hero data kicks the loop meanwhile.
     connectLoopToMenu();
-    bootScript({ saveDebugLog: saveHHDebugLog, onHeroLoaded: setUpScript });
+    bootScript({ saveDebugLog, onHeroLoaded: setUpScript });
 }
 
 function setUpScript(): void {
@@ -139,88 +137,7 @@ function setUpScript(): void {
         getMenuValues();
         savePlayerDefaults();
     });
-    $("#DebugMenu").on("click", function(){
-        const debugDialog =   '<div style="padding:10px; display:flex;flex-direction:column">'
-        +    '<p>HHAuto : v'+GM_info.script.version+'</p>'
-        +    '<p>'+getTextForUI("DebugFileText","elementText")+'</p>'
-        +    '<div style="display:flex;flex-direction:row">'
-        +     '<div class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("saveDebug","tooltip")+'</span><label class="myButton" id="saveDebug">'+getTextForUI("saveDebug","elementText")+'</label></div>'
-        +    '</div>'
-        +    '<p>'+getTextForUI("DebugResetTimerText","elementText")+'</p>'
-        +    '<div style="display:flex;flex-direction:row">'
-        +     '<div style="padding-right:30px"class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("timerResetButton","tooltip")+'</span><label class="myButton" id="timerResetButton">'+getTextForUI("timerResetButton","elementText")+'</label></div>'
-        +     '<div style="padding-right:10px" class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("timerResetSelector","tooltip")+'</span><select id="timerResetSelector"></select></div>'
-        +     '<div class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("timerLeftTime","tooltip")+'</span><span id="timerLeftTime">'+getTextForUI("timerResetNoTimer","elementText")+'</span></div>'
-        +    '</div>'
-        +    '<p>'+getTextForUI("DebugOptionsText","elementText")+'</p>'
-        +    '<div style="display:flex;flex-direction:row">'
-        +     '<div style="padding-right:30px" class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("DeleteTempVars","tooltip")+'</span><label class="myButton" id="DeleteTempVars">'+getTextForUI("DeleteTempVars","elementText")+'</label></div>'
-        +     '<div class="tooltipHH"><span class="tooltipHHtext">'+getTextForUI("ResetAllVars","tooltip")+'</span><label class="myButton" id="ResetAllVars">'+getTextForUI("ResetAllVars","elementText")+'</label></div>'
-        +    '</div>'
-        +  '</div>'
-        fillHHPopUp("DebugMenu",getTextForUI("DebugMenu","elementText"), debugDialog);
-        $("#DeleteTempVars").on("click", function(){
-            deleteTempValues();
-            // C1: safeReload waits for any in-flight game AJAX (e.g. an
-            // ongoing autoLoop tick) to settle before reloading; otherwise
-            // the user-triggered reload could cancel an open POST and
-            // leave the server with a half-applied state.
-            safeReload();
-        });
-        $("#ResetAllVars").on("click", function(){
-            deleteAllValues();
-            safeReload();
-        });
-        $("#saveDebug").on("click", saveHHDebugLog);
-
-        $("#timerResetButton").on("click", function(){
-            const timerSelector = <HTMLSelectElement>document.getElementById("timerResetSelector");
-            if (timerSelector.options[timerSelector.selectedIndex].text !== getTextForUI("timerResetNoTimer","elementText") && timerSelector.options[timerSelector.selectedIndex].text !== getTextForUI("timerResetSelector","elementText"))
-            {
-                const sMenu = document.getElementById("sMenu");
-                if(sMenu != null) sMenu.style.display = "none";
-                maskHHPopUp();
-                setTimer(timerSelector.options[timerSelector.selectedIndex].text,0);
-                timerSelector.selectedIndex = 0;
-            }
-        });
-        $(document).on('change',"#timerResetSelector", function() {
-            const timerSelector = <HTMLSelectElement>document.getElementById("timerResetSelector");
-            if (timerSelector.options[timerSelector.selectedIndex].text !== getTextForUI("timerResetNoTimer","elementText")  && timerSelector.options[timerSelector.selectedIndex].text !== getTextForUI("timerResetSelector","elementText"))
-            {
-                $("#timerLeftTime").text(getTimeLeft(timerSelector.options[timerSelector.selectedIndex].text));
-            }
-            else
-            {
-                $("#timerLeftTime").text( getTextForUI("timerResetNoTimer","elementText"));
-            }
-        });
-        // Add Timer reset options
-        const timerOptions = <HTMLSelectElement>document.getElementById("timerResetSelector");
-        var countTimers=0;
-        const optionElement = document.createElement("option");
-        optionElement.value = countTimers+'';
-        optionElement.text = getTextForUI("timerResetSelector","elementText");
-        countTimers++;
-        timerOptions.add(optionElement);
-
-        for (const i2 in Timers) {
-            const optionElement = document.createElement("option");
-            optionElement.value = countTimers+'';
-            countTimers++;
-            optionElement.text = i2;
-            timerOptions.add(optionElement);
-        };
-
-        if(countTimers === 1)
-        {
-            const optionElement = document.createElement("option");
-            optionElement.value = countTimers+'';
-            optionElement.text = getTextForUI("timerResetNoTimer","elementText");
-            timerOptions.add(optionElement);
-        }
-
-    });
+    $("#DebugMenu").on("click", showDebugDialog);
 
     document.querySelectorAll("div#sMenu input[pattern]").forEach((currentInputElement) =>
                                                                   {
@@ -278,6 +195,6 @@ function setUpScript(): void {
         showBlockOrder();
     });
 
-    GM_registerMenuCommand(getTextForUI("translate","elementText"),manageTranslationPopUp);
+    GM_registerMenuCommand(getTextForUI("translate","elementText"),showTranslationPopup);
 
 };
