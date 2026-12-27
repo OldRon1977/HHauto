@@ -7,15 +7,28 @@
 // Used by: seasonArena.ts, features/league, features/team/leagueScore.ts
 
 import { logHHAuto } from '../core/log/log';
+import type { FighterData, FighterTeam } from '../game/types/FighterTypes';
 import { BDSMPlayer } from "./BDSMPlayer";
+import type { FightBonuses, Tier4Skill, Tier5Skill } from "./BDSMPlayer";
 import { BDSMSimu } from "./BDSMSimu";
+
+/** One of the two ways a hit can come out. */
+interface AttackOutcome {
+    probability: number;
+    damageAmount: number;
+}
+
+/** What getSkillPercentage reads of a team. */
+interface SkilledTeam {
+    girls: { skills: Record<string, { skill: { percentage_value: number | null } } | undefined> }[];
+}
 
 /**
  * Elemental advantage lookup tables.
  * - `chance`: elements that grant a crit-chance bonus when facing the listed counter.
  * - `egoDamage`: elements that grant ego (HP) and attack bonuses when facing the listed counter.
  */
-const ELEMENT_ADVANTAGES =
+const ELEMENT_ADVANTAGES: { chance: Record<string, string>; egoDamage: Record<string, string> } =
 {
     chance: {
         darkness: 'light',
@@ -36,12 +49,15 @@ const ELEMENT_ADVANTAGES =
  * provides a different combat bonus (crit damage, crit chance, defense
  * reduction, or heal-on-hit).
  */
-export function readFightBonuses(team: any){
+export function readFightBonuses(team: Pick<FighterTeam, "synergies">): FightBonuses {
+    // A missing element throws a TypeError here.
+    const multiplierOf = (element: string) =>
+        team.synergies.find(({element: {type}})=>type===element)!.bonus_multiplier;
     return {
-        critDamage: team.synergies.find(({element: {type}}: any)=>type==='fire').bonus_multiplier,
-        critChance: team.synergies.find(({element: {type}}: any)=>type==='stone').bonus_multiplier,
-        defReduce: team.synergies.find(({element: {type}}: any)=>type==='sun').bonus_multiplier,
-        healOnHit: team.synergies.find(({element: {type}}: any)=>type==='water').bonus_multiplier
+        critDamage: multiplierOf('fire'),
+        critChance: multiplierOf('stone'),
+        defReduce: multiplierOf('sun'),
+        healOnHit: multiplierOf('water')
     }
 }
 
@@ -54,7 +70,7 @@ export function readFightBonuses(team: any){
  * @returns Object with `player`, `opponent` BDSMPlayer instances
  *          and the computed `dominanceBonuses`.
  */
-export function createBattlePlayers(inHeroData: any, opponentData: any, inLeague=false)
+export function createBattlePlayers(inHeroData: FighterData, opponentData: FighterData, inLeague=false)
 {
     // player stats
     const playerAtk = inHeroData.damage;
@@ -63,7 +79,7 @@ export function createBattlePlayers(inHeroData: any, opponentData: any, inLeague
     const playerCrit = inHeroData.chance;
 
     const playerElements:string[] = [];
-    inHeroData.team.theme_elements.forEach((el: any) => playerElements.push(el.type));
+    inHeroData.team.theme_elements.forEach((el) => playerElements.push(el.type));
     const playerBonuses = readFightBonuses(inHeroData.team);
 
     const opponentAtk = opponentData.damage;
@@ -72,7 +88,7 @@ export function createBattlePlayers(inHeroData: any, opponentData: any, inLeague
     const opponentCrit = opponentData.chance;
 
     const opponentElements:string[] = [];
-    opponentData.team.theme_elements.forEach((el: any) => opponentElements.push(el.type));
+    opponentData.team.theme_elements.forEach((el) => opponentElements.push(el.type));
 
     const opponentBonuses = readFightBonuses(opponentData.team);
     const dominanceBonuses = calculateDominationBonuses(playerElements, opponentElements);
@@ -102,7 +118,7 @@ export function createBattlePlayers(inHeroData: any, opponentData: any, inLeague
 
 let _player: BDSMPlayer;
 let _opponent: BDSMPlayer;
-let _runs: any;
+let _runs: number;
 
 // Work budget for the recursion below. It walks every crit/no-crit path of
 // both sides, so the tree is exponential in the number of exchanges a fight
@@ -170,7 +186,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
     _memoEnabled = player.tier4.dmg === 0 && opponent.tier4.dmg === 0
         && player.tier4.def === 0 && opponent.tier4.def === 0;
 
-    const setup = (x: any) => {
+    const setup = (x: BDSMPlayer) => {
         x.critMultiplier = 2 + x.bonuses.critDamage;
         x.hp = Math.ceil(x.hp);
     }
@@ -191,7 +207,8 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
     try {
         // start simulation from player's turn
         ret = playerTurn(_player.hp, _opponent.hp, _player.playerShield, _opponent.opponentShield, _player.stunned, _opponent.stunned, _player.reflect, _opponent.reflect, 1);
-    } catch ({ errName, message }: any) {
+    } catch (error) {
+        const { errName, message } = error as { errName?: string; message?: string };
         logHHAuto(`An error occurred during the simulation against ${_opponent.name}`, errName, message);
         return {} as BDSMSimu;
     }
@@ -230,9 +247,9 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
     }
 
     function mergeResult(x: BDSMSimu, xProbability: number, y: BDSMSimu, yProbability: number): BDSMSimu {
-        const points: Record<string, any> = {};
-        Object.entries(x.points).map(([point, probability]) => [point, probability * xProbability])
-            .concat(Object.entries(y.points).map(([point, probability]) => [point, probability * yProbability]))
+        const points: Record<string, number> = {};
+        Object.entries(x.points).map(([point, probability]): [string, number] => [point, probability * xProbability])
+            .concat(Object.entries(y.points).map(([point, probability]): [string, number] => [point, probability * yProbability]))
             .forEach(([point, probability]) => {
             points[point] = (points[point] || 0) + probability
         });
@@ -243,7 +260,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         return {points, win, loss} as BDSMSimu;
     }
 
-    function playerTurn(playerHP: any, opponentHP: any, playerShield: any, opponentShield: any, playerStunned: any, opponentStunned: any, playerReflect: any, opponentReflect: any, turns: any): BDSMSimu {
+    function playerTurn(playerHP: number, opponentHP: number, playerShield: number, opponentShield: number, playerStunned: number, opponentStunned: number, playerReflect: number, opponentReflect: number, turns: number): BDSMSimu {
         // A fight the simulation cannot finish -- 50 rounds deep, or the work
         // budget spent -- ends this branch at an even split instead of an
         // answer. Every leaf being an even split makes the whole fight come
@@ -291,7 +308,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         return mergedResult;
     }
 
-    function playerAttack(playerHP: any, opponentHP: any, playerShield: any, opponentShield: any, playerStunned: any, opponentStunned: any, playerReflect: any, opponentReflect: any, attack: any, turns: any): BDSMSimu {
+    function playerAttack(playerHP: number, opponentHP: number, playerShield: number, opponentShield: number, playerStunned: number, opponentStunned: number, playerReflect: number, opponentReflect: number, attack: AttackOutcome, turns: number): BDSMSimu {
         if (playerStunned > 0) {
             playerStunned -= 1;
 
@@ -331,7 +348,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         }
     }
 
-    function opponentTurn(playerHP: any, opponentHP: any, playerShield: any, opponentShield: any, playerStunned: any, opponentStunned: any, playerReflect: any, opponentReflect: any, turns: any): BDSMSimu {
+    function opponentTurn(playerHP: number, opponentHP: number, playerShield: number, opponentShield: number, playerStunned: number, opponentStunned: number, playerReflect: number, opponentReflect: number, turns: number): BDSMSimu {
         if (turns === 1) {
             playerStunned = (_opponent.tier5.id === 11) ? 2 : 0;
             opponentShield = (_opponent.tier5.id === 12) ? (_opponent.tier5.value * _opponent.hp) : 0;
@@ -348,7 +365,7 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
         return mergedResult;
     }
 
-    function opponentAttack(playerHP: any, opponentHP: any, playerShield: any, opponentShield: any, playerStunned: any, opponentStunned: any, playerReflect: any, opponentReflect: any, attack: any, turns: any): BDSMSimu {
+    function opponentAttack(playerHP: number, opponentHP: number, playerShield: number, opponentShield: number, playerStunned: number, opponentStunned: number, playerReflect: number, opponentReflect: number, attack: AttackOutcome, turns: number): BDSMSimu {
         if (opponentStunned > 0) {
             opponentStunned -= 1;
 
@@ -396,11 +413,11 @@ export function calculateBattleProbabilities(player: BDSMPlayer, opponent: BDSMP
  * The exact skill data is not always available from the API, so we estimate
  * based on the number of skill points invested (0.2% per point for damage).
  */
-function estimateTier4SkillValue(teamGirlsArray: any): { dmg: number, def: number } {
+function estimateTier4SkillValue(teamGirlsArray: FighterTeam["girls"]): Tier4Skill {
     const skill_tier_4 = { dmg: 0, def: 0 };
 
-    teamGirlsArray.forEach((girl: any) => {
-            if (girl.skill_tiers_info[4]) skill_tier_4.dmg += girl.skill_tiers_info[4].skill_points_used * 0.002;
+    teamGirlsArray.forEach((girl) => {
+            if (girl.skill_tiers_info[4]) skill_tier_4.dmg += girl.skill_tiers_info[4].skill_points_used! * 0.002;
         })
     return skill_tier_4;
 }
@@ -414,7 +431,7 @@ function estimateTier4SkillValue(teamGirlsArray: any): { dmg: number, def: numbe
  *   - fire/water    -> Execute (id 14)
  * Values are estimated from skill points invested since exact data may be unavailable.
  */
-function estimateTier5SkillValue(teamGirlsArray: any): { id: number, value: number } {
+function estimateTier5SkillValue(teamGirlsArray: FighterTeam["girls"]): Tier5Skill {
     const skill_tier_5 = { id: 0, value: 0 };
     const girl = teamGirlsArray[0];
 
@@ -424,22 +441,22 @@ function estimateTier5SkillValue(teamGirlsArray: any): { id: number, value: numb
         //Stun
         if (skill5_girl_element === 'sun' || skill5_girl_element === 'darkness') {
             skill_tier_5.id = 11;
-            skill_tier_5.value = skill5_girl.skill_points_used * 0.07;
+            skill_tier_5.value = skill5_girl.skill_points_used! * 0.07;
         }
         //Shield
         else if (skill5_girl_element === 'stone' || skill5_girl_element === 'light') {
             skill_tier_5.id = 12;
-            skill_tier_5.value = skill5_girl.skill_points_used * 0.08;
+            skill_tier_5.value = skill5_girl.skill_points_used! * 0.08;
         }
         //Reflect
         if (skill5_girl_element === 'psychic' || skill5_girl_element === 'nature') {
             skill_tier_5.id = 13;
-            skill_tier_5.value = skill5_girl.skill_points_used * 0.2;
+            skill_tier_5.value = skill5_girl.skill_points_used! * 0.2;
         }
         //Execute
         if (skill5_girl_element === 'fire' || skill5_girl_element === 'water') {
             skill_tier_5.id = 14;
-            skill_tier_5.value = skill5_girl.skill_points_used * 0.08;
+            skill_tier_5.value = skill5_girl.skill_points_used! * 0.08;
         }
     }
     return skill_tier_5;
@@ -451,7 +468,7 @@ function estimateTier5SkillValue(teamGirlsArray: any): { id: number, value: numb
  * grants +10% ego, +10% attack, or +20% crit chance depending on the
  * advantage type (egoDamage vs. chance).
  */
-export function calculateDominationBonuses(playerElements: any, opponentElements: any) {
+export function calculateDominationBonuses(playerElements: string[], opponentElements: string[]) {
     const bonuses: Record<string, { ego: number; attack: number; chance: number }> = {
         player: {
             ego: 0,
@@ -469,12 +486,12 @@ export function calculateDominationBonuses(playerElements: any, opponentElements
         {a: playerElements, b: opponentElements, k: 'player'},
         {a: opponentElements, b: playerElements, k: 'opponent'}
     ].forEach(({a,b,k})=>{
-        a.forEach((element: any) => {
-            if ((ELEMENT_ADVANTAGES.egoDamage as any)[element] && b.includes((ELEMENT_ADVANTAGES.egoDamage as any)[element])) {
+        a.forEach((element) => {
+            if (ELEMENT_ADVANTAGES.egoDamage[element] && b.includes(ELEMENT_ADVANTAGES.egoDamage[element])) {
                 bonuses[k].ego += 0.1
                 bonuses[k].attack += 0.1
             }
-            if ((ELEMENT_ADVANTAGES.chance as any)[element] && b.includes((ELEMENT_ADVANTAGES.chance as any)[element])) {
+            if (ELEMENT_ADVANTAGES.chance[element] && b.includes(ELEMENT_ADVANTAGES.chance[element])) {
                 bonuses[k].chance += 0.2
             }
         })
@@ -487,7 +504,7 @@ export function calculateDominationBonuses(playerElements: any, opponentElements
  * Calculate the base crit chance from the harmony stat ratio.
  * Crit chance is 30% of the player's share of total harmony.
  */
-export function calculateCritChanceShare(ownHarmony: any, otherHarmony: any)
+export function calculateCritChanceShare(ownHarmony: number, otherHarmony: number)
 {
     return 0.3*ownHarmony/(ownHarmony+otherHarmony)
 }
@@ -496,6 +513,6 @@ export function calculateCritChanceShare(ownHarmony: any, otherHarmony: any)
  * Sum a specific skill's percentage_value across all girls in a team.
  * Returns 1 + (total percentage / 100), suitable for use as a multiplier.
  */
-export function getSkillPercentage(team: any, id: any) {
-    return 1 + (team.girls.map((e: any) => e.skills[id]?.skill.percentage_value ?? 0).reduce((a: any, b: any) => a + b, 0) / 100);
+export function getSkillPercentage(team: SkilledTeam, id: number) {
+    return 1 + (team.girls.map((e) => e.skills[id]?.skill.percentage_value ?? 0).reduce((a, b) => a + b, 0) / 100);
 }

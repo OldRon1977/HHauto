@@ -289,7 +289,7 @@ describe('battleSimulation', () => {
                 expect(result.win).toBeCloseTo(want.win, 12);
                 expect(result.loss).toBeCloseTo(want.loss, 12);
                 expect(result.scoreClass).toBe(want.scoreClass);
-                const got = result.points as unknown as Record<string, number>;
+                const got = result.points;
                 expect(Object.keys(got).sort()).toEqual(Object.keys(want.points).sort());
                 for (const point of Object.keys(want.points)) {
                     expect(got[point]).toBeCloseTo(want.points[point], 12);
@@ -339,7 +339,7 @@ describe('battleSimulation', () => {
                 const result = calculateBattleProbabilities(player, opponent, false);
 
                 expect(result.points).toBeDefined();
-                const got = result.points as unknown as Record<string, number>;
+                const got = result.points;
                 expect(Object.keys(got).length).toBeGreaterThan(0);
                 const mass = Object.values(got).reduce((sum, p) => sum + p, 0);
                 expect(mass).toBeCloseTo(1, 12);

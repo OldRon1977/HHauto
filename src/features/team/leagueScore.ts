@@ -13,11 +13,11 @@
 import { nowMs } from '../../core/clock';
 import { yieldToPage } from '../../core/yieldToPage';
 import { calculateBattleProbabilities, createBattlePlayers } from '../../mechanics/battleSimulation';
-import { FighterData, FIGHTS_PER_OPPONENT, SkillTiers, SnapshotOpponent } from '../../mechanics/leagueOpponents';
+import { FIGHTS_PER_OPPONENT, SnapshotOpponent } from '../../mechanics/leagueOpponents';
 import { countTeamElements, getSynergy } from './effectivePower';
 import type { TeamCaracs } from '../../game/teamCaracs';
 import type { GirlData } from './teamGirl';
-import type { ElementType } from '../../game/types/FighterTypes';
+import type { ElementType, FighterData, SkillTiers } from '../../game/types/FighterTypes';
 
 const ELEMENTS: ElementType[] = ['fire', 'water', 'nature', 'stone', 'sun', 'darkness', 'light', 'psychic'];
 
@@ -61,10 +61,7 @@ export function buildHeroFighter(caracs: TeamCaracs, girls: GirlData[], harem: R
 /** Expected league points and win chance of one simulated fight. */
 function simulateFight(hero: FighterData, opponent: FighterData): { points: number; win: number } {
     const players = createBattlePlayers(hero, opponent, true);
-    // BDSMSimu declares points as number[]; at runtime it is a map from
-    // point value to probability (see bdsm-battle-simulator.md).
-    const simu = calculateBattleProbabilities(players.player, players.opponent) as unknown as
-        { points?: Record<string, number>; win?: number } | undefined;
+    const simu = calculateBattleProbabilities(players.player, players.opponent);
     let points = 0;
     if (simu && simu.points) {
         for (const [value, probability] of Object.entries(simu.points)) {

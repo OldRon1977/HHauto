@@ -8,6 +8,7 @@
 // Globals the script only passes through or truth-tests stay `unknown` --
 // widen to a real interface when a new property access appears.
 
+import type { FighterData } from "./types/FighterTypes";
 import type { GameTables } from "./types/GameTables";
 import type { HHEventData } from "./types/HHEventData";
 import type { KKDailyGoal } from "./types/KKDailyGoal";
@@ -40,7 +41,7 @@ declare global {
         has_contests_datas?: unknown;
         // Raw season-arena fighter payload; only forwarded into
         // createBattlePlayers (mechanics/battleSimulation.ts).
-        hero_data?: { current_season_mojo?: unknown; [key: string]: unknown };
+        hero_data?: FighterData & { current_season_mojo?: unknown };
         season_mojo_s?: unknown;
         shared?: {
             Hero?: KKHero;

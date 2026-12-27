@@ -10,6 +10,7 @@ import { checkTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { HeroHelper, readEnergy } from "../../game/HeroHelper";
 import { countLeagueRows, countRowLinks, readOpponentRows, readPageOpponents } from "../../game/leaguePage";
+import type { FighterData } from "../../game/types/FighterTypes";
 import type { KKLeagueOpponent } from "../../game/types/KKLeagueOpponent";
 import { calculateBattleProbabilities, createBattlePlayers } from "../../mechanics/battleSimulation";
 import type { BDSMSimu } from "../../mechanics/BDSMSimu";
@@ -38,7 +39,7 @@ export function readFightConditions(): EnergyFightConditions {
     };
 }
 
-function findHeroFighter(pageOpponents: KKLeagueOpponent[] | undefined): unknown {
+function findHeroFighter(pageOpponents: KKLeagueOpponent[] | undefined): FighterData | undefined {
     const heroFighter = pageOpponents?.find((el) => String(el.player.id_fighter) === String(HeroHelper.getPlayerId()))?.player;
     if (!heroFighter) logHHAuto('Error, falback to not use powercalc');
     return heroFighter;
@@ -69,7 +70,7 @@ export function readOpponents(): LeagueOpponent[] {
         if (!opponent) throw new Error(`Opponent ${opponentId} is not in the page's data`);
         let simu = {} as BDSMSimu;
         let simuPoints = 0;
-        if (canSimulate) {
+        if (canSimulate && heroFighter) {
             try {
                 simu = simulateOpponent(heroFighter, opponent);
                 simuPoints = Number(NumberHelper.nRounding(simu.expectedValue, 1, -1));
@@ -99,7 +100,7 @@ export function countAvailableFights(opponent: KKLeagueOpponent | undefined): nu
     return matchs ? matchs.filter((match) => match == null).length : 0;
 }
 
-export function simulateOpponent(heroFighter: unknown, opponent: KKLeagueOpponent): BDSMSimu {
+export function simulateOpponent(heroFighter: FighterData, opponent: KKLeagueOpponent): BDSMSimu {
     const leaguePlayers = createBattlePlayers(heroFighter, opponent.player, true);
     const simu = calculateBattleProbabilities(leaguePlayers.player, leaguePlayers.opponent, debugEnabled.read());
 

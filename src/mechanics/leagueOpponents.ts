@@ -19,26 +19,10 @@ import { defineState } from "../core/state/defineState";
 import { isRecord, jsonType, nullableType } from "../core/state/stateTypes";
 import { HeroHelper } from "../game/HeroHelper";
 import { getHHVars } from "../game/gameVars";
+import type { FighterData, SkillTiers } from "../game/types/FighterTypes";
 
 /** A league opponent can be fought this many times per league week. */
 export const FIGHTS_PER_OPPONENT = 3;
-
-/** Skill tiers as the game sends them, reduced to the points used. */
-export type SkillTiers = Record<string, { skill_points_used?: number } | undefined>;
-
-/** One side of a league fight in the shape createBattlePlayers reads. */
-export interface FighterData {
-    damage: number;
-    defense: number;
-    remaining_ego: number;
-    chance: number;
-    nickname?: string;
-    team: {
-        theme_elements: { type: string }[];
-        synergies: { element: { type: string }; bonus_multiplier: number }[];
-        girls: { skill_tiers_info: SkillTiers; girl: { element_data: { type: string } } }[];
-    };
-}
 
 /** What the simulator needs from one opponent, nothing more. */
 export interface SnapshotOpponent {

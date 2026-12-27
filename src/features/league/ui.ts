@@ -18,6 +18,7 @@ import {
     findHeaderRow, findOpponentLinks, findOpponentList, findVisibleRows, hasChangeTeamLink, hasScoreIconOfScript,
     isRatedByAnotherScript, readRowNumber, scrollListToTop,
 } from "../../game/leaguePage";
+import type { FighterData } from "../../game/types/FighterTypes";
 import type { KKLeagueOpponent } from "../../game/types/KKLeagueOpponent";
 import type { BDSMSimu } from "../../mechanics/BDSMSimu";
 import { renderEnergyRow } from "../../mechanics/energyRow";
@@ -80,7 +81,7 @@ function showChances(getText: GetText, getTooltip: GetText): void {
     addSortButton(getText, getTooltip);
 }
 
-async function simulateList(heroFighter: unknown, opponents: KKLeagueOpponent[]): Promise<void> {
+async function simulateList(heroFighter: FighterData, opponents: KKLeagueOpponent[]): Promise<void> {
     if (debugEnabled.read()) logHHAuto('Simulating league opponents, remaining to simulate: ' + opponents.length);
 
     const list = readOpponentList();

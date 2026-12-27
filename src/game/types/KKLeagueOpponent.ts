@@ -2,6 +2,8 @@
 // Contains boosters, match history, player stats, power, rewards,
 // and team composition data.
 
+import type { FighterData } from "./FighterTypes";
+
 export class KKLeagueOpponent {
     boosters: Record<string, unknown>;
     can_fight: boolean;
@@ -13,7 +15,7 @@ export class KKLeagueOpponent {
     match_history_sorting: number = 0
     nickname: string = '';
     place: number;
-    player: { id_fighter: number; [key: string]: unknown };
+    player: FighterData & { id_fighter: number };
     player_league_points: number;
     power: number;
     rewards: Record<string, unknown>;

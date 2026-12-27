@@ -3,14 +3,35 @@
 // used by the battle simulator to predict fight outcomes.
 
 //@ts-check
+
+/** The four synergy multipliers the fight uses. */
+export interface FightBonuses {
+    critDamage: number;
+    critChance: number;
+    defReduce: number;
+    healOnHit: number;
+}
+
+/** Damage and defense bonus per turn. */
+export interface Tier4Skill {
+    dmg: number;
+    def: number;
+}
+
+/** The leader skill: which one and how strong. */
+export interface Tier5Skill {
+    id: number;
+    value: number;
+}
+
 export class BDSMPlayer {
     hp: number;
     atk: number;
     adv_def: number;
     critchance: number;
-    bonuses: any; // complex nested game data used in arithmetic
-    tier4: any; // complex nested game data used in arithmetic
-    tier5: any; // complex nested game data used in arithmetic
+    bonuses: FightBonuses;
+    tier4: Tier4Skill;
+    tier5: Tier5Skill;
     playerShield: number;
     opponentShield: number;
     stunned: number;
@@ -18,7 +39,7 @@ export class BDSMPlayer {
     critMultiplier: number;
     name:string = '';
 
-    constructor(hp: number, atk: number, adv_def: number, critchance: number, bonuses: any, tier4: any, tier5: any, name=''){
+    constructor(hp: number, atk: number, adv_def: number, critchance: number, bonuses: FightBonuses, tier4: Tier4Skill, tier5: Tier5Skill, name=''){
         this.hp = hp;
         this.atk = atk;
         this.adv_def = adv_def;

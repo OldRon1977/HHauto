@@ -4,13 +4,14 @@
 
 //@ts-check
 export class BDSMSimu {
-    points: number[];
+    /** Point value -> probability. */
+    points: Record<string, number>;
     win: number;
     loss: number;
     scoreClass: 'plus' | 'close' | 'minus' = 'minus';
     expectedValue: number = 0;
 
-    constructor(points: number[]=[], win= Number.NaN, loss= Number.NaN, scoreClass: BDSMSimu['scoreClass']='minus'){
+    constructor(points: Record<string, number>={}, win= Number.NaN, loss= Number.NaN, scoreClass: BDSMSimu['scoreClass']='minus'){
         this.points = points;
         this.win = win;
         this.loss = loss;

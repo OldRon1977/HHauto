@@ -21,6 +21,7 @@ import {
     buyNewOpponents, clearFightButton, findOpponentCard, findScoreIcons, findScores, readFightRewards, readRefreshPrice,
 } from "../game/seasonArenaPage";
 import type { FightRewards } from "../game/seasonArenaPage";
+import type { FighterData } from "../game/types/FighterTypes";
 import { calculateBattleProbabilities, createBattlePlayers } from "./battleSimulation";
 import type { BDSMSimu } from "./BDSMSimu";
 import { canPayAboveReserve } from "./kobanReserve";
@@ -67,7 +68,7 @@ function markChosen(opponentId: number | string): void {
  */
 export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) => number): Promise<ArenaChoice> {
     const hero = readArenaHero();
-    const fighters = readArenaOpponents() as { player: { id_fighter: number | string } }[] | undefined;
+    const fighters = readArenaOpponents() as { player: FighterData & { id_fighter: number | string } }[] | undefined;
     // The game can serve fewer than three opponents (season end, partial
     // render). Said in the log here, or reading the missing one would fail
     // with an opaque error every tick.
@@ -79,7 +80,7 @@ export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) =
         const isShownAlready = findScoreIcons().length === OPPONENT_COUNT;
         const opponents: ArenaOpponent[] = [];
         for (const { player: fighter } of fighters.slice(0, OPPONENT_COUNT)) {
-            const { player, opponent } = createBattlePlayers(hero, fighter);
+            const { player, opponent } = createBattlePlayers(hero!, fighter);
             const simu = calculateBattleProbabilities(player, opponent, debugEnabled.read());
             const card = findOpponentCard(fighter.id_fighter);
             opponents.push({ ...readFightRewards(card), simu });
