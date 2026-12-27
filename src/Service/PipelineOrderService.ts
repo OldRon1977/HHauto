@@ -13,7 +13,7 @@
 // Enable/disable of a block is NOT done here -- that stays the feature switches
 // in the main menu (a block whose feature is off never runs, regardless of
 // position). This popup only reorders.
-import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
+import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { chosenBlockOrder } from "../core/scheduler/blockState";
 import { resolveOrder, validateOrder } from "../core/scheduler/orderResolver";

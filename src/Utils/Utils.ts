@@ -1,26 +1,8 @@
-// General-purpose utility functions for HHAuto.
-// Provides callItOnce (ensures a function executes only once), the settings
-// file import, and other shared convenience methods.
+// The import of a settings file.
 import { getStorageItem } from "../core/storage/storage";
 import { safeReload } from "../game/PageNavigationService";
 import { logHHAuto } from "../core/log/log";
 
-export function callItOnce(fn: () => any) {
-    var called = false;
-    return function() {
-        if (!called) {
-            called = true;
-            return fn();
-        }
-        return;
-    }
-}
-
-export function isFocused()
-{
-    const docFoc = document.hasFocus();
-    return docFoc;
-}
 export function isJSON(str: any)
 {
     if (str === undefined || str === null || /^\s*$/.test(str) ) return false;

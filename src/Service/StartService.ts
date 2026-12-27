@@ -53,7 +53,7 @@ import { missions } from "../features/missions/feature";
 import { monthlyCard } from "../features/monthlyCard/feature";
 import { placeOfPower } from "../features/placeOfPower/feature";
 import { findLastTroll, getMainTrollOfWorld, isMainAdventure, mainWorld } from "../mechanics/trolls";
-import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
+import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
 import { importLegacyLog } from "../core/log/logStore";
 import { logHHAuto } from "../core/log/log";
 import { saveHHDebugLog } from "../Utils/DebugLogExport";

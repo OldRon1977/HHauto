@@ -5,7 +5,7 @@
 //
 // Used by: StartService.ts
 import { nowMs } from "../core/clock";
-import { fillHHPopUp } from "../Utils/HHPopup";
+import { fillHHPopUp } from "../ui/HHPopup";
 import { getLanguageCode } from "../game/language";
 import { HHAuto_ToolTips } from "../ui/i18n/empty";
 import { getTextForUI } from "../ui/i18n/getTextForUI";

@@ -3,8 +3,12 @@
  * Passed through all handlers so they can read/modify the loop state.
  */
 export interface AutoLoopContext {
-    /** Whether the loop is currently busy (an action has been started) */
-    busy: boolean;
+    /**
+     * Whether an action has been started. undefined comes from work that ran
+     * earlier on this page (core/callItOnce.ts): blocks may still start, but
+     * the end of the tick asks for false.
+     */
+    busy: boolean | undefined;
     /** The last action that was performed in this loop iteration */
     lastActionPerformed: string;
     /** Current troll fight energy */

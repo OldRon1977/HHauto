@@ -23,7 +23,7 @@ import { getTextForUI } from "./ui/i18n/getTextForUI";
 import { getStorageItem, getStoredValue, setStoredValue } from "./core/storage/storage";
 import { HHStoredVarPrefixKey, HHStoredVars } from "./config/HHStoredVars";
 import { TK } from "./config/StorageKeys";
-import { isDisplayedHHPopUp } from "./Utils/HHPopup";
+import { isDisplayedHHPopUp } from "./ui/HHPopup";
 import { logHHAuto } from "./core/log/log";
 
 // The shared seam for every module that switches autoLoop off for an action

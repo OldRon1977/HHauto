@@ -22,7 +22,7 @@
 import { nowMs } from "../core/clock";
 import { chosenBlockOrder } from "../core/scheduler/blockState";
 import { getStoredValue, setStoredValue } from "../core/storage/storage";
-import { fillHHPopUp, maskHHPopUp } from "../Utils/HHPopup";
+import { fillHHPopUp, maskHHPopUp } from "../ui/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey, HHStoredVars } from "../config/HHStoredVars";
 import { TK } from "../config/StorageKeys";

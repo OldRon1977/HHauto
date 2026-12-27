@@ -8,12 +8,7 @@
  *
  * The popup is lazily created on first use (createHHPopUp) and then
  * shown/hidden via display toggling on subsequent calls.
- *
- * Also includes a helper to auto-dismiss the game's own popup messages
- * so they don't block automation.
  */
-
-import { isFocused } from "./Utils";
 
 /**
  * Internal helper that targets the popup's DOM elements by well-known IDs
@@ -135,22 +130,5 @@ export function maskHHPopUp()
     {
         popupGlobal.style.display = "none";
         popupGlobal.style.opacity = '0';
-    }
-}
-
-/**
- * Auto-dismiss the game's own popup messages so they don't block automation.
- *
- * Only clicks the close button when the browser tab is focused (or when
- * `inBurst` is true), to avoid interfering when the user is on another tab.
- *
- * @param inBurst - If true, close the popup even when the tab is not focused.
- */
-export function checkAndClosePopup(inBurst: any)
-{
-    const popUp = $('#popup_message[style*="display: block"]');
-    if ((inBurst || isFocused()) && popUp.length > 0)
-    {
-        $('close', popUp).click();
     }
 }

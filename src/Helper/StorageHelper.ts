@@ -12,7 +12,7 @@
 //
 // Used by: StartService (menu buttons, start), DebugLogExport, HHStoredVars.
 import { nowMs } from "../core/clock";
-import { fillHHPopUp } from "../Utils/HHPopup";
+import { fillHHPopUp } from "../ui/HHPopup";
 import { logHHAuto } from "../core/log/log";
 import { readLogAsObject } from "../core/log/logStore";
 import { deleteStoredValue, getStorageItem, getStoredArray, getStoredJSON, getStoredValue, setStoredValue } from "../core/storage/storage";

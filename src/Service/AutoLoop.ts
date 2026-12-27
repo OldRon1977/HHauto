@@ -32,7 +32,7 @@ import { canCollectCompetitionActive } from "../mechanics/contestWait";
 import { checkTimer, clearTimer } from "../core/timers/timers";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { readEnergy } from "../game/HeroHelper";
-import { checkAndClosePopup } from "../Utils/HHPopup";
+import { closeMessagePopup } from "../game/messagePopup";
 import { logHHAuto } from "../core/log/log";
 import { HHStoredVarPrefixKey } from "../config/HHStoredVars";
 import { SK, TK } from "../config/StorageKeys";
@@ -162,7 +162,7 @@ export async function autoLoop()
 
     var burst=getBurst();
     switchHHMenuButton(burst);
-    checkAndClosePopup(burst);
+    closeMessagePopup(burst);
     const lastActionPerformed = getStoredValue(HHStoredVarPrefixKey+TK.lastActionPerformed);
 
     // Create shared context for action handlers
@@ -208,7 +208,7 @@ export async function autoLoop()
         } else {
         // undefined is kept as it is: the checks for "busy === false" below
         // tell it apart from false.
-        if (contest.isTickDue()) ctx.busy = contest.onTick() as boolean;
+        if (contest.isTickDue()) ctx.busy = contest.onTick();
         ctx.canCollectCompetitionActive = canCollectCompetitionActive();
 
         //if a new event is detected

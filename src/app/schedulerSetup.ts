@@ -34,7 +34,7 @@ import type { HandlerConfig } from "./pipelineBlock";
  *  - the handler is idle (busy=false, ideally back on home) -> done: the slot
  *    is released.
  */
-export function applySlotHold(r: BlockStepResult, busy: boolean, autoLoopOff = false): BlockStepResult {
+export function applySlotHold(r: BlockStepResult, busy: boolean | undefined, autoLoopOff = false): BlockStepResult {
   if (!r.ok) return r;
   // An explicit "done" wins over the navigated-so-hold rule, so a handler can
   // say "I went home BECAUSE I am finished": ctx.busy is set either way, and

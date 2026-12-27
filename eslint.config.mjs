@@ -140,9 +140,7 @@ export default [
           { name: './Helper', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './Module', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './Service', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
-          // './Utils' deliberately not restricted: src/Utils/Utils.ts is a real file, sibling
-          // imports from src/Utils/HHPopup.ts use './Utils' to refer to that file. The
-          // barrel was at src/Utils/index.ts, deleted in this PR.
+          // './Utils' deliberately not restricted: src/Utils/Utils.ts is a real file.
           { name: './model', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './config', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './i18n', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
