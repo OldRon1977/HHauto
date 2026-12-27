@@ -60,10 +60,6 @@ export const SK = {
     // Boosters / Events
     plusEvent: "Setting_plusEvent",
     plusEventMythic: "Setting_plusEventMythic",
-
-    // Display / UI
-    showInfo: "Setting_showInfo",
-    showInfoLeft: "Setting_showInfoLeft",
 } as const;
 
 // ── Temp_ keys (temporary / runtime data) ─────────────────────────

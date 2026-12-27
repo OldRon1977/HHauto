@@ -103,8 +103,6 @@ setCollectChoicePopup(showCollectChoice);
 // Defined in the leaf module StorageKeys.ts; re-exported so the many
 // `from "../config/HHStoredVars"` imports keep working unchanged.
 export { HHStoredVarPrefixKey };
-defineState({ key: SK.showInfo, kind: "setting", type: booleanType, default: true, menu: {} });
-defineState({ key: SK.showInfoLeft, kind: "setting", type: booleanType, default: false, menu: {} });
 // Temp vars
 defineState({ key: TK.freshStart, kind: "session", type: textType, default: "no", storage: "Storage()" });
 // The log of an older version, one object of lines (logStore.importLegacyLog).

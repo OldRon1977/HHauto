@@ -10,7 +10,7 @@
 // to avoid overpromising, cost displays round up to avoid underpaying.
 //
 // Used by: rewardsRecap and PriceHelper (reward and price values),
-//          InfoService (player info panel), MenuSettings (input formatting),
+//          MenuSettings (input formatting),
 //          League, seasonArena, haremToolMessage.
 
 /** Event handler for menu inputs that auto-formats with thousands separators. */

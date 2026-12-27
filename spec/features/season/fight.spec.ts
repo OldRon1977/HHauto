@@ -24,7 +24,7 @@ function loadPage() {
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { applySlotHold } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
     const { getPage } = require("../../../src/game/PageHelper") as typeof import("../../../src/game/PageHelper");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
@@ -55,7 +55,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             const row = $("#pInfo li").filter((_i, e) => /^Season \d/.test($(".pInfoLabel", e).text()));
             return row.length === 0 ? undefined : {
                 label: $(".pInfoLabel", row).text(),

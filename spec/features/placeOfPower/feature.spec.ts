@@ -1,5 +1,5 @@
 import { placeOfPower } from "../../../src/features/placeOfPower/feature";
-import { updateData } from "../../../src/Service/InfoService";
+import { refreshInfoPanel } from "../../../src/app/infoPanel";
 import { setTimer } from "../../../src/core/timers/timers";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
@@ -43,7 +43,7 @@ describe("placeOfPower", () => {
         setSetting("showInfo", "true");
         setTimer("minPowerPlacesTime", 600);
         const rows = () => {
-            updateData();
+            refreshInfoPanel();
             return document.getElementById("pInfo")!.textContent;
         };
         expect(rows()).not.toContain("Places of Power");

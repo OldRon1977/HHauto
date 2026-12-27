@@ -29,7 +29,7 @@ function loadPage() {
     require("../../../src/config/HHStoredVars");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { acquirePostMutex } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const findBlock = (name: string) => pipeline.find((block) => block.name === name)!;
@@ -47,7 +47,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").filter((_i, row) => $(row).text().startsWith("Champions")).text();
         },
         acquirePostMutex,

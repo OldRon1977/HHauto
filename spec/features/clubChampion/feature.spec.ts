@@ -21,7 +21,7 @@ function loadPage() {
     require("../../../src/config/HHStoredVars");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { disableFeatureFlag } = require("../../../src/game/ConfigHelper") as typeof import("../../../src/game/ConfigHelper");
     const { acquirePostMutex, installAjaxTracker } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
@@ -40,7 +40,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").filter((_i, row) => $(row).text().startsWith("Club champion")).text();
         },
         /** The seconds from the start of the test to the next look; null without a timer. */

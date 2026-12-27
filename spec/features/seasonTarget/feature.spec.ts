@@ -12,8 +12,6 @@ function loadPage() {
     const { getBlockScheduler } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
     const { acquirePostMutex } = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
-    const { connectLoopToMenu } = require("../../../src/Service/StartService") as typeof import("../../../src/Service/StartService");
-    connectLoopToMenu();
     const blockTick = jest.spyOn(getBlockScheduler(), "tick").mockResolvedValue();
     const kick = jest.fn();
     setAutoLoopKick(kick);

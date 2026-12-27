@@ -11,10 +11,7 @@
 //   4. changes between burst and rest when that is due (paranoia.ts)
 //   5. forgets the last action after an idle tick
 //
-// The panel and the menu button come from connectAutoLoop: their files are in
-// no layer yet, and app/ does not import those.
-//
-// Used by: index.ts (wires it as the kick), pageStart.ts (first tick), StartService (connects it)
+// Used by: index.ts (wires it as the kick), pageStart.ts (first tick)
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import type { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
@@ -35,22 +32,13 @@ import { rememberDueEvents } from "../mechanics/dueEvents";
 import { trackEnergies } from "../mechanics/energyChanges";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
+import { showActivity } from "../ui/menu/menuButton";
 import { isBurstActive } from "./burst";
+import { refreshInfoPanel } from "./infoPanel";
 import { handlePageSpecific } from "./pageHandlers";
 import { flipParanoia, forgetRestPlan } from "./paranoia";
 import { getBlockScheduler } from "./schedulerSetup";
 import { workPauseHolds } from "./workPause";
-
-export interface AutoLoopPorts {
-    refreshPanel: () => void;
-    showActivity: (isActive: boolean) => void;
-}
-
-let ports: AutoLoopPorts | undefined;
-
-export function connectAutoLoop(newPorts: AutoLoopPorts): void {
-    ports = newPorts;
-}
 
 /** The loop asks every tick, so the log says only this often why it is held. */
 const HOLD_LOG_PAUSE_MS = 2000;
@@ -94,10 +82,9 @@ async function act(context: AutoLoopContext): Promise<void> {
 }
 
 export async function autoLoop(): Promise<void> {
-    if (!ports) throw new Error("autoLoop ran before connectAutoLoop");
-    ports.refreshPanel();
+    refreshInfoPanel();
     const isBurst = isBurstActive();
-    ports.showActivity(isBurst);
+    showActivity(isBurst);
     closeMessagePopup(isBurst);
 
     const context: AutoLoopContext = {

@@ -34,14 +34,14 @@ function menuSwitchKeys(): Set<string> {
     return new Set(Array.from(src.matchAll(widget), (m) => m[1]));
 }
 
-/** Keys used as the left-hand text of a pInfo row: in InfoService, and in the manifest and the ui.ts of a feature. */
+/** Keys used as the left-hand text of a pInfo row: in app/infoPanel.ts, and in the manifest and the ui.ts of a feature. */
 function panelLabelKeys(): Set<string> {
     const row = /pInfoRow\(\s*getText(?:ForUI)?\(\s*["']([A-Za-z0-9_]+)["']/g;
     const namedLabel = /(?:labelId|titleId):\s*"([A-Za-z0-9_]+)"/g;
     const features = readdirSync(join(SRC, 'features'))
         .flatMap((name) => [['features', name, 'feature.ts'], ['features', name, 'ui.ts']])
         .filter((path) => existsSync(join(SRC, ...path)));
-    return new Set([['Service', 'InfoService.ts'], ...features].map((path) => read(...path))
+    return new Set([['app', 'infoPanel.ts'], ...features].map((path) => read(...path))
         .flatMap((src) => [...src.matchAll(row), ...src.matchAll(namedLabel)].map((m) => m[1])));
 }
 

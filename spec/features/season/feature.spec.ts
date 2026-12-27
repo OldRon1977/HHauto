@@ -20,7 +20,7 @@ function loadPage() {
     require("../../../src/config/HHStoredVars");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const block = pipeline.find(({ name }) => name === "handleSeasonCollect")!;
     return {
@@ -37,7 +37,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             const row = $("#pInfo li").filter((_i, e) => $(".pInfoLabel", e).text() === "Season rewards");
             return row.length > 0 ? $(".pInfoValue", row).text() : undefined;
         },

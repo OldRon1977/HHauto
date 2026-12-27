@@ -12,8 +12,8 @@
 // Escaping: `label` and `value` are treated as HTML, because callers pass
 // markup (the watchdog row carries a [reactivate] span, others pass &lt;/&gt;
 // entities). `title` is attribute-escaped here, so callers must not escape it
-// themselves. This module imports nothing, so both InfoService and the feature
-// modules can use it without creating an import cycle between them.
+// themselves. This module imports nothing, so both app/infoPanel.ts and the
+// features can use it without creating an import cycle between them.
 
 export interface PInfoRowAttrs {
     /** Inline style for the row, e.g. "color:red". */

@@ -122,7 +122,7 @@ function loadScript() {
     const { rememberDueEvents } = require("../../../src/mechanics/dueEvents") as typeof import("../../../src/mechanics/dueEvents");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const findBlock = (id: string) => pipeline.find(({ name }) => name === id)!;
     const parseBlock = findBlock("handleBossBangParse");
     const fightBlock = findBlock("handleBossBangFight");
@@ -150,7 +150,7 @@ function loadScript() {
         renderRows: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").toArray().map(row => $(row).text()).filter(text => text.startsWith("Boss Bang"));
         },
     };

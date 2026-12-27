@@ -1,7 +1,7 @@
 import { HHStoredVarPrefixKey as PREFIX } from "../../../src/config/HHStoredVars";
 import { getTimer, setTimers } from "../../../src/core/timers/timers";
 import { market } from "../../../src/features/market/feature";
-import { updateData } from "../../../src/Service/InfoService";
+import { refreshInfoPanel } from "../../../src/app/infoPanel";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 // The purchases at the start of the script, from the offer the last visit of
@@ -310,7 +310,7 @@ describe("The status panel", () => {
     const readRows = () => {
         MockHelper.mockGameGlobals({ heroLevel: 500, settings: { showInfo: "true" } });
         document.body.innerHTML = `<div id="pInfo"></div>`;
-        updateData();
+        refreshInfoPanel();
         return $("#pInfo li").toArray().map((row) => [$(".pInfoLabel", row).text(), $(".pInfoValue", row).text()])
             .filter(([label]) => label.endsWith("owned"));
     };

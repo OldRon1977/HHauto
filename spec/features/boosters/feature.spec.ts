@@ -29,7 +29,7 @@ function loadPage() {
     jest.resetModules();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { restoreTimers, setTimer, getSecondsLeft } = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     restoreTimers();
     const block = pipeline.find(({ name }) => name === "handleAutoEquipBoosters")!;
@@ -56,7 +56,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             const row = $("#pInfo li").filter((_i, li) => $(".pInfoLabel", li).text() === "Auto-Equip");
             return row.length === 0 ? null : $(".pInfoValue", row).text();
         },

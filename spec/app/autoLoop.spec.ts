@@ -19,7 +19,6 @@ function loadPage() {
     jest.resetModules();
     require("../../src/config/HHStoredVars");
     const { autoLoop } = require("../../src/app/autoLoop") as typeof import("../../src/app/autoLoop");
-    const { connectLoopToMenu } = require("../../src/Service/StartService") as typeof import("../../src/Service/StartService");
     const { getBlockScheduler } = require("../../src/app/schedulerSetup") as typeof import("../../src/app/schedulerSetup");
     const { acquirePostMutex } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     const { holdAutoLoop } = require("../../src/core/scheduler/autoLoopHold") as typeof import("../../src/core/scheduler/autoLoopHold");
@@ -28,7 +27,6 @@ function loadPage() {
     const { registerEventKinds } = require("../../src/app/eventKinds") as typeof import("../../src/app/eventKinds");
     const runBlocks = jest.spyOn(getBlockScheduler(), "tick").mockResolvedValue();
     registerEventKinds();
-    connectLoopToMenu();
     return { tick: autoLoop, runBlocks, readDueEvents, acquirePostMutex, holdAutoLoop, setTimer, isTimerSet: (name: string) => getTimer(name) !== -1 };
 }
 

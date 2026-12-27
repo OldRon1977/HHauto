@@ -204,12 +204,8 @@ The "Storage" column shows the value from the registry. `--` means: not register
 | `plusEvent` | `Setting_plusEvent` | `Storage()` | `Setting` | event enabled |
 | `plusEventMythic` | `Setting_plusEventMythic` | `Storage()` | `Setting` | mythic event |
 
-### Display / UI
-
-| Constant | Storage key | Storage | HHType | Description |
-|-----------|-------------|---------|--------|--------------|
-| `showInfo` | `Setting_showInfo` | `Storage()` | `Setting` | show the info panel |
-| `showInfoLeft` | `Setting_showInfoLeft` | `Storage()` | `Setting` | info on the left |
+The two switches of the info panel (`Setting_showInfo`, `Setting_showInfoLeft`)
+are declared in `src/ui/infoPanel.ts`.
 
 The defaults the player saved (`Setting_saveDefaults`) are declared in
 `src/core/state/playerDefaults.ts`.

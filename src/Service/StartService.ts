@@ -12,13 +12,12 @@
 // start does besides the menu is in app/pageStart.ts.
 //
 // Used by: src/index.ts (entry point)
-import { connectAutoLoop } from "../app/autoLoop";
 import { bootScript } from "../app/boot";
 import { addFeatureStyles, beginPage, prepareStart, scheduleFirstTick } from "../app/pageStart";
 import { ConfigHelper } from "../game/ConfigHelper";
 import { bindMenuStateUpdates, refreshMenuState } from "../ui/menu/blockMarks";
 import { maskInactiveMenus } from "../ui/menu/inactiveMenus";
-import { addMenuButton, showActivity } from "../ui/menu/menuButton";
+import { addMenuButton } from "../ui/menu/menuButton";
 import { showMenuOrder } from "../ui/menu/menuOrderPopup";
 import {
     fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillLoveRaidSelect,
@@ -43,8 +42,8 @@ import { saveDebugLog } from "../ui/debugLogFile";
 import { showDebugDialog } from "../ui/debugDialog";
 import { saveSettingsFile, showSettingsFileLoader } from "../ui/settingsFile";
 import { HHAuto_inputPattern } from "../config/InputPattern";
-import { createPInfo, updateData } from "./InfoService";
 import { showBlockOrder } from "../ui/blockOrderPopup";
+import { createInfoPanel } from "../ui/infoPanel";
 import { showTooltips, tooltipsEnabled } from "../ui/tooltips";
 
 // Menu fields that need a check the HTML pattern cannot express. The value is
@@ -60,16 +59,8 @@ export function showUnknownGamePopup(hostname: string)
     fillHHPopUp("unknownURL","Game URL unknown",'<p>This HH URL is unknown to the script.<br>To add it please open an issue in <a href="https://github.com/OldRon1977/HHauto/issues" target="_blank">Github</a> with following informations : <br>Hostname : '+hostname+'<br>gameID : '+gameID+'<br>You can also use this direct link : <a  target="_blank" href="https://github.com/OldRon1977/HHauto/issues/new?template=enhancement_request.md&title=Support%20for%20'+hostname+'&body=Please%20add%20new%20URL%20with%20these%20infos%20%3A%20%0A-%20hostname%20%3A%20'+hostname+'%0A-%20gameID%20%3A%20'+gameID+'%0AThanks">Github issue</a></p>');
 }
 
-/** What the loop shows in the info panel and on the menu button. */
-export function connectLoopToMenu(): void
-{
-    connectAutoLoop({ refreshPanel: updateData, showActivity });
-}
-
 export function startScript(): void
 {
-    // Before the wait for the hero: a page without hero data kicks the loop meanwhile.
-    connectLoopToMenu();
     bootScript({ saveDebugLog, onHeroLoaded: setUpScript });
 }
 
@@ -86,11 +77,11 @@ function setUpScript(): void {
         showTooltips((<HTMLInputElement>$("#showTooltips")[0]).checked);
     });
 
-    const pInfoDiv = createPInfo();
+    const infoPanel = createInfoPanel();
 
     addFeatureStyles();
 
-    $('#contains_all').append(pInfoDiv);
+    $('#contains_all').append(infoPanel);
     maskInactiveMenus();
     // After masking: an area whose groups are all hidden on this game loses its
     // tab button, so this has to know what maskInactiveMenus() just hid.

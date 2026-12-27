@@ -21,7 +21,7 @@ function makeContext(changes: Partial<AutoLoopContext> = {}): AutoLoopContext {
 function loadPage() {
     jest.resetModules();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const kick = jest.fn();
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
@@ -44,7 +44,7 @@ function loadPage() {
         renderRows: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").toArray()
                 .map((row) => [$(row).find(".pInfoLabel").text(), $(row).find(".pInfoValue").text()].join(" "))
                 .filter((text) => text.includes("Pachinko"));

@@ -60,7 +60,7 @@ function loadScript() {
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const events = loadEventScript();
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const context = { busy: false, currentPage: "home" } as unknown as AutoLoopContext;
     return {
         timers,
@@ -74,7 +74,7 @@ function loadScript() {
         renderRows: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").toArray().map(row => $(row).text()).filter(text => text.startsWith("Mythic girl wave"));
         },
     };

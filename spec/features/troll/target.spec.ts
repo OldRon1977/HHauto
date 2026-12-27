@@ -17,7 +17,7 @@ function loadPage() {
     jest.resetModules();
     const { troll } = require("../../../src/features/troll/feature") as typeof import("../../../src/features/troll/feature");
     const { chooseTroll } = require("../../../src/features/troll/target") as typeof import("../../../src/features/troll/target");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { ConfigHelper } = require("../../../src/game/ConfigHelper") as typeof import("../../../src/game/ConfigHelper");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     return {
@@ -27,7 +27,7 @@ function loadPage() {
         renderRows: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             return $("#pInfo li").toArray()
                 .map((row) => [$(".pInfoLabel", row).text(), $(".pInfoValue", row).text()])
                 .filter(([label]) => /^(Battle Troll|Next troll)/.test(label));

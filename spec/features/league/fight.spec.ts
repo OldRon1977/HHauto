@@ -26,7 +26,7 @@ function loadPage() {
     require("../../../src/ui/i18n/en");
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const { applySlotHold } = require("../../../src/app/schedulerSetup") as typeof import("../../../src/app/schedulerSetup");
-    const { updateData } = require("../../../src/Service/InfoService") as typeof import("../../../src/Service/InfoService");
+    const { refreshInfoPanel } = require("../../../src/app/infoPanel") as typeof import("../../../src/app/infoPanel");
     const { leaveBattlePage } = require("../../../src/app/battlePages") as typeof import("../../../src/app/battlePages");
     const { flipParanoia } = require("../../../src/app/paranoia") as typeof import("../../../src/app/paranoia");
     const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
@@ -53,7 +53,7 @@ function loadPage() {
         readRow: () => {
             $("#pInfo").remove();
             $("body").append(`<div id="pInfo"></div>`);
-            updateData();
+            refreshInfoPanel();
             const row = $("#pInfo li").filter((_i, e) => $(".pInfoLabel", e).text().startsWith("Leagues"));
             return row.length === 0 ? undefined : {
                 label: $(".pInfoLabel", row).text(),
