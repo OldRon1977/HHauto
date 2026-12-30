@@ -128,6 +128,51 @@ describe("chooseOpponent", () => {
     });
 });
 
+describe("chooseOpponent, which difference decides", () => {
+    const withWin = (opponent: ArenaOpponent, win: number, changes: Partial<ArenaOpponent> = {}): ArenaOpponent =>
+        ({ ...opponent, ...changes, simu: { ...opponent.simu, win } });
+
+    it("waits when there is no opponent", () => {
+        expect(choose([])).toBe(-1);
+    });
+
+    it("counts experience as a gain, like affection", () => {
+        expect(choose([OPPO_A, { ...OPPO_A, exp: 9 }])).toBe(1);
+    });
+
+    it("green: mojo comes before the win chance, after the last tier the win chance comes first", () => {
+        const opponents = [withWin(OPPO_A, 95, { mojo: 22 }), withWin(OPPO_A, 97, { mojo: 20 })];
+        expect(choose(opponents)).toBe(0);
+        expect(choose(opponents, { tier: 64 })).toBe(1);
+    });
+
+    it("orange: only the win chance counts, not the mojo", () => {
+        expect(choose([withWin(OPPO_B, 65, { mojo: 15 }), withWin(OPPO_B, 60, { mojo: 30 })])).toBe(0);
+    });
+
+    it("red: the win chance decides at equal mojo, not the gains", () => {
+        expect(choose([withWin(OPPO_C, 5, { aff: 10 }), withWin(OPPO_C, 15, { aff: 8 })])).toBe(1);
+    });
+
+    it("green: keeps the opponent with the most gains against a later one with fewer", () => {
+        const opponents = [{ ...OPPO_A, aff: 8 }, { ...OPPO_A, aff: 12 }, { ...OPPO_A, aff: 10 }];
+        expect(choose(opponents)).toBe(1);
+        expect(choose(opponents, { tier: 64 })).toBe(1);
+    });
+
+    // Existing behaviour, see `keptGains` in decide.ts: only after the last tier
+    // does an opponent chosen for its mojo bring its own gains into the comparison.
+    it("green: after a choice by mojo the gains of the first opponent stay the measure until the last tier", () => {
+        const opponents = [
+            { ...OPPO_A, mojo: 20, aff: 8 },
+            { ...OPPO_A, mojo: 22, aff: 2 },
+            { ...OPPO_A, mojo: 22, aff: 4 },
+        ];
+        expect(choose(opponents)).toBe(1);
+        expect(choose(opponents, { tier: 64 })).toBe(2);
+    });
+});
+
 describe("chooseOpponent after the last tier", () => {
     const tier = 64;
 
@@ -242,6 +287,18 @@ describe("chooseOpponent low mojo", () => {
     it("low mojo, energy max with cards", () => {
         expect(choose(three, { ...skip, tier: 20, kisses: 15, kissCap: 15 })).toBe(0);
     });
+
+    it("skips below 8 mojo, fights from 8 on", () => {
+        const seven = { ...OPPO_A, mojo: 7 };
+        const eight = { ...OPPO_A, mojo: 8 };
+        expect(choose([seven, seven, seven], { ...skip, tier: 20 })).toBe(-1);
+        expect(choose([eight, eight, eight], { ...skip, tier: 20 })).toBe(0);
+    });
+
+    it("stops waiting one kiss below the cap, where the next kiss would fill it", () => {
+        expect(choose(three, { ...skip, tier: 20, kisses: 8, kissCap: 10 })).toBe(-1);
+        expect(choose(three, { ...skip, tier: 20, kisses: 9, kissCap: 10 })).toBe(0);
+    });
 });
 
 describe("judgeGirlReward (#1926)", () => {
@@ -297,6 +354,14 @@ describe("isRewardSkinOnly", () => {
 
     it("returns true when the reward girl is fully owned", () => {
         expect(isRewardSkinOnly(['[{"id_girl":4444}]'], seasonRaids([4444, 100]))).toBe(true);
+    });
+
+    it("returns false for data-rewards that are valid JSON but no list", () => {
+        expect(isRewardSkinOnly(['{"id_girl":4444}'], seasonRaids([4444, 100]))).toBe(false);
+    });
+
+    it("returns true whatever the raids of other girls say", () => {
+        expect(isRewardSkinOnly(['[{"id_girl":4444}]'], seasonRaids([4444, 100], [5555, 20]))).toBe(true);
     });
 
     it("returns false when only one of two reward girls is fully owned", () => {

@@ -1,6 +1,6 @@
 import {
-    chooseTargetOpponent, countFight, decideKiss, fightOutcome, isTargetReached, KissInput, mayCountFight, parseTarget,
-    SeasonTargetPending, SeasonTargetState,
+    chooseTargetOpponent, countFight, decideKiss, describeProgress, fightOutcome, isTargetReached, KissInput,
+    mayCountFight, parseTarget, SeasonTargetPending, SeasonTargetState,
 } from '../../../src/features/seasonTarget/decide';
 
 const pending: SeasonTargetPending = { opponentId: '1000', mojoBefore: 1641, kissBefore: 9, at: 1 };
@@ -59,7 +59,34 @@ describe('isTargetReached', () => {
     });
 });
 
+describe('describeProgress', () => {
+    const labels: Record<string, string> = { seasonTargetWins: 'wins', seasonTargetFights: 'fights' };
+    const getText = (labelId: string) => labels[labelId] ?? `no label ${labelId}`;
+
+    it('names the wins for a wins target', () => {
+        expect(describeProgress(state({ mode: 'wins', target: 5, wins: 2, fights: 4 }), getText)).toBe('2/5 wins');
+    });
+
+    it('names the fights for a fights target, with the wins behind them', () => {
+        expect(describeProgress(state({ mode: 'fights', target: 5, wins: 2, fights: 3 }), getText))
+            .toBe('3/5 fights (2 wins)');
+    });
+});
+
 describe('chooseTargetOpponent', () => {
+    it('takes the only opponent', () => {
+        expect(chooseTargetOpponent([{ win: 0.5, mojo: 10 }])).toBe(0);
+    });
+
+    it('keeps the first opponent against an equal chance with no more mojo', () => {
+        expect(chooseTargetOpponent([{ win: 1, mojo: 21 }, { win: 1, mojo: 12 }])).toBe(0);
+        expect(chooseTargetOpponent([{ win: 1, mojo: 20 }, { win: 1, mojo: 20 }])).toBe(0);
+    });
+
+    it('rounds to two decimals of a percent -- 50.004 % and 49.996 % both show 50.00 %', () => {
+        expect(chooseTargetOpponent([{ win: 0.50004, mojo: 10 }, { win: 0.49996, mojo: 20 }])).toBe(1);
+    });
+
     it('takes the best chance to win, even against more mojo', () => {
         expect(chooseTargetOpponent([
             { win: 0.80, mojo: 30 },
