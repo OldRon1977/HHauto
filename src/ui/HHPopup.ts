@@ -111,7 +111,7 @@ export function isDisplayedHHPopUp()
 }
 
 /** Make the HHAuto popup visible (un-hide it). */
-export function displayHHPopUp(): any
+export function displayHHPopUp(): false | undefined
 {
     const popupGlobal = document.getElementById("HHAutoPopupGlobal");
     if (popupGlobal === null)
@@ -120,6 +120,7 @@ export function displayHHPopUp(): any
     }
     popupGlobal.style.display = "";
     popupGlobal.style.opacity = '1';
+    return undefined;
 }
 
 /** Hide the HHAuto popup without destroying it, so it can be shown again. */

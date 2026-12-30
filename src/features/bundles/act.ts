@@ -129,7 +129,8 @@ export function collectFreeBundles(): void {
         logHHAuto("setting autoloop to false");
         autoLoopEnabled.write(false);
         void walkShopPopup();
-    } catch ({ message }: any) {
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         collectionStartedAt = 0;
         logHHAuto(`ERROR during free bundles run: ${message}, retry in 1h`);
         setTimer('nextFreeBundlesCollectTime', randomInterval(3600, 4000));

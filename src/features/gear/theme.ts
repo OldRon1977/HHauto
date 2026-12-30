@@ -36,7 +36,7 @@ export function recordTeamTheme(): void {
 function readThemeFromTeamsData(): TeamTheme | null {
     const teams = readTeams();
     if (!teams || typeof teams !== 'object') return null;
-    const entries = Object.values(teams) as any[];
+    const entries = Object.values(teams) as ({ selected_for_battle_type?: unknown; girls?: unknown } | null)[];
     const fielded = entries.find(t => Array.isArray(t?.selected_for_battle_type)
         && t.selected_for_battle_type.length > 0);
     return themeFromTeamData(fielded)

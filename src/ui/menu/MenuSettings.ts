@@ -91,7 +91,7 @@ export function getMenuValues()
 }
 
 
-export function preventKobanUsingSwitchUnauthorized(this: any)
+export function preventKobanUsingSwitchUnauthorized(this: HTMLInputElement)
 {
 
     if (this.checked && !(<HTMLInputElement>document.getElementById("spendKobans0")).checked)

@@ -28,7 +28,7 @@ export interface GirlData {
     graded: number;            // grades currently applied
     nb_grades: number;         // total grades available for the rarity
     awakening_level?: number;  // 0..10 (informational, already in caracs)
-    skill_tiers_info?: any;
+    skill_tiers_info?: unknown;
     caracs?: { carac1: number; carac2: number; carac3: number };
     // Tier-3 trait fields
     zodiac?: string;
@@ -36,7 +36,7 @@ export interface GirlData {
     eyeColor?: string;
     position?: string;
     // Blessing data (game API). The team builder reads it via features/team/blessings.ts.
-    blessingBonuses?: any;
+    blessingBonuses?: unknown;
     // Per-context blessed flags, mapped from the game fields
     // can_be_blessed (league / pvp_v3) and can_be_blessed_pvp4
     // (labyrinth / pvp_v4 incl. the weekly Role blessing).

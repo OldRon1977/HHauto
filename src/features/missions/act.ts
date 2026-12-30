@@ -149,7 +149,8 @@ export function runMissions(): boolean {
         logHHAuto("On missions page.");
         if (closeRewardPopupIfAny()) return true;
         return handleMissionsPage();
-    } catch ({ message }: any) {
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         logHHAuto(`ERROR during mission run: ${message}, retry in 10min`);
         setTimer('nextMissionTime', randomInterval(10 * 60, 12 * 60));
         return false;

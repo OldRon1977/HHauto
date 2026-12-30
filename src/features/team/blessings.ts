@@ -31,8 +31,25 @@ export interface ActiveBlessing {
 
 /** The blessing fields of a raw API girl or of GirlData. */
 interface GirlWithBonuses {
-    blessing_bonuses?: any;
-    blessingBonuses?: any;
+    blessing_bonuses?: unknown;
+    blessingBonuses?: unknown;
+}
+
+/** The fields a blessing can target and the game's blessed flags, in both spellings. */
+export interface TraitGirl extends GirlWithBonuses {
+    eye_color1?: string;
+    eyeColor?: string;
+    hair_color1?: string;
+    hairColor?: string;
+    zodiac?: string;
+    position_img?: string;
+    position?: string;
+    element?: string;
+    rarity?: string;
+    can_be_blessed?: unknown;
+    can_be_blessed_pvp4?: unknown;
+    can_be_blessed_league?: unknown;
+    can_be_blessed_labyrinth?: unknown;
 }
 
 /**
@@ -44,7 +61,8 @@ interface GirlWithBonuses {
 function getContextPercentList(girl: GirlWithBonuses, context: BlessingContext): number[] {
     const bb = girl.blessing_bonuses ?? girl.blessingBonuses;
     if (!bb || typeof bb !== 'object' || Array.isArray(bb)) return [];
-    const v = context === 'labyrinth' ? bb.pvp_v4 : bb.pvp_v3;
+    const sets = bb as { pvp_v3?: { carac1?: unknown }; pvp_v4?: { carac1?: unknown } };
+    const v = context === 'labyrinth' ? sets.pvp_v4 : sets.pvp_v3;
     if (!v || typeof v !== 'object') return [];
     const pcs = v.carac1;
     if (!Array.isArray(pcs)) return [];
@@ -84,7 +102,7 @@ export function calculateBlessingMultiplier(girl: GirlWithBonuses, context: Bles
  * one-place change.
  * position is normalised (the '.png' suffix is stripped).
  */
-export function readTraitField(g: any, kind: TraitKind): string | undefined {
+export function readTraitField(g: TraitGirl, kind: TraitKind): string | undefined {
     switch (kind) {
         case 'eyeColor':  return g.eye_color1 ?? g.eyeColor;
         case 'hairColor': return g.hair_color1 ?? g.hairColor;
@@ -123,7 +141,7 @@ export function readTraitField(g: any, kind: TraitKind): string | undefined {
  * field (element/rarity/trait) by finding the field whose value is
  * uniformly shared by girls carrying a particular percent.
  */
-export function detectActiveBlessings(girls: Array<any>, context: BlessingContext = 'league'): ActiveBlessing[] {
+export function detectActiveBlessings(girls: Array<TraitGirl>, context: BlessingContext = 'league'): ActiveBlessing[] {
     // Read fields tolerantly: callers pass either raw API girls
     // (snake_case: eye_color1, hair_color1, position_img,
     // blessing_bonuses, can_be_blessed) or GirlData objects (camelCase:
@@ -135,13 +153,13 @@ export function detectActiveBlessings(girls: Array<any>, context: BlessingContex
     // only the labyrinth Role blessing has can_be_blessed === false
     // and must NOT count as league-blessed. Only when the flag is
     // absent is blessed-ness derived from the context's percent list.
-    const flagOf = (g: any): boolean | undefined => {
+    const flagOf = (g: TraitGirl): boolean | undefined => {
         const flag = context === 'labyrinth'
             ? (g.can_be_blessed_labyrinth ?? g.can_be_blessed_pvp4)
             : (g.can_be_blessed_league ?? g.can_be_blessed);
         return typeof flag === 'boolean' ? flag : undefined;
     };
-    const isBlessed = (g: any): boolean => {
+    const isBlessed = (g: TraitGirl): boolean => {
         const flag = flagOf(g);
         if (flag !== undefined) return flag;
         return getContextPercentList(g, context).length > 0;

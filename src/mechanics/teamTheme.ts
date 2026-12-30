@@ -71,11 +71,12 @@ export function themeFromElementCounts(counts: Record<string, number>): TeamThem
  * The girls in this payload carry `element: null`, so counting elements the
  * way features/team/applyTeam.ts does is not an option here.
  */
-export function themeFromTeamData(team: any): TeamTheme | null {
+export function themeFromTeamData(team: unknown): TeamTheme | null {
     if (!team || typeof team !== 'object') return null;
-    const girls = Array.isArray(team.girls) ? team.girls : [];
+    const data = team as { girls?: unknown; theme?: unknown; theme_elements?: { type?: unknown }[] };
+    const girls = Array.isArray(data.girls) ? data.girls : [];
     if (girls.length === 0) return null;
-    const declared = parseTheme(team.theme)
-        ?? parseTheme(team?.theme_elements?.[0]?.type);
+    const declared = parseTheme(data.theme)
+        ?? parseTheme(data?.theme_elements?.[0]?.type);
     return declared ?? 'balanced';
 }
