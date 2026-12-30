@@ -21,15 +21,16 @@ The selectors and the fight request are in `game/leaguePage.ts`.
 - Order on the leaderboard: collect the reward of a finished league, read the
   opponents, check the limits, fight the first opponent.
 - "Sort by" sets which one is first: the order of the page, the power next to
-  26, or the most expected points. Once one simulation fails, the order of the
-  page counts.
-- Without an open fight it waits until 5 minutes before the end of the league.
+  26, or the most expected points. When a simulation for the points
+  fails, the order of the page counts.
+- Without an open fight it waits until 5 minutes before the end of the league,
+  or half an hour while the page shows the end of the last one.
 - Above the target league it stops while one fight could reach the points of
   the first place that goes down. In the target league (not
   the highest one) it stops while one fight could reach the points of the
   places that go up; "Allow win" lifts the stop, but then only one fight is
   made at a time. A stop lasts half an hour, above the target league in the
-  last hour 5 minutes, and lets the script rest.
+  last hour 5 to 8 minutes, and lets the script rest.
 - All open fights against the opponent are made at once when the energy above
   the threshold and the limit allow it.
 - The timer is set before the fight: a few seconds with energy left, else the
@@ -48,6 +49,8 @@ The selectors and the fight request are in `game/leaguePage.ts`.
 - A simulated opponent is stored right away and the list is kept for two minutes
   from the last new one. An expired list is removed from the storage but still
   used by the run that reads it.
+- The fight uses the same list when it sorts by points. It writes it back once,
+  after the last opponent, an expired one with its old values and a new time.
 - "Refresh" only takes the chances off the buttons.
 - "Sort by score" orders by the chance to win, then by the expected points.
 - The button for the beaten opponents is left out next to the filter of another

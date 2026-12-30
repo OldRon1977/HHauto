@@ -30,7 +30,7 @@ what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
 
 - The loop is off during a run. Every end of a run switches it on again, an error
   too.
-- After the last girl a run goes back to the harem page. A team run goes back to
+- After the last girl a run goes to her in the harem (`/characters/<id>`). A team run goes back to
   the team page instead while the work pause is on: the pause takes it there.
 - The message counts 5 seconds for each girl that is left. Closing it ends the run.
 - The run for one girl gives books only if the next 50 levels stay within the level
@@ -76,6 +76,7 @@ what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
 
 - Order: the skills 2, 5, 4, 8, then the others as the page lists them. Ids above
   10 are the fifth tier, which in a team run only the main girl gets.
+  For the others the buying ends as soon as such a skill is the next one.
 - The button of a skill stays enabled until the game has answered. The next click
   waits for the answer, or it buys a level the skill does not have left.
 

@@ -29,10 +29,11 @@ to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
   chance; after the last tier the chance comes first. Orange: best chance. Red:
   most mojo, then best chance. "Low points" turns the mojo comparison around.
 - "Skip low mojo" waits half an hour when the chosen opponent is worth less than
-  8 mojo, but not after the last tier, not when the next kiss would be lost and
-  not with "Low points".
+  8 mojo, but not after the last tier, not when the kisses are full or
+  one short of it and not with "Low points".
 - With the girl focus a fight needs a girl reward ("girl": not only her skin).
-  Without "MT hard" this does not apply below the highest tier.
+  Only with a highest tier set and "MT hard" off this does not apply below that
+  tier.
 - The claim loop is its own: a click on a reward only selects it, the preview
   then shows it, and the button of the preview claims it. A reward is claimed
   when the preview shows its kind and tier and the kind is on the collect list;

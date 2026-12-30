@@ -55,8 +55,9 @@ takes the gear off every girl. The gear block of the popup belongs to
 
 - Opening the popup starts the work pause: the blocks wait until the player
   leaves the team pages or stops.
-- Team model, definitions, free gear and the consent to a large miss are kept
-  until the next page load, not per popup.
+- Team model, free gear and the consent to a large miss are kept until the next
+  page load, not per popup. The definitions stay in `Temp_girlDefinitions`; only
+  missing girls are read again.
 - One calculation runs at a time, with the auto-loop held. Until it ends,
   another "Calculate" and "Why not ...?" do nothing.
 - "Stuff Team" asks first when the hexagons differ from the saved team: it works
@@ -69,11 +70,14 @@ takes the gear off every girl. The gear block of the popup belongs to
 - On the home page the game is asked when the kept answer is 12 hours old or
   there is none. A refused request is not kept.
 - Nothing reads the content of the kept answer, only its age.
-- `blessing_bonuses` of each girl is the authoritative source for which girl is
-  blessed and by how much, not the text of the answer.
+- For the running week `blessing_bonuses` of each girl says by how much she is
+  blessed, not the text of the answer. Which trait a blessing is for is worked
+  out from the blessed girls. The coming week is read from the text.
 - The Role blessing applies in the Love Labyrinth only (`pvp_v4`), the league
   set (`pvp_v3`) does not contain it.
-- A colour blessing counts colour 1 or colour 2.
+- In the game a colour blessing counts colour 1 or colour 2. The coming week
+  looks at both, the trait of a running blessing (`readTraitField`) only at
+  colour 1.
 - Only mythic girls and 5-star legendary girls are eligible for a team.
 - The Tier-3 trait category follows from the element pair: eye colour
   (darkness, fire), hair colour (light, nature), zodiac (stone, psychic),

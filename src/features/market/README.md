@@ -76,11 +76,12 @@ Locks of the sell dialog:
 Sale:
 
 - One step every 0.3 to 0.7 s: select a piece, sell it, select the next. The
-  auto-loop rests meanwhile.
+  auto-loop rests meanwhile. The end of the sale only sets its switch, it does
+  not kick the loop.
 - Locked and mythic pieces are never sold, legendary ones after all others.
 - Of the sets EQ-LE-04, 05, 06 and the one of the hero's class the best piece
-  per slot type stays: by endurance, chance and twice the stat of the class. The
-  set and the slot type are read at the top of `data-d`; a piece that carries
+  per slot type stays: 04 by endurance, 05 by chance, the other two by the stat
+  of the class. The set and the slot type are read at the top of `data-d`; a piece that carries
   its set inside `item` belongs to no set here and is sold.
 - It ends at the amount, without sellable pieces, when the market has loaded
   more meanwhile, on another tab or when the dialog is closed.

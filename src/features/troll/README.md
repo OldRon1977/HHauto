@@ -4,7 +4,7 @@ Chooses the troll to fight and fights it.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the switch, the choice of the troll, the thresholds, x10 fights, the girls left by troll |
+| `state.ts` | the choice of the troll, the thresholds, x10 fights, the girls left by troll |
 | `read.ts` | counts the girls left to win at each troll |
 | `block.ts` | when the block starts, its step, what it stores while there is no fight |
 | `decide.ts` | whether to fight now |
@@ -14,7 +14,7 @@ Chooses the troll to fight and fights it.
 | `ui.ts` | the status rows |
 | `feature.ts` | the manifest; the quest fights through its `takeFightStep` |
 
-Which trolls are open is in `mechanics/trolls.ts`, the page of a troll in
+The switch and which trolls are open are in `mechanics/trolls.ts`, the page of a troll in
 `game/trollPage.ts`, the girl lists in `game/girlLists.ts`, what the quest needs
 in `mechanics/questNeeds.ts`, the x50 settings and the purchase of fights in
 `mechanics/fightPurchase.ts`, what follows a fight in `mechanics/trollRewards.ts`.
@@ -52,18 +52,21 @@ The first of these that applies:
 4. the troll of the event girl
 5. the first or last troll with girls left, when the player chose that; without
    one the raid the player chose
-6. the raid the player chose
+6. with any raid at a troll, the raid the player chose
 7. the troll the player chose, else the last open one
 
-- Only 5 to 7 look at the player's choices; 5 and 7 need the switch for troll
-  battles. All of them ask whether the troll is open.
+- Only 5 to 7 look at the chosen troll and raid; 5 and 7 need the switch for
+  troll battles. All of them ask whether the troll is open.
+- While there is a raid at a troll, 7 is never reached. Without a chosen raid
+  the last open troll is fought then, not the chosen one.
 - A troll that is not open is replaced by the last open one, but only with the
   switch on and without the choice of 5. Otherwise nothing is fought.
 - While the game is being asked whether a side troll is open, nothing is
   fought, not even another troll.
 - When the event of the girl is over, she is forgotten and the choice starts
   again.
-- A troll the script does not know becomes troll 1.
+- A troll the script does not know becomes troll 1 with the switch on, otherwise
+  nothing is fought.
 
 ## The fight
 
@@ -73,7 +76,7 @@ On the page of the troll, the first of these that applies:
    the choice of 5 and no girl at all: to the next troll with girls, else home.
 2. No energy, and fights may be bought for the girl: buys them and reloads.
 3. 50 fights at once, then 10: only for a girl with enough shards missing, with
-   the energy above the threshold (a mythic girl may use all of it, a raid girl
+   the energy for all of them above the threshold (a mythic girl may use all of it, a raid girl
    by a setting) and the kobans above the reserve. Not while the quest needs a
    battle, and only when the page has both buttons.
 4. One fight. The same energy as before the last one means that the server is
@@ -95,11 +98,14 @@ On the page of the troll, the first of these that applies:
 
 ## Girls left
 
-- They are counted on every page with a list of the harem and kept for the
-  pages without one. A list shorter than the known harem does not count.
+- They are counted when 5 is asked on a page with a list of the harem, and kept
+  for the pages without one. A list shorter than the known harem does not
+  count, except that of the waifu page.
 - Without a list and without stored counts the script goes to the waifu page.
   If that has no list either, it stays away for ten minutes.
 - The girls of side trolls count only on a side adventure.
 
 The row "Next troll" shows only in debug mode. Looking for it stores nothing and
-goes nowhere, except when the event of the girl is over.
+goes nowhere, with two exceptions: when the event of the girl is over, and when
+it is unknown whether a side troll is open. Then the game is asked and the
+answer kept.

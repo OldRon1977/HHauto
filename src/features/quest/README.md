@@ -51,8 +51,8 @@ selectors in `game/questPage.ts`.
   from that and not from a quest id in the code (#1909).
 - Main and side quests pause apart, for a day each. The main pause ends early
   when the game names a higher quest, or a quest in place of the world.
-- `current_url` is not trusted on its own: it has named the world while a quest
-  was open (#921). The main quest is always opened by its id.
+- `current_url` does not decide which quest is opened: it has named the world
+  while a quest was open (#921). The main quest is always opened by its id.
 - The game leaves its quest id on the last quest of the old world until the
   player opens the new one (#1921). So the page of the next world is fetched
   first, and the script goes to the highest quest it links. That a fresh world
