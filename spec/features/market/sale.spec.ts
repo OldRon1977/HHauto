@@ -352,17 +352,24 @@ describe("Legendary pieces", () => {
         expect(message()).toBe(REACHED);
     });
 
-    it("that are kept, selected and the only ones left hold the sale until the dialog is closed", () => {
+    it("that are kept, selected and the only ones left end the sale", () => {
         showArmorTab([setPiece(1, "EQ-LE-06", 1, { carac3: 10 })]);
         openDialog();
         select(1);
         sell("1");
-        pass(100 * STEP_MS);
+        pass(2 * STEP_MS);
         expect(soldIds).toEqual([]);
-        expect(message()).toBe("");
-        expect(autoLoop()).toBe("false");
-        $("#menuSellCancel").trigger("click");
-        pass(STEP_MS);
+        expect(message()).not.toBe("");
+        expect(isShown("menuSellHide")).toBe(true);
         expect(autoLoop()).toBe("true");
+    });
+
+    it("that may go are sold when the only one left is selected", () => {
+        showArmorTab([setPiece(1, "EQ-LE-01", 1, { carac3: 10 })]);
+        openDialog();
+        select(1);
+        sell("1");
+        pass(4 * STEP_MS);
+        expect(soldIds).toEqual([1]);
     });
 });

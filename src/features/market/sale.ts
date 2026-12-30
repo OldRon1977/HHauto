@@ -113,7 +113,7 @@ function sellStep(sale: Sale): void {
         scheduleNextStep(sale);
         return;
     }
-    if (available.filter(':not(.selected)').length > 0 && !releaseSetPieces(sale, available)) {
+    if (!releaseSetPieces(sale, available)) {
         logHHAuto('no more items for sale');
         endSaleWithMessage(sale, "menuSoldMessageReachNB");
         return;
