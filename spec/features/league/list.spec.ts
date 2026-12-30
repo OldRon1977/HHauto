@@ -245,14 +245,40 @@ describe("the opponent list of the league", () => {
             expect($("#RefreshOppoList")).toHaveLength(1);
         });
 
-        it("takes the scores off the buttons on a refresh", async () => {
-            showLeague([{ ego: GREEN }]);
-            await loadPage().show();
-            expect($("#RefreshOppoList").text()).toBe("Refresh Opponent list");
-            $("#RefreshOppoList").trigger("click");
+        describe("a refresh", () => {
+            const summarize = () => readList().opponentsList
+                .map((o: { opponent_id: number, simuPoints: number }) => [o.opponent_id, o.simuPoints]);
 
-            expect(readScore(1000)).toBe("Go");
-            expect($("#RefreshOppoList")).toHaveLength(0);
+            // What is stored is from before a change: the opponent was green.
+            beforeEach(async () => {
+                showLeague([{ ego: GREEN }]);
+                await loadPage().show();
+                showLeague([{ ego: RED }, { ego: ORANGE }, { ego: RED }]);
+            });
+
+            it("simulates all opponents anew, as often as the player wants", async () => {
+                await loadPage().show();
+                expect($("#RefreshOppoList").text()).toBe("Refresh Opponent list");
+                expect(readScore(1000)).toBe("100.00% (25.0)");
+
+                for (let i = 0; i < 2; i++) {
+                    $("#RefreshOppoList").trigger("click");
+                    await jest.advanceTimersByTimeAsync(1000);
+                    expect([1000, 1001, 1002].map(readScore)).toEqual(["0.00% (4.0)", "60.00% (19.0)", "0.00% (4.0)"]);
+                    expect(summarize()).toEqual([[1000, 4], [1001, 19], [1002, 4]]);
+                    expect($("#RefreshOppoList, #sortPowerCalc")).toHaveLength(2);
+                }
+            });
+
+            it("takes the place of a simulation still going on", async () => {
+                await loadPage().tick();
+                await jest.advanceTimersByTimeAsync(10);
+                $("#RefreshOppoList").trigger("click");
+                await jest.advanceTimersByTimeAsync(1000);
+
+                expect(readScore(1000)).toBe("0.00% (4.0)");
+                expect(summarize()).toEqual([[1000, 4], [1001, 19], [1002, 4]]);
+            });
         });
     });
 

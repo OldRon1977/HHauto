@@ -52,7 +52,8 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   from the last new one. After that everything is simulated anew.
 - The fight uses the same list when it sorts by points. It writes it back once,
   after the last opponent.
-- "Refresh" only takes the chances off the buttons.
+- "Refresh" forgets the stored list and simulates everything anew with the data
+  of the loaded page. It takes the place of a simulation still going on.
 - "Sort by score" orders by the chance to win, then by the expected points.
 - The button for the beaten opponents is left out next to the filter of another
   script.

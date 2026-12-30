@@ -24,7 +24,9 @@ import { renderEnergyRow } from "../../mechanics/energyRow";
 import { compareScores } from "./decide";
 import type { OpponentList, Score } from "./decide";
 import { countAvailableFights, isBoosterMissing, readOpponentList, saveOpponentList, simulateOpponent } from "./read";
-import { beatenHidden, leagueEnabled, listPowerCalcEnabled, runThreshold, threshold } from "./state";
+import {
+    beatenHidden, leagueEnabled, listPowerCalcEnabled, runThreshold, storedOpponents, threshold,
+} from "./state";
 
 export function renderStatusRow(getText: GetText): string {
     if (ConfigHelper.getHHScriptVars("isEnabledLeagues", false) !== true || !leagueEnabled.read()) return "";
@@ -80,7 +82,12 @@ function showChances(getText: GetText, getTooltip: GetText): void {
     addSortButton(getText, getTooltip);
 }
 
+// The simulation started last. "Refresh" can start one while another goes on,
+// which would write its old list over the new one.
+let currentSimulation = 0;
+
 async function simulateList(heroFighter: FighterData, opponents: KKLeagueOpponent[]): Promise<void> {
+    const simulation = ++currentSimulation;
     if (debugEnabled.read()) logHHAuto('Simulating league opponents, remaining to simulate: ' + opponents.length);
 
     const list = readOpponentList();
@@ -109,6 +116,7 @@ async function simulateList(heroFighter: FighterData, opponents: KKLeagueOpponen
 
         showChanceOnButton(opponent.player.id_fighter, simu);
         await randomPause(10, 30); // Allow browser to render
+        if (simulation !== currentSimulation) return;
     }
 
     if (newlySimulated > 0) {
@@ -175,8 +183,9 @@ function addRefreshButton(getText: GetText, getTooltip: GetText): void {
 
     findById("HHListUpdate").html('').append('<span class="tooltipHHtext">' + getTooltip("RefreshOppoList") + '</span><label style="width:100%;" class="myButton" id="RefreshOppoList">' + getText("RefreshOppoList") + '</label>');
     findById("RefreshOppoList").on("click", () => {
-        findById("RefreshOppoList").remove();
         findOpponentLinks().html('Go'); // TODO translate
+        storedOpponents.clear();
+        showChances(getText, getTooltip);
     });
 }
 
