@@ -27,13 +27,13 @@ import { toHHMMSS } from "./duration";
 const timersState = defineState({
     key: "Temp_Timers",
     kind: "session",
-    type: jsonType((value): value is Record<string, any> =>
+    type: jsonType((value): value is Record<string, number | null> =>
         typeof value === "object" && value !== null && !Array.isArray(value)),
 });
 
-export let Timers: Record<string, any> = {};
+export let Timers: Record<string, number | null> = {};
 
-export function setTimers(timer: any) {
+export function setTimers(timer: Record<string, number | null>) {
     Timers = timer;
 }
 

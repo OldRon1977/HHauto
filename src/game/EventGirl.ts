@@ -11,8 +11,8 @@ export type StoredEventGirl = Omit<EventGirl, "isOnTroll" | "isOnChampion" | "pa
 
 export class EventGirl {
     girl_id: number;
-    troll_id: number;
-    champ_id: number;
+    troll_id: number | undefined;
+    champ_id: number | undefined;
     shards: number;
     seconds_before_end: number;
     is_mythic: boolean;
@@ -31,11 +31,11 @@ export class EventGirl {
         }
     }
     isOnTroll() : boolean {
-        return this.troll_id > 0;
+        return this.troll_id! > 0;
     }
 
     isOnChampion() : boolean {
-        return this.champ_id > 0;
+        return this.champ_id! > 0;
     }
 
     toString(): string {
@@ -55,7 +55,7 @@ export class EventGirl {
                     this.troll_id = Number(queryStringGetParam(parsedURL.search, 'id_opponent'));
                     if (girlData.source.anchor_source.disabled) {
                         logHHAuto(`Troll ${this.troll_id} is not available for ${this.is_mythic ? 'mythic ' : ''}girl ${this.name} (${this.girl_id}) ignoring`);
-                        this.troll_id = undefined as any;
+                        this.troll_id = undefined;
                     }
                 } catch {
                     try {
@@ -63,7 +63,7 @@ export class EventGirl {
                         this.troll_id = Number(queryStringGetParam(parsedURL.search, 'id_opponent'));
                         if (girlData.source.anchor_win_from.disabled) {
                             logHHAuto(`Troll ${this.troll_id} is not available for ${this.is_mythic ? 'mythic ' : ''}girl ${this.name} (${this.girl_id}) ignoring`);
-                            this.troll_id = undefined as any;
+                            this.troll_id = undefined;
                         }
                     } catch {
                         logHHAuto(`Can't get troll from girl ${this.name} (${this.girl_id})`);
@@ -74,14 +74,14 @@ export class EventGirl {
                     this.champ_id = Number(girlData.source.anchor_source.url.split('/champions/')[1]);
                     if (girlData.source.anchor_source.disabled) {
                         logHHAuto(`Champion ${this.champ_id} is not available for ${this.is_mythic ? 'mythic ' : ''}girl ${this.name} (${this.girl_id}) ignoring`);
-                        this.champ_id = undefined as any;
+                        this.champ_id = undefined;
                     }
                 } catch {
                     try {
                         this.champ_id = Number(girlData.source.anchor_win_from[0].url.split('/champions/')[1]);
                         if (girlData.source.anchor_win_from.disabled) {
                             logHHAuto(`Champion ${this.champ_id} is not available for ${this.is_mythic ? 'mythic ' : ''}girl ${this.name} (${this.girl_id}) ignoring`);
-                            this.champ_id = undefined as any;
+                            this.champ_id = undefined;
                         }
                     } catch {
                         logHHAuto(`Can't get champion from girl ${this.name} (${this.girl_id})`);

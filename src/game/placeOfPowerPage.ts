@@ -86,6 +86,9 @@ export function isStartBlocked(): boolean {
         && $("div.grid_view div.pop_selected").length > 0;
 }
 
+/** The named attributes of a girl of the page. */
+type PopAttributes = NamedNodeMap & Record<"girl" | "skill", Attr>;
+
 export interface SelectableGirl {
     id: number;
     power: number;
@@ -95,8 +98,8 @@ export interface SelectableGirl {
 /** The girls that can be sent, in the order of the page. */
 export function readSelectableGirls(): SelectableGirl[] {
     return Array.from(document.querySelectorAll<HTMLElement>('[girl]'), (girl) => ({
-        id: parseInt((girl.attributes as any)["girl"].value),
-        power: parseInt((girl.attributes as any)["skill"].value),
+        id: parseInt((girl.attributes as PopAttributes)["girl"].value),
+        power: parseInt((girl.attributes as PopAttributes)["skill"].value),
         click: () => girl.click(),
     }));
 }

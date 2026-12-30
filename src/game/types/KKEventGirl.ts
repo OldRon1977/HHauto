@@ -24,7 +24,10 @@ export class KKEventGirl {
             disabled: boolean;
         };
         // anchor_win_from is used both as array and as object in different code paths
-        anchor_win_from: any;
+        anchor_win_from: {
+            [index: number]: { url: string };
+            disabled?: boolean;
+        };
         sentence?: string;
     };
 }

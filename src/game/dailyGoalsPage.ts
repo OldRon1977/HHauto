@@ -2,6 +2,8 @@
 // (activities.html?tab=daily_goals), and the worship energy of the home page,
 // where a pantheon daily goal is marked.
 
+import type { RewardData } from "./rewardSlot";
+
 /** The classes by which the game makes room for an ad above the goals. */
 export function removeDailyGoalsAdHeight(): void {
     if ($("#daily_goals #ad_activities").length) {
@@ -24,7 +26,7 @@ export function findTierClaimButton(tier: HTMLElement): JQuery<HTMLElement> {
 }
 
 /** The rewards of a tier's chest, [] for a tier without a chest. */
-export function readTierRewards(tier: HTMLElement): any {
+export function readTierRewards(tier: HTMLElement): Iterable<RewardData | null | undefined> | undefined {
     const chest = $(".progress-bar-rewards-container", tier);
     return chest.length > 0 ? chest.data("rewards") : [];
 }

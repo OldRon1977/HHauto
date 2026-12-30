@@ -97,6 +97,13 @@ let pendingAjaxPosts = 0;
 
 const AJAX_POST_PATH = "/ajax.php";
 
+/** What the hook on open() leaves on the request for the hook on send(). */
+interface TrackedXhr extends XMLHttpRequest {
+    __hhMethod?: string;
+    __hhUrl?: string;
+    __hhIsAjaxPost?: boolean;
+}
+
 /** Returns true if `url` looks like an /ajax.php request. */
 function isAjaxPostUrl(url: unknown): boolean {
     if (typeof url !== "string") return false;
@@ -121,8 +128,8 @@ export function installAjaxTracker(): boolean {
 
     // Resolve the constructor lazily so tests can swap the global
     // XMLHttpRequest before calling install().
-    const xhrCtor: any = (typeof window !== 'undefined' && (window as any).XMLHttpRequest)
-        || (typeof globalThis !== 'undefined' && (globalThis as any).XMLHttpRequest)
+    const xhrCtor: typeof XMLHttpRequest | undefined = (typeof window !== 'undefined' && window.XMLHttpRequest)
+        || (typeof globalThis !== 'undefined' && globalThis.XMLHttpRequest)
         || (typeof XMLHttpRequest !== 'undefined' ? XMLHttpRequest : undefined);
     if (!xhrCtor || !xhrCtor.prototype || typeof xhrCtor.prototype.send !== 'function') {
         return false;
@@ -132,23 +139,23 @@ export function installAjaxTracker(): boolean {
     const origSend = xhrCtor.prototype.send;
 
     xhrCtor.prototype.open = function (
-        this: XMLHttpRequest,
+        this: TrackedXhr,
         method: string,
         url: string,
-        ...rest: any[]
+        ...rest: unknown[]
     ): void {
         try {
-            (this as any).__hhMethod = typeof method === 'string' ? method.toUpperCase() : '';
-            (this as any).__hhUrl = url;
-            (this as any).__hhIsAjaxPost =
-                (this as any).__hhMethod === 'POST' && isAjaxPostUrl(url);
+            this.__hhMethod = typeof method === 'string' ? method.toUpperCase() : '';
+            this.__hhUrl = url;
+            this.__hhIsAjaxPost =
+                this.__hhMethod === 'POST' && isAjaxPostUrl(url);
         } catch { /* ignore */ }
-        return origOpen.apply(this, [method, url, ...rest] as any);
+        return origOpen.apply(this, [method, url, ...rest] as Parameters<XMLHttpRequest['open']>);
     };
 
-    xhrCtor.prototype.send = function (this: XMLHttpRequest, ...args: any[]): void {
+    xhrCtor.prototype.send = function (this: TrackedXhr, ...args: Parameters<XMLHttpRequest['send']>): void {
         pending++;
-        const isAjaxPost = !!(this as any).__hhIsAjaxPost;
+        const isAjaxPost = !!this.__hhIsAjaxPost;
         if (isAjaxPost) pendingAjaxPosts++;
 
         let decremented = false;

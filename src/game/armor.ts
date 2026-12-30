@@ -55,7 +55,24 @@ export interface ArmorItem {
 /** Max level of a mythic player item. */
 export const MYTHIC_MAX_LEVEL = 20;
 
-function toResonance(raw: any): ArmorResonance | null {
+/** The read fields of a raw game object; none of them is checked yet. */
+export interface RawArmor {
+    id_member_armor?: unknown;
+    id_member_armor_equipped?: unknown;
+    level?: unknown;
+    skin?: { subtype?: unknown; wearer?: unknown; identifier?: unknown; name?: unknown } | null;
+    item?: { rarity?: unknown } | null;
+    caracs?: { carac1?: unknown; carac2?: unknown; carac3?: unknown; endurance?: unknown; chance?: unknown } | null;
+    resonance_bonuses?: { class?: RawResonance | null; theme?: RawResonance | null } | null;
+}
+
+interface RawResonance {
+    identifier?: unknown;
+    resonance?: unknown;
+    bonus?: unknown;
+}
+
+function toResonance(raw: RawResonance | null | undefined): ArmorResonance | null {
     if (!raw || typeof raw !== 'object') return null;
     const bonus = Number(raw.bonus);
     if (!Number.isFinite(bonus)) return null;
@@ -78,7 +95,7 @@ function toResonance(raw: any): ArmorResonance | null {
  * slot -- girl equipment shares the inventory shape, and a silent
  * mis-classification here would equip the wrong thing.
  */
-export function parseArmorItem(raw: any, isEquipped = false): ArmorItem | null {
+export function parseArmorItem(raw: RawArmor | string | null | undefined, isEquipped = false): ArmorItem | null {
     if (!raw || typeof raw !== 'object') return null;
     const slot = Number(raw?.skin?.subtype);
     if (!Number.isInteger(slot) || slot < 1 || slot > 6) return null;

@@ -4,9 +4,9 @@ import { nowMs } from "../../core/clock";
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { findById } from "../../game/elementById";
-import { findGirlFilter, isWaifuPage, readExportableGirls } from "../../game/girlLists";
+import { type ExportableGirl, findGirlFilter, isWaifuPage, readExportableGirls } from "../../game/girlLists";
 
-const COLUMNS: [header: string, read: (girl: any) => unknown][] = [
+const COLUMNS: [header: string, read: (girl: ExportableGirl) => unknown][] = [
     ["Name", (girl) => girl.name],
     ["Rarity", (girl) => girl.rarity],
     ["Class", (girl) => girl.class],

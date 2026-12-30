@@ -5,7 +5,7 @@ import { safeJsonParse } from "../core/json";
 import { logHHAuto } from "../core/log/log";
 import { getHHAjax } from "./ajax";
 import { parseArmorItem } from "./armor";
-import type { ArmorItem } from "./armor";
+import type { ArmorItem, RawArmor } from "./armor";
 import { readArmorInventory } from "./pageData";
 
 /** Hard stop for the inventory walk. The test account held 1614 armors; at
@@ -73,7 +73,7 @@ export async function fetchArmorInventory(): Promise<ArmorItem[] | null> {
         for (const raw of page) {
             const id = Number((raw as { id_member_armor?: unknown } | null)?.id_member_armor);
             if (Number.isFinite(id)) lastId = id;
-            const item = parseArmorItem(raw);
+            const item = parseArmorItem(raw as RawArmor);
             if (!item || seenIds.has(item.id_member_armor)) continue;
             seenIds.add(item.id_member_armor);
             items.push(item);

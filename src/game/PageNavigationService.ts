@@ -226,7 +226,7 @@ function resolveDelay(delay: number): number {
 // the current page on its own.
 export function gotoPage(
     page: string,
-    inArgs: Record<string, unknown> = {},
+    inArgs: Record<string, string | number> = {},
     delay: number = -1,
 ): boolean {
     if (navInFlight) {

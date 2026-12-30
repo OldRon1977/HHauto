@@ -14,7 +14,7 @@
 //          League, seasonArena, haremToolMessage.
 
 /** Event handler for menu inputs that auto-formats with thousands separators. */
-export function add1000sSeparator1(this: any)
+export function add1000sSeparator1(this: HTMLInputElement)
 {
     var nToFormat = this.value;
     this.value = NumberHelper.add1000sSeparator(nToFormat);
@@ -32,7 +32,7 @@ export class NumberHelper {
         return Number(nToFormat.replace(/\D/g, ''));
     }
 
-    static nThousand(x: any) {
+    static nThousand(x: number | string | object | null | undefined) {
         if (typeof x != 'number') {
             x = 0;
         }
@@ -40,7 +40,8 @@ export class NumberHelper {
     }
 
     // Numbers: rounding to K, M, G and T
-    static nRounding(num:number, digits:number, updown:number): any {
+    // void: an updown other than -1, 0 or 1 falls through without a value.
+    static nRounding(num:number, digits:number, updown:number): string | void {
         var power = [
             { value: 1, symbol: '' },
             { value: 1E3, symbol: 'K' },

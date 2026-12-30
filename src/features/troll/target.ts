@@ -140,7 +140,7 @@ function chooseWantedTroll(choice: Choice): number | undefined {
 }
 
 function chooseEventTroll(girl: StoredEventGirl): number {
-    if (isEventActive(girl.event_id)) return girl.troll_id;
+    if (isEventActive(girl.event_id)) return girl.troll_id!;
     clearEventData(girl.event_id);
     logHHAuto("Event troll completed, clear event and get new troll ID");
     return chooseTroll();

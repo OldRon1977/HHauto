@@ -14,7 +14,7 @@ export function queryStringGetParam(inQueryString: string, inParam: string)
     return urlParams.get(inParam);
 }
 
-export function url_add_param(url: string, param: string, value: any) {
+export function url_add_param(url: string, param: string, value: string | number | undefined) {
     if (url.indexOf('?') === -1) url += '?';
     else url += '&';
     return url+param+"="+value;

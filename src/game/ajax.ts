@@ -67,8 +67,14 @@ export function watchForRefusal(onRefused: () => void): () => void {
     return () => clearInterval(timer);
 }
 
+/** A request that matched the pattern, so its data is the text of its parameters. */
+type AnsweredRequest = JQuery.AjaxSettings & { data: string };
+
 /** Calls back for every answered request whose data matches `pattern`; refused ones are dropped. */
-export function onAjaxResponse(pattern: any, callback: (response: any, opt: any, xhr: any, evt: any) => any) {
+export function onAjaxResponse<Answer>(
+    pattern: RegExp,
+    callback: (response: Answer, opt: AnsweredRequest, xhr: JQuery.jqXHR, evt: JQuery.TriggeredEvent) => void,
+) {
     $(document).ajaxComplete((evt, xhr, opt) => {
         if (opt && opt.data && opt.data.search && ~opt.data.search(pattern)) {
             if (!xhr || !xhr.responseText || !xhr.responseText.length) {
@@ -78,7 +84,7 @@ export function onAjaxResponse(pattern: any, callback: (response: any, opt: any,
             if (!responseData || !responseData.success) {
                 return
             }
-            return callback(responseData, opt, xhr, evt)
+            return callback(responseData, opt as AnsweredRequest, xhr, evt)
         }
     })
 }

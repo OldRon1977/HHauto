@@ -4,8 +4,8 @@
 // no storage, no translated texts.
 
 /** "01:18:00:20" for days, hours, minutes, seconds. Leading zero parts are left out. */
-export function toHHMMSS(secs: any): string {
-    var sec_num = parseInt(secs, 10);
+export function toHHMMSS(secs: number | string): string {
+    var sec_num = parseInt(secs as string, 10);
     var days = Math.floor(sec_num / 86400);
     var hours = Math.floor(sec_num / 3600) % 24;
     var minutes = Math.floor(sec_num / 60) % 60;

@@ -64,7 +64,7 @@ describe("storage migration -- safeJsonParse", () => {
         const result = safeJsonParse<{ x: number }>(
             '{"x":3}',
             { x: 0 },
-            (key, value) => (key === "x" ? value * 2 : value),
+            (key, value) => (key === "x" ? (value as number) * 2 : value),
         );
         expect(result.x).toBe(6);
     });

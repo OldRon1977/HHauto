@@ -6,6 +6,7 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import {
     findRewardTiers, findTierClaimButton, readNewGoalsText, readPotionsText, readTierRewards,
 } from "../../game/dailyGoalsPage";
+import type { RewardData } from "../../game/rewardSlot";
 import { convertTimeToInt } from "../../game/timerText";
 
 /** A chest that can be claimed. */
@@ -13,7 +14,7 @@ export interface Chest {
     button: HTMLElement;
     tier: string | null;
     /** As the page holds it: undefined when the chest carries no data. */
-    rewards: any;
+    rewards: Iterable<RewardData | null | undefined> | undefined;
 }
 
 export function readClaimableChests(): Chest[] {

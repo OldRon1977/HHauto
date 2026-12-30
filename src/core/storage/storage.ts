@@ -84,7 +84,7 @@ export function getStorageItem(inStorageType: string): Storage {
     }
 }
 
-export function getStoredValue(inVarName: string): any {
+export function getStoredValue(inVarName: string): string | undefined {
     const entry = entryOf(inVarName);
     if (!entry) return undefined;
     const storedValue = getStorageItem(entry.storage)[inVarName];
@@ -99,7 +99,7 @@ export function getStoredValue(inVarName: string): any {
     return masterValue === "true" ? storedValue : "false";
 }
 
-export function setStoredValue(inVarName: string, inValue: any, retry: boolean = false): void {
+export function setStoredValue(inVarName: string, inValue: string | boolean, retry: boolean = false): void {
     const entry = entryOf(inVarName);
     if (!entry) return;
     try {
@@ -134,7 +134,7 @@ export function deleteStoredValue(inVarName: string): void {
  * settings use getStoredArray, which checks; #1846 was a <string[]> read that
  * returned null and threw on the next .includes().
  */
-export function getStoredJSON<T>(key: string, defaultValue: T, reviver?: (key: string, value: any) => any): T {
+export function getStoredJSON<T>(key: string, defaultValue: T, reviver?: (key: string, value: unknown) => unknown): T {
     return safeJsonParse(getStoredValue(key), defaultValue, reviver);
 }
 

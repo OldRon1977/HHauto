@@ -35,7 +35,8 @@ export function convertTimeToInt(remainingTimer: string, failSafe=true): number 
                         logHHAuto('Timer symbol not recognized: ' + timerSymbol);
                 }
             }
-        } catch ({ errName, message }: any) {
+        } catch (error) {
+            const { errName, message } = error as { errName?: unknown; message?: unknown };
             if (failSafe) {
                 logHHAuto(`ERROR: occured, reset to 15min: ${errName}, ${message}`);
                 newTimer = randomInterval(15 * 60, 17 * 60);

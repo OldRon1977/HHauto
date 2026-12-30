@@ -49,8 +49,25 @@ export function isWaifuPage(): boolean {
     return isOnPage("pagesIDWaifu");
 }
 
+/** The fields of a girl the export writes. */
+export interface ExportableGirl {
+    name: string;
+    rarity: string;
+    class: number | string;
+    figure: number | string;
+    level: number | string;
+    graded: number | string;
+    nb_grades: number | string;
+    caracs: { carac1: number | string; carac2: number | string; carac3: number | string };
+    position_img: string;
+    eye_color1: string;
+    hair_color1: string;
+    zodiac: string;
+    element: string;
+}
+
 /** The girls with their full data, as the team pages and the waifu page have them; null without a list. */
-export function readExportableGirls(): any {
+export function readExportableGirls(): Record<string, ExportableGirl> | null {
     return getHHVars('girls_data_list') || getHHVars('availableGirls');
 }
 

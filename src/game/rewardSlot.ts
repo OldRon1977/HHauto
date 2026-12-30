@@ -65,20 +65,26 @@ export function readRewardQuantity(rewardType: string, slot: HTMLElement): numbe
     }
 }
 
+/** The read fields of what a chest holds for one reward. */
+export interface RewardData {
+    type?: string;
+    ico?: string | null;
+}
+
 /** The reward type of the data a chest holds for one reward, "undetected" when it cannot be told. */
-export function readRewardTypeFromData(inData: any): string {
+export function readRewardTypeFromData(inData: RewardData | null | undefined): string {
     let reward = "undetected";
     if (inData?.hasOwnProperty("type"))
     {
-        reward = inData.type;
+        reward = inData.type!;
     }
     else if (inData?.hasOwnProperty("ico"))
     {
-        if ( inData.ico?.indexOf("items/K") > 0 )
+        if ( inData.ico?.indexOf("items/K")! > 0 )
         {
             reward = "gift";
         }
-        else if ( inData.ico?.indexOf("items/XP") > 0 )
+        else if ( inData.ico?.indexOf("items/XP")! > 0 )
         {
             reward = "potion";
         }
@@ -87,13 +93,13 @@ export function readRewardTypeFromData(inData: any): string {
 }
 
 /** The reward type of a slot element, "undetected" when it cannot be told. */
-export function readRewardType(inSlot: any): string {
+export function readRewardType(inSlot: Element | null | undefined): string {
     let reward = "undetected";
     if (inSlot && inSlot.className?.indexOf('slot') >= 0)
     {
         if (inSlot.getAttribute("cur") !== null)
         {
-            reward = inSlot.getAttribute("cur");
+            reward = inSlot.getAttribute("cur")!;
         }
         else if (inSlot.className.indexOf('slot_avatar') >= 0)
         {

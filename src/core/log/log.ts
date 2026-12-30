@@ -30,12 +30,12 @@ export function setBeforeLogHook(hook: (() => void) | null): void { beforeLogHoo
  * Duplicate keys within the same millisecond get a numeric suffix when the
  * export is rebuilt.
  */
-export function logHHAuto(...args: any[])
+export function logHHAuto(...args: unknown[])
 {
     if (beforeLogHook !== null) beforeLogHook();
 
     const stackTrace = (new Error()).stack || '';
-    let match: any
+    let match: string[] | null | undefined
     const regExps = [/at Object\.([\w_.]+) \((\S+)\)/, /\n([\w_.]+)@(\S+)/, /\)\n    at ([\w_.]+) \((\S+)\)/];
     regExps.forEach(element => {
         if(!(match && match.length >= 2)) match = stackTrace.match(element);
@@ -47,13 +47,13 @@ export function logHHAuto(...args: any[])
     const currDate = new Date(nowMs());
     // The console keeps the readable stamp; storage gets the compact one.
     const prefix = currDate.toLocaleString()+"."+String(currDate.getMilliseconds()).padStart(3, "0")+":"+callerName;
-    var text:any;
+    var text: string;
 
     // JSON.stringify replacer that tracks seen objects to avoid
     // "Converting circular structure to JSON" errors.
     const getCircularReplacer = () => {
         const seen = new WeakSet();
-        return (key: string, value: any) => {
+        return (key: string, value: unknown) => {
             if (typeof value === 'object' && value !== null) {
                 if (seen.has(value)) {
                     return;
@@ -67,7 +67,7 @@ export function logHHAuto(...args: any[])
     {
         if (typeof args[0] === 'string' || args[0] instanceof String)
         {
-            text = args[0];
+            text = args[0] as string;
         }
         else
         {

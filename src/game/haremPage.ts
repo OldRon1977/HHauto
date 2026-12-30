@@ -3,6 +3,12 @@
 import { getHHVars } from "./gameVars";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
 
+/** A girl of the salary manager of the page. */
+interface ManagedGirl {
+    gId: number | string;
+    gData: { shards: number };
+}
+
 /** The id of the girl whose panel is open; undefined without one. */
 export function readOpenedGirlId(): string | undefined {
     return $('#harem_right .opened').attr('girl'); // unsafeWindow.harem.preselectedGirlId
@@ -54,17 +60,17 @@ export function readFilteredGirlIds(): string[] {
 
     // An empty girlsMap still wins: it is what the filter has left.
     if (girlListDisplayed) {
-        Object.values(girlListDisplayed).forEach((girl: any) => {
+        Object.values<ManagedGirl>(girlListDisplayed).forEach((girl) => {
             if (girl.gData.shards >= 100) girlIds.push("" + girl.gId);
         });
     }
     else if (girlsListLoaded) {
-        Object.values(girlsListLoaded).forEach((girl: any) => {
+        Object.values<{ shards: number; id_girl: number | string }>(girlsListLoaded).forEach((girl) => {
             if (girl.shards >= 100) girlIds.push("" + girl.id_girl);
         });
     }
     else if (girlsListSec && girlsListSec.length > 0) {
-        girlsListSec.forEach((girl: any) => {
+        girlsListSec.forEach((girl: ManagedGirl) => {
             if (girl.gData.shards >= 100) girlIds.push("" + girl.gId);
         });
     }
