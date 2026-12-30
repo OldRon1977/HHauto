@@ -1,7 +1,11 @@
 import {
+    calculateWaitRange,
+    canFight,
+    Champion,
     ChampionTimerEntry,
     decideNextChampionTime,
     isEventGirlAvailableOnLockedStage,
+    judgeEventGirl,
 } from "../../../src/features/champion/decide";
 
 /**
@@ -164,5 +168,78 @@ describe("isEventGirlAvailableOnLockedStage", () => {
     it("returns false when there are no target girl ids", () => {
         const parsed = { stage: { girl_shards: [{ id_girl: 911527332 }] } };
         expect(isEventGirlAvailableOnLockedStage(parsed, [])).toBe(false);
+    });
+});
+
+describe("canFight", () => {
+    const champion = (overrides: Partial<Champion>): Champion => ({
+        id: 1,
+        impression: "",
+        inFilter: true,
+        timer: -1,
+        started: false,
+        eventGirl: "none",
+        ...overrides,
+    });
+
+    it("fights a started champion", () => {
+        expect(canFight(champion({ started: true }), false)).toBe(true);
+    });
+
+    it("starts a champion for an event girl only while she is available", () => {
+        expect(canFight(champion({ eventGirl: "available" }), false)).toBe(true);
+        expect(canFight(champion({ eventGirl: "gone" }), false)).toBe(false);
+        expect(canFight(champion({ eventGirl: "none" }), false)).toBe(false);
+    });
+
+    it("starts any champion with force-start", () => {
+        expect(canFight(champion({}), true)).toBe(true);
+    });
+
+    it("waits until the rest is over", () => {
+        expect(canFight(champion({ started: true, timer: 0 }), false)).toBe(true);
+        expect(canFight(champion({ started: true, timer: 1 }), false)).toBe(false);
+    });
+
+    it("never fights a champion who is not in the filter", () => {
+        expect(canFight(champion({ inFilter: false, started: true, eventGirl: "available" }), true)).toBe(false);
+    });
+});
+
+describe("calculateWaitRange", () => {
+    it("looks again at once when a champion is ready", () => {
+        expect(calculateWaitRange({ minTime: 0, minTimeEnded: -1 })).toEqual([0, 0.5]);
+    });
+
+    it("waits for the short rest, up to 3 minutes longer", () => {
+        // 600 + 180.
+        expect(calculateWaitRange({ minTime: 600, minTimeEnded: 5400 })).toEqual([600, 780]);
+        // 1 + 180.
+        expect(calculateWaitRange({ minTime: 1, minTimeEnded: 5400 })).toEqual([1, 181]);
+    });
+
+    it("waits about an hour when nobody rests", () => {
+        expect(calculateWaitRange({ minTime: -1, minTimeEnded: -1 })).toEqual([3600, 4000]);
+    });
+
+    it("waits for the longest rest when there is no short one, up to 3 minutes longer", () => {
+        // 5400 + 180.
+        expect(calculateWaitRange({ minTime: -1, minTimeEnded: 5400 })).toEqual([5400, 5580]);
+    });
+});
+
+describe("judgeEventGirl", () => {
+    it("says nothing about her without a stage or without girls on it", () => {
+        expect(judgeEventGirl(null, [123])).toBe("none");
+        expect(judgeEventGirl({ stage: {} }, [123])).toBe("none");
+        expect(judgeEventGirl({ stage: { girl_shards: [] } }, [123])).toBe("none");
+    });
+
+    it("finds her available when the stage gives her", () => {
+        expect(judgeEventGirl({ stage: { girl_shards: [{ id_girl: 123 }] } }, [123])).toBe("available");
+    });
+
+    it("finds her gone when the stage gives only other girls", () => {
+        expect(judgeEventGirl({ stage: { girl_shards: [{ id_girl: 456 }] } }, [123])).toBe("gone");
     });
 });

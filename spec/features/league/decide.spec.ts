@@ -1,6 +1,15 @@
 import {
-    chooseDemotionRank, chooseStayRank, countFights, leaguePromotionCutoff,
+    calculateExpectedPoints, chooseDemotionRank, chooseStayRank, compareScores, countFights,
+    LeagueOpponent, leaguePromotionCutoff, orderOpponents, SORT_MODE,
 } from "../../../src/features/league/decide";
+import { BDSMSimu } from "../../../src/mechanics/BDSMSimu";
+
+describe("SORT_MODE", () => {
+    it("keeps the numbers that are stored in the settings of the players", () => {
+        // The index of the choice in the menu.
+        expect(SORT_MODE).toEqual({ displayed: 0, power: 1, calculated: 2 });
+    });
+});
 
 describe("leaguePromotionCutoff", () => {
     it("returns the top-20 floor for a typical ~100-player bracket (issue #1783)", () => {
@@ -76,5 +85,76 @@ describe("countFights", () => {
     it("counts one fight with no or one open", () => {
         expect(countFights({ ...state, available: 0 })).toBe(1);
         expect(countFights({ ...state, available: 1 })).toBe(1);
+    });
+
+    it("fights both at once with exactly two open", () => {
+        // 5 >= 2 + 2.
+        expect(countFights({ ...state, available: 2 })).toBe(2);
+    });
+
+    it("fights once when even the smallest limit is already reached", () => {
+        // 100 + 3 * 40 = 220, above the limit of 1.
+        expect(countFights({ ...state, maxStay: 1 })).toBe(1);
+    });
+});
+
+describe("calculateExpectedPoints", () => {
+    it("weighs each point value with its probability, from a loss with 3 to a win with 25", () => {
+        // 25 * 0.5 + 13 * 0.25 + 3 * 0.25 = 12.5 + 3.25 + 0.75.
+        expect(calculateExpectedPoints(new BDSMSimu({ 25: 0.5, 13: 0.25, 3: 0.25 }))).toBe(16.5);
+    });
+
+    it("expects 0 points without a point distribution", () => {
+        const simu = { points: undefined } as unknown as BDSMSimu;
+        expect(calculateExpectedPoints(simu)).toBe(0);
+    });
+});
+
+describe("orderOpponents", () => {
+    const opponent = (opponent_id: number, power: number, simuPoints: number): LeagueOpponent => ({
+        opponent_id,
+        nickname: "Player_1000",
+        power,
+        simuPoints,
+        simu: new BDSMSimu(),
+    });
+    const page = [opponent(1, 23, 10), opponent(2, 32, 12), opponent(3, 28, 20), opponent(4, 25, 15)];
+    const ids = (opponents: LeagueOpponent[]) => opponents.map((o) => o.opponent_id);
+
+    it("puts the most points first", () => {
+        // 20, 15, 12, 10.
+        expect(ids(orderOpponents(page, "points"))).toEqual([3, 4, 2, 1]);
+    });
+
+    it("puts the power next to 26 first, from either side", () => {
+        // Distances: 25 -> 1, 28 -> 2, 23 -> 3, 32 -> 6.
+        expect(ids(orderOpponents(page, "power"))).toEqual([4, 3, 1, 2]);
+    });
+
+    it("keeps the order of the page", () => {
+        expect(ids(orderOpponents(page, "page"))).toEqual([1, 2, 3, 4]);
+    });
+
+    it("leaves the given list as it is", () => {
+        orderOpponents(page, "points");
+        orderOpponents(page, "power");
+        expect(ids(page)).toEqual([1, 2, 3, 4]);
+    });
+});
+
+describe("compareScores", () => {
+    it("puts the better chance first, and the more points among equal chances", () => {
+        const scores = [
+            { chance: 50, points: 20 },
+            { chance: 80, points: 5 },
+            { chance: 50, points: 22 },
+            { chance: 30, points: 25 },
+        ];
+        expect([...scores].sort(compareScores)).toEqual([
+            { chance: 80, points: 5 },
+            { chance: 50, points: 22 },
+            { chance: 50, points: 20 },
+            { chance: 30, points: 25 },
+        ]);
     });
 });
