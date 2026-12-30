@@ -54,7 +54,11 @@ Purchases:
   otherwise the last item of the shelf it covers. Each shelf keeps its own
   money reserve, for all items as for one.
 - The level at the last visit set to 0 asks for a new visit: without a stored
-  offer, after an error, and when buying a whole shelf leaves it empty.
+  offer, after an error, and when a whole shelf was bought and is empty.
+- When the game refuses a purchase or does not answer within 20 s, the stored
+  offer is emptied, so nothing more is bought before the next visit. That visit
+  is at most 30 to 35 minutes away, but not made at once: with a lasting refusal
+  the script would go back and forth.
 
 Loading for the sell dialog:
 

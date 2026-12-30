@@ -33,7 +33,8 @@ interface Situation {
     offerText?: string | null;
 }
 
-type Answer = { success?: boolean; changes: object } | null;
+/** The game refuses with its error popup and calls nothing back; null is no answer at all. */
+type Answer = { success: true; changes: object } | "refused" | null;
 
 const readTemp = (name: string) => sessionStorage.getItem(`${PREFIX}Temp_${name}`);
 const setTemp = (name: string, value: unknown) => sessionStorage.setItem(`${PREFIX}Temp_${name}`, String(value));
@@ -60,7 +61,8 @@ function start({ boosters = [], gifts = [], books = [], money = 0, kobans = 0, o
     Object.assign(unsafeWindow.shared!, { general: {
         hh_ajax: (params: object, onAnswer: (answer: object) => void) => {
             requests.push({ params, from: window.location.pathname });
-            if (answer) onAnswer(answer);
+            if (answer === "refused") $("body").append(`<div id="simple_text_popup"></div>`);
+            else if (answer) onAnswer(answer);
         },
     } });
     Object.assign(unsafeWindow.shared!.Hero!, { currencies: { soft_currency: money, hard_currency: kobans }, updates: heroUpdates });
@@ -146,11 +148,32 @@ describe("A request", () => {
         { title: "all books", refused: { books: BOOKS, money: 10_000, settings: { autoExpW: "true" } } },
         { title: "one book", refused: { books: BOOKS, money: 200, settings: { autoExpW: "true" } } },
         { title: "a booster", refused: { boosters: [GINSENG], kobans: 1000, settings: { autoBuyBoosters: "true" } } },
-    ])("makes the shop due when $title is refused", ({ refused }) => {
-        expect(start(refused, { success: false, changes: {} })).toHaveLength(1);
-        expect(getTimer("nextShopTime")).toBe(-1);
+    ])("stops buying for half an hour when $title is refused", ({ refused }) => {
+        const requests = start(refused, "refused");
+        jest.advanceTimersByTime(5_000);
+        expect(requests).toHaveLength(1);
+        expect(readShelves()).toEqual([[], [], []]);
+        expect(getTimer("nextShopTime")).toBeGreaterThanOrEqual(NOW + 30 * 60_000);
+        expect(getTimer("nextShopTime")).toBeLessThan(NOW + 36 * 60_000);
+        expect(readLevelAtVisit()).toBe(500);
         expect(window.location.pathname).toBe("/home.html");
         expect(readTemp("haveBooster")).toBeNull();
+    });
+
+    it("counts no answer in 20 s as a refusal", () => {
+        start(situation, null);
+        jest.advanceTimersByTime(19_900);
+        expect(window.location.pathname).toBe("/shop.html");
+        jest.advanceTimersByTime(100);
+        expect(window.location.pathname).toBe("/home.html");
+        expect(readShelves()).toEqual([[], [], []]);
+    });
+
+    it("keeps an earlier visit after a refusal", () => {
+        setTimers({ nextShopTime: NOW + 300_000 });
+        start(situation, "refused");
+        jest.advanceTimersByTime(5_000);
+        expect(getTimer("nextShopTime")).toBe(NOW + 300_000);
     });
 });
 

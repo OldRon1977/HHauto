@@ -2,8 +2,7 @@
 // club champion (club-champion.html). Both pages are built alike.
 
 import { safeJsonParse } from "../core/json";
-import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "./ajax";
+import { getHHAjax, sendGameAction } from "./ajax";
 import { ConfigHelper } from "./ConfigHelper";
 import { getHHVars } from "./gameVars";
 import { getPage } from "./PageHelper";
@@ -168,11 +167,7 @@ export function buyTicketWithEnergy(hero: KKHero, onBought: () => void): void {
     });
 }
 
-/**
- * Asks the game to put the team in this order. False on the error callback.
- * The game calls neither callback when it refuses (see callGame in ajax.ts);
- * the promise then stays open.
- */
+/** Asks the game to put the team in this order. False when it refuses or does not answer, see sendGameAction. */
 export function sendTeamOrder(girlIds: string[]): Promise<boolean> {
     const isClub = getPage() === ConfigHelper.getHHScriptVars("pagesIDClubChampion");
     const params = {
@@ -182,12 +177,6 @@ export function sendTeamOrder(girlIds: string[]): Promise<boolean> {
         champion_type: isClub ? "club_champion" : "champion",
     };
     return new Promise((resolve) => {
-        getHHAjax()!(params, (answer: { success?: boolean }) => {
-            if (answer.success === false) logHHAuto('Error occured during champion team reorder', answer);
-            resolve(true);
-        }, (error: unknown) => {
-            logHHAuto('Error occured during champion team reorder', error);
-            resolve(false);
-        });
+        sendGameAction(params, () => resolve(true), () => resolve(false));
     });
 }

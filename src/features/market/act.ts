@@ -3,7 +3,8 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { afterRandomPause } from "../../core/randomPause";
-import { clearTimer } from "../../core/timers/timers";
+import { randomInterval } from "../../core/random";
+import { getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { buyMarketItem, buyWholeShelf } from "../../game/market";
 import type { MarketItem, MarketShelf } from "../../game/market";
@@ -19,12 +20,19 @@ import {
     levelAtVisit, maxAffection, maxExperience, ownedAffection, ownedExperience,
 } from "./state";
 
-/** Takes the answer over into the game's hero; a refusal means the offer is out of date. */
-function takeAnswer(hero: KKHero, answer: { success?: boolean; changes: Record<string, unknown> }): boolean {
-    hero.updates(answer.changes, false);
-    if (answer.success !== false) return true;
-    clearTimer('nextShopTime');
-    return false;
+const REFUSAL_PAUSE_MINUTES = 30;
+
+/**
+ * A refusal means the stored offer is out of date, so nothing more is bought
+ * from it. The next visit is not made at once: if the game refuses again after
+ * it, the script would go back and forth between the market and the purchase.
+ */
+function dropOffer(): void {
+    logHHAuto("The purchase did not take place, buying nothing until the next visit of the market.");
+    shopOffer.write([[], [], [], []]);
+    if (getSecondsLeft('nextShopTime') > REFUSAL_PAUSE_MINUTES * 60) {
+        setTimer('nextShopTime', randomInterval(REFUSAL_PAUSE_MINUTES * 60, (REFUSAL_PAUSE_MINUTES + 5) * 60));
+    }
 }
 
 /**
@@ -54,9 +62,10 @@ function buyBooster(hero: KKHero, offer: ShopOffer): boolean {
     const identifier = booster.item.identifier!;
     const ownedBefore = Number(owned[identifier] ?? 0);
     logHHAuto({ log: 'Buying : ', object: booster, owning: ownedBefore });
-    buyMarketItem("booster", booster, (answer) => {
-        if (takeAnswer(hero, answer)) ownedCounts.write({ ...owned, [identifier]: ownedBefore + 1 });
-    });
+    buyMarketItem("booster", booster, (changes) => {
+        hero.updates(changes, false);
+        ownedCounts.write({ ...owned, [identifier]: ownedBefore + 1 });
+    }, dropOffer);
     shelf.splice(position, 1);
     shopOffer.write(offer);
     return true;
@@ -78,17 +87,20 @@ function buyFromShelf(hero: KKHero, offer: ShopOffer, { type, name, items, reser
     if (purchase.kind === "one") {
         const item = items[purchase.position];
         logHHAuto({ log: 'Buying : ', Object: item });
-        buyMarketItem(type, item, (answer) => { takeAnswer(hero, answer); });
+        buyMarketItem(type, item, (changes) => hero.updates(changes, false), dropOffer);
         items.splice(purchase.position, 1);
         shopOffer.write(offer);
         return "one";
     }
     logHHAuto(`Buy all ${name} for price:${purchase.price}`);
-    buyWholeShelf(type, (answer) => { takeAnswer(hero, answer); });
     const left = items.filter((item) => !costsMoney(item));
+    buyWholeShelf(type, (changes) => {
+        hero.updates(changes, false);
+        // Only now: a refused purchase has to wait for the next visit.
+        if (left.length === 0) levelAtVisit.write(0);
+    }, dropOffer);
     items.splice(0, items.length, ...left);
     shopOffer.write(offer);
-    if (left.length === 0) levelAtVisit.write(0);
     return purchase.price;
 }
 

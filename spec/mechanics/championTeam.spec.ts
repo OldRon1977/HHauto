@@ -395,6 +395,28 @@ describe("Champion team", () => {
             expect(JSON.parse(readTemp("lastNavTarget")!)).toMatchObject({ page: url });
         });
 
+        it.each([
+            { way: "with its error popup", hasPopup: true, waitMs: 10_000 },
+            // The rest for the server after a request grows with its duration.
+            { way: "without an answer in 20 s", hasPopup: false, waitMs: 120_000 },
+        ])("reloads after the first swap the game refuses $way", async ({ hasPopup, waitMs }) => {
+            showBattlePage({ team: [...SORTED_TEAM].reverse() });
+            unsafeWindow.shared!.general = {
+                hh_ajax: (params: Record<string, unknown>) => {
+                    sentOrders.push(params);
+                    if (hasPopup) $("body").append(`<div id="simple_text_popup"></div>`);
+                },
+            } as unknown as NonNullable<typeof unsafeWindow.shared>["general"];
+            await loadScript().handlePage();
+            await jest.advanceTimersByTimeAsync(2000);
+
+            $("#orderTeam").trigger("click");
+            await jest.advanceTimersByTimeAsync(waitMs);
+
+            expect(sentOrders).toHaveLength(1);
+            expect(JSON.parse(readTemp("lastNavTarget")!)).toMatchObject({ page: "/champions/3" });
+        });
+
         it("sends nothing for a team in order", async () => {
             showBattlePage({ team: SORTED_TEAM });
             await loadScript().handlePage();

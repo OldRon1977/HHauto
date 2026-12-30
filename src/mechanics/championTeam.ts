@@ -186,17 +186,17 @@ async function orderTeam(girls: ChampionGirl[]): Promise<void> {
     let order = girls.map((girl) => girl.id_girl);
     logHHAuto('Ordering champion team', order);
 
-    const requestOrder = async (newOrder: string[]) => {
+    const requestOrder = async (newOrder: string[]): Promise<"done" | "refused" | "skipped"> => {
         if (!acquirePostMutex('champion:reorder')) {
             logHHAuto('Champion: another POST in flight, deferring reorder request');
-            return false;
+            return "skipped";
         }
         const startedAtMs = nowMs();
         const isDone = await sendTeamOrder(newOrder);
         const durationMs = nowMs() - startedAtMs;
         releasePostMutex();
         await awaitServerSettleAfterPost(durationMs);
-        return isDone;
+        return isDone ? "done" : "refused";
     };
 
     for (let turn = 1; turn <= 10; turn++) {
@@ -218,9 +218,15 @@ async function orderTeam(girls: ChampionGirl[]): Promise<void> {
         const newOrder = [...order];
         [newOrder[place], newOrder[oldPlace]] = [newOrder[oldPlace], newOrder[place]];
         logHHAuto('Ordering champion targettedTeam', newOrder);
-        if (await requestOrder(newOrder)) order = newOrder;
-        else logHHAuto('ERROR: Switch failed, try to continue');
+        const result = await requestOrder(newOrder);
         findGirls().removeClass('switching');
+        if (result === "refused") {
+            // The team on the page is not the one the game has; the reload shows it.
+            logHHAuto('ERROR: Switch refused, the rest stays as it is');
+            break;
+        }
+        if (result === "done") order = newOrder;
+        else logHHAuto('ERROR: Switch failed, try to continue');
         await randomPause(800, 1200);
     }
 

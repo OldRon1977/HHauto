@@ -8,7 +8,7 @@
 // requests that buy from the shop and the request for the next page of the
 // armor inventory.
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "./ajax";
+import { getHHAjax, sendGameAction } from "./ajax";
 import { addNutakuSession } from "./PageNavigationService";
 
 /** What the game stores on a slot of the merchant; only the fields the script reads. */
@@ -23,30 +23,33 @@ export interface MarketItem {
 /** The names of the shelves in the requests; "potion" are the books. */
 export type MarketShelf = "booster" | "gift" | "potion";
 
-interface PurchaseAnswer {
-    success?: boolean;
-    changes: Record<string, unknown>;
-}
+/** What a purchase changes on the hero. */
+type HeroChanges = Record<string, unknown>;
 
 /**
  * The request goes out as if from the market, whatever the page is. The
- * address then stays the market's until the answer is there.
+ * address then stays the market's until the answer or the refusal is there.
  */
-function sendPurchase(params: Record<string, unknown>, onAnswer: (answer: PurchaseAnswer) => void): void {
+function sendPurchase(params: Record<string, unknown>, onBought: (changes: HeroChanges) => void, onRefused: () => void): void {
+    const leaveMarketAddress = () => window.history.replaceState(null, '', addNutakuSession('/home.html'));
     window.history.replaceState(null, '', addNutakuSession('/shop.html'));
-    getHHAjax()!(params, (answer: PurchaseAnswer) => {
-        onAnswer(answer);
-        window.history.replaceState(null, '', addNutakuSession('/home.html'));
+    sendGameAction<{ changes: HeroChanges }>(params, (answer) => {
+        onBought(answer.changes);
+        leaveMarketAddress();
+    }, () => {
+        onRefused();
+        leaveMarketAddress();
     });
 }
 
-export function buyMarketItem(shelf: MarketShelf, { index, id_item }: MarketItem, onAnswer: (answer: PurchaseAnswer) => void): void {
-    sendPurchase({ index, action: "market_buy", id_item, type: shelf }, onAnswer);
+export function buyMarketItem(shelf: MarketShelf, { index, id_item }: MarketItem,
+    onBought: (changes: HeroChanges) => void, onRefused: () => void): void {
+    sendPurchase({ index, action: "market_buy", id_item, type: shelf }, onBought, onRefused);
 }
 
 /** Buys everything on the shelf that costs money. */
-export function buyWholeShelf(shelf: MarketShelf, onAnswer: (answer: PurchaseAnswer) => void): void {
-    sendPurchase({ action: "market_auto_buy", type: shelf }, onAnswer);
+export function buyWholeShelf(shelf: MarketShelf, onBought: (changes: HeroChanges) => void, onRefused: () => void): void {
+    sendPurchase({ action: "market_auto_buy", type: shelf }, onBought, onRefused);
 }
 
 /** What the game stores on the slot of an equipped booster; only the fields the script reads. */

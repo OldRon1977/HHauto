@@ -29,7 +29,9 @@ building the team is in `mechanics/championTeam.ts`.
 - The timer waits for the longest rest below half an hour, else for the longest
   one, so that one visit serves several champions. The page handler sets it
   once per page load; after that the block does not set it on that page.
-- The team is built before the first fight of a stage only.
+- The team is built before the first fight of a stage only. When the game refuses
+  a swap while the girls are put in order, or does not answer within 20 s, the
+  rest is left as it is and the page reloads.
 - Buying a ticket keeps the quest energy the player wants to keep; that
   condition is in `app/pipeline.ts`, with the quest setting. It does
   not depend on the switch of the champions.
