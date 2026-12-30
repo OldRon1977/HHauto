@@ -73,7 +73,11 @@ says what a useful report contains.
 
 ## Contributing
 
-Every commit passes the same gates CI runs:
+[`docs/map.md`](docs/map.md) shows where each feature lives; every folder in
+`src/features/` has a README with its files and rules.
+
+Every commit passes the same gates CI runs. `npm run gates` runs them all at
+once, `npm run gates -- --quick` leaves out the tests and the build:
 
 ```
 npm run typecheck
