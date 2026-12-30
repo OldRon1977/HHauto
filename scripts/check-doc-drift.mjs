@@ -41,4 +41,53 @@ if (tableRows > 0) {
        `${tableRows} Zeilen -- die Liste gehört in HHEnvVariables.ts, sonst driftet sie`);
 } else ok('page-mapping.md kopiert die Seiten-Liste nicht');
 
+// --- Namen in den READMEs der Features gegen src/ --------------------------
+// Geprüft wird, was in Backticks steht und nach Code aussieht: Dateien,
+// Schlüssel und Bezeichner. Die Tabelle "File" muss genau den Ordner nennen.
+// Weitere Dokumente als Argument: node scripts/check-doc-drift.mjs docs/x.md
+const files = fs.readdirSync('src', { recursive: true })
+  .map(file => file.split(path.sep).join('/'))
+  .filter(file => file.endsWith('.ts'));
+const words = new Set(sources.flatMap(text => text.match(/[A-Za-z_$][\w$]*/g) ?? []));
+
+function unknownNames(text) {
+  const names = [...text.replace(/^```[\s\S]*?^```/gm, '').matchAll(/`([^`\n]+)`/g)].map(m => m[1]);
+  return [...new Set(names)].filter(name => {
+    if (/^[\w./-]+\.ts$/.test(name)) {
+      const wanted = name.replace(/^(\.\/|src\/)/, '');
+      return !files.some(file => file === wanted || file.endsWith(`/${wanted}`))
+        && !fs.existsSync(name);
+    }
+    if (/^(Setting|Temp)_\w+$/.test(name)) return !known.has(name);
+    if (/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*(\(\))?$/.test(name)) {
+      return name.replace('()', '').split('.').some(part => !words.has(part));
+    }
+    return false;
+  });
+}
+
+const drifted = [];
+const features = fs.readdirSync('src/features');
+for (const feature of features) {
+  const readme = `src/features/${feature}/README.md`;
+  if (!fs.existsSync(readme)) { drifted.push(`${readme} fehlt`); continue; }
+  const text = read(readme);
+  drifted.push(...unknownNames(text).map(name => `${readme}: ${name} gibt es in src/ nicht`));
+
+  const table = text.match(/^\| File \|.*\n\|[-| ]+\n((?:\|.*(?:\n|$))*)/m);
+  const listed = table
+    ? table[1].split('\n').flatMap(row => [...(row.split('|')[1] ?? '').matchAll(/`([^`]+)`/g)].map(m => m[1]))
+    : [];
+  if (!table) { drifted.push(`${readme}: keine Tabelle "File"`); continue; }
+  const present = files.filter(file => file.startsWith(`features/${feature}/`))
+    .map(file => file.slice(`features/${feature}/`.length));
+  drifted.push(...present.filter(file => !listed.includes(file)).map(file => `${readme}: ${file} fehlt in der Tabelle`));
+  drifted.push(...listed.filter(file => !present.includes(file)).map(file => `${readme}: ${file} liegt nicht im Ordner`));
+}
+for (const file of process.argv.slice(2)) {
+  drifted.push(...unknownNames(read(file)).map(name => `${file}: ${name} gibt es in src/ nicht`));
+}
+if (drifted.length) fail(`READMEs der Features: ${drifted.length} Abweichungen`, drifted.join('\n       '));
+else ok(`READMEs der ${features.length} Features nennen nur, was es in src/ gibt`);
+
 process.exit(failed ? 1 : 0);
