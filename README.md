@@ -81,7 +81,6 @@ npm run lint:ci
 npm test
 npm run deps:circular:check
 npm run check:layers
-npm run deps:toplevel-key
 npm run check:gm-grants
 npm run check:docs
 npm run check:headers

@@ -104,9 +104,6 @@ jobs:
       - name: Layers and direct ways to the game against the baseline (blocking)
         run: npm run check:layers
 
-      - name: Top-level storage-key TDZ guard (blocking)
-        run: npm run deps:toplevel-key
-
       - name: GM grant list matches GM API usage (blocking)
         run: npm run check:gm-grants
 

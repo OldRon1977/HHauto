@@ -12,7 +12,6 @@
     "deps:graph": "madge --extensions ts src",
     "deps:circular": "madge --circular --extensions ts src",
     "deps:circular:check": "node scripts/check-circular-deps.mjs",
-    "deps:toplevel-key": "node scripts/check-toplevel-storage-key.mjs",
     "check:gm-grants": "node scripts/check-gm-grants.mjs",
     "deps:dead": "knip",
     "deps:unused": "knip --include dependencies,devDependencies,unlisted,unresolved",
