@@ -21,6 +21,7 @@
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";
+import { resumeAutoLoop } from "../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
 import { defineState } from "../core/state/defineState";
 import { jsonType } from "../core/state/stateTypes";
@@ -186,8 +187,9 @@ function resolveByRegexPassthrough(page: string): string | undefined {
 // is quiet. Centralises the navInFlight + waitForAjaxIdle + setTimeout
 // boilerplate that gotoPage / safeReload / safeNavigateHref share.
 //
-// On AJAX-idle timeout the action is dropped and AutoLoop is re-enabled
-// so the next tick can retry. navInFlight is reset in both branches.
+// On AJAX-idle timeout the action is dropped, navInFlight is reset and the
+// AutoLoop goes on, so that a tick can retry. The last tick has usually ended
+// by then: it read the switch as off, which is why switching on is not enough.
 function scheduleAfterIdle(
     delay: number,
     logContext: string,
@@ -198,8 +200,8 @@ function scheduleAfterIdle(
         waitForAjaxIdle(AJAX_IDLE_TIMEOUT_MS, AJAX_IDLE_SETTLE_MS).then((idle) => {
             if (!idle) {
                 logHHAuto(`${logContext}: AJAX still busy after ${AJAX_IDLE_TIMEOUT_MS}ms, deferring`);
-                autoLoopEnabled.write(true);
                 navInFlight = false;
+                resumeAutoLoop();
                 return;
             }
             action();
@@ -293,7 +295,7 @@ export function gotoPage(
  *
  * Honors the navInFlight mutex so concurrent callers cannot fire two
  * reloads within the same tick. On AJAX-idle timeout, the reload is
- * deferred and AutoLoop is re-enabled so the next tick can retry.
+ * dropped and the AutoLoop goes on, so that a tick can retry.
  */
 export function safeReload(delay: number = -1): boolean {
     if (navInFlight) {

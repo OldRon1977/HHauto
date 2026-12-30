@@ -6,6 +6,8 @@ import {
     safeNavigateHref,
     _resetPageNavigationServiceForTests,
 } from "../../src/game/PageNavigationService";
+import { setAutoLoopKick } from "../../src/core/scheduler/autoLoopKick";
+import { fakeGameServer, type GameServer } from "../testHelpers/GameServer";
 import { MockHelper } from "../testHelpers/MockHelpers";
 import "../../src/app/stateSetup";
 
@@ -238,6 +240,40 @@ describe("PageNavigationService", function () {
             // the regex-passthrough check, finds no match, and returns false.
             const result = gotoPage("quest");
             expect(result).toBe(false);
+        });
+    });
+
+    describe("a request that is still open after 15 s", function () {
+        const loop = jest.fn();
+        let server: GameServer;
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+            server = fakeGameServer();
+            loop.mockClear();
+            setAutoLoopKick(loop);
+        });
+
+        afterEach(() => {
+            server.restore();
+            setAutoLoopKick(() => {});
+            jest.useRealTimers();
+        });
+
+        it.each([
+            { name: "a reload", navigate: () => safeReload(0) },
+            { name: "a page", navigate: () => gotoPage("home", {}, 0) },
+            { name: "an address", navigate: () => safeNavigateHref("/foo", 0) },
+        ])("drops $name, and the loop whose last tick has ended starts again", async function ({ navigate }) {
+            server.request(60_000);
+            navigate();
+            await jest.advanceTimersByTimeAsync(14_000);
+            expect(loop).not.toHaveBeenCalled();
+
+            await jest.advanceTimersByTimeAsync(4_000);
+            expect(sessionStorage.getItem(NAV_KEY)).toBeNull();
+            expect(sessionStorage.getItem("HHAuto_Temp_autoLoop")).toBe("true");
+            expect(loop).toHaveBeenCalledTimes(1);
         });
     });
 

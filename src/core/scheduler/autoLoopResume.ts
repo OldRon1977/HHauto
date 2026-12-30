@@ -12,7 +12,8 @@
 //
 // Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
 //   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
-//   features/market/sale.ts, features/placeOfPower/collect.ts, rewardPopup.ts
+//   features/market/sale.ts, features/placeOfPower/collect.ts, rewardPopup.ts,
+//   game/PageNavigationService.ts
 import { isTickOpen, kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, readStoredIntervalMs } from "./autoLoopSwitch";
 
