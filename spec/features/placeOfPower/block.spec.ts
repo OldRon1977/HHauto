@@ -28,12 +28,18 @@ function loadPage() {
     const { pipeline } = require("../../../src/app/pipeline") as typeof import("../../../src/app/pipeline");
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const tracker = require("../../../src/game/ajaxTracker") as typeof import("../../../src/game/ajaxTracker");
-    const { setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
+    const { kickAutoLoop, setAutoLoopKick } = require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
     const kick = jest.fn();
     setAutoLoopKick(kick);
     const block = pipeline.find(({ name }) => name === "handlePlaceOfPower")!;
     return {
         kick,
+        /** Runs the block inside a tick, as the loop does. */
+        runInTick: async () => {
+            kick.mockImplementationOnce(() => block.steps[0].fn(makeContext()));
+            kickAutoLoop(0);
+            await jest.advanceTimersByTimeAsync(120_000);
+        },
         tracker,
         isReady: (changes?: Partial<AutoLoopContext>) => block.precondition(makeContext(changes)),
         /** Runs the block to its end. isDone: it gives the slot up although it has acted. */
@@ -288,6 +294,15 @@ describe("the block of the places of power", () => {
             expect(readTargets()).toEqual(["/activities.html?tab=pop&pop_id=1"]);
             expect(kick).toHaveBeenCalledTimes(1);
             expect(readSetting("autoPowerPlacesIndexFilter")).toBe("1;2;3;4");
+        });
+
+        it("leaves the next tick to the one it runs in", async () => {
+            showList([{ id: 1, status: "can_start" }]);
+            const { runInTick, kick } = loadPage();
+            await runInTick();
+            expect(readTargets()).toEqual(["/activities.html?tab=pop&pop_id=1"]);
+            // The tick itself; it finds the switch and goes on by itself.
+            expect(kick).toHaveBeenCalledTimes(1);
         });
 
         it.each([

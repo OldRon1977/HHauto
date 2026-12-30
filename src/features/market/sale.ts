@@ -5,7 +5,7 @@ import type { GetText } from "../../core/feature/GetText";
 import { safeJsonParse } from "../../core/json";
 import { logHHAuto } from "../../core/log/log";
 import { afterRandomPause } from "../../core/randomPause";
-import { resumeIdleAutoLoop } from "../../core/scheduler/autoLoopResume";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { findById } from "../../game/elementById";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -25,7 +25,7 @@ interface Sale {
 // longer one ends after the last tick: only then the loop needs a new one.
 function endSale(): void {
     findById("menuSellHide").css("display","block");
-    resumeIdleAutoLoop();
+    resumeAutoLoop();
 }
 
 function endSaleWithMessage(sale: Sale, messageId: string): void {

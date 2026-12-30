@@ -22,6 +22,7 @@
 let kick: () => void | Promise<void> = () => {};
 /** The ticks that are scheduled or still at work. */
 let openTicks = 0;
+let isTickScheduled = false;
 
 /** Wired once from the boot path with the real autoLoop. */
 export function setAutoLoopKick(fn: () => void | Promise<void>) {
@@ -37,6 +38,7 @@ export function isTickOpen(): boolean {
 }
 
 async function runTick(): Promise<void> {
+    isTickScheduled = false;
     try {
         await kick();
     } finally {
@@ -45,12 +47,16 @@ async function runTick(): Promise<void> {
 }
 
 /**
- * Restart the auto-loop after `delayMs`.
+ * Restart the auto-loop after `delayMs`. With a tick already scheduled that
+ * one stands: every tick schedules the next, so a second one would go on as a
+ * second chain beside the first until the page changes.
  *
  * The reference is read when the timer fires, not when it is scheduled, so a
  * kick scheduled before the boot path wired one still runs the real loop.
  */
 export function kickAutoLoop(delayMs: number) {
+    if (isTickScheduled) return;
+    isTickScheduled = true;
     openTicks++;
     setTimeout(() => { void runTick(); }, delayMs);
 }

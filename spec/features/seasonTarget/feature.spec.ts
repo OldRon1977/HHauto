@@ -520,7 +520,9 @@ describe("the season target", () => {
         ])("%s", async (_name, master, autoLoop, kicks) => {
             setSetting("master", master);
             const { kick } = await openPopup();
-            jest.clearAllTimers();
+            // The first tick of the page has run.
+            await jest.runOnlyPendingTimersAsync();
+            kick.mockClear();
             setTemp("autoLoop", autoLoop);
             pressStart();
             jest.advanceTimersByTime(499);

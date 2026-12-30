@@ -40,9 +40,10 @@ describe("Equipping a booster", () => {
         setTemp("boosterStatusLastUpdate", 1);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
         setAutoLoopKick(() => {});
-        jest.clearAllTimers();
+        // A scheduled tick that never ran would keep the next case from one.
+        await jest.runOnlyPendingTimersAsync();
         jest.useRealTimers();
         sessionStorage.clear();
         document.body.innerHTML = "";

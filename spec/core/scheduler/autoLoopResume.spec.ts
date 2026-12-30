@@ -1,5 +1,5 @@
 import { kickAutoLoop, setAutoLoopKick } from "../../../src/core/scheduler/autoLoopKick";
-import { resumeAutoLoop, resumeIdleAutoLoop } from "../../../src/core/scheduler/autoLoopResume";
+import { resumeAutoLoop } from "../../../src/core/scheduler/autoLoopResume";
 
 const SWITCH_KEY = "HHAuto_Temp_autoLoop";
 const INTERVAL_KEY = "HHAuto_Temp_autoLoopTimeMili";
@@ -44,15 +44,15 @@ describe("resumeAutoLoop", () => {
         expect(loop).toHaveBeenCalledTimes(1);
     });
 
-    describe("for an idle loop only", () => {
+    describe("starts no second chain", () => {
         beforeEach(async () => {
             localStorage.setItem(INTERVAL_KEY, "1000");
             // The ticks the cases above ran are over once their promises are.
             await jest.advanceTimersByTimeAsync(0);
         });
 
-        it("starts one that has no tick left", async () => {
-            resumeIdleAutoLoop();
+        it("starts the loop that has no tick left", async () => {
+            resumeAutoLoop();
 
             expect(sessionStorage.getItem(SWITCH_KEY)).toBe("true");
             await jest.advanceTimersByTimeAsync(5000);
@@ -61,7 +61,7 @@ describe("resumeAutoLoop", () => {
 
         it("only switches on while a tick is scheduled", async () => {
             kickAutoLoop(500);
-            resumeIdleAutoLoop();
+            resumeAutoLoop();
 
             expect(sessionStorage.getItem(SWITCH_KEY)).toBe("true");
             await jest.advanceTimersByTimeAsync(5000);
@@ -72,11 +72,11 @@ describe("resumeAutoLoop", () => {
             loop.mockImplementationOnce(() => new Promise<void>((resolve) => { setTimeout(resolve, 3000); }));
             kickAutoLoop(500);
             await jest.advanceTimersByTimeAsync(1000);
-            resumeIdleAutoLoop();
+            resumeAutoLoop();
             await jest.advanceTimersByTimeAsync(5000);
             expect(loop).toHaveBeenCalledTimes(1);
 
-            resumeIdleAutoLoop();
+            resumeAutoLoop();
             await jest.advanceTimersByTimeAsync(1000);
             expect(loop).toHaveBeenCalledTimes(2);
         });
