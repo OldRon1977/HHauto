@@ -97,6 +97,13 @@ function fightAtOnce(opponentId: number | string, count: number): void {
         // settle before the page goes (#1598).
         safeReload();
         hero.updates(data.hero_changes);
+    }, () => {
+        // The timer set before the fight would ask again within seconds.
+        logHHAuto("The fights did not take place, waiting before the next try.");
+        blockPlannedSpending("challenge");
+        waitHalfAnHour();
+        showLeaderboardAddress();
+        safeReload();
     });
 }
 

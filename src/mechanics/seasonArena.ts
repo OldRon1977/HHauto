@@ -106,10 +106,14 @@ export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) =
     }
 }
 
-/** Holds the loop and pays for new opponents a moment later; the page reloads then. */
-export function payForNewOpponents(): void {
+/**
+ * Holds the loop and pays for new opponents a moment later; the page reloads
+ * then, also when the game refuses. `onRefused` has to keep the next page from
+ * asking again right away.
+ */
+export function payForNewOpponents(onRefused: () => void): void {
     autoLoopEnabled.write(false);
-    setTimeout(buyNewOpponents, randomInterval(800, 1600));
+    setTimeout(() => { buyNewOpponents(onRefused); }, randomInterval(800, 1600));
 }
 
 export function addArenaStyle(): void {

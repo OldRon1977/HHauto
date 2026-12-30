@@ -376,6 +376,28 @@ describe("the league fight", () => {
             expect(readLog()).toContain("safeReload: scheduled in 300ms");
         });
 
+        it.each([
+            ["with its error popup", true, 200],
+            ["without an answer in 20 s", false, 20_000],
+        ])("waits half an hour and reloads the league when the game refuses them %s", async (_way, hasPopup, delay) => {
+            showLeague([{ ego: GREEN }], { tier: 3 });
+            storeSpendingPlan({ challenge: 5 });
+            unsafeWindow.shared!.general = {
+                hh_ajax: () => {
+                    if (hasPopup) $("body").append(`<div id="simple_text_popup"></div>`);
+                },
+            };
+            const { run, readWait } = loadPage();
+            await run();
+            const secondsBefore = readWait();
+            await jest.advanceTimersByTimeAsync(delay);
+            expect(secondsBefore).toBe(2);
+            expect(readWait()).toBe(HALF_AN_HOUR);
+            expect(isRestUnblocked()).toBe(true);
+            expect(window.location.pathname).toBe("/leagues.html");
+            expect(readLog()).toContain("safeReload: scheduled in 300ms");
+        });
+
         it("waits for the next point when they take the last ones", async () => {
             setChallenges(3, 600);
             showLeague([{ ego: GREEN }], { tier: 3 });

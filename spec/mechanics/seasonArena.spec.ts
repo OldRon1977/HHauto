@@ -72,6 +72,18 @@ function recordRequests() {
     return { requests, update };
 }
 
+/** The game refuses what is sent: no callback runs, at most its error popup comes up. */
+function refuseRequests(hasPopup: boolean) {
+    const requests: unknown[] = [];
+    unsafeWindow.shared!.general = {
+        hh_ajax: (...args: unknown[]) => {
+            requests.push(args[0]);
+            if (hasPopup) $("body").append(`<div id="simple_text_popup"></div>`);
+        },
+    };
+    return requests;
+}
+
 const PAY = { namespace: "h\\Season", class: "Arena", action: "arena_reload" };
 
 function startTarget() {
@@ -250,6 +262,35 @@ describe("the season arena", () => {
             expect(isLoopHeld()).toBe(true);
             await jest.advanceTimersByTimeAsync(800);
             expect(requests).toEqual([PAY]);
+        });
+
+        describe("when the game refuses new ones", () => {
+            beforeEach(() => {
+                showArena(THREE_REDS);
+                setKobans(1024);
+            });
+
+            it.each([
+                ["with its error popup", true, 200],
+                ["without an answer in 20 s", false, 20_000],
+            ])("%s, the arena is reloaded and the season waits half an hour", async (_way, hasPopup, delay) => {
+                const requests = refuseRequests(hasPopup);
+                const { fight, getSecondsLeft } = loadPage();
+                await fight();
+                await jest.advanceTimersByTimeAsync(800 + delay);
+                expect(requests).toEqual([PAY]);
+                expect(getSecondsLeft("nextSeasonTime")).toBeGreaterThanOrEqual(HALF_AN_HOUR - 2);
+                expect(readLog()).toContain("safeReload: scheduled in 300ms");
+            });
+
+            it("a season target ends and the arena is reloaded", async () => {
+                startTarget();
+                refuseRequests(true);
+                await loadPage().tickTarget();
+                await jest.advanceTimersByTimeAsync(1000);
+                expect(readTarget().ended.reason).toBe("noOpponent");
+                expect(readLog()).toContain("safeReload: scheduled in 300ms");
+            });
         });
     });
 

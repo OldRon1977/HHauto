@@ -6,6 +6,8 @@
 // Used by: every module that sends an action to the game;
 //          mechanics/gameAnswers.ts and blessingsPopup.ts for listening.
 
+import { logHHAuto } from "../core/log/log";
+
 export function getHHAjax() {
     return unsafeWindow.shared?.general?.hh_ajax;
 }
@@ -70,6 +72,33 @@ export function watchForRefusal(onRefused: () => void): () => void {
         onRefused();
     }, REFUSAL_CHECK_MS);
     return () => clearInterval(timer);
+}
+
+const ACTION_TIMEOUT_MS = 20_000;
+
+/**
+ * Sends an action whose caller has to go on whatever the game does: exactly
+ * one of the two callbacks runs. `onRefused` comes at the game's error popup
+ * or 20 s without an answer; an answer after that is dropped. Nobody closes
+ * that popup while the script plays, and closing it reloads the page, so a
+ * caller that depends on the page reloads it itself.
+ */
+export function sendGameAction<T>(params: Record<string, unknown>, onAnswer: (answer: T) => void, onRefused: () => void): void {
+    let isSettled = false;
+    const settle = (goOn: () => void) => {
+        if (isSettled) return;
+        isSettled = true;
+        clearTimeout(timeout);
+        stopRefusalWatch();
+        goOn();
+    };
+    const refuse = (reason: string) => settle(() => {
+        logHHAuto(`Request ${String(params.action)}: ${reason}.`);
+        onRefused();
+    });
+    const timeout = setTimeout(() => refuse(`no answer after ${ACTION_TIMEOUT_MS / 1000} s`), ACTION_TIMEOUT_MS);
+    const stopRefusalWatch = watchForRefusal(() => refuse("refused by the game (error popup)"));
+    getHHAjax()!(params, (answer: T) => settle(() => onAnswer(answer)));
 }
 
 /** A request that matched the pattern, so its data is the text of its parameters. */

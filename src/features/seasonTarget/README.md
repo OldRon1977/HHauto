@@ -25,7 +25,8 @@ arena is `mechanics/seasonArena.ts`.
   one with the best chance to win, among equal chances the most mojo.
 - It ends when the target is reached, when no kiss is left and none may be
   bought (option off, Spend Kobans off, or below the koban reserve), when the
-  arena offers no opponent or cannot be read, when the player leaves the season
+  arena offers no opponent (also when the game refuses new ones for "Pass 3
+  reds") or cannot be read, when the player leaves the season
   pages or fights a fight it did not start, and on Cancel. pvp-arena counts as
   leaving: the close button of the season page leads there.
 - A fight is counted from the mojo of the arena before and after it, and only

@@ -28,6 +28,8 @@ to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
 - Green beats orange beats red. Green: most mojo, then most gains, then best
   chance; after the last tier the chance comes first. Orange: best chance. Red:
   most mojo, then best chance. "Low points" turns the mojo comparison around.
+- "Pass 3 reds" pays kobans for new opponents and reloads the arena. When the
+  game refuses or does not answer within 20 s, the season waits half an hour.
 - "Skip low mojo" waits half an hour when the chosen opponent is worth less than
   8 mojo, but not after the last tier, not when the kisses are full or
   one short of it and not with "Low points".

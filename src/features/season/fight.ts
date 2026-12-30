@@ -71,7 +71,7 @@ async function fightOnArena(): Promise<BlockResult> {
 
     const choice = await chooseArenaOpponent(opponents => chooseOpponent(opponents, readOpponentChoice()));
     if (choice.kind === "payForNew") {
-        payForNewOpponents();
+        payForNewOpponents(waitHalfAnHour);
         logHHAuto("setting autoloop to false");
         setTimer("nextSeasonTime", 5);
         return true;

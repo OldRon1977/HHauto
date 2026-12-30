@@ -3,7 +3,7 @@
  * on callGame: the answer on success, null on the error callback, on a throw
  * and after their timeout -- 20 s for the girls' equipment, 15 s for the team measurement.
  */
-import { callGame, canCallGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
+import { callGame, canCallGame, onAjaxResponse, sendGameAction, watchForRefusal } from "../../src/game/ajax";
 import { equipGirlArmor } from "../../src/game/girlArmor";
 import { requestTeamCaracs } from "../../src/game/teamCaracs";
 
@@ -105,6 +105,49 @@ describe("watchForRefusal", () => {
         jest.advanceTimersByTime(5000);
         expect(onRefused).toHaveBeenCalledTimes(0);
         expect(jest.getTimerCount()).toBe(0);
+    });
+});
+
+describe("sendGameAction", () => {
+    const showErrorPopup = (): void => document.body.insertAdjacentHTML('beforeend', '<div id="simple_text_popup"></div>');
+    const onAnswer = jest.fn();
+    const onRefused = jest.fn();
+    let answer: (data: unknown) => void;
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+        onAnswer.mockClear();
+        onRefused.mockClear();
+        general.hh_ajax = (_params: unknown, onSuccess: unknown) => { answer = onSuccess as typeof answer; };
+        sendGameAction({ action: 'x' }, onAnswer, onRefused);
+    });
+    afterEach(() => {
+        delete general.hh_ajax;
+        document.body.innerHTML = '';
+        jest.useRealTimers();
+    });
+
+    it("hands on the answer and takes no later popup for a refusal", () => {
+        answer({ won: 3 });
+        showErrorPopup();
+        jest.advanceTimersByTime(60_000);
+        expect(onAnswer.mock.calls).toEqual([[{ won: 3 }]]);
+        expect(onRefused).not.toHaveBeenCalled();
+    });
+
+    it("reports the error popup of the game once", () => {
+        showErrorPopup();
+        jest.advanceTimersByTime(60_000);
+        expect(onRefused).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives up after 20 s and drops a later answer", () => {
+        jest.advanceTimersByTime(19_999);
+        expect(onRefused).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(1);
+        expect(onRefused).toHaveBeenCalledTimes(1);
+        answer({ won: 3 });
+        expect(onAnswer).not.toHaveBeenCalled();
     });
 });
 

@@ -32,7 +32,8 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   made at a time. A stop lasts half an hour, above the target league in the
   last hour 5 to 8 minutes, and lets the script rest.
 - All open fights against the opponent are made at once when the energy above
-  the threshold and the limit allow it.
+  the threshold and the limit allow it. When the game refuses them or does not
+  answer within 20 s, the page is reloaded and the league waits half an hour.
 - The timer is set before the fight: a few seconds with energy left, else the
   next point.
 - The block keeps its slot while no timer is set, except on the battle page.

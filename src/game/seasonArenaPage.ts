@@ -2,7 +2,7 @@
 // and the request for new opponents. Its data is read by pageData.ts.
 
 import { logHHAuto } from "../core/log/log";
-import { getHHAjax } from "./ajax";
+import { sendGameAction } from "./ajax";
 import { getHero } from "./HeroHelper";
 import { safeReload } from "./PageNavigationService";
 import { queryStringGetParam } from "./UrlHelper";
@@ -80,8 +80,11 @@ export function readRefreshPrice(): number {
     return isNaN(price) ? DEFAULT_REFRESH_PRICE : price;
 }
 
-/** Pays kobans for three new opponents and reloads. The caller checks whether that is allowed. */
-export function buyNewOpponents(): void {
+/**
+ * Pays kobans for three new opponents and reloads. The caller checks whether
+ * that is allowed. `onRefused` runs before the reload when none came.
+ */
+export function buyNewOpponents(onRefused: () => void): void {
     const Hero = getHero();
     const params = {
         namespace: 'h\\Season',
@@ -89,10 +92,13 @@ export function buyNewOpponents(): void {
         action: 'arena_reload'
     };
     logHHAuto("Three red opponents, paying for refresh.");
-    getHHAjax()!(params, function (data: { hard_currency: number }) {
+    // Through safeReload, so that a request in flight can settle before
+    // the page goes.
+    sendGameAction<{ hard_currency: number }>(params, (data) => {
         Hero.update("hard_currency", data.hard_currency, false);
-        // Through safeReload, so that a request in flight can settle before
-        // the page goes.
+        safeReload();
+    }, () => {
+        onRefused();
         safeReload();
     });
 }

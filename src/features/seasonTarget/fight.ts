@@ -124,7 +124,7 @@ async function onArena(context: AutoLoopContext, state: SeasonTargetState, getTe
         chooseTargetOpponent(opponents.map(({ simu, mojo }) => ({ win: simu.win, mojo }))));
     if (choice.kind === 'payForNew') {
         leaveFor(context, () => {
-            payForNewOpponents();
+            payForNewOpponents(() => { endTarget('noOpponent', getText); });
             return true;
         });
         return;

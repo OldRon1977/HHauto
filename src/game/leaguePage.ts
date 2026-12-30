@@ -1,7 +1,7 @@
 // leaguePage.ts -- the elements of the leaderboard page (leagues.html), its
 // data, its address and the fight request.
 
-import { getHHAjax } from "./ajax";
+import { sendGameAction } from "./ajax";
 import { ConfigHelper } from "./ConfigHelper";
 import { getHHVars } from "./gameVars";
 import { addNutakuSession } from "./PageNavigationService";
@@ -91,15 +91,15 @@ export function showLeaderboardAddress(): void {
     window.history.replaceState(null, '', addNutakuSession(ConfigHelper.getHHScriptVars("pagesURLLeaderboard")) as string);
 }
 
-/** Fights the opponent several times in one request. */
+/** Fights the opponent several times in one request. One of the two callbacks runs. */
 export function sendFights(opponentId: number | string, count: number,
-    onDone: (data: { hero_changes: Record<string, unknown> }) => void): void {
+    onDone: (data: { hero_changes: Record<string, unknown> }) => void, onRefused: () => void): void {
     const params = addNutakuSession({
         action: "do_battles_leagues",
         id_opponent: opponentId,
         number_of_battles: count,
     });
-    getHHAjax()!(params, onDone);
+    sendGameAction(params, onDone, onRefused);
 }
 
 /**
