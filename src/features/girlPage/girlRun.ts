@@ -4,7 +4,7 @@
 
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { readGirlOnPage } from "../../game/pageData";
 import type { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { hideToolMessage, showToolMessage } from "../../mechanics/haremToolMessage";
@@ -44,7 +44,7 @@ export async function startGirlRun(tab: string, enteredLevel: number, getText: G
         await maxOut(tab, girl);
         hideToolMessage();
     } else {
-        setTimeout(() => raiseToNextAwakening(tab, girl), randomInterval(500, 1000));
+        afterRandomPause(() => raiseToNextAwakening(tab, girl), 500, 1000);
     }
 }
 

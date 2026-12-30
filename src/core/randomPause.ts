@@ -11,3 +11,8 @@ import { sleep } from "./sleep";
 export function randomPause(minMs: number, maxMs: number): Promise<void> {
     return sleep(randomInterval(minMs, maxMs));
 }
+
+/** Runs `run` after a random time from minMs to maxMs, for callers that do not wait. */
+export function afterRandomPause(run: () => void, minMs: number, maxMs: number): void {
+    setTimeout(run, randomInterval(minMs, maxMs));
+}

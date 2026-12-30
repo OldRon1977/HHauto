@@ -1,7 +1,7 @@
 // awakening.ts -- awakens a girl at her level cap. The game loads the page anew after it.
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { closeAwakeningPopup, findAwakenButton, findConfirmAwakening, readAwakeningText } from "../../game/girlPage";
 import { readGemsAmount } from "../../game/pageData";
@@ -39,7 +39,7 @@ function openAwakening(girl: KKHaremGirl): boolean {
 /** For the run of a single girl, which ends when the game refuses. */
 export function awakenOrEndRun(girl: KKHaremGirl): void {
     if (!openAwakening(girl)) return;
-    setTimeout(() => {
+    afterRandomPause(() => {
         const button = findConfirmAwakening().filter(':not([disabled])');
         if (button.length > 0) {
             button.trigger('click');
@@ -47,7 +47,7 @@ export function awakenOrEndRun(girl: KKHaremGirl): void {
         }
         logHHAuto('Confirmation awake button is not enabled');
         endHaremToolRun();
-    }, randomInterval(500, 1000));
+    }, 500, 1000);
 }
 
 /** For a run that goes on without the awakening. True once it is confirmed. */

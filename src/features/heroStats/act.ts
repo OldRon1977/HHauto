@@ -3,7 +3,7 @@
 
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { applyStatPurchase, readHeroStat, readPagePath, sendStatPurchase } from "../../game/heroStats";
 import { chooseStatPurchase, statLimit } from "./decide";
@@ -56,6 +56,6 @@ export function buyStats(): void
         // answering after 3 s: a fixed 300-500 ms re-run found the stat
         // unchanged and stopped as "not confirmed" although the buy went
         // through.
-        setTimeout(buyStats, randomInterval(300,500));
+        afterRandomPause(buyStats, 300, 500);
     });
 }

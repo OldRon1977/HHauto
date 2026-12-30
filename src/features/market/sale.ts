@@ -4,7 +4,7 @@
 import type { GetText } from "../../core/feature/GetText";
 import { safeJsonParse } from "../../core/json";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { findById } from "../../game/elementById";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -95,7 +95,7 @@ function releaseSetPieces(sale: Sale, available: JQuery<HTMLElement>): boolean {
 }
 
 function scheduleNextStep(sale: Sale): void {
-    setTimeout(() => sellStep(sale), randomInterval(300,700));
+    afterRandomPause(() => sellStep(sale), 300, 700);
 }
 
 function sellStep(sale: Sale): void {

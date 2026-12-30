@@ -4,7 +4,7 @@
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { randomPause } from "../../core/randomPause";
+import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { setTimer } from "../../core/timers/timers";
 import {
     closeHomeAd, findRewardAdButtons, findRewardConfirmButton, isHomeAdOpen, readRewardAdName,
@@ -89,5 +89,5 @@ export async function takeRewardAd(): Promise<boolean> {
 }
 
 export function closeHomeAdLater(): void {
-    if (isHomeAdOpen()) setTimeout(closeHomeAd, randomInterval(3000, 5000));
+    if (isHomeAdOpen()) afterRandomPause(closeHomeAd, 3000, 5000);
 }

@@ -2,7 +2,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { randomPause } from "../../core/randomPause";
+import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
@@ -37,12 +37,12 @@ function setTimerToNextPull(pull: FreePull): void {
 
 /** Closes the reward and starts the loop again, without keeping the block waiting for it. */
 function finishPullLater(): void {
-    setTimeout(() => {
+    afterRandomPause(() => {
         closeRewardPopupIfAny();
         autoLoopEnabled.write(true);
         logHHAuto("setting autoloop to true");
         kickAutoLoop(randomInterval(500, 800));
-    }, randomInterval(300, 600));
+    }, 300, 600);
 }
 
 /** Goes to the page, or takes the pull there. False when that failed. */

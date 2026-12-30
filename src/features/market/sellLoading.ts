@@ -7,7 +7,7 @@
 
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { findById } from "../../game/elementById";
 import { captureLoadingAnimation } from "../../game/loadingAnimation";
 import { isArmorLoadedOnScroll, lastArmorId, requestArmorPage } from "../../game/market";
@@ -88,7 +88,7 @@ export function createInventoryLoading(getText: GetText) {
         applyStoredLocks();
         if (isLoading)
         {
-            setTimeout(loadNextPage, randomInterval(800,1600));
+            afterRandomPause(loadNextPage, 800, 1600);
         }
     }
 

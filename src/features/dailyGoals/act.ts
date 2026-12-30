@@ -2,6 +2,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -60,7 +61,7 @@ export function collectDailyGoals(): boolean {
             if (button) {
                 logHHAuto("Collecting chest n° " + button.getAttribute('tier'));
                 button.click();
-                setTimeout(collectDailyGoalsRewards, randomInterval(300, 500));
+                afterRandomPause(collectDailyGoalsRewards, 300, 500);
             } else {
                 logHHAuto("Daily Goals collection finished.");
                 setTimer('nextDailyGoalsCollectTime', randomInterval(30 * 60, 35 * 60));

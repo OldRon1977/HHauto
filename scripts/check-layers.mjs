@@ -23,8 +23,9 @@
  *   ajax           hh_ajax (getHHAjax, callGame), $.ajax, fetch, XMLHttpRequest
  *   location       window.location, reading and writing
  *   domQuery       $('selector') and document.querySelector & co.
- *   waiting        setTimeout, setInterval, sleep. Not randomPause, the pause
- *                  between two clicks: it paces, it waits for nothing.
+ *   waiting        setTimeout, setInterval, sleep. Not randomPause and
+ *                  afterRandomPause, the pause between two clicks: it paces,
+ *                  it waits for nothing.
  *   clock          Date.now, new Date() without arguments, Math.random
  *
  * ALLOWED_IN names the layers a way belongs to; there it is not counted.

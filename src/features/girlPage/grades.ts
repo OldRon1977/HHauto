@@ -3,6 +3,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { findMaxOutAllButton, isGradeQuestOffered, readGradeQuestUrl } from "../../game/girlPage";
 import { HeroHelper } from "../../game/HeroHelper";
 import { readGirlIdOnPage, readGirlOnPage } from "../../game/pageData";
@@ -45,7 +46,7 @@ export async function fillAffection(): Promise<boolean> {
         logHHAuto("Girl grade reach, keep last to buy manually");
         return false;
     }
-    setTimeout(() => goToGradeQuest(girl), randomInterval(1500, 2000));
+    afterRandomPause(() => goToGradeQuest(girl), 1500, 2000);
     return true;
 }
 
@@ -60,7 +61,7 @@ function goToGradeQuest(girl: KKHaremGirl, look = 1): void {
     logHHAuto(`Can't upgrade girl ${girl.id_girl}: grade (${girl.graded}/${girl.nb_grades}), quest :${url}`);
     if (!url && look < MAX_QUEST_LINK_LOOKS) {
         logHHAuto('Can be loading time, retry in 1s');
-        setTimeout(() => goToGradeQuest(girl, look + 1), randomInterval(1000, 1500));
+        afterRandomPause(() => goToGradeQuest(girl, look + 1), 1000, 1500);
     }
 }
 
@@ -77,7 +78,7 @@ export function payGradeQuest(): boolean {
     markToolAction();
     if (price <= HeroHelper.getMoney()) {
         logHHAuto("Spending " + price + " Money to proceed.");
-        setTimeout(() => button.trigger('click'), randomInterval(500, 800));
+        afterRandomPause(() => button.trigger('click'), 500, 800);
         return true;
     }
     if (toolAction.read() === LEVEL_UP) {

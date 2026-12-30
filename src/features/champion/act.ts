@@ -3,6 +3,7 @@
 import type { GetText } from "../../core/feature/defineFeature";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { acquirePostMutex } from "../../game/ajaxTracker";
 import { buyTicketWithEnergy, findFightButton, readChampionId, readImpression, readTickets } from "../../game/championPage";
@@ -118,9 +119,9 @@ export function buyTicket(): boolean {
     // would buy a second ticket.
     autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
-    setTimeout(() => {
+    afterRandomPause(() => {
         logHHAuto("Buying ticket with energy");
         buyTicketWithEnergy(hero, () => { safeReload(); });
-    }, randomInterval(800, 1600));
+    }, 800, 1600);
     return true;
 }

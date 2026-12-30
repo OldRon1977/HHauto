@@ -2,7 +2,7 @@
 // the script is on. One purchase per pass; the next one follows on its own.
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { clearTimer } from "../../core/timers/timers";
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import { buyMarketItem, buyWholeShelf } from "../../game/market";
@@ -122,7 +122,7 @@ export function buyFromOffer(): void {
             levelAtVisit.write(0);
             return;
         }
-        if (buyOnce(hero, offer, affection, experience)) setTimeout(buyFromOffer, randomInterval(600, 1200));
+        if (buyOnce(hero, offer, affection, experience)) afterRandomPause(buyFromOffer, 600, 1200);
     } catch (error) {
         logHHAuto("Catched error : Could not buy : " + error);
         levelAtVisit.write(0);

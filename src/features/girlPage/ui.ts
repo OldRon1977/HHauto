@@ -4,7 +4,7 @@
 import type { GetText } from "../../core/feature/GetText";
 import type { ScriptPopup } from "../../core/feature/ScriptPopup";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import {
@@ -101,7 +101,7 @@ function startGiftRun(paysLastGrade: boolean): void {
     toolGoesToEnd.write(true);
     markToolAction();
     if (paysLastGrade) toolPaysLastGrade.write(true);
-    setTimeout(() => { void fillAffection(); }, randomInterval(500, 800));
+    afterRandomPause(() => { void fillAffection(); }, 500, 800);
 }
 
 /** Asks up to which level the girl gets books. */

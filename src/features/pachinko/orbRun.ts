@@ -8,7 +8,7 @@ import { nowMs } from "../../core/clock";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { randomPause } from "../../core/randomPause";
+import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
@@ -107,7 +107,7 @@ function cancel(): void {
 }
 
 function playRoundLater(minMs: number, maxMs: number): void {
-    setTimeout(() => { if (run) playRound(run); }, randomInterval(minMs, maxMs));
+    afterRandomPause(() => { if (run) playRound(run); }, minMs, maxMs);
 }
 
 function stopWithError(current: OrbRun, textId: string): void {

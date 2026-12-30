@@ -5,7 +5,7 @@
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { randomPause } from "../../core/randomPause";
+import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
@@ -96,7 +96,7 @@ async function walkShopPopup(): Promise<void> {
             return;
         }
         // Both delays count from the click.
-        setTimeout(closeRewardPopupIfAny, randomInterval(500, 800));
+        afterRandomPause(closeRewardPopupIfAny, 500, 800);
         await randomPause(1500, 2500);
     }
 }

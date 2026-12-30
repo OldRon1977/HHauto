@@ -2,6 +2,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { debugDate } from "../../core/timers/duration";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
@@ -104,11 +105,11 @@ function collectOneByOne(pending: RewardToCollect[], rewardsToCollect: string[])
     const wanted = pending[0];
     logHHAuto("Selecting reward n°" + wanted.tier + " : " + wanted.reward);
     wanted.button.click();
-    setTimeout(function () {
+    afterRandomPause(function () {
         claimFromPreview(wanted, rewardsToCollect);
         pending.shift();
         setTimeout(() => collectOneByOne(pending, rewardsToCollect), 1000);
-    }, randomInterval(300, 500));
+    }, 300, 500);
 }
 
 function claimAllAtOnce(secondsToEnd: number): void {

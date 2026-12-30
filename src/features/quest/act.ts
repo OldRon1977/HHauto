@@ -3,6 +3,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { afterRandomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
@@ -185,10 +186,10 @@ function canPay(button: JQuery<HTMLElement>): boolean {
 function clickStep(button: JQuery<HTMLElement>): void {
     autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
-    setTimeout(() => {
+    afterRandomPause(() => {
         button.trigger("click");
         autoLoopEnabled.write(true);
         logHHAuto("setting autoloop to true");
         kickAutoLoop(randomInterval(800, 1200));
-    }, randomInterval(500, 800));
+    }, 500, 800);
 }
