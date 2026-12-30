@@ -8,8 +8,7 @@
 // new id_girl_armor_equipped, the one taken off a new id_girl_armor.
 
 import { logHHAuto } from "../core/log/log";
-import { randomInterval } from "../core/random";
-import { sleep } from "../core/sleep";
+import { randomPause } from "../core/randomPause";
 import { callGame } from "./ajax";
 
 /**
@@ -84,7 +83,7 @@ export async function fetchGirlInventory(
             count += answer.items.length;
             showProgress(slot, count);
             if (answer.items.length === 0 || count >= Number(answer.items_count || 0)) break;
-            await sleep(randomInterval(250, 450));
+            await randomPause(250, 450);
         }
     }
     return [...byId.values()];

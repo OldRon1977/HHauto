@@ -4,7 +4,7 @@ import { nowMs } from "../../core/clock";
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { canCallGame } from "../../game/ajax";
 import { equipArmor } from "../../game/heroArmor";
 import { safeReload } from "../../game/PageNavigationService";
@@ -49,7 +49,7 @@ export async function equipPlan({ changes }: GearPlan, getText: GetText, showSta
             + ` the item that came off is back in the inventory as id ${removedId ?? 'unknown'}.`);
         doneCount++;
 
-        if (doneCount < changes.length) await sleep(randomInterval(600, 1200));
+        if (doneCount < changes.length) await randomPause(600, 1200);
     }
 
     // The game does not redraw the hero's stats after an equip; the

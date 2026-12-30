@@ -2,8 +2,7 @@
 
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { AJAX_IDLE_SETTLE_MS, AJAX_IDLE_TIMEOUT_MS, waitForAjaxIdle } from "../../game/ajaxTracker";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
@@ -55,7 +54,7 @@ async function claimLeftoverReward(index: string | number): Promise<boolean> {
     if (button.length === 0) return false;
     button.trigger("click");
     logHHAuto("Claimed powerplace" + index);
-    await sleep(randomInterval(200, 500));
+    await randomPause(200, 500);
     if (allPlacesEnabled.read()) return false;
     forgetStartList();
     gotoPage(ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"));
@@ -104,7 +103,7 @@ function selectGirlsForPower(): void {
 async function startWithOwnChoice(index: string | number): Promise<string | undefined> {
     if (hasPowerText()) {
         selectGirlsForPower();
-        await sleep(randomInterval(200, 500));
+        await randomPause(200, 500);
     }
     const remainText = readRemainingText();
     if (remainText === undefined) return undefined;
@@ -117,7 +116,7 @@ async function startWithOwnChoice(index: string | number): Promise<string | unde
     if (startButton.length > 0) {
         startButton[0].click();
         logHHAuto("Started powerplace" + index);
-        await sleep(randomInterval(1000, 2000));
+        await randomPause(1000, 2000);
     }
     return undefined;
 }
@@ -128,7 +127,7 @@ async function assignGirls(index: string | number): Promise<void> {
     if (unselected.length === 1) {
         unselected.trigger("click");
         logHHAuto("Only one girl available for powerplace n°" + index + " assigning her.");
-        await sleep(randomInterval(1200, 2000));
+        await randomPause(1200, 2000);
         return;
     }
     const assignButton = findAssignButton();
@@ -138,7 +137,7 @@ async function assignGirls(index: string | number): Promise<void> {
     }
     assignButton[0].click();
     logHHAuto("Autoassigned powerplace" + index);
-    await sleep(randomInterval(1500, 2000));
+    await randomPause(1500, 2000);
 }
 
 /** Lets the game choose. Returns why the place is to be skipped, if it is. */

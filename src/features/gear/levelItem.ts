@@ -7,8 +7,7 @@
 
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import {
     clickAutoSelect, clickLevelUp, countMaterialSlots, findOpenUpgradePage, isLevelUpEnabled, openUpgradePage,
     parseRequirement, readLevelAtLoad, readLevelUpCost, scrollMaterialToEnd,
@@ -57,7 +56,7 @@ export async function workOnUpgradePage(workPause: WorkPauseControl): Promise<vo
 
 async function selectMaterial(): Promise<void> {
     clickAutoSelect();
-    await sleep(randomInterval(700, 1200));
+    await randomPause(700, 1200);
 }
 
 async function levelItem(run: UpgradeRun, [head, ...rest]: UpgradeQueueEntry[], workPause: WorkPauseControl): Promise<void> {
@@ -128,7 +127,7 @@ async function levelItem(run: UpgradeRun, [head, ...rest]: UpgradeQueueEntry[], 
         clickLevelUp();
         levelsDone++;
         spent += cost;
-        await sleep(randomInterval(1500, 2500));
+        await randomPause(1500, 2500);
         logHHAuto(`Gear: ${head.name} is now level ${startLevel + levelsDone} (${levelsDone} level(s) this run).`);
     }
 
@@ -167,7 +166,7 @@ async function scrollUntilEnough(): Promise<void> {
     let idlePasses = 0;
     for (let pass = 1; pass <= MAX_MATERIAL_SCROLLS; pass++) {
         scrollMaterialToEnd();
-        await sleep(randomInterval(600, 900));
+        await randomPause(600, 900);
 
         const newCount = countMaterialSlots();
         if (newCount === count) {

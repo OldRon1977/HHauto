@@ -1,8 +1,7 @@
 // listRun.ts -- the run over the girls the player has filtered on the harem page.
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { readAvailableScrolls } from "../../game/girlPage";
 import { endHaremToolRun, toolGirlIds, toolGoesToEnd } from "../../mechanics/haremToolRun";
 import { fillAffection } from "./grades";
@@ -52,7 +51,7 @@ async function giveToGirl(step: RunStep, place: GirlPlace): Promise<boolean> {
         await openTab(action);
         logHHAuto('Upgrade skills, Scroll available: ' + readAvailableScrolls());
         await upgradeSkills();
-        await sleep(randomInterval(400, 700));
+        await randomPause(400, 700);
         return false;
     }
 

@@ -7,7 +7,7 @@
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { getPage } from "../../game/PageHelper";
@@ -54,9 +54,9 @@ export function refreshShop(): void {
 }
 
 async function readShopRefreshTime(gridTab: JQuery<HTMLElement>): Promise<void> {
-    await sleep(randomInterval(300, 500)); // Wait tab switch and timer init
+    await randomPause(300, 500); // Wait tab switch and timer init
     setTimer('eventSultryMysteryShopRefresh', convertTimeToInt(readShopCountdownText()) + randomInterval(60, 180));
-    await sleep(randomInterval(800, 1200));
+    await randomPause(800, 1200);
     gridTab.trigger('click');
 }
 
@@ -112,9 +112,9 @@ async function regenerateGrid(): Promise<void> {
     logHHAuto("Sultry Mysteries: generating a new grid.");
     findNewGridButton().trigger('click');
 
-    await sleep(randomInterval(800, 1200));
+    await randomPause(800, 1200);
     for (let attempts = 0; hasUnlockedSquare() && attempts < 10; attempts++) {
-        await sleep(randomInterval(300, 500));
+        await randomPause(300, 500);
     }
     if (!hasUnlockedSquare()) {
         safeReload();
@@ -138,9 +138,9 @@ async function openSquare(idSquare: number): Promise<boolean> {
     // Wait for the game to swap the square to "unlocked" before the next
     // click; the open request is in flight until then and the delegated
     // handler would happily fire twice.
-    await sleep(randomInterval(500, 800));
+    await randomPause(500, 800);
     for (let attempts = 0; findLockedSquare(idSquare).length > 0 && attempts < 20; attempts++) {
-        await sleep(randomInterval(300, 500));
+        await randomPause(300, 500);
     }
 
     if (findLockedSquare(idSquare).length > 0) {
@@ -194,7 +194,7 @@ async function runGrid(): Promise<void> {
             return;
         }
         if (!await openSquare(action.idSquare)) return;
-        await sleep(randomInterval(600, 1000));
+        await randomPause(600, 1000);
     }
 }
 

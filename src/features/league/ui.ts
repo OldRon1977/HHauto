@@ -7,8 +7,7 @@ import { POWER_CALC_IMAGES } from "../../core/images";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
 import { NumberHelper } from "../../core/NumberHelper";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import { getHHVars } from "../../game/gameVars";
@@ -109,7 +108,7 @@ async function simulateList(heroFighter: FighterData, opponents: KKLeagueOpponen
         }
 
         showChanceOnButton(opponent.player.id_fighter, simu);
-        await sleep(randomInterval(10, 30)); // Allow browser to render
+        await randomPause(10, 30); // Allow browser to render
     }
 
     if (newlySimulated > 0) {

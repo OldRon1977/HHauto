@@ -5,10 +5,9 @@
 
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import {
     findRewardButton, findTierTape, PathOfAttractionSlot, readNumberOfTiers,
 } from "../../game/pathOfAttractionPage";
@@ -47,7 +46,7 @@ export async function resumeCollecting(): Promise<void> {
 async function claim({ tier, type, slot }: PathOfAttractionSlot): Promise<void> {
     logHHAuto(`Going to get the ${type} reward of tier ${tier}`);
     slot.trigger('click');
-    await sleep(randomInterval(300, 800));
+    await randomPause(300, 800);
     findRewardButton().trigger('click');
     await closeReloadingRewardPopup();
 }
@@ -82,7 +81,7 @@ export async function collectRewards({ manual, collectAllDue }: CollectReason): 
     logHHAuto(`Collecting rewards, ${free.length + paid.length} rewards to collect , setting autoloop to false`);
     autoLoopEnabled.write(false);
     findTierTape().animate({ scrollLeft: 0 });
-    await sleep(randomInterval(300, 800));
+    await randomPause(300, 800);
 
     // Both kinds of "collect all" come first: they must not depend on the
     // list being readable.

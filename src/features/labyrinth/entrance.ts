@@ -2,7 +2,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { setTimer } from "../../core/timers/timers";
 import {
     findDifficultyConfirmButton,
@@ -37,9 +37,9 @@ export async function chooseDifficulty(): Promise<boolean> {
 
 async function confirmDifficulty(button: JQuery<HTMLElement>): Promise<boolean> {
     button.trigger('click');
-    await sleep(randomInterval(200, 400));
+    await randomPause(200, 400);
     findDifficultyConfirmButton().trigger('click');
-    await sleep(randomInterval(2000, 4000));
+    await randomPause(2000, 4000);
     return true;
 }
 
@@ -47,7 +47,7 @@ async function confirmDifficulty(button: JQuery<HTMLElement>): Promise<boolean> 
 export async function chooseSquad(): Promise<boolean> {
     logHHAuto("On Labyrinthpool select.");
     findSquadAutoFillButton().trigger('click');
-    await sleep(randomInterval(200, 400));
+    await randomPause(200, 400);
     findSquadConfirmButton().trigger('click');
     return true;
 }

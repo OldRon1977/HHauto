@@ -10,8 +10,8 @@
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { holdAutoLoop, releaseAutoLoopHold } from "../../core/scheduler/autoLoopHold";
-import { sleep } from "../../core/sleep";
 import { findById } from "../../game/elementById";
 import { resetGirlSkillsInTime } from "../../game/girlSkills";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -106,7 +106,7 @@ async function run(skilled: PrepareSummary["skilled"], moneyToKeep: number, getT
         }
         money -= cost;
         resetCount++;
-        await sleep(randomInterval(250, 500));
+        await randomPause(250, 500);
     }
     logHHAuto(`Prepare for calculation: ${resetCount} girls reset, ${keptCount} kept for the money limit.`);
     showProgress(getText("prepareCalcDone")

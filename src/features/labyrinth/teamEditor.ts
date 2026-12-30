@@ -3,10 +3,9 @@
 
 import type { GetText } from "../../core/feature/defineFeature";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { selectRow } from "../../core/selectRow";
-import { sleep } from "../../core/sleep";
 import { findById } from "../../game/elementById";
 import {
     countSelectedHaremGirls,
@@ -43,9 +42,9 @@ async function selectGirl(position: number, girlToBeSelected: JQuery<HTMLElement
     const place = findTeamPlace(position);
     if (place.attr('data-girl-id') !== girlToBeSelected.attr('id_girl')) {
         place.trigger('click');
-        await sleep(randomInterval(400, 700));
+        await randomPause(400, 700);
         girlToBeSelected.trigger('click');
-        await sleep(randomInterval(400, 700));
+        await randomPause(400, 700);
     }
 }
 
@@ -58,7 +57,7 @@ async function buildTeam(): Promise<void> {
     // positions below; class swaps alone cannot guarantee a full team.
     if (countSelectedHaremGirls() < 7) {
         findAutoFillButton().trigger('click');
-        await sleep(randomInterval(200, 500));
+        await randomPause(200, 500);
     }
 
     // Per filled row: its class and how far into that class's list it got.
@@ -114,14 +113,14 @@ export function showTeamToolsOnce(getText: GetText, getTooltip: GetText): void {
 export async function fillTeam(getText: GetText, getTooltip: GetText): Promise<void> {
     if (customTeamBuilderEnabled.read()) {
         showTeamTools(getText, getTooltip);
-        await sleep(randomInterval(200, 400));
+        await randomPause(200, 400);
 
         await buildTeam();
-        await sleep(randomInterval(200, 400));
+        await randomPause(200, 400);
     } else {
         findClearTeamButton().trigger('click');
-        await sleep(randomInterval(200, 400));
+        await randomPause(200, 400);
         findAutoFillButton().trigger('click');
-        await sleep(randomInterval(400, 800));
+        await randomPause(400, 800);
     }
 }

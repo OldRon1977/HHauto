@@ -2,7 +2,7 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { setTimer } from "../../core/timers/timers";
 import { findSalaryButton, readCollectableSalary } from "../../game/homePage";
 import { minSalary } from "./state";
@@ -32,7 +32,7 @@ function clickSalaryButton(): boolean {
 /** Answers false on every path: nothing is left running. */
 export async function collectSalary(): Promise<boolean> {
     try {
-        if (clickSalaryButton()) await sleep(randomInterval(200, 400));
+        if (clickSalaryButton()) await randomPause(200, 400);
     } catch (ex) {
         logHHAuto("Catched error : Could not collect salary... " + ex);
     }

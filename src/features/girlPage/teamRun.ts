@@ -3,8 +3,7 @@
 
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { clickTab, openGearInventory, readAvailableScrolls } from "../../game/girlPage";
 import { endHaremToolRun, toolTeam } from "../../mechanics/haremToolRun";
 import type { TeamData } from "../../mechanics/TeamData";
@@ -16,7 +15,7 @@ import { estimateSeconds, findPlace, goBackToHarem, goToNextGirl, showMaxingOut,
 import { upgradeSkills } from "./skills";
 import { openTab } from "./tabs";
 
-const pauseAfterStep = () => sleep(randomInterval(400, 700));
+const pauseAfterStep = () => randomPause(400, 700);
 
 /** False after the last girl: the run has ended. */
 export async function continueTeamRun(step: RunStep, workPause: WorkPauseControl): Promise<boolean> {

@@ -3,8 +3,7 @@
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
 import { POWER_CALC_IMAGES } from "../../core/images";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import {
     findClaimButton,
     findFirstTeamClaimButton,
@@ -56,12 +55,12 @@ export async function claimRelic(): Promise<void> {
         logHHAuto('Error selecting relics, select first no girl relic');
         findFirstTeamClaimButton().get(0)?.click();
     }
-    await sleep(randomInterval(800, 1300));
+    await randomPause(800, 1300);
 
     // Close reward popup or wait until it opens
     for (let i = 0; i < 3; i++) {
         const popupOpened = closeRewardPopupIfAny(debug, 'labyrinth_reward_popup');
-        await sleep(randomInterval(800, 1300));
+        await randomPause(800, 1300);
         if (popupOpened) break;
     }
 }

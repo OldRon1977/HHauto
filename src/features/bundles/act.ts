@@ -5,9 +5,9 @@
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { setTimer } from "../../core/timers/timers";
 import { AJAX_IDLE_TIMEOUT_MS } from "../../game/ajaxTracker";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -84,7 +84,7 @@ async function walkShopPopup(): Promise<void> {
     // tabs, clicked the close cross before the popup existed, and the popup
     // then stayed open over the page. Wait for the tabs, then look through them.
     await waitFor(() => findBundleTabs().length > 0, AJAX_IDLE_TIMEOUT_MS);
-    await sleep(randomInterval(400, 700));
+    await randomPause(400, 700);
     for (;;) {
         const tabs = findBundleTabs();
         if (tabs.length === 0) {
@@ -97,7 +97,7 @@ async function walkShopPopup(): Promise<void> {
         }
         // Both delays count from the click.
         setTimeout(closeRewardPopupIfAny, randomInterval(500, 800));
-        await sleep(randomInterval(1500, 2500));
+        await randomPause(1500, 2500);
     }
 }
 

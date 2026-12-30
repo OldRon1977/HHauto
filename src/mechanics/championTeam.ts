@@ -12,8 +12,8 @@ import { nowMs } from "../core/clock";
 import type { GetText } from "../core/feature/defineFeature";
 import { logHHAuto } from "../core/log/log";
 import { randomInterval } from "../core/random";
+import { randomPause } from "../core/randomPause";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
-import { sleep } from "../core/sleep";
 import { defineState } from "../core/state/defineState";
 import { booleanType, numberType, textType } from "../core/state/stateTypes";
 import {
@@ -221,7 +221,7 @@ async function orderTeam(girls: ChampionGirl[]): Promise<void> {
         if (await requestOrder(newOrder)) order = newOrder;
         else logHHAuto('ERROR: Switch failed, try to continue');
         findGirls().removeClass('switching');
-        await sleep(randomInterval(800, 1200));
+        await randomPause(800, 1200);
     }
 
     logHHAuto('Finished ordering champion team');
@@ -276,7 +276,7 @@ export function showTeamTools(getText: GetText, getTooltip: GetText): void {
         await confirmDraft();
         if (teamBuildEnabled.read()) {
             logHHAuto('Auto team ended, sort girls after build');
-            await sleep(randomInterval(800, 1200));
+            await randomPause(800, 1200);
             await orderTeam(draft.girls);
         } else {
             logHHAuto("Auto team ended, refresh page, restarting autoloop");
@@ -321,7 +321,7 @@ export async function buildTeamBeforeFight(fight: string, getText: GetText, getT
     logHHAuto("Build team before start");
     if (findById(BUILD_BUTTON_ID).length === 0) {
         showTeamTools(getText, getTooltip);
-        await sleep(randomInterval(200, 500));
+        await randomPause(200, 500);
     }
     if (findById(BUILD_BUTTON_ID).attr("disabled") === "disabled") {
         logHHAuto('Cannot build team, no free draft available. Starting champion without building team');
@@ -329,6 +329,6 @@ export async function buildTeamBeforeFight(fight: string, getText: GetText, getT
     }
     findById(BUILD_BUTTON_ID).trigger("click");
     teamBuiltFor.write(fight);
-    await sleep(randomInterval(2000, 5000));
+    await randomPause(2000, 5000);
     return true;
 }

@@ -17,8 +17,8 @@ import type { GetText } from "../../core/feature/GetText";
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { withAutoLoopHeld } from "../../core/scheduler/withAutoLoopHeld";
-import { sleep } from "../../core/sleep";
 import { canCallGame } from "../../game/ajax";
 import { equipGirlArmor, unequipGirlArmor } from "../../game/girlArmor";
 import { safeReload } from "../../game/PageNavigationService";
@@ -96,7 +96,7 @@ export async function equipTeamPlan(
                 if (stillWorn.has(own) && answer.releasedId !== undefined) release(own, answer.releasedId);
                 equippedCount++;
                 logHHAuto(`Team gear: ${girl.name}, slot ${slot} now wears ${describeGirlItem(chosen)}.`);
-                await sleep(randomInterval(500, 900));
+                await randomPause(500, 900);
             }
             const hasProgressed = blocked.length < waiting.length;
             waiting = blocked;
@@ -114,7 +114,7 @@ export async function equipTeamPlan(
             release(owner, releasedId);
             takenOffCount++;
             logHHAuto(`Team gear: took slot ${source.slot} off ${names.get(source.fromGirl) ?? source.fromGirl} to hand it on.`);
-            await sleep(randomInterval(500, 900));
+            await randomPause(500, 900);
         }
         return null;
     };

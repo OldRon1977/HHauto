@@ -2,7 +2,7 @@
 // whose page is open, by the clicks a player would make.
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { sleep } from "../../core/sleep";
 import {
     countInventoryPieces, findGearSlots, findInventoryPiece, findInventoryScrollers, isEquipButtonDisabled,
@@ -28,7 +28,7 @@ export async function equipBestGear(girl: KKHaremGirl): Promise<void> {
 async function fillSlot(slot: HTMLElement, index: number, girl: KKHaremGirl): Promise<void> {
     $(slot).trigger('click');
     // The game asks for the inventory of the slot.
-    await sleep(randomInterval(500, 700));
+    await randomPause(500, 700);
     await loadInventory();
 
     const worn = readWornPiece(slot);
@@ -67,7 +67,7 @@ async function loadInventory(): Promise<void> {
     let idlePasses = 0;
     for (let pass = 0; pass < MAX_SCROLL_PASSES && idlePasses < IDLE_PASSES_AT_END; pass++) {
         scrollToEnd(scrollers);
-        await sleep(randomInterval(500, 800));
+        await randomPause(500, 800);
         const newCount = countInventoryPieces();
         idlePasses = newCount === count ? idlePasses + 1 : 0;
         count = newCount;
@@ -104,18 +104,18 @@ async function equipPiece(slot: HTMLElement, index: number, chosen: { element: H
         }
 
         element.click();
-        await sleep(randomInterval(500, 700));
+        await randomPause(500, 700);
         if (await pressEquip()) logHHAuto(`Slot ${index}: equip button clicked ${attemptText}`);
         else logHHAuto(`Slot ${index}: equip button not found ${attemptText}`);
 
-        await sleep(randomInterval(100, 200));
+        await randomPause(100, 200);
         const wornNow = readWornPiece(slot);
         if (identify(wornNow) !== wornBefore) {
             logHHAuto(`Slot ${index}: equip verified (${wornNow ? describe(wornNow) : 'none'})`);
             return true;
         }
         logHHAuto(`Slot ${index}: equip NOT verified, previous item still equipped ${attemptText}`);
-        if (attempt < MAX_EQUIP_ATTEMPTS) await sleep(randomInterval(200, 300));
+        if (attempt < MAX_EQUIP_ATTEMPTS) await randomPause(200, 300);
     }
     return false;
 }
@@ -124,7 +124,7 @@ async function bringIntoView(element: HTMLElement): Promise<void> {
     // jsdom has no scrollIntoView.
     if (typeof element.scrollIntoView !== 'function') return;
     element.scrollIntoView({ block: 'center' });
-    await sleep(randomInterval(50, 100));
+    await randomPause(50, 100);
 }
 
 /** False when the page has no button. One that stays disabled is clicked all the same. */
@@ -136,6 +136,6 @@ async function pressEquip(): Promise<boolean> {
     }
     if (!button) return false;
     button.click();
-    await sleep(randomInterval(500, 700));
+    await randomPause(500, 700);
     return true;
 }

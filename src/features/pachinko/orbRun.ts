@@ -8,10 +8,10 @@ import { nowMs } from "../../core/clock";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import {
     countGirlsToWin, findNoGirlsWarning, findOrbButton, findPlayAgainButton, findWarningConfirmButton,
@@ -230,9 +230,9 @@ async function closeReward(): Promise<void> {
     const deadline = nowMs() + REWARD_POPUP_TIMEOUT_MS;
     while (!closeRewardPopupIfAny(false)) {
         if (!hasRewardPopupButton() || nowMs() >= deadline) return;
-        await sleep(randomInterval(150, 300));
+        await randomPause(150, 300);
     }
     // The popup of a girl can follow the one of another reward.
-    await sleep(randomInterval(500, 1000));
+    await randomPause(500, 1000);
     closeGirlRewardPopupIfAny(true);
 }

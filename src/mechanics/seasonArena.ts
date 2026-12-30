@@ -12,8 +12,8 @@ import { debugEnabled } from "../core/log/debugMode";
 import { logHHAuto } from "../core/log/log";
 import { NumberHelper } from "../core/NumberHelper";
 import { randomInterval } from "../core/random";
+import { randomPause } from "../core/randomPause";
 import { autoLoopEnabled } from "../core/scheduler/autoLoopSwitch";
-import { sleep } from "../core/sleep";
 import { defineState } from "../core/state/defineState";
 import { booleanType } from "../core/state/stateTypes";
 import { readArenaHero, readArenaOpponents } from "../game/pageData";
@@ -86,7 +86,7 @@ export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) =
             opponents.push({ ...readFightRewards(card), simu });
             showScore(card, simu, isShownAlready);
             // Lets the page draw between two simulations.
-            await sleep(randomInterval(10, 30));
+            await randomPause(10, 30);
         }
 
         const chosenIndex = choose(opponents);

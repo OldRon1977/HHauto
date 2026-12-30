@@ -6,8 +6,8 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import {
@@ -91,12 +91,12 @@ export async function collectRewards(secondsToEnd: number, manualCollectAll = fa
 
                 if (puzzlePiece.length > 0) {
                     puzzlePiece.trigger('click');
-                    await sleep(randomInterval(200, 400));
+                    await randomPause(200, 400);
 
                     const collectButton = findClaimButton();
                     if (collectButton.length > 0) {
                         collectButton.trigger('click');
-                        await sleep(randomInterval(400, 700));
+                        await randomPause(400, 700);
                         // Closing the popup reloads the page, so this DOM
                         // yields no second claim. The entry of the event is
                         // booked for an hour ahead, which would keep the

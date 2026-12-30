@@ -2,8 +2,7 @@
 // (maxOut), or all she can take, paid for with cash or gems (maxOutAll).
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import {
     CONFIRM_MAX_OUT, declineMaxOutAll, findConfirmMaxOut, findMaxOutAllButton, findMaxOutButton, isInMaxOutPopup,
@@ -64,7 +63,7 @@ export async function maxOutAll(tab: GiftTab, girl: KKHaremGirl): Promise<boolea
 }
 
 async function clickAfterPause(button: JQuery<HTMLElement>): Promise<void> {
-    await sleep(randomInterval(300, 600));
+    await randomPause(300, 600);
     button.trigger('click');
 }
 

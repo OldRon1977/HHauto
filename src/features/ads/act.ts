@@ -4,7 +4,7 @@
 import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { setTimer } from "../../core/timers/timers";
 import {
     closeHomeAd, findRewardAdButtons, findRewardConfirmButton, isHomeAdOpen, readRewardAdName,
@@ -49,7 +49,7 @@ async function visitAd(button: HTMLElement): Promise<boolean> {
         logHHAuto("Ads: no ad-tab handle captured, waiting for the reward confirm anyway.");
         return false;
     }
-    await sleep(randomInterval(3000, 5000));
+    await randomPause(3000, 5000);
     try {
         tab.close();
     } catch (err) {

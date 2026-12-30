@@ -1,8 +1,7 @@
 // skills.ts -- buys levels of the girl's skills on the open skills tab, one click at a time.
 
 import { logHHAuto } from "../../core/log/log";
-import { randomInterval } from "../../core/random";
-import { sleep } from "../../core/sleep";
+import { randomPause } from "../../core/randomPause";
 import { waitForGameAnswer } from "../../game/ajaxTracker";
 import { findSkillUpgradeButton, readSkillId } from "../../game/girlPage";
 
@@ -41,7 +40,7 @@ async function buyLevels(findButton: () => HTMLElement | undefined): Promise<voi
             // The button stays enabled until the answer is in; a second click
             // before that buys a level the skill may not have left.
             await waitForGameAnswer();
-            await sleep(randomInterval(200, 400));
+            await randomPause(200, 400);
         }
     } catch (err) {
         logHHAuto("Can't go on with the skills", err);

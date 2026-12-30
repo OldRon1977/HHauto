@@ -4,8 +4,8 @@
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { setTimer } from "../../core/timers/timers";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -32,7 +32,7 @@ export async function takeStep(): Promise<StepResult> {
     logHHAuto("On Labyrinth page.");
     // Back on the labyrinth: the team editor let us through.
     editorReload.clear();
-    await sleep(randomInterval(500, 800));
+    await randomPause(500, 800);
     if (closeRewards()) logDebug('Some rewards popup closed');
 
     if (isClearedNoticeVisible()) {
@@ -42,7 +42,7 @@ export async function takeStep(): Promise<StepResult> {
     }
 
     if (isRelicChoiceOpen()) await claimRelic();
-    await sleep(randomInterval(500, 800));
+    await randomPause(500, 800);
     if (!await markNextStep()) {
         logHHAuto("Issue to find labyrinth next step button, retry in 60secs.");
         setTimer('nextLabyrinthTime', randomInterval(60, 70));
@@ -73,7 +73,7 @@ function readResetSeconds(): number {
 async function markNextStep(): Promise<boolean> {
     if (findChosenArrow().length > 0) return true;
     showChoice();
-    await sleep(randomInterval(200, 400));
+    await randomPause(200, 400);
     return findChosenArrow().length > 0;
 }
 
@@ -94,23 +94,23 @@ async function sweepFloor(sweepButton: JQuery<HTMLElement>): Promise<StepResult>
         return true;
     }
     logDebug("Confirm sweep.");
-    await sleep(randomInterval(300, 600));
+    await randomPause(300, 600);
     confirmButton.trigger('click');
     await waitForGameAnswer();
     logDebug("Close sweep reward popup.");
     if (!await waitFor(closeRewards, AJAX_IDLE_TIMEOUT_MS, 300)) return true;
-    await sleep(randomInterval(800, 1300));
+    await randomPause(800, 1300);
     return "again";
 }
 
 /** A fight or a shrine leaves the page, a treasure opens a reward popup. */
 async function enterChosenHex(): Promise<StepResult> {
     findChosenArrow().trigger('click');
-    await sleep(randomInterval(500, 800));
+    await randomPause(500, 800);
     // Close the reward popup or wait until it opens.
     for (let i = 0; i < 3; i++) {
         const hasClosed = closeRewards();
-        await sleep(randomInterval(800, 1300));
+        await randomPause(800, 1300);
         if (hasClosed) return "again";
     }
     return true;

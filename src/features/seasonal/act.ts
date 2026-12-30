@@ -3,8 +3,8 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { waitForGameAnswer } from "../../game/ajaxTracker";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -148,13 +148,13 @@ export async function collectRankRewards(): Promise<boolean> {
             topRank.trigger("click");
             await waitForGameAnswer();
         }
-        await sleep(randomInterval(400, 600));
+        await randomPause(400, 600);
         closeRewardPopupIfAny();
         if (eventRank.length > 0) {
             eventRank.trigger("click");
             await waitForGameAnswer();
         }
-        await sleep(randomInterval(400, 600));
+        await randomPause(400, 600);
         closeRewardPopupIfAny();
 
         setTimer('nextMegaEventRankCollectTime', readSecondsToRankReset() + randomInterval(3600, 4000));
@@ -188,18 +188,18 @@ export async function collectFreeCard(): Promise<boolean> {
             logHHAuto('Collect free cards from Seasonal Event');
             // switch tabs
             cardTabs.trigger("click");
-            await sleep(randomInterval(400, 600));
+            await randomPause(400, 600);
 
             const freeCardClaimButton = findFreeCardButtons();
             if (freeCardClaimButton.length > 0) freeCardClaimButton.trigger("click");
-            await sleep(randomInterval(400, 600));
+            await randomPause(400, 600);
             closeRewardPopupIfAny(); // Close card popup
-            await sleep(randomInterval(400, 600));
+            await randomPause(400, 600);
             closeRewardPopupIfAny(); // Close card reward popup
             if (freeCardClaimButton.length > 1) {
                 logHHAuto('There is still free cards to collect, try again');
                 freeCardClaimButton.trigger("click");
-                await sleep(randomInterval(400, 600));
+                await randomPause(400, 600);
                 closeRewardPopupIfAny();
             }
         }

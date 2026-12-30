@@ -2,9 +2,9 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
+import { randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
-import { sleep } from "../../core/sleep";
 import { setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import {
@@ -18,7 +18,7 @@ import { FREE_PULLS, FreePull, isPullDue } from "./freePulls";
 
 async function clickTile(type: FreePachinkoType): Promise<void> {
     findPachinkoTile(type).trigger("click");
-    await sleep(randomInterval(400, 600));
+    await randomPause(400, 600);
 }
 
 function setLongTimer(pull: FreePull): void {
@@ -66,7 +66,7 @@ async function takeFreePull(pull: FreePull): Promise<boolean> {
         const button = findFreePullButton();
         if (button.length === 0) logHHAuto("Not ready yet");
         else button.trigger("click");
-        await sleep(randomInterval(100, 200));
+        await randomPause(100, 200);
 
         setTimerToNextPull(pull);
         finishPullLater();
