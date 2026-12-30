@@ -11,11 +11,15 @@
 //   4. changes between burst and rest when that is due (paranoia.ts)
 //   5. forgets the last action after an idle tick
 //
-// Used by: index.ts (wires it as the kick), pageStart.ts (first tick)
+// Every tick, the first one of pageStart.ts included, is scheduled with
+// kickAutoLoop (core/scheduler/autoLoopKick.ts).
+//
+// Used by: index.ts (wires it as the kick)
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import type { AutoLoopContext } from "../core/scheduler/AutoLoopContext";
 import { autoLoopHolder } from "../core/scheduler/autoLoopHold";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { autoLoopEnabled, masterEnabled, readStoredIntervalMs } from "../core/scheduler/autoLoopSwitch";
 import { lastAction } from "../core/scheduler/lastAction";
 import { isUserPauseActive } from "../core/scheduler/mousePause";
@@ -127,7 +131,7 @@ export async function autoLoop(): Promise<void> {
         logHHAuto("AutoLoopTimeMili is not a number.");
         setDefaults(true);
     } else if (autoLoopEnabled.read()) {
-        setTimeout(autoLoop, intervalMs);
+        kickAutoLoop(intervalMs);
     } else {
         logHHAuto("autoLoop Disabled");
     }

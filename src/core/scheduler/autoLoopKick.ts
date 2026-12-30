@@ -1,5 +1,6 @@
-// autoLoopKick.ts -- The one seam a module uses to restart the auto-loop
-// after it has switched it off for an action.
+// autoLoopKick.ts -- The one place where a tick of the auto-loop is scheduled:
+// the first one, the next one after each tick, and the restart after a module
+// has switched the loop off for an action.
 //
 // A module that sets `Temp_autoLoop` to "false" for the length of an action
 // has to start the loop again afterwards, and the obvious way to do that --
@@ -13,8 +14,9 @@
 // the storage read that supplies the delay, which is why the delay is the
 // caller's to pass.
 //
-// Used by: autoLoopResume.ts, features/league, features/pachinko, features/quest,
-//   withAutoLoopHeld.ts, features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
+// Used by: app/autoLoop.ts, app/pageStart.ts, autoLoopResume.ts, features/league,
+//   features/pachinko, features/quest, withAutoLoopHeld.ts,
+//   features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
 //   wired in index.ts
 
 let kick: () => void = () => {};

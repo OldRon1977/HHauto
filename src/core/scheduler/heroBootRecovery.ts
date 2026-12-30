@@ -17,11 +17,25 @@
 // the reload budget of a later, unrelated slow load.
 import { STATE_KEY_PREFIX } from "../state/stateRegistry";
 
+/** How often one page load looks for the hero again before it gives up. */
+export const HERO_MAX_RETRIES = 15;
+const HERO_RETRY_MS = 5000;
+
 // How many automatic reloads to attempt before giving up for real and
 // asking the user to reload manually. Each reload costs one full Hero
 // retry window (~75s) before it fires, so a small cap keeps the total
 // self-heal time bounded to a few minutes.
 export const HERO_GIVEUP_MAX_RELOADS = 3;
+
+/**
+ * Runs `retry` later, after the hero was missing for the `misses`-th time on
+ * this page. False, without a retry, once this page load has used them up.
+ */
+export function retryHeroLater(misses: number, retry: () => void): boolean {
+    if (misses > HERO_MAX_RETRIES) return false;
+    setTimeout(retry, HERO_RETRY_MS);
+    return true;
+}
 
 // Not declared with defineState: a declared value would show up in the debug
 // export and be deleted with the temporary values.

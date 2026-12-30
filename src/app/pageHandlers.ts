@@ -49,6 +49,7 @@ import { isDoublePenetrationAddress } from "../game/doublePenetrationPage";
 import { readDisplayedEventId } from "../game/eventPage";
 import { readSecondsToLeagueEnd } from "../game/leaguePage";
 import { isPathOfAttractionAddress } from "../game/pathOfAttractionPage";
+import { afterPageDrawn } from "../mechanics/afterPageDrawn";
 import { showTeamTools } from "../mechanics/championTeam";
 import { limitToOneReading, readBoostersFromMarket } from "../mechanics/equippedBoosters";
 import { mythicEventEnabled, plusEventEnabled } from "../mechanics/eventGirls";
@@ -108,7 +109,7 @@ const showScrollHintOnce = callItOnce(() => team.showScrollHint(getText));
 
 /** Runs on every tick: draws what is missing and hides what has been claimed since. */
 function drawPathOfAttractionPage(): void {
-    if (hideClaimedEnabled.read()) setTimeout(pathOfAttraction.hideClaimedRewards, 500);
+    if (hideClaimedEnabled.read()) afterPageDrawn(pathOfAttraction.hideClaimedRewards);
     if (rewardsRecapEnabled.read()) pathOfAttraction.showOpenRewards(getText);
     pathOfAttraction.showCollectAllButton(getText, getTooltip);
 }
@@ -239,14 +240,14 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             // page-specific driver here.
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPoA"):
-            if (hideClaimedEnabled.read()) setTimeout(pathOfAttraction.hideClaimedRewards, 500);
+            if (hideClaimedEnabled.read()) afterPageDrawn(pathOfAttraction.hideClaimedRewards);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPowerplacemain"):
             placeOfPower.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDDailyGoals"):
         case ConfigHelper.getHHScriptVars("pagesIDMissions"):
-            setTimeout(dailyGoals.onPage, 500);
+            afterPageDrawn(dailyGoals.onPage);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDShop"):
             if (marketToolsEnabled.read())
@@ -258,18 +259,18 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             }
             if (isBoosterStatusNeeded()) {
                 limitToOneReading();
-                setTimeout(readBoostersFromMarket, 200);
+                afterPageDrawn(readBoostersFromMarket, 200);
             }
             market.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDHome"):
-            setTimeout(season.addMarks, 500);
-            setTimeout(pathOfValor.addMarks, 500);
-            setTimeout(pathOfGlory.addMarks, 500);
+            afterPageDrawn(season.addMarks);
+            afterPageDrawn(pathOfValor.addMarks);
+            afterPageDrawn(pathOfGlory.addMarks);
             if (!completedEventsMarked)
             {
                 completedEventsMarked = true;
-                setTimeout(() => eventMarks.addMarks(getTooltip), 500);
+                afterPageDrawn(() => eventMarks.addMarks(getTooltip));
             }
             blessingSheet.onPage(getText);
             team.onHomePage();
@@ -317,7 +318,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             ctx.busy = await continueTeamRunOnce();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDContests"):
-            setTimeout(dailyGoals.onPage, 500);
+            afterPageDrawn(dailyGoals.onPage);
             contest.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPoV"):
@@ -336,7 +337,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             seasonal.onPage();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsMap"):
-            setTimeout(() => { champion.onPage(); }, 500);
+            afterPageDrawn(() => { champion.onPage(); });
             break;
         case ConfigHelper.getHHScriptVars("pagesIDChampionsPage"):
             showTeamTools(getText, getTooltip);

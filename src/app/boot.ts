@@ -14,16 +14,15 @@ import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { autoLoopEnabled, masterEnabled } from "../core/scheduler/autoLoopSwitch";
 import { recordForbidden, recordForbiddenPage } from "../core/scheduler/forbiddenBackoff";
-import { countHeroGiveupReload, forgetHeroGiveupReloads, HERO_GIVEUP_MAX_RELOADS } from "../core/scheduler/heroBootRecovery";
+import {
+    countHeroGiveupReload, forgetHeroGiveupReloads, HERO_GIVEUP_MAX_RELOADS, HERO_MAX_RETRIES, retryHeroLater,
+} from "../core/scheduler/heroBootRecovery";
 import { installAjaxTracker, setOnAjaxForbidden } from "../game/ajaxTracker";
 import { readLoadedHero } from "../game/HeroHelper";
 import { readJQuery } from "../game/pageData";
 import { isForbiddenPage, isLoginMissing, isWrapperFrame, readPagePath } from "../game/pageLoad";
 import { safeReload } from "../game/PageNavigationService";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
-
-const HERO_MAX_RETRIES = 15;
-const HERO_RETRY_MS = 5000;
 
 export interface BootPorts {
     saveDebugLog: () => void;
@@ -97,9 +96,8 @@ function waitForHero(ports: BootPorts, wait: HeroWait): void {
     // The page and the time tell a slow page of the game apart from one where
     // the hero never comes (#1735).
     const where = `page=${readPagePath()}, elapsed=${nowMs() - sinceMs}ms`;
-    if (misses <= HERO_MAX_RETRIES) {
+    if (retryHeroLater(misses, () => boot(ports, { misses, sinceMs }))) {
         logHHAuto(`???no Hero??? (attempt ${misses}/${HERO_MAX_RETRIES}, ${where})`);
-        setTimeout(() => boot(ports, { misses, sinceMs }), HERO_RETRY_MS);
         return;
     }
     const reload = countHeroGiveupReload();

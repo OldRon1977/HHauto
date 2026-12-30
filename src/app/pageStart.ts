@@ -11,6 +11,7 @@
 import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { importLegacyLog } from "../core/log/logStore";
+import { kickAutoLoop } from "../core/scheduler/autoLoopKick";
 import { autoLoopEnabled, readStoredIntervalMs } from "../core/scheduler/autoLoopSwitch";
 import { bindMouseEvents, mousePauseEnabled } from "../core/scheduler/mousePause";
 import { setDefaults } from "../core/state/defaults";
@@ -31,12 +32,12 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { getPage } from "../game/PageHelper";
 import { watchHistoryRestore } from "../game/pageHistory";
 import { noteArrival, readLastPageCalled } from "../game/PageNavigationService";
+import { afterPageDrawn } from "../mechanics/afterPageDrawn";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { listenToGameAnswers } from "../mechanics/gameAnswers";
 import { toolMode } from "../mechanics/haremToolRun";
 import { reportToNutakuFrame } from "../mechanics/nutakuFrame";
 import { rememberWorld } from "../mechanics/trolls";
-import { autoLoop } from "./autoLoop";
 import { haltScript } from "./boot";
 import { isBurstActive } from "./burst";
 import { resetAfterUpdate } from "./scriptUpdate";
@@ -76,7 +77,7 @@ export function addFeatureStyles(): void {
         contest.addStyles();
         placeOfPower.addStyles();
         dailyGoals.addStyles();
-        setTimeout(dailyGoals.addMarks, 500);
+        afterPageDrawn(dailyGoals.addMarks);
         missions.addStyles();
     }
     ads.addStyles();
@@ -113,5 +114,5 @@ export function scheduleFirstTick(): void {
     if (isAfterPause) {
         logHHAuto(`Cold start detected (last activity > ${LONG_PAUSE_MS / 1000}s ago), delaying first autoLoop by ${FIRST_TICK_AFTER_PAUSE_MS}ms`);
     }
-    setTimeout(autoLoop, isAfterPause ? FIRST_TICK_AFTER_PAUSE_MS : FIRST_TICK_MS);
+    kickAutoLoop(isAfterPause ? FIRST_TICK_AFTER_PAUSE_MS : FIRST_TICK_MS);
 }

@@ -2,7 +2,8 @@
 // setting without its row cannot be changed, and a row without its setting
 // looks like one but stores nothing.
 import "../../../src/app/stateSetup";
-// These two load every feature and with it the settings it declares.
+// These three load every feature and with it the settings it declares.
+import "../../../src/app/autoLoop";
 import "../../../src/app/eventKinds";
 import "../../../src/app/start";
 import { stateRegistry } from "../../../src/core/state/stateRegistry";

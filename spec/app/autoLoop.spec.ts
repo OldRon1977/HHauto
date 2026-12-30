@@ -19,6 +19,9 @@ function loadPage() {
     jest.resetModules();
     require("../../src/app/stateSetup");
     const { autoLoop } = require("../../src/app/autoLoop") as typeof import("../../src/app/autoLoop");
+    const { setAutoLoopKick } = require("../../src/core/scheduler/autoLoopKick") as typeof import("../../src/core/scheduler/autoLoopKick");
+    // As index.ts does it: the loop schedules its next tick through this.
+    setAutoLoopKick(autoLoop);
     const { getBlockScheduler } = require("../../src/app/schedulerSetup") as typeof import("../../src/app/schedulerSetup");
     const { acquirePostMutex } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
     const { holdAutoLoop } = require("../../src/core/scheduler/autoLoopHold") as typeof import("../../src/core/scheduler/autoLoopHold");
