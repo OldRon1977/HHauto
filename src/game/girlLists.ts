@@ -4,6 +4,7 @@
 // home page only some fields of each girl, on the harem page every known girl
 // (docs/reference/data-sources-inventory.md).
 
+import { readForeignText } from "../core/storage/unregisteredKeys";
 import { ConfigHelper } from "./ConfigHelper";
 import { getHHVars } from "./gameVars";
 import { getPage } from "./PageHelper";
@@ -86,7 +87,7 @@ function toGirlsById(list: object): GirlsById {
 }
 
 function readOcdGirls(): GirlsById | null {
-    const text = localStorage.getItem(OCD_GIRLS_KEY);
+    const text = readForeignText(OCD_GIRLS_KEY);
     if (text === null) return null;
     try {
         const pairs: [unknown, ListedGirl][] = JSON.parse(text);

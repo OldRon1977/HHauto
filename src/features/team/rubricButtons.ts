@@ -12,7 +12,7 @@ import type { GetText } from "../../core/feature/GetText";
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
 import { withAutoLoopHeld } from "../../core/scheduler/withAutoLoopHeld";
-import { getHHAjax } from "../../game/ajax";
+import { canCallGame } from "../../game/ajax";
 import { findById } from "../../game/elementById";
 import { readEditTeamGirlIds } from "../../game/teamPage";
 import { applyTeam } from "./applyTeam";
@@ -56,7 +56,7 @@ const findCalculateButtons = () => findById("hhTeamSel").find(".tsCalc");
  */
 async function runRubric(rubric: Rubric, ports: RubricButtonPorts): Promise<void> {
     if (isBusy) return;
-    if (!getHHAjax()) {
+    if (!canCallGame()) {
         showOutput(rubric, span("tsBad", ports.getText("teamSelNoAjax")));
         return;
     }

@@ -19,7 +19,7 @@ import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { withAutoLoopHeld } from "../../core/scheduler/withAutoLoopHeld";
 import { sleep } from "../../core/sleep";
-import { getHHAjax } from "../../game/ajax";
+import { canCallGame } from "../../game/ajax";
 import { equipGirlArmor, unequipGirlArmor } from "../../game/girlArmor";
 import { safeReload } from "../../game/PageNavigationService";
 import { countChanges } from "../../mechanics/teamGearPlan";
@@ -61,7 +61,7 @@ export async function equipTeamPlan(
     plan: GirlPlan[], names: Map<number, string>,
     getText: GetText, showStatus: (text: string) => void, workPause: WorkPauseControl,
 ): Promise<void> {
-    if (!getHHAjax()) {
+    if (!canCallGame()) {
         showStatus(getText('HHGearAjaxMissing'));
         return;
     }

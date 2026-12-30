@@ -14,8 +14,8 @@ import { importLegacyLog } from "../core/log/logStore";
 import { autoLoopEnabled, readStoredIntervalMs } from "../core/scheduler/autoLoopSwitch";
 import { bindMouseEvents, mousePauseEnabled } from "../core/scheduler/mousePause";
 import { setDefaults } from "../core/state/defaults";
-import { STATE_KEY_PREFIX } from "../core/state/stateRegistry";
 import { migrateKeyPrefix } from "../core/storage/keyPrefix";
+import { deleteRetiredValue } from "../core/storage/unregisteredKeys";
 import { restoreTimers } from "../core/timers/timers";
 import { ads } from "../features/ads/feature";
 import { club } from "../features/club/feature";
@@ -61,7 +61,7 @@ export function prepareStart(deleteTempValues: () => void): void {
     importLegacyLog();
     rememberWorld();
     // A one-time cleanup: remove this line once the release has gone out.
-    localStorage.removeItem(STATE_KEY_PREFIX + OLD_MAIN_WORLD_KEY);
+    deleteRetiredValue(OLD_MAIN_WORLD_KEY);
     league.onStart();
     hideOffers();
     restoreTimers();

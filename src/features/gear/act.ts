@@ -5,7 +5,7 @@ import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { sleep } from "../../core/sleep";
-import { getHHAjax } from "../../game/ajax";
+import { canCallGame } from "../../game/ajax";
 import { equipArmor } from "../../game/heroArmor";
 import { safeReload } from "../../game/PageNavigationService";
 import { describeItem } from "./describe";
@@ -16,7 +16,7 @@ const MAX_STORED_SWAPS = 60;
 
 /** Equips the changes of the plan and reloads the page after the last one. */
 export async function equipPlan({ changes }: GearPlan, getText: GetText, showStatus: (text: string) => void): Promise<void> {
-    if (!getHHAjax()) {
+    if (!canCallGame()) {
         logHHAuto('Gear: shared.general.hh_ajax disappeared, aborting -- nothing was changed.');
         showStatus(getText('HHGearAjaxMissing'));
         return;

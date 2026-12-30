@@ -1,9 +1,9 @@
 /**
- * onAjaxResponse, callGame and watchForRefusal, and the two timed calls built
+ * onAjaxResponse, canCallGame, callGame and watchForRefusal, and the two timed calls built
  * on callGame: the answer on success, null on the error callback, on a throw
  * and after their timeout -- 20 s for the girls' equipment, 15 s for the team measurement.
  */
-import { callGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
+import { callGame, canCallGame, onAjaxResponse, watchForRefusal } from "../../src/game/ajax";
 import { equipGirlArmor } from "../../src/game/girlArmor";
 import { requestTeamCaracs } from "../../src/game/teamCaracs";
 
@@ -26,6 +26,24 @@ describe("onAjaxResponse", () => {
         answer('action=wanted', '{"success":true,"n":3}');
 
         expect(seen).toEqual([{ success: true, n: 3 }]);
+    });
+});
+
+describe("canCallGame", () => {
+    const shared = unsafeWindow.shared;
+    afterEach(() => {
+        unsafeWindow.shared = shared;
+        delete general.hh_ajax;
+    });
+
+    it("true with the game's hh_ajax", () => {
+        general.hh_ajax = () => { /* never called */ };
+        expect(canCallGame()).toBe(true);
+    });
+
+    it("false without shared", () => {
+        delete (unsafeWindow as { shared?: unknown }).shared;
+        expect(canCallGame()).toBe(false);
     });
 });
 

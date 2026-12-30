@@ -10,6 +10,11 @@ export function getHHAjax() {
     return unsafeWindow.shared?.general?.hh_ajax;
 }
 
+/** Whether the game has its hh_ajax on this page. */
+export function canCallGame(): boolean {
+    return !!getHHAjax();
+}
+
 /**
  * One hh_ajax call as a promise: the answer, or null on the error callback,
  * on a throw, after `timeoutMs`, or when hh_ajax is missing. `onThrow` sees
