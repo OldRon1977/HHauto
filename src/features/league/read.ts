@@ -114,17 +114,18 @@ export function simulateOpponent(heroFighter: FighterData, opponent: KKLeagueOpp
     return simu;
 }
 
+/** The stored list, or a new empty one when it has expired. */
 export function readOpponentList(): OpponentList {
-    const list = storedOpponents.read() ?? { expirationDate: 0, opponentsList: [] };
-    if (list.opponentsList.length === 0 || list.expirationDate < nowMs()) {
-        // Only the storage is cleared: the caller still gets the opponents of
-        // an expired list, so they are shown one more time.
-        storedOpponents.clear();
-        list.expirationDate = nowMs() + Number(ConfigHelper.getHHScriptVars("LeagueListExpirationSecs")) * 1000;
-    } else {
+    const list = storedOpponents.read();
+    if (list && list.opponentsList.length > 0 && list.expirationDate >= nowMs()) {
         logHHAuto('Found valid opponent list in storage, reuse it');
+        return list;
     }
-    return list;
+    storedOpponents.clear();
+    return {
+        expirationDate: nowMs() + Number(ConfigHelper.getHHScriptVars("LeagueListExpirationSecs")) * 1000,
+        opponentsList: [],
+    };
 }
 
 export function saveOpponentList(list: OpponentList): void {

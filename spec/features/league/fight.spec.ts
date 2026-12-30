@@ -445,6 +445,13 @@ describe("the league fight", () => {
                 expect(readList().expirationDate).toBe(NOW + 60_000);
             });
 
+            it("calculates anew what is stored for longer than two minutes", async () => {
+                storeList({ 1000: 20, 1001: 3 }, NOW - 1000);
+                expect(await choose([{ ego: RED }, { ego: GREEN }])).toBe(fightAgainst(1001));
+                expect(summarize()).toEqual([["1001", 25], ["1000", 4]]);
+                expect(readList().expirationDate).toBe(NOW + 120_000);
+            });
+
             it("keeps the order of the page once one calculation fails", async () => {
                 expect(await choose([{ ego: RED }, { ego: GREEN, isBroken: true }, { ego: GREEN }])).toBe(fightAgainst(1000));
             });

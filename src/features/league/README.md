@@ -49,10 +49,9 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   simulated on a page without a fight button, and not an opponent another script
   has rated.
 - A simulated opponent is stored right away and the list is kept for two minutes
-  from the last new one. An expired list is removed from the storage but still
-  used by the run that reads it.
+  from the last new one. After that everything is simulated anew.
 - The fight uses the same list when it sorts by points. It writes it back once,
-  after the last opponent, an expired one with its old values and a new time.
+  after the last opponent.
 - "Refresh" only takes the chances off the buttons.
 - "Sort by score" orders by the chance to win, then by the expected points.
 - The button for the beaten opponents is left out next to the filter of another

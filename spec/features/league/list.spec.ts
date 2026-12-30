@@ -205,18 +205,15 @@ describe("the opponent list of the league", () => {
             expect(readScore(1000)).toBe("100.00% (25.0)");
         });
 
-        it("is dropped after two minutes, but shown once more", async () => {
+        it("is simulated anew after two minutes", async () => {
             showLeague([{ ego: GREEN }]);
             await loadPage().show();
             jest.setSystemTime(NOW + 121_000);
             showLeague([{ ego: RED }]);
             await loadPage().show();
-            expect(readScore(1000)).toBe("100.00% (25.0)");
-            expect(readList()).toBeNull();
 
-            showLeague([{ ego: RED }]);
-            await loadPage().show();
             expect(readScore(1000)).toBe("0.00% (4.0)");
+            expect(readList().opponentsList).toEqual([expect.objectContaining({ opponent_id: 1000, simuPoints: 4 })]);
         });
     });
 
