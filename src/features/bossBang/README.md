@@ -17,8 +17,8 @@ The selectors and the measured markup are in `game/bossBangPage.ts`.
   reload anywhere goes on where the event stands.
 - A step returns true while the event goes on. The block then keeps the slot, so
   that nothing navigates away between two fights.
-- Chests come first and are claimed with the switch off as well: they are lost
-  with the event.
+- Chests come first: they are lost with the event. With the switch off they are
+  claimed as well, but only on an open event tab; the script does not go there.
 - A tired team is never revived: that costs kobans. When every team is tired
   before the 100 potions, the event ends there.
 - On the team page the game fills in the strongest girls that are free. Validate
@@ -27,6 +27,9 @@ The selectors and the measured markup are in `game/bossBangPage.ts`.
   team the player builds there is left alone.
 - A finished event is marked as completed in the event list, or the list would
   keep sending the script back.
-- A step that cannot go on sets `nextBossBangTime`; the status panel shows it.
+- `nextBossBangTime` is the pause after a step that cannot go on: no event known
+  or too few girls (30 to 60 minutes), a Bang button that did not take the team
+  (10 to 20 minutes). The status panel shows it. A battle page without a result
+  goes back to the event after 30 seconds, without a pause.
 - Two blocks: `handleBossBangParse` opens the tab and reads the entry
   (`mechanics/eventVisit.ts`), `handleBossBangFight` takes the steps.

@@ -1,6 +1,7 @@
 # Hero stats
 
-Buys stat points for the hero when the script starts.
+Buys stat points for the hero at the start of every page load on which the script
+may act (`app/burst.ts`).
 
 | File | Content |
 | --- | --- |

@@ -18,10 +18,11 @@ building the team is in `mechanics/championTeam.ts`.
 
 - A fight takes one page per run of the block: the map, the champion, and back
   to the map. The first champion on the map who can be fought is taken.
-- Without the forced start only a champion somebody has started is fought.
-- For an event girl a champion is started when his first locked stage gives her.
-  When that stage gives other girls, the stored event is out of date and the
-  script reads the event page again.
+- Without the forced start only a champion somebody has started is fought, or one
+  whose first locked stage gives an event girl.
+- When that stage gives other girls than the stored event names, the event is out
+  of date: the script reads the event page again before it looks at the
+  champions further down the map.
 - A champion counts as ready for an event girl only while she can be won.
   Otherwise the timer would say "now" and the block refuse, on every tick
   (#1771).

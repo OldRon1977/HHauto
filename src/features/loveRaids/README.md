@@ -16,16 +16,18 @@ raids, the settings and the choice of the raid to fight are in
 the menu depend on them too.
 
 - `nextLoveRaidTime` runs to the next end or start of a raid, about an hour
-  without one. The troll fight and the boosters clear it when the stored raids
-  are out of date.
+  without one. The troll fight clears it when the raid girl is no longer at the
+  troll, and `mechanics/fightShards.ts` when a fight has won her and the player
+  wants skins.
 - Raids whose rewards are all owned are left out, and so is a raid that cannot be
   read; the others stay.
 - The raids are stored in the order of the page. The choice "first" takes the
-  first of them.
+  first one at a troll whose girl is still to be won, then the first with a skin
+  to win.
 - The skin is read from the card at the same place in the list; the raids left
   out have cards too.
 - A running season raid with shards left ends the wait of the season block.
-- The raid page is read when a visit is due even while raids are switched off.
-  Once the page handler has read it, it is not read again on this page load.
-- The panel row shows for the raid the player chose, not for the wanted stars
-  alone, although the block runs for both.
+- On an open raid page the raids are read when a visit is due, even while raids
+  are switched off; the script does not go there then. Once the page handler has read it, it is not read again on this page load.
+- The panel row shows while the raid switch (`Setting_plusLoveRaid`) is on, not for
+  the wanted stars alone, although the block runs for both.

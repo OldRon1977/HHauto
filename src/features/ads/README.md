@@ -27,8 +27,8 @@ The selectors are in `game/ads.ts`, getting hold of the opened tab is in
   way the script does not see. Without a tab the run waits for the reward all
   the same.
 - The confirm button can come long after the tab is closed. A run waits a
-  minute for it, a later run confirms it until ten minutes after the click.
-  After that the button belongs to another dialog and is not touched.
+  minute for it, a later run confirms it until ten minutes after the click,
+  on the same page load only. After that the button belongs to another dialog and is not touched.
 - Every way out of a run sets `nextAdsTime`: 5 to 10 seconds, because the ads
   come in bursts, and 20 to 30 minutes when neither a tab nor a reward showed
   up. Then a popup blocker is the likely cause, and trying again does not help.

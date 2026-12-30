@@ -17,9 +17,9 @@ The selectors are in `game/pathOfAttractionPage.ts`.
 
 - A claim ends with the reward popup, whose close reloads the page: one claim
   per page load. The page handler goes on after the reload.
-- Reading the entry starts no collecting: the event parser runs behind the
-  plusEvent switches, and the page handler collects whatever they and the
-  display switches say.
+- Reading the entry starts no collecting. On an open tab the page handler reads it
+  only with the regular or the mythic event switched on, but it collects whatever
+  they and the display switches say.
 - 0 seconds to the end also means unknown. The entry then books an hour, and
   the final window of "collect all" stays shut.
 - "Collect all" in the final window and the button ignore the collect list.

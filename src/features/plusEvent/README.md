@@ -26,5 +26,6 @@ stores the entry and the girls, and puts the trolls into the player's order.
   skins.
 - The chest is collected only when the event is completed, the chest switch is
   on and the button is enabled.
-- Without event data the event counts as completed. Event data without girls
-  throws, and the event is not listed.
+- Without event data the event counts as completed. Event data without
+  a list of girls throws, and no entry is stored; an empty list counts as
+  completed.

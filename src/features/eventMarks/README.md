@@ -29,6 +29,7 @@ the home page in `game/homePage.ts`. The girls to fight for are stored by
 - Owned girls are hidden from 11 owned tiles on, when the page has more than 30
   girls.
 - Both need the regular or the mythic event switched on; the caller
-  (`app/pageHandlers.ts`) checks that after it has read the event.
+  (`app/pageHandlers.ts`) checks that, before it reads the event and draws the
+  marks.
 - Completed events are marked once per page load, half a second after the first
   tick on the home page.

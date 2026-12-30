@@ -17,12 +17,14 @@ manifest and stores the entry and the girls.
 - An expired `eventMythicNextWave` sends the script to the event page. Every
   visit ends that timer, whatever the page shows, or the page would be loaded
   again on every tick.
-- A countdown of 0 counts as a minute: the page can show it before it shows the
-  new wave.
+- A countdown below a minute counts as a minute: the page can show 0 before it
+  shows the new wave.
 - Between two waves the girl is not listed, but the event stays open. It is
   completed when the last wave is empty, or when nothing is left to win.
 - A girl you own counts as long as she owes a released skin and the player wants
   skins.
 - Without the shard panel or without event data the event counts as completed.
-  Event data without girls throws, and the event is not listed.
-- `eventMythicGoing` runs to the end of the event; the troll fights ask for it.
+  Event data without a list of girls throws, and no entry is stored; an empty
+  list counts as completed.
+- `eventMythicGoing` runs to the end of the event; the troll fights ask for it. On
+  a page without a countdown it runs until the next visit.

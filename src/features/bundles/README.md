@@ -7,7 +7,7 @@ again.
 | --- | --- |
 | `state.ts` | the switch and the list of the collect popup |
 | `read.ts` | how long until the next look, from the countdowns of the popup |
-| `decide.ts` | shortest countdown, cap at a day |
+| `decide.ts` | shortest countdown; without one, or from a day on, the usual collection delay |
 | `act.ts` | opening the popup, walking its tabs, claiming |
 | `feature.ts` | the manifest |
 

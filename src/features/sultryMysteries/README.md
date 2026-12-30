@@ -21,9 +21,10 @@ The selectors and the game data are in `game/sultryMysteriesPage.ts`.
   grid and its 15 squares reach the threshold for a new grid.
 - No click without a key: it opens the purchase of keys for kobans.
 - A new grid is generated once enough squares are open and the chosen rewards
-  are found. The page is then reloaded, because its data stays on the old grid.
-- A refused square reloads the page once; a second refusal within two minutes
-  pauses the run.
+  are found, or once every square is open. The page is then reloaded, because
+  its data stays on the old grid. A grid that did not reset pauses the run.
+- A refused square reloads the page once; a second refusal within two minutes,
+  with no square opened in between, pauses the run.
 - The keys are checked again a good hour after a pause.
 - Closing the reward popup clicks its harem button as well.
 - The grid run is a pipeline block of its own, after `handleEventParsing`,

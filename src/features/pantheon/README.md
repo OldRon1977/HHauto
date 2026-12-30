@@ -18,7 +18,8 @@ Fights the temples of the pantheon while there is worship to spend.
   back to the pantheon, unless the switch is off and no daily goal is open.
 - With a run threshold the script saves worship up to it and then fights down
   to the threshold.
-- A daily goal is fought for while the switch is off, and without a booster.
+- A daily goal is fought for while the switch is off, and without a booster. The
+  timer and the thresholds hold for it as well.
 - Worship that would overflow during the rest is spent whatever the timer, the
   thresholds and the booster say.
 - A temple without a fight button switches the setting off.

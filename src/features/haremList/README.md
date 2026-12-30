@@ -35,5 +35,5 @@ on on the girl page, in `features/girlPage/listRun.ts`.
   a cheaper girl may still follow.
 - A failed reset ends the resets, not the run: it goes on to the first girl of
   the team.
-- The export ends at the first girl with missing data: the file keeps what was
-  built up to the missing field.
+- The export ends at the first girl without stats or zodiac: the file keeps what
+  was built up to that field. Any other missing field is written as `undefined`.

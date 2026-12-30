@@ -21,8 +21,10 @@ The selectors of the list and of the page of a place are in
   paranoia rest, drop the list of places to start.
 - With precision on, girls are chosen so that their power does not exceed what is
   needed. A team scores its share of the needed power times
-  `1 / sqrt(girls) + 0.28`, at most 1, so fewer girls win.
-- With precision on, a place is not started while more than 9 h 30 min remain.
+  `1 / sqrt(girls) + 0.28`, at most 1: of two teams with the same
+  power the one with fewer girls wins.
+- With precision on, a place whose stay would be longer than 9 h 30 min with the
+  chosen girls is not started.
 - The list is read only while there is no start list; an empty one means that
   everything is started, and the run goes home and gives the slot up.
 - One reward is claimed per visit of the list, under the POST mutex, followed by

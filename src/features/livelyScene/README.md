@@ -18,7 +18,8 @@ The selectors and the game data are in `game/livelyScenePage.ts`.
 - A claim ends with the reward popup, whose close reloads the page: one claim
   per page load. The event parser and the page handler both pick the sweep up,
   and a claim marks the event stale for the pipeline.
-- The next refresh stays inside the event.
+- The next refresh stays inside the event, except in its last minute: it is never
+  less than a minute away.
 - "Collect all" in the final window and the button ignore the collect list.
 - A tab without a countdown counts as ending in an hour.
 - The manual sweep is stored in localStorage and survives a browser restart.

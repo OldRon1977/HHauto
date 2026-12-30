@@ -26,8 +26,9 @@ The selectors are in `game/pentaDrillPage.ts`; when to fight is
 - Drills that would overflow during the rest are spent whatever the timer, the
   thresholds and the booster say.
 - No opponent, no link to the opponent or a disabled fight button: the next
-  try is in half an hour.
+  try is in 30 to 35 minutes.
 - A tier is claimed when every reward of its open halves is on the collect
   list. In the final window "Collect all" claims everything, without waiting
-  for a contest.
+  for a contest. While the end is unknown it does so too, whenever
+  `nextPentaDrillCollectAllTime` is over.
 - Claimed tiers are not hidden on the reward page.

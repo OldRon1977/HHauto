@@ -22,9 +22,10 @@ The selectors are in `game/pachinkoPage.ts`.
 - One pull per run, mythic before great before equipment. The next one follows
   in the same run only when a pull failed with an exception.
 - The timer follows the countdown of the page, also when there was no free pull
-  to take. Without a countdown it is `maxCollectionDelay`.
-- `Temp_autoLoop` is off from the click on the tile until the reward popup is
-  closed, 300 to 600 ms after the pull. Then the loop is kicked, because it
+  to take. Without a countdown it is `maxCollectionDelay`. A few seconds are
+  added to both.
+- `Temp_autoLoop` is off from before the click on the tile until the reward popup
+  is closed, 400 to 800 ms after the pull. Then the loop is kicked, because it
   does not start again on its own.
 
 ## The run with orbs

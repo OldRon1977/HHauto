@@ -13,8 +13,8 @@ event and sweeps every tier that is left in the final window.
 
 The selectors are in `game/seasonalPage.ts`.
 
-- Collecting tiers waits for the next contest, "Collect all" does not. The rank
-  rewards and the free card wait as a whole.
+- With "wait for contest" on, collecting tiers waits for the next contest,
+  "Collect all" does not. The rank rewards and the free card wait as a whole.
 - "Collect all" in the final window ignores the collect list.
 - The end is read from the page. Once the page handler has read it, it is not
   read again on this page load.

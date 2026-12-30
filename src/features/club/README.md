@@ -17,5 +17,6 @@ The elements of the club page are in `game/clubPage.ts`.
 - A club id of null or false means no club, as does club data that cannot be
   read. The flag `isEnabledClubChamp` of the running game is then off until the
   page is loaded again.
-- On the champions tab the team skip button is hidden. The challenge is shown
-  only while there is no button to skip the champion's cool-down.
+- On the champions tab the team skip button is hidden. The challenge is made
+  visible when there is no button to skip the champion's cool-down; with the
+  button it stays as the game shows it.
