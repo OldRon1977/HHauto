@@ -8,6 +8,7 @@
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { afterRandomPause } from "../../core/randomPause";
+import { startAnswerDeadline } from "../../game/answerDeadline";
 import { findById } from "../../game/elementById";
 import { captureLoadingAnimation } from "../../game/loadingAnimation";
 import { isArmorLoadedOnScroll, lastArmorId, requestArmorPage } from "../../game/market";
@@ -18,6 +19,8 @@ import { readArmorInventory } from "../../game/pageData";
 import { applyStoredLocks, findSellableSlots } from "./sellLocks";
 import { armorIdFromSlotData, parseSellMaxItems, pruneLockOverrides, readSellPresets, storeSellPresets } from "./sellPresets";
 import { drawSellTable } from "./sellTable";
+
+const ANSWER_DEADLINE_MS = 8000;
 
 /** The exceptions of items that are no longer in the inventory go. */
 function dropSoldOverrides(): void {
@@ -139,13 +142,13 @@ export function createInventoryLoading(getText: GetText) {
             // on the page instead of waiting with the Stop button forever.
             const answeredBefore = armorPagesAnswered;
             const run = loadRun;
-            setTimeout(function () {
+            startAnswerDeadline(() => {
                 if (isLoading && run === loadRun && armorPagesAnswered === answeredBefore)
                 {
                     isStalled = true;
                     loadNextPage();
                 }
-            }, 8000);
+            }, ANSWER_DEADLINE_MS);
         } catch (err) {
             logHHAuto('Error during armor item fetch, restoring animations: ' + err);
             loadingAnimation.restore();

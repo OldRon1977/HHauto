@@ -7,8 +7,8 @@
 // search for her read the whole list again after every reload.
 
 import { logHHAuto } from '../../core/log/log';
-import { sleep } from '../../core/sleep';
 import { OwnedGirl, requestOwnedGirls } from '../../game/ownedGirls';
+import { pauseBetweenRequests } from '../../game/requestPause';
 import type { Definition } from './baseStats';
 import { girlDefinitions } from './state';
 
@@ -47,7 +47,7 @@ async function readList(stored: Stored, missing: Set<number>, onPage?: (page: nu
         if (!list) return false;
         staleInRow = keepNewGirls(list, seen, stored, missing) === 0 ? staleInRow + 1 : 0;
         page++;
-        await sleep(PAGE_DELAY_MS);
+        await pauseBetweenRequests(PAGE_DELAY_MS);
     }
     return page <= MAX_PAGES;
 }

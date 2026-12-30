@@ -5,6 +5,7 @@ import type { GetText } from "../../core/feature/GetText";
 import { getHero } from "../../game/HeroHelper";
 import { addToTeamPanel, onTeamPicked, readSelectedGirls, removeScrollHint } from "../../game/teamPage";
 import type { KKTeamGirl } from "../../game/types/KKTeamGirl";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 import { calculateNeededScrolls, SCROLL_RARITIES, type ScrollRarity } from "./skillScrolls";
 
 const FULL_TEAM = 7;
@@ -15,7 +16,7 @@ const SELECTION_DELAY_MS = 100;
 export function showScrollHint(getText: GetText): void {
     const redraw = () => {
         removeScrollHint();
-        setTimeout(() => {
+        afterRedraw(() => {
             const teamGirls = readSelectedGirls();
             if (teamGirls.length === FULL_TEAM) addHint(teamGirls, getText);
         }, SELECTION_DELAY_MS);

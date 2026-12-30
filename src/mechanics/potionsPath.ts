@@ -23,6 +23,7 @@ import {
     findTiersToClaim, POTIONS_PATH_HALVES, POTIONS_PATH_PASS, PotionsPathTab, readTimeToEndText, scrollTiersToTop,
 } from "../game/potionsPathPage";
 import { convertTimeToInt } from "../game/timerText";
+import { claimAllAtOnce } from "./claimAllAtOnce";
 import { collectAllDelay, getLimitTimeBeforeEnd } from "./collectAllWindow";
 import { canCollectCompetitionActive } from "./contestWait";
 import { FeatureName, isFeatureUnlocked } from "./featureGate";
@@ -141,12 +142,10 @@ export function createPotionsPath(options: PotionsPathOptions) {
             if (secondsToEnd > 0 && secondsToEnd < getLimitTimeBeforeEnd() && collectAllEnabled.read()) {
                 if (findClaimAllButtons().length > 0) {
                     logHHAuto(`Going to collect all ${shortLabel.toUpperCase()} item at once.`);
-                    setTimeout(function () {
-                        findClaimAllButtons()[0].click();
+                    claimAllAtOnce(findClaimAllButtons, () => {
                         // Check again later for new items to collect.
                         setTimer(timers.collectAll, collectAllDelay(nextRunDelay(), secondsToEnd));
-                        setTimeout(goHome, 500);
-                    }, 500);
+                    }, goHome);
                     return true;
                 }
                 setTimer(timers.collectAll, collectAllDelay(nextRunDelay(), secondsToEnd));

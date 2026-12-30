@@ -3,7 +3,6 @@
 
 import { logHHAuto } from "../../core/log/log";
 import { randomPause } from "../../core/randomPause";
-import { sleep } from "../../core/sleep";
 import {
     countInventoryPieces, findGearSlots, findInventoryPiece, findInventoryScrollers, isEquipButtonDisabled,
     readInventoryPieces, readWornPiece, revealEquipButton, scrollToEnd, scrollToTop,
@@ -11,11 +10,13 @@ import {
 import type { ShownGear } from "../../game/girlPage";
 import type { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { findBestItem, isBetter, scoreItem } from "../../mechanics/girlItemScore";
+import { waitFor } from "../../mechanics/waitFor";
 
 const MAX_EQUIP_ATTEMPTS = 3;
 const MAX_SCROLL_PASSES = 20;
 /** One pass without a new piece can be a slow answer, not the end (#1573). */
 const IDLE_PASSES_AT_END = 3;
+const BUTTON_ENABLED_TIMEOUT_MS = 500;
 
 /** On the gear view of the girl's page. */
 export async function equipBestGear(girl: KKHaremGirl): Promise<void> {
@@ -129,11 +130,11 @@ async function bringIntoView(element: HTMLElement): Promise<void> {
 
 /** False when the page has no button. One that stays disabled is clicked all the same. */
 async function pressEquip(): Promise<boolean> {
-    let button = revealEquipButton();
-    for (let wait = 0; wait < 5 && button && isEquipButtonDisabled(button); wait++) {
-        await sleep(100);
+    let button = null as HTMLButtonElement | null;
+    await waitFor(() => {
         button = revealEquipButton();
-    }
+        return !button || !isEquipButtonDisabled(button);
+    }, BUTTON_ENABLED_TIMEOUT_MS);
     if (!button) return false;
     button.click();
     await randomPause(500, 700);

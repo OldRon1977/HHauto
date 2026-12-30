@@ -10,6 +10,7 @@ import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import { clickArmorTab, findArmorActions, hasArmorTab, isArmorTabOpen, onTabClick } from "../../game/myHeroTabs";
 import { getPage } from "../../game/PageHelper";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 import { previewBestGear } from "./bestGear";
 import { addKeepMarkStyles, markKeepers } from "./keepMarks";
 import { addPopupStyles, showMessage } from "./popup";
@@ -134,7 +135,7 @@ export function showGearMenu(getText: GetText, getTooltip: GetText, popup: Scrip
     if (!isWatchingTabs) {
         isWatchingTabs = true;
         onTabClick(() => {
-            setTimeout(() => showGearMenu(getText, getTooltip, popup, workPause), TAB_SWITCH_MS);
+            afterRedraw(() => showGearMenu(getText, getTooltip, popup, workPause), TAB_SWITCH_MS);
         });
     }
     if (reopenArmorTab()) return;

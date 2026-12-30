@@ -15,6 +15,7 @@ import { readGirlOnPage } from "../../game/pageData";
 import {
     haremToolsEnabled, markToolAction, toolAction, toolGoesToEnd, toolMode, toolPaysLastGrade, type ToolAction,
 } from "../../mechanics/haremToolRun";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 import { describeGems, hasGemsToAwaken } from "./awakening";
 import { startGirlRun } from "./girlRun";
 import { fillAffection } from "./grades";
@@ -152,9 +153,9 @@ export function showSkillButtons(getText: GetText, getTooltip: GetText): void {
 
     findOwnSkillButtons().on("click", async (event) => {
         await upgradeSkill(String(readSkillId(event.currentTarget)));
-        setTimeout(showAgain, 200);
+        afterRedraw(showAgain, 200);
     });
     findSkillUpgradeButtons().on("click", () => {
-        setTimeout(showAgain, 500);
+        afterRedraw(showAgain, 500);
     });
 }

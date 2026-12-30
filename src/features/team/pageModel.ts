@@ -7,7 +7,7 @@
 // to 1.6 %.
 
 import { logHHAuto } from "../../core/log/log";
-import { sleep } from "../../core/sleep";
+import { pauseBetweenRequests } from "../../game/requestPause";
 import { readBattleType, readHaremSynergies, requestTeamCaracs, type TeamCaracs } from "../../game/teamCaracs";
 import { gearPieces, tierPoints } from "./baseStats";
 import { countTeamElements } from "./effectivePower";
@@ -90,7 +90,7 @@ async function calibrate(onProgress: OnRubricProgress): Promise<PageModel | null
             tier3: tier3Bonus(members, (girl) => currentPoints(girl, 3)),
             caracs,
         });
-        await sleep(MEASURE_DELAY_MS);
+        await pauseBetweenRequests(MEASURE_DELAY_MS);
     }
     const model = fitTeamModel(samples, harem);
     if (!model) return null;
@@ -108,7 +108,7 @@ function readCalibrationGirls(): GirlData[] {
 async function measureTeam(team: number[], battleType: string): Promise<TeamCaracs | null> {
     let answer = await requestTeamCaracs(team, battleType);
     for (let retry = 0; !answer && retry < MAX_RETRIES; retry++) {
-        await sleep(RETRY_DELAY_MS);
+        await pauseBetweenRequests(RETRY_DELAY_MS);
         answer = await requestTeamCaracs(team, battleType);
     }
     return answer?.caracs ?? null;

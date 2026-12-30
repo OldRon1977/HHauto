@@ -12,6 +12,7 @@ import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
 import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
+import { startAnswerDeadline } from "../../game/answerDeadline";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import {
     countGirlsToWin, findNoGirlsWarning, findOrbButton, findPlayAgainButton, findWarningConfirmButton,
@@ -34,7 +35,8 @@ interface OrbRun extends OrbChoice {
     /** The count in the last answer of the game, undefined before the first. */
     answeredOrbsLeft?: number;
     retries: number;
-    answerTimeout?: ReturnType<typeof setTimeout>;
+    /** Ends the wait for the answer to the last pull, undefined before the first. */
+    stopAnswerDeadline?: () => void;
 }
 
 /** The last run, also after its end. */
@@ -44,7 +46,7 @@ let isListening = false;
 function endRun(): void {
     if (!run) return;
     run.isRunning = false;
-    clearTimeout(run.answerTimeout);
+    run.stopAnswerDeadline?.();
 }
 
 /** Opens the popup where the player chooses, which ends a run. */
@@ -201,7 +203,7 @@ async function pull(current: OrbRun): Promise<void> {
     }
     await closeReward();
     button!.click();
-    current.answerTimeout = setTimeout(() => {
+    current.stopAnswerDeadline = startAnswerDeadline(() => {
         logHHAuto("ERROR: No reply from server after more than 5s.");
         retryOrStop(current);
     }, randomInterval(5000, 8000));
@@ -216,7 +218,7 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
     }
     const orbsLeft = orbs[run.orbName];
     if (typeof orbsLeft === "number") run.answeredOrbsLeft = orbsLeft;
-    clearTimeout(run.answerTimeout);
+    run.stopAnswerDeadline?.();
     if (run.isRunning) playRoundLater(200, 500);
     else if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
 }

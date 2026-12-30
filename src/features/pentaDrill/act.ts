@@ -13,6 +13,7 @@ import {
     findClaimAllButtons, findFightButton, findOpponentLink, findTierClaimButton, findTiersToClaim,
     PENTA_DRILL_HALVES, readSecondsToEnd,
 } from "../../game/pentaDrillPage";
+import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
 import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
 import { isFightDue } from "../../mechanics/energyFight";
 import { waitForEnergy } from "../../mechanics/energyTimer";
@@ -161,12 +162,10 @@ export function collectRewards(): boolean {
         && secondsToEnd < getLimitTimeBeforeEnd() && pentaDrillCollectAllEnabled.read()) {
         if (findClaimAllButtons().length > 0) {
             logHHAuto("Going to collect all PentaDrill item at once.");
-            setTimeout(function () {
-                findClaimAllButtons()[0].click();
+            claimAllAtOnce(findClaimAllButtons, () => {
                 // Check again later for new items to collect.
                 setTimer('nextPentaDrillCollectAllTime', collectAllDelay(nextRunDelay(), secondsToEnd));
-                setTimeout(goHome, 500);
-            }, 500);
+            }, goHome);
             return true;
         }
         setTimer('nextPentaDrillCollectAllTime', collectAllDelay(nextRunDelay(), secondsToEnd));

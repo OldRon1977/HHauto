@@ -4,7 +4,7 @@
 // fixed time and checks nothing. Where the script can tell that the page is
 // ready, waitFor.ts is the better wait.
 //
-// Used by: app/pageHandlers.ts, app/pageStart.ts
+// Used by: app/pageHandlers.ts, app/pageStart.ts, features/market/visit.ts
 
 const DRAW_MS = 500;
 

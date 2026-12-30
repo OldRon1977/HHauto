@@ -14,6 +14,7 @@ import { NumberHelper, add1000sSeparator1 } from "../../core/NumberHelper";
 import { setDefaults } from "../../core/state/defaults";
 import { stateRegistry } from "../../core/state/stateRegistry";
 import { getStorageItem, setStoredValue } from "../../core/storage/storage";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 import { isDisplayedHHPopUp } from "../HHPopup";
 import { menuIdOf } from "./menuValues";
 
@@ -97,7 +98,8 @@ export function preventKobanUsingSwitchUnauthorized(this: HTMLInputElement)
     if (this.checked && !(<HTMLInputElement>document.getElementById("spendKobans0")).checked)
     {
         const idToDisable = this.id;
-        setTimeout(function(){(<HTMLInputElement>document.getElementById(idToDisable)).checked = false;},500);
+        // The player sees the switch go on and back off.
+        afterRedraw(() => { (<HTMLInputElement>document.getElementById(idToDisable)).checked = false; }, 500);
     }
 }
 

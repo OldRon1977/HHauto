@@ -10,6 +10,7 @@ import { HeroHelper } from "../../game/HeroHelper";
 import { readMerchantShelves, readOwnedBoosters, readOwnedValue, readSecondsToNextOffer } from "../../game/marketPage";
 import { getPage } from "../../game/PageHelper";
 import { gotoPage, isOpenedByScript } from "../../game/PageNavigationService";
+import { afterPageDrawn } from "../../mechanics/afterPageDrawn";
 import { isBoosterInventoryKnown, ownedCounts, ownedItems, shopOffer } from "../../mechanics/boosterInventory";
 import { hasBuyableBoosters } from "./buyList";
 import {
@@ -88,5 +89,5 @@ export function createBlock(isBoosterStatusNeeded: () => boolean): FeatureBlock 
 
 /** Reads the market the player stands on while nothing is known about the boosters. */
 export function readUnknownMarket(): void {
-    if (!isBoosterInventoryKnown()) setTimeout(visitMarket, 300);
+    if (!isBoosterInventoryKnown()) afterPageDrawn(visitMarket, 300);
 }

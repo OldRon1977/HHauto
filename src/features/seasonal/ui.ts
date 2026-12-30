@@ -10,6 +10,7 @@ import {
     hasShownClaimedHalf, hasUnclaimedRewards, isTwoRowTrack, readMileStoneText, readPlayerPointsText,
     SEASONAL_HALVES,
 } from "../../game/seasonalPage";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 import { countOpenRewards, RewardCounts, showRewardsRecap } from "../../mechanics/rewardsRecap";
 import { isPassOwned } from "./read";
 
@@ -68,7 +69,7 @@ export function showCollectAllButton(getText: GetText, getTooltip: GetText, onCl
 
     findClaimButtons().on('click', () => {
         // Wait 1s to let the reward popup open and then check if there is still unclaimed rewards, if not remove the collect all button and tooltip
-        setTimeout(() => {
+        afterRedraw(() => {
             if (!hasUnclaimedRewards()) {
                 findById(COLLECT_ALL_ID).remove();
                 divTooltip.remove();

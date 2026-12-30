@@ -15,6 +15,8 @@ import {
     findClaimAllButtons, findPreviewClaimButton, findPreviewReward, findRewardSlot, findRewardsToClaim,
     readPreviewTier, readTierOfReward,
 } from "../../game/seasonPage";
+import { afterRedraw } from "../../mechanics/afterRedraw";
+import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
 import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
 import { isPassOwned } from "./read";
 import { seasonCollectables, seasonCollectAllEnabled, seasonCollectEnabled } from "./state";
@@ -79,7 +81,7 @@ function claimFromPreview(wanted: RewardToCollect, rewardsToCollect: string[]): 
         && shownReward === wanted.reward
         && shownTier === wanted.tier) {
         logHHAuto("Collecting tier n°" + wanted.tier + " : " + shownReward);
-        setTimeout(function () { findPreviewClaimButton().click(); }, 500);
+        afterRedraw(() => { findPreviewClaimButton().click(); }, 500);
         return;
     }
     logHHAuto(`Issue collecting n°${wanted.tier} : ${wanted.reward} : \n`
@@ -108,18 +110,8 @@ function collectOneByOne(pending: RewardToCollect[], rewardsToCollect: string[])
     afterRandomPause(function () {
         claimFromPreview(wanted, rewardsToCollect);
         pending.shift();
-        setTimeout(() => collectOneByOne(pending, rewardsToCollect), 1000);
+        afterRedraw(() => collectOneByOne(pending, rewardsToCollect), 1000);
     }, 300, 500);
-}
-
-function claimAllAtOnce(secondsToEnd: number): void {
-    logHHAuto("Going to collect all Season item at once.");
-    setTimeout(function () {
-        findClaimAllButtons()[0].click();
-        // Check again later for new items to collect.
-        setTimer('nextSeasonCollectAllTime', collectAllDelay(nextRunDelay(), secondsToEnd));
-        setTimeout(goHome, 500);
-    }, 500);
 }
 
 /** Goes to the page and collects there. True while the script is busy with it. */
@@ -143,7 +135,11 @@ export function collectRewards(): boolean {
     if ((secondsToEnd > 0 || checkTimer('nextSeasonCollectAllTime'))
         && secondsToEnd < getLimitTimeBeforeEnd() && seasonCollectAllEnabled.read()) {
         if (findClaimAllButtons().length > 0) {
-            claimAllAtOnce(secondsToEnd);
+            logHHAuto("Going to collect all Season item at once.");
+            claimAllAtOnce(findClaimAllButtons, () => {
+                // Check again later for new items to collect.
+                setTimer('nextSeasonCollectAllTime', collectAllDelay(nextRunDelay(), secondsToEnd));
+            }, goHome);
             return true;
         }
         setTimer('nextSeasonCollectAllTime', collectAllDelay(nextRunDelay(), secondsToEnd));

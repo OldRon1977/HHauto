@@ -3,6 +3,7 @@
 import type { GetText } from "../../core/feature/defineFeature";
 import { findBlessingsPopup, hasBdsmppSheetLink, onBlessingsLoaded } from "../../game/blessingsPopup";
 import { ConfigHelper } from "../../game/ConfigHelper";
+import { afterRedraw } from "../../mechanics/afterRedraw";
 
 const LINK_CLASS = "hhauto-spreadsheet-link";
 /** The game builds the popup after the answer. */
@@ -16,7 +17,7 @@ export function addSheetLinkOnce(getText: GetText): void {
     if (isStarted) return;
     isStarted = true;
     if (!isLinkMissing()) return;
-    onBlessingsLoaded(() => { setTimeout(() => addSheetLink(getText), POPUP_BUILD_MS); });
+    onBlessingsLoaded(() => { afterRedraw(() => addSheetLink(getText), POPUP_BUILD_MS); });
     GM_addStyle(`.${LINK_CLASS} {position: absolute; top: 5px; right: 60px;}`);
     GM_addStyle(`.${LINK_CLASS} .nav_grid_icn {display: inline-block;}`);
 }
