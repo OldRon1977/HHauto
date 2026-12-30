@@ -121,7 +121,7 @@ describe("girlItemScore", () => {
         });
 
         it("returns true when the current item has no caracs", () => {
-            expect(isBetter(item({ carac1: 1 }), { caracs: undefined as any }, girl())).toBe(true);
+            expect(isBetter(item({ carac1: 1 }), { caracs: undefined as unknown as EquipmentItem["caracs"] }, girl())).toBe(true);
         });
 
         it("returns true when caracSum strictly improves", () => {

@@ -2,6 +2,7 @@ import { getPage, getPopFallbackIndex } from "../../src/game/PageHelper";
 import "../../src/app/stateSetup";
 import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
 import { MockHelper } from "../testHelpers/MockHelpers";
+import { pageGlobals } from "../testHelpers/PageGlobals";
 
 describe("Page Helper", function () {
 
@@ -16,8 +17,8 @@ describe("Page Helper", function () {
 
     afterEach(() => {
         restoreLocation();
-        delete (unsafeWindow as any).pop_list;
-        delete (unsafeWindow as any).pop_index;
+        delete unsafeWindow.pop_list;
+        delete unsafeWindow.pop_index;
     });
 
     describe("getDisplayedIdEventPage", function () {
@@ -86,7 +87,7 @@ describe("Page Helper", function () {
             // reliable source for the selected POP.
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop&pop_id=2');
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="activities"><p>Hello world</p></div>`;
-            (unsafeWindow as any).pop_index = 0;
+            unsafeWindow.pop_index = 0;
             expect(getPage()).toBe('powerplace2');
         });
 
@@ -185,7 +186,7 @@ describe("Page Helper", function () {
             // No `.pop_list` div in the DOM -- only the unsafeWindow global drives the 'main' result.
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop');
             MockHelper.mockPage('activities');
-            (unsafeWindow as any).pop_list = [{}];
+            unsafeWindow.pop_list = [{}];
             expect(getPage()).toBe('powerplacemain');
         });
 
@@ -193,7 +194,7 @@ describe("Page Helper", function () {
             // No popThumb in the DOM -- the unsafeWindow.pop_index global supplies the value.
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop&index=42');
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="activities"><p>Hello world</p><div class="pop_list" style="display:none"></div></div>`;
-            (unsafeWindow as any).pop_index = '42';
+            pageGlobals.pop_index = '42';
             expect(getPage()).toBe('powerplace42');
         });
 
@@ -203,7 +204,7 @@ describe("Page Helper", function () {
             // lookup; a thumb with pop_id=7 must produce 'powerplace7'.
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop&index=7');
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="activities"><p>Hello world</p><div class="pop_list" style="display:none"></div><div class="pop_thumb_selected" pop_id="7"></div></div>`;
-            (unsafeWindow as any).pop_list = [];
+            unsafeWindow.pop_list = [];
             expect(getPage()).toBe('powerplace7');
         });
 
@@ -212,7 +213,7 @@ describe("Page Helper", function () {
             // must not run. The previous `||` would have routed to 'powerplace5'.
             MockHelper.mockDomain('www.hentaiheroes.com', 'activities.html', '?tab=pop&index=0');
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="activities"><p>Hello world</p><div class="pop_list" style="display:none"></div><div class="pop_thumb_selected" pop_id="5"></div></div>`;
-            (unsafeWindow as any).pop_index = 0;
+            unsafeWindow.pop_index = 0;
             expect(getPage()).toBe('powerplace0');
         });
     });

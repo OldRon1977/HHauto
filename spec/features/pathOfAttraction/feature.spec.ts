@@ -1,6 +1,7 @@
 import { loadEventScript } from "../../testHelpers/EventScript";
 import { storeHaremSize } from "../../testHelpers/HaremSize";
 import { MockHelper } from "../../testHelpers/MockHelpers";
+import { pageGlobals } from "../../testHelpers/PageGlobals";
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
 
 // Path of Attraction through its callers: the event parser, the event's "worth
@@ -89,7 +90,7 @@ function showPage({ tiers = TIERS, countdown = "2h 30m", hasPass = false, hasRew
         </div></div>
     </div></div>
     ${hasRewardPopup ? `<div id="rewards_popup"><button class="blue_button_L">Ok</button></div>` : ""}`);
-    (unsafeWindow as any).bonus_rewards_unlocked = hasPass;
+    pageGlobals.bonus_rewards_unlocked = hasPass;
     $(".nc-poa-reward-container .slot").on("click", function () {
         const container = this.parentElement!;
         clicks.push(`${container.dataset.half} ${container.dataset.ncRewardId}`);
@@ -128,7 +129,7 @@ describe("Path of Attraction", () => {
     const collectList = (...types: string[]) => localStorage.setItem(COLLECT_LIST, JSON.stringify(types));
     const setAccount = (girls: number, world: number) => {
         storeHaremSize(girls);
-        (unsafeWindow.shared!.Hero!.infos as any).questing = { id_world: world };
+        unsafeWindow.shared!.Hero!.infos.questing = { id_world: world };
     };
 
     // Long enough for the two pauses of a claim (550 + 550 ms), short of the
@@ -163,7 +164,7 @@ describe("Path of Attraction", () => {
         jest.restoreAllMocks();
         HTMLElement.prototype.getClientRects = savedRects;
         document.body.innerHTML = "";
-        delete (unsafeWindow as any).bonus_rewards_unlocked;
+        delete pageGlobals.bonus_rewards_unlocked;
         restoreLocation();
     });
 

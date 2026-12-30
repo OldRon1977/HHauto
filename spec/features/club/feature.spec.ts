@@ -1,4 +1,5 @@
 import { MockHelper } from "../../testHelpers/MockHelpers";
+import { pageGlobals } from "../../testHelpers/PageGlobals";
 
 // Switching the flag off changes module state, so each test loads the feature anew.
 function loadPage() {
@@ -12,7 +13,7 @@ function loadPage() {
     };
 }
 
-const setChatVars = (chatVars: unknown) => { (unsafeWindow as any).Chat_vars = chatVars; };
+const setChatVars = (chatVars: unknown) => { pageGlobals.Chat_vars = chatVars; };
 
 const TEAM_SKIP = `<button class="orange_button_L btn_skip_team_cooldown"></button>`;
 const CHAMPION_SKIP = `<button class="orange_button_L btn_skip_champion_cooldown"></button>`;
@@ -42,7 +43,7 @@ describe("club", () => {
 
     afterEach(() => {
         HTMLElement.prototype.getClientRects = savedRects;
-        delete (unsafeWindow as any).Chat_vars;
+        delete pageGlobals.Chat_vars;
         restoreLocation();
     });
 

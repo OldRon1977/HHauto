@@ -1,5 +1,6 @@
 import { loadEventScript } from "../../testHelpers/EventScript";
 import { MockHelper } from "../../testHelpers/MockHelpers";
+import { pageGlobals } from "../../testHelpers/PageGlobals";
 import type { AutoLoopContext } from "../../../src/core/scheduler/AutoLoopContext";
 
 // Lively Scene through its callers: the event parser, the event's "worth a
@@ -68,7 +69,7 @@ function showPage({ pieces = PIECES, countdown = "2h 30m", hasRewardPopup = fals
         </div>
     </div></div>
     ${hasRewardPopup ? `<div id="rewards_popup"><button class="blue_button_L">Ok</button></div>` : ""}`);
-    (unsafeWindow as any).current_event = hasData ? {
+    pageGlobals.current_event = hasData ? {
         event_data: {
             puzzle_pieces: pieces.map(p => ({
                 id_piece: p.id,
@@ -142,7 +143,7 @@ describe("Lively Scene", () => {
         jest.restoreAllMocks();
         Element.prototype.getClientRects = savedRects;
         document.body.innerHTML = "";
-        delete (unsafeWindow as any).current_event;
+        delete unsafeWindow.current_event;
         restoreLocation();
     });
 

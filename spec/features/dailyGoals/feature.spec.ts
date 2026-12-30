@@ -1,4 +1,5 @@
 import { MockHelper } from "../../testHelpers/MockHelpers";
+import { pageGlobals } from "../../testHelpers/PageGlobals";
 
 const NOW = new Date("2025-06-15T12:00:00.000Z").getTime();
 
@@ -79,7 +80,7 @@ describe("dailyGoals", () => {
     afterEach(() => {
         jest.useRealTimers();
         jest.restoreAllMocks();
-        delete (unsafeWindow as any).daily_goals_list;
+        delete unsafeWindow.daily_goals_list;
         restoreLocation();
     });
 
@@ -191,7 +192,7 @@ describe("dailyGoals", () => {
 
         it("remembers the open goals the script supports", () => {
             showDailyGoals([]);
-            (unsafeWindow as any).daily_goals_list = [PANTHEON, UNSUPPORTED, DONE, null, CHAMPIONS];
+            pageGlobals.daily_goals_list = [PANTHEON, UNSUPPORTED, DONE, null, CHAMPIONS];
             loadPage().onPage();
             expect(storedGoals()).toEqual([PANTHEON, CHAMPIONS]);
         });
@@ -213,10 +214,10 @@ describe("dailyGoals", () => {
 
         it("runs once per page load", () => {
             showDailyGoals([]);
-            (unsafeWindow as any).daily_goals_list = [PANTHEON];
+            pageGlobals.daily_goals_list = [PANTHEON];
             const { onPage } = loadPage();
             onPage();
-            (unsafeWindow as any).daily_goals_list = [CHAMPIONS];
+            pageGlobals.daily_goals_list = [CHAMPIONS];
             onPage();
             expect(storedGoals()).toEqual([PANTHEON]);
         });

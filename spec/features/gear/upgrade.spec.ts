@@ -171,7 +171,7 @@ describe('decideNextLevelUp', () => {
         const d = decideNextLevelUp({ currentLevel: 5, levelUpEnabled: false });
         expect(d.go).toBe(false);
         expect(d).toMatchObject({ done: false });
-        expect((d as any).reason).toMatch(/material/);
+        expect((d as { reason?: string }).reason).toMatch(/material/);
     });
 
     it('stops, and counts it as finished, at the cap', () => {

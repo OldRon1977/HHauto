@@ -4,9 +4,18 @@ import { buildTeamCandidates } from '../../../src/features/team/teamCandidates';
 import type { GirlData, RarityType } from '../../../src/features/team/teamGirl';
 import type { ElementType } from '../../../src/game/types/FighterTypes';
 
+/** GirlData plus the game's raw fields that detectActiveBlessings also reads. */
+type RawGirl = GirlData & {
+    can_be_blessed?: boolean;
+    blessing_bonuses?: unknown;
+    eye_color1?: string;
+    hair_color1?: string;
+    position_img?: string;
+};
+
 let nextId = 1;
 
-function girl(overrides: Partial<GirlData> & Record<string, any> = {}): GirlData {
+function girl(overrides: Partial<RawGirl> = {}): GirlData {
     const id = overrides.id_girl ?? nextId++;
     return {
         id_girl: id,
@@ -34,8 +43,9 @@ const ids = (team: GirlData[]): number[] => team.map(g => g.id_girl);
 // Helper to attach a blessing percent list to a girl in a way that
 // detectActiveBlessings will see.
 function setBlessing(g: GirlData, percents: number[]): GirlData {
-    (g as any).can_be_blessed = true;
-    (g as any).blessing_bonuses = {
+    const raw: RawGirl = g;
+    raw.can_be_blessed = true;
+    raw.blessing_bonuses = {
         pvp_v3: { carac1: percents, carac2: percents, carac3: percents },
     };
     return g;
@@ -116,33 +126,35 @@ describe('teamCandidates -- best of three candidate teams', () => {
     const NOISE_POSITION = ['1', '2', '3', '4', '5'];
 
     function asBless1(g: GirlData, idx: number): GirlData {
+        const raw: RawGirl = g;
         if (idx % 2 === 1) {
-            (g as any).rarity = 'legendary';
-            (g as any).nb_grades = 5;
+            raw.rarity = 'legendary';
+            raw.nb_grades = 5;
         }
-        (g as any).eyeColor = 'F00';
-        (g as any).eye_color1 = 'F00';
+        raw.eyeColor = 'F00';
+        raw.eye_color1 = 'F00';
         const noiseHair = NOISE_TRAITS[idx % NOISE_TRAITS.length];
-        (g as any).hairColor = noiseHair;
-        (g as any).hair_color1 = noiseHair;
-        (g as any).zodiac = NOISE_ZODIAC[idx % NOISE_ZODIAC.length];
-        (g as any).position = NOISE_POSITION[idx % NOISE_POSITION.length];
-        (g as any).position_img = NOISE_POSITION[idx % NOISE_POSITION.length] + '.png';
+        raw.hairColor = noiseHair;
+        raw.hair_color1 = noiseHair;
+        raw.zodiac = NOISE_ZODIAC[idx % NOISE_ZODIAC.length];
+        raw.position = NOISE_POSITION[idx % NOISE_POSITION.length];
+        raw.position_img = NOISE_POSITION[idx % NOISE_POSITION.length] + '.png';
         return setBlessing(g, [40]);
     }
     function asBless2(g: GirlData, idx: number): GirlData {
+        const raw: RawGirl = g;
         if (idx % 2 === 1) {
-            (g as any).rarity = 'legendary';
-            (g as any).nb_grades = 5;
+            raw.rarity = 'legendary';
+            raw.nb_grades = 5;
         }
-        (g as any).hairColor = '0F0';
-        (g as any).hair_color1 = '0F0';
+        raw.hairColor = '0F0';
+        raw.hair_color1 = '0F0';
         const noiseEye = NOISE_TRAITS[idx % NOISE_TRAITS.length];
-        (g as any).eyeColor = noiseEye;
-        (g as any).eye_color1 = noiseEye;
-        (g as any).zodiac = NOISE_ZODIAC[idx % NOISE_ZODIAC.length];
-        (g as any).position = NOISE_POSITION[idx % NOISE_POSITION.length];
-        (g as any).position_img = NOISE_POSITION[idx % NOISE_POSITION.length] + '.png';
+        raw.eyeColor = noiseEye;
+        raw.eye_color1 = noiseEye;
+        raw.zodiac = NOISE_ZODIAC[idx % NOISE_ZODIAC.length];
+        raw.position = NOISE_POSITION[idx % NOISE_POSITION.length];
+        raw.position_img = NOISE_POSITION[idx % NOISE_POSITION.length] + '.png';
         return setBlessing(g, [25]);
     }
 

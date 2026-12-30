@@ -18,11 +18,6 @@ import {
     FORBIDDEN_LAST_AT_KEY,
 } from "../../src/core/scheduler/forbiddenBackoff";
 
-// `global` is provided by Jest (jsdom env) but the project's lint config
-// does not declare it, so keep this ambient declaration alongside the
-// existing one in this file's predecessors.
-declare const global: any;
-
 // Minimal fake XHR matching the surface AjaxTracker hooks: open(),
 // send() and addEventListener. Each instance fires "loadend" after a
 // configurable delay so tests can simulate long-running server
@@ -39,14 +34,14 @@ class FakeXhr {
         this.finalStatus = finalStatus;
     }
 
-    addEventListener(name: string, cb: () => void, _opts?: any): void {
+    addEventListener(name: string, cb: () => void, _opts?: unknown): void {
         if (!this.listeners[name]) this.listeners[name] = [];
         this.listeners[name].push(cb);
     }
 
     // Replaced by the prototype hook installed in installAjaxTracker().
     open(_method: string, _url: string): void { /* no-op */ }
-    send(_body?: any): void {
+    send(_body?: unknown): void {
         setTimeout(() => {
             this.status = this.finalStatus;
             (this.listeners["loadend"] || []).forEach((cb) => cb());
@@ -54,14 +49,20 @@ class FakeXhr {
     }
 }
 
+// Builds through the global XMLHttpRequest, the one the tracker hooks.
+function newXhr(completeAfterMs: number, finalStatus?: number): XMLHttpRequest {
+    const Fake = XMLHttpRequest as unknown as new (completeAfterMs: number, finalStatus?: number) => XMLHttpRequest;
+    return new Fake(completeAfterMs, finalStatus);
+}
+
 describe("AjaxTracker", () => {
     let realXhr: typeof XMLHttpRequest;
 
     beforeEach(() => {
         _resetAjaxTrackerForTests();
-        realXhr = (global as any).XMLHttpRequest;
+        realXhr = globalThis.XMLHttpRequest;
         // Patch the global XMLHttpRequest with our fake before installing the tracker.
-        (global as any).XMLHttpRequest = FakeXhr as any;
+        globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
         try { sessionStorage.clear(); } catch { /* ignore */ }
         // Wire the production-equivalent forbidden listener (app/boot.ts
         // does this at boot time; tests need to do it explicitly).
@@ -69,7 +70,7 @@ describe("AjaxTracker", () => {
     });
 
     afterEach(() => {
-        (global as any).XMLHttpRequest = realXhr;
+        globalThis.XMLHttpRequest = realXhr;
         _resetAjaxTrackerForTests();
         try { sessionStorage.clear(); } catch { /* ignore */ }
     });
@@ -92,8 +93,8 @@ describe("AjaxTracker", () => {
 
     it("counts in-flight requests after install", () => {
         installAjaxTracker();
-        const xhr1 = new (global as any).XMLHttpRequest(1000);
-        const xhr2 = new (global as any).XMLHttpRequest(1000);
+        const xhr1 = newXhr(1000);
+        const xhr2 = newXhr(1000);
         xhr1.open("POST", "/ajax.php");
         xhr2.open("POST", "/ajax.php");
         xhr1.send();
@@ -103,7 +104,7 @@ describe("AjaxTracker", () => {
 
     it("decrements on loadend", async () => {
         installAjaxTracker();
-        const xhr = new (global as any).XMLHttpRequest(20);
+        const xhr = newXhr(20);
         xhr.open("POST", "/ajax.php");
         xhr.send();
         expect(pendingAjaxCount()).toBe(1);
@@ -113,7 +114,7 @@ describe("AjaxTracker", () => {
 
     it("waitForAjaxIdle resolves after pending requests complete", async () => {
         installAjaxTracker();
-        const xhr = new (global as any).XMLHttpRequest(50);
+        const xhr = newXhr(50);
         xhr.open("GET", "/some/asset.png");
         xhr.send();
         expect(pendingAjaxCount()).toBe(1);
@@ -124,7 +125,7 @@ describe("AjaxTracker", () => {
 
     it("waitForAjaxIdle returns false when timeout hits before idle", async () => {
         installAjaxTracker();
-        const xhr = new (global as any).XMLHttpRequest(2000);
+        const xhr = newXhr(2000);
         xhr.open("GET", "/slow");
         xhr.send();
         const ok = await waitForAjaxIdle(150, 0);
@@ -135,7 +136,7 @@ describe("AjaxTracker", () => {
     it("install is idempotent (counter does not double)", async () => {
         installAjaxTracker();
         installAjaxTracker(); // second install must not re-wrap send
-        const xhr = new (global as any).XMLHttpRequest(20);
+        const xhr = newXhr(20);
         xhr.open("POST", "/ajax.php");
         xhr.send();
         expect(pendingAjaxCount()).toBe(1);
@@ -187,7 +188,7 @@ describe("AjaxTracker", () => {
 
         it("isPostInFlight reports tracked POSTs separately from explicit mutex", () => {
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(50);
+            const xhr = newXhr(50);
             xhr.open("POST", "/ajax.php");
             xhr.send();
             expect(isPostInFlight()).toBe(true);
@@ -199,7 +200,7 @@ describe("AjaxTracker", () => {
 
         it("GET requests do not flag isPostInFlight", () => {
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(2000);
+            const xhr = newXhr(2000);
             xhr.open("GET", "/some/asset.png");
             xhr.send();
             expect(pendingAjaxCount()).toBe(1);
@@ -208,7 +209,7 @@ describe("AjaxTracker", () => {
 
         it("non-/ajax.php POSTs do not flag isPostInFlight", () => {
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(2000);
+            const xhr = newXhr(2000);
             xhr.open("POST", "/leagues/refresh");
             xhr.send();
             expect(pendingAjaxCount()).toBe(1);
@@ -221,7 +222,7 @@ describe("AjaxTracker", () => {
             // The streak stays with the tab; the timestamp outlives it, so a
             // debug export taken after a restart still shows when it happened.
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(20, 403);
+            const xhr = newXhr(20, 403);
             xhr.open("POST", "/ajax.php?case=foo");
             xhr.send();
             await new Promise((r) => setTimeout(r, 60));
@@ -232,7 +233,7 @@ describe("AjaxTracker", () => {
 
         it("does not record Forbidden for 200 responses", async () => {
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(20, 200);
+            const xhr = newXhr(20, 200);
             xhr.open("POST", "/ajax.php");
             xhr.send();
             await new Promise((r) => setTimeout(r, 60));
@@ -241,7 +242,7 @@ describe("AjaxTracker", () => {
 
         it("does not record Forbidden for 403 on non-ajax URLs", async () => {
             installAjaxTracker();
-            const xhr = new (global as any).XMLHttpRequest(20, 403);
+            const xhr = newXhr(20, 403);
             xhr.open("GET", "/something/else");
             xhr.send();
             await new Promise((r) => setTimeout(r, 60));

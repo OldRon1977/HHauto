@@ -1,4 +1,5 @@
 import { captureOpponentSnapshot, countOpenFights, readOpponentSnapshot } from "../../src/mechanics/leagueOpponents";
+import { pageGlobals } from "../testHelpers/PageGlobals";
 
 const STORED_KEY = "HHAuto_Temp_leagueOpponentSnapshot";
 const NOW = 1_700_000_000_000;
@@ -39,19 +40,19 @@ const listEntry = (id: number, history: unknown[]) => ({
     },
 });
 
-const showOpponents = (list: unknown) => { (unsafeWindow as any).opponents_list = list; };
+const showOpponents = (list: unknown) => { pageGlobals.opponents_list = list; };
 
 beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
     jest.useFakeTimers({ now: NOW });
-    (unsafeWindow as any).shared = { Hero: { infos: { id: HERO_ID } } };
+    pageGlobals.shared = { Hero: { infos: { id: HERO_ID } } };
 });
 
 afterEach(() => {
     jest.useRealTimers();
-    delete (unsafeWindow as any).opponents_list;
-    delete (unsafeWindow as any).shared;
+    delete pageGlobals.opponents_list;
+    delete unsafeWindow.shared;
     localStorage.clear();
     sessionStorage.clear();
 });

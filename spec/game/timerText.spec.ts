@@ -5,10 +5,10 @@ describe("convertTimeToInt", function () {
         let newTime = convertTimeToInt('');
         expect(newTime).toBeGreaterThanOrEqual(15 * 60);
         expect(newTime).toBeLessThanOrEqual(17 * 60);
-        newTime = convertTimeToInt(undefined as any);
+        newTime = convertTimeToInt(undefined as unknown as string);
         expect(newTime).toBeGreaterThanOrEqual(15 * 60);
         expect(newTime).toBeLessThanOrEqual(17 * 60);
-        newTime = convertTimeToInt(null as any);
+        newTime = convertTimeToInt(null as unknown as string);
         expect(newTime).toBeGreaterThanOrEqual(15 * 60);
         expect(newTime).toBeLessThanOrEqual(17 * 60);
         newTime = convertTimeToInt(' ');

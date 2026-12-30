@@ -241,8 +241,8 @@ describe("missions", () => {
     });
 
     describe("the manifest", () => {
-        const originalAddStyle = (global as any).GM_addStyle;
-        afterEach(() => { (global as any).GM_addStyle = originalAddStyle; });
+        const originalAddStyle = globalThis.GM_addStyle;
+        afterEach(() => { globalThis.GM_addStyle = originalAddStyle; });
 
         it("is ready once the timer has run out", () => {
             showMissions([]);
@@ -275,7 +275,7 @@ describe("missions", () => {
 
         it("adds no styles without the setting, but removes the ad classes", () => {
             const addStyle = jest.fn();
-            (global as any).GM_addStyle = addStyle;
+            globalThis.GM_addStyle = addStyle;
             showMissions([], AD);
             loadPage().missions.addStyles();
             expect(addStyle).not.toHaveBeenCalled();
@@ -284,7 +284,7 @@ describe("missions", () => {
 
         it("adds the compact styles with the setting", () => {
             const addStyle = jest.fn();
-            (global as any).GM_addStyle = addStyle;
+            globalThis.GM_addStyle = addStyle;
             setSetting("compactMissions", "true");
             showMissions([]);
             loadPage().missions.addStyles();

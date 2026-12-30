@@ -7,7 +7,9 @@
 // can_be_blessed_pvp4 == "has labyrinth blessings". A girl carrying only
 // the Role blessing must NOT count as league-blessed.
 
-import { calculateBlessingMultiplier, detectActiveBlessings } from '../../../src/features/team/blessings';
+import { calculateBlessingMultiplier, detectActiveBlessings, type TraitGirl } from '../../../src/features/team/blessings';
+
+type RawGirl = TraitGirl & { id_girl: number; name: string; class?: number };
 
 // Trait fields of a girl in the raw API shape (snake_case), as delivered by
 // availableGirls. The values are constructed.
@@ -22,7 +24,7 @@ const TRAITS = {
 };
 
 let lastId = 0;
-function rawGirl(overrides: Record<string, any> = {}): any {
+function rawGirl(overrides: Partial<RawGirl> = {}): RawGirl {
     return {
         ...TRAITS,
         id_girl: ++lastId,
@@ -31,16 +33,16 @@ function rawGirl(overrides: Record<string, any> = {}): any {
     };
 }
 
-function bonuses(v3: number[] | null, v4: number[] | null): any {
+function bonuses(v3: number[] | null, v4: number[] | null) {
     const mk = (l: number[]) => ({ carac1: l, carac2: l, carac3: l });
-    const bb: any = {};
+    const bb: Record<string, ReturnType<typeof mk>> = {};
     if (v3 !== null) bb.pvp_v3 = mk(v3);
     if (v4 !== null) bb.pvp_v4 = mk(v4);
     return bb;
 }
 
 // League-blessed girl: v3 percents present, flag true.
-function leagueBlessed(v3: number[], v4: number[], overrides: Record<string, any> = {}): any {
+function leagueBlessed(v3: number[], v4: number[], overrides: Partial<RawGirl> = {}): RawGirl {
     return rawGirl({
         blessing_bonuses: bonuses(v3, v4),
         can_be_blessed: true,
@@ -50,7 +52,7 @@ function leagueBlessed(v3: number[], v4: number[], overrides: Record<string, any
 }
 
 // Role-only girl: no pvp_v3 key at all, flag false (as the game sends her).
-function roleOnly(v4: number[], overrides: Record<string, any> = {}): any {
+function roleOnly(v4: number[], overrides: Partial<RawGirl> = {}): RawGirl {
     return rawGirl({
         blessing_bonuses: bonuses(null, v4),
         can_be_blessed: false,
@@ -97,8 +99,8 @@ describe('detectActiveBlessings -- context split', () => {
     // as league blessings, plus a Role +25% cohort that only exists in pvp_v4. The Role girls share
     // an eye color to make the old bug observable: with the pre-fix
     // cross-context fallback they produced a spurious eyeColor blessing.
-    function buildPool(): any[] {
-        const pool: any[] = [];
+    function buildPool(): RawGirl[] {
+        const pool: RawGirl[] = [];
         for (let i = 0; i < 10; i++) {
             pool.push(leagueBlessed([40], [40], {
                 id_girl: 100 + i, hair_color1: 'B62', eye_color1: i % 2 ? '00F' : 'F00',
@@ -232,8 +234,8 @@ describe('detectActiveBlessings -- two blessings with the same percent', () => {
     // Blond girls far outnumber the Scorpio ones, and a girl with both carries
     // [25, 25]. All carriers of 25 fall into one group, in which only the hair
     // colour is dominant.
-    function buildPool(): Record<string, unknown>[] {
-        const pool: Record<string, unknown>[] = [];
+    function buildPool(): RawGirl[] {
+        const pool: RawGirl[] = [];
         const signs = ['Aries', 'Leo', 'Virgo', 'Libra', 'Pisces', 'Gemini'];
         for (let i = 0; i < 60; i++) {
             pool.push(leagueBlessed([25], [25], { id_girl: 100 + i, hair_color1: 'FF0', zodiac: signs[i % signs.length] }));

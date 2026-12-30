@@ -19,12 +19,12 @@ describe('traitLine', () => {
     });
 
     it('takes the colour and position names of the game when it has them', () => {
-        (window as any).GT = { colors: { FF0: 'Blond (game)' }, figures: ['', '', '', '', '', '', 'Doggy'] };
+        window.GT = { colors: { FF0: 'Blond (game)' }, figures: ['', '', '', '', '', '', 'Doggy'] };
         try {
             expect(traitLine({ hairColor: 'ff0', position: '6' }, labels))
                 .toBe('Hair Blond (game) &middot; Doggy');
         } finally {
-            delete (window as any).GT;
+            delete window.GT;
         }
     });
 

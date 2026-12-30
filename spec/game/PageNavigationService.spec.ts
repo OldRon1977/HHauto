@@ -1,4 +1,5 @@
 import { setStoredValue } from "../../src/core/storage/storage";
+import type { NavTarget } from "../../src/game/PageNavigationService";
 import {
     addNutakuSession,
     gotoPage,
@@ -273,7 +274,7 @@ describe("PageNavigationService", function () {
             jest.useRealTimers();
         });
 
-        async function navTargetWritten(): Promise<any> {
+        async function navTargetWritten(): Promise<NavTarget | undefined> {
             jest.advanceTimersByTime(1000);
             await Promise.resolve(); await Promise.resolve();
             const call = (setStoredValue as jest.Mock).mock.calls.find(c => String(c[0]).endsWith("Temp_lastNavTarget"));
@@ -284,7 +285,7 @@ describe("PageNavigationService", function () {
             gotoPage("event", { tab: "sm_event_49" });
             const target = await navTargetWritten();
             expect(target).toMatchObject({ page: "event", tab: "sm_event_49" });
-            expect(typeof target.at).toBe("number");
+            expect(typeof target!.at).toBe("number");
         });
 
         it("a raw event href is read the same way", async function () {

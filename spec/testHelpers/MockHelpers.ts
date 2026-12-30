@@ -50,7 +50,7 @@ export class MockHelper{
     }
 
     static mockHeroLevel(heroLevel: number) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
         unsafeWindow.shared!.Hero = {
             name: "TOTO",
             infos: {
@@ -95,7 +95,7 @@ export class MockHelper{
      *   });
      */
     static mockBoosterInventory(boosters: { normal?: Array<{ identifier: string; secondsLeft?: number }>; mythic?: string[] } = {}) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
         const serverNow = Math.floor(Date.now() / 1000);
         unsafeWindow.server_now_ts = serverNow;
 
@@ -152,10 +152,10 @@ export class MockHelper{
      * Example:
      *   MockHelper.mockAjaxSuccess({ success: true, league_rewards: [] });
      */
-    static mockAjaxSuccess(response: any) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
-        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {} as any;
-        unsafeWindow.shared!.general!.hh_ajax = ((_params: any, successCb: (data: any) => void) => {
+    static mockAjaxSuccess(response: unknown) {
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
+        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {};
+        unsafeWindow.shared!.general!.hh_ajax = ((_params: unknown, successCb: (data: unknown) => void) => {
             successCb(response);
         }) as (...args: unknown[]) => unknown;
     }
@@ -168,8 +168,8 @@ export class MockHelper{
      *   MockHelper.mockAjaxError(new Error('network down'));
      */
     static mockAjaxError(error: Error) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
-        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
+        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {};
         unsafeWindow.shared!.general!.hh_ajax = () => {
             throw error;
         };
@@ -214,7 +214,7 @@ export class MockHelper{
             drill: MockHelper.mockEnergiesDrill,
         };
         for (const [key, energy] of Object.entries(globals.energies || {})) {
-            const mocker = (energyMockers as any)[key];
+            const mocker = energyMockers[key as keyof typeof energyMockers];
             if (mocker && energy) {
                 mocker(energy.amount, energy.max);
             }

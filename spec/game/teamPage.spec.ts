@@ -1,6 +1,7 @@
 import {
     readEditTeamGirlIds, readFirstTeamGirlId, readSavedTeamIds, readSelectedGirls, saveTeam,
 } from "../../src/game/teamPage";
+import { pageGlobals } from "../testHelpers/PageGlobals";
 
 describe("readSelectedGirls -- the team selected on the team list", () => {
     /** The team list with team `index` selected, holding the girls `ids`. */
@@ -16,7 +17,7 @@ describe("readSelectedGirls -- the team selected on the team list", () => {
 
     afterEach(() => {
         document.body.innerHTML = "";
-        delete (unsafeWindow as any).teams_data;
+        delete pageGlobals.teams_data;
         localStorage.clear();
         sessionStorage.clear();
     });
@@ -58,7 +59,7 @@ describe('the edit-team page (unequip -> pick -> assign -> stuff)', () => {
     }
 
     function availableGirls(ids: number[]) {
-        (unsafeWindow as any).availableGirls = ids.map(id => ({
+        pageGlobals.availableGirls = ids.map(id => ({
             id_girl: id, name: 'Girl_' + id, rarity: 'mythic', nb_grades: 6,
             skill_tiers_info: { 5: { skill_points_used: 0 } },
         }));
@@ -66,21 +67,21 @@ describe('the edit-team page (unequip -> pick -> assign -> stuff)', () => {
 
     /** hh_ajax answering every request with `answer`; returns what was sent. */
     function mockAjax(answer: unknown) {
-        const sent: any[] = [];
-        if (!unsafeWindow.shared!.general) (unsafeWindow.shared as any).general = {};
-        (unsafeWindow.shared!.general as any).hh_ajax = (params: any, cb: (d: any) => void) => {
+        const sent: Record<string, unknown>[] = [];
+        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {};
+        unsafeWindow.shared!.general!.hh_ajax = ((params: Record<string, unknown>, cb: (d: unknown) => void) => {
             sent.push(params); cb(answer);
-        };
+        }) as (...args: unknown[]) => unknown;
         return sent;
     }
 
     afterEach(() => {
         document.body.innerHTML = '';
-        delete (unsafeWindow as any).availableGirls;
-        delete (unsafeWindow as any).battle_type;
-        delete (unsafeWindow as any).teamId;
-        delete (unsafeWindow as any).teamGirls;
-        if (unsafeWindow.shared?.general) delete (unsafeWindow.shared.general as any).hh_ajax;
+        delete pageGlobals.availableGirls;
+        delete pageGlobals.battle_type;
+        delete pageGlobals.teamId;
+        delete pageGlobals.teamGirls;
+        if (unsafeWindow.shared?.general) delete unsafeWindow.shared.general.hh_ajax;
         localStorage.clear();
         sessionStorage.clear();
     });
@@ -139,7 +140,7 @@ describe('the edit-team page (unequip -> pick -> assign -> stuff)', () => {
     });
 
     it('reads the ids of the saved team as numbers', () => {
-        (unsafeWindow as any).teamGirls = [{ id_girl: '11' }, { id_girl: 22 }];
+        pageGlobals.teamGirls = [{ id_girl: '11' }, { id_girl: 22 }];
         expect(readSavedTeamIds()).toEqual([11, 22]);
     });
 
@@ -157,8 +158,8 @@ describe('the edit-team page (unequip -> pick -> assign -> stuff)', () => {
     });
 
     it('sends the team slot and the battle type of the page', () => {
-        (unsafeWindow as any).teamId = '42';
-        (unsafeWindow as any).battle_type = 'seasons';
+        pageGlobals.teamId = '42';
+        pageGlobals.battle_type = 'seasons';
         const sent = mockAjax({ success: true });
         saveTeam([11, 22, 33, 44, 55, 66, 77], () => {});
         expect(sent[0].id_team).toBe(42);
