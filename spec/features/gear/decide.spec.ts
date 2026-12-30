@@ -159,6 +159,126 @@ describe('fallbackScore', () => {
     });
 });
 
+describe('fallbackScore as a number', () => {
+    // Class 16, off-class 50 + 31 = 81. The three layouts move the class carac
+    // to the position the hero class reads it from.
+    const layouts: [PlayerClass, { carac1: number; carac2: number; carac3: number }][] = [
+        [1, { carac1: 16, carac2: 50, carac3: 31 }],
+        [2, { carac1: 50, carac2: 16, carac3: 31 }],
+        [3, { carac1: 50, carac2: 31, carac3: 16 }],
+    ];
+
+    it.each(layouts)('is the geometric mean of the four axes for class %i', (playerClass, caracs) => {
+        // (16 * 81 * 1 * 1) ^ 1/4 = 2 * 3; an axis of 1 is not a hole.
+        expect(fallbackScore({ ...caracs, endurance: 1, chance: 1 }, playerClass)).toBeCloseTo(6);
+        // (16 * 81 * 16 * 81) ^ 1/4 = 2 * 3 * 2 * 3
+        expect(fallbackScore({ ...caracs, endurance: 16, chance: 81 }, playerClass)).toBeCloseTo(36);
+    });
+});
+
+describe('order inside one tier', () => {
+    const flat = (v: number) => ({ carac1: v, carac2: v, carac3: v, endurance: v, chance: v });
+
+    /** Two capped tier-1 mythics with made-up caracs: 4pp on defense, 6pp on
+     *  chance. */
+    const pair = (onDefenseCaracs: ReturnType<typeof flat>, onChanceCaracs: ReturnType<typeof flat>) => {
+        const onDefense = { ...mythic({ slot: 1, level: 20, classId: '3', themeId: 'sun' }), caracs: onDefenseCaracs };
+        const onChance = {
+            ...mythic({ slot: 1, level: 20, classId: '3', themeId: 'sun', themeTarget: 'chance' }),
+            caracs: onChanceCaracs,
+        };
+        return { onDefense, onChance };
+    };
+
+    const winner = (items: ArmorItem[]) => planCurrentBest(items, KNOW_HOW, 'sun').picks[0].chosen;
+
+    function expectWinner(items: ArmorItem[], expected: ArmorItem) {
+        expect(winner(items)).toBe(expected);
+        expect(winner([...items].reverse())).toBe(expected);
+    }
+
+    it('lets the resonance decide between two items that both score zero', () => {
+        const { onDefense, onChance } = pair(flat(0), flat(0));
+        expectWinner([onDefense, onChance], onChance);
+    });
+
+    it('treats stats less than a billionth apart as equal', () => {
+        // 1 in 10,000,000,000
+        const { onDefense, onChance } = pair(flat(1e10 + 1), flat(1e10));
+        expectWinner([onDefense, onChance], onChance);
+    });
+
+    it('ranks clearly different stats above the resonance', () => {
+        const { onDefense, onChance } = pair(flat(2e10), flat(1e10));
+        expectWinner([onDefense, onChance], onDefense);
+    });
+
+    it('compares today bonuses for Current Best and capped ones for Possible Best', () => {
+        // Level 10 on defense: 2pp today, 4pp capped.
+        // Level 6 on chance: 0.6 + 1.2 = 1.8pp today, 6pp capped.
+        const better = {
+            ...mythic({ slot: 1, level: 10, classId: '3', themeId: 'sun' }),
+            caracs: flat(100),
+        };
+        const later = {
+            ...mythic({ slot: 1, level: 6, classId: '3', themeId: 'sun', themeTarget: 'chance' }),
+            caracs: flat(100),
+        };
+        for (const items of [[better, later], [later, better]]) {
+            expect(planCurrentBest(items, KNOW_HOW, 'sun').picks[0].chosen).toBe(better);
+            expect(planPossibleBest(items, KNOW_HOW, 'sun').picks[0].chosen).toBe(later);
+        }
+    });
+});
+
+describe('what a plan reports', () => {
+    it('counts an item for an empty slot against zero', () => {
+        const target = mythic({ slot: 6, level: 10, classId: '3', themeId: 'sun' });
+        const pick = planPossibleBest([target], KNOW_HOW, 'sun').picks[5];
+
+        expect(pick.slot).toBe(6);
+        expect(pick.chosen).toBe(target);
+        // 9,000 + 3,000 + 4,000
+        expect(pick.caracDelta).toBe(16000);
+        expect(pick.resonanceDelta).toBeCloseTo(2);
+        expect(pick.projectedResonanceDelta).toBeCloseTo(4);
+    });
+
+    it('reports zeros for a slot without any candidate', () => {
+        const pick = planPossibleBest([], KNOW_HOW, 'sun').picks[0];
+        expect(pick).toEqual({
+            slot: 1, chosen: null, current: null, changed: false,
+            tier: 0, caracDelta: 0, resonanceDelta: 0,
+        });
+    });
+
+    it('passes over an item outside the six armor slots', () => {
+        const plan = planCurrentBest([legendary({ slot: 7 })], KNOW_HOW, 'sun');
+        expect(plan.picks.map(p => p.chosen)).toEqual([null, null, null, null, null, null]);
+    });
+
+    it('subtracts the capped resonance of the worn item', () => {
+        const worn = mythic({ slot: 1, level: 10, classId: '3', equipped: true });
+        const target = mythic({ slot: 1, level: 20, classId: '3', themeId: 'sun' });
+        const slot1 = planPossibleBest([worn, target], KNOW_HOW, 'sun').picks[0];
+        // 4pp against the 2pp the worn class axis reaches at level 20.
+        expect(slot1.projectedResonanceDelta).toBeCloseTo(2);
+    });
+
+    it('adds up the resonance of all changes and projects nothing for Current Best', () => {
+        const worn = mythic({ slot: 1, level: 20, classId: '3', equipped: true });
+        const first = mythic({ slot: 1, level: 20, classId: '3', themeId: 'sun' });
+        const second = mythic({ slot: 2, level: 20, classId: '3', themeId: 'sun', themeTarget: 'chance' });
+        const plan = planCurrentBest([worn, first, second], KNOW_HOW, 'sun');
+
+        expect(plan.changes).toHaveLength(2);
+        // (4 - 2) + (6 - 0)
+        expect(plan.totalResonanceDelta).toBeCloseTo(8);
+        expect(plan.totalProjectedResonanceDelta).toBeUndefined();
+        expect(plan.changes[0].projectedResonanceDelta).toBeUndefined();
+    });
+});
+
 describe('planCurrentBest', () => {
     // The finding the whole model rests on: 582 of 594 equipped slots in the
     // league are mythic, and the four players wearing legendaries sit at

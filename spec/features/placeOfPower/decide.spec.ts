@@ -57,6 +57,11 @@ describe("chooseGirls -- which of the options wins", () => {
         expect(list).toEqual([girl(1, 50), girl(2, 60)]);
     });
 
+    it("also tries the first girl on her own", () => {
+        // Any list with girl 2 spends 1 first, so the 100 no longer fits.
+        expect(chooseGirls(100, [girl(1, 100), girl(2, 1)])).toEqual([girl(1, 100)]);
+    });
+
     it("returns nothing when no girl fits the budget", () => {
         expect(chooseGirls(10, [girl(1, 50), girl(2, 60)])).toEqual([]);
     });
@@ -73,6 +78,11 @@ describe("scoreTeam", () => {
         // 0.5 * (1 + 0.28)
         expect(scoreTeam(100, [girl(1, 50)])).toBe(0.64);
     });
+
+    it("weighs the power by one over the root of the team size", () => {
+        // 0.5 * (1/2 + 0.28)
+        expect(scoreTeam(100, [girl(1, 10), girl(2, 15), girl(3, 10), girl(4, 15)])).toBeCloseTo(0.39, 10);
+    });
 });
 
 describe("parsePowerNeeded", () => {
@@ -80,6 +90,9 @@ describe("parsePowerNeeded", () => {
         ["0/1.5k", 1500],
         ["0/2m", 2000000],
         ["10/850", 850],
+        // 1.005 times the unit is a hair below the whole number in floating point.
+        ["0/1.005k", 1005],
+        ["0/1.005m", 1005000],
     ])("reads %s", (text, power) => {
         expect(parsePowerNeeded(text)).toBe(power);
     });
@@ -92,6 +105,12 @@ describe("isStayTooLong", () => {
         ["10h 0m", true],
         ["1d 2h", true],
         ["45m", false],
+        // Only the two characters before the unit count.
+        ["9h31m", true],
+        // A unit at position 0 counts as 9 h or 59 min.
+        ["h 31m", true],
+        ["h 0m", false],
+        ["m 9h", true],
     ])("%s -> %s", (text, tooLong) => {
         expect(isStayTooLong(text)).toBe(tooLong);
     });
