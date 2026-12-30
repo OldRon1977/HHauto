@@ -23,6 +23,7 @@
     "check:layers": "node scripts/check-layers.mjs",
     "check:map": "node scripts/check-map.mjs",
     "check:player-data": "node scripts/check-player-data.mjs",
+    "test:mutation": "node scripts/mutation.mjs",
     "gates": "node scripts/gates.mjs",
     "hooks:install": "git config core.hooksPath .githooks"
   },
