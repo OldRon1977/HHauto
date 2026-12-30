@@ -90,7 +90,7 @@ export const maxPointsPerFight = defineState({
     menu: { pattern: "[0-9]+" },
 });
 
-/** True from the first fight at the run threshold on. */
+/** True from the first fight at the run threshold on, until only the energy to keep is left. */
 export const isRunOngoing = defineState({
     key: "Temp_LeagueHumanLikeRun",
     kind: "session",

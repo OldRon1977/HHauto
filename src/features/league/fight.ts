@@ -105,7 +105,6 @@ function fight(opponents: LeagueOpponent[], score: number, maxStay: number): voi
     logHHAuto(opponents.length + ' valid targets!');
     autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
-    if (runThreshold.read() > 0) isRunOngoing.write(true);
 
     const opponent = opponents[0];
     const data = readPageOpponents()?.find(entry => String(entry.player.id_fighter) === String(opponent.opponent_id));
@@ -124,6 +123,10 @@ function fight(opponents: LeagueOpponent[], score: number, maxStay: number): voi
         logHHAuto(`Can't do ${available} fights in league as could go above stay`);
     }
     logHHAuto(`Going to fight ${count} times (Number fights available from opponent:${available})`);
+
+    // Ended here and not only at the next look: after the last point that comes
+    // when the next one is there, and the run would go on with it.
+    if (runThreshold.read() > 0) isRunOngoing.write(energy - count > threshold.read());
 
     // The timer is set before the fight: it survives the reload after several
     // fights and the status panel never reads "No timer". With energy left the
@@ -213,6 +216,8 @@ export function fightOrWait(context: AutoLoopContext): BlockResult {
         return checkTimer("nextLeaguesTime") && context.currentPage !== page("pagesIDLeagueBattle")
             ? "keepSlot" : false;
     }
+    // The player has spent the points. A missing booster only interrupts a run.
+    if (conditions.isRunOngoing && conditions.energy <= conditions.threshold) isRunOngoing.write(false);
     if (conditions.isTimerExpired && isFightDue({ ...conditions, isBoosterMissing: false })) {
         logHHAuto('Time for league but no booster equipped');
     }

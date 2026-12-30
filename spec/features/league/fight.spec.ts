@@ -239,15 +239,49 @@ describe("the league fight", () => {
             expect(readTemp("LeagueHumanLikeRun")).toBe("true");
         });
 
-        it.each([[3, "/league-battle.html"], [2, undefined]])("with a run going on and %s points", async (points, target) => {
-            setSetting("autoLeaguesThreshold", "2");
-            setSetting("autoLeaguesRunThreshold", "6");
-            setTemp("LeagueHumanLikeRun", "true");
-            setChallenges(points, 600);
-            await loadPage().run();
-            expect(readTarget()).toBe(target);
-            // Nobody ends a run.
-            expect(readTemp("LeagueHumanLikeRun")).toBe("true");
+        describe("with a run going on", () => {
+            /** One look at the league with so many points: where it leads. */
+            const look = async (points: number) => {
+                sessionStorage.removeItem("HHAuto_Temp_LastPageCalled");
+                setChallenges(points, 600);
+                const { run, clearTimer } = loadPage();
+                clearTimer("nextLeaguesTime");
+                await run();
+                return readTarget();
+            };
+
+            beforeEach(() => {
+                setSetting("autoLeaguesThreshold", "2");
+                setSetting("autoLeaguesRunThreshold", "6");
+                setTemp("LeagueHumanLikeRun", "true");
+            });
+
+            it("fights down to the threshold and then waits for the run threshold", async () => {
+                expect(await look(4)).toBe("/league-battle.html");
+                expect(await look(3)).toBe("/league-battle.html");
+                expect(await look(3)).toBeUndefined();
+                expect(await look(5)).toBeUndefined();
+                expect(await look(6)).toBe("/league-battle.html");
+                expect(await look(5)).toBe("/league-battle.html");
+            });
+
+            it("ends it with the last point when none is kept", async () => {
+                setSetting("autoLeaguesThreshold", "0");
+                expect(await look(1)).toBe("/league-battle.html");
+                expect(await look(1)).toBeUndefined();
+            });
+
+            it("ends it when the player has spent the points", async () => {
+                expect(await look(2)).toBeUndefined();
+                expect(await look(3)).toBeUndefined();
+            });
+
+            it("goes on after a pause for a missing booster", async () => {
+                setSetting("autoLeaguesBoostedOnly", "true");
+                expect(await look(4)).toBeUndefined();
+                MockHelper.mockBoosterInventory({ normal: [{ identifier: "B1" }] });
+                expect(await look(4)).toBe("/league-battle.html");
+            });
         });
 
         it("spends what would overflow during the rest whatever threshold and booster say", async () => {

@@ -36,7 +36,9 @@ The selectors and the fight request are in `game/leaguePage.ts`.
 - The timer is set before the fight: a few seconds with energy left, else the
   next point.
 - The block keeps its slot while no timer is set, except on the battle page.
-- A run begins at the run threshold; nothing ends it.
+- A run begins at the run threshold and ends when only the energy to keep is
+  left. The next one waits for the run threshold again. A missing booster
+  interrupts a run without ending it.
 
 ## Opponent list
 
