@@ -1,7 +1,5 @@
 import { ConfigHelper } from '../../../src/game/ConfigHelper';
-import * as sleepModule from '../../../src/core/sleep';
-import { logHHAuto } from '../../../src/core/log/log';
-import { gotoPage } from '../../../src/game/PageNavigationService';
+import { _resetPageNavigationServiceForTests } from '../../../src/game/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft, getTimer, setTimer } from '../../../src/core/timers/timers';
 import * as AjaxTracker from '../../../src/game/ajaxTracker';
@@ -12,20 +10,12 @@ import { isPassOwned, readSecondsToRankReset } from '../../../src/features/seaso
 import { countRewards } from '../../../src/features/seasonal/ui';
 import { hasUnclaimedRewards, isTwoRowTrack } from '../../../src/game/seasonalPage';
 
-// PageNavigationService is mocked so the navigation branch does not touch
-// window.location (see Shop.spec.ts for the same pattern).
-jest.mock("../../../src/game/PageNavigationService", () => ({
-    gotoPage: jest.fn().mockReturnValue(true),
-    safeReload: jest.fn(),
-    safeNavigateHref: jest.fn(),
-    addNutakuSession: jest.fn((x: unknown) => x),
-}));
+/** The path gotoPage set off to, undefined without a navigation. */
+const navigationTarget = (): string | undefined =>
+    JSON.parse(sessionStorage.getItem("HHAuto_Temp_LastPageCalled") ?? "null")?.page;
+const logLines = () => jest.mocked(console.log).mock.calls.map(c => String(c[0]));
+const readLog = () => logLines().join("\n");
 
-jest.mock("../../../src/core/log/log", () => ({
-    logHHAuto: jest.fn(),
-}));
-
-const gotoPageMock = gotoPage as jest.Mock;
 const { collect, rankRewards, freeCard } = seasonal.blocks;
 const getText = (labelId: string) => labelId;
 const COLLECT = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollect";
@@ -69,17 +59,28 @@ function renderTrack(tiers: Tier[], passOwned: boolean) {
 }
 
 describe("Seasonal event", function () {
+    beforeEach(() => {
+        jest.spyOn(console, "log").mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, "error").mockImplementation(() => {});
+        _resetPageNavigationServiceForTests();
+        localStorage.clear();
+        sessionStorage.clear();
+    });
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     describe("collect without a running event", function () {
         beforeEach(() => {
             MockHelper.mockDomain("www.hentaiheroes.com");
-            gotoPageMock.mockClear();
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="${ConfigHelper.getHHScriptVars("pagesIDHome")}"></div>`;
             noEvent();
         });
 
         it("stays on the page and looks again within about an hour, not a week", function () {
             expect(collect.execute()).toBe(false);
-            expect(gotoPageMock).not.toHaveBeenCalled();
+            expect(navigationTarget()).toBeUndefined();
             for (const timer of ['nextSeasonalEventCollectTime', 'nextSeasonalEventCollectAllTime']) {
                 expect(getSecondsLeft(timer)).toBeGreaterThanOrEqual(3500);
                 expect(getSecondsLeft(timer)).toBeLessThanOrEqual(4200);
@@ -97,16 +98,15 @@ describe("Seasonal event", function () {
 
         beforeEach(() => {
             MockHelper.mockDomain("www.hentaiheroes.com");
-            gotoPageMock.mockClear();
-            (logHHAuto as jest.Mock).mockClear();
-            jest.spyOn(sleepModule, "sleep").mockResolvedValue(undefined);
+            jest.useFakeTimers();
             unsafeWindow.mega_event_data = undefined;
             noEvent();
         });
 
         afterEach(() => {
+            jest.clearAllTimers();
+            jest.useRealTimers();
             document.body.innerHTML = "";
-            jest.restoreAllMocks();
         });
 
         it("navigates to the SeasonalEvent page without reading mega_event_data, and without logging a spurious 'not found'", async () => {
@@ -120,8 +120,8 @@ describe("Seasonal event", function () {
             const result = await freeCard.execute();
 
             expect(result).toBe(true);
-            expect(gotoPageMock).toHaveBeenCalledWith(SEASONAL_PAGE);
-            expect(logHHAuto).not.toHaveBeenCalledWith(expect.stringContaining("HH var not found"));
+            expect(navigationTarget()).toBe("/seasonal.html");
+            expect(readLog()).not.toContain("HH var not found");
         });
 
         it("skips collection and reschedules when cards are already collected on the SeasonalEvent page", async () => {
@@ -131,11 +131,9 @@ describe("Seasonal event", function () {
             const result = await freeCard.execute();
 
             expect(result).toBe(false);
-            expect(gotoPageMock).not.toHaveBeenCalled();
-            expect(logHHAuto).toHaveBeenCalledWith(
-                expect.stringContaining("Free cards already collected")
-            );
-            expect(logHHAuto).not.toHaveBeenCalledWith(expect.stringContaining("HH var not found"));
+            expect(navigationTarget()).toBeUndefined();
+            expect(readLog()).toContain("Free cards already collected");
+            expect(readLog()).not.toContain("HH var not found");
         });
 
         it("does not use the 'already collected' shortcut when off the SeasonalEvent page, even if cards were previously seen as collected", async () => {
@@ -150,8 +148,8 @@ describe("Seasonal event", function () {
             const result = await freeCard.execute();
 
             expect(result).toBe(true);
-            expect(gotoPageMock).toHaveBeenCalledWith(SEASONAL_PAGE);
-            expect(logHHAuto).not.toHaveBeenCalledWith(expect.stringContaining("Free cards already collected"));
+            expect(navigationTarget()).toBe("/seasonal.html");
+            expect(readLog()).not.toContain("Free cards already collected");
         });
 
         it("reports no active event and reschedules when off page and no event is active", async () => {
@@ -160,18 +158,18 @@ describe("Seasonal event", function () {
             const result = await freeCard.execute();
 
             expect(result).toBe(false);
-            expect(gotoPageMock).not.toHaveBeenCalled();
-            expect(logHHAuto).toHaveBeenCalledWith("No SeasonalEvent active.");
+            expect(navigationTarget()).toBeUndefined();
+            expect(logLines()).toContainEqual(expect.stringMatching(/:No SeasonalEvent active\.$/));
         });
     });
 
     describe("the two-row track of an event with a pass (#1931)", function () {
-        const added = () => (logHHAuto as jest.Mock).mock.calls.map(c => String(c[0])).filter(s => s.startsWith("Adding for collection tier"));
+        const added = () => logLines().filter(l => l.includes(":Adding for collection tier"))
+            .map(l => l.slice(l.indexOf("Adding for collection tier")));
 
         beforeEach(() => {
             MockHelper.mockDomain("www.hentaiheroes.com");
             jest.useFakeTimers();
-            (logHHAuto as jest.Mock).mockClear();
             clearTimer('nextSeasonalEventCollectTime');
             localStorage.setItem(COLLECT, "true");
             localStorage.setItem(COLLECT_LIST, JSON.stringify(["gems"]));
@@ -418,10 +416,11 @@ describe("Seasonal event", function () {
             expect($('#home_tab_container .bottom-container #SeasonalCollectAll').length).toBe(1);
 
             document.querySelector('.mega-progress-bar-tiers')!.innerHTML = '';
-            (logHHAuto as jest.Mock).mockClear();
+            jest.mocked(console.log).mockClear();
             $('#SeasonalCollectAll').trigger('click');
 
-            expect(logHHAuto).toHaveBeenCalledWith("Going to collect all SeasonalEvent rewards after collect all button usage.");
+            expect(logLines()).toContainEqual(expect.stringMatching(
+                /:Going to collect all SeasonalEvent rewards after collect all button usage\.$/));
             expect($('#SeasonalCollectAll').length).toBe(0);
             expect($('.tooltipHH').length).toBe(0);
         });

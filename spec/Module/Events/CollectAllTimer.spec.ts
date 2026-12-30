@@ -8,15 +8,7 @@ import { Timers, setTimer } from "../../../src/core/timers/timers";
 import "../../../src/app/stateSetup";
 import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
-import * as PageHelper from "../../../src/game/PageHelper";
-import * as Log from "../../../src/core/log/log";
-
-jest.mock("../../../src/game/PageNavigationService", () => ({
-    gotoPage: jest.fn().mockReturnValue(true),
-    safeReload: jest.fn(),
-    safeNavigateHref: jest.fn(),
-    addNutakuSession: jest.fn((x: unknown) => x),
-}));
+import { _resetPageNavigationServiceForTests } from "../../../src/game/PageNavigationService";
 
 /**
  * The collect timer and the collect-all timer of an event are both armed for
@@ -110,20 +102,20 @@ const MODULES: ModuleUnderTest[] = [
 const HOURS_BEFORE_END = 12;
 
 describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
-    let logged: string[];
+    const readLog = () => jest.mocked(console.log).mock.calls.join("\n");
+    const showPageWith = (body: string) =>
+        MockHelper.mockPage(ConfigHelper.getHHScriptVars(mod.page), body);
 
     beforeEach(() => {
         jest.useFakeTimers();
         MockHelper.mockDomain('www.hentaiheroes.com', '/event.html');
-        jest.spyOn(PageHelper, 'getPage')
-            .mockReturnValue(ConfigHelper.getHHScriptVars(mod.page));
         const realVars = ConfigHelper.getHHScriptVars.bind(ConfigHelper);
         jest.spyOn(ConfigHelper, 'getHHScriptVars').mockImplementation((id: string, logNotFound?: boolean) =>
             id === 'selectorClaimAllRewards' ? '#claim-all' : realVars(id, logNotFound));
-        logged = [];
-        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
-            logged.push(String(args[0]));
-        });
+        jest.spyOn(console, 'log').mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        _resetPageNavigationServiceForTests();
         localStorage.clear();
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
@@ -132,7 +124,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
         localStorage.setItem(STATE_KEY_PREFIX + mod.collectAllSetting, 'true');
         // A claim-all button and no tiers. Seasonal has no claim-all button
         // and logs its sweep before looking for tiers.
-        document.body.innerHTML = '<button id="claim-all"></button>';
+        showPageWith('<button id="claim-all"></button>');
     });
 
     afterEach(() => {
@@ -151,7 +143,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).toContain(mod.sweepLog);
+        expect(readLog()).toContain(":" + mod.sweepLog);
     });
 
     it("does not run outside the final window", () => {
@@ -159,7 +151,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).not.toContain(mod.sweepLog);
+        expect(readLog()).not.toContain(mod.sweepLog);
     });
 
     it("does not run on an unknown end while the collect-all timer is pending", () => {
@@ -167,13 +159,13 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).not.toContain(mod.sweepLog);
+        expect(readLog()).not.toContain(mod.sweepLog);
     });
 
     describe("re-arming the collect-all timer", () => {
         beforeEach(() => {
             // Nothing to claim: the collect round ends in its "nothing" branch.
-            document.body.innerHTML = '';
+            showPageWith('');
         });
 
         const dueIn = () => Number(Timers[mod.collectAllTimer]) - Date.now();
@@ -184,7 +176,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
             mod.run();
 
-            expect(logged).toContain(mod.nothingLog);
+            expect(readLog()).toContain(":" + mod.nothingLog);
             expect(dueIn()).toBeGreaterThanOrEqual(2 * 3600 * 1000);
             expect(dueIn()).toBeLessThanOrEqual((2 * 3600 + 180) * 1000);
         });
@@ -216,7 +208,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
             mod.run();
 
-            expect(logged).toContain(mod.nothingLog);
+            expect(readLog()).toContain(":" + mod.nothingLog);
             expect(dueIn()).toBeGreaterThanOrEqual(6 * 3600 * 1000);
         });
     });

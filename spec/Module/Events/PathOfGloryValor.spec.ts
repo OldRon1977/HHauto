@@ -5,16 +5,8 @@ import { Timers, setTimer } from "../../../src/core/timers/timers";
 import "../../../src/app/stateSetup";
 import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
-import * as PageHelper from "../../../src/game/PageHelper";
-import * as Log from "../../../src/core/log/log";
+import { _resetPageNavigationServiceForTests } from "../../../src/game/PageNavigationService";
 import * as AjaxTracker from "../../../src/game/ajaxTracker";
-
-jest.mock("../../../src/game/PageNavigationService", () => ({
-    gotoPage: jest.fn().mockReturnValue(true),
-    safeReload: jest.fn(),
-    safeNavigateHref: jest.fn(),
-    addNutakuSession: jest.fn((x: unknown) => x),
-}));
 
 /**
  * Path of Glory and Path of Valor are the same feature twice: 148 and 150
@@ -84,28 +76,29 @@ const PATHS: PathUnderTest[] = [
 const HOURS_BEFORE_END = 12;
 
 describe.each(PATHS)("$label -- collecting", (path) => {
-    let logged: string[];
+    const readLog = () => jest.mocked(console.log).mock.calls.join("\n");
+    const showPageWith = (body: string) =>
+        MockHelper.mockPage(ConfigHelper.getHHScriptVars(path.page), body);
 
     const tier = (nb: number, state: string, type: string) =>
         `<div class="potions-paths-tier ${state}"><div class="free-slot"><div class="slot slot_${type}"></div></div>`
         + `<button rel="claim" tier="${nb}"></button></div>`;
 
     const showTiers = (tiers: string) => {
-        document.body.innerHTML = `<div id="${path.container}">`
+        showPageWith(`<div id="${path.container}">`
             + '<div class="potions-paths-first-row"><div class="potions-paths-timer"><span rel="expires">2h 30m</span></div></div>'
             + '<div class="potions-paths-second-row"><div class="potions-paths-central-section">'
             + tiers
-            + '</div></div></div>';
+            + '</div></div></div>');
     };
 
     beforeEach(() => {
+        jest.useFakeTimers();
         MockHelper.mockDomain('www.hentaiheroes.com', '/event.html');
-        jest.spyOn(PageHelper, 'getPage')
-            .mockReturnValue(ConfigHelper.getHHScriptVars(path.page));
-        logged = [];
-        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
-            logged.push(String(args[0]));
-        });
+        jest.spyOn(console, 'log').mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        _resetPageNavigationServiceForTests();
         localStorage.clear();
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
@@ -113,10 +106,12 @@ describe.each(PATHS)("$label -- collecting", (path) => {
         localStorage.setItem(STATE_KEY_PREFIX + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
         // No timer element on the page, so getRemainingTime() leaves whatever
         // each test set -- that is how the three cases below are controlled.
-        document.body.innerHTML = '';
+        showPageWith('');
     });
 
     afterEach(() => {
+        jest.clearAllTimers();
+        jest.useRealTimers();
         jest.restoreAllMocks();
         localStorage.clear();
         sessionStorage.clear();
@@ -257,7 +252,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
 
             path.run();
 
-            expect(logged).not.toContain(path.routineLog);
+            expect(readLog()).not.toContain(path.routineLog);
         });
 
         it("runs on the 'collect' switch", () => {
@@ -267,7 +262,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
 
             path.run();
 
-            expect(logged).toContain(path.routineLog);
+            expect(readLog()).toContain(":" + path.routineLog);
         });
 
         it("stays out of the way with both switches off", () => {
@@ -277,7 +272,7 @@ describe.each(PATHS)("$label -- collecting", (path) => {
 
             path.run();
 
-            expect(logged).not.toContain(path.routineLog);
+            expect(readLog()).not.toContain(path.routineLog);
             expect(Timers[path.collectAllTimer]).toBeUndefined();
         });
     });

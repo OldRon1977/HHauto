@@ -1,9 +1,8 @@
 import * as AjaxTracker from "../../src/game/ajaxTracker";
 import { claimInTurn, pickTier } from "../../src/mechanics/rewardTrack";
 
-jest.mock("../../src/core/log/log", () => ({
-    logHHAuto: jest.fn(),
-}));
+beforeEach(() => { jest.spyOn(console, "log").mockImplementation(() => {}); });
+afterEach(() => { jest.restoreAllMocks(); });
 
 /**
  * #1931: the Seasonal event and Penta Drill looked for the reward popup at a

@@ -1,4 +1,3 @@
-import { setStoredValue } from "../../src/core/storage/storage";
 import type { NavTarget } from "../../src/game/PageNavigationService";
 import {
     addNutakuSession,
@@ -7,45 +6,16 @@ import {
     safeNavigateHref,
     _resetPageNavigationServiceForTests,
 } from "../../src/game/PageNavigationService";
+import { MockHelper } from "../testHelpers/MockHelpers";
+import "../../src/app/stateSetup";
 
-jest.mock("../../src/game/PageHelper", () => ({
-    getPage: jest.fn(() => "/test"),
-}));
+const ORIGIN = "https://www.hentaiheroes.com";
+const LAST_PAGE_KEY = "HHAuto_Temp_LastPageCalled";
+const NAV_KEY = "HHAuto_Temp_lastNavTarget";
 
-jest.mock("../../src/core/storage/storage", () => ({
-    setStoredValue: jest.fn(),
-    getStoredValue: jest.fn(() => null),
-    configureStorage: jest.fn(),
-}));
-
-jest.mock("../../src/core/timers/timers", () => ({
-    setTimer: jest.fn(),
-    getTimer: jest.fn(() => 0),
-}));
-
-jest.mock("../../src/game/ajaxTracker", () => ({
-    waitForAjaxIdle: jest.fn(() => Promise.resolve(true)),
-    AJAX_IDLE_TIMEOUT_MS: 5000,
-    AJAX_IDLE_SETTLE_MS: 100,
-}));
-
-const PAGE_VAR_LOOKUP: Record<string, string | undefined> = {
-    pagesIDHome: "home",
-    pagesURLHome: "/home.html",
-    pagesIDEvent: "event",
-    pagesURLEvent: "/event.html",
-};
-
-jest.mock("../../src/game/ConfigHelper", () => ({
-    ConfigHelper: {
-        getHHScriptVars: jest.fn((id: string) => {
-            if (id in PAGE_VAR_LOOKUP) {
-                return PAGE_VAR_LOOKUP[id];
-            }
-            return `MOCK_${id}`;
-        }),
-    },
-}));
+/** The path gotoPage set off to, undefined without a navigation. */
+const navigationTarget = (): string | undefined =>
+    JSON.parse(sessionStorage.getItem(LAST_PAGE_KEY) ?? "null")?.page;
 
 describe("PageNavigationService", function () {
 
@@ -60,11 +30,22 @@ describe("PageNavigationService", function () {
 
     beforeEach(() => {
         _resetPageNavigationServiceForTests();
+        localStorage.clear();
+        sessionStorage.clear();
+        jest.spyOn(console, "log").mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, "error").mockImplementation(() => {});
+        jsdom.reconfigure({ url: ORIGIN + "/home.html" });
+        MockHelper.mockPage("home");
     });
 
     afterEach(() => {
         unsafeWindow.hh_nutaku = undefined;
         jsdom.reconfigure({ url: originalHref });
+        jest.restoreAllMocks();
+        document.body.innerHTML = "";
+        localStorage.clear();
+        sessionStorage.clear();
     });
 
     function mockLocation(props: Partial<Pick<Location, "origin" | "pathname" | "search">>): void {
@@ -147,7 +128,6 @@ describe("PageNavigationService", function () {
     describe("navigation mutex (I6 / I11)", function () {
 
         beforeEach(() => {
-            mockLocation({ origin: "https://example.com", search: "" });
             jest.useFakeTimers();
         });
 
@@ -187,7 +167,6 @@ describe("PageNavigationService", function () {
     describe("regex passthrough (I9)", function () {
 
         beforeEach(() => {
-            mockLocation({ origin: "https://example.com", search: "" });
             jest.useFakeTimers();
         });
 
@@ -196,37 +175,36 @@ describe("PageNavigationService", function () {
         });
 
         it("accepts champion battle paths", function () {
-            const result = gotoPage("/champions/3");
-            expect(result).not.toBe(false);
+            expect(gotoPage("/champions/3")).toBe(true);
+            expect(navigationTarget()).toBe("/champions/3");
         });
 
         it("accepts character detail paths", function () {
-            const result = gotoPage("/characters/12345");
-            expect(result).not.toBe(false);
+            expect(gotoPage("/characters/12345")).toBe(true);
+            expect(navigationTarget()).toBe("/characters/12345");
         });
 
         it("accepts girl detail paths", function () {
-            const result = gotoPage("/girl/42");
-            expect(result).not.toBe(false);
+            expect(gotoPage("/girl/42")).toBe(true);
+            expect(navigationTarget()).toBe("/girl/42");
         });
 
         it("accepts quest paths with query parameters", function () {
-            const result = gotoPage("/quest/100?foo=bar");
-            expect(result).not.toBe(false);
+            expect(gotoPage("/quest/100?foo=bar")).toBe(true);
+            expect(navigationTarget()).toBe("/quest/100?foo=bar");
         });
 
         it("accepts the side-quests page (issue #1751)", function () {
             // features/quest navigates here; without the
             // passthrough gotoPage rejected it and side quests never ran.
-            const result = gotoPage("/side-quests.html");
-            expect(result).not.toBe(false);
+            expect(gotoPage("/side-quests.html")).toBe(true);
+            expect(navigationTarget()).toBe("/side-quests.html");
         });
     });
 
     describe("default branch and return value (I1 / I2 / N7)", function () {
 
         beforeEach(() => {
-            mockLocation({ origin: "https://example.com", search: "" });
             jest.useFakeTimers();
         });
 
@@ -234,11 +212,13 @@ describe("PageNavigationService", function () {
             jest.useRealTimers();
         });
 
-        it("returns false for unknown page-id without scheduling a reload", function () {
+        it("returns false for unknown page-id without scheduling a reload", async function () {
             const result = gotoPage("totally-unknown-page");
             expect(result).toBe(false);
             // No reload was scheduled: advancing all timers must not trigger a navigation.
-            jest.runAllTimers();
+            await jest.advanceTimersByTimeAsync(10_000);
+            expect(sessionStorage.getItem(LAST_PAGE_KEY)).toBeNull();
+            expect(sessionStorage.getItem(NAV_KEY)).toBeNull();
         });
 
         it("returns true when the resolver maps the page-id to a URL", function () {
@@ -265,9 +245,7 @@ describe("PageNavigationService", function () {
     describe("records where a navigation went", function () {
 
         beforeEach(() => {
-            mockLocation({ origin: "https://example.com", search: "", pathname: "/home.html" });
             jest.useFakeTimers();
-            (setStoredValue as jest.Mock).mockClear();
         });
 
         afterEach(() => {
@@ -275,10 +253,8 @@ describe("PageNavigationService", function () {
         });
 
         async function navTargetWritten(): Promise<NavTarget | undefined> {
-            jest.advanceTimersByTime(1000);
-            await Promise.resolve(); await Promise.resolve();
-            const call = (setStoredValue as jest.Mock).mock.calls.find(c => String(c[0]).endsWith("Temp_lastNavTarget"));
-            return call ? JSON.parse(call[1]) : undefined;
+            await jest.advanceTimersByTimeAsync(1000);
+            return JSON.parse(sessionStorage.getItem(NAV_KEY) ?? "null") ?? undefined;
         }
 
         it("an event tab: the event page id and the tab", async function () {

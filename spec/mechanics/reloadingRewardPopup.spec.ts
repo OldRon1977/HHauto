@@ -9,16 +9,14 @@
  * page reloaded.
  */
 import { setAutoLoopKick } from "../../src/core/scheduler/autoLoopKick";
-import { safeReload } from "../../src/game/PageNavigationService";
+import { _resetPageNavigationServiceForTests } from "../../src/game/PageNavigationService";
 import { closeReloadingRewardPopup } from "../../src/mechanics/rewardPopup";
-
-// jsdom cannot reload, and its location cannot be spied on.
-jest.mock("../../src/game/PageNavigationService", () => ({
-    safeReload: jest.fn(),
-}));
+import { MockHelper } from "../testHelpers/MockHelpers";
+import "../../src/app/stateSetup";
 
 const SWITCH_KEY = "HHAuto_Temp_autoLoop";
 const INTERVAL_KEY = "HHAuto_Temp_autoLoopTimeMili";
+const NAV_KEY = "HHAuto_Temp_lastNavTarget";
 
 describe("closeReloadingRewardPopup -- #1908", () => {
     // jsdom has no layout, so jQuery's :visible never matches there.
@@ -26,25 +24,40 @@ describe("closeReloadingRewardPopup -- #1908", () => {
     const visible = pseudos.visible;
     const loop = jest.fn();
     const closed = jest.fn();
+    let restoreLocation: () => void;
+
+    // jsdom cannot reload; the reload shows in the log and in the recorded target.
+    const reloads = () => jest.mocked(console.log).mock.calls
+        .filter(c => String(c[0]).endsWith(":safeReload: scheduled in 300ms")).length;
+    const navTarget = () => JSON.parse(sessionStorage.getItem(NAV_KEY) ?? "null");
 
     beforeAll(() => { pseudos.visible = () => true; });
     afterAll(() => { pseudos.visible = visible; });
 
     beforeEach(() => {
         jest.useFakeTimers();
+        jest.spyOn(Math, "random").mockReturnValue(0);
+        jest.spyOn(console, "log").mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, "error").mockImplementation(() => {});
+        restoreLocation = MockHelper.snapshotLocation();
+        MockHelper.mockDomain("www.hentaiheroes.com", "/home.html");
+        _resetPageNavigationServiceForTests();
         localStorage.clear();
         sessionStorage.clear();
         sessionStorage.setItem(SWITCH_KEY, "false");
         localStorage.setItem(INTERVAL_KEY, "1000");
         loop.mockClear();
         closed.mockClear();
-        (safeReload as jest.Mock).mockClear();
         setAutoLoopKick(loop);
     });
 
     afterEach(() => {
         setAutoLoopKick(() => {});
+        jest.clearAllTimers();
         jest.useRealTimers();
+        jest.restoreAllMocks();
+        restoreLocation();
         document.body.innerHTML = "";
         localStorage.clear();
         sessionStorage.clear();
@@ -82,12 +95,16 @@ describe("closeReloadingRewardPopup -- #1908", () => {
 
         const done = closeReloadingRewardPopup();
         await jest.advanceTimersByTimeAsync(9999);
-        expect(safeReload).not.toHaveBeenCalled();
+        expect(reloads()).toBe(0);
         await jest.advanceTimersByTimeAsync(1);
         await done;
 
-        expect(safeReload).toHaveBeenCalledTimes(1);
-        await jest.advanceTimersByTimeAsync(20_000);
+        expect(reloads()).toBe(1);
+        // 300 ms delay and 250 ms AJAX settle.
+        await jest.advanceTimersByTimeAsync(550);
+        expect(navTarget()).toMatchObject({ page: "/home.html" });
+        await jest.advanceTimersByTimeAsync(19_450);
+        expect(reloads()).toBe(1);
         expect(loop).not.toHaveBeenCalled();
     });
 
@@ -101,6 +118,7 @@ describe("closeReloadingRewardPopup -- #1908", () => {
 
         await jest.advanceTimersByTimeAsync(20_000);
         expect(loop).toHaveBeenCalledTimes(1);
-        expect(safeReload).not.toHaveBeenCalled();
+        expect(jest.mocked(console.log).mock.calls.join("\n")).not.toContain("safeReload");
+        expect(navTarget()).toBeNull();
     });
 });
