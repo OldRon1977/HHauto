@@ -13,7 +13,8 @@
 // Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
 //   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
 //   rewardPopup.ts, features/placeOfPower/collect.ts
-import { kickAutoLoop } from "./autoLoopKick";
+//   resumeIdleAutoLoop: features/market/sale.ts
+import { isTickOpen, kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, readStoredIntervalMs } from "./autoLoopSwitch";
 
 /** Temp_autoLoop on, and a tick after the player's loop interval. */
@@ -22,4 +23,13 @@ export function resumeAutoLoop(): void {
     // Without a stored interval the kick comes at once instead of after the
     // default, and autoLoop() then restores the defaults.
     kickAutoLoop(readStoredIntervalMs());
+}
+
+/**
+ * The same for an action that may end before the tick that was open at its
+ * start: that tick finds the switch on and goes on by itself.
+ */
+export function resumeIdleAutoLoop(): void {
+    if (isTickOpen()) autoLoopEnabled.write(true);
+    else resumeAutoLoop();
 }

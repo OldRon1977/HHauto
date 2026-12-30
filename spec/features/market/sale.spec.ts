@@ -283,6 +283,48 @@ describe("The sale", () => {
     });
 });
 
+describe("The auto-loop after the sale", () => {
+    const INTERVAL_MS = 1000;
+    let ticks: number;
+    let startTick: () => void;
+
+    /** A loop that schedules its next tick at its end while the switch is on, as autoLoop() does. */
+    beforeEach(() => {
+        const { kickAutoLoop, setAutoLoopKick } =
+            require("../../../src/core/scheduler/autoLoopKick") as typeof import("../../../src/core/scheduler/autoLoopKick");
+        ticks = 0;
+        sessionStorage.setItem("HHAuto_Temp_autoLoopTimeMili", String(INTERVAL_MS));
+        setAutoLoopKick(() => {
+            ticks++;
+            if (autoLoop() === "true") kickAutoLoop(INTERVAL_MS);
+        });
+        startTick = () => kickAutoLoop(INTERVAL_MS);
+        showArmorTab([rare(1), rare(2), rare(3)]);
+        openDialog();
+    });
+
+    it("goes on when its last tick ended during the sale", async () => {
+        startTick();
+        sell("3");
+        await jest.advanceTimersByTimeAsync(10 * STEP_MS);
+        expect(soldIds).toEqual([1, 2, 3]);
+        const ticksBefore = ticks;
+        await jest.advanceTimersByTimeAsync(5 * INTERVAL_MS);
+        expect(ticks - ticksBefore).toBe(5);
+    });
+
+    it("does not run twice when a tick is still scheduled at the end", async () => {
+        startTick();
+        sell("3");
+        $("#menuSellCancel").trigger("click");
+        await jest.advanceTimersByTimeAsync(STEP_MS);
+        expect(autoLoop()).toBe("true");
+        expect(ticks).toBe(0);
+        await jest.advanceTimersByTimeAsync(5 * INTERVAL_MS);
+        expect(ticks).toBe(5);
+    });
+});
+
 describe("Legendary pieces", () => {
     it("are sold after all others", () => {
         showArmorTab([{ id: 1, rarity: "legendary" }, rare(2)]);

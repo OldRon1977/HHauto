@@ -76,8 +76,7 @@ Locks of the sell dialog:
 Sale:
 
 - One step every 0.3 to 0.7 s: select a piece, sell it, select the next. The
-  auto-loop rests meanwhile. The end of the sale only sets its switch, it does
-  not kick the loop.
+  auto-loop rests meanwhile and goes on after the sale, however it ends.
 - Locked and mythic pieces are never sold, legendary ones after all others.
 - Of the sets EQ-LE-04, 05, 06 and the one of the hero's class the best piece
   per slot type stays: 04 by endurance, 05 by chance, the other two by the stat

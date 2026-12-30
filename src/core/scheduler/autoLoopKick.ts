@@ -19,11 +19,29 @@
 //   features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
 //   wired in index.ts
 
-let kick: () => void = () => {};
+let kick: () => void | Promise<void> = () => {};
+/** The ticks that are scheduled or still at work. */
+let openTicks = 0;
 
 /** Wired once from the boot path with the real autoLoop. */
-export function setAutoLoopKick(fn: () => void) {
+export function setAutoLoopKick(fn: () => void | Promise<void>) {
     kick = fn;
+}
+
+/**
+ * Whether a tick is scheduled or at work. It reads `Temp_autoLoop` at its end
+ * and goes on by itself; a kick beside it would start a second chain.
+ */
+export function isTickOpen(): boolean {
+    return openTicks > 0;
+}
+
+async function runTick(): Promise<void> {
+    try {
+        await kick();
+    } finally {
+        openTicks--;
+    }
 }
 
 /**
@@ -33,5 +51,6 @@ export function setAutoLoopKick(fn: () => void) {
  * kick scheduled before the boot path wired one still runs the real loop.
  */
 export function kickAutoLoop(delayMs: number) {
-    setTimeout(() => kick(), delayMs);
+    openTicks++;
+    setTimeout(() => { void runTick(); }, delayMs);
 }

@@ -5,6 +5,7 @@ import type { GetText } from "../../core/feature/GetText";
 import { safeJsonParse } from "../../core/json";
 import { logHHAuto } from "../../core/log/log";
 import { afterRandomPause } from "../../core/randomPause";
+import { resumeIdleAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { findById } from "../../game/elementById";
 import { HeroHelper } from "../../game/HeroHelper";
@@ -20,11 +21,11 @@ interface Sale {
     playerClass: number | string | undefined;
 }
 
-// Only the switch is turned on again: autoLoop() schedules its next tick
-// itself, so it is not restarted from here.
+// A short sale may end before the tick that was scheduled at its start, a
+// longer one ends after the last tick: only then the loop needs a new one.
 function endSale(): void {
     findById("menuSellHide").css("display","block");
-    autoLoopEnabled.write(true);
+    resumeIdleAutoLoop();
 }
 
 function endSaleWithMessage(sale: Sale, messageId: string): void {
