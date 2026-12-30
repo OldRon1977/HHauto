@@ -51,8 +51,8 @@ Purchases:
   is therefore kept as text and not as a list value, which would drop the
   entries it cannot read.
 - Gifts and books: everything that costs money when the money covers it,
-  otherwise the last item of the shelf it covers. Buying all gifts keeps the
-  money reserve of the books, buying one gift that of the gifts.
+  otherwise the last item of the shelf it covers. Each shelf keeps its own
+  money reserve, for all items as for one.
 - The level at the last visit set to 0 asks for a new visit: without a stored
   offer, after an error, and when buying a whole shelf leaves it empty.
 

@@ -34,11 +34,10 @@ export const costsMoney = (entry: MarketItem): boolean => entry.item.currency ==
  * Everything on the shelf that costs money, when the money covers all of it.
  * Otherwise the last item it covers.
  */
-export function chooseShelfPurchase(shelf: MarketItem[], money: number,
-    reserve: { forAll: number; forOne: number }): ShelfPurchase {
+export function chooseShelfPurchase(shelf: MarketItem[], money: number, reserve: number): ShelfPurchase {
     const price = shelf.filter(costsMoney).reduce((sum, entry) => sum + Number(entry.price_buy), 0);
-    if (price > 0 && money >= reserve.forAll + price) return { kind: "all", price };
+    if (price > 0 && money >= reserve + price) return { kind: "all", price };
     const position = shelf.findLastIndex((entry) => costsMoney(entry)
-        && money >= reserve.forOne + Number(entry.price_buy));
+        && money >= reserve + Number(entry.price_buy));
     return position === -1 ? undefined : { kind: "one", position };
 }

@@ -27,9 +27,9 @@ function choose(shelf: MarketItem[], changes: {
     return chooseBooster(shelf, buyList, owned, kobans);
 }
 
-/** The purchase; unless a test says otherwise 50 stays back for all and 20 for one. */
-function purchase(shelf: MarketItem[], money: number, changes: Partial<{ forAll: number; forOne: number }> = {}) {
-    return chooseShelfPurchase(shelf, money, { forAll: 50, forOne: 20, ...changes });
+/** The purchase while 20 of the money stays back. */
+function purchase(shelf: MarketItem[], money: number) {
+    return chooseShelfPurchase(shelf, money, 20);
 }
 
 describe("limitOf", () => {
@@ -129,11 +129,11 @@ describe("costsMoney", () => {
 });
 
 describe("chooseShelfPurchase", () => {
-    it("takes everything when the money covers the sum and what stays back for all", () => {
+    it("takes everything when the money covers the sum and what stays back", () => {
         const shelf = [article(100), article(200)];
-        expect(purchase(shelf, 351)).toEqual({ kind: "all", price: 300 });
-        expect(purchase(shelf, 350)).toEqual({ kind: "all", price: 300 });
-        expect(purchase(shelf, 349)).toEqual({ kind: "one", position: 1 });
+        expect(purchase(shelf, 321)).toEqual({ kind: "all", price: 300 });
+        expect(purchase(shelf, 320)).toEqual({ kind: "all", price: 300 });
+        expect(purchase(shelf, 319)).toEqual({ kind: "one", position: 1 });
     });
 
     it("takes everything also when the sum is as small as 1", () => {
@@ -156,22 +156,17 @@ describe("chooseShelfPurchase", () => {
     });
 
     it("takes nothing when the money is one short of the cheapest item", () => {
-        expect(purchase([article(100)], 120)).toEqual({ kind: "one", position: 0 });
-        expect(purchase([article(100)], 119)).toBeUndefined();
+        const shelf = [article(100), article(900)];
+        expect(purchase(shelf, 120)).toEqual({ kind: "one", position: 0 });
+        expect(purchase(shelf, 119)).toBeUndefined();
     });
 
     it("reads a price written as text as a number for one item", () => {
         expect(purchase([article("100"), article(900)], 120)).toEqual({ kind: "one", position: 0 });
     });
 
-    it("keeps the two amounts that stay back apart", () => {
-        const shelf = [article(100)];
-        expect(purchase(shelf, 130, { forAll: 30, forOne: 500 })).toEqual({ kind: "all", price: 100 });
-        expect(purchase(shelf, 130, { forAll: 500, forOne: 30 })).toEqual({ kind: "one", position: 0 });
-    });
-
     it("never takes an item for kobans", () => {
-        expect(purchase([article(100), article(10, "hc")], 120)).toEqual({ kind: "one", position: 0 });
+        expect(purchase([article(100), article(900), article(10, "hc")], 120)).toEqual({ kind: "one", position: 0 });
     });
 
     it("takes nothing from an empty shelf or one without items for money, however much money there is", () => {

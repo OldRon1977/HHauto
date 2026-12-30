@@ -67,7 +67,8 @@ interface MoneyShelf {
     /** For the log. */
     name: string;
     items: MarketItem[];
-    reserve: { forAll: number; forOne: number };
+    /** The money that stays back. */
+    reserve: number;
 }
 
 /** The money spent on the whole shelf, or "one" after a single purchase. */
@@ -97,16 +98,14 @@ function buyOnce(hero: KKHero, offer: ShopOffer, affection: number, experience: 
     if (buyBooster(hero, offer)) return true;
 
     if (giftBuyingEnabled.read() && affection < limitOf(maxAffection.read())) {
-        // All gifts at once keep the reserve of the books, a single one its own.
-        const reserve = { forAll: bookMoneyReserve.read(), forOne: giftMoneyReserve.read() };
-        const spent = buyFromShelf(hero, offer, { type: "gift", name: "gifts", items: offer[2], reserve }, money);
+        const shelf: MoneyShelf = { type: "gift", name: "gifts", items: offer[2], reserve: giftMoneyReserve.read() };
+        const spent = buyFromShelf(hero, offer, shelf, money);
         if (spent === "one") return true;
         money -= spent;
     }
     if (bookBuyingEnabled.read() && experience < limitOf(maxExperience.read())) {
-        const reserve = { forAll: bookMoneyReserve.read(), forOne: bookMoneyReserve.read() };
-        const spent = buyFromShelf(hero, offer, { type: "potion", name: "books", items: offer[3], reserve }, money);
-        if (spent === "one") return true;
+        const shelf: MoneyShelf = { type: "potion", name: "books", items: offer[3], reserve: bookMoneyReserve.read() };
+        if (buyFromShelf(hero, offer, shelf, money) === "one") return true;
     }
     return false;
 }
