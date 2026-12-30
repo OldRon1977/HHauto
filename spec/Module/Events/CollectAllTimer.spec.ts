@@ -21,7 +21,7 @@ import { _resetPageNavigationServiceForTests } from "../../../src/game/PageNavig
  * moved to 6 h later.
  *
  * The claim-all selector carries `:visible`, which jsdom cannot evaluate, so
- * it is replaced by a plain id here and the sweep is read from its log line.
+ * jQuery's pseudo is replaced here and the sweep is read from its log line.
  */
 type ModuleUnderTest = {
     label: string;
@@ -106,12 +106,15 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
     const showPageWith = (body: string) =>
         MockHelper.mockPage(ConfigHelper.getHHScriptVars(mod.page), body);
 
+    // jsdom has no layout, so jQuery's :visible never matches there.
+    const pseudos = ($.expr as unknown as { pseudos: Record<string, unknown> }).pseudos;
+    const visible = pseudos.visible;
+    beforeAll(() => { pseudos.visible = () => true; });
+    afterAll(() => { pseudos.visible = visible; });
+
     beforeEach(() => {
         jest.useFakeTimers();
         MockHelper.mockDomain('www.hentaiheroes.com', '/event.html');
-        const realVars = ConfigHelper.getHHScriptVars.bind(ConfigHelper);
-        jest.spyOn(ConfigHelper, 'getHHScriptVars').mockImplementation((id: string, logNotFound?: boolean) =>
-            id === 'selectorClaimAllRewards' ? '#claim-all' : realVars(id, logNotFound));
         jest.spyOn(console, 'log').mockImplementation(() => {});
         // jsdom reports every navigation as not implemented.
         jest.spyOn(console, 'error').mockImplementation(() => {});

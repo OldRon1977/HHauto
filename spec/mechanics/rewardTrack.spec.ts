@@ -1,5 +1,5 @@
-import * as AjaxTracker from "../../src/game/ajaxTracker";
 import { claimInTurn, pickTier } from "../../src/mechanics/rewardTrack";
+import { fakeGameServer, GameServer } from "../testHelpers/GameServer";
 
 beforeEach(() => { jest.spyOn(console, "log").mockImplementation(() => {}); });
 afterEach(() => { jest.restoreAllMocks(); });
@@ -17,7 +17,10 @@ describe("claimInTurn", () => {
     const visible = pseudos.visible;
     beforeAll(() => { pseudos.visible = () => true; });
     afterAll(() => { pseudos.visible = visible; });
+    let server: GameServer;
+    beforeEach(() => { server = fakeGameServer(); });
     afterEach(() => {
+        server.restore();
         document.body.innerHTML = '';
         jest.restoreAllMocks();
         jest.useRealTimers();
@@ -34,7 +37,7 @@ describe("claimInTurn", () => {
                 if (pending || document.getElementById('rewards_popup')) { log.push(`ignored ${i + 1}`); return; }
                 pending = true;
                 log.push(`claim ${i + 1}`);
-                setTimeout(() => {
+                server.request(answerMs, () => {
                     pending = false;
                     setTimeout(() => {
                         const popup = document.createElement('div');
@@ -46,13 +49,9 @@ describe("claimInTurn", () => {
                         });
                         document.body.appendChild(popup);
                     }, 40);
-                }, answerMs);
+                });
             });
             return b;
-        });
-        jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockImplementation(async () => {
-            while (pending) await new Promise(r => setTimeout(r, 50));
-            return true;
         });
         return { buttons, log };
     }
@@ -79,7 +78,6 @@ describe("claimInTurn", () => {
         });
         const clicks: string[] = [];
         buttons.forEach(b => b.addEventListener('click', () => clicks.push(b.getAttribute('tier')!)));
-        jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockResolvedValue(true);
         const done = jest.fn();
 
         claimInTurn(buttons, done);

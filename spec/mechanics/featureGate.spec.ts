@@ -1,9 +1,6 @@
 import { FeatureName, forgetReportedState, isFeatureUnlocked, requirementFor } from "../../src/mechanics/featureGate";
-import * as haremSize from "../../src/mechanics/haremSize";
-import { HeroHelper } from "../../src/game/HeroHelper";
 import { ConfigHelper } from "../../src/game/ConfigHelper";
-import * as gameVars from "../../src/game/gameVars";
-import * as Log from "../../src/core/log/log";
+import type { KKHero } from "../../src/game/types/KKHero";
 import { storeHaremSize } from "../testHelpers/HaremSize";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
@@ -73,6 +70,16 @@ describe("FeatureGate -- the table", () => {
     });
 });
 
+/** The hero the page serves: its level and the world its adventure is in. */
+function showHero(level: number, world: number): void {
+    if (!unsafeWindow.shared) unsafeWindow.shared = {};
+    unsafeWindow.shared!.Hero = { infos: { level, questing: { id_world: world } } } as unknown as KKHero;
+}
+
+function removeHero(): void {
+    delete unsafeWindow.shared?.Hero;
+}
+
 describe("FeatureGate -- what it reads", () => {
     beforeEach(() => {
         MockHelper.mockDomain('www.hentaiheroes.com', '/home.html');
@@ -81,6 +88,9 @@ describe("FeatureGate -- what it reads", () => {
 
     afterEach(() => {
         jest.restoreAllMocks();
+        removeHero();
+        delete (unsafeWindow as unknown as { girls_data_list?: unknown }).girls_data_list;
+        document.body.innerHTML = '';
         localStorage.clear();
         forgetReportedState();
     });
@@ -88,95 +98,108 @@ describe("FeatureGate -- what it reads", () => {
     it("does not fetch the girl count for a gate that is only about level", () => {
         // readGirlCount goes through storage and, without a cache, the page
         // globals. A level gate has no use for it.
-        const girls = jest.spyOn(haremSize, 'readGirlCount');
-        jest.spyOn(HeroHelper, 'getLevel').mockReturnValue(50);
+        MockHelper.mockPage(ConfigHelper.getHHScriptVars('pagesIDWaifu'));
+        showHero(50, 4);
+        let reads = 0;
+        Object.defineProperty(unsafeWindow, 'girls_data_list', {
+            configurable: true,
+            get: () => { reads++; return {}; },
+        });
 
         expect(isFeatureUnlocked('league')).toBe(true);
-        expect(girls).not.toHaveBeenCalled();
+        expect(reads).toBe(0);
+
+        // The list is watched: a gate with a girl condition reads it.
+        isFeatureUnlocked('placeOfPower');
+        expect(reads).toBeGreaterThan(0);
     });
 
     it("does not fetch the hero level for a gate that is only about girls and world", () => {
-        const level = jest.spyOn(HeroHelper, 'getLevel').mockReturnValue(1);
+        let reads = 0;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
+        unsafeWindow.shared!.Hero = {
+            infos: { get level() { reads++; return 1; }, questing: { id_world: 4 } },
+        } as unknown as KKHero;
         storeHaremSize(13);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
 
         expect(isFeatureUnlocked('pathOfAttraction')).toBe(true);
-        expect(level).not.toHaveBeenCalled();
+        expect(reads).toBe(0);
+
+        // The level is watched: a level gate reads it.
+        isFeatureUnlocked('league');
+        expect(reads).toBeGreaterThan(0);
     });
 
     it("keeps Place of Power shut on an account with too few girls", () => {
         storeHaremSize(9);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
+        showHero(1, 4);
 
         expect(isFeatureUnlocked('placeOfPower')).toBe(false);
     });
 
     it("keeps Place of Power shut in world 2 with girls to spare", () => {
         storeHaremSize(50);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(2);
+        showHero(1, 2);
 
         expect(isFeatureUnlocked('placeOfPower')).toBe(false);
     });
 });
 
 describe("FeatureGate -- what it says about a locked feature", () => {
-    let logged: string[];
+    const logged = () => jest.mocked(console.log).mock.calls.map(c => String(c[0]));
 
     beforeEach(() => {
         MockHelper.mockDomain('www.hentaiheroes.com', '/home.html');
         forgetReportedState();
-        logged = [];
-        jest.spyOn(Log, 'logHHAuto').mockImplementation((...args: unknown[]) => {
-            logged.push(String(args[0]));
-        });
+        jest.spyOn(console, 'log').mockImplementation(() => {});
     });
 
     afterEach(() => {
         jest.restoreAllMocks();
+        removeHero();
         localStorage.clear();
         forgetReportedState();
     });
 
     it("names the count it saw, once, however often it is asked", () => {
         storeHaremSize(9);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
+        showHero(1, 4);
 
         isFeatureUnlocked('placeOfPower');
         isFeatureUnlocked('placeOfPower');
         isFeatureUnlocked('placeOfPower');
 
-        const notices = logged.filter(l => l.includes('Place of Power is locked'));
+        const notices = logged().filter(l => l.includes('Place of Power is locked'));
         expect(notices).toHaveLength(1);
         expect(notices[0]).toContain('needs 10 girls, the harem holds 9');
     });
 
     it("says it again once the answer has changed", () => {
         storeHaremSize(7);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
+        showHero(1, 4);
 
         isFeatureUnlocked('placeOfPower');
         storeHaremSize(8);
         isFeatureUnlocked('placeOfPower');
 
-        expect(logged.filter(l => l.includes('Place of Power is locked'))).toHaveLength(2);
+        expect(logged().filter(l => l.includes('Place of Power is locked'))).toHaveLength(2);
     });
 
     it("says nothing once the feature is open", () => {
         storeHaremSize(13);
-        jest.spyOn(gameVars, 'getHHVars').mockReturnValue(4);
+        showHero(1, 4);
 
         expect(isFeatureUnlocked('placeOfPower')).toBe(true);
-        expect(logged.filter(l => l.includes('is locked'))).toHaveLength(0);
+        expect(logged().filter(l => l.includes('is locked'))).toHaveLength(0);
     });
 
     it("stays quiet about a feature this game does not have", () => {
         // Not the account's doing, and constant on that variant -- a line
         // per tick about it would be pure noise.
-        jest.spyOn(ConfigHelper, 'getHHScriptVars').mockImplementation(
-            (key: string) => (key === 'isEnabledLeagues' ? false : 20));
-        jest.spyOn(HeroHelper, 'getLevel').mockReturnValue(500);
+        MockHelper.mockDomain('www.hornyheroes.com', '/home.html');
+        showHero(500, 4);
 
-        expect(isFeatureUnlocked('league')).toBe(false);
-        expect(logged.filter(l => l.includes('locked'))).toHaveLength(0);
+        expect(isFeatureUnlocked('pantheon')).toBe(false);
+        expect(logged().filter(l => l.includes('locked'))).toHaveLength(0);
     });
 });

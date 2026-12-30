@@ -6,7 +6,7 @@ import "../../../src/app/stateSetup";
 import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
 import { _resetPageNavigationServiceForTests } from "../../../src/game/PageNavigationService";
-import * as AjaxTracker from "../../../src/game/ajaxTracker";
+import { fakeGameServer, GameServer } from "../../testHelpers/GameServer";
 
 /**
  * Path of Glory and Path of Valor are the same feature twice: 148 and 150
@@ -120,6 +120,10 @@ describe.each(PATHS)("$label -- collecting", (path) => {
     });
 
     describe("the claim round under a slow server (#1915)", () => {
+        let server: GameServer;
+        beforeEach(() => { server = fakeGameServer(); });
+        afterEach(() => { server.restore(); });
+
         it("claims each tier only after the previous claim has been answered", async () => {
             // Measured with the server answering after 3 s: the game ignores a
             // claim click while the previous claim is unanswered, so one
@@ -139,12 +143,8 @@ describe.each(PATHS)("$label -- collecting", (path) => {
                         if (pending) { ignored++; return; }
                         pending = true;
                         accepted++;
-                        setTimeout(() => { pending = false; }, 3000);
+                        server.request(3000, () => { pending = false; });
                     });
-                });
-                jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockImplementation(async () => {
-                    while (pending) await new Promise(r => setTimeout(r, 50));
-                    return true;
                 });
 
                 path.run();
@@ -186,7 +186,6 @@ describe.each(PATHS)("$label -- collecting", (path) => {
                 document.querySelectorAll('button[rel="claim"]').forEach((button) => {
                     button.addEventListener('click', () => clicked.push(button.getAttribute('tier')!));
                 });
-                jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockResolvedValue(true);
 
                 path.run();
                 await jest.advanceTimersByTimeAsync(15_000);

@@ -2,7 +2,7 @@ import { ConfigHelper } from '../../../src/game/ConfigHelper';
 import { _resetPageNavigationServiceForTests } from '../../../src/game/PageNavigationService';
 import { MockHelper } from '../../testHelpers/MockHelpers';
 import { clearTimer, getSecondsLeft, getTimer, setTimer } from '../../../src/core/timers/timers';
-import * as AjaxTracker from '../../../src/game/ajaxTracker';
+import { fakeGameServer, GameServer } from '../../testHelpers/GameServer';
 import '../../../src/app/stateSetup';
 import { STATE_KEY_PREFIX } from '../../../src/core/state/stateRegistry';
 import { seasonal } from '../../../src/features/seasonal/feature';
@@ -243,11 +243,14 @@ describe("Seasonal event", function () {
     });
 
     describe("rank rewards under a slow server (#1915)", function () {
+        let server: GameServer;
         beforeEach(() => {
             MockHelper.mockDomain("www.hentaiheroes.com");
             jest.useFakeTimers();
+            server = fakeGameServer();
         });
         afterEach(() => {
+            server.restore();
             jest.useRealTimers();
             jest.restoreAllMocks();
             document.body.innerHTML = '';
@@ -262,17 +265,10 @@ describe("Seasonal event", function () {
             document.body.innerHTML = `<!DOCTYPE html><div id="hh_hentai" page="${ConfigHelper.getHHScriptVars("pagesIDSeasonalEvent")}">
                 <div class="mega-tier-container double-tier"></div>
                 <div id="mega-event-tabs"><div id="top_ranking_tab"></div></div><div id="top_ranking_tab_container"></div></div>`;
-            let answered = true;
             $('#top_ranking_tab').on('click', () => {
-                answered = false;
-                setTimeout(() => {
+                server.request(3000, () => {
                     $('#top_ranking_tab_container').append('<div class="ranking-timer-reset"><div class="ranking-timer"><span rel="expires">2d 23h</span></div></div>');
-                    answered = true;
-                }, 3000);
-            });
-            jest.spyOn(AjaxTracker, 'waitForGameAnswer').mockImplementation(async () => {
-                while (!answered) await new Promise(r => setTimeout(r, 50));
-                return true;
+                });
             });
 
             const done = rankRewards.execute();
