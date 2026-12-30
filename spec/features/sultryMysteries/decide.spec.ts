@@ -50,6 +50,11 @@ describe("chooseSecondsToEnd", () => {
     it("never derives a value from a negative DOM reading", () => {
         expect(chooseSecondsToEnd(null, -1, 3600)).toBe(3600);
     });
+
+    it("accepts a DOM reading of 0, but not an infinite one", () => {
+        expect(chooseSecondsToEnd(null, 0, 3600)).toBe(0);
+        expect(chooseSecondsToEnd(null, Infinity, 3600)).toBe(3600);
+    });
 });
 
 /**
@@ -106,11 +111,24 @@ describe("isFirstWaveSquare", () => {
         for (let id = 1; id <= 30; id++) if (isFirstWaveSquare(id)) wave.push(id);
         expect(wave.length).toBe(15);
     });
+
+    it("follows the column count it is given", () => {
+        expect(isFirstWaveSquare(5, 5)).toBe(true);
+        expect(isFirstWaveSquare(6, 5)).toBe(false);
+        expect(isFirstWaveSquare(7, 5)).toBe(true);
+    });
 });
 
 describe("calculateOpeningOrder", () => {
     it("opens the checkerboard first, then the rest, each ascending", () => {
         expect(calculateOpeningOrder(makeGrid())).toEqual([...FIRST_WAVE, ...SECOND_WAVE]);
+    });
+
+    it("sorts squares that arrive out of order", () => {
+        const reversed = makeGrid().reverse();
+        const mixed = [...makeGrid().slice(15), ...makeGrid().slice(0, 15)];
+        expect(calculateOpeningOrder(reversed)).toEqual([...FIRST_WAVE, ...SECOND_WAVE]);
+        expect(calculateOpeningOrder(mixed)).toEqual([...FIRST_WAVE, ...SECOND_WAVE]);
     });
 
     it("skips squares that are already open", () => {
@@ -141,6 +159,13 @@ describe("calculateProgress", () => {
         // so nothing may ever be counted as found because of them.
         const progress = calculateProgress(makeRewardsList(), makeGrid([]), ["progressions"]);
         expect(progress).toEqual([{ type: "progressions", total: 2, found: 0 }]);
+    });
+
+    it("counts only open squares as found", () => {
+        const grid = makeGrid();
+        grid[0].reward_index = 3;
+        expect(calculateProgress(makeRewardsList(), grid, ["hard_currency"]))
+            .toEqual([{ type: "hard_currency", total: 1, found: 0 }]);
     });
 });
 
@@ -197,5 +222,29 @@ describe("chooseNextAction", () => {
     it("honours a refresh threshold supplied by the game", () => {
         expect(chooseNextAction({ ...base, squaresRequiredForRefresh: 20, grid: makeGrid(FIRST_WAVE), selectedTypes: [], keys: 0 }))
             .toEqual({ kind: "wait", reason: "no_keys" });
+    });
+
+    it("opens with a single key", () => {
+        expect(chooseNextAction({ ...base, grid: makeGrid(), selectedTypes: [], keys: 1 }))
+            .toEqual({ kind: "open", idSquare: 1 });
+    });
+
+    describe("on a fully opened grid with the goal unmet", () => {
+        // A 31st sultry_coins reward that no square of the board can reveal.
+        const state = {
+            ...base,
+            rewardsList: makeRewardsList([...LIVE_REWARD_TYPES, "sultry_coins"]),
+            grid: makeGrid([...FIRST_WAVE, ...SECOND_WAVE]),
+            selectedTypes: ["sultry_coins"],
+        };
+
+        it("regenerates above the threshold", () => {
+            expect(chooseNextAction({ ...state, keys: 0 })).toEqual({ kind: "regenerate" });
+        });
+
+        it("waits below the threshold", () => {
+            expect(chooseNextAction({ ...state, squaresRequiredForRefresh: 31, keys: 5 }))
+                .toEqual({ kind: "wait", reason: "grid_complete" });
+        });
     });
 });

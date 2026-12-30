@@ -36,6 +36,7 @@ describe("Boss Bang: chooseStep", () => {
 
     it.each<{ name: string; changes: Partial<EventTab>; step: string }>([
         { name: "fights once the five teams stand", changes: {}, step: "fight" },
+        { name: "fights with team 1 alone", changes: { readyTeams: [0] }, step: "fight" },
         { name: "builds while a slot is empty", changes: { readyTeams: [0, 1], hasEmptySlot: true }, step: "build" },
         { name: "claims a waiting chest before it builds", changes: { hasChest: true, hasEmptySlot: true }, step: "claim" },
         { name: "claims a waiting chest after the last potion", changes: { hasChest: true, isPotionGoalReached: true }, step: "claim" },

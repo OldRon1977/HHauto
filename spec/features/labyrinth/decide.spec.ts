@@ -1,5 +1,6 @@
 import {
     buildPathsFromMatrix,
+    chooseEasiestPath,
     chooseNextHex,
     chooseRelic,
     filterPathsWithTreasure,
@@ -119,14 +120,14 @@ describe("chooseNextHex", () => {
     it("drops shrines on floor < 3 even with wounded girls", () => {
         const opponent = enemy({ power: 50 });
         const chosen = chooseNextHex(state({
-            options: [hex("shrine", { selectable: false }), opponent], hasWoundedGirl: true, floor: 2,
+            options: [hex("shrine"), opponent], hasWoundedGirl: true, floor: 2,
         }));
         expect(chosen).toBe(opponent);
     });
 
     it("drops shrines on floor >= 3 when no girl is wounded", () => {
         const opponent = enemy({ power: 50 });
-        const chosen = chooseNextHex(state({ options: [hex("shrine", { selectable: false }), opponent], floor: 5 }));
+        const chosen = chooseNextHex(state({ options: [hex("shrine"), opponent], floor: 5 }));
         expect(chosen).toBe(opponent);
     });
 
@@ -161,6 +162,58 @@ describe("chooseNextHex", () => {
     it("picks lower power between two opponents", () => {
         const weaker = enemy({ power: 50 });
         expect(chooseNextHex(state({ options: [enemy({ power: 200 }), weaker], floor: 5 }))).toBe(weaker);
+    });
+
+    it("puts a shrine before a treasure from floor 3 on", () => {
+        const shrine = hex("shrine");
+        const chosen = chooseNextHex(state({ options: [hex("treasure"), shrine], hasWoundedGirl: true, floor: 3 }));
+        expect(chosen).toBe(shrine);
+    });
+
+    it("drops the easy bias on floor 3", () => {
+        const medium = hex("opponent_medium", { power: 50 });
+        const easy = hex("opponent_easy", { power: 100 });
+        expect(chooseNextHex(state({ options: [medium, easy], floor: 3 }))).toBe(medium);
+    });
+
+    it("skips a weaker option that is not selectable", () => {
+        const open = enemy({ power: 50 });
+        expect(chooseNextHex(state({ options: [enemy({ selectable: false, power: 10 }), open], floor: 5 }))).toBe(open);
+    });
+
+    it("takes the first of two equally strong opponents", () => {
+        const first = enemy({ power: 50 });
+        expect(chooseNextHex(state({ options: [first, enemy({ power: 50 })], floor: 5 }))).toBe(first);
+    });
+
+    it("keeps the first opponent against a stronger one", () => {
+        const first = enemy({ power: 50 });
+        expect(chooseNextHex(state({ options: [first, enemy({ power: 200 })], floor: 5 }))).toBe(first);
+    });
+
+    it("keeps a non-opponent against a later opponent", () => {
+        const other = hex("hero", { power: 200 });
+        expect(chooseNextHex(state({ options: [other, enemy({ power: 50 })], floor: 5 }))).toBe(other);
+    });
+});
+
+describe("chooseEasiestPath", () => {
+    const board = (c: string) => [
+        [cell("a", "opponent_hard"), cell("b")],
+        [cell("c", c), cell("d", "opponent_easy"), cell("e")],
+        [cell("f", "opponent_medium"), cell("g")],
+    ];
+
+    it("takes a path with a treasure over an easier one without", () => {
+        expect(names(chooseEasiestPath(board("treasure"))).join("")).toBe("acf");
+    });
+
+    it("takes the easiest path without a treasure", () => {
+        expect(names(chooseEasiestPath(board("opponent_super_easy"))).join("")).toBe("beg");
+    });
+
+    it("returns an empty path for an empty matrix", () => {
+        expect(chooseEasiestPath([])).toEqual([]);
     });
 });
 

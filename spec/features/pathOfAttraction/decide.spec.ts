@@ -10,6 +10,8 @@ describe("chooseBooking", () => {
         // equal to the larger of delay and limit: the delay stays
         [21600, 21600, 3600, true, 21600, 21600],
         [21599, 21600, 3600, true, 21599, 3600],
+        // one second left is still a known end
+        [1, 21600, 3600, false, 1, 21600],
         // unknown: one hour, looked at again after half of it
         [0, 21600, 3600, false, 3600, 1800],
         [0, 21600, 600, true, 3600, 600],
