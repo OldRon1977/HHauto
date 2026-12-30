@@ -6,7 +6,7 @@ import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
-import { getHHVars } from "../../game/gameVars";
+import { readServerNow } from "../../game/gameVars";
 import { gotoPage } from "../../game/PageNavigationService";
 import { findBoosterItem, isBoosterInventoryKnown, isBoosterOwned, ownedCounts, ownedItems } from "../../mechanics/boosterInventory";
 import { equipBooster } from "../../mechanics/equipBooster";
@@ -28,7 +28,7 @@ function readSlotPlan(): readonly string[] {
 
 function readMissingBoosters(): string[] {
     const plan = readSlotPlan();
-    const serverNow = getHHVars("server_now_ts");
+    const serverNow = readServerNow();
     const active = readEquippedBoosters().normal.filter((booster) => booster.endAt > serverNow);
     return chooseMissingBoosters(plan, active.map((booster) => booster.item?.identifier));
 }

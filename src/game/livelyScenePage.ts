@@ -7,7 +7,7 @@ import { queryStringGetParam } from "./UrlHelper";
 
 /** The pieces of the open event; null, and a log line, when the page has none. */
 export function readPuzzlePieces(): KKPuzzlePieces[] {
-    return getHHVars('current_event.event_data.puzzle_pieces');
+    return getHHVars('current_event.event_data.puzzle_pieces') as KKPuzzlePieces[];
 }
 
 /** The reward type of a piece, as the collect list names it. */

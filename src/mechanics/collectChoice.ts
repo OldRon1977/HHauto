@@ -6,11 +6,12 @@
 import { defineState } from "../core/state/defineState";
 import type { State } from "../core/state/defineState";
 import { stringListType } from "../core/state/stateTypes";
+import type { RewardsListName } from "../game/gameVariableTypes";
 
 /** The ids of the ticked kinds, as a feature declares and reads them. */
 export type CollectList = State<string[]>;
 
-type CollectChoicePopup = (list: CollectList, labelId: string, rewardsListName?: string) => void;
+type CollectChoicePopup = (list: CollectList, labelId: string, rewardsListName?: RewardsListName) => void;
 
 /**
  * Every list that picks from the generic reward pool; "copy to all" writes them.
@@ -42,7 +43,7 @@ export function setCollectChoicePopup(fn: CollectChoicePopup): void {
  * above it. A feature with a reward list of its own names it in
  * `rewardsListName`, as the game variables call it.
  */
-export function askWhatToCollect(list: CollectList, labelId: string, rewardsListName?: string): void {
+export function askWhatToCollect(list: CollectList, labelId: string, rewardsListName?: RewardsListName): void {
     if (!popup) {
         throw new Error("askWhatToCollect used before setCollectChoicePopup() was called");
     }

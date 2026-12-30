@@ -10,7 +10,7 @@ export interface FreePull {
     name: string;
     timer: string;
     /** The config key saying that the game variant has the pachinko. */
-    enabledVar: string;
+    enabledVar: `isEnabled${string}`;
 }
 
 /** In the order they are taken. */

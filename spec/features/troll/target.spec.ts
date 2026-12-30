@@ -61,7 +61,7 @@ const ownedElsewhere = (count: number) => owned(...Array.from({ length: count },
 
 /** The home page with a list in which every girl of every troll is won, except those of these trolls. */
 function showHomeWithGirlsLeftAt(trolls: number[], page: ReturnType<typeof loadPage>) {
-    const girlsByTroll: string[][][] = page.ConfigHelper.getHHScriptVars("trollGirlsID");
+    const girlsByTroll = page.ConfigHelper.getHHScriptVars("trollGirlsID");
     game().girlsDataList = girlsByTroll
         .filter((_, index) => !trolls.includes(index + 1))
         .flatMap((tiers) => owned(...tiers.flat().map(Number)));

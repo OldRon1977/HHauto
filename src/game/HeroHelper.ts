@@ -50,7 +50,7 @@ export function readEnergy(energy: EnergyName): number {
 
 /** Seconds until an energy gets its next point, 0 while it is full; null when the page does not say. */
 export function readSecondsToNextEnergy(energy: EnergyName): number | null {
-    return getHHVars('Hero.energies.' + energy + '.next_refresh_ts');
+    return getHHVars('Hero.energies.' + energy + '.next_refresh_ts') as number | null;
 }
 
 /** How long an energy takes to refill by one point. 0 when the page does not say. */
@@ -72,11 +72,11 @@ export function readPlayerClass(): PlayerClass | null {
 export class HeroHelper {
 
     static getPlayerId():number {
-        return getHHVars('Hero.infos.id');
+        return getHHVars('Hero.infos.id') as number;
     }
 
     static getClass():number {
-        return getHHVars('Hero.infos.class');
+        return getHHVars('Hero.infos.class') as number;
     }
 
     /**
@@ -119,10 +119,10 @@ export class HeroHelper {
     }
 
     static getMoney():number {
-        return getHHVars('Hero.currencies.soft_currency');
+        return getHHVars('Hero.currencies.soft_currency') as number;
     }
 
     static getKoban():number {
-        return getHHVars('Hero.currencies.hard_currency');
+        return getHHVars('Hero.currencies.hard_currency') as number;
     }
 }

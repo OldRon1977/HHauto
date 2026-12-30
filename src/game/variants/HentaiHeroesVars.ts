@@ -2,6 +2,8 @@
 // Provides domain-to-environment mapping, troll ID remapping, troll names,
 // and quest data specific to the Hentai Heroes game variant.
 
+import { GirlTiers } from "../gameVariableTypes";
+
 export class HentaiHeroes {
     static spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // zoopokemon
     static trollIdMapping = { 21: 19, 24: 22 };
@@ -125,7 +127,7 @@ export class HentaiHeroes {
         ];
     }
 
-    static getSideTrollGirlsId(): { [key: number]: any } {
+    static getSideTrollGirlsId(): Record<number, GirlTiers> {
         return {
             20: [['666677364', '831625343', '848780132', '851831359'], [0], [0]],
             21: [['124967437', '755350195', '855205805'], [0], [0]],
@@ -133,7 +135,5 @@ export class HentaiHeroes {
             25: [['317951069', '373117755', '954915814'], [0], [0]],
             26: [['285145595', '790751044', '971979863'], [0], [0]]
         };
-    }
-    static updateFeatures(_envVariables: any) {
     }
 }

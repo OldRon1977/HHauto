@@ -46,31 +46,31 @@ export function hasMissingGirlImages(): boolean {
 
 /** The girl as the page knows her; null when the page has no list. */
 export function readKnownGirl(girlId: number): KKHaremGirl | null {
-    const girls = getHHVars('girlsDataList');
+    const girls = getHHVars('girlsDataList') as Record<string, KKHaremGirl> | null;
     if (girls === null) return null;
-    return Object.values<KKHaremGirl>(girls).find((girl) => Number(girl.id_girl) === Number(girlId)) as KKHaremGirl;
+    return Object.values(girls).find((girl) => Number(girl.id_girl) === Number(girlId)) as KKHaremGirl;
 }
 
 /** The ids of the owned girls in the list the player has filtered. */
 export function readFilteredGirlIds(): string[] {
     const girlIds: string[] = [];
-    const girlListDisplayed = getHHVars("shared.GirlSalaryManager.girlsMap");
-    const girlsListLoaded = getHHVars("girlsDataList");
-    const girlsListSec = getHHVars("shared.GirlSalaryManager.girlsListSec");
+    const girlListDisplayed = getHHVars("shared.GirlSalaryManager.girlsMap") as Record<string, ManagedGirl> | null;
+    const girlsListLoaded = getHHVars("girlsDataList") as Record<string, { shards: number; id_girl: number | string }> | null;
+    const girlsListSec = getHHVars("shared.GirlSalaryManager.girlsListSec") as ManagedGirl[] | null;
 
     // An empty girlsMap still wins: it is what the filter has left.
     if (girlListDisplayed) {
-        Object.values<ManagedGirl>(girlListDisplayed).forEach((girl) => {
+        Object.values(girlListDisplayed).forEach((girl) => {
             if (girl.gData.shards >= 100) girlIds.push("" + girl.gId);
         });
     }
     else if (girlsListLoaded) {
-        Object.values<{ shards: number; id_girl: number | string }>(girlsListLoaded).forEach((girl) => {
+        Object.values(girlsListLoaded).forEach((girl) => {
             if (girl.shards >= 100) girlIds.push("" + girl.id_girl);
         });
     }
     else if (girlsListSec && girlsListSec.length > 0) {
-        girlsListSec.forEach((girl: ManagedGirl) => {
+        girlsListSec.forEach((girl) => {
             if (girl.gData.shards >= 100) girlIds.push("" + girl.gId);
         });
     }

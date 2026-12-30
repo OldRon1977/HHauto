@@ -24,7 +24,7 @@ export function readMojo(): number {
 
 /** What the game itself charges for one kiss in its recharge popup. */
 export function readKissPrice(): number {
-    const kiss = getHHVars('Hero.energies.kiss');
+    const kiss = getHHVars('Hero.energies.kiss') as { seconds_per_point?: number } | null;
     const perMinute = Number(readPrices()?.kiss_cost_per_minute);
     return Math.ceil(Number(kiss?.seconds_per_point) * (perMinute / 60));
 }

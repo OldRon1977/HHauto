@@ -68,7 +68,7 @@ export interface ExportableGirl {
 
 /** The girls with their full data, as the team pages and the waifu page have them; null without a list. */
 export function readExportableGirls(): Record<string, ExportableGirl> | null {
-    return getHHVars('girls_data_list') || getHHVars('availableGirls');
+    return (getHHVars('girls_data_list') || getHHVars('availableGirls')) as Record<string, ExportableGirl> | null;
 }
 
 /** The filter of the girls: the team list, the team editor and the waifu page have it. */

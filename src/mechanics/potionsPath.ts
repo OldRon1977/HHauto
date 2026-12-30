@@ -54,9 +54,9 @@ export interface PotionsPathOptions {
     shortLabel: string;
     feature: FeatureName;
     /** The config key saying that the game variant has the path. */
-    enabledVar: string;
+    enabledVar: `isEnabled${string}`;
     /** The config key of the page id. */
-    pageVar: string;
+    pageVar: `pagesID${string}`;
     tab: PotionsPathTab;
     homeTile: Pick<HomeTileTimer, "tile" | "badgeId" | "otherBadgeId">;
     timers: { remaining: string; collect: string; collectAll: string };

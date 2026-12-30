@@ -15,7 +15,7 @@ export interface GirlSkills {
 
 /** The girls of the waifu page; throws when the page has no list. */
 export function readWaifuPageGirlSkills(): GirlSkills[] {
-    const girls: Record<string, KKHaremGirl> = getHHVars("girls_data_list");
+    const girls = getHHVars("girls_data_list") as Record<string, KKHaremGirl>;
     return Object.values(girls).map((girl) => {
         const tiers: { skill_points_used?: number }[] = Object.values(girl.skill_tiers_info);
         return {

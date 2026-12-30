@@ -7,6 +7,7 @@
 // Used by: nearly every module, for page IDs, selectors and feature flags
 
 import { logHHAuto } from "../core/log/log";
+import { GameVariables, SiteVariables } from "./gameVariableTypes";
 import { HHEnvVariables, HHKnownEnvironnements } from "./HHEnvVariables";
 
 let onUnknownHost: (hostname: string) => void = () => {};
@@ -17,8 +18,14 @@ export function setOnUnknownHost(callback: (hostname: string) => void): void {
 }
 
 /** Switches a feature flag of the running game off, until the page is loaded again. */
-export function disableFeatureFlag(id: string): void {
-    (HHEnvVariables as any)[ConfigHelper.getHHScriptVars("HHGameName")][id] = false;
+export function disableFeatureFlag(id: `isEnabled${string}`): void {
+    HHEnvVariables[String(ConfigHelper.getHHScriptVars("HHGameName"))][id] = false;
+}
+
+/** The value a variable has in one entry, also for a name that no entry declares. */
+function readVariable(environnement: string, id: string): unknown {
+    const variables: Record<string, unknown> | undefined = HHEnvVariables[environnement];
+    return variables?.[id];
 }
 
 export class ConfigHelper {
@@ -26,9 +33,9 @@ export class ConfigHelper {
     static getEnvironnement()
     {
         let environnement = "global";
-        if ((HHKnownEnvironnements as any)[window.location.hostname] !== undefined)
+        if (HHKnownEnvironnements[window.location.hostname] !== undefined)
         {
-            environnement= (HHKnownEnvironnements as any)[window.location.hostname].name;
+            environnement= HHKnownEnvironnements[window.location.hostname].name;
         }
         else
         {
@@ -42,27 +49,22 @@ export class ConfigHelper {
         return ["PH_prod","NPH_prod"].includes(ConfigHelper.getEnvironnement());
     }
 
-    static getHHScriptVars(id:string, logNotFound = true): any
+    /** A name that no entry declares has the type unknown; its value is null. */
+    static getHHScriptVars<K extends keyof GameVariables>(id: K, logNotFound?: boolean): GameVariables[K];
+    static getHHScriptVars<K extends keyof SiteVariables>(id: K, logNotFound?: boolean): SiteVariables[K] | null;
+    static getHHScriptVars(id: string, logNotFound?: boolean): unknown;
+    static getHHScriptVars(id: string, logNotFound = true): unknown
     {
         const environnement = ConfigHelper.getEnvironnement();
-        if ((HHEnvVariables as any)[environnement] !== undefined && (HHEnvVariables as any)[environnement][id] !== undefined)
+        const value = readVariable(environnement, id) ?? readVariable("global", id);
+        if (value !== undefined)
         {
-            return (HHEnvVariables as any)[environnement][id];
+            return value;
         }
-        else
+        if (logNotFound)
         {
-            if ((HHEnvVariables as any)["global"] !== undefined && (HHEnvVariables as any)["global"][id] !== undefined )
-            {
-                return (HHEnvVariables as any)["global"][id];
-            }
-            else
-            {
-                if (logNotFound)
-                {
-                    logHHAuto("not found var for "+environnement+"/"+id);
-                }
-                return null;
-            }
+            logHHAuto("not found var for "+environnement+"/"+id);
         }
+        return null;
     }
 }

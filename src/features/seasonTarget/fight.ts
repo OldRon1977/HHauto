@@ -28,7 +28,7 @@ const BUY_SETTLE_MS = 15_000;
 let leaving = false;
 let lastBuyAt = 0;
 
-const pageId = (key: string): string => ConfigHelper.getHHScriptVars(key);
+const pageId = (key: `pagesID${string}`): string => ConfigHelper.getHHScriptVars(key);
 
 const gotoArena = () => gotoPage(pageId('pagesIDSeasonArena'));
 

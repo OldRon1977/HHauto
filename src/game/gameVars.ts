@@ -9,68 +9,51 @@
 import { logHHAuto } from "../core/log/log";
 import { ConfigHelper } from "./ConfigHelper";
 
-function prefixIfNeeded(infoSearched:string){
-    if (!!unsafeWindow.shared && infoSearched.indexOf('Hero.') === 0) {
-        infoSearched = 'shared.' + infoSearched;
-    }
-    return infoSearched;
+type GameObject = Record<string, unknown>;
+
+/** The names on the way from the window to the value. */
+function resolvePath(infoSearched: string): string[] {
+    let path = String(ConfigHelper.getHHScriptVars(infoSearched, false) ?? infoSearched);
+    if (!!unsafeWindow.shared && path.startsWith("Hero.")) path = "shared." + path;
+    return path.split(".");
 }
 
-export function getHHVars(infoSearched:string, logging = true): any
+function logNotFound(path: string[], name: string): void {
+    logHHAuto("HH var not found : "+path.join(".")+" ("+name+" not defined).");
+}
+
+/** Null when a name on the way is not defined; a value of the game's is returned as it is. */
+export function getHHVars(infoSearched: string, logging = true): unknown
 {
-    let returnValue:any = unsafeWindow;
-    if (ConfigHelper.getHHScriptVars(infoSearched,false) !== null)
+    const path = resolvePath(infoSearched);
+    let value: unknown = unsafeWindow;
+    for (const name of path)
     {
-        infoSearched = ConfigHelper.getHHScriptVars(infoSearched);
-    }
-    infoSearched = prefixIfNeeded(infoSearched);
-
-    const splittedInfoSearched = infoSearched.split(".");
-
-    for (let i=0;i<splittedInfoSearched.length;i++)
-    {
-        if (returnValue[splittedInfoSearched[i]] === undefined)
+        value = (value as GameObject)[name];
+        if (value === undefined)
         {
-            if (logging)
-            {
-                logHHAuto("HH var not found : "+infoSearched+" ("+splittedInfoSearched[i]+" not defined).");
-            }
+            if (logging) logNotFound(path, name);
             return null;
         }
-        else
-        {
-            returnValue = returnValue[splittedInfoSearched[i]];
-        }
     }
-    return returnValue;
+    return value;
 }
 
-export function setHHVars(infoSearched: any, newValue: any): any
+/** The time of the game's server when the page was loaded, in seconds. Where the page does not say it is null, which counts as 0. */
+export function readServerNow(): number
 {
-    let returnValue:any = unsafeWindow;
-    if (ConfigHelper.getHHScriptVars(infoSearched,false) !== null)
-    {
-        infoSearched = ConfigHelper.getHHScriptVars(infoSearched);
-    }
-    infoSearched = prefixIfNeeded(infoSearched);
+    return getHHVars("server_now_ts") as number;
+}
 
-    const splittedInfoSearched = infoSearched.split(".");
-
-    for (let i=0;i<splittedInfoSearched.length;i++)
+/** Overwrites a value the game has defined; one it has not is only logged. */
+export function setHHVars(infoSearched: string, newValue: unknown): void
+{
+    const path = resolvePath(infoSearched);
+    let owner = unsafeWindow as unknown as GameObject;
+    for (const [i, name] of path.entries())
     {
-        if (returnValue[splittedInfoSearched[i]] === undefined)
-        {
-            logHHAuto("HH var not found : "+infoSearched+" ("+splittedInfoSearched[i]+" not defined).");
-            return -1;
-        }
-        else if ( i === splittedInfoSearched.length - 1)
-        {
-            returnValue[splittedInfoSearched[i]] = newValue;
-            return 0;
-        }
-        else
-        {
-            returnValue = returnValue[splittedInfoSearched[i]];
-        }
+        if (owner[name] === undefined) return logNotFound(path, name);
+        if (i === path.length - 1) owner[name] = newValue;
+        else owner = owner[name] as GameObject;
     }
 }

@@ -58,7 +58,7 @@ const BATCHES: Batch[] = [
     { fights: 10, enabled: x10Enabled, forRegularEvents: x10ForRegularEvents, minShards: x10MinShards },
 ];
 
-const page = (name: string) => ConfigHelper.getHHScriptVars(name);
+const page = (name: `pagesID${string}`) => ConfigHelper.getHHScriptVars(name);
 
 const goToTroll = (trollId: number) => gotoPage(page("pagesIDTrollPreBattle"), { id_opponent: trollId });
 

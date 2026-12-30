@@ -62,7 +62,7 @@ const SPENDERS: Spender[] = [
     {
         energy: "fight", name: "troll",
         canSpend: () => isInGame("isEnabledTrollBattle") && trollBattleEnabled.read()
-            && getHHVars("Hero.infos.questing.id_world") > 0,
+            && Number(getHHVars("Hero.infos.questing.id_world")) > 0,
     },
     {
         energy: "kiss", name: "Season",

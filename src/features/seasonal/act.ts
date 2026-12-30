@@ -176,7 +176,7 @@ export async function collectFreeCard(): Promise<boolean> {
     // log a spurious "not found" and silently disabled the shortcut for
     // every call that started from another page.
     if (isOnEventPage()) {
-        const cardsOwned = getHHVars('mega_event_data.cards');
+        const cardsOwned = getHHVars('mega_event_data.cards') as string | string[] | null;
         if (cardsOwned && cardsOwned.indexOf('1') >= 0) {
             logHHAuto(`Free cards already collected (${cardsOwned}), wait for next seasonal event`);
             setTimer('nextSeasonalCardCollectTime', getSecondsLeft("SeasonalEventRemainingTime") + randomInterval(3600, 4000));

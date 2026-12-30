@@ -37,7 +37,7 @@ interface Girls {
 /** Whether there can be a reason to fight at all. */
 function isActivated(): boolean {
     return ConfigHelper.getHHScriptVars("isEnabledTrollBattle", false)
-        && getHHVars("Hero.infos.questing.id_world") > 0
+        && Number(getHHVars("Hero.infos.questing.id_world")) > 0
         && (trollBattleEnabled.read() || isQuestBattleWanted.read() === true || mythicEventEnabled.read()
             || plusEventEnabled.read() || isAnyLoveRaidEnabled());
 }

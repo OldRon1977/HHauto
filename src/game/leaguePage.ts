@@ -78,7 +78,7 @@ export function isNarrowScreen(): boolean {
 
 /** What the page's data says about the players of the league. */
 export function readPageOpponents(): KKLeagueOpponent[] | undefined {
-    return getHHVars("opponents_list") ?? undefined;
+    return (getHHVars("opponents_list") ?? undefined) as KKLeagueOpponent[] | undefined;
 }
 
 /** Gives the address of the page before a fight, as if the fight was started from there. */

@@ -2,6 +2,7 @@
 // Detects the current game domain and loads the matching set of page IDs, URLs,
 // CSS selectors, feature flags, and troll/quest data for that variant.
 
+import { GameVariables, KnownEnvironnement, SiteVariables } from "./gameVariableTypes";
 import { getLanguageCode } from "./language";
 import { AmourAgent } from "./variants/AmourAgentVars";
 import { ComixHarem } from "./variants/ComixHaremVars";
@@ -23,19 +24,24 @@ const supportedGames = [
     TransPornstarHarem
 ];
 
-export const HHKnownEnvironnements: Record<string, any> = {};
+export const HHKnownEnvironnements: Record<string, KnownEnvironnement> = {};
 supportedGames.forEach(game => {
     if (game.hasOwnProperty('getEnv')) {
-        for (const key in game.getEnv()) {
-            HHKnownEnvironnements[key] = (game.getEnv() as any)[key];
-        }
+        Object.assign(HHKnownEnvironnements, game.getEnv());
     }
 });
 HHKnownEnvironnements["www.hornyheroes.com"] = {name:"SH_prod",id:"hh_sexy"};
 
+/** The entry names of the hosts of one game. */
+function entryNames(environnements: Record<string, KnownEnvironnement>): string[] {
+    return Object.values(environnements).map(({ name }) => name);
+}
 
-export const HHEnvVariables: Record<string, any> = {};
-HHEnvVariables["global"] = {};
+type VariantVariables = Partial<GameVariables & SiteVariables>;
+
+export const HHEnvVariables: { global: GameVariables; [game: string]: VariantVariables } = {
+    global: {} as GameVariables, // the lines below fill it
+};
 for (const i in HHKnownEnvironnements)
 {
     HHEnvVariables[HHKnownEnvironnements[i].name] = {};
@@ -406,8 +412,7 @@ HHEnvVariables["HH_test"].isEnabledDailyRewards = false;// to remove if daily re
 HHEnvVariables["HH_test"].isEnabledFreeBundles = false;// to remove if bundles arrives in test
 
 
-for (const key in HentaiHeroes.getEnv()) {
-    const element = (HentaiHeroes.getEnv() as any)[key].name;
+for (const element of entryNames(HentaiHeroes.getEnv())) {
     HHEnvVariables[element].spreadsheet = HentaiHeroes.spreadsheet;
     HHEnvVariables[element].trollIdMapping = HentaiHeroes.trollIdMapping;
     HHEnvVariables[element].sideTrollIdMapping = HentaiHeroes.sideTrollIdMapping;
@@ -416,15 +421,13 @@ for (const key in HentaiHeroes.getEnv()) {
     HHEnvVariables[element].sideTrollGirlsID = HentaiHeroes.getSideTrollGirlsId();
 }
 
-for (const key in GayHarem.getEnv()) {
-    const element = (GayHarem.getEnv() as any)[key].name;
+for (const element of entryNames(GayHarem.getEnv())) {
     HHEnvVariables[element].trollzList = GayHarem.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollGirlsID = GayHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = GayHarem.trollIdMapping;
 };
 
-for (const key in ComixHarem.getEnv()) {
-    const element = (ComixHarem.getEnv() as any)[key].name;
+for (const element of entryNames(ComixHarem.getEnv())) {
     HHEnvVariables[element].trollzList = ComixHarem.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollGirlsID = ComixHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = ComixHarem.trollIdMapping;
@@ -443,23 +446,20 @@ HHEnvVariables["SH_prod"].isEnabledLabyrinth = false;// to remove when Pantheon 
 HHEnvVariables["SH_prod"].isEnabledPoV = false;// to remove when PoV arrives in hornyheroes
 HHEnvVariables["SH_prod"].isEnabledPoG = false;// to remove when PoG arrives in hornyheroes
 
-for (const key in MangaRpg.getEnv()) {
-    const element = (MangaRpg.getEnv() as any)[key].name;
+for (const element of entryNames(MangaRpg.getEnv())) {
     HHEnvVariables[element].trollzList = MangaRpg.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollGirlsID = MangaRpg.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = MangaRpg.trollIdMapping;
     MangaRpg.updateFeatures(HHEnvVariables[element]);
 };
 
-for (const key in AmourAgent.getEnv()) {
-    const element = (AmourAgent.getEnv() as any)[key].name;
+for (const element of entryNames(AmourAgent.getEnv())) {
     HHEnvVariables[element].trollzList = AmourAgent.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollIdMapping = AmourAgent.trollIdMapping;
     AmourAgent.updateFeatures(HHEnvVariables[element]);
 };
 
-for (const key in PornstarHarem.getEnv()) {
-    const element = (PornstarHarem.getEnv() as any)[key].name;
+for (const element of entryNames(PornstarHarem.getEnv())) {
     HHEnvVariables[element].trollzList = PornstarHarem.getTrolls(getLanguageCode());
     HHEnvVariables[element].trollIdMapping = PornstarHarem.trollIdMapping;
     HHEnvVariables[element].sideAdventureWorlds = PornstarHarem.sideAdventureWorlds;
@@ -467,8 +467,7 @@ for (const key in PornstarHarem.getEnv()) {
     HHEnvVariables[element].trollGirlsID = PornstarHarem.getTrollGirlsId();
 };
 
-for (const key in TransPornstarHarem.getEnv()) {
-    const element = (TransPornstarHarem.getEnv() as any)[key].name;
+for (const element of entryNames(TransPornstarHarem.getEnv())) {
     HHEnvVariables[element].trollzList = TransPornstarHarem.getTrolls(getLanguageCode());
     TransPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = TransPornstarHarem.getTrollGirlsId();
@@ -477,10 +476,8 @@ for (const key in TransPornstarHarem.getEnv()) {
     HHEnvVariables[element].boosterId_MB1 = 2619;
 };
 
-for (const key in GayPornstarHarem.getEnv()) {
-    const element = (GayPornstarHarem.getEnv() as any)[key].name;
+for (const element of entryNames(GayPornstarHarem.getEnv())) {
     HHEnvVariables[element].trollzList = GayPornstarHarem.getTrolls(getLanguageCode());
-    GayPornstarHarem.updateFeatures(HHEnvVariables[element]);
     HHEnvVariables[element].trollGirlsID = GayPornstarHarem.getTrollGirlsId();
     HHEnvVariables[element].trollIdMapping = GayPornstarHarem.trollIdMapping;
     HHEnvVariables[element].sideAdventureWorlds = GayPornstarHarem.sideAdventureWorlds;

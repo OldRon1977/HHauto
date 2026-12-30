@@ -49,7 +49,7 @@ export async function equipBooster(booster: BoosterItem): Promise<boolean> {
         logHHAuto(`Booster ${name} not in inventory`);
         return false;
     }
-    const itemId: string | number = ConfigHelper.getHHScriptVars("boosterId_" + identifier, false) || booster.id_item;
+    const itemId = ConfigHelper.getHHScriptVars(`boosterId_${identifier}`, false) || booster.id_item;
     autoLoopEnabled.write(false);
     logHHAuto(`Equip ${name} (id_item=${itemId}), setting autoloop to false`);
 

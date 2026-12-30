@@ -15,7 +15,7 @@ import { nowMs } from "../core/clock";
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
 import { booleanType, jsonType, numberType } from "../core/state/stateTypes";
-import { getHHVars } from "../game/gameVars";
+import { readServerNow } from "../game/gameVars";
 import { readEquippedBoosterSlots } from "../game/market";
 
 /** Another tab can change the equipped boosters, so the list is trusted for ten minutes. */
@@ -105,20 +105,20 @@ export function readBoostersFromMarket(): void {
     const { normal, mythic, ignored } = readEquippedBoosterSlots();
     logHHAuto(`Market: ${normal.length} normal and ${mythic.length} mythic boosters equipped`
         + (ignored > 0 ? `, ignored ${ignored} slots that hold no equipped booster` : ""));
-    const serverNow = getHHVars("server_now_ts");
+    const serverNow = readServerNow();
     storeConfirmedBoosters({ normal: normal.map((slot) => ({ ...slot, endAt: serverNow + slot.expiration })), mythic });
 }
 
 /** True while at least one normal booster runs. Mythic boosters do not count. */
 export function isAnyNormalBoosterActive(): boolean {
-    const serverNow = getHHVars("server_now_ts");
+    const serverNow = readServerNow();
     return readEquippedBoosters().normal.some((booster) => booster.endAt > serverNow);
 }
 
 /** True when the booster with this identifier ("B1", "MB1") is on. */
 export function isBoosterEquipped(identifier: string): boolean {
     const { normal, mythic } = readEquippedBoosters();
-    const serverNow = getHHVars("server_now_ts");
+    const serverNow = readServerNow();
     return mythic.some((booster) => booster.item?.identifier === identifier)
         || normal.some((booster) => booster.item?.identifier === identifier && booster.endAt > serverNow);
 }

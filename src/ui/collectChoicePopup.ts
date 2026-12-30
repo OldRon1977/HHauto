@@ -4,6 +4,7 @@
 // Plain checkboxes, the whole label clickable: the animated switches of the
 // settings panel were slow to work through twenty-odd entries.
 import { ConfigHelper } from "../game/ConfigHelper";
+import type { RewardsListName } from "../game/gameVariableTypes";
 import { genericCollectLists } from "../mechanics/collectChoice";
 import type { CollectList } from "../mechanics/collectChoice";
 import { fillHHPopUp } from "./HHPopup";
@@ -13,8 +14,8 @@ import { getTextForUI } from "./i18n/getTextForUI";
  * Shows `list` with the text `labelId` above it. `rewardsListName` is the game
  * variable with the kinds to choose from. Every tick is stored at once.
  */
-export function showCollectChoice(list: CollectList, labelId: string, rewardsListName = "possibleRewardsList"): void {
-    const rewardNames: Record<string, string> = ConfigHelper.getHHScriptVars(rewardsListName);
+export function showCollectChoice(list: CollectList, labelId: string, rewardsListName: RewardsListName = "possibleRewardsList"): void {
+    const rewardNames = ConfigHelper.getHHScriptVars(rewardsListName);
     const canCopyToAll = genericCollectLists.includes(list);
     fillHHPopUp("menuCollectable", getTextForUI("menuCollectable", "elementText"),
         '<div class="HHAutoScriptMenu HHCollectables">'

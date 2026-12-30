@@ -2,6 +2,8 @@
 // Provides domain-to-environment mapping, troll ID remapping, troll names,
 // and quest data specific to the Manga RPG game variant.
 
+import { GameVariables } from "../gameVariableTypes";
+
 export class MangaRpg {
     static trollIdMapping = { 3: 3 };
     static getEnv() {
@@ -25,7 +27,7 @@ export class MangaRpg {
         ];
     }
 
-    static updateFeatures(envVariables: any) {
+    static updateFeatures(envVariables: Partial<GameVariables>) {
         envVariables.isEnabledPantheon = false;// to remove when Pantheon arrives in Manga RPG
         envVariables.isEnabledBossBangEvent = false;// to remove when event arrives in Manga RPG
         envVariables.isEnabledSultryMysteriesEvent = false;// to remove when event arrives in Manga RPG

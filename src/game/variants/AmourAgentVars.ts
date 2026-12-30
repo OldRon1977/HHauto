@@ -2,6 +2,8 @@
 // Provides domain-to-environment mapping, troll names, and quest data
 // specific to the Amour Agent game variant.
 
+import { GameVariables } from "../gameVariableTypes";
+
 export class AmourAgent {
     static trollIdMapping = {};
     static getEnv() {
@@ -17,7 +19,7 @@ export class AmourAgent {
             'Joseph Maloney'];
     }
 
-    static updateFeatures(envVariables: any) {
+    static updateFeatures(envVariables: Partial<GameVariables>) {
         envVariables.isEnabledPantheon = false;// to remove when Pantheon arrives in AmourAgent
         envVariables.isEnabledSpreadsheets = false;
     }

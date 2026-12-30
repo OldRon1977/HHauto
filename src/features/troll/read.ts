@@ -4,11 +4,9 @@ import { logHHAuto } from "../../core/log/log";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { readListedGirls, readWaifuPageGirls } from "../../game/girlLists";
 import type { GirlsById } from "../../game/girlLists";
+import type { GirlTiers } from "../../game/gameVariableTypes";
 import { readStoredHaremSize } from "../../mechanics/haremSize";
 import { isMainAdventure } from "../../mechanics/trolls";
-
-/** The girls of one troll by reward tier; 0 fills a tier without girls. */
-type GirlTiers = (string | number)[][];
 
 /**
  * The girls left by troll, troll 1 first; [] when the page cannot tell.
@@ -36,12 +34,12 @@ export function countGirlsLeft(): number[] {
         return [];
     }
 
-    const girlsByTroll: GirlTiers[] = ConfigHelper.getHHScriptVars("trollGirlsID");
+    const girlsByTroll = ConfigHelper.getHHScriptVars("trollGirlsID");
     const counts = girlsByTroll.map((tiers) => countLeft(tiers, girls));
     // The slots of the side trolls are empty in that list. On the main
     // adventure they stay 0: it cannot open these trolls (#1875).
     if (!isMainAdventure()) {
-        const girlsBySideTroll: Record<string, GirlTiers> = ConfigHelper.getHHScriptVars("sideTrollGirlsID");
+        const girlsBySideTroll = ConfigHelper.getHHScriptVars("sideTrollGirlsID");
         for (const [trollId, tiers] of Object.entries(girlsBySideTroll)) {
             counts[Number(trollId) - 1] = countLeft(tiers, girls);
         }

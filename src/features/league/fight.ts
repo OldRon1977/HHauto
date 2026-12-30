@@ -31,7 +31,7 @@ import {
     winCurrentAllowed,
 } from "./state";
 
-const page = (name: string) => ConfigHelper.getHHScriptVars(name);
+const page = (name: `pagesID${string}`) => ConfigHelper.getHHScriptVars(name);
 
 function waitHalfAnHour(): void {
     setTimer("nextLeaguesTime", randomInterval(30 * 60, 35 * 60));

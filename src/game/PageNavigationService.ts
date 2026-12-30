@@ -122,10 +122,11 @@ const REGEX_PASSTHROUGH: ReadonlyArray<RegExp> = [
 // between game variants (HH/CH/PH).
 type PageResolver = () => string | undefined;
 type PageResolverEntry = [string, PageResolver];
+type PageVariable = `pagesID${string}` | `pagesURL${string}`;
 
 function buildResolverMap(): Map<string, PageResolver> {
-    const cfg = (id: string): string | undefined => ConfigHelper.getHHScriptVars(id);
-    const tabbed = (urlId: string, tabId: string): string | undefined => {
+    const cfg = (id: PageVariable): string | undefined => ConfigHelper.getHHScriptVars(id);
+    const tabbed = (urlId: PageVariable, tabId: PageVariable): string | undefined => {
         const url = cfg(urlId);
         const tab = cfg(tabId);
         return url ? url_add_param(url, "tab", tab) : undefined;

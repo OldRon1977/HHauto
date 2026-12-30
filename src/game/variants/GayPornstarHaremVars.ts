@@ -45,7 +45,4 @@ export class GayPornstarHarem {
             [['989673496', '252475963', '476863611', '745221800'], [0], [0]],   // Alex Chandler (world 18)
         ];
     }
-
-    static updateFeatures(_envVariables: any) {
-    }
 }

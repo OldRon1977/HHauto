@@ -40,7 +40,7 @@ jest.mock("../../../src/game/PageNavigationService", () => ({
  */
 type PathUnderTest = {
     label: string;
-    page: string;
+    page: `pagesID${string}`;
     run: () => unknown;
     remainingTimer: string;
     collectAllTimer: string;

@@ -72,7 +72,7 @@ export function readGirlCount(): number {
     const owned = ownedList ? Object.values(ownedList).length : 0;
     if (owned !== 0) return owned;
 
-    return getHHVars("shared.GirlSalaryManager.girlsListSec")?.length || 0;
+    return (getHHVars("shared.GirlSalaryManager.girlsListSec") as unknown[] | null)?.length || 0;
 }
 
 /**
@@ -90,7 +90,7 @@ export function readGirlCount(): number {
  * fails this test. Shrinking still waits for the timer.
  */
 export function updateHaremSize(): void {
-    const girlList = getHHVars("girls_data_list", false) || getHHVars("availableGirls", false);
+    const girlList = (getHHVars("girls_data_list", false) || getHHVars("availableGirls", false)) as object | null;
     if (girlList === null) return;
 
     const count = Object.keys(girlList).length;

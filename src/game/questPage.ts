@@ -23,7 +23,7 @@ export function readMainQuestState(): MainQuestState | null {
 
 /** The quest the main adventure is at, null where the page does not say. */
 export function readMainQuestId(): number | null {
-    return getHHVars("Hero.infos.questing.id_quest");
+    return getHHVars("Hero.infos.questing.id_quest") as number | null;
 }
 
 /** The path of the open page, which is /quest/<id> on a quest. */

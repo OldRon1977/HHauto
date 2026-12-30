@@ -121,7 +121,7 @@ export function getPopFallbackIndex(): string | null
  * The resolver below reads this table instead of hand-rolled branches, so
  * adding a sub-tab is one line.
  */
-const ACTIVITIES_SUB_TABS: ReadonlyArray<{ tabId: string; pageVarKey: string }> = [
+const ACTIVITIES_SUB_TABS: ReadonlyArray<{ tabId: string; pageVarKey: `pagesID${string}` }> = [
     { tabId: 'contests',    pageVarKey: 'pagesIDContests' },
     { tabId: 'missions',    pageVarKey: 'pagesIDMissions' },
     { tabId: 'daily_goals', pageVarKey: 'pagesIDDailyGoals' },
@@ -200,7 +200,7 @@ function resolvePopPageId(): string
 
 export function getPage(checkUnknown = false): string
 {
-    const ob = document.getElementById(ConfigHelper.getHHScriptVars("gameID"));
+    const ob = document.getElementById(String(ConfigHelper.getHHScriptVars("gameID")));
     if (ob === null)
     {
         // Pure read: report the page id as empty and let the caller decide

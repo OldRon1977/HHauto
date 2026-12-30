@@ -50,7 +50,7 @@ export function readRestTimeLeft(): string {
 
 /** Whether a fight against the club champion is running. */
 export function isFightActive(): boolean {
-    return getHHVars("championData.fight.active") || false;
+    return Boolean(getHHVars("championData.fight.active"));
 }
 
 export interface FightParticipant {
@@ -60,7 +60,7 @@ export interface FightParticipant {
 
 /** The club members in the fight against the club champion. */
 export function readFightParticipants(): FightParticipant[] {
-    return getHHVars("championData.fight.participants") || {};
+    return (getHHVars("championData.fight.participants") || {}) as FightParticipant[];
 }
 
 /** What is done of the current stage, as the page writes it: "0", "1,123,123". */
@@ -73,7 +73,7 @@ export function readImpression(): string {
 
 /** The team as the page was loaded with it: drafts made since are not in it. */
 export function readLoadedTeam(): ChampionGirl[] {
-    return getHHVars("championData.team");
+    return getHHVars("championData.team") as ChampionGirl[];
 }
 
 export function readLoadedFreeDrafts(): number {
@@ -86,7 +86,7 @@ export function readHeroDamage(): number {
 
 /** The five poses the champion asks for, in the order of the fight; from the pictures when the data has none. */
 export function readRequiredPoses(): (number | string)[] {
-    return getHHVars("championData.champion.poses")
+    return getHHVars("championData.champion.poses") as (number | string)[] | null
         || $(".champions-over__champion-info.champions-animation .champion-pose").toArray().map((picture) => {
             const source = $(picture).attr("src") || "";
             return source.substring(source.lastIndexOf("/") + 1).replace(/\D/g, "");

@@ -49,8 +49,8 @@ export function fillTrollSelect(lastTrollId: number): void {
         const sideTrolls = ConfigHelper.getHHScriptVars("sideTrollzList");
         if (Object.keys(sideTrolls).length > 0) {
             select.add(createSeparator(getLabel("sideAdventure")));
-            for (const id of Object.keys(sideTrolls)) {
-                if (sideTrolls[id] && sideTrolls[id] !== "EMPTY") select.add(createOption(id, sideTrolls[id]));
+            for (const [id, name] of Object.entries(sideTrolls)) {
+                if (name && name !== "EMPTY") select.add(createOption(id, name));
             }
         }
     } catch (error) {

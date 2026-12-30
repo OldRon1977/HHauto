@@ -2,6 +2,8 @@
 // Provides domain-to-environment mapping, troll ID remapping, troll names,
 // and quest data specific to the Trans Pornstar Harem game variant.
 
+import { GameVariables } from "../gameVariableTypes";
+
 export class TransPornstarHarem {
     static trollIdMapping = { 2: 1, 3: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 11: 8, 13: 9, 14: 10, 15: 11 };
     // One list per side adventure: Grooby, Hello Ladyboy, Adult Time. They
@@ -44,7 +46,7 @@ export class TransPornstarHarem {
         ];
     }
 
-    static updateFeatures(envVariables: any) {
+    static updateFeatures(envVariables: Partial<GameVariables>) {
         envVariables.isEnabledSpreadsheets = false;
     }
 }

@@ -129,7 +129,7 @@ function reduceOpponent(entry: ListEntry | null): SnapshotOpponent | null {
  * not on the page (yet); the stored snapshot then stays.
  */
 export function captureOpponentSnapshot(leagueEndsInSec: number): boolean {
-    const list: (ListEntry | null)[] | null = getHHVars("opponents_list", false);
+    const list = getHHVars("opponents_list", false) as (ListEntry | null)[] | null;
     if (!Array.isArray(list)) return false;
     const heroId = Number(HeroHelper.getPlayerId());
     const opponents = list

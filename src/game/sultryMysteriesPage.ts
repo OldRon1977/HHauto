@@ -46,7 +46,7 @@ export function readGrid(): GridSquare[] {
 
 export function readRewardsList(): RewardsList {
     const rewards = getHHVars('sm_event_data.event_data.rewards_list', false);
-    return rewards && typeof rewards === 'object' ? rewards : {};
+    return rewards && typeof rewards === 'object' ? rewards as RewardsList : {};
 }
 
 /** Open squares needed before a new grid can be generated. */
