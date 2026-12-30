@@ -90,14 +90,15 @@ export function readOpponents(): LeagueOpponent[] {
     return ordered;
 }
 
+/** The open fights against the opponent, at most one when the player wants one at a time. */
 export function countAvailableFights(opponent: KKLeagueOpponent | undefined): number {
     if (!opponent) return 0;
-    if (oneFightEnabled.read()) return 1;
     // The JSON still carries match_history (a record keyed by id_fighter);
     // match_history_sorting is the sort value, a number. Only the DOM column
     // was renamed.
     const matchs = opponent.match_history[opponent.player.id_fighter];
-    return matchs ? matchs.filter((match) => match == null).length : 0;
+    const open = matchs ? matchs.filter((match) => match == null).length : 0;
+    return oneFightEnabled.read() ? Math.min(open, 1) : open;
 }
 
 export function simulateOpponent(heroFighter: FighterData, opponent: KKLeagueOpponent): BDSMSimu {

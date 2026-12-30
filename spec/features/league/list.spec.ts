@@ -315,13 +315,11 @@ describe("the opponent list of the league", () => {
         });
     });
 
-    it("counts every opponent as open while only one fight at a time is allowed", async () => {
+    it("simulates neither beaten opponents nor the hero while only one fight at a time is allowed", async () => {
         setSetting("autoLeaguesForceOneFight", "true");
-        // Without a single fight button on the page nothing is simulated.
         showLeague([{ ego: GREEN, fights: [FOUGHT, FOUGHT, FOUGHT] }, { ego: GREEN }]);
         await loadPage().show();
 
-        // The hero's own entry counts as well.
-        expect(readList().opponentsList.map((o: { opponent_id: number }) => o.opponent_id)).toEqual([HERO_ID, 1000, 1001]);
+        expect(readList().opponentsList.map((o: { opponent_id: number }) => o.opponent_id)).toEqual([1001]);
     });
 });

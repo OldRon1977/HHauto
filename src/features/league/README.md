@@ -57,5 +57,4 @@ The selectors and the fight request are in `game/leaguePage.ts`.
 - "Sort by score" orders by the chance to win, then by the expected points.
 - The button for the beaten opponents is left out next to the filter of another
   script.
-- With "One fight" every opponent counts as having one open fight, beaten ones
-  and the player's own entry included, so all of them are simulated.
+- With "One fight" an opponent counts as having at most one open fight.

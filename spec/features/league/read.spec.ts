@@ -70,11 +70,16 @@ describe("countAvailableFights", () => {
     });
 
     describe("the force-one-fight switch", () => {
-        it("answers 1 whatever the history says", () => {
+        it.each([
+            ["several open fights", [null, null, null], 1],
+            ["one open fight", [{ won: true }, { won: true }, null], 1],
+            ["a beaten opponent", [{ won: true }, { won: true }, { won: true }], 0],
+            // The player's own entry.
+            ["an entry without fights", undefined, 0],
+        ])("limits the open fights to one: %s", (_name, history, count) => {
             MockHelper.mockSetting("autoLeaguesForceOneFight", "true");
 
-            expect(countAvailableFights(
-                opponent([{ won: true }, { won: true }, { won: true }]))).toBe(1);
+            expect(countAvailableFights(opponent(history))).toBe(count);
         });
 
         it("still answers 0 for no opponent", () => {
