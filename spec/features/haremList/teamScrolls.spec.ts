@@ -142,7 +142,7 @@ describe("a team run on the waifu page", () => {
 describe("a team run on the harem page", () => {
     /** The resets sent, each with the address the game sees as its origin. */
     let sent: { girl: number, action: string, from: string }[];
-    let answer: (girl: number, onDone: (data: unknown) => void, onError: (err: unknown) => void) => void;
+    let answer: (girl: number, onDone: (data: unknown) => void) => void;
 
     const ALL = {
         moneyToKeep: "0", resetMythicGirls: true, resetLegendaryGirls: true, resetEpicGirls: true,
@@ -174,9 +174,9 @@ describe("a team run on the harem page", () => {
         sent = [];
         answer = (_girl, onDone) => onDone({ success: true });
         (pageData.shared as Record<string, unknown>).general = {
-            hh_ajax: (params: { action: string, id_girl: number }, onDone: (data: unknown) => void, onError: (err: unknown) => void) => {
+            hh_ajax: (params: { action: string, id_girl: number }, onDone: (data: unknown) => void) => {
                 sent.push({ girl: params.id_girl, action: params.action, from: address() });
-                answer(params.id_girl, onDone, onError);
+                answer(params.id_girl, onDone);
             },
         };
     });
@@ -258,14 +258,20 @@ describe("a team run on the harem page", () => {
         expect(readGirls()).toEqual([21]);
     });
 
-    it("stops all resets after a failed one, but goes on to the team", async () => {
-        answer = (girl, onDone, onError) => { if (girl === 22) onError("refused"); else onDone({ success: true }); };
+    it.each([
+        ["refused with the game's popup", true, 1_000],
+        ["without an answer for 20 s", false, 21_000],
+    ])("stops all resets after one %s, but goes on to the team", async (_case, hasPopup, waitMs) => {
+        answer = (girl, onDone) => {
+            if (girl !== 22) onDone({ success: true });
+            else if (hasPopup) $("body").append(`<div id="simple_text_popup"></div>`);
+        };
         setRun({ team: { scrolls_epic: 99, scrolls_rare: 1 }, spent: { epic: { 21: 1, 22: 1, 23: 1 }, rare: { 24: 1 } } });
-        const { context } = await showHarem();
+        const shown = showHarem();
+        await jest.advanceTimersByTimeAsync(waitMs);
+        expect((await shown).context.busy).toBe(true);
         expect(readGirls()).toEqual([21, 22]);
-        // The address stays the one of the girl.
-        expect(address()).toBe("/girl/22?resource=skills");
-        expect(context.busy).toBe(true);
+        expect(address()).toBe("/characters.html?a=1");
         expect(readLog()).toContain("Failed to get enough epic scrolls, stop process");
         expect(readTarget()).toBe("/girl/1?resource=equipment");
     });

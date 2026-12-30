@@ -13,15 +13,13 @@ import { randomInterval } from "../../core/random";
 import { randomPause } from "../../core/randomPause";
 import { holdAutoLoop, releaseAutoLoopHold } from "../../core/scheduler/autoLoopHold";
 import { findById } from "../../game/elementById";
-import { resetGirlSkillsInTime } from "../../game/girlSkills";
+import { resetGirlSkills } from "../../game/girlSkills";
 import { HeroHelper } from "../../game/HeroHelper";
 import { safeReload } from "../../game/PageNavigationService";
 import { readAvailableGirls } from "../../game/teamPage";
 import { prepareSummary, RESET_COST_PER_POINT, type PrepareSummary } from "./skillModel";
 import type { TeamToolPorts } from "./stuffTeam";
 import { takeOffAllGear } from "./unequipAll";
-
-const ANSWER_TIMEOUT_MS = 20_000;
 
 /** What the caller hands in. */
 export interface UnequipAndUnskillPorts extends Pick<TeamToolPorts, "getText" | "getTooltip" | "popup"> {
@@ -87,12 +85,13 @@ async function run(skilled: PrepareSummary["skilled"], moneyToKeep: number, getT
     holdAutoLoop("prepare for calculation");
     logHHAuto(`Prepare for calculation: ${skilled.length} girls with skills, money to keep ${moneyToKeep}`);
     showProgress(getText("prepareCalcUnequip"));
-    await new Promise<void>((resolve) => { takeOffAllGear(resolve); });
+    const isGearOff = await takeOffAllGear();
+    if (!isGearOff) logHHAuto("Prepare for calculation: the gear is not off, no skills are reset.");
 
     let money = Number(HeroHelper.getMoney()) || 0;
     let resetCount = 0;
     let keptCount = 0;
-    for (const girl of skilled) {
+    for (const girl of isGearOff ? skilled : []) {
         const cost = girl.points * RESET_COST_PER_POINT;
         if (money - cost < moneyToKeep) {
             keptCount++;
@@ -100,8 +99,8 @@ async function run(skilled: PrepareSummary["skilled"], moneyToKeep: number, getT
         }
         showProgress(getText("prepareCalcResetting")
             .replace("{done}", String(resetCount)).replace("{total}", String(skilled.length)));
-        if (!await resetGirlSkillsInTime(girl.id, ANSWER_TIMEOUT_MS)) {
-            logHHAuto(`Prepare for calculation: no answer to the reset of girl ${girl.id}, stopping.`);
+        if (!await resetGirlSkills(girl.id)) {
+            logHHAuto(`Prepare for calculation: girl ${girl.id} was not reset, stopping.`);
             break;
         }
         money -= cost;

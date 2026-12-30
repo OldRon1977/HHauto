@@ -9,7 +9,7 @@
 //   features/team
 
 import { logHHAuto } from '../core/log/log';
-import { getHHAjax } from './ajax';
+import { getHHAjax, sendGameAction } from './ajax';
 import { getHHVars } from './gameVars';
 import { readTeams } from './pageData';
 import { addNutakuSession } from './PageNavigationService';
@@ -198,23 +198,27 @@ export function saveTeam(girlIds: number[], onDone: (ok: boolean, message: strin
 
 /**
  * Takes the gear off every girl, and then off `girlId`. Both requests are sent
- * from that girl's address; the page's own address is back before `onDone`.
+ * from that girl's address; the page's own address is back at the end. False
+ * when the game refuses one of them, see sendGameAction.
  */
-export function unequipAllGirls(girlId: number, onDone: () => void) {
-    const currentPage = window.location.pathname + window.location.search;
-    // change referer
-    window.history.replaceState(null, '', addNutakuSession('/characters/' + girlId) as string);
-    getHHAjax()!({ action: "girl_equipment_unequip_all_girls" }, function() {
-        // Measured: the server answers {success:true} and takes the gear off,
-        // but keeps serving the old girl data -- armor and caracs of before --
-        // through reloads and get_girl, so the next build still ranks the
-        // gear. The per-girl unequip of one team girl finds nothing left to
-        // take off (unequipped_armor: []) and after it every girl reads fresh.
-        // Hence the second call; its girl needs no gear to be removed.
-        getHHAjax()!({ action: "girl_equipment_unequip_all", id_girl: girlId }, function() {
+export function unequipAllGirls(girlId: number): Promise<boolean> {
+    return new Promise((resolve) => {
+        const currentPage = window.location.pathname + window.location.search;
+        const finish = (isGearOff: boolean) => {
             // change referer
             window.history.replaceState(null, '', addNutakuSession(currentPage) as string);
-            onDone();
-        });
+            resolve(isGearOff);
+        };
+        // change referer
+        window.history.replaceState(null, '', addNutakuSession('/characters/' + girlId) as string);
+        sendGameAction({ action: "girl_equipment_unequip_all_girls" }, () => {
+            // Measured: the server answers {success:true} and takes the gear off,
+            // but keeps serving the old girl data -- armor and caracs of before --
+            // through reloads and get_girl, so the next build still ranks the
+            // gear. The per-girl unequip of one team girl finds nothing left to
+            // take off (unequipped_armor: []) and after it every girl reads fresh.
+            // Hence the second call; its girl needs no gear to be removed.
+            sendGameAction({ action: "girl_equipment_unequip_all", id_girl: girlId }, () => finish(true), () => finish(false));
+        }, () => finish(false));
     });
 }

@@ -102,12 +102,13 @@ takes the gear off every girl. The gear block of the popup belongs to
   level 750 and starts on the page of the first one; `features/girlPage` goes on
   from there. Skills unlock by grade and level, so it comes before "Stuff Team".
 - "Unequip All" and "Unequip & Unskill" send nothing without a girl on position
-  0 of the hexagons. The second one then stays at "Taking the gear off", with
-  the loop held until the next page load.
+  0 of the hexagons. The second one then ends and reloads the page, also when
+  the game refuses to take the gear off: no skills are reset. After a refused
+  "Unequip All" the page stays, with the game's popup that names the reason.
 - "Unequip & Unskill" resets the girls with the most skill points first. A girl
   whose reset would take the money below the limit is passed over, cheaper ones
-  after her are still reset. No answer within 20 s ends the run. The page
-  reloads in either case.
+  after her are still reset. A refused reset, or no answer within 20 s,
+  ends the run. The page reloads in every case.
 - The definitions of a girl never change and do not expire.
 - A definition stored as `null` means not found; it is not searched for again.
 - A girl with gear and no definition stays as she is in the calculation.

@@ -51,7 +51,7 @@ function bindTools(ports: TeamSelectionPorts): void {
     const { getText, gearActions, workPause } = ports;
     const onClick = (id: string, action: () => void) => { findById(id).on("click", () => { action(); }); };
     onClick("hhTsSlowInfoToggle", () => { findById("hhTsSlowInfo").toggle(); });
-    onClick("hhTsUnequip", unequipAll);
+    onClick("hhTsUnequip", () => { void unequipAll(); });
     onClick("hhTsPrepare", () => {
         openUnequipAndUnskill({ ...ports, onBack: () => { openTeamSelection(ports); } });
     });

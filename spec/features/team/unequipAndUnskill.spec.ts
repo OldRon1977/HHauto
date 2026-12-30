@@ -24,6 +24,8 @@ interface SentRequest {
 let sent: SentRequest[] = [];
 /** Whether the game answers the reset of this girl. */
 let isAnswered: (girlId: number) => boolean;
+/** The game answers this action with its error popup only. */
+let refusedAction = "";
 
 const readAddress = () => window.location.pathname + window.location.search;
 const readResets = () => sent.filter(({ params }) => params.action === "girl_skills_reset");
@@ -42,11 +44,16 @@ beforeEach(() => {
     GAME_KEYS.forEach((key) => { saved[key] = game[key]; });
     sent = [];
     isAnswered = () => true;
+    refusedAction = "";
     game.shared = {
         Hero: { infos: { id: 1, level: 400, class: 3 }, energies: {}, currencies: { soft_currency: 1_000_000_000 } },
         general: {
             hh_ajax: (params: Record<string, unknown>, onAnswer: (data: unknown) => void) => {
                 sent.push({ params, address: readAddress() });
+                if (params.action === refusedAction) {
+                    $("body").append(`<div id="simple_text_popup"></div>`);
+                    return;
+                }
                 if (params.action !== "girl_skills_reset" || isAnswered(Number(params.id_girl))) {
                     setTimeout(() => onAnswer({ success: true }), 0);
                 }
@@ -199,6 +206,32 @@ describe("the run of Unequip & Unskill", () => {
         expect(readResetIds()).toEqual([1002, 1004]);
         expect(readAddress()).toBe("/edit-team.html?battle_type=leagues");
         expect(readProgress()).toBe("1 girls reset, 0 kept for the money limit. Reloading...");
+        expect(readLog()).toContain(RELOAD_LOG);
+    });
+
+    it.each([
+        ["girl_equipment_unequip_all_girls", 1],
+        ["girl_equipment_unequip_all", 2],
+    ])("ends without a reset when the game refuses %s", async (action, requestCount) => {
+        const { autoLoopHolder } = require("../../../src/core/scheduler/autoLoopHold") as typeof import("../../../src/core/scheduler/autoLoopHold");
+        refusedAction = action;
+        openPopup();
+        launch();
+        await pass(1_000);
+        expect(sent).toHaveLength(requestCount);
+        expect(readAddress()).toBe("/edit-team.html?battle_type=leagues");
+        expect(autoLoopHolder()).toBeNull();
+        expect(readLog()).toContain(RELOAD_LOG);
+    });
+
+    it("ends without a request when nobody is on position 0", async () => {
+        const { autoLoopHolder } = require("../../../src/core/scheduler/autoLoopHold") as typeof import("../../../src/core/scheduler/autoLoopHold");
+        openPopup();
+        $('[data-team-member-position="0"]').remove();
+        launch();
+        await pass(0);
+        expect(sent).toEqual([]);
+        expect(autoLoopHolder()).toBeNull();
         expect(readLog()).toContain(RELOAD_LOG);
     });
 

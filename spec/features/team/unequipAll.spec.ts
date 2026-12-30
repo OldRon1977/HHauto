@@ -123,7 +123,19 @@ describe("Unequip All", () => {
         expect(readLog()).not.toContain(RELOAD_LOG);
 
         sent[1].answer();
+        await pass(0);
         expect(readLog()).toContain(RELOAD_LOG);
+    });
+
+    // Closing the game's popup reloads the address of the page.
+    it("restores the page's address when the game refuses", async () => {
+        openTeamPopup([LEADER, SECOND]);
+        pressUnequipAll();
+        $("body").append(`<div id="simple_text_popup"></div>`);
+        await pass(1_000);
+        expect(window.location.pathname).toBe("/edit-team.html");
+        expect(sent).toHaveLength(1);
+        expect(readLog()).not.toContain(RELOAD_LOG);
     });
 
     it.each([

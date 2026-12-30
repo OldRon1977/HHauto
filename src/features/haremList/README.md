@@ -33,7 +33,7 @@ on on the girl page, in `features/girlPage/listRun.ts`.
   mythic to common and only in the rarities the player chose. Girls of the team
   keep their skills. A reset that would go below the money to keep is left out,
   a cheaper girl may still follow.
-- A failed reset ends the resets, not the run: it goes on to the first girl of
-  the team.
+- A reset the game refuses or does not answer within 20 s ends the resets, not
+  the run: it goes on to the first girl of the team.
 - The export ends at the first girl without stats or zodiac: the file keeps what
   was built up to that field. Any other missing field is written as `undefined`.

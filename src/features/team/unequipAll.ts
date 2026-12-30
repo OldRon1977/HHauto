@@ -5,17 +5,18 @@ import { randomInterval } from "../../core/random";
 import { safeReload } from "../../game/PageNavigationService";
 import { readFirstTeamGirlId, unequipAllGirls } from "../../game/teamPage";
 
-/** Without a girl on position 0 nothing is sent and `onDone` is never called. */
-export function takeOffAllGear(onDone: () => void): void {
+/** False when the game refuses, and without a girl on position 0: then nothing is sent. */
+export async function takeOffAllGear(): Promise<boolean> {
     logHHAuto("Unequip from edit team");
     const girlId = readFirstTeamGirlId();
     if (isNaN(girlId) || girlId < 0) {
         logHHAuto("Error: can't get mandatory girl id, cancel action");
-        return;
+        return false;
     }
-    unequipAllGirls(girlId, onDone);
+    return unequipAllGirls(girlId);
 }
 
-export function unequipAll(): void {
-    takeOffAllGear(() => { safeReload(randomInterval(200, 500)); });
+/** After a refusal the page stays, with the game's popup that names the reason. */
+export async function unequipAll(): Promise<void> {
+    if (await takeOffAllGear()) safeReload(randomInterval(200, 500));
 }

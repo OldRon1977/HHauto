@@ -1,7 +1,6 @@
 // girlSkills.ts -- the skills of the girls: what the waifu page knows about them, and the game's call that resets them.
 
-import { logHHAuto } from "../core/log/log";
-import { callGame, getHHAjax } from "./ajax";
+import { sendGameAction } from "./ajax";
 import { getHHVars } from "./gameVars";
 import { addNutakuSession } from "./PageNavigationService";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
@@ -27,31 +26,19 @@ export function readWaifuPageGirlSkills(): GirlSkills[] {
 }
 
 /**
- * Like resetGirlSkills, for a run over many girls: false also when no answer
- * comes within `timeoutMs`, and the page's address is back in every case.
+ * False when the game refuses or does not answer, see sendGameAction. Any
+ * answer counts as done, whatever is in it. The page's address is back in
+ * every case.
  */
-export async function resetGirlSkillsInTime(girlId: number, timeoutMs: number): Promise<boolean> {
-    const currentPage = window.location.pathname + window.location.search;
-    window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
-    const answer = await callGame({ action: "girl_skills_reset", id_girl: girlId }, timeoutMs,
-        (err) => { logHHAuto('girl_skills_reset failed: ' + String(err)); });
-    window.history.replaceState(null, '', addNutakuSession(currentPage));
-    return Boolean(answer);
-}
-
-/** False when the call fails. Any answer counts as done, whatever is in it. */
 export function resetGirlSkills(girlId: number): Promise<boolean> {
     return new Promise((resolve) => {
         const currentPage = window.location.pathname + window.location.search;
-        // The game checks the referer: the call has to come from the girl's page.
-        // After a failed call the address stays the girl's.
-        window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
-        getHHAjax()!({ action: "girl_skills_reset", id_girl: girlId }, () => {
+        const finish = (isReset: boolean) => {
             window.history.replaceState(null, '', addNutakuSession(currentPage));
-            resolve(true);
-        }, (err: unknown) => {
-            logHHAuto('Error occured during girl skills reset', err);
-            resolve(false);
-        });
+            resolve(isReset);
+        };
+        // The game checks the referer: the call has to come from the girl's page.
+        window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
+        sendGameAction({ action: "girl_skills_reset", id_girl: girlId }, () => finish(true), () => finish(false));
     });
 }
