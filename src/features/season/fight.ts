@@ -17,7 +17,7 @@ import { waitForEnergy } from "../../mechanics/energyTimer";
 import { boosterAutoEquipEnabled } from "../../mechanics/equippedBoosters";
 import { readSeasonRaids } from "../../mechanics/loveRaids";
 import { addArenaStyle, chooseArenaOpponent, payForNewOpponents } from "../../mechanics/seasonArena";
-import { chooseOpponent, isRewardSkinOnly } from "./decide";
+import { chooseOpponent, chooseWantedOpponent, isRewardSkinOnly } from "./decide";
 import { isBetweenFights, readFightConditions, readOpponentChoice, readOpponentGirlReward } from "./read";
 import {
     girlFocus, isMaxTierHard, isRunOngoing, kissRunThreshold, maxTierEnabled, maxTierNumber, seasonEnabled,
@@ -30,10 +30,10 @@ function waitHalfAnHour(): void {
 }
 
 /** Whether the opponent has the girl reward the focus asks for. */
-function hasWantedGirlReward(card: JQuery<HTMLElement>, opponentId: number | string): boolean {
-    const girlRewards = readGirlRewards(card);
+function hasWantedGirlReward(opponentId: number | string): boolean {
+    const girlRewards = readGirlRewards(findOpponentCard(opponentId));
     if (girlRewards.length === 0) return false;
-    logHHAuto("Girl shard reward found for chosen opponent");
+    logHHAuto(`Girl shard reward found for opponent ${opponentId}`);
     if (girlFocus.read() !== "girl") return true;
 
     const pageReward = readOpponentGirlReward(opponentId);
@@ -69,7 +69,17 @@ async function fightOnArena(): Promise<BlockResult> {
         logHHAuto(`Max tier reached (${readTier()} >= ${maxTier}) but Season focus "${focus}" enabled and MT hard off, will check for event girls.`);
     }
 
-    const choice = await chooseArenaOpponent(opponents => chooseOpponent(opponents, readOpponentChoice()));
+    const isGirlNeeded = isFocusOnGirls && (isHard || !isCapSet || isMaxTierReached);
+    if (isFocusOnGirls && !isGirlNeeded) {
+        logHHAuto("Below max tier (MT hard off), fighting regardless of event girls.");
+    }
+    let isGirlMissing = false;
+    const choice = await chooseArenaOpponent((opponents, opponentIds) => {
+        if (!isGirlNeeded) return chooseOpponent(opponents, readOpponentChoice());
+        const chosen = chooseWantedOpponent(opponents, opponentIds.map(hasWantedGirlReward), readOpponentChoice());
+        isGirlMissing = chosen === "noReward";
+        return chosen === "noReward" ? -1 : chosen;
+    });
     if (choice.kind === "payForNew") {
         payForNewOpponents(waitHalfAnHour);
         logHHAuto("setting autoloop to false");
@@ -77,22 +87,17 @@ async function fightOnArena(): Promise<BlockResult> {
         return true;
     }
     if (choice.kind === "none") {
+        if (isGirlMissing) {
+            logHHAuto("Ignoring season fights as no girl to win on fight reward");
+            waitHalfAnHour();
+            return false;
+        }
         logHHAuto("Season : was not able to choose opponent.");
         waitHalfAnHour();
         return "releaseSlot";
     }
 
     const card = findOpponentCard(choice.opponentId);
-    const isGirlWanted = hasWantedGirlReward(card, choice.opponentId);
-    if (isFocusOnGirls && !isGirlWanted) {
-        if (isHard || !isCapSet || isMaxTierReached) {
-            logHHAuto("Ignoring season fights as no girl to win on fight reward");
-            waitHalfAnHour();
-            return false;
-        }
-        logHHAuto("Below max tier (MT hard off), fighting regardless of event girls.");
-    }
-
     if (kissRunThreshold.read() > 0) isRunOngoing.write(true);
     const address = readFightAddress(card);
     if (address === '') {

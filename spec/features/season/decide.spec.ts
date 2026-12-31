@@ -1,4 +1,6 @@
-import { chooseOpponent, isRewardSkinOnly, judgeGirlReward, LAST_TIER } from "../../../src/features/season/decide";
+import {
+    chooseOpponent, chooseWantedOpponent, isRewardSkinOnly, judgeGirlReward, LAST_TIER,
+} from "../../../src/features/season/decide";
 import type { OpponentChoice } from "../../../src/features/season/decide";
 import type { LoveRaid } from "../../../src/game/LoveRaid";
 import type { BDSMSimu } from "../../../src/mechanics/BDSMSimu";
@@ -160,16 +162,21 @@ describe("chooseOpponent, which difference decides", () => {
         expect(choose(opponents, { tier: 64 })).toBe(1);
     });
 
-    // Existing behaviour, see `keptGains` in decide.ts: only after the last tier
-    // does an opponent chosen for its mojo bring its own gains into the comparison.
-    it("green: after a choice by mojo the gains of the first opponent stay the measure until the last tier", () => {
-        const opponents = [
+    it("green: compares the gains with those of the opponent chosen so far, not of one it has passed over", () => {
+        const byMojo = [
             { ...OPPO_A, mojo: 20, aff: 8 },
             { ...OPPO_A, mojo: 22, aff: 2 },
             { ...OPPO_A, mojo: 22, aff: 4 },
         ];
-        expect(choose(opponents)).toBe(1);
-        expect(choose(opponents, { tier: 64 })).toBe(2);
+        expect(choose(byMojo)).toBe(2);
+        expect(choose(byMojo, { tier: 64 })).toBe(2);
+
+        const byWin = [
+            withWin(OPPO_A, 95, { aff: 8 }),
+            withWin(OPPO_A, 97, { aff: 2 }),
+            withWin(OPPO_A, 97, { aff: 4 }),
+        ];
+        expect(choose(byWin, { tier: 64 })).toBe(2);
     });
 });
 
@@ -298,6 +305,35 @@ describe("chooseOpponent low mojo", () => {
     it("stops waiting one kiss below the cap, where the next kiss would fill it", () => {
         expect(choose(three, { ...skip, tier: 20, kisses: 8, kissCap: 10 })).toBe(-1);
         expect(choose(three, { ...skip, tier: 20, kisses: 9, kissCap: 10 })).toBe(0);
+    });
+});
+
+describe("chooseWantedOpponent", () => {
+    const chooseWanted = (opponents: ArenaOpponent[], isWanted: boolean[], isLowMojoSkipped = false) =>
+        chooseWantedOpponent(opponents, isWanted, {
+            isLastTierPassed: false, isLowMojoPreferred: false, isLowMojoSkipped, kisses: 1, kissCap: 10,
+        });
+
+    it("takes the best of the wanted ones, whoever else is there", () => {
+        const opponents = [{ ...OPPO_A, mojo: 30 }, OPPO_B, OPPO_A];
+        expect(chooseWanted(opponents, [true, true, true])).toBe(0);
+        expect(chooseWanted(opponents, [false, true, true])).toBe(2);
+        expect(chooseWanted(opponents, [false, true, false])).toBe(1);
+    });
+
+    it("says so when nobody is wanted", () => {
+        expect(chooseWanted([OPPO_A, OPPO_A, OPPO_A], [false, false, false])).toBe("noReward");
+    });
+
+    it("takes a red one only when all are red", () => {
+        expect(chooseWanted([OPPO_A, OPPO_C, OPPO_C], [false, true, true])).toBe("noReward");
+        expect(chooseWanted([OPPO_C, OPPO_C, OPPO_C], [false, true, false])).toBe(1);
+    });
+
+    it("waits for more mojo like the choice among all", () => {
+        const opponents = [{ ...OPPO_A, mojo: 30 }, { ...OPPO_A, mojo: 7 }, { ...OPPO_A, mojo: 30 }];
+        expect(chooseWanted(opponents, [false, true, false])).toBe(1);
+        expect(chooseWanted(opponents, [false, true, false], true)).toBe(-1);
     });
 });
 

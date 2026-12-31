@@ -26,11 +26,7 @@ export interface OpponentChoice {
  * instead of a high rank.
  */
 export function chooseOpponent(opponents: readonly ArenaOpponent[], choice: OpponentChoice): number {
-    let chosen: { index: number, rank: number, win: number, mojo: number } | undefined;
-    // Kept as it is: these are the gains of the first or higher ranked
-    // opponent, renewed only when the gains decided (after the last tier also
-    // when the mojo did), so not always those of the chosen one.
-    let keptGains = 0;
+    let chosen: { index: number, rank: number, win: number, mojo: number, gains: number } | undefined;
 
     opponents.forEach((opponent, index) => {
         const candidate = {
@@ -38,28 +34,24 @@ export function chooseOpponent(opponents: readonly ArenaOpponent[], choice: Oppo
             rank: RANK[opponent.simu.scoreClass],
             win: Number(opponent.simu.win),
             mojo: Number(opponent.mojo),
+            gains: Number(opponent.aff) + Number(opponent.exp),
         };
-        const gains = Number(opponent.aff) + Number(opponent.exp);
         if (!chosen || chosen.rank < candidate.rank) {
             chosen = candidate;
-            keptGains = gains;
             return;
         }
         if (chosen.rank !== candidate.rank) return;
 
         const win = candidate.win - chosen.win;
         const mojo = choice.isLowMojoPreferred ? chosen.mojo - candidate.mojo : candidate.mojo - chosen.mojo;
-        const gain = gains - keptGains;
-        const isGreenAfterLastTier = candidate.rank === RANK.plus && choice.isLastTierPassed;
-        const order: ["win" | "mojo" | "gains", number][] =
-            candidate.rank === RANK.minus ? [["mojo", mojo], ["win", win]]
-                : candidate.rank === RANK.close ? [["win", win]]
-                    : isGreenAfterLastTier ? [["win", win], ["mojo", mojo], ["gains", gain]]
-                        : [["mojo", mojo], ["gains", gain], ["win", win]];
-        const decisive = order.find(([, difference]) => difference !== 0);
-        if (!decisive || !(decisive[1] > 0)) return;
-        if (decisive[0] === "gains" || (decisive[0] === "mojo" && isGreenAfterLastTier)) keptGains = gains;
-        chosen = candidate;
+        const gains = candidate.gains - chosen.gains;
+        const order =
+            candidate.rank === RANK.minus ? [mojo, win]
+                : candidate.rank === RANK.close ? [win]
+                    : choice.isLastTierPassed ? [win, mojo, gains]
+                        : [mojo, gains, win];
+        const decisive = order.find(difference => difference !== 0);
+        if (decisive !== undefined && decisive > 0) chosen = candidate;
     });
 
     if (!chosen) return -1;
@@ -72,6 +64,23 @@ export function chooseOpponent(opponents: readonly ArenaOpponent[], choice: Oppo
         return -1;
     }
     return chosen.index;
+}
+
+/**
+ * The choice among the opponents with a wanted reward only. A red one is no
+ * choice while any of the three can be beaten: the script fights what it can beat.
+ * "noReward" when nobody is left, else as chooseOpponent.
+ */
+export function chooseWantedOpponent(
+    opponents: readonly ArenaOpponent[], isWanted: readonly boolean[], choice: OpponentChoice,
+): number | "noReward" {
+    const isAnyBeatable = opponents.some(({ simu }) => simu.scoreClass !== "minus");
+    const wanted = opponents
+        .map((opponent, index) => ({ opponent, index }))
+        .filter(({ opponent, index }) => isWanted[index] && !(isAnyBeatable && opponent.simu.scoreClass === "minus"));
+    if (wanted.length === 0) return "noReward";
+    const chosen = chooseOpponent(wanted.map(({ opponent }) => opponent), choice);
+    return chosen < 0 ? -1 : wanted[chosen].index;
 }
 
 /**

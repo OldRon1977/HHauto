@@ -33,7 +33,9 @@ to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
 - "Skip low mojo" waits half an hour when the chosen opponent is worth less than
   8 mojo, but not after the last tier, not when the kisses are full or
   one short of it and not with "Low points".
-- With the girl focus a fight needs a girl reward ("girl": not only her skin).
+- With the girl focus a fight needs a girl reward ("girl": not only her skin):
+  the choice is among the opponents that have one. A red one only counts when
+  all three are red. The mark in the arena preview does not look at the focus.
   Only with a highest tier set and "MT hard" off this does not apply below that
   tier.
 - The claim loop is its own: a click on a reward only selects it, the preview
@@ -44,5 +46,6 @@ to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
 - In the final window "Collect all" claims everything, without waiting for a
   contest. A page without that button goes on with the list.
 - The end of the season is set anew on every read, whenever the page states a
-  remaining time.
+  remaining time. It is stored too, so that the home tile shows the time left in
+  a new tab, where the timers are empty.
 - Claimed tiers are hidden while hiding is switched on, once per page load.

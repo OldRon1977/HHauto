@@ -64,9 +64,12 @@ function markChosen(opponentId: number | string): void {
 
 /**
  * Simulates the three fights, shows the chances on the page and lets `choose`
- * pick: it returns the index of an opponent, or -1 for none of them.
+ * pick: it returns the index of an opponent, or -1 for none of them. The ids
+ * are in the order of the opponents.
  */
-export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) => number): Promise<ArenaChoice> {
+export async function chooseArenaOpponent(
+    choose: (opponents: ArenaOpponent[], opponentIds: (number | string)[]) => number,
+): Promise<ArenaChoice> {
     const hero = readArenaHero();
     const fighters = readArenaOpponents() as { player: FighterData & { id_fighter: number | string } }[] | undefined;
     // The game can serve fewer than three opponents (season end, partial
@@ -89,7 +92,7 @@ export async function chooseArenaOpponent(choose: (opponents: ArenaOpponent[]) =
             await randomPause(10, 30);
         }
 
-        const chosenIndex = choose(opponents);
+        const chosenIndex = choose(opponents, fighters.map(({ player }) => player.id_fighter));
         const isAnyBeatable = opponents.some(({ simu }) => simu.scoreClass !== 'minus');
         const isPaying = !isAnyBeatable && passRedsEnabled.read() && canPayAboveReserve(readRefreshPrice());
 

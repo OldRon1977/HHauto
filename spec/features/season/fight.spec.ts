@@ -333,12 +333,10 @@ describe("the season fight", () => {
                 .toBe(linkTo(1002));
         });
 
-        // The gains it compares with are those of the first one, not of the
-        // second: 12 do not beat 16.
-        it("compares the gains with an opponent it has already passed over", async () => {
+        it("takes the most gains among those with the most mojo", async () => {
             expect(await choose([
                 { ego: GREEN, mojo: 20, aff: 16 }, { ego: GREEN, mojo: 22, aff: 10 }, { ego: GREEN, mojo: 22, aff: 12 },
-            ])).toBe(linkTo(1001));
+            ])).toBe(linkTo(1002));
         });
 
         const POOR = [{ ego: GREEN, mojo: 7 }, { ego: GREEN, mojo: 7 }, { ego: GREEN, mojo: 7 }];
@@ -412,6 +410,44 @@ describe("the season fight", () => {
             sessionStorage.removeItem("HHAuto_Temp_Timers");
             setTemp("autoLoop", "true");
             expect((await meet({})).result).toEqual(NO_FIGHT);
+        });
+
+        describe("with the focus on girls and several opponents", () => {
+            const GIRL = { girlSlot: GIRL_SLOT, rewards: NOT_OWNED };
+
+            async function meetAll(opponents: Opponent[]) {
+                setSetting("autoSeasonIgnoreNoGirls", "girl");
+                showArena(opponents, { tier: 10 });
+                const { run, readWait } = loadPage();
+                const result = await run();
+                return { result, wait: readWait(), link: readFollowedLink() };
+            }
+
+            it("passes over a better opponent without a girl", async () => {
+                expect(await meetAll([{ ego: GREEN, mojo: 30 }, { ego: ORANGE, mojo: 20, ...GIRL }, { ego: GREEN, mojo: 25 }]))
+                    .toMatchObject(fights);
+            });
+
+            it("takes the best of those with a girl", async () => {
+                expect(await meetAll([{ ego: GREEN, mojo: 20, ...GIRL }, { ego: GREEN, mojo: 25, ...GIRL }, { ego: GREEN, mojo: 30 }]))
+                    .toMatchObject(fights);
+            });
+
+            it("spends no kiss on a red one for her girl while another can be beaten", async () => {
+                expect(await meetAll([{ ego: GREEN, mojo: 30 }, { ego: RED, mojo: 20, ...GIRL }, { ego: GREEN, mojo: 25 }]))
+                    .toEqual({ ...skips, wait: HALF_AN_HOUR });
+            });
+
+            it("fights a red one for her girl when all three are red, as without a focus", async () => {
+                expect(await meetAll([{ ego: RED, mojo: 30 }, { ego: RED, mojo: 20, ...GIRL }, { ego: RED, mojo: 25 }]))
+                    .toMatchObject(fights);
+            });
+
+            it("still waits for more mojo when the player wants that", async () => {
+                setSetting("autoSeasonSkipLowMojo", "true");
+                const { wait, link } = await meetAll([{ ego: GREEN, mojo: 30 }, { ego: GREEN, mojo: 7, ...GIRL }, { ego: GREEN, mojo: 25 }]);
+                expect({ wait, link }).toEqual({ wait: HALF_AN_HOUR, link: undefined });
+            });
         });
 
         it.each<[string, string, string, Case, boolean]>([
