@@ -84,16 +84,16 @@ export function collectDailyGoals(): boolean {
     }
 }
 
-let isRememberingUsedUp = false;
+let areGoalsRemembered = false;
 
-/** Once per page load, whatever the page it is first called on. */
+/** Once per page load, on whatever tab of the activities it is first called: each has the list. */
 export function rememberOpenGoalsOnce(): void {
-    if (isRememberingUsedUp) return;
-    isRememberingUsedUp = true;
+    if (areGoalsRemembered) return;
     // Without the game's list nothing is written: an empty list in place of the
     // remembered goals would hide a pantheon goal until the next visit.
     const goals = readDailyGoals();
-    if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDDailyGoals") || !goals) return;
+    if (!goals) return;
+    areGoalsRemembered = true;
 
     const supported = selectSupportedGoals(goals, [
         ConfigHelper.getHHScriptVars("pagesURLChampionsMap"),

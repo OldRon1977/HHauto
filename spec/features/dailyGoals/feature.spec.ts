@@ -198,10 +198,11 @@ describe("dailyGoals", () => {
             expect(storedGoals()).toEqual([PANTHEON, CHAMPIONS]);
         });
 
-        it("keeps the remembered goals on another page", () => {
-            sessionStorage.setItem("HHAuto_Temp_dailyGoalsList", JSON.stringify([PANTHEON]));
-            MockHelper.mockDomain("www.hentaiheroes.com", "activities.html", "?tab=contests");
-            MockHelper.mockPage("contests");
+        // The three tabs share one page: the game changes between them without loading it anew.
+        it.each(["missions", "contests"])("remembers the open goals on the tab %s too", (tab) => {
+            MockHelper.mockDomain("www.hentaiheroes.com", "activities.html", `?tab=${tab}`);
+            MockHelper.mockPage(tab);
+            pageGlobals.daily_goals_list = [PANTHEON, DONE];
             loadPage().onPage();
             expect(storedGoals()).toEqual([PANTHEON]);
         });
@@ -210,6 +211,15 @@ describe("dailyGoals", () => {
             sessionStorage.setItem("HHAuto_Temp_dailyGoalsList", JSON.stringify([PANTHEON]));
             showDailyGoals([]);
             loadPage().onPage();
+            expect(storedGoals()).toEqual([PANTHEON]);
+        });
+
+        it("looks again until the page has a list", () => {
+            showDailyGoals([]);
+            const { onPage } = loadPage();
+            onPage();
+            pageGlobals.daily_goals_list = [PANTHEON];
+            onPage();
             expect(storedGoals()).toEqual([PANTHEON]);
         });
 

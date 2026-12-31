@@ -21,6 +21,8 @@ fought for a goal; its switch and the list stand there.
 
 - A chest is claimed when all its rewards are on the list. Shortly before the
   goals change (`dailyRewardMaxRemainingTime`) every chest is claimed.
-- The goals are remembered at most once per page load. A page without them
-  leaves the list alone, otherwise no pantheon goal would be seen until the
+- The goals are remembered once per page load, on the tab of the missions, the
+  contests or the daily goals: all three have the list, and the game changes
+  between them without loading the page anew. A page without the list leaves the
+  remembered goals alone, otherwise no pantheon goal would be seen until the
   next visit.
