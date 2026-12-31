@@ -96,6 +96,10 @@ export function pickTier(tier: HTMLElement, halves: TierHalves, isPassOwned: boo
  * opens, and only then claims the next tier. A popup looked for at a
  * fixed time after the click was missed on a slow server and stayed over
  * the page after the last claim (#1931).
+ *
+ * The callers hold the auto-loop until onDone and do not wait for the
+ * promise, so a click handler of the game that fails on closing the popup
+ * is caught here: the next tier follows, and onDone runs in any case.
  */
 export async function claimInTurn(buttons: HTMLElement[], onDone: () => void): Promise<void> {
     if (buttons.length > 0) {
@@ -103,7 +107,11 @@ export async function claimInTurn(buttons: HTMLElement[], onDone: () => void): P
         buttons[0].click();
         buttons.shift();
         await waitForGameAnswer();
-        await waitFor(() => closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
+        try {
+            await waitFor(() => closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
+        } catch (error) {
+            logHHAuto("Could not close the reward popup: " + error);
+        }
         setTimeout(() => { claimInTurn(buttons, onDone); }, randomInterval(300, 500));
     } else {
         onDone();

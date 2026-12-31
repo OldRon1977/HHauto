@@ -26,7 +26,8 @@ The selectors are in `game/pachinkoPage.ts`.
   added to both.
 - `Temp_autoLoop` is off from before the click on the tile until the reward popup
   is closed, 400 to 800 ms after the pull. Then the loop is kicked, because it
-  does not start again on its own.
+  does not start again on its own. A pull that fails, or a reward that cannot be
+  closed, starts it again as well.
 
 ## The run with orbs
 
@@ -36,6 +37,6 @@ The selectors are in `game/pachinkoPage.ts`.
   game's own warning does not come on every pachinko (#1863). Equipment never
   has girls and is left out.
 - No answer in 5 to 8 s, a refusal or an answer without orbs: three more tries.
-- `Temp_autoLoop` is off while it runs. Cancel and a closed popup start the loop
-  again; a finished run reloads the page, which does the same and clears the
-  stale games (#1799).
+- `Temp_autoLoop` is off while it runs, not for a run that does not start.
+  Cancel and a closed popup start the loop again; a finished run reloads the
+  page, which does the same and clears the stale games (#1799).

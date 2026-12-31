@@ -226,6 +226,7 @@ describe("the run of several pulls", () => {
             expect(readError()).toBe(error);
             expect(readPopupClass()).toBe("PachinkoMenu");
             expect(pulls).toEqual([]);
+            expect(readTemp("autoLoop")).toBe("true");
         });
     });
 

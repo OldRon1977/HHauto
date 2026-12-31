@@ -250,10 +250,24 @@ describe("pachinko", () => {
             expect(getSecondsLeft(GREAT)).toBe(12001);
         });
 
-        it("is not busy when every pachinko fails", async () => {
+        it("is not busy when every pachinko fails, and the loop goes on", async () => {
             showPachinko();
             $(".game-simple-block").on("click", () => { throw new Error("broken"); });
-            expect(await loadPage().run()).toEqual({ isBusy: false, isOk: true, action: "pachinko" });
+            const { run, isReady } = loadPage();
+            expect(await run()).toEqual({ isBusy: false, isOk: true, action: "pachinko" });
+            expect(readTemp("autoLoop")).toBe("true");
+            expect(isReady()).toBe(false);
+        });
+
+        it("starts the loop again when the reward cannot be closed", async () => {
+            showPachinko();
+            $("body").append(`<div id="rewards_popup"><button class="blue_button_L">OK</button></div>`);
+            $("#rewards_popup button").on("click", () => { throw new Error("broken"); });
+            const { run, kick } = loadPage();
+            await run();
+            await jest.advanceTimersByTimeAsync(800);
+            expect(readTemp("autoLoop")).toBe("true");
+            expect(kick).toHaveBeenCalledTimes(1);
         });
     });
 

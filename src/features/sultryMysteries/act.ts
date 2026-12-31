@@ -229,6 +229,10 @@ export function workGrid(eventId: string): boolean {
     }
 
     // Not awaited: the first step runs at once, the rest between pauses.
-    void runGrid();
+    // A failed run must end as well, or it holds the slot until the page is loaded again.
+    runGrid().catch((error: unknown) => {
+        logHHAuto(`Sultry Mysteries: the grid run failed: ${error}`);
+        stopRun("error");
+    });
     return true;
 }

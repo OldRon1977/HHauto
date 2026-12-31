@@ -4,6 +4,7 @@ import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { afterRandomPause, randomPause } from "../../core/randomPause";
 import { kickAutoLoop } from "../../core/scheduler/autoLoopKick";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -38,7 +39,11 @@ function setTimerToNextPull(pull: FreePull): void {
 /** Closes the reward and starts the loop again, without keeping the block waiting for it. */
 function finishPullLater(): void {
     afterRandomPause(() => {
-        closeRewardPopupIfAny();
+        try {
+            closeRewardPopupIfAny();
+        } catch (error) {
+            logHHAuto(`Could not close the Pachinko reward: ${error}`);
+        }
         autoLoopEnabled.write(true);
         logHHAuto("setting autoloop to true");
         kickAutoLoop(randomInterval(500, 800));
@@ -74,6 +79,7 @@ async function takeFreePull(pull: FreePull): Promise<boolean> {
     } catch (error) {
         logHHAuto(`Catched error : Could not collect ${pull.type} Pachinko... ${error}`);
         setLongTimer(pull);
+        resumeAutoLoop();
         return false;
     }
 }

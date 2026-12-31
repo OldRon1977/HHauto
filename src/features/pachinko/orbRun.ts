@@ -64,8 +64,6 @@ function mustStopForNoGirls({ goesOnWithoutGirls }: OrbChoice): boolean {
 }
 
 function launch(tools: PopupTools): void {
-    autoLoopEnabled.write(false);
-    logHHAuto("setting autoloop to false");
     const choice = readChoice();
     const { label, orbName, orbsToSpend } = choice;
 
@@ -87,6 +85,9 @@ function launch(tools: PopupTools): void {
         return;
     }
 
+    // Only now: a run that does not start has nothing that would start the loop again.
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false");
     showProgress(tools, choice, cancel);
     if (!isListening) {
         isListening = true;

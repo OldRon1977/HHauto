@@ -550,6 +550,21 @@ describe("Sultry Mysteries", () => {
             expect(timers.getSecondsLeft("eventSultryMysteryAutoOpen")).toBe(KEY_CHECK_SECONDS);
         });
 
+        it("pauses and gives the slot back when a click handler of the game fails", async () => {
+            showPage({ keys: 5 });
+            $(".grid-slots").on("click", ".locked", () => { throw new Error("game"); });
+            const { run, timers, isReady } = loadScript();
+            await run();
+
+            expect(await runToNavigation()).toBe("/home.html");
+            expect(clicks).toEqual(["open 1"]);
+            expect(timers.getSecondsLeft("eventSultryMysteryAutoOpen")).toBe(KEY_CHECK_SECONDS);
+            // A run that still counts as working would be ready again after the pause.
+            sessionStorage.removeItem(EVENTS);
+            jest.setSystemTime(NOW + 2 * KEY_CHECK_SECONDS * 1000);
+            expect(isReady()).toBe(false);
+        });
+
         // The harem button is clicked as well, unlike in the shared reward popup.
         it.each(["", "redirect-to-harem"])("closes the reward popup with the button \"%s\"", async (popupButtonId) => {
             showPage({ keys: 1, popupButtonId });

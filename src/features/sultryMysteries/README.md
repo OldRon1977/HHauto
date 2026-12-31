@@ -25,6 +25,7 @@ The selectors and the game data are in `game/sultryMysteriesPage.ts`.
   its data stays on the old grid. A grid that did not reset pauses the run.
 - A refused square reloads the page once; a second refusal within two minutes,
   with no square opened in between, pauses the run.
+- An exception during the run pauses it as well and frees the slot.
 - The keys are checked again a good hour after a pause.
 - Closing the reward popup clicks its harem button as well.
 - The grid run is a pipeline block of its own, after `handleEventParsing`,

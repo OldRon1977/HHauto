@@ -86,6 +86,32 @@ describe("claimInTurn", () => {
         expect(clicks).toEqual(['1', '2']);
         expect(done).toHaveBeenCalledTimes(1);
     });
+
+    // The callers hold the auto-loop until onDone has run.
+    it("goes on when a click handler of the game fails on closing the popup", async () => {
+        jest.useFakeTimers();
+        const clicks: string[] = [];
+        const buttons = [1, 2].map((tier) => {
+            const b = document.createElement('button');
+            b.setAttribute('tier', String(tier));
+            b.addEventListener('click', () => {
+                clicks.push(`claim ${tier}`);
+                $('body').append('<div id="rewards_popup"><button class="blue_button_L">OK</button></div>');
+                $('#rewards_popup button').on('click', () => {
+                    $('#rewards_popup').remove();
+                    throw new Error('game');
+                });
+            });
+            return b;
+        });
+        const done = jest.fn();
+
+        claimInTurn(buttons, done).catch(() => undefined);
+        await jest.advanceTimersByTimeAsync(10_000);
+
+        expect(clicks).toEqual(['claim 1', 'claim 2']);
+        expect(done).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe("pickTier", () => {
