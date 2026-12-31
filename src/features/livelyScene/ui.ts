@@ -28,8 +28,17 @@ function createIcon(piece: JQuery<HTMLElement>, iconPath: string): SVGElement {
     return icon;
 }
 
-/** Puts the icon of its reward on every unclaimed piece. */
+/** Puts the icon of its reward on every unclaimed piece. A failure must not keep the sweep from going on. */
 export function showRewardIcons(): void {
+    try {
+        addRewardIcons();
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        logHHAuto(`ERROR in display LivelyScene rewards: ${message}`);
+    }
+}
+
+function addRewardIcons(): void {
     for (const piece of readPuzzlePieces()) {
         if (piece.reward_unlocked && !piece.reward_claimed) {
             const rewardType = readPieceRewardType(piece);

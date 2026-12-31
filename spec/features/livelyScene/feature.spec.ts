@@ -383,9 +383,12 @@ describe("Lively Scene", () => {
             expect(timers.getSecondsLeft("nextLivelySceneEventCollectTime")).toBe(21718);
         });
 
-        it("ends a stored manual sweep when the pieces cannot be read", async () => {
+        it.each([
+            { keys: [MANUAL] },
+            { keys: [MANUAL, SHOW_RECAP] },
+        ])("ends a stored manual sweep when the pieces cannot be read, switches: $keys", async ({ keys }) => {
             showPage({ hasData: false });
-            switchOn(MANUAL);
+            switchOn(...keys);
             const { handlePage } = loadScript();
 
             await handlePage();
