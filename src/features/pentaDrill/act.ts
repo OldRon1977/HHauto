@@ -14,7 +14,7 @@ import {
     PENTA_DRILL_HALVES, readSecondsToEnd,
 } from "../../game/pentaDrillPage";
 import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
-import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
+import { collectAllDelay, isFinalWindowOpen } from "../../mechanics/collectAllWindow";
 import { isFightDue } from "../../mechanics/energyFight";
 import { waitForEnergy } from "../../mechanics/energyTimer";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
@@ -153,13 +153,15 @@ export function collectRewards(): boolean {
     const secondsToEnd = getSecondsLeft("pentaDrillRemainingTime");
     logHHAuto("PentaDrill end in " + debugDate(secondsToEnd));
 
-    // With a known remaining time inside the final window the sweep runs
-    // on every visit; the collect-all timer only schedules the script's own
-    // visit. The collect round used to arrive seconds before that timer ran
-    // out and push it back 6 h. An unknown or expired end (0) keeps the
-    // timer, as before.
-    if ((secondsToEnd > 0 || checkTimer('nextPentaDrillCollectAllTime'))
-        && secondsToEnd < getLimitTimeBeforeEnd() && pentaDrillCollectAllEnabled.read()) {
+    // Inside the final window the sweep runs on every visit; the collect-all
+    // timer only schedules the script's own visit. The collect round may arrive
+    // seconds before that timer runs out and would push it back 6 h.
+    if (secondsToEnd <= 0 && pentaDrillCollectAllEnabled.read() && checkTimer('nextPentaDrillCollectAllTime')) {
+        logHHAuto("PentaDrill end unknown, not collecting all.");
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextPentaDrillCollectAllTime', nextRunDelay());
+    }
+    if (isFinalWindowOpen(secondsToEnd) && pentaDrillCollectAllEnabled.read()) {
         if (findClaimAllButtons().length > 0) {
             logHHAuto("Going to collect all PentaDrill item at once.");
             claimAllAtOnce(findClaimAllButtons, () => {

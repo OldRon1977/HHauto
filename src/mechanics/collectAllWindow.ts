@@ -28,6 +28,15 @@ export function getLimitTimeBeforeEnd(): number {
 }
 
 /**
+ * Whether the final window is open. getSecondsLeft answers 0 for an unknown end
+ * as well as for one that is over; both keep it shut, because the sweep takes
+ * what the player has not ticked in the collect list (#1846).
+ */
+export function isFinalWindowOpen(secondsToEnd: number): boolean {
+    return secondsToEnd > 0 && secondsToEnd < getLimitTimeBeforeEnd();
+}
+
+/**
  * Delay for re-arming a collect-all timer. Rewards keep arriving inside the
  * final window -- a league fight can reach the next tier after the sweep --
  * so two points must not be skipped by a fixed delay:

@@ -17,7 +17,7 @@ import {
     isTwoRowTrack, readTimeToEndText, SEASONAL_HALVES, SEASONAL_ONE_ROW_HALVES,
 } from "../../game/seasonalPage";
 import { convertTimeToInt } from "../../game/timerText";
-import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
+import { collectAllDelay, isFinalWindowOpen } from "../../mechanics/collectAllWindow";
 import { closeRewardPopupIfAny } from "../../mechanics/rewardPopup";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
 import { isEventActive, isPassOwned, readSecondsToRankReset } from "./read";
@@ -69,13 +69,15 @@ export function collectRewards(manualCollectAll = false): boolean {
         const isTwoRow = isTwoRowTrack();
         const secondsToEnd = getSecondsLeft("SeasonalEventRemainingTime");
         const needToCollect = checkTimer('nextSeasonalEventCollectTime') && seasonalCollectEnabled.read();
-        // With a known remaining time inside the final window the sweep runs
-        // on every visit; the collect-all timer only schedules the script's own
-        // visit. The collect round used to arrive seconds before that timer ran
-        // out and push it back 6 h. An unknown or expired end (0) keeps the
-        // timer, as before.
-        const needToCollectAllBeforeEnd = (secondsToEnd > 0 || checkTimer('nextSeasonalEventCollectAllTime'))
-            && secondsToEnd < getLimitTimeBeforeEnd() && seasonalCollectAllEnabled.read();
+        // Inside the final window the sweep runs on every visit; the collect-all
+        // timer only schedules the script's own visit. The collect round may
+        // arrive seconds before that timer runs out and would push it back 6 h.
+        const needToCollectAllBeforeEnd = isFinalWindowOpen(secondsToEnd) && seasonalCollectAllEnabled.read();
+        if (secondsToEnd <= 0 && seasonalCollectAllEnabled.read() && checkTimer('nextSeasonalEventCollectAllTime')) {
+            logHHAuto("SeasonalEvent end unknown, not collecting all.");
+            // Left run out, this timer would start the block again on every tick.
+            setTimer('nextSeasonalEventCollectAllTime', nextRunDelay());
+        }
 
         if (!needToCollect && !needToCollectAllBeforeEnd && !manualCollectAll) return false;
 

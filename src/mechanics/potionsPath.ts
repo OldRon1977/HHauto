@@ -24,7 +24,7 @@ import {
 } from "../game/potionsPathPage";
 import { convertTimeToInt } from "../game/timerText";
 import { claimAllAtOnce } from "./claimAllAtOnce";
-import { collectAllDelay, getLimitTimeBeforeEnd } from "./collectAllWindow";
+import { collectAllDelay, getLimitTimeBeforeEnd, isFinalWindowOpen } from "./collectAllWindow";
 import { canCollectCompetitionActive } from "./contestWait";
 import { FeatureName, isFeatureUnlocked } from "./featureGate";
 import { HomeTileTimer, showTimeLeftOnHomeTile } from "./homeTileTimer";
@@ -128,18 +128,12 @@ export function createPotionsPath(options: PotionsPathOptions) {
             const secondsToEnd = getSecondsLeft(timers.remaining);
             logHHAuto(`${shortLabel} end in ` + debugDate(secondsToEnd));
 
-            // `secondsToEnd > 0` is the guard from #1846: getSecondsLeft
-            // returns 0 both for "no such timer" and for "already expired", so
-            // without it an unknown remaining time opened the collect-all gate
-            // at any distance from the event end -- and collect-all bypasses
-            // the player's own tier filter.
-            //
             // No check of the collect-all timer here: that timer only
             // schedules the script's own visit. Once on the page inside the
             // final window, the sweep runs whatever brought the script here --
             // the collect round may arrive seconds before that timer runs out
             // and would push it back 6 h.
-            if (secondsToEnd > 0 && secondsToEnd < getLimitTimeBeforeEnd() && collectAllEnabled.read()) {
+            if (isFinalWindowOpen(secondsToEnd) && collectAllEnabled.read()) {
                 if (findClaimAllButtons().length > 0) {
                     logHHAuto(`Going to collect all ${shortLabel.toUpperCase()} item at once.`);
                     claimAllAtOnce(findClaimAllButtons, () => {

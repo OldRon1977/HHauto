@@ -450,6 +450,19 @@ describe("penta drill", () => {
             expect(getSecondsLeft("nextPentaDrillCollectAllTime")).toBe(NEXT_COLLECT);
         });
 
+        it("leaves the final sweep shut while the end is unknown, and looks again later", async () => {
+            setSetting("autoPentaDrillCollect", "false");
+            setSetting("autoPentaDrillCollectAll", "true");
+            showRewards(tier(1, 5, 1) + `<button id="claim-all"></button>`);
+            const onClaimAll = jest.fn();
+            $("#claim-all").on("click", onClaimAll);
+            const { collect } = loadPage();
+            expect(await collect.run()).toEqual({ isBusy: false, isOk: true });
+            await jest.advanceTimersByTimeAsync(1000);
+            expect(onClaimAll).not.toHaveBeenCalled();
+            expect(collect.isReady()).toBe(false);
+        });
+
         it("does nothing on the page when only the final sweep is on and its window is closed", async () => {
             setSetting("autoPentaDrillCollect", "false");
             setSetting("autoPentaDrillCollectAll", "true");

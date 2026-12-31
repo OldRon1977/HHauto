@@ -300,6 +300,20 @@ describe("season rewards", () => {
             expect(claimed).toEqual(["1 free"]);
         });
 
+        it("leaves the final sweep shut while the end is unknown, and looks again later", async () => {
+            setSetting("autoSeasonCollect", "false");
+            setSetting("autoSeasonCollectAll", "true");
+            showRewards([{ tier: 1, free: "open", pass: "open" }],
+                { secondsToEnd: null, extra: `<button id="claim-all"></button>` });
+            const onClaimAll = jest.fn();
+            $("#claim-all").on("click", onClaimAll);
+            const { collect } = loadPage();
+            expect(await collect.run()).toEqual({ isBusy: false, isOk: true, action: "season" });
+            await jest.advanceTimersByTimeAsync(1000);
+            expect(onClaimAll).not.toHaveBeenCalled();
+            expect(collect.isReady()).toBe(false);
+        });
+
         it("does nothing on the page when only the final sweep is on and its window is closed", async () => {
             setSetting("autoSeasonCollect", "false");
             setSetting("autoSeasonCollectAll", "true");

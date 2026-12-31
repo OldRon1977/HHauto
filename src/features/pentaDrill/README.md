@@ -29,6 +29,6 @@ The selectors are in `game/pentaDrillPage.ts`; when to fight is
   try is in 30 to 35 minutes.
 - A tier is claimed when every reward of its open halves is on the collect
   list. In the final window "Collect all" claims everything, without waiting
-  for a contest. While the end is unknown it does so too, whenever
-  `nextPentaDrillCollectAllTime` is over.
+  for a contest. While the end is unknown it claims nothing and looks again in
+  about 6 hours.
 - Claimed tiers are not hidden on the reward page.

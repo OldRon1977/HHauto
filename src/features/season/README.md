@@ -44,7 +44,8 @@ to fight is `mechanics/energyFight.ts`, the arena `mechanics/seasonArena.ts`.
   otherwise the loop goes on with the next one.
 - Without the pass only the free rewards are claimed.
 - In the final window "Collect all" claims everything, without waiting for a
-  contest. A page without that button goes on with the list.
+  contest. A page without that button goes on with the list. While the end is
+  unknown it claims nothing and looks again in about 6 hours.
 - The end of the season is set anew on every read, whenever the page states a
   remaining time. It is stored too, so that the home tile shows the time left in
   a new tab, where the timers are empty.

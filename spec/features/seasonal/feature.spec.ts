@@ -265,6 +265,18 @@ describe("Seasonal event", function () {
             expect(collect.isReady()).toBe(false);
         });
 
+        it("collect all claims nothing while the end is unknown, and looks again later", function () {
+            renderTrack([{ tier: 1, free: "unclaimed", paid: "available", freeType: "orbs" }], false);
+            localStorage.setItem(COLLECT, "false");
+            localStorage.setItem(COLLECT_ALL, "true");
+            clearTimer('nextSeasonalEventCollectAllTime');
+            clearTimer('SeasonalEventRemainingTime');
+            expect(collect.isReady()).toBe(true);
+            expect(collect.execute()).toBe(false);
+            expect(added()).toEqual([]);
+            expect(collect.isReady()).toBe(false);
+        });
+
         it("without the pass, the free half alone decides", function () {
             renderTrack([
                 { tier: 1, free: "unclaimed", paid: "unclaimed", freeType: "gems", paidType: "orbs" },

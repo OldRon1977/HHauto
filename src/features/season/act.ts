@@ -18,7 +18,7 @@ import {
 } from "../../game/seasonPage";
 import { afterRedraw } from "../../mechanics/afterRedraw";
 import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
-import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
+import { collectAllDelay, isFinalWindowOpen } from "../../mechanics/collectAllWindow";
 import { isPassOwned } from "./read";
 import { seasonCollectables, seasonCollectAllEnabled, seasonCollectEnabled, seasonEndAtSeconds } from "./state";
 
@@ -129,13 +129,15 @@ export function collectRewards(): boolean {
     const secondsToEnd = getSecondsLeft("SeasonRemainingTime");
     logHHAuto("Season end in " + debugDate(secondsToEnd));
 
-    // With a known remaining time inside the final window the sweep runs
-    // on every visit; the collect-all timer only schedules the script's own
-    // visit. The collect round used to arrive seconds before that timer ran
-    // out and push it back 6 h. An unknown or expired end (0) keeps the
-    // timer, as before.
-    if ((secondsToEnd > 0 || checkTimer('nextSeasonCollectAllTime'))
-        && secondsToEnd < getLimitTimeBeforeEnd() && seasonCollectAllEnabled.read()) {
+    // Inside the final window the sweep runs on every visit; the collect-all
+    // timer only schedules the script's own visit. The collect round may arrive
+    // seconds before that timer runs out and would push it back 6 h.
+    if (secondsToEnd <= 0 && seasonCollectAllEnabled.read() && checkTimer('nextSeasonCollectAllTime')) {
+        logHHAuto("Season end unknown, not collecting all.");
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextSeasonCollectAllTime', nextRunDelay());
+    }
+    if (isFinalWindowOpen(secondsToEnd) && seasonCollectAllEnabled.read()) {
         if (findClaimAllButtons().length > 0) {
             logHHAuto("Going to collect all Season item at once.");
             claimAllAtOnce(findClaimAllButtons, () => {
