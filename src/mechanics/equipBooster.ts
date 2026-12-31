@@ -17,7 +17,7 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import { sendBoosterEquip } from "../game/market";
 import type { BoosterItem } from "./boosterInventory";
 import { isBoosterOwned, SANDALWOOD } from "./boosterInventory";
-import { distrustEquippedBoosters } from "./equippedBoosters";
+import { distrustEquippedBoosters, stopReadingSlots } from "./equippedBoosters";
 
 const ANSWER_TIMEOUT_MS = 15_000;
 const COOLDOWN_TIMER = "nextBoosterEquipTime";
@@ -61,7 +61,9 @@ export async function equipBooster(booster: BoosterItem): Promise<boolean> {
             clearTimeout(timeout);
             stopRefusalWatch();
             logHHAuto(`Equip ${name}: ${reason}`);
-            if (!isEquipped) {
+            if (isEquipped) {
+                stopReadingSlots();
+            } else {
                 distrustEquippedBoosters();
                 if (identifier === SANDALWOOD) sandalwoodFailures.write(sandalwoodFailures.read() + 1);
             }

@@ -87,17 +87,24 @@ export function areEquippedBoostersTrusted(): boolean {
 
 let isLimitedToOneReading = false;
 let isReadFromMarket = false;
+let areSlotsOutdated = false;
 
-/**
- * From now on the slots are read once at most on this page. The game does not
- * redraw them after an equip: read again, they would drop the new booster.
- */
+/** From now on the slots are read once at most on this page: its handler asks at every tick. */
 export function limitToOneReading(): void {
     isLimitedToOneReading = true;
 }
 
+/**
+ * The script has equipped a booster, and the game does not redraw the slots for
+ * it: read again on this page, they would drop the new booster from the list.
+ */
+export function stopReadingSlots(): void {
+    areSlotsOutdated = true;
+}
+
 /** Stores what the slots of the market page show. */
 export function readBoostersFromMarket(): void {
+    if (areSlotsOutdated) return;
     if (isLimitedToOneReading) {
         if (isReadFromMarket) return;
         isReadFromMarket = true;

@@ -86,7 +86,7 @@ export async function takeFightStep(): Promise<boolean> {
             return true;
         }
         readBoostersFromMarket();
-        if (await equipSandalwoodIfNeeded(trollId)) readBoostersFromMarket();
+        await equipSandalwoodIfNeeded(trollId);
     }
 
     logHHAuto(`Fighting troll N°${trollId}, ${getTrollName(trollId)}`);

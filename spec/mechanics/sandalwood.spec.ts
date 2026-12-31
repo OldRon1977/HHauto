@@ -250,5 +250,17 @@ describe("The Sandalwood perfume before a troll fight", () => {
             await page.startFight();
             expect(readTemp("boosterStatus")).toEqual(equipped(11));
         });
+
+        // On a fresh page the fight comes before the page handler.
+        it("is not read any more once a perfume has been put on", async () => {
+            const page = loadMarket();
+            answerEquips(true, () => setTemp("boosterStatus", equipped(11)));
+            await page.startFight();
+            expect(readTemp("boosterStatus")).toEqual(equipped(11));
+
+            await page.runPageHandler();
+            await jest.advanceTimersByTimeAsync(200);
+            expect(readTemp("boosterStatus")).toEqual(equipped(11));
+        });
     });
 });
