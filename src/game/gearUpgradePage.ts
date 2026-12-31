@@ -15,10 +15,11 @@ import { readItemToUpgrade } from "./pageData";
  *    inventory item : ?id_member_item=<id_member_armor>
  *    worn item      : ?id_member_item_equipped=<id_member_armor_equipped>
  *
- *  The two id spaces are disjoint, so passing an equipped id under the
- *  inventory parameter does not fail loudly -- the page just bounces back to
- *  the market and the run looks like it did nothing. Upgrade Gear only ever
- *  targets worn items, so it always uses the second form. */
+ *  The two id spaces overlap (measured), so an id alone does not tell where
+ *  the item sits. An equipped id under the inventory parameter does not fail
+ *  loudly -- the page just bounces back to the market and the run looks like
+ *  it did nothing. Upgrade Gear only ever targets worn items, so it always
+ *  uses the second form. */
 export const UPGRADE_PATH = '/mythic-equipment-upgrade.html';
 
 export function upgradePageUrl(target: { id_member_armor: number }): string {

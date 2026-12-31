@@ -32,9 +32,9 @@ export interface ArmorItem {
      *
      *  Measured on the live page: an item in `#equiped` carries *only*
      *  `id_member_armor_equipped` and no `id_member_armor` at all, while an
-     *  inventory entry carries only the latter. The two id spaces are
-     *  disjoint, so this field holds whichever one the source provided and
-     *  `equipped` says which. */
+     *  inventory entry carries only the latter. This field
+     *  holds whichever one the source provided and `equipped` says which. The
+     *  two id spaces overlap, so the number alone does not name an item. */
     id_member_armor: number;
     /** Set while the item is worn, null in the inventory. */
     id_member_armor_equipped: number | null;

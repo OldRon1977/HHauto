@@ -33,8 +33,9 @@ let collecting = false;
 /** Collects on the open tab, when a switch or a waiting manual sweep calls for it. */
 export async function resumeCollecting(): Promise<void> {
     const manual = pathOfAttractionManualCollectAll.read();
-    // Read here too: the event parser, the other reader of the countdown, only
-    // runs behind the plusEvent switches.
+    // Read here too: on an open tab the page handler calls the event parser, the
+    // other reader of the countdown, only with the regular or the mythic event
+    // switched on. The block handleEventParsing does not ask these switches.
     const secondsToEnd = readSecondsToEnd();
     const collectAllDue = isCollectAllDue({
         isCollectAllEnabled: pathOfAttractionCollectAllEnabled.read(),
