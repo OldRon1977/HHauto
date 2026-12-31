@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.31.0
+// @version      8.31.1
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -8565,19 +8565,6 @@ const LABY_PATH_VALUES = {
     xp: { opponent_super_easy: 10, opponent_easy: 15, opponent_medium: 20, opponent_hard: 25, treasure: 1, shrine: 0 },
     kisses: { opponent_super_easy: 1, opponent_easy: 1, opponent_medium: 10, opponent_hard: 12, treasure: 3, shrine: 0 },
 };
-/**
- * The path a user of the retired "Hard mode" switch gets: "red" when the
- * switch was on and no path was chosen yet, otherwise null (nothing to
- * change). Hard mode picked the hardest opponent of the next row; "Most red"
- * does the same over the whole floor.
- */
-function migratedLabyPath(hardMode, path) {
-    if (hardMode !== "true")
-        return null;
-    if (path !== undefined && path !== null && path !== "off")
-        return null;
-    return "red";
-}
 /** Row index and hex index of the hero: the hex of type hero that is not completed. */
 function findHeroPosition(board) {
     for (let r = board.length - 1; r >= 0; r--) {
@@ -9173,7 +9160,6 @@ HHAuto_ToolTips.en['maxExp'] = { version: "7.29.13", elementText: "Max Exp.", to
 HHAuto_ToolTips.en['autoAffW'] = { version: "8.10.42", elementText: "Buy gifts", tooltip: "if enabled : allow to buy Aff in market<br>Only buy if money bank is above the value<br>Only buy if total Aff owned is below value" };
 HHAuto_ToolTips.en['autoAff'] = { version: "5.6.24", elementText: "Money to keep", tooltip: "(Integer)<br>Minimum money to keep." };
 HHAuto_ToolTips.en['maxAff'] = { version: "7.29.13", elementText: "Max Aff.", tooltip: "(Integer)<br>Maximum Aff to buy<br>If set to 0, limit will not be applied." };
-HHAuto_ToolTips.en['maxBooster'] = { version: "7.29.13", elementText: "Max Booster.", tooltip: "(Integer)<br>Maximum booster to buy (limit for each booster type)<br>If set to 0, limit will not be applied." };
 HHAuto_ToolTips.en['OpponentListBuilding'] = { version: "5.6.24", elementText: "Opponent list is building", tooltip: "" };
 HHAuto_ToolTips.en['OpponentParsed'] = { version: "5.6.24", elementText: "opponents parsed", tooltip: "" };
 HHAuto_ToolTips.en['DebugMenu'] = { version: "5.6.24", elementText: "Debug Menu", tooltip: "Options for debug" };
@@ -9854,7 +9840,6 @@ HHAuto_ToolTips.fr['orderTeam'] = { version: "7.29.10", elementText: "Ordonner l
 HHAuto_ToolTips.fr['autoBuildChampsTeam'] = { version: "7.29.10", elementText: "Construire l'équipe auto.", tooltip: "Si activé : construit automatiquement l'équipe de champion au démarrage." };
 HHAuto_ToolTips.fr['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tooltip: "Fille à utiliser à la position" };
 HHAuto_ToolTips.fr['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Pour la moins bonne équipe, fille à utiliser à la position" };
-HHAuto_ToolTips.fr['maxBooster'] = { version: "7.29.13", elementText: "Boosters max.", tooltip: "(Entier)<br>Nombre maximum de boosters à acheter (limite par type de booster).<br>Si la valeur est 0, aucune limite n'est appliquée." };
 HHAuto_ToolTips.fr['OptionStop'] = { version: "5.6.24", elementText: "Arrêter", tooltip: "" };
 HHAuto_ToolTips.fr['showClubButtonInPoa'] = { version: "8.10.42", elementText: "« Aller à » dans les événements", tooltip: "Si activé : ajoute un bouton « aller à » dans les objectifs liés aux événements." };
 HHAuto_ToolTips.fr['autoClubForceStart'] = { version: "5.6.24", elementText: "Forcer le démarrage", tooltip: "Si activé : combattra le champion de club même s'il n'est pas commencé." };
@@ -10416,7 +10401,6 @@ HHAuto_ToolTips.de['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tool
 HHAuto_ToolTips.de['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Für das schlechteste Team: Mädel für diese Position" };
 HHAuto_ToolTips.de['goToClubChampions'] = { version: "8.10.0", elementText: "Zum Club-Champion" };
 HHAuto_ToolTips.de['autoStatsSwitch'] = { version: "8.10.42", elementText: "Werte kaufen", tooltip: "Schaltet autoStats an und aus." };
-HHAuto_ToolTips.de['maxBooster'] = { version: "7.29.13", elementText: "Max. Booster", tooltip: "(Ganzzahl)<br>Höchstzahl zu kaufender Booster (Grenze je Booster-Typ).<br>Bei 0 gilt keine Grenze." };
 HHAuto_ToolTips.de['DebugMenu'] = { version: "5.6.24", elementText: "Debug-Menü", tooltip: "Optionen für die Fehlersuche" };
 HHAuto_ToolTips.de['DebugOptionsText'] = { version: "5.6.24", elementText: "Die Knöpfe unten verändern den Skript-Speicher. Mit Vorsicht benutzen.", tooltip: "" };
 HHAuto_ToolTips.de['DeleteTempVars'] = { version: "5.6.24", elementText: "Temporären Speicher löschen", tooltip: "Löscht den gesamten temporären Speicher des Skripts." };
@@ -10993,7 +10977,6 @@ HHAuto_ToolTips.es['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tool
 HHAuto_ToolTips.es['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Para el peor equipo, chica a usar en la posición" };
 HHAuto_ToolTips.es['goToClubChampions'] = { version: "5.25.0", elementText: "Ir al campeón del club", tooltip: "" };
 HHAuto_ToolTips.es['autoStatsSwitch'] = { version: "8.10.42", elementText: "Comprar estadísticas", tooltip: "Permite activar o desactivar autoStats." };
-HHAuto_ToolTips.es['maxBooster'] = { version: "7.29.13", elementText: "Máx. potenciadores", tooltip: "(Entero)<br>Máximo de potenciadores a comprar (límite por cada tipo de potenciador).<br>Si es 0, no se aplica ningún límite." };
 HHAuto_ToolTips.es['OptionStop'] = { version: "5.6.24", elementText: "Parar", tooltip: "" };
 HHAuto_ToolTips.es['showClubButtonInPoa'] = { version: "8.10.42", elementText: "«Ir a» en eventos", tooltip: "Si habilitado: añade un botón «ir a» en los objetivos relacionados con eventos." };
 HHAuto_ToolTips.es['autoClubForceStart'] = { version: "5.6.24", elementText: "Forzar inicio", tooltip: "Si habilitado: combatirá contra el campeón del club aunque no se haya empezado." };
@@ -18598,7 +18581,7 @@ function addTeamButton() {
 function addRefreshButton(getText, getTooltip) {
     if (findById("HHListUpdate").length <= 0) {
         // Not above the list: there the info box unfolds over it.
-        addBeforeChangeTeam('<div style="position: relative;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
+        addBeforeChangeTeam('<div style="width:100px;" id="HHListButtons"><div style="position: relative;" class="tooltipHH" id="HHListUpdate"></div></div>');
     }
     if (findById("RefreshOppoList").length > 0)
         return;
@@ -18619,7 +18602,7 @@ function addSortButton(getText, getTooltip) {
     const list = findOpponentList();
     if (findById("sortPowerCalc").length > 0 || list.find('.matchRatingNew').length <= 0)
         return;
-    findHeaderRow().append('<div style="position: absolute;left: 780px;top: 14px;width:75px;" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip("sortPowerCalc") + '</span><label style="width:100%;" class="myButton" id="sortPowerCalc">' + getText("sortPowerCalc") + '</label></div>');
+    findById("HHListButtons").append('<div style="position: relative;" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip("sortPowerCalc") + '</span><label style="width:100%;" class="myButton" id="sortPowerCalc">' + getText("sortPowerCalc") + '</label></div>');
     findById("sortPowerCalc").on("click", () => {
         const rows = findVisibleRows(list);
         rows.sort((a, b) => compareScores(readScore(a), readScore(b)));
@@ -18833,9 +18816,8 @@ function canPayAboveReserve(price) {
 // Pure: no DOM, no storage, no imports. state.ts declares the setting with the
 // pattern and the check of the menu field from here.
 //
-// The field replaces the former pair "Filter" (which boosters) and "Max
-// Booster" (how many of each) with one list of code:amount pairs, so the two
-// halves of one decision cannot contradict each other any more (issue #1844).
+// One list of code:amount pairs says which boosters to buy and how many of
+// each, so the two halves of one decision cannot contradict each other (#1844).
 //
 // Deliberately strict, unlike the two sibling parsers in features/boosters:
 // this field spends kobans, and both of the lenient behaviours available there
@@ -18923,47 +18905,6 @@ function buyListValidationMessage(raw) {
 function hasBuyableBoosters(raw) {
     const parsed = parseBuyList(raw);
     return parsed.valid && parsed.entries.length > 0;
-}
-/**
- * Convert the pre-8.10.2 pair of settings into the merged syntax (#1844).
- *
- * Per entry, not wholesale: an entry that already carries a colon is left
- * alone. That keeps the conversion harmless if the old "Max Booster" key ever
- * reappears -- importing an old settings file writes it back, and a wholesale
- * conversion would then overwrite a carefully edited list with itself.
- */
-function migrateBuyList(filter, oldMax) {
-    if (filter === undefined || filter === null || filter.trim() === "")
-        return "";
-    const max = String(oldMax !== null && oldMax !== void 0 ? oldMax : "").trim();
-    if (max === "" || !/^[0-9]+$/.test(max))
-        return filter;
-    return filter
-        .split(";")
-        .map((part) => (part.includes(":") ? part : part.trim() === "" ? part : part.trim() + ":" + max))
-        .join(";");
-}
-/**
- * The same conversion for the user's own saved defaults (#1844).
- *
- * setDefaults consults that snapshot whenever a key is missing, so
- * a snapshot left in the old shape kept resurrecting the deleted "Max Booster"
- * key -- the migration then ran again on every page load -- and a reset to
- * defaults would have written the old bare-code shape back into a field that
- * now refuses it. Seen in a live upgrade log.
- *
- * Returns the updated snapshot, or null when there is nothing to do.
- */
-function migrateSavedDefaults(defaults, filterKey, maxKey) {
-    if (!defaults || defaults[maxKey] === undefined)
-        return null;
-    const updated = Object.assign({}, defaults);
-    const savedList = updated[filterKey];
-    if (savedList !== undefined) {
-        updated[filterKey] = migrateBuyList(savedList, updated[maxKey]);
-    }
-    delete updated[maxKey];
-    return updated;
 }
 
 ;// ./src/features/market/decide.ts
@@ -22449,25 +22390,6 @@ const seasonCollectables = defineCollectList("Setting_autoSeasonCollectablesList
 
 
 
-
-
-
-
-
-
-
-// The two retired settings are declared only so that their stored text can be
-// read and deleted: storage.ts ignores a key that is not declared. They have no
-// default on purpose. setDefaults creates every missing value that has one, so
-// the key would be back right after its deletion, on every page load.
-/** "Max Booster", replaced by the amounts in the buy list (#1844). */
-const retiredMaxBooster = defineState({
-    key: "Setting_maxBooster",
-    kind: "setting",
-    type: Object.assign(Object.assign({}, numberType), { valueType: "Long Integer" }),
-});
-/** "Hard mode" of the labyrinth, replaced by the "Most red" path (#1581). */
-const retiredHardMode = defineState({ key: "Setting_autoLabyHard", kind: "setting", type: booleanType });
 const STARS_BY_OLD_TEXT = new Map([
     // The switch "mythic only".
     ["true", "exact5"], ["false", "off"],
@@ -22494,55 +22416,9 @@ function migrateGirlFocus() {
     girlFocus.write(focus);
     logHHAuto(`Migrated Season focus value '${oldText}' → '${focus}'`);
 }
-/**
- * "Filter" said which boosters and "Max Booster" how many of each; the buy list
- * holds both. An entry that already has an amount is left alone.
- *
- * The player's own defaults are converted as well. A missing value is filled
- * from them, so an old "Max Booster" there would come back after every
- * deletion, and a reset would put a list without amounts into the field, which
- * buys nothing.
- */
-function migrateBoosterAmounts() {
-    const defaults = playerDefaults.read();
-    const savedMax = defaults === null || defaults === void 0 ? void 0 : defaults[retiredMaxBooster.key];
-    const oldMax = retiredMaxBooster.readText();
-    if (oldMax === undefined && savedMax === undefined)
-        return;
-    const max = oldMax !== null && oldMax !== void 0 ? oldMax : savedMax;
-    const oldList = boosterBuyList.readText();
-    // A missing list stays missing: setDefaults fills it from the player's
-    // defaults, which an empty one written here would keep out.
-    if (oldList !== undefined) {
-        const list = migrateBuyList(oldList, max);
-        if (list !== oldList) {
-            boosterBuyList.write(list);
-            logHHAuto(`Migrated boosters to buy: '${oldList}' + max ${max} -> '${list}'`);
-        }
-    }
-    const newDefaults = migrateSavedDefaults(defaults, boosterBuyList.key, retiredMaxBooster.key);
-    if (newDefaults !== null) {
-        playerDefaults.write(newDefaults);
-        logHHAuto("Migrated boosters to buy in the saved defaults too.");
-    }
-    retiredMaxBooster.clear();
-}
-function migrateHardMode() {
-    const hardMode = retiredHardMode.readText();
-    if (hardMode === undefined)
-        return;
-    const path = migratedLabyPath(hardMode, pathStrategy.readText());
-    if (path !== null) {
-        pathStrategy.write(path);
-        logHHAuto(`Migrated Labyrinth Hard mode -> path '${path}'`);
-    }
-    retiredHardMode.clear();
-}
 function migrateOldSettings() {
     migrateWantedStars();
     migrateGirlFocus();
-    migrateBoosterAmounts();
-    migrateHardMode();
 }
 
 ;// ./src/app/pageStart.ts
@@ -22595,12 +22471,9 @@ const FIRST_TICK_MS = 1000;
 // can meet a server that limits the rate, so the page gets more time (#1598).
 const LONG_PAUSE_MS = 60000;
 const FIRST_TICK_AFTER_PAUSE_MS = 4000;
-/**
- * Without the prefix. The first may hold a side world, so it is not carried
- * over (see mainWorld, #1964); nothing reads the others.
- */
+/** Without the prefix; nothing reads them. */
 const RETIRED_KEYS = [
-    "Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
+    "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
 ];
 /** The order matters: see scriptUpdate.ts and settingsMigration.ts. */
 function prepareStart(deleteTempValues) {

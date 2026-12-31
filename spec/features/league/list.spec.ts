@@ -252,6 +252,14 @@ describe("the opponent list of the league", () => {
             expect($(".change_team_container").prev().find("#RefreshOppoList")).toHaveLength(1);
         });
 
+        it("puts the sorting below the refresh", async () => {
+            showLeague([{ ego: GREEN }]);
+            await loadPage().show();
+
+            const ids = $(".change_team_container").prev().find("label").toArray().map(label => label.id);
+            expect(ids).toEqual(["RefreshOppoList", "sortPowerCalc"]);
+        });
+
         describe("a refresh", () => {
             const summarize = () => readList().opponentsList
                 .map((o: { opponent_id: number, simuPoints: number }) => [o.opponent_id, o.simuPoints]);

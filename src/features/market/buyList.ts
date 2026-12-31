@@ -3,9 +3,8 @@
 // Pure: no DOM, no storage, no imports. state.ts declares the setting with the
 // pattern and the check of the menu field from here.
 //
-// The field replaces the former pair "Filter" (which boosters) and "Max
-// Booster" (how many of each) with one list of code:amount pairs, so the two
-// halves of one decision cannot contradict each other any more (issue #1844).
+// One list of code:amount pairs says which boosters to buy and how many of
+// each, so the two halves of one decision cannot contradict each other (#1844).
 //
 // Deliberately strict, unlike the two sibling parsers in features/boosters:
 // this field spends kobans, and both of the lenient behaviours available there
@@ -51,7 +50,7 @@ export const BUY_LIST_PATTERN = "(?:" + PAIR + "(?:;" + PAIR + ")*)?";
 /** One booster and the number of it to keep in the inventory. */
 export interface BuyListEntry {
     code: string;
-    /** 0 means no limit, matching what the old "Max Booster" field did. */
+    /** 0 means no limit. */
     max: number;
 }
 
@@ -110,48 +109,4 @@ export function buyListValidationMessage(raw: string): string {
 export function hasBuyableBoosters(raw: string | undefined | null): boolean {
     const parsed = parseBuyList(raw);
     return parsed.valid && parsed.entries.length > 0;
-}
-
-/**
- * Convert the pre-8.10.2 pair of settings into the merged syntax (#1844).
- *
- * Per entry, not wholesale: an entry that already carries a colon is left
- * alone. That keeps the conversion harmless if the old "Max Booster" key ever
- * reappears -- importing an old settings file writes it back, and a wholesale
- * conversion would then overwrite a carefully edited list with itself.
- */
-export function migrateBuyList(filter: string | undefined | null, oldMax: string | undefined | null): string {
-    if (filter === undefined || filter === null || filter.trim() === "") return "";
-    const max = String(oldMax ?? "").trim();
-    if (max === "" || !/^[0-9]+$/.test(max)) return filter;
-    return filter
-        .split(";")
-        .map((part) => (part.includes(":") ? part : part.trim() === "" ? part : part.trim() + ":" + max))
-        .join(";");
-}
-
-/**
- * The same conversion for the user's own saved defaults (#1844).
- *
- * setDefaults consults that snapshot whenever a key is missing, so
- * a snapshot left in the old shape kept resurrecting the deleted "Max Booster"
- * key -- the migration then ran again on every page load -- and a reset to
- * defaults would have written the old bare-code shape back into a field that
- * now refuses it. Seen in a live upgrade log.
- *
- * Returns the updated snapshot, or null when there is nothing to do.
- */
-export function migrateSavedDefaults(
-    defaults: Record<string, string | null> | null | undefined,
-    filterKey: string,
-    maxKey: string,
-): Record<string, string | null> | null {
-    if (!defaults || defaults[maxKey] === undefined) return null;
-    const updated: Record<string, string | null> = { ...defaults };
-    const savedList = updated[filterKey];
-    if (savedList !== undefined) {
-        updated[filterKey] = migrateBuyList(savedList, updated[maxKey]);
-    }
-    delete updated[maxKey];
-    return updated;
 }

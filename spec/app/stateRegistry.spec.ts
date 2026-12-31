@@ -192,7 +192,6 @@ Setting_autoFreeBundlesCollect | Setting | Storage() | "false" | Boolean | menu 
 Setting_autoFreePachinko | Setting | Storage() | "false" | Boolean | menu getset checked #autoFreePachinko | new value: clears timer nextPachinkoTime, clears timer nextPachinko2Time, clears timer nextPachinkoEquipTime
 Setting_autoLabyCustomTeamBuilder | Setting | Storage() | "false" | Boolean | menu getset checked #autoLabyCustomTeamBuilder
 Setting_autoLabyDifficultyIndex | Setting | Storage() | "0" | valid /^[0-9]$/ | menu getset selectedIndex #autoLabyDifficulty
-Setting_autoLabyHard | Setting | Storage() | no default | Boolean
 Setting_autoLabyPath | Setting | Storage() | "off" | valid /^(off|treasure|red|safe|xp|kisses)$/ | menu getset value #autoLabyPath
 Setting_autoLabySweep | Setting | Storage() | "false" | Boolean | menu getset checked #autoLabySweep
 Setting_autoLabyrinth | Setting | Storage() | "false" | Boolean | menu getset checked #autoLabyrinth | new value: clears timer nextLabyrinthTime
@@ -295,7 +294,6 @@ Setting_kobanBank | Setting | Storage() | "1000000" | Long Integer | menu getset
 Setting_leagueListDisplayPowerCalc | Setting | Storage() | "false" | Boolean | menu getset checked #leagueListDisplayPowerCalc | new value: deletes Temp_LeagueOpponentList
 Setting_master | Setting | Storage() | "false" | Boolean | menu getset checked #master
 Setting_maxAff | Setting | Storage() | "50000" | Long Integer | menu getset value #maxAff
-Setting_maxBooster | Setting | Storage() | no default | Long Integer
 Setting_maxExp | Setting | Storage() | "10000" | Long Integer | menu getset value #maxExp
 Setting_menuCompact | Setting | localStorage | "false" | Boolean | menu getset checked #menuCompact
 Setting_menuSingleColumn | Setting | localStorage | "false" | Boolean | menu getset checked #menuSingleColumn

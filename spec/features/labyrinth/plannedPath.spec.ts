@@ -2,7 +2,6 @@ import {
     findHeroPosition,
     getNextIndices,
     LABY_PATH_VALUES,
-    migratedLabyPath,
     planLabyrinthPath,
 } from "../../../src/features/labyrinth/plannedPath";
 import type { LabyBoardHex } from "../../../src/game/labyrinthPage";
@@ -143,19 +142,5 @@ describe("planLabyrinthPath", () => {
         expect(planLabyrinthPath(board([['o:easy/done'], ['hero']]), LABY_PATH_VALUES.treasure)).toEqual([]);
         expect(planLabyrinthPath(board([['hero'], ['o:easy/5', 'o:easy/6', 'o:easy/7', 'o:easy/8'], ['o:boss']]),
             LABY_PATH_VALUES.treasure)).toEqual([]);
-    });
-});
-
-describe("migratedLabyPath (retired Hard mode, #1581)", () => {
-    it("turns Hard mode on without a path into Most red", () => {
-        expect(migratedLabyPath("true", "off")).toBe("red");
-        expect(migratedLabyPath("true", undefined)).toBe("red");
-    });
-    it("keeps a path the user already chose", () => {
-        expect(migratedLabyPath("true", "treasure")).toBeNull();
-    });
-    it("changes nothing when Hard mode was off", () => {
-        expect(migratedLabyPath("false", "off")).toBeNull();
-        expect(migratedLabyPath(undefined, "off")).toBeNull();
     });
 });
