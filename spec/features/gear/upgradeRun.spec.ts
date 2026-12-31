@@ -374,6 +374,25 @@ describe("On the upgrade page", () => {
         expect(readLog()).toContain("material list 100 -> 600 piece(s) after scrolling; Auto Select covers the next level.");
     });
 
+    it("asks once more at the end of a list that grew since", async () => {
+        store(HERO_QUEUE, [entry(1)]);
+        showUpgradePage(HERO, { level: 5, needed: 250, owned: 300 });
+        tick();
+        // Two scrolls that bring the rest, two that bring nothing.
+        await pass(AUTO_SELECT_MS + 4 * SCROLL_MS + AUTO_SELECT_MS);
+        expect(presses).toEqual(["auto", "scroll", "scroll", "scroll", "scroll", "auto", "level"]);
+        expect(readLog()).toContain("material list 100 -> 300 piece(s) after scrolling; Auto Select covers the next level.");
+    });
+
+    it("does not ask again when the list did not grow", async () => {
+        store(HERO_QUEUE, [entry(1)]);
+        showUpgradePage(HERO, { level: 5, needed: 250, owned: 100 });
+        tick();
+        await pass(AUTO_SELECT_MS + 2 * SCROLL_MS);
+        expect(presses).toEqual(["auto", "scroll", "scroll"]);
+        expect(readQueue(HERO_QUEUE)).toEqual([]);
+    });
+
     it("scrolls the element the list is in", async () => {
         store(HERO_QUEUE, [entry(1)]);
         showUpgradePage(HERO, { level: 5, needed: 300 });
@@ -391,8 +410,8 @@ describe("On the upgrade page", () => {
         sessionStorage.setItem(AUTO_LOOP, "false");
         tick();
         // One scroll that brings the rest, two that bring nothing.
-        await pass(AUTO_SELECT_MS + 3 * SCROLL_MS);
-        expect(presses).toEqual(["auto", "scroll", "scroll", "scroll"]);
+        await pass(AUTO_SELECT_MS + 3 * SCROLL_MS + AUTO_SELECT_MS);
+        expect(presses).toEqual(["auto", "scroll", "scroll", "scroll", "auto"]);
         expect(readQueue(kind.key)).toEqual([]);
         expect(isLoopOn()).toBe(true);
         expect(readPause()).toMatchObject({ zone: kind.zone, returnToZone: true });

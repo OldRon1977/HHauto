@@ -160,18 +160,20 @@ async function loadMaterial(): Promise<void> {
  * Two idle passes before stopping, not one: a batch that is still in flight
  * when the first pass is counted would otherwise end the loading early, and
  * stopping early is exactly the failure this exists to remove.
+ *
+ * The pieces that arrived after the last Auto Select get one more at the end.
  */
 async function scrollUntilEnough(): Promise<void> {
     let count = countMaterialSlots();
+    let countAtLastSelect = count;
     let idlePasses = 0;
-    for (let pass = 1; pass <= MAX_MATERIAL_SCROLLS; pass++) {
+    for (let pass = 1; pass <= MAX_MATERIAL_SCROLLS && idlePasses < 2; pass++) {
         scrollMaterialToEnd();
         await randomPause(600, 900);
 
         const newCount = countMaterialSlots();
         if (newCount === count) {
             idlePasses++;
-            if (idlePasses >= 2) return;
             continue;
         }
         idlePasses = 0;
@@ -180,8 +182,12 @@ async function scrollUntilEnough(): Promise<void> {
         if (pass % AUTO_SELECT_EVERY === 0) {
             await selectMaterial();
             if (isLevelUpEnabled()) return;
+            countAtLastSelect = count;
         }
     }
-    logHHAuto(`Gear: stopped scrolling the material list at ${count} piece(s) after`
-        + ` ${MAX_MATERIAL_SCROLLS} passes; it was still growing.`);
+    if (idlePasses < 2) {
+        logHHAuto(`Gear: stopped scrolling the material list at ${count} piece(s) after`
+            + ` ${MAX_MATERIAL_SCROLLS} passes; it was still growing.`);
+    }
+    if (count !== countAtLastSelect) await selectMaterial();
 }
