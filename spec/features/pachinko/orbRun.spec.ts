@@ -478,6 +478,29 @@ describe("the run of several pulls", () => {
             expect(countReloads()).toBe(0);
         });
 
+        it("clicks play again once more after 5 s, three times, then gives up", async () => {
+            const pulls = showPanel();
+            const { kick } = await launch();
+            await wait(500);
+            const again = jest.fn();
+            $("body").append(`<div class="popup_buttons"><button id="play_again"></button></div>`);
+            $("#play_again").on("click", again);
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            expect(again).toHaveBeenCalledTimes(1);
+            await wait(5099);
+            expect(again).toHaveBeenCalledTimes(1);
+            await wait(1);
+            expect(again).toHaveBeenCalledTimes(2);
+            await wait(2 * 5100 + 5000);
+            expect(again).toHaveBeenCalledTimes(4);
+            expect(readError()).toBe("ERROR: no response from server in 5s.");
+            expect(readTemp("autoLoop")).toBe("true");
+            await wait(1700);
+            expect(kick).toHaveBeenCalledTimes(1);
+            expect(pulls).toHaveLength(1);
+        });
+
         it.each([
             ["a refusal", { success: false }],
             ["an answer without orbs", { success: true, rewards: {} }],
@@ -633,6 +656,44 @@ describe("the run of several pulls", () => {
             await wait(20_000);
             expect(pulls).toHaveLength(1);
             expect(kick).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ["with Cancel", "#PachinkoPlayCancel"],
+            ["by closing the popup", "#HHAutoPopupGlobalClose"],
+        ])("%s while the reward closes, without a further pull", async (_name, button) => {
+            const pulls = showPanel();
+            const { kick } = await launch();
+            await wait(500);
+            $("body").append(`<div id="rewards_popup"><button class="blue_button_L">OK</button></div>`);
+            $("#rewards_popup button").on("click", () => { $("#rewards_popup").remove(); });
+            answerOrbs({ o_m1: 4 });
+            // The reward is closed after 200 ms, the next pull would come 500 ms later.
+            await wait(300);
+            $(button).trigger("click");
+            await wait(20_000);
+            expect(pulls).toHaveLength(1);
+            expect(isPopupOpen()).toBe(false);
+            expect(readTemp("autoLoop")).toBe("true");
+            expect(kick).toHaveBeenCalled();
+        });
+
+        it("with Cancel while the reward closes, and leaves the loop off for a run started since", async () => {
+            const pulls = showPanel();
+            await launch();
+            await wait(500);
+            $("body").append(`<div id="rewards_popup"><button class="blue_button_L" id="redirect-to-harem"></button></div>`);
+            answerOrbs({ o_m1: 4 });
+            // The first run waits up to 3 s for the button that closes the reward.
+            await wait(2800);
+            $("#PachinkoPlayCancel").trigger("click");
+            $("#PachinkoButton").trigger("click");
+            $("#PachinkoXTimes").val("1");
+            $("#PachinkoPlayX").trigger("click");
+            await wait(450);
+            expect(pulls).toHaveLength(1);
+            expect(readPopupClass()).toBe("PachinkoPlay");
+            expect(readTemp("autoLoop")).toBe("false");
         });
 
         it("by closing the popup, and starts the loop again after its interval", async () => {

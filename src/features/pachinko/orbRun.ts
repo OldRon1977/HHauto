@@ -160,11 +160,15 @@ function reloadStalePage(): void {
     else resumeAutoLoop();
 }
 
+function endWithClosedPopup(current: OrbRun): void {
+    current.isRunning = false;
+    logHHAuto("PopUp closed, cancelling interval, restart autoloop.");
+    resumeAutoLoop();
+}
+
 async function playRound(current: OrbRun): Promise<void> {
     if (!current.tools.popup.isOpen()) {
-        current.isRunning = false;
-        logHHAuto("PopUp closed, cancelling interval, restart autoloop.");
-        resumeAutoLoop();
+        endWithClosedPopup(current);
         return;
     }
     if (findNoGirlsWarning().length > 0) {
@@ -219,9 +223,17 @@ async function pull(current: OrbRun): Promise<void> {
     const playAgain = findPlayAgainButton();
     if (playAgain.length > 0) {
         playAgain.trigger("click");
+        awaitAnswer(current);
         return;
     }
     await closeReward();
+    // That takes up to 4 s, and the player can end the run meanwhile. A run
+    // started since holds the loop, so the old one must not start it again.
+    if (run !== current) return;
+    if (!current.isRunning || !current.tools.popup.isOpen()) {
+        endWithClosedPopup(current);
+        return;
+    }
     if (!button) {
         logHHAuto(`No button for ${current.orbName} on the page, stopping.`);
         stopWithError(current, current.tools.getText("PachinkoSelectorNoButtons"));
@@ -229,6 +241,10 @@ async function pull(current: OrbRun): Promise<void> {
         return;
     }
     button.click();
+    awaitAnswer(current);
+}
+
+function awaitAnswer(current: OrbRun): void {
     current.stopAnswerDeadline = startAnswerDeadline(() => {
         logHHAuto("ERROR: No reply from server after more than 5s.");
         retryOrStop(current);

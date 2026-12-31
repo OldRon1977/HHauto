@@ -37,6 +37,9 @@ The selectors are in `game/pachinkoPage.ts`.
   game's own warning does not come on every pachinko (#1863). Equipment never
   has girls and is left out.
 - No answer in 5 to 8 s, a refusal or an answer without orbs: three more tries.
+  That holds for a click on the orb button and on the game's "play again".
+- Closing a reward takes up to 4 s. A run the player ends in that time takes no
+  further pull.
 - A page without the orb button, or a click handler of the game that throws, ends
   the run with the error in the popup. There is no further try, because the pull
   may have been sent before the error.
