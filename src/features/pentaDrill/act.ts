@@ -26,7 +26,7 @@ import {
     awakenGirlsEnabled, drillRunThreshold, isRunOngoing, pentaDrillCollectables, pentaDrillCollectAllEnabled, pentaDrillCollectEnabled,
     pentaDrillEnabled, teamXp, xpTrainingEnabled,
 } from "./state";
-import { buildAndSave, goToTeamBuild, isBuildDue, isBuildRequested } from "./teamSaving";
+import { buildAndSave, isBuildDue } from "./teamSaving";
 import { chooseAndMarkOpponent } from "./ui";
 
 // Once per page load: after the page handler has read the end, a collect
@@ -97,7 +97,7 @@ function isTeamReady(): boolean {
         return false;
     }
     if (countWithoutXp(sorted) > 0 && isBuildDue()) {
-        goToTeamBuild();
+        void buildAndSave();
         return false;
     }
     if (isStoppedWithoutXp()) {
@@ -118,8 +118,6 @@ function fight(): void {
     } else if (page === ConfigHelper.getHHScriptVars("pagesIDPentaDrillPreBattle")) {
         logHHAuto("On PentaDrill pre battle page.");
         if (!xpTrainingEnabled.read() || isTeamReady()) startFight();
-    } else if (page === ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam") && isBuildRequested()) {
-        buildAndSave();
     } else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));
         logHHAuto("Switching to PentaDrill Arena screen.");

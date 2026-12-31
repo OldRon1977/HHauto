@@ -157,7 +157,6 @@ function buildResolverMap(): Map<string, PageResolver> {
         [cfg("pagesIDPentaDrill") ?? "", () => cfg("pagesURLPentaDrill")],
         [cfg("pagesIDPentaDrillArena") ?? "", () => cfg("pagesURLPentaDrillArena")],
         [cfg("pagesIDPentaDrillPreBattle") ?? "", () => cfg("pagesURLPentaDrillPreBattle")],
-        [cfg("pagesIDEditPentaDrillTeam") ?? "", () => cfg("pagesURLEditPentaDrillTeam")],
         [cfg("pagesIDPentaDrillBattle") ?? "", () => cfg("pagesURLPentaDrillBattle")],
         [cfg("pagesIDClubChampion") ?? "", () => cfg("pagesURLClubChampion")],
         [cfg("pagesIDLeagueBattle") ?? "", () => cfg("pagesURLLeagueBattle")],

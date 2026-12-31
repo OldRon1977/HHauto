@@ -1,4 +1,4 @@
-// teamSaving.ts -- builds the teams on their edit page, keeps the player's own
+// teamSaving.ts -- builds and saves the teams, keeps the player's own
 // ones and brings them back.
 
 import { nowMs } from "../../core/clock";
@@ -8,19 +8,15 @@ import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { checkTimer, clearTimer, setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { gotoPage, safeReload } from "../../game/PageNavigationService";
-import {
-    readArenaTeams, readCandidates, readEditedTeams, saveTeams, type PentaDrillTeam,
-} from "../../game/pentaDrillPage";
+import { fetchEditPage, readArenaTeams, saveTeams, type PentaDrillTeam } from "../../game/pentaDrillPage";
 import { isAwakeningHopeless, readKnownGems } from "../../mechanics/girlAwakening";
 import {
-    awakenGirlsEnabled, buildRequestedAtMs, buildTeamsEnabled, lastSwap, levelChoice, rarityChoice, teamKeeps, xpTrainingEnabled,
+    awakenGirlsEnabled, buildTeamsEnabled, lastSwap, levelChoice, rarityChoice, teamKeeps, xpTrainingEnabled,
 } from "./state";
 import { areSameTeams, buildTeams } from "./teamBuild";
 
-/** While it runs, the script does not go to the edit page. */
+/** While it runs, the script does not look for other girls. */
 const BUILD_TIMER = "nextPentaDrillBuildTime";
-/** The edit page has to open within this time, or the visit is the player's own. */
-const REQUEST_EXPIRES_MS = 2 * 60_000;
 /** A girl who is back in the teams so soon after her swap never left them. */
 const SWAP_TAKES_EFFECT_MS = 10 * 60_000;
 /** Time to read the game's error popup before the reload removes it. */
@@ -33,29 +29,23 @@ export function isBuildDue(): boolean {
     return xpTrainingEnabled.read() && buildTeamsEnabled.read() && checkTimer(BUILD_TIMER);
 }
 
-/** The timer runs from here, so an edit page that does not open costs one attempt an hour. */
-export function goToTeamBuild(): void {
+/**
+ * On the pre-battle page: reads the teams, swaps, saves and goes to the arena.
+ * The loop stands still meanwhile; every way out loads the arena, which starts
+ * it again. The timer runs from here, so whatever fails costs one attempt.
+ */
+export async function buildAndSave(): Promise<void> {
     logHHAuto("PentaDrill : going to replace the girls who gain no experience.");
     waitAnHour();
-    buildRequestedAtMs.write(nowMs());
-    gotoPage(ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam"), { team_slot: 1 });
-}
-
-export function isBuildRequested(): boolean {
-    const atMs = buildRequestedAtMs.read();
-    return atMs !== undefined && nowMs() - atMs < REQUEST_EXPIRES_MS;
-}
-
-/** On the edit page: swaps, saves and goes back to the arena. */
-export function buildAndSave(): void {
-    buildRequestedAtMs.clear();
-    const teams = readEditedTeams();
-    const girls = readCandidates();
-    if (!teams || girls.length === 0) {
-        logHHAuto("PentaDrill : can't read the teams on their edit page, next try in an hour.");
+    autoLoopEnabled.write(false);
+    const read = await fetchEditPage();
+    if (!read) {
+        logHHAuto("PentaDrill : can't read the teams and girls, next try in ten minutes.");
+        setTimer(BUILD_TIMER, randomInterval(10 * 60, 12 * 60));
         goToArena();
         return;
     }
+    const { teams, girls } = read;
     const last = lastSwap.read();
     if (last && nowMs() - last.atMs < SWAP_TAKES_EFFECT_MS && teams.some((team) => team.girls.some((id) => last.out.includes(id)))) {
         logHHAuto("PentaDrill : the last swap is not in the teams, next try in an hour.");
@@ -83,7 +73,6 @@ export function buildAndSave(): void {
     // Before the request: the answer may get lost although the game has saved.
     keepOriginal(teams, build.teams);
     lastSwap.write({ atMs: nowMs(), out: build.swaps.map((swap) => swap.out.id) });
-    autoLoopEnabled.write(false);
     saveTeams(build.teams, () => {
         logHHAuto(`PentaDrill : teams saved, ${build.swaps.length} girl(s) replaced.`);
         // With somebody left over the next visit would find nobody either.

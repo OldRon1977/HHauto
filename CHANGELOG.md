@@ -7,6 +7,10 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.33.1 - Penta Drill teams without the edit page
+
+- **Penta Drill**: "Build team automatically" no longer opens the edit page of the teams, which stood still for a long time with many girls
+
 ### v8.33.0 - Automatic teams in the Penta Drill
 
 - **Penta Drill**: "Build team automatically" replaces the girls of the teams who gain no experience; all others keep their place

@@ -10,7 +10,7 @@ tier rewards.
 | `decide.ts` | which opponent to fight, which girls gain experience |
 | `act.ts` | the way to the fight, the claims, the return to the arena |
 | `teamBuild.ts` | who replaces a girl without experience |
-| `teamSaving.ts` | the swap on the edit page of the teams, the way back to the player's own ones |
+| `teamSaving.ts` | reading and saving the teams, the way back to the player's own ones |
 | `ui.ts` | mark on the chosen opponent, reward recap, status rows, "Restore my teams" |
 | `feature.ts` | the manifest |
 
@@ -67,7 +67,10 @@ and each without the others. Their order is: awaken, replace, stop.
   Starting girls count as common.
 - "Almost finished first" goes by the experience missing to level 750. The totals
   per rarity are measured.
-- The edit page (`/edit-penta-drill-team`) lists every girl with her
+- The edit page (`/edit-penta-drill-team`) is fetched in the background, never
+  opened: it draws every girl, and with 1800 girls the browser stands still for up
+  to 10 seconds, also without the script. Its text comes in half a second.
+- The edit page lists every girl with her
   `awakening_level` but without cap and gems. The cap is 250 + 50 per awakening,
   measured on every girl of the teams looked at.
 - A girl at her cap comes in only when nothing speaks against her awakening: no
@@ -76,11 +79,11 @@ and each without the others. Their order is: awaken, replace, stop.
   replaced in turn.
 - One request saves all five teams: `edit_multiple_teams`, as the page's own
   button does. The script then goes back to the arena.
-- `nextPentaDrillBuildTime` runs for an hour from the moment the script sets out
-  for the edit page, and ends early only when the save has replaced everybody. So a
-  page that does not open, a refused save or a harem without candidates costs one
-  visit an hour. A girl who is still in the teams within 10 minutes of her swap
-  counts as a failed save.
+- `nextPentaDrillBuildTime` runs for an hour from the start of a swap, and ends
+  early only when the save has replaced everybody. So a refused save or a harem
+  without candidates costs one attempt an hour. When the edit page cannot be read
+  the next attempt comes after ten minutes. A girl who is still in the teams within
+  10 minutes of her swap counts as a failed save.
 - The teams before the first swap are kept per account
   (`Temp_pentaDrillTeamKeeps`), also over an update of the script. Teams the script
   has not saved itself are the player's own and take their place.
