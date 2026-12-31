@@ -73,7 +73,10 @@ const SPENDERS: Spender[] = [
             return false;
         },
     },
-    { energy: "worship", name: "Pantheon", canSpend: () => isInGame("isEnabledPantheon") && pantheonEnabled.read() },
+    {
+        energy: "worship", name: "Pantheon",
+        canSpend: () => isInGame("isEnabledPantheon") && pantheonEnabled.read() && !isSpendingBlocked("worship"),
+    },
 ];
 
 /** Forgets what was to be spent before the rest, and when that was to end. */

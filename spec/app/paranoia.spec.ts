@@ -173,6 +173,7 @@ describe("The change between burst and rest", () => {
         it.each([
             { title: "a blocked league", prepare: () => { setSetting("autoLeagues", "true"); setTemp("paranoiaLeagueBlocked", "true"); } },
             { title: "a blocked quest", prepare: () => { setSetting("autoQuest", "true"); setTemp("paranoiaQuestBlocked", "true"); } },
+            { title: "a blocked pantheon", prepare: () => { setSetting("autoPantheon", "true"); setTemp("paranoiaPantheonBlocked", "true"); } },
             { title: "a season that only fights for girls", prepare: () => { setSetting("autoSeason", "true"); setSetting("autoSeasonIgnoreNoGirls", "girl"); } },
             { title: "a season that only fights for girls and skins", prepare: () => { setSetting("autoSeason", "true"); setSetting("autoSeasonIgnoreNoGirls", "girlAndSkin"); } },
             {
@@ -304,10 +305,10 @@ describe("The change between burst and rest", () => {
         // A block holds for one plan only: a feature blocked before this rest
         // is asked again before the next, and nothing else takes the block off.
         storeSpendingPlan({ quest: 10 });
-        for (const name of ["paranoiaQuestBlocked", "paranoiaLeagueBlocked"]) setTemp(name, "true");
+        const blocks = ["paranoiaQuestBlocked", "paranoiaLeagueBlocked", "paranoiaPantheonBlocked"];
+        for (const name of blocks) setTemp(name, "true");
         setTemp("NextSwitch", String(NOON + 1000));
         loadPage().forgetPlan();
-        expect([PLAN, "NextSwitch", "paranoiaQuestBlocked", "paranoiaLeagueBlocked"].map(readTemp))
-            .toEqual([null, null, null, null]);
+        expect([PLAN, "NextSwitch", ...blocks].map(readTemp)).toEqual([null, null, null, null, null]);
     });
 });

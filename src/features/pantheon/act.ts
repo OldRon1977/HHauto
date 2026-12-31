@@ -10,12 +10,15 @@ import { gotoPage } from "../../game/PageNavigationService";
 import { findFightButton, readChosenTempleId, readNextTempleId } from "../../game/pantheonPage";
 import { waitForEnergy } from "../../mechanics/energyTimer";
 import { incrementPantheonDailyGoal, isPantheonDailyGoal } from "../../mechanics/pantheonDailyGoal";
+import { blockPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { isTimeToFight } from "./decide";
 import { readFightConditions } from "./read";
 import { isRunOngoing, pantheonEnabled, worshipRunThreshold } from "./state";
 
-function goHomeForAMinute(): void {
-    setTimer("nextPantheonTime", randomInterval(60, 70));
+/** For a page without a fight. Worship planned before the rest would ignore the timer, so it is blocked. */
+function goHomeForHalfAnHour(): void {
+    setTimer("nextPantheonTime", randomInterval(30 * 60, 35 * 60));
+    blockPlannedSpending("worship");
     gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
 }
 
@@ -23,8 +26,8 @@ function goToNextTemple(): void {
     if (worshipRunThreshold.read() > 0) isRunOngoing.write(true);
     const templeId = readNextTempleId();
     if (templeId === null) {
-        logHHAuto("Issue to find templeID retry in 60secs.");
-        goHomeForAMinute();
+        logHHAuto("Issue to find templeID, retry in half an hour.");
+        goHomeForHalfAnHour();
         return;
     }
     logHHAuto("Going to fight Temple : " + templeId);
@@ -37,9 +40,8 @@ function startFight(): void {
     logHHAuto("Go and fight temple :" + templeId);
     const fightButton = findFightButton(templeId);
     if (fightButton.length === 0) {
-        logHHAuto("Issue to find temple battle button retry in 60secs. Disabling pantheon battle.");
-        pantheonEnabled.write(false);
-        goHomeForAMinute();
+        logHHAuto("Issue to find temple battle button, retry in half an hour.");
+        goHomeForHalfAnHour();
         return;
     }
     autoLoopEnabled.write(false);

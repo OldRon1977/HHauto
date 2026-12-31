@@ -3,14 +3,10 @@
 
 import { queryStringGetParam } from "./UrlHelper";
 
-/**
- * The temple the pantheon's fight button leads to, null when its link names
- * none. Throws when the page has no such button; the block then counts the run
- * as failed.
- */
+/** The temple the pantheon's fight button leads to, null without a button or when its link names none. */
 export function readNextTempleId(): string | null {
     const button = $("#pantheon_tab_container .bottom-container .blue_button_L.pantheon-pre-battle-btn");
-    const url = new URL(button[0].getAttribute("href") || "", window.location.origin);
+    const url = new URL(button.attr("href") || "", window.location.origin);
     return queryStringGetParam(url.search, "id_opponent");
 }
 

@@ -6,11 +6,11 @@
 // their own threshold if need be, and the rest starts once nothing is left.
 //
 // A feature that cannot act (league at its rank limit, quest waiting for
-// something) blocks its energy. That energy then no longer counts, so the rest
-// starts although the points were never spent. A block lasts until the plan is
-// cleared.
+// something, pantheon without a fight button) blocks its energy. That energy
+// then no longer counts, so the rest starts although the points were never
+// spent. A block lasts until the plan is cleared.
 //
-// Declares the plan and the two blocks. app/stateSetup.ts loads this file,
+// Declares the plan and the three blocks. app/stateSetup.ts loads this file,
 // so that they are registered whoever else imports it.
 import { logHHAuto } from "../core/log/log";
 import { defineState } from "../core/state/defineState";
@@ -19,7 +19,7 @@ import type { StateType } from "../core/state/stateTypes";
 
 /** The energies as the game names them. */
 export type PlannedEnergy = "challenge" | "drill" | "fight" | "kiss" | "quest" | "worship";
-type BlockableEnergy = "challenge" | "quest";
+type BlockableEnergy = "challenge" | "quest" | "worship";
 /** Points by energy. JSON stores an endless number as null, which counts as 0. */
 type SpendingPlan = Map<string, number | null>;
 
@@ -41,12 +41,14 @@ const spendingPlan = defineState({ key: "Temp_paranoiaSpendings", kind: "session
 const spendingBlocks = {
     challenge: defineState({ key: "Temp_paranoiaLeagueBlocked", kind: "session", type: booleanType }),
     quest: defineState({ key: "Temp_paranoiaQuestBlocked", kind: "session", type: booleanType }),
+    worship: defineState({ key: "Temp_paranoiaPantheonBlocked", kind: "session", type: booleanType }),
 };
 
 function readUnblockedPlan(): SpendingPlan | undefined {
     const plan = spendingPlan.read();
     if (isSpendingBlocked("quest")) plan?.delete("quest");
     if (isSpendingBlocked("challenge")) plan?.delete("challenge");
+    if (isSpendingBlocked("worship")) plan?.delete("worship");
     return plan;
 }
 
@@ -100,4 +102,5 @@ export function clearPlannedSpendings(): void {
     spendingPlan.clear();
     spendingBlocks.quest.clear();
     spendingBlocks.challenge.clear();
+    spendingBlocks.worship.clear();
 }

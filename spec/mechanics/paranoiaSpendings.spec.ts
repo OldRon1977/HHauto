@@ -57,6 +57,13 @@ describe("paranoiaSpendings", () => {
             expect(readPlannedSpending("challenge")).toBe(0);
         });
 
+        it("leaves a blocked pantheon out", () => {
+            storeSpendingPlan({ quest: 10, worship: 5 });
+            blockPlannedSpending("worship");
+            expect(readTotalPlannedSpending()).toBe(10);
+            expect(readPlannedSpending("worship")).toBe(0);
+        });
+
         it("reaches 0 once the last planned energy is blocked", () => {
             // This is what the blocks are for. flipParanoia takes a total of 0
             // for "the spend-down is done" and goes into hiding, without the

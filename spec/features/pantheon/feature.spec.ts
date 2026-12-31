@@ -176,18 +176,18 @@ describe("pantheon", () => {
             expect(readTemp("PantheonHumanLikeRun")).toBe("true");
         });
 
-        it("goes home for a minute when the button names no temple", async () => {
-            showPantheon("/pantheon-pre-battle.html");
-            const { run, getSecondsLeft } = loadPage();
-            expect((await run()).isBusy).toBe(true);
+        it.each([
+            { name: "the button names no temple", show: () => showPantheon("/pantheon-pre-battle.html") },
+            { name: "there is no button", show: () => MockHelper.mockPage("pantheon") },
+        ])("goes home for half an hour when $name, also before the rest", async ({ show }) => {
+            planSpending(2);
+            show();
+            const { run, isReady, getSecondsLeft } = loadPage();
+            expect(await run()).toEqual({ isBusy: true, isOk: true });
             expect(readTarget()).toBe("/home.html");
-            expect(getSecondsLeft("nextPantheonTime")).toBe(60);
-        });
-
-        it("fails without the button", async () => {
-            MockHelper.mockPage("pantheon");
-            expect(await loadPage().run()).toEqual({ isBusy: false, isOk: false });
-            expect(isNavigating()).toBe(false);
+            expect(getSecondsLeft("nextPantheonTime")).toBe(1800);
+            setTemp("autoLoop", "true");
+            expect(isReady()).toBe(false);
         });
 
         it("starts the fight and holds the loop", async () => {
@@ -198,13 +198,13 @@ describe("pantheon", () => {
             expect(readTemp("LastPageCalled")).toBeNull();
         });
 
-        it("switches itself off when the temple has no fight button", async () => {
+        it("goes home for half an hour and stays switched on when the temple has no fight button", async () => {
             const onClick = showPreBattle(8);
             const { run, getSecondsLeft } = loadPage();
             expect((await run()).isBusy).toBe(true);
             expect(onClick).not.toHaveBeenCalled();
-            expect(localStorage.getItem("HHAuto_Setting_autoPantheon")).toBe("false");
-            expect(getSecondsLeft("nextPantheonTime")).toBe(60);
+            expect(localStorage.getItem("HHAuto_Setting_autoPantheon")).toBe("true");
+            expect(getSecondsLeft("nextPantheonTime")).toBe(1800);
             expect(readTarget()).toBe("/home.html");
         });
     });

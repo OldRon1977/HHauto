@@ -431,6 +431,7 @@ Temp_menuTab | Temp | sessionStorage | "global"
 Temp_mouseLastActivity | Temp | sessionStorage | no default
 Temp_mythicEquipConflicts | Temp | localStorage | no default
 Temp_paranoiaLeagueBlocked | Temp | sessionStorage | no default
+Temp_paranoiaPantheonBlocked | Temp | sessionStorage | no default
 Temp_paranoiaQuestBlocked | Temp | sessionStorage | no default
 Temp_paranoiaSpendings | Temp | sessionStorage | no default
 Temp_pinfo | Temp | sessionStorage | no default

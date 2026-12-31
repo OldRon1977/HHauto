@@ -22,4 +22,5 @@ Fights the temples of the pantheon while there is worship to spend.
   timer and the thresholds hold for it as well.
 - Worship that would overflow during the rest is spent whatever the timer, the
   thresholds and the booster say.
-- A temple without a fight button switches the setting off.
+- Without a fight button on the pantheon or on the temple's page the script goes
+  home, waits half an hour and lets the script rest. The setting stays on.
