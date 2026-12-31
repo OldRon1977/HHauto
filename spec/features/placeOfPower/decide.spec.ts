@@ -109,6 +109,8 @@ describe("isStayTooLong", () => {
         ["9h", false],
         ["10h", true],
         ["30s", false],
+        ["9h 20m 40s", false],
+        ["5 girls", true],
         // Without a time in it nothing says that the stay is short enough.
         ["", true],
         ["-", true],
