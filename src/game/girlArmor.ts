@@ -67,7 +67,7 @@ const SORTING = { sort_by: 'rarity', sorting_order: 'desc' };
  *  a whole: an answer does not have the expected shape, or a slot has no end.
  *  `showProgress` hears how many a slot has so far. */
 export async function fetchGirlInventory(
-    idGirl: number, showProgress: (slot: number, count: number) => void,
+    idGirl: number, showProgress?: (slot: number, count: number) => void,
 ): Promise<GirlGearItem[] | null> {
     const byId = new Map<number, GirlGearItem>();
     for (const slot of GIRL_GEAR_SLOTS) {
@@ -82,7 +82,7 @@ export async function fetchGirlInventory(
             }
             for (const item of answer.items) byId.set(Number(item.id_girl_armor), item);
             count += answer.items.length;
-            showProgress(slot, count);
+            showProgress?.(slot, count);
             if (answer.items.length === 0 || count >= Number(answer.items_count || 0)) break;
             if (page === MAX_PAGES_PER_SLOT) {
                 logHHAuto(`Team gear: slot ${slot} has no end after ${page} pages, ${count} item(s).`);

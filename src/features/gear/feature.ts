@@ -4,7 +4,7 @@ import { defineFeature } from "../../core/feature/defineFeature";
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { showKeepMarks } from "./keepMarks";
 import { isUpgradePageOpen, workOnUpgradePage } from "./levelItem";
-import { previewTeamGear, readGirlInventory } from "./teamGearPreview";
+import { previewTeamGear } from "./teamGearPreview";
 import { recordTeamTheme } from "./theme";
 import { showGearMenu } from "./ui";
 import { previewGirlUpgrade } from "./upgradePlan";
@@ -19,7 +19,6 @@ export const gear = defineFeature({
     showKeepMarks,
     // On the team page, for the team's popup.
     previewTeamGear,
-    readGirlInventory,
     previewGirlUpgrade,
     isUpgradePageOpen,
     workOnUpgradePage,

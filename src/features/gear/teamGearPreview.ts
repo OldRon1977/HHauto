@@ -45,9 +45,9 @@ function showPopup(popup: Pick<ScriptPopup, "open">, title: string, html: string
     popup.open('HHTeamGearPopup', title, `<div id="HHTeamGear">${html}</div>`);
 }
 
-/** Every girl item not worn by anyone; null when it cannot be read. Also read
- *  by the team selection for its gear tie-break. */
-export function readGirlInventory(idGirl: number, getText: GetText): Promise<GirlGearItem[] | null> {
+/** Every girl item not worn by anyone, with the progress in the status line;
+ *  null when it cannot be read. */
+function readGirlInventory(idGirl: number, getText: GetText): Promise<GirlGearItem[] | null> {
     return fetchGirlInventory(idGirl, (slot, count) => showStatus(`${getText(SLOT_LABEL_IDS[slot])}: ${count}`));
 }
 

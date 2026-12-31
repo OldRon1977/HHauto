@@ -5,6 +5,7 @@ import { gear } from "../features/gear/feature";
 import { team } from "../features/team/feature";
 import type { TeamGearActions } from "../features/team/selectionPopup";
 import type { TeamToolPorts } from "../features/team/stuffTeam";
+import { fetchGirlInventory } from "../game/girlArmor";
 import { readAvailableGirls } from "../game/teamPage";
 import { readOtherGirlsWithGear, readTeamGirlsWithGear } from "../mechanics/teamGearGirls";
 import type { TeamGearMode } from "../mechanics/teamGearPlan";
@@ -24,7 +25,8 @@ function buildGearActions({ getText, getTooltip, popup, workPause }: TeamToolPor
         readGearInventory: async () => {
             // The list does not depend on the girl asked for (game/girlArmor.ts).
             const id = Number(readAvailableGirls()?.[0]?.id_girl ?? 0);
-            return id > 0 ? gear.readGirlInventory(id, getText) : null;
+            // Without progress: the status line belongs to "Best gear", which may be open.
+            return id > 0 ? fetchGirlInventory(id) : null;
         },
     };
 }

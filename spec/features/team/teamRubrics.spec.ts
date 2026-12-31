@@ -435,6 +435,17 @@ describe("while a rubric calculates", () => {
         expect(isLocked("hhTsCalcS2")).toBe(false);
     });
 
+    it("the status line of Best gear stays free of its progress", async () => {
+        openTeamPopup([...TOP_SIX, SEVENTH], [EIGHTH]);
+        press("S1");
+        $("#hhTsBestGear").trigger("click");
+        await jest.advanceTimersByTimeAsync(120_000);
+        // Both have read the six slots.
+        expect(sentActions("girl_equipment_list")).toHaveLength(12);
+        expect($("#HHTeamGearStatus")).toHaveLength(1);
+        expect($("#HHTeamGearStatus").text()).toBe("");
+    });
+
     it("an error is shown and ends it", async () => {
         answers.girl_equipment_list = () => ({ items: [null], items_count: 1 });
         openTeamPopup([...TOP_SIX, SEVENTH], [EIGHTH]);
