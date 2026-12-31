@@ -227,7 +227,7 @@ describe("The change between burst and rest", () => {
             expect(readPlan()).toEqual([["fight", 3]]);
         });
 
-        it("sets the timer without spending after ten dropped plans, and stays in the burst", () => {
+        it("rests without spending after ten dropped plans", () => {
             const { flip, readWait } = loadPage();
             const dropPlan = () => {
                 storeSpendingPlan({ fight: 3 });
@@ -237,7 +237,7 @@ describe("The change between burst and rest", () => {
             expect(readWait()).toBeUndefined();
             dropPlan();
             expect(readWait()).toBe(5000);
-            expect([readTemp("burst"), readTemp("pinfo")]).toEqual(["true", "Day rest"]);
+            expect([readTemp("burst"), readTemp("pinfo"), readTemp(PLAN)]).toEqual(["false", "Day rest", null]);
             expect(readNavigation()).toBe(HOME);
         });
     });

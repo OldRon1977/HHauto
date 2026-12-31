@@ -33,7 +33,7 @@ import type { PlannedEnergy } from "../mechanics/paranoiaSpendings";
 import { isAnyQuestEnabled } from "../mechanics/questNeeds";
 import { trollBattleEnabled } from "../mechanics/trolls";
 
-/** So many calls wait for one plan to be spent, and so many plans are dropped unspent. */
+/** So many calls wait for one plan to be spent, and after so many dropped plans the rest starts unspent. */
 const MAX_ROUNDS = 10;
 /** How long a mythic event holds the rest off before it is asked again. */
 const BYPASS_SECONDS = 60;
@@ -178,9 +178,9 @@ function endBurst(drawRest: () => number): number | undefined {
         }
         if (droppedPlans < MAX_ROUNDS) return undefined;
         logHHAuto(`${MAX_ROUNDS} times clearParanoiaSpending and update, let flip continue`);
-        return seconds;
     }
 
+    droppedPlans = 0;
     forgetRestPlan();
     placeOfPower.beforeRest();
     isBurstOngoing.write(false);
