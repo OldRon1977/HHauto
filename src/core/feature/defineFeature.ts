@@ -111,6 +111,8 @@ export interface FeatureDeclaration {
     renderStatusRows?: (getText: GetText) => string;
     /** Runs before a paranoia rest begins. */
     beforeRest?: () => void;
+    /** Runs on every tick on the feature's page; adds the button that undoes what the script has changed there. */
+    showRestoreButton?: (getText: GetText, getTooltip: GetText) => void;
     /** Runs once per page load, on the pages the styles are for. */
     addStyles?: () => void;
     /** Marks the feature puts on elements that are not on its own page; may run repeatedly. */

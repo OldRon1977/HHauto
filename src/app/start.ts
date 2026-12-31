@@ -8,6 +8,7 @@ import { deleteTempValues } from "../core/state/storedValues";
 import { LABY_PATH_STRATEGIES } from "../features/labyrinth/plannedPath";
 import { LABY_DIFFICULTY } from "../features/labyrinth/state";
 import { monthlyCard } from "../features/monthlyCard/feature";
+import { LEVEL_CHOICES, RARITY_CHOICES } from "../features/pentaDrill/teamBuild";
 import { saveDebugLog } from "../ui/debugLogFile";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { addInfoPanel } from "../ui/infoPanel";
@@ -29,7 +30,8 @@ function setUpScript(): void {
     addMenu(monthlyCard.readInputPatterns());
     addInfoPanel();
     addFeatureStyles();
-    fillMenu({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES });
+    fillMenu({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES },
+        { rarities: RARITY_CHOICES, levels: LEVEL_CHOICES });
     bindMenuTools();
     bindFieldChecks();
 

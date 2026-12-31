@@ -21,9 +21,9 @@ import { addMenuButton } from "./menuButton";
 import { showMenuOrder } from "./menuOrderPopup";
 import {
     fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillLoveRaidSelect,
-    fillRaidStarsSelect, fillSeasonFocusSelect, fillTrollSelect,
+    fillPentaDrillSelects, fillRaidStarsSelect, fillSeasonFocusSelect, fillTrollSelect,
 } from "./menuSelects";
-import type { LabyrinthChoices } from "./menuSelects";
+import type { LabyrinthChoices, PentaDrillChoices } from "./menuSelects";
 import { addEventsOnMenuItems, getMenuValues, setMenuValues } from "./MenuSettings";
 import { applyMenuDensity, applyMenuLayout, initMenuTabs } from "./MenuTabs";
 import { getMenu } from "./MenuTemplate";
@@ -46,7 +46,7 @@ export function addMenu(accountPatterns: Record<string, string>): void {
     onSwitch("showTooltips", showTooltips);
 }
 
-export function fillMenu(labyrinthChoices: LabyrinthChoices): void {
+export function fillMenu(labyrinthChoices: LabyrinthChoices, pentaDrillChoices: PentaDrillChoices): void {
     maskInactiveMenus();
     // After masking: an area whose groups are all hidden on this game loses its
     // tab button, so this has to know what maskInactiveMenus() just hid.
@@ -59,6 +59,7 @@ export function fillMenu(labyrinthChoices: LabyrinthChoices): void {
     fillLeagueSelect();
     fillLeagueSortSelect();
     fillLabyrinthSelects(labyrinthChoices);
+    fillPentaDrillSelects(pentaDrillChoices);
 
     setMenuValues();
     getMenuValues();

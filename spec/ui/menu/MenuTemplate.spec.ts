@@ -25,7 +25,7 @@ const CONTROL_IDS_BEFORE_8_10 = [
     'autoPantheon', 'autoPantheonBoostedOnly', 'autoPantheonRunThreshold', 'autoPantheonThreshold',
     'autoPentaDrill', 'autoPentaDrillBoostedOnly', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll',
     'autoPentaDrillDelay', 'autoPentaDrillRunThreshold', 'autoPentaDrillThreshold', 'autoPentaDrillXp', 'autoPentaDrillXpAwaken',
-    'autoPentaDrillXpStop', 'autoPoACollect',
+    'autoPentaDrillXpBuild', 'autoPentaDrillXpLevel', 'autoPentaDrillXpRarity', 'autoPentaDrillXpStop', 'autoPoACollect',
     'autoPoACollectAll', 'autoPoGCollect', 'autoPoGCollectAll', 'autoPoVCollect',
     'autoPoVCollectAll', 'autoPowerPlaces', 'autoPowerPlacesAll', 'autoPowerPlacesIndexFilter',
     'autoPowerPlacesInverted', 'autoPowerPlacesPrecision', 'autoPowerPlacesWaitMax', 'autoQuest',

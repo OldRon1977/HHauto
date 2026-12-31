@@ -1,5 +1,6 @@
+import { LEVEL_CHOICES, RARITY_CHOICES } from "../../../src/features/pentaDrill/teamBuild";
 import {
-    fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillRaidStarsSelect,
+    fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillPentaDrillSelects, fillRaidStarsSelect,
     fillSeasonFocusSelect, fillTrollSelect,
 } from "../../../src/ui/menu/menuSelects";
 import { MockHelper } from "../../testHelpers/MockHelpers";
@@ -76,5 +77,17 @@ describe("the dropdowns of the settings menu", () => {
         });
         expect(entries("autoLabyDifficulty")).toEqual(["0: Easy", "1: Normal", "2: Hard"]);
         expect(entries("autoLabyPath")).toEqual(["off: Step by step", "treasure: Treasures first", "xp: XP"]);
+    });
+
+    it("has a text for every choice of the penta drill", () => {
+        showSelects("autoPentaDrillXpRarity", "autoPentaDrillXpLevel");
+        fillPentaDrillSelects({ rarities: RARITY_CHOICES, levels: LEVEL_CHOICES });
+        expect(entries("autoPentaDrillXpRarity")).toEqual([
+            "any: Any", "mythicFirst: Mythic first", "legendaryFirst: Legendary first",
+            "mythicToCommon: Mythic to common", "commonToMythic: Common to mythic", "onlyMythic: Only mythic",
+            "onlyLegendary: Only legendary", "onlyEpic: Only epic", "onlyRare: Only rare", "onlyCommon: Only common",
+        ]);
+        expect(entries("autoPentaDrillXpLevel"))
+            .toEqual(["low: Low first", "high: High first", "almostFinished: Almost finished first"]);
     });
 });

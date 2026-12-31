@@ -9,7 +9,7 @@ import { pInfoRow } from "../../core/pInfoRow";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import { readPentaDrillOpponents } from "../../game/pageData";
-import { findOpenTiers, findOpponentCard, findOverviewSlot, PENTA_DRILL_HALVES } from "../../game/pentaDrillPage";
+import { findChangeTeamButton, findOpenTiers, findOpponentCard, findOverviewSlot, PENTA_DRILL_HALVES } from "../../game/pentaDrillPage";
 import type { KKPentaDrillOpponents } from "../../game/types/KKPentaDrillOpponents";
 import { renderEnergyRow } from "../../mechanics/energyRow";
 import { LAST_LEVEL, readRefusal } from "../../mechanics/girlAwakening";
@@ -17,6 +17,7 @@ import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap
 import { chooseWeakestOpponent, countWithoutXp } from "./decide";
 import { isBoosterMissing, isPassOwned } from "./read";
 import { drillRunThreshold, drillThreshold, pentaDrillEnabled, teamXp, xpTrainingEnabled } from "./state";
+import { readOriginalTeams, restoreOriginalTeams } from "./teamSaving";
 
 const RECAP_ID = 'HHPentaDrillRewards';
 
@@ -64,6 +65,29 @@ export function showRewardsBox(getText: GetText): void {
         const message = err instanceof Error ? err.message : String(err);
         logHHAuto(`ERROR in display PentaDrill rewards: ${message}`);
     }
+}
+
+const RESTORE_ID = "hhPentaDrillRestore";
+
+/**
+ * In the arena, while the player's own teams are kept. Below "Change team",
+ * where the column is free; placed from that button's box, so nothing moves.
+ */
+export function showRestoreButton(getText: GetText, getTooltip: GetText): void {
+    const changeTeam = findChangeTeamButton();
+    if (!changeTeam || findById(RESTORE_ID).length > 0 || !readOriginalTeams()) return;
+    const button = $(`<label class="myButton" id="${RESTORE_ID}"></label>`).text(getText("pentaDrillRestore"));
+    button.one("click", restoreOriginalTeams);
+    $(`<div class="tooltipHH"><span class="tooltipHHtext">${getTooltip("pentaDrillRestore")}</span></div>`)
+        .css({
+            position: "absolute",
+            top: changeTeam.offsetTop + changeTeam.offsetHeight + 12,
+            left: changeTeam.offsetLeft,
+            width: changeTeam.offsetWidth,
+            textAlign: "center",
+        })
+        .append(button)
+        .insertAfter(changeTeam);
 }
 
 export function renderStatusRow(getText: GetText): string {

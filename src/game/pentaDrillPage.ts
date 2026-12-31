@@ -1,8 +1,10 @@
 // pentaDrillPage.ts -- the elements and data of the penta drill pages: rewards
-// (penta-drill.html), arena and pre-battle.
+// (penta-drill.html), arena, pre-battle and the edit page of the teams.
 
+import { sendGameAction } from "./ajax";
 import { ConfigHelper } from "./ConfigHelper";
-import { readPentaDrillData } from "./pageData";
+import { readPentaDrillArenaTeams, readPentaDrillData, readPentaDrillEditPage } from "./pageData";
+import type { KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
 
 /** Where the game says whether the pass is owned. */
 export const PENTA_DRILL_PASS = {
@@ -59,4 +61,70 @@ export function findClaimAllButtons(): JQuery<HTMLElement> {
 /** Where the recap goes. */
 export function findOverviewSlot(): JQuery<HTMLElement> {
     return $('#rewards_tab_container .pd-controls');
+}
+
+/** The player's own "Change team"; the previews of the opponents have the same id. */
+export function findChangeTeamButton(): HTMLElement | undefined {
+    return $('.player-info-container a#change_team').get(0);
+}
+
+/** One of the five teams. */
+export interface PentaDrillTeam {
+    id: number;
+    slot: number;
+    /** By place; the order is the team's. */
+    girls: number[];
+}
+
+/** A girl as the edit page lists her. */
+export interface PentaDrillCandidate {
+    id: number;
+    name: string;
+    rarity: string;
+    element: string;
+    level: number;
+    xp: number;
+    awakeningLevel: number;
+}
+
+/** Undefined when a team is missing or has an empty place: such teams are not saved. */
+function toTeams(teams: readonly KKPentaDrillTeam[] | undefined): PentaDrillTeam[] | undefined {
+    if (!Array.isArray(teams) || teams.length === 0) return undefined;
+    const read = teams.map(({ id_team, slot_index, girls_ids }) => ({
+        id: Number(id_team), slot: Number(slot_index), girls: Object.values(girls_ids ?? []).map(Number),
+    }));
+    const isWhole = read.every(({ id, slot, girls }) => id > 0 && slot > 0 && girls.length > 0 && girls.every((girl) => girl > 0));
+    return isWhole ? read : undefined;
+}
+
+export function readArenaTeams(): PentaDrillTeam[] | undefined {
+    return toTeams(readPentaDrillArenaTeams());
+}
+
+export function readEditedTeams(): PentaDrillTeam[] | undefined {
+    return toTeams(readPentaDrillEditPage().teams);
+}
+
+/** Every girl of the player, those in the teams too. */
+export function readCandidates(): PentaDrillCandidate[] {
+    return readPentaDrillEditPage().girls.map((girl) => ({
+        id: Number(girl.id_girl),
+        name: String(girl.name),
+        rarity: String(girl.rarity),
+        element: String(girl.element),
+        level: Number(girl.level),
+        xp: Number(girl.xp),
+        awakeningLevel: Number(girl.awakening_level),
+    }));
+}
+
+/** The request of the edit page's own button. */
+export function saveTeams(teams: readonly PentaDrillTeam[], onSaved: () => void, onRefused: () => void): void {
+    sendGameAction({
+        action: "edit_multiple_teams",
+        teams_list: Object.fromEntries(teams.map(({ id, girls }) => [id, girls])),
+        team_slots: Object.fromEntries(teams.map(({ id, slot }) => [id, slot])),
+        battle_type: "penta_drill",
+        id_team: teams[0].id,
+    }, onSaved, onRefused);
 }

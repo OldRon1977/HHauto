@@ -373,7 +373,7 @@ Files: `feature.ts`, `state.ts`
 
 Fights in the penta drill and collects its tier rewards.
 
-Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
+Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `teamBuild.ts`, `teamSaving.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |
@@ -388,6 +388,12 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoPentaDrillXp` | setting |
 | `Setting_autoPentaDrillXpAwaken` | setting |
 | `Setting_autoPentaDrillXpStop` | setting |
+| `Setting_autoPentaDrillXpBuild` | setting |
+| `Setting_autoPentaDrillXpRarity` | setting |
+| `Setting_autoPentaDrillXpLevel` | setting |
+| `Temp_pentaDrillBuildRequestedAt` | session |
+| `Temp_pentaDrillLastSwap` | session |
+| `Temp_pentaDrillTeamKeeps` | persistent |
 | `Temp_pentaDrillTeamXp` | session |
 | `Temp_PentaDrillHumanLikeRun` | session |
 

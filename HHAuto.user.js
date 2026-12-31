@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.32.0
+// @version      8.33.0
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -1070,7 +1070,7 @@ function defineState(declaration) {
     const isValid = (_a = declaration.isValid) !== null && _a !== void 0 ? _a : type.isValid;
     const onSwitchedOn = menu === null || menu === void 0 ? void 0 : menu.onSwitchedOn;
     // Optional fields are left out rather than set to undefined.
-    stateRegistry[key] = Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({ storage: (_b = declaration.storage) !== null && _b !== void 0 ? _b : DEFAULT_STORAGE[kind], HHType: kind === "setting" ? "Setting" : "Temp", valueType: (menu === null || menu === void 0 ? void 0 : menu.hasThousandsSeparators) ? "Long Integer" : type.valueType, kobanUsing: (_c = declaration.isSpending) !== null && _c !== void 0 ? _c : false }, (defaultText !== undefined && { default: defaultText })), (isValid && { isValid })), (menu && {
+    stateRegistry[key] = Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({ storage: (_b = declaration.storage) !== null && _b !== void 0 ? _b : DEFAULT_STORAGE[kind], HHType: kind === "setting" ? "Setting" : "Temp", valueType: (menu === null || menu === void 0 ? void 0 : menu.hasThousandsSeparators) ? "Long Integer" : type.valueType, kobanUsing: (_c = declaration.isSpending) !== null && _c !== void 0 ? _c : false }, (defaultText !== undefined && { default: defaultText })), (isValid && { isValid })), (declaration.survivesReset && { survivesReset: true })), (menu && {
         getMenu: true,
         setMenu: true,
         menuType: (_d = menu.control) !== null && _d !== void 0 ? _d : (type.valueType === "Boolean" ? "checked" : "value"),
@@ -3259,7 +3259,7 @@ const REGEX_PASSTHROUGH = [
     /^\/side-quests\.html$/,
 ];
 function buildResolverMap() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1, _2, _3, _4, _5, _6, _7, _8;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1, _2, _3, _4, _5, _6, _7, _8, _9;
     const cfg = (id) => ConfigHelper.getHHScriptVars(id);
     const tabbed = (urlId, tabId) => {
         const url = cfg(urlId);
@@ -3291,18 +3291,19 @@ function buildResolverMap() {
         [(_u = cfg("pagesIDPentaDrill")) !== null && _u !== void 0 ? _u : "", () => cfg("pagesURLPentaDrill")],
         [(_v = cfg("pagesIDPentaDrillArena")) !== null && _v !== void 0 ? _v : "", () => cfg("pagesURLPentaDrillArena")],
         [(_w = cfg("pagesIDPentaDrillPreBattle")) !== null && _w !== void 0 ? _w : "", () => cfg("pagesURLPentaDrillPreBattle")],
-        [(_x = cfg("pagesIDPentaDrillBattle")) !== null && _x !== void 0 ? _x : "", () => cfg("pagesURLPentaDrillBattle")],
-        [(_y = cfg("pagesIDClubChampion")) !== null && _y !== void 0 ? _y : "", () => cfg("pagesURLClubChampion")],
-        [(_z = cfg("pagesIDLeagueBattle")) !== null && _z !== void 0 ? _z : "", () => cfg("pagesURLLeagueBattle")],
-        [(_0 = cfg("pagesIDTrollPreBattle")) !== null && _0 !== void 0 ? _0 : "", () => cfg("pagesURLTrollPreBattle")],
-        [(_1 = cfg("pagesIDEvent")) !== null && _1 !== void 0 ? _1 : "", () => cfg("pagesURLEvent")],
-        [(_2 = cfg("pagesIDClub")) !== null && _2 !== void 0 ? _2 : "", () => cfg("pagesURLClub")],
-        [(_3 = cfg("pagesIDPoV")) !== null && _3 !== void 0 ? _3 : "", () => cfg("pagesURLPoV")],
-        [(_4 = cfg("pagesIDPoG")) !== null && _4 !== void 0 ? _4 : "", () => cfg("pagesURLPoG")],
-        [(_5 = cfg("pagesIDSeasonalEvent")) !== null && _5 !== void 0 ? _5 : "", () => cfg("pagesURLSeasonalEvent")],
-        [(_6 = cfg("pagesIDEditTeam")) !== null && _6 !== void 0 ? _6 : "", () => cfg("pagesURLEditTeam")],
-        [(_7 = cfg("pagesIDWaifu")) !== null && _7 !== void 0 ? _7 : "", () => cfg("pagesURLWaifu")],
-        [(_8 = cfg("pagesIDLoveRaid")) !== null && _8 !== void 0 ? _8 : "", () => cfg("pagesURLLoveRaid")],
+        [(_x = cfg("pagesIDEditPentaDrillTeam")) !== null && _x !== void 0 ? _x : "", () => cfg("pagesURLEditPentaDrillTeam")],
+        [(_y = cfg("pagesIDPentaDrillBattle")) !== null && _y !== void 0 ? _y : "", () => cfg("pagesURLPentaDrillBattle")],
+        [(_z = cfg("pagesIDClubChampion")) !== null && _z !== void 0 ? _z : "", () => cfg("pagesURLClubChampion")],
+        [(_0 = cfg("pagesIDLeagueBattle")) !== null && _0 !== void 0 ? _0 : "", () => cfg("pagesURLLeagueBattle")],
+        [(_1 = cfg("pagesIDTrollPreBattle")) !== null && _1 !== void 0 ? _1 : "", () => cfg("pagesURLTrollPreBattle")],
+        [(_2 = cfg("pagesIDEvent")) !== null && _2 !== void 0 ? _2 : "", () => cfg("pagesURLEvent")],
+        [(_3 = cfg("pagesIDClub")) !== null && _3 !== void 0 ? _3 : "", () => cfg("pagesURLClub")],
+        [(_4 = cfg("pagesIDPoV")) !== null && _4 !== void 0 ? _4 : "", () => cfg("pagesURLPoV")],
+        [(_5 = cfg("pagesIDPoG")) !== null && _5 !== void 0 ? _5 : "", () => cfg("pagesURLPoG")],
+        [(_6 = cfg("pagesIDSeasonalEvent")) !== null && _6 !== void 0 ? _6 : "", () => cfg("pagesURLSeasonalEvent")],
+        [(_7 = cfg("pagesIDEditTeam")) !== null && _7 !== void 0 ? _7 : "", () => cfg("pagesURLEditTeam")],
+        [(_8 = cfg("pagesIDWaifu")) !== null && _8 !== void 0 ? _8 : "", () => cfg("pagesURLWaifu")],
+        [(_9 = cfg("pagesIDLoveRaid")) !== null && _9 !== void 0 ? _9 : "", () => cfg("pagesURLLoveRaid")],
     ];
     const map = new Map();
     for (const [key, resolver] of entries) {
@@ -4139,6 +4140,16 @@ function readPentaDrillOpponents() {
 function readPentaDrillGirls() {
     var _a, _b, _c;
     return (_c = (_b = (_a = unsafeWindow.hero_fighter) === null || _a === void 0 ? void 0 : _a.team) === null || _b === void 0 ? void 0 : _b.flatMap(({ girls }) => girls !== null && girls !== void 0 ? girls : [])) !== null && _c !== void 0 ? _c : [];
+}
+/** The player's teams in the arena. */
+function readPentaDrillArenaTeams() {
+    var _a;
+    return (_a = unsafeWindow.player_datas) === null || _a === void 0 ? void 0 : _a.team;
+}
+/** The teams and all girls on the edit page. */
+function readPentaDrillEditPage() {
+    var _a;
+    return { teams: unsafeWindow.all_teams, girls: Object.values((_a = unsafeWindow.availableGirls) !== null && _a !== void 0 ? _a : {}) };
 }
 // League
 function readLeagueTier() {
@@ -8487,14 +8498,15 @@ function deleteAllValues() {
     logHHAuto("Deleted all script vars.");
 }
 /**
- * Deletes the temporary values and puts the defaults in their place. The
+ * Deletes the temporary values, except those declared to survive it, and puts
+ * the defaults in their place. The
  * settings are not touched: read and written back they would lose what a read
  * does not show, the ones outside this tab (settPerTab) and the spending ones
  * while spending is off. The log of an older version stays for importLegacyLog.
  */
 function deleteTempValues() {
     setDefaults(true, Object.entries(stateRegistry)
-        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp"));
+        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp" && !entry.survivesReset));
     logHHAuto("Deleted the temporary script vars.");
 }
 
@@ -8870,6 +8882,226 @@ const monthlyCard = defineFeature({
     readInputPatterns,
 });
 
+;// ./src/mechanics/girlAwakening.ts
+var __rest = (undefined && undefined.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+// girlAwakening.ts -- the run that awakens the girls of a team on their pages, and
+// what came of the attempts.
+//
+// The feature that wants the awakenings starts the run (startAwakeningRun), the
+// page of each girl goes on with it (features/girlPage/awakeningRun.ts) and leads
+// back to the page the feature has named. The loop is off on the pages of the run
+// (app/pageStart.ts) and nowhere else, so a run that is cut off holds up nothing.
+//
+// Declares the values. app/stateSetup.ts loads this file, so that they are
+// registered whoever else imports them.
+//
+// Used by: app/pageStart.ts, features/girlPage, features/pentaDrill
+
+
+
+
+
+
+/** No girl goes higher, whatever the level of the player. */
+const LAST_LEVEL = 750;
+const FIRST_CAP = 250;
+const CAP_STEP = 50;
+/** Measured for a common girl, by how often she has been awakened; the others pay a multiple. */
+const COMMON_COSTS = [40, 60, 80, 100, 125, 150, 200, 275, 350, 500];
+const COST_FACTORS = { starting: 1, common: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+/** Measured: every awakening raises the cap by the same step. For the pages that do not name the cap. */
+function getLevelCap(awakeningLevel) {
+    return FIRST_CAP + CAP_STEP * awakeningLevel;
+}
+/** The gems of her next awakening, for the pages that do not name them. */
+function getAwakeningCost(rarity, awakeningLevel) {
+    var _a, _b;
+    return ((_a = COMMON_COSTS[awakeningLevel]) !== null && _a !== void 0 ? _a : 0) * ((_b = COST_FACTORS[rarity]) !== null && _b !== void 0 ? _b : 1);
+}
+/** The game loads one page per girl; without a sign of life for this long the run was cut off. */
+const RUN_EXPIRES_MS = 2 * 60000;
+/** A girl who was not awakened is tried again after this time. */
+const RETRY_MS = 6 * 3600000;
+const awakeningRun = defineState({
+    key: "Temp_awakeningRun",
+    kind: "session",
+    type: jsonType((value) => isRecord(value) && Array.isArray(value.girls)),
+});
+// For this tab only: another account in the same browser has other gems.
+const refusals = defineState({
+    key: "Temp_awakeningRefusals",
+    kind: "session",
+    type: jsonType((value) => isRecord(value)),
+});
+/** The gems by element, as the last page of a girl showed them. */
+const knownGems = defineState({
+    key: "Temp_awakeningGems",
+    kind: "session",
+    type: jsonType((value) => isRecord(value) && isRecord(value.amounts)),
+});
+function rememberGems(amounts) {
+    knownGems.write({ atMs: nowMs(), amounts });
+}
+/** Empty when no page has shown them for a while. */
+function readKnownGems() {
+    const gems = knownGems.read();
+    return gems && nowMs() - gems.atMs < RETRY_MS ? gems.amounts : {};
+}
+/** Whether an attempt is known to fail: her own refusal, or one that holds for everybody at her cap. */
+function isAwakeningHopeless(girl) {
+    var _a;
+    if (readRefusal(girl))
+        return true;
+    return Object.values((_a = refusals.read()) !== null && _a !== void 0 ? _a : {})
+        .some(({ isForCap, cap, atMs }) => isForCap && cap === girl.cap && nowMs() - atMs < RETRY_MS);
+}
+/** Why the girl was not awakened; undefined when she may be tried (again). */
+function readRefusal(girl) {
+    var _a;
+    const refusal = (_a = refusals.read()) === null || _a === void 0 ? void 0 : _a[girl.id];
+    return refusal && refusal.cap === girl.cap && nowMs() - refusal.atMs < RETRY_MS ? refusal : undefined;
+}
+function noteRefusal(girl, text, isForCap = false) {
+    refusals.write(Object.assign(Object.assign({}, refusals.read()), { [girl.id]: Object.assign({ atMs: nowMs(), cap: girl.cap, text }, (isForCap && { isForCap })) }));
+}
+function forgetRefusal(girl) {
+    var _a;
+    const _b = (_a = refusals.read()) !== null && _a !== void 0 ? _a : {}, _c = girl.id, _forgotten = _b[_c], others = __rest(_b, [typeof _c === "symbol" ? _c : _c + ""]);
+    refusals.write(others);
+}
+/** Goes to the page of the first girl; without girls to the page the run ends on. */
+function goOnAwakening(girls, returnPage, delayMs) {
+    if (girls.length === 0) {
+        logHHAuto("Awakening: no more girls, going back.");
+        awakeningRun.clear();
+        gotoPage(returnPage, {}, delayMs);
+        return;
+    }
+    // Counts as refused until her page says otherwise. So a page that does not
+    // load costs one attempt and not an endless row of them.
+    if (!girls[0].isTried)
+        noteRefusal(girls[0], "");
+    awakeningRun.write({ girls, returnPage, lastStepAtMs: nowMs() });
+    logHHAuto(`Awakening: going to ${girls[0].name} (${girls[0].id}), ${girls.length} left.`);
+    gotoPage(`/girl/${girls[0].id}`, { resource: "experience" }, delayMs);
+}
+function clearAwakeningRun() {
+    awakeningRun.clear();
+}
+/** The run while the page of its next girl is open, undefined on any other page. */
+function readRunOnGirlPage() {
+    var _a;
+    const run = awakeningRun.read();
+    if (!run || run.girls.length === 0 || nowMs() - run.lastStepAtMs > RUN_EXPIRES_MS)
+        return undefined;
+    return Number((_a = readGirlOnPage()) === null || _a === void 0 ? void 0 : _a.id_girl) === run.girls[0].id ? run : undefined;
+}
+/** Before the click that awakens her: the game loads her page anew after it. */
+function markTried(run) {
+    const [girl, ...others] = run.girls;
+    awakeningRun.write(Object.assign(Object.assign({}, run), { girls: [Object.assign(Object.assign({}, girl), { isTried: true }), ...others], lastStepAtMs: nowMs() }));
+}
+
+;// ./src/features/pentaDrill/teamBuild.ts
+// teamBuild.ts -- which girls the automatic team building puts in place of those
+// who gain no experience. Reads and saves nothing; that is teamSaving.ts.
+
+/** Only one rarity, or an order; the rarity counts before the level. */
+const RARITY_CHOICES = [
+    "any", "mythicFirst", "legendaryFirst", "mythicToCommon", "commonToMythic",
+    "onlyMythic", "onlyLegendary", "onlyEpic", "onlyRare", "onlyCommon",
+];
+const LEVEL_CHOICES = ["low", "high", "almostFinished"];
+const COMMON = 0;
+const RARITY_RANKS = { starting: COMMON, common: COMMON, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+/** Measured: the experience of a girl who has just reached the last level, by rarity rank. */
+const XP_AT_LAST_LEVEL = [358370, 429970, 501555, 573149, 1432338];
+const ONLY = {
+    onlyCommon: COMMON, onlyRare: 1, onlyEpic: 2, onlyLegendary: 3, onlyMythic: 4,
+};
+/** Lower comes first. */
+const RARITY_ORDER = {
+    mythicFirst: (rank) => rank === 4 ? 0 : 1,
+    legendaryFirst: (rank) => rank === 3 ? 0 : 1,
+    mythicToCommon: (rank) => -rank,
+    commonToMythic: (rank) => rank,
+};
+const LEVEL_ORDER = {
+    low: (a, b) => a.level - b.level || a.xp - b.xp,
+    high: (a, b) => b.level - a.level || b.xp - a.xp,
+    almostFinished: (a, b) => countMissingXp(a) - countMissingXp(b),
+};
+const readRank = (girl) => { var _a; return (_a = RARITY_RANKS[girl.rarity]) !== null && _a !== void 0 ? _a : COMMON; };
+const countMissingXp = (girl) => XP_AT_LAST_LEVEL[readRank(girl)] - girl.xp;
+const isAtCap = (girl) => girl.level >= getLevelCap(girl.awakeningLevel);
+/** The girls who may take a place, the best one first. */
+function sortCandidates(girls, { rarity, level }) {
+    var _a;
+    const only = ONLY[rarity];
+    const order = (_a = RARITY_ORDER[rarity]) !== null && _a !== void 0 ? _a : (() => 0);
+    return girls
+        .filter((girl) => girl.level < (/* inlined export .LAST_LEVEL */750) && (only === undefined || readRank(girl) === only))
+        .sort((a, b) => order(readRank(a)) - order(readRank(b)) || LEVEL_ORDER[level](a, b) || a.id - b.id);
+}
+/**
+ * Replaces the girls at the last level and those at their cap who cannot be
+ * awakened. Everybody else keeps her place, and a new girl takes the place of
+ * the one who leaves.
+ */
+function buildTeams(teams, girls, wishes) {
+    const canBeAwakened = (girl) => wishes.canBeAwakened({ id: girl.id, cap: getLevelCap(girl.awakeningLevel) });
+    const isUseful = (girl) => girl.level < (/* inlined export .LAST_LEVEL */750) && (!isAtCap(girl) || canBeAwakened(girl));
+    const inTeams = new Set(teams.flatMap((team) => team.girls));
+    const byId = new Map(girls.map((girl) => [girl.id, girl]));
+    const waiting = sortCandidates(girls.filter((girl) => !inTeams.has(girl.id) && isUseful(girl)), wishes);
+    // The gems of an element pay for the girls in turn, not for each of them.
+    const gems = Object.assign({}, wishes.gems);
+    const takeNext = () => {
+        var _a;
+        for (let girl = waiting.shift(); girl; girl = waiting.shift()) {
+            if (!isAtCap(girl))
+                return girl;
+            const cost = getAwakeningCost(girl.rarity, girl.awakeningLevel);
+            const amount = (_a = gems[girl.element]) !== null && _a !== void 0 ? _a : Infinity;
+            if (amount < cost)
+                continue;
+            gems[girl.element] = amount - cost;
+            return girl;
+        }
+        return undefined;
+    };
+    const swaps = [];
+    let left = 0;
+    const built = teams.map((team) => (Object.assign(Object.assign({}, team), { girls: team.girls.map((id) => {
+            const girl = byId.get(id);
+            if (!girl || isUseful(girl))
+                return id;
+            const next = takeNext();
+            if (!next) {
+                left++;
+                return id;
+            }
+            swaps.push({ out: girl, in: next });
+            return next.id;
+        }) })));
+    return { teams: built, swaps, left };
+}
+/** Whether both are the same teams with the same girls in the same places. */
+function areSameTeams(a, b) {
+    const describe = (teams) => teams.map(({ id, girls }) => `${id}:${girls.join()}`).sort().join("|");
+    return describe(a) === describe(b);
+}
+
 ;// ./src/game/pageLoad.ts
 // pageLoad.ts
 //
@@ -9091,9 +9323,26 @@ HHAuto_ToolTips.en['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.en['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Threshold", tooltip: "Minimum drill to keep" };
 HHAuto_ToolTips.en['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Run Threshold", tooltip: "Minimum drill fights before script start spending<br> 0 to spend as soon as energy above threshold" };
 HHAuto_ToolTips.en['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Boosted only", tooltip: "If enabled : Need booster to fight in Penta Drill" };
-HHAuto_ToolTips.en['autoPentaDrillXp'] = { version: "8.32.0", elementText: "XP training", tooltip: "Before each Penta Drill fight the script checks which girls of your teams gain experience, and shows it in the info panel.<br>The two options below only work while this is on; each works without the other." };
+HHAuto_ToolTips.en['autoPentaDrillXp'] = { version: "8.33.0", elementText: "XP training", tooltip: "Before each Penta Drill fight the script checks which girls of your teams gain experience, and shows it in the info panel.<br>The options below only work while this is on. \"Awaken girls\", \"Build team automatically\" and \"Stop\" each work without the others." };
 HHAuto_ToolTips.en['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Awaken girls", tooltip: "Needs \"XP training\". Awakens the girls of your teams who are at their level cap before the fight, so that they gain experience again. Costs gems of their element. A girl who cannot be awakened is tried again after 6 hours." };
-HHAuto_ToolTips.en['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Stop if a girl gains no XP", tooltip: "Needs \"XP training\". No Penta Drill fight while a girl who gains no experience is in your teams: one at her level cap (after \"Awaken girls\", if that is on) or one at level 750. Drills can overflow meanwhile." };
+HHAuto_ToolTips.en['autoPentaDrillXpBuild'] = { version: "8.33.0", elementText: "Build team automatically", tooltip: "Needs \"XP training\". Before the fight, replaces the girls of your teams who gain no experience: those at level 750 and those at their level cap (after \"Awaken girls\", if that is on). All others keep their place. The two choices below say who comes in.<br>Girls at their level cap only come in with \"Awaken girls\" on.<br>The power of your teams can drop. Your own teams are kept: \"Restore my teams\" in the Penta Drill arena brings them back." };
+HHAuto_ToolTips.en['autoPentaDrillXpRarity'] = { version: "8.33.0", elementText: "Rarity", tooltip: "For \"Build team automatically\": which rarity comes in first, or the only one that comes in. Counts before \"Level\". Girls at level 750 never come in; starting girls count as common.<br>With an \"Only\" choice nobody is replaced once there is no such girl left." };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityAny'] = { version: "8.33.0", elementText: "Any" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityMythicFirst'] = { version: "8.33.0", elementText: "Mythic first" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityLegendaryFirst'] = { version: "8.33.0", elementText: "Legendary first" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityMythicToCommon'] = { version: "8.33.0", elementText: "Mythic to common" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityCommonToMythic'] = { version: "8.33.0", elementText: "Common to mythic" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityOnlyMythic'] = { version: "8.33.0", elementText: "Only mythic" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityOnlyLegendary'] = { version: "8.33.0", elementText: "Only legendary" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityOnlyEpic'] = { version: "8.33.0", elementText: "Only epic" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityOnlyRare'] = { version: "8.33.0", elementText: "Only rare" };
+HHAuto_ToolTips.en['autoPentaDrillXpRarityOnlyCommon'] = { version: "8.33.0", elementText: "Only common" };
+HHAuto_ToolTips.en['autoPentaDrillXpLevel'] = { version: "8.33.0", elementText: "Level", tooltip: "For \"Build team automatically\": who comes in first among girls of the same rarity rank.<br>Almost finished first: the least experience missing to level 750." };
+HHAuto_ToolTips.en['autoPentaDrillXpLevelLow'] = { version: "8.33.0", elementText: "Low first" };
+HHAuto_ToolTips.en['autoPentaDrillXpLevelHigh'] = { version: "8.33.0", elementText: "High first" };
+HHAuto_ToolTips.en['autoPentaDrillXpLevelAlmostFinished'] = { version: "8.33.0", elementText: "Almost finished first" };
+HHAuto_ToolTips.en['pentaDrillRestore'] = { version: "8.33.0", elementText: "Restore my teams", tooltip: "Brings back the Penta Drill teams you had before the script replaced girls, and switches \"Build team automatically\" off." };
+HHAuto_ToolTips.en['autoPentaDrillXpStop'] = { version: "8.33.0", elementText: "Stop if a girl gains no XP", tooltip: "Needs \"XP training\". No Penta Drill fight while a girl who gains no experience is in your teams: one at her level cap or one at level 750, after \"Awaken girls\" and \"Build team automatically\", if those are on. Drills can overflow meanwhile." };
 HHAuto_ToolTips.en['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Penta girls" };
 HHAuto_ToolTips.en['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "gain XP" };
 HHAuto_ToolTips.en['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "blocked" };
@@ -9668,9 +9917,26 @@ HHAuto_ToolTips.fr['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.fr['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Réserve", tooltip: "Points de combat de Penta Péné minimum à conserve" };
 HHAuto_ToolTips.fr['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Seuil de réserve", tooltip: "Nombre minimum de combats de foreuse avant que le script commence à dépenser.<br> 0 pour dépenser dès que l'énergie dépasse le seuil." };
 HHAuto_ToolTips.fr['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Booster obligatoire", tooltip: "Si activé : un booster est nécessaire pour combattre au Penta Drill." };
-HHAuto_ToolTips.fr['autoPentaDrillXp'] = { version: "8.32.0", elementText: "Entraînement XP", tooltip: "Avant chaque combat du Penta Drill, le script vérifie quelles filles de vos équipes gagnent de l'expérience et l'affiche dans le panneau d'information.<br>Les deux options ci-dessous ne fonctionnent que si celle-ci est activée ; chacune fonctionne sans l'autre." };
+HHAuto_ToolTips.fr['autoPentaDrillXp'] = { version: "8.33.0", elementText: "Entraînement XP", tooltip: "Avant chaque combat du Penta Drill, le script vérifie quelles filles de vos équipes gagnent de l'expérience et l'affiche dans le panneau d'information.<br>Les options ci-dessous ne fonctionnent que si celle-ci est activée. « Éveiller les filles », « Composer l'équipe automatiquement » et « Arrêter » fonctionnent chacune sans les autres." };
 HHAuto_ToolTips.fr['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Éveiller les filles", tooltip: "Nécessite « Entraînement XP ». Éveille avant le combat les filles de vos équipes qui sont à leur limite de niveau, pour qu'elles gagnent de nouveau de l'expérience. Coûte des gemmes de leur élément. Une fille qui ne peut pas être éveillée est réessayée après 6 heures." };
-HHAuto_ToolTips.fr['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Arrêter si une fille ne gagne pas d'XP", tooltip: "Nécessite « Entraînement XP ». Aucun combat du Penta Drill tant qu'une fille qui ne gagne pas d'expérience est dans vos équipes : à sa limite de niveau (après « Éveiller les filles », si activé) ou au niveau 750. Des drills peuvent être perdus entre-temps." };
+HHAuto_ToolTips.fr['autoPentaDrillXpBuild'] = { version: "8.33.0", elementText: "Composer l'équipe automatiquement", tooltip: "Nécessite « Entraînement XP ». Avant le combat, remplace les filles de vos équipes qui ne gagnent pas d'expérience : celles au niveau 750 et celles à leur limite de niveau (après « Éveiller les filles », si activé). Les autres gardent leur place. Les deux choix ci-dessous décident qui entre.<br>Les filles à leur limite de niveau n'entrent que si « Éveiller les filles » est activé.<br>La puissance de vos équipes peut baisser. Vos propres équipes sont conservées : « Restaurer mes équipes » dans l'arène du Penta Drill les rétablit." };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarity'] = { version: "8.33.0", elementText: "Rareté", tooltip: "Pour « Composer l'équipe automatiquement » : quelle rareté entre en premier, ou la seule qui entre. Compte avant « Niveau ». Les filles au niveau 750 n'entrent jamais ; les filles de départ comptent comme communes.<br>Avec un choix « Seulement », plus personne n'est remplacé quand il ne reste aucune fille de ce type." };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityAny'] = { version: "8.33.0", elementText: "Toutes" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityMythicFirst'] = { version: "8.33.0", elementText: "Mythiques d'abord" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityLegendaryFirst'] = { version: "8.33.0", elementText: "Légendaires d'abord" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityMythicToCommon'] = { version: "8.33.0", elementText: "De mythique à commune" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityCommonToMythic'] = { version: "8.33.0", elementText: "De commune à mythique" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityOnlyMythic'] = { version: "8.33.0", elementText: "Seulement mythiques" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityOnlyLegendary'] = { version: "8.33.0", elementText: "Seulement légendaires" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityOnlyEpic'] = { version: "8.33.0", elementText: "Seulement épiques" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityOnlyRare'] = { version: "8.33.0", elementText: "Seulement rares" };
+HHAuto_ToolTips.fr['autoPentaDrillXpRarityOnlyCommon'] = { version: "8.33.0", elementText: "Seulement communes" };
+HHAuto_ToolTips.fr['autoPentaDrillXpLevel'] = { version: "8.33.0", elementText: "Niveau", tooltip: "Pour « Composer l'équipe automatiquement » : qui entre en premier parmi les filles de même rang de rareté.<br>Presque terminées d'abord : le moins d'expérience manquante jusqu'au niveau 750." };
+HHAuto_ToolTips.fr['autoPentaDrillXpLevelLow'] = { version: "8.33.0", elementText: "Bas d'abord" };
+HHAuto_ToolTips.fr['autoPentaDrillXpLevelHigh'] = { version: "8.33.0", elementText: "Haut d'abord" };
+HHAuto_ToolTips.fr['autoPentaDrillXpLevelAlmostFinished'] = { version: "8.33.0", elementText: "Presque terminées d'abord" };
+HHAuto_ToolTips.fr['pentaDrillRestore'] = { version: "8.33.0", elementText: "Restaurer mes équipes", tooltip: "Rétablit les équipes du Penta Drill que vous aviez avant que le script ne remplace des filles, et désactive « Composer l'équipe automatiquement »." };
+HHAuto_ToolTips.fr['autoPentaDrillXpStop'] = { version: "8.33.0", elementText: "Arrêter si une fille ne gagne pas d'XP", tooltip: "Nécessite « Entraînement XP ». Aucun combat du Penta Drill tant qu'une fille qui ne gagne pas d'expérience est dans vos équipes : à sa limite de niveau ou au niveau 750, après « Éveiller les filles » et « Composer l'équipe automatiquement », si activés. Des drills peuvent être perdus entre-temps." };
 HHAuto_ToolTips.fr['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Filles Penta" };
 HHAuto_ToolTips.fr['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "gagnent de l'XP" };
 HHAuto_ToolTips.fr['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "bloquées" };
@@ -10371,9 +10637,26 @@ HHAuto_ToolTips.de['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.de['autoPentaDrillThreshold'] = { version: "8.10.0", elementText: "Schwellwert", tooltip: "Mindestanzahl Drills, die behalten werden." };
 HHAuto_ToolTips.de['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Lauf-Schwelle", tooltip: "Mindestanzahl Drill-Kämpfe, bevor das Skript zu verbrauchen beginnt.<br>0, um sofort zu verbrauchen, sobald die Energie über der Schwelle liegt." };
 HHAuto_ToolTips.de['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Nur mit Booster", tooltip: "Wenn aktiv: Es wird nur mit Booster im Penta Drill gekämpft." };
-HHAuto_ToolTips.de['autoPentaDrillXp'] = { version: "8.32.0", elementText: "XP-Training", tooltip: "Vor jedem Kampf im Penta Drill prüft das Skript, welche Mädchen deiner Teams Erfahrung bekommen, und zeigt es im Infofeld an.<br>Die beiden Optionen darunter wirken nur, solange dies aktiv ist; jede wirkt auch ohne die andere." };
+HHAuto_ToolTips.de['autoPentaDrillXp'] = { version: "8.33.0", elementText: "XP-Training", tooltip: "Vor jedem Kampf im Penta Drill prüft das Skript, welche Mädchen deiner Teams Erfahrung bekommen, und zeigt es im Infofeld an.<br>Die Optionen darunter wirken nur, solange dies aktiv ist. „Mädchen erwecken“, „Team automatisch bauen“ und „Stopp“ wirken jeweils auch ohne die anderen." };
 HHAuto_ToolTips.de['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Mädchen erwecken", tooltip: "Braucht „XP-Training“. Erweckt vor dem Kampf die Mädchen deiner Teams, die an ihrer Levelgrenze stehen, damit sie wieder Erfahrung bekommen. Kostet Edelsteine ihres Elements. Ein Mädchen, das nicht erweckt werden kann, wird nach 6 Stunden erneut versucht." };
-HHAuto_ToolTips.de['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Stopp, wenn ein Mädchen keine XP bekommt", tooltip: "Braucht „XP-Training“. Kein Kampf im Penta Drill, solange ein Mädchen ohne Erfahrungsgewinn in deinen Teams ist: an der Levelgrenze (nach „Mädchen erwecken“, falls aktiv) oder auf Level 750. Drills können dabei überlaufen." };
+HHAuto_ToolTips.de['autoPentaDrillXpBuild'] = { version: "8.33.0", elementText: "Team automatisch bauen", tooltip: "Braucht „XP-Training“. Ersetzt vor dem Kampf die Mädchen deiner Teams, die keine Erfahrung bekommen: auf Level 750 oder an der Levelgrenze (nach „Mädchen erwecken“, falls aktiv). Alle anderen behalten ihren Platz. Die beiden Auswahlen darunter bestimmen, wer nachrückt.<br>Mädchen an der Levelgrenze rücken nur nach, wenn „Mädchen erwecken“ aktiv ist.<br>Die Stärke deiner Teams kann sinken. Deine eigenen Teams bleiben gespeichert: „Meine Teams wiederherstellen“ in der Penta-Drill-Arena holt sie zurück." };
+HHAuto_ToolTips.de['autoPentaDrillXpRarity'] = { version: "8.33.0", elementText: "Seltenheit", tooltip: "Für „Team automatisch bauen“: welche Seltenheit zuerst nachrückt oder als einzige. Zählt vor „Level“. Mädchen auf Level 750 rücken nie nach; Startmädchen zählen als gewöhnlich.<br>Bei einer „Nur“-Auswahl wird niemand mehr ersetzt, wenn kein solches Mädchen übrig ist." };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityAny'] = { version: "8.33.0", elementText: "Egal" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityMythicFirst'] = { version: "8.33.0", elementText: "Mythisch zuerst" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityLegendaryFirst'] = { version: "8.33.0", elementText: "Legendär zuerst" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityMythicToCommon'] = { version: "8.33.0", elementText: "Mythisch bis gewöhnlich" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityCommonToMythic'] = { version: "8.33.0", elementText: "Gewöhnlich bis mythisch" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityOnlyMythic'] = { version: "8.33.0", elementText: "Nur mythisch" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityOnlyLegendary'] = { version: "8.33.0", elementText: "Nur legendär" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityOnlyEpic'] = { version: "8.33.0", elementText: "Nur episch" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityOnlyRare'] = { version: "8.33.0", elementText: "Nur selten" };
+HHAuto_ToolTips.de['autoPentaDrillXpRarityOnlyCommon'] = { version: "8.33.0", elementText: "Nur gewöhnlich" };
+HHAuto_ToolTips.de['autoPentaDrillXpLevel'] = { version: "8.33.0", elementText: "Level", tooltip: "Für „Team automatisch bauen“: wer bei gleichem Seltenheitsrang zuerst nachrückt.<br>Fast fertige zuerst: die wenigste fehlende Erfahrung bis Level 750." };
+HHAuto_ToolTips.de['autoPentaDrillXpLevelLow'] = { version: "8.33.0", elementText: "Niedrige zuerst" };
+HHAuto_ToolTips.de['autoPentaDrillXpLevelHigh'] = { version: "8.33.0", elementText: "Hohe zuerst" };
+HHAuto_ToolTips.de['autoPentaDrillXpLevelAlmostFinished'] = { version: "8.33.0", elementText: "Fast fertige zuerst" };
+HHAuto_ToolTips.de['pentaDrillRestore'] = { version: "8.33.0", elementText: "Meine Teams wiederherstellen", tooltip: "Holt die Penta-Drill-Teams zurück, die du hattest, bevor das Skript Mädchen ersetzt hat, und schaltet „Team automatisch bauen“ aus." };
+HHAuto_ToolTips.de['autoPentaDrillXpStop'] = { version: "8.33.0", elementText: "Stopp, wenn ein Mädchen keine XP bekommt", tooltip: "Braucht „XP-Training“. Kein Kampf im Penta Drill, solange ein Mädchen ohne Erfahrungsgewinn in deinen Teams ist: an der Levelgrenze oder auf Level 750, nach „Mädchen erwecken“ und „Team automatisch bauen“, falls aktiv. Drills können dabei überlaufen." };
 HHAuto_ToolTips.de['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Penta-Mädchen" };
 HHAuto_ToolTips.de['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "bekommen XP" };
 HHAuto_ToolTips.de['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "blockiert" };
@@ -11243,9 +11526,26 @@ HHAuto_ToolTips.es['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.es['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Umbral", tooltip: "Número mínimo de taladros a conservar." };
 HHAuto_ToolTips.es['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Umbral de reserva", tooltip: "Número mínimo de combates de taladro antes de que el script empiece a gastar.<br> 0 para gastar en cuanto la energía supere el umbral." };
 HHAuto_ToolTips.es['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Sólo con potenciador", tooltip: "Si habilitado: hace falta un potenciador para combatir en el Penta Drill." };
-HHAuto_ToolTips.es['autoPentaDrillXp'] = { version: "8.32.0", elementText: "Entrenamiento de XP", tooltip: "Antes de cada combate del Penta Drill, el script comprueba qué chicas de tus equipos ganan experiencia y lo muestra en el panel de información.<br>Las dos opciones siguientes solo funcionan mientras esta está activada; cada una funciona sin la otra." };
+HHAuto_ToolTips.es['autoPentaDrillXp'] = { version: "8.33.0", elementText: "Entrenamiento de XP", tooltip: "Antes de cada combate del Penta Drill, el script comprueba qué chicas de tus equipos ganan experiencia y lo muestra en el panel de información.<br>Las opciones siguientes solo funcionan mientras esta está activada. «Despertar chicas», «Formar equipo automáticamente» y «Parar» funcionan cada una sin las otras." };
 HHAuto_ToolTips.es['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Despertar chicas", tooltip: "Requiere «Entrenamiento de XP». Antes del combate despierta a las chicas de tus equipos que están en su límite de nivel, para que vuelvan a ganar experiencia. Cuesta gemas de su elemento. Si no se puede despertar a una chica, se vuelve a intentar a las 6 horas." };
-HHAuto_ToolTips.es['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Parar si una chica no gana XP", tooltip: "Requiere «Entrenamiento de XP». Ningún combate del Penta Drill mientras haya en tus equipos una chica que no gana experiencia: en su límite de nivel (después de «Despertar chicas», si está activada) o en el nivel 750. Mientras tanto se pueden desperdiciar drills." };
+HHAuto_ToolTips.es['autoPentaDrillXpBuild'] = { version: "8.33.0", elementText: "Formar equipo automáticamente", tooltip: "Requiere «Entrenamiento de XP». Antes del combate sustituye a las chicas de tus equipos que no ganan experiencia: las de nivel 750 y las que están en su límite de nivel (después de «Despertar chicas», si está activada). Las demás conservan su puesto. Las dos opciones siguientes deciden quién entra.<br>Las chicas en su límite de nivel solo entran con «Despertar chicas» activada.<br>El poder de tus equipos puede bajar. Tus propios equipos se guardan: «Restaurar mis equipos» en la arena del Penta Drill los recupera." };
+HHAuto_ToolTips.es['autoPentaDrillXpRarity'] = { version: "8.33.0", elementText: "Rareza", tooltip: "Para «Formar equipo automáticamente»: qué rareza entra primero, o la única que entra. Cuenta antes que «Nivel». Las chicas de nivel 750 nunca entran; las chicas iniciales cuentan como comunes.<br>Con una opción «Solo» no se sustituye a nadie cuando ya no queda ninguna chica así." };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityAny'] = { version: "8.33.0", elementText: "Cualquiera" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityMythicFirst'] = { version: "8.33.0", elementText: "Míticas primero" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityLegendaryFirst'] = { version: "8.33.0", elementText: "Legendarias primero" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityMythicToCommon'] = { version: "8.33.0", elementText: "De mítica a común" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityCommonToMythic'] = { version: "8.33.0", elementText: "De común a mítica" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityOnlyMythic'] = { version: "8.33.0", elementText: "Solo míticas" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityOnlyLegendary'] = { version: "8.33.0", elementText: "Solo legendarias" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityOnlyEpic'] = { version: "8.33.0", elementText: "Solo épicas" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityOnlyRare'] = { version: "8.33.0", elementText: "Solo raras" };
+HHAuto_ToolTips.es['autoPentaDrillXpRarityOnlyCommon'] = { version: "8.33.0", elementText: "Solo comunes" };
+HHAuto_ToolTips.es['autoPentaDrillXpLevel'] = { version: "8.33.0", elementText: "Nivel", tooltip: "Para «Formar equipo automáticamente»: quién entra primero entre chicas del mismo rango de rareza.<br>Casi terminadas primero: la menor experiencia que falta hasta el nivel 750." };
+HHAuto_ToolTips.es['autoPentaDrillXpLevelLow'] = { version: "8.33.0", elementText: "Bajo primero" };
+HHAuto_ToolTips.es['autoPentaDrillXpLevelHigh'] = { version: "8.33.0", elementText: "Alto primero" };
+HHAuto_ToolTips.es['autoPentaDrillXpLevelAlmostFinished'] = { version: "8.33.0", elementText: "Casi terminadas primero" };
+HHAuto_ToolTips.es['pentaDrillRestore'] = { version: "8.33.0", elementText: "Restaurar mis equipos", tooltip: "Recupera los equipos del Penta Drill que tenías antes de que el script sustituyera chicas y desactiva «Formar equipo automáticamente»." };
+HHAuto_ToolTips.es['autoPentaDrillXpStop'] = { version: "8.33.0", elementText: "Parar si una chica no gana XP", tooltip: "Requiere «Entrenamiento de XP». Ningún combate del Penta Drill mientras haya en tus equipos una chica que no gana experiencia: en su límite de nivel o en el nivel 750, después de «Despertar chicas» y «Formar equipo automáticamente», si están activadas. Mientras tanto se pueden desperdiciar drills." };
 HHAuto_ToolTips.es['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Chicas Penta" };
 HHAuto_ToolTips.es['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "ganan XP" };
 HHAuto_ToolTips.es['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "bloqueadas" };
@@ -11867,7 +12167,7 @@ const sideWorld = defineState({ key: "Temp_SideAdventureWorldID", kind: "persist
 /** A "no" is asked again after this time, since playing the side adventure opens the troll. */
 const RECHECK_MS = 3600 * 1000;
 /** A question that got no answer is asked again after this time. */
-const RETRY_MS = 60 * 1000;
+const trolls_RETRY_MS = 60 * 1000;
 let isAsking = false;
 function readWorld() {
     return Number(getHHVars("Hero.infos.questing.id_world"));
@@ -11947,7 +12247,7 @@ function askForTroll(trollId) {
             const open = yield fetchTrollOpen(trollId);
             if (open === undefined) {
                 // No answer: "no" for now, asked again after the retry delay.
-                storeTrollAnswer(trollId, false, nowMs() - RECHECK_MS + RETRY_MS);
+                storeTrollAnswer(trollId, false, nowMs() - RECHECK_MS + trolls_RETRY_MS);
                 return;
             }
             logHHAuto(`Troll ${troll} ${open ? "can" : "cannot"} be fought.`);
@@ -14032,7 +14332,11 @@ const MENU_AREAS = [
                 + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
                 + hhMenuSwitch('autoPentaDrillXp')
                 + hhMenuSwitch('autoPentaDrillXpAwaken')
-                + hhMenuSwitch('autoPentaDrillXpStop'), 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [], ['autoPentaDrillBoostedOnly', 'autoPentaDrillXp', 'autoPentaDrillXpAwaken', 'autoPentaDrillXpStop']))
+                + hhMenuSwitch('autoPentaDrillXpBuild')
+                + hhMenuSelect('autoPentaDrillXpRarity', 'max-width:130px;')
+                + hhMenuSelect('autoPentaDrillXpLevel', 'max-width:130px;')
+                + hhMenuSwitch('autoPentaDrillXpStop'), 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [], ['autoPentaDrillBoostedOnly', 'autoPentaDrillXp', 'autoPentaDrillXpAwaken',
+                'autoPentaDrillXpBuild', 'autoPentaDrillXpStop']))
             + group('seasonalEventTitle', hhMenuSwitch('autoSeasonalEventCollect')
                 + hhMenuSwitch('autoSeasonalEventCollectAll')
                 + hhMenuSwitch('autoSeasonalBuyFreeCard'), 'isEnabledSeasonalEvent', false, block(['autoSeasonalEventCollect', 'autoSeasonalEventCollectAll', 'autoSeasonalBuyFreeCard']))
@@ -14603,7 +14907,7 @@ const toChoice = (raid) => `${raid.trollId}_${raid.id_girl}`;
 // Several settings store the index of the chosen entry, not its value, so the
 // order of the entries is part of what the player has saved.
 //
-// The choices of the labyrinth come from the caller, because ui/ does not
+// The choices of the labyrinth and the penta drill come from the caller, because ui/ does not
 // import the features.
 
 
@@ -14710,9 +15014,17 @@ function fillLabyrinthSelects({ difficulties, pathStrategies }) {
     difficulty.add(createOption(difficulties.EASY, getLabel("autoLabyDifficultyEasy")));
     difficulty.add(createOption(difficulties.NORMAL, getLabel("autoLabyDifficultyNormal")));
     difficulty.add(createOption(difficulties.HARD, getLabel("autoLabyDifficultyHard")));
-    const path = getSelect("autoLabyPath");
-    for (const strategy of pathStrategies) {
-        path.add(createOption(strategy, getLabel("autoLabyPath" + strategy.charAt(0).toUpperCase() + strategy.slice(1))));
+    fillByName("autoLabyPath", pathStrategies);
+}
+function fillPentaDrillSelects({ rarities, levels }) {
+    fillByName("autoPentaDrillXpRarity", rarities);
+    fillByName("autoPentaDrillXpLevel", levels);
+}
+/** The label of a choice has the id of the dropdown with the choice behind it. */
+function fillByName(id, choices) {
+    const select = getSelect(id);
+    for (const choice of choices) {
+        select.add(createOption(choice, getLabel(id + choice.charAt(0).toUpperCase() + choice.slice(1))));
     }
 }
 
@@ -14811,7 +15123,7 @@ function addMenu(accountPatterns) {
     addEventsOnMenuItems();
     onSwitch("showTooltips", showTooltips);
 }
-function fillMenu(labyrinthChoices) {
+function fillMenu(labyrinthChoices, pentaDrillChoices) {
     maskInactiveMenus();
     // After masking: an area whose groups are all hidden on this game loses its
     // tab button, so this has to know what maskInactiveMenus() just hid.
@@ -14823,6 +15135,7 @@ function fillMenu(labyrinthChoices) {
     fillLeagueSelect();
     fillLeagueSortSelect();
     fillLabyrinthSelects(labyrinthChoices);
+    fillPentaDrillSelects(pentaDrillChoices);
     setMenuValues();
     getMenuValues();
     // Only now do the checkboxes carry their stored state, so this is the
@@ -22060,100 +22373,6 @@ function storeSpentUses(action, trollDrops) {
     return isPerfumeSpent;
 }
 
-;// ./src/mechanics/girlAwakening.ts
-var __rest = (undefined && undefined.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
-// girlAwakening.ts -- the run that awakens the girls of a team on their pages, and
-// what came of the attempts.
-//
-// The feature that wants the awakenings starts the run (startAwakeningRun), the
-// page of each girl goes on with it (features/girlPage/awakeningRun.ts) and leads
-// back to the page the feature has named. The loop is off on the pages of the run
-// (app/pageStart.ts) and nowhere else, so a run that is cut off holds up nothing.
-//
-// Declares the values. app/stateSetup.ts loads this file, so that they are
-// registered whoever else imports them.
-//
-// Used by: app/pageStart.ts, features/girlPage, features/pentaDrill
-
-
-
-
-
-
-/** No girl goes higher, whatever the level of the player. */
-const LAST_LEVEL = 750;
-/** The game loads one page per girl; without a sign of life for this long the run was cut off. */
-const RUN_EXPIRES_MS = 2 * 60000;
-/** A girl who was not awakened is tried again after this time. */
-const girlAwakening_RETRY_MS = 6 * 3600000;
-const awakeningRun = defineState({
-    key: "Temp_awakeningRun",
-    kind: "session",
-    type: jsonType((value) => isRecord(value) && Array.isArray(value.girls)),
-});
-// For this tab only: another account in the same browser has other gems.
-const refusals = defineState({
-    key: "Temp_awakeningRefusals",
-    kind: "session",
-    type: jsonType((value) => isRecord(value)),
-});
-/** Why the girl was not awakened; undefined when she may be tried (again). */
-function readRefusal(girl) {
-    var _a;
-    const refusal = (_a = refusals.read()) === null || _a === void 0 ? void 0 : _a[girl.id];
-    return refusal && refusal.cap === girl.cap && nowMs() - refusal.atMs < girlAwakening_RETRY_MS ? refusal : undefined;
-}
-function noteRefusal(girl, text) {
-    refusals.write(Object.assign(Object.assign({}, refusals.read()), { [girl.id]: { atMs: nowMs(), cap: girl.cap, text } }));
-}
-function forgetRefusal(girl) {
-    var _a;
-    const _b = (_a = refusals.read()) !== null && _a !== void 0 ? _a : {}, _c = girl.id, _forgotten = _b[_c], others = __rest(_b, [typeof _c === "symbol" ? _c : _c + ""]);
-    refusals.write(others);
-}
-/** Goes to the page of the first girl; without girls to the page the run ends on. */
-function goOnAwakening(girls, returnPage, delayMs) {
-    if (girls.length === 0) {
-        logHHAuto("Awakening: no more girls, going back.");
-        awakeningRun.clear();
-        gotoPage(returnPage, {}, delayMs);
-        return;
-    }
-    // Counts as refused until her page says otherwise. So a page that does not
-    // load costs one attempt and not an endless row of them.
-    if (!girls[0].isTried)
-        noteRefusal(girls[0], "");
-    awakeningRun.write({ girls, returnPage, lastStepAtMs: nowMs() });
-    logHHAuto(`Awakening: going to ${girls[0].name} (${girls[0].id}), ${girls.length} left.`);
-    gotoPage(`/girl/${girls[0].id}`, { resource: "experience" }, delayMs);
-}
-function clearAwakeningRun() {
-    awakeningRun.clear();
-}
-/** The run while the page of its next girl is open, undefined on any other page. */
-function readRunOnGirlPage() {
-    var _a;
-    const run = awakeningRun.read();
-    if (!run || run.girls.length === 0 || nowMs() - run.lastStepAtMs > RUN_EXPIRES_MS)
-        return undefined;
-    return Number((_a = readGirlOnPage()) === null || _a === void 0 ? void 0 : _a.id_girl) === run.girls[0].id ? run : undefined;
-}
-/** Before the click that awakens her: the game loads her page anew after it. */
-function markTried(run) {
-    const [girl, ...others] = run.girls;
-    awakeningRun.write(Object.assign(Object.assign({}, run), { girls: [Object.assign(Object.assign({}, girl), { isTried: true }), ...others], lastStepAtMs: nowMs() }));
-}
-
 ;// ./src/core/scheduler/lastAction.ts
 // lastAction.ts -- Temp_lastActionPerformed: the block that acted last, "none"
 // after an idle tick. A block may only go on while no other one is in between.
@@ -22696,6 +22915,7 @@ function scheduleFirstTick() {
 
 
 
+
 function startScript() {
     bootScript({ saveDebugLog: saveDebugLog, onHeroLoaded: setUpScript });
 }
@@ -22705,7 +22925,7 @@ function setUpScript() {
     addMenu(monthlyCard.readInputPatterns());
     addInfoPanel();
     addFeatureStyles();
-    fillMenu({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES });
+    fillMenu({ difficulties: LABY_DIFFICULTY, pathStrategies: LABY_PATH_STRATEGIES }, { rarities: RARITY_CHOICES, levels: LEVEL_CHOICES });
     bindMenuTools();
     bindFieldChecks();
     if (!beginPage())
@@ -28644,7 +28864,8 @@ const pathOfValor = defineFeature({
 
 ;// ./src/game/pentaDrillPage.ts
 // pentaDrillPage.ts -- the elements and data of the penta drill pages: rewards
-// (penta-drill.html), arena and pre-battle.
+// (penta-drill.html), arena, pre-battle and the edit page of the teams.
+
 
 
 /** Where the game says whether the pass is owned. */
@@ -28693,6 +28914,48 @@ function pentaDrillPage_findClaimAllButtons() {
 function pentaDrillPage_findOverviewSlot() {
     return $('#rewards_tab_container .pd-controls');
 }
+/** The player's own "Change team"; the previews of the opponents have the same id. */
+function findChangeTeamButton() {
+    return $('.player-info-container a#change_team').get(0);
+}
+/** Undefined when a team is missing or has an empty place: such teams are not saved. */
+function toTeams(teams) {
+    if (!Array.isArray(teams) || teams.length === 0)
+        return undefined;
+    const read = teams.map(({ id_team, slot_index, girls_ids }) => ({
+        id: Number(id_team), slot: Number(slot_index), girls: Object.values(girls_ids !== null && girls_ids !== void 0 ? girls_ids : []).map(Number),
+    }));
+    const isWhole = read.every(({ id, slot, girls }) => id > 0 && slot > 0 && girls.length > 0 && girls.every((girl) => girl > 0));
+    return isWhole ? read : undefined;
+}
+function readArenaTeams() {
+    return toTeams(readPentaDrillArenaTeams());
+}
+function readEditedTeams() {
+    return toTeams(readPentaDrillEditPage().teams);
+}
+/** Every girl of the player, those in the teams too. */
+function readCandidates() {
+    return readPentaDrillEditPage().girls.map((girl) => ({
+        id: Number(girl.id_girl),
+        name: String(girl.name),
+        rarity: String(girl.rarity),
+        element: String(girl.element),
+        level: Number(girl.level),
+        xp: Number(girl.xp),
+        awakeningLevel: Number(girl.awakening_level),
+    }));
+}
+/** The request of the edit page's own button. */
+function saveTeams(teams, onSaved, onRefused) {
+    sendGameAction({
+        action: "edit_multiple_teams",
+        teams_list: Object.fromEntries(teams.map(({ id, girls }) => [id, girls])),
+        team_slots: Object.fromEntries(teams.map(({ id, slot }) => [id, slot])),
+        battle_type: "penta_drill",
+        id_team: teams[0].id,
+    }, onSaved, onRefused);
+}
 
 ;// ./src/features/pentaDrill/decide.ts
 // decide.ts -- which opponent to fight, and which girls gain experience from it.
@@ -28721,6 +28984,7 @@ function chooseWeakestOpponent(opponents) {
 
 ;// ./src/features/pentaDrill/state.ts
 // state.ts -- the stored values of the penta drill.
+
 
 
 
@@ -28783,28 +29047,74 @@ const pentaDrill_state_boostedOnlyEnabled = defineState({
     default: false,
     menu: {},
 });
+function lookAtTeamsAnew() {
+    clearTimer("nextPentaDrillTime");
+    clearTimer("nextPentaDrillBuildTime");
+    lastSwap.clear();
+}
 /** Whether the script looks before each fight which girls gain experience. */
 const xpTrainingEnabled = defineState({
     key: "Setting_autoPentaDrillXp",
     kind: "setting",
     type: booleanType,
     default: false,
-    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+    menu: { onNewValue: lookAtTeamsAnew },
 });
-/** Needs xpTrainingEnabled, as does the next one. */
+/** Needs xpTrainingEnabled, as do the next ones. */
 const awakenGirlsEnabled = defineState({
     key: "Setting_autoPentaDrillXpAwaken",
     kind: "setting",
     type: booleanType,
     default: false,
-    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+    menu: { onNewValue: lookAtTeamsAnew },
 });
 const stopWithoutXpEnabled = defineState({
     key: "Setting_autoPentaDrillXpStop",
     kind: "setting",
     type: booleanType,
     default: false,
-    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+    menu: { onNewValue: lookAtTeamsAnew },
+});
+/** Whether the script puts others in place of the girls who gain no experience; the next two say whom. */
+const buildTeamsEnabled = defineState({
+    key: "Setting_autoPentaDrillXpBuild",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: { onNewValue: lookAtTeamsAnew },
+});
+const rarityChoice = defineState({
+    key: "Setting_autoPentaDrillXpRarity",
+    kind: "setting",
+    type: oneOfType(...RARITY_CHOICES),
+    default: "mythicToCommon",
+    menu: { onNewValue: lookAtTeamsAnew },
+});
+const levelChoice = defineState({
+    key: "Setting_autoPentaDrillXpLevel",
+    kind: "setting",
+    type: oneOfType(...LEVEL_CHOICES),
+    default: "high",
+    menu: { onNewValue: lookAtTeamsAnew },
+});
+/** When the script set out for the edit page of the teams. */
+const buildRequestedAtMs = defineState({
+    key: "Temp_pentaDrillBuildRequestedAt",
+    kind: "session",
+    type: numberType,
+});
+/** The girls of the last automatic swap who had to go. */
+const lastSwap = defineState({
+    key: "Temp_pentaDrillLastSwap",
+    kind: "session",
+    type: jsonType((value) => isRecord(value) && Array.isArray(value.out)),
+});
+/** By the id of the first team, which tells the accounts apart. */
+const teamKeeps = defineState({
+    key: "Temp_pentaDrillTeamKeeps",
+    kind: "persistent",
+    type: jsonType((value) => isRecord(value)),
+    survivesReset: true,
 });
 /** The girls of the teams as the pre-battle page last showed them. */
 const teamXp = defineState({
@@ -28866,9 +29176,140 @@ function getActionDelayMs() {
     return randomInterval(delayS * 1000, (delayS + 3) * 1000);
 }
 
+;// ./src/features/pentaDrill/teamSaving.ts
+// teamSaving.ts -- builds the teams on their edit page, keeps the player's own
+// ones and brings them back.
+var teamSaving_rest = (undefined && undefined.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+
+
+
+
+
+
+
+
+
+
+
+/** While it runs, the script does not go to the edit page. */
+const BUILD_TIMER = "nextPentaDrillBuildTime";
+/** The edit page has to open within this time, or the visit is the player's own. */
+const REQUEST_EXPIRES_MS = 2 * 60000;
+/** A girl who is back in the teams so soon after her swap never left them. */
+const SWAP_TAKES_EFFECT_MS = 10 * 60000;
+/** Time to read the game's error popup before the reload removes it. */
+const REFUSAL_SHOWN_MS = 5000;
+const goToArena = () => gotoPage(ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+const teamSaving_waitAnHour = () => setTimer(BUILD_TIMER, randomInterval(60 * 60, 65 * 60));
+function isBuildDue() {
+    return xpTrainingEnabled.read() && buildTeamsEnabled.read() && checkTimer(BUILD_TIMER);
+}
+/** The timer runs from here, so an edit page that does not open costs one attempt an hour. */
+function goToTeamBuild() {
+    logHHAuto("PentaDrill : going to replace the girls who gain no experience.");
+    teamSaving_waitAnHour();
+    buildRequestedAtMs.write(nowMs());
+    gotoPage(ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam"), { team_slot: 1 });
+}
+function isBuildRequested() {
+    const atMs = buildRequestedAtMs.read();
+    return atMs !== undefined && nowMs() - atMs < REQUEST_EXPIRES_MS;
+}
+/** On the edit page: swaps, saves and goes back to the arena. */
+function buildAndSave() {
+    buildRequestedAtMs.clear();
+    const teams = readEditedTeams();
+    const girls = readCandidates();
+    if (!teams || girls.length === 0) {
+        logHHAuto("PentaDrill : can't read the teams on their edit page, next try in an hour.");
+        goToArena();
+        return;
+    }
+    const last = lastSwap.read();
+    if (last && nowMs() - last.atMs < SWAP_TAKES_EFFECT_MS && teams.some((team) => team.girls.some((id) => last.out.includes(id)))) {
+        logHHAuto("PentaDrill : the last swap is not in the teams, next try in an hour.");
+        lastSwap.clear();
+        goToArena();
+        return;
+    }
+    const build = buildTeams(teams, girls, {
+        rarity: rarityChoice.read(),
+        level: levelChoice.read(),
+        canBeAwakened: (girl) => awakenGirlsEnabled.read() && !isAwakeningHopeless(girl),
+        gems: readKnownGems(),
+    });
+    if (build.left > 0)
+        logHHAuto(`PentaDrill : nobody left to replace ${build.left} girl(s) without experience.`);
+    if (build.swaps.length === 0) {
+        goToArena();
+        return;
+    }
+    for (const swap of build.swaps) {
+        logHHAuto(`PentaDrill : ${swap.in.name} (${swap.in.rarity}, level ${swap.in.level}) `
+            + `replaces ${swap.out.name} (${swap.out.rarity}, level ${swap.out.level}).`);
+    }
+    // Before the request: the answer may get lost although the game has saved.
+    keepOriginal(teams, build.teams);
+    lastSwap.write({ atMs: nowMs(), out: build.swaps.map((swap) => swap.out.id) });
+    autoLoopEnabled.write(false);
+    saveTeams(build.teams, () => {
+        logHHAuto(`PentaDrill : teams saved, ${build.swaps.length} girl(s) replaced.`);
+        // With somebody left over the next visit would find nobody either.
+        if (build.left === 0)
+            clearTimer(BUILD_TIMER);
+        goToArena();
+    }, goToArena);
+}
+/** One entry per account: several may share a browser. */
+const readKey = (teams) => String(teams[0].id);
+/** Teams the script has not saved itself are the player's own. */
+function keepOriginal(current, next) {
+    var _a;
+    const keeps = (_a = teamKeeps.read()) !== null && _a !== void 0 ? _a : {};
+    const keep = keeps[readKey(current)];
+    const isOwnWork = (keep === null || keep === void 0 ? void 0 : keep.saved.some((teams) => areSameTeams(teams, current))) === true;
+    teamKeeps.write(Object.assign(Object.assign({}, keeps), { [readKey(current)]: { original: isOwnWork ? keep.original : current, saved: [current, next] } }));
+}
+/** In the arena: the player's teams from before the first swap, undefined without any. */
+function readOriginalTeams() {
+    var _a, _b;
+    const current = readArenaTeams();
+    if (!current)
+        return undefined;
+    const original = (_b = (_a = teamKeeps.read()) === null || _a === void 0 ? void 0 : _a[readKey(current)]) === null || _b === void 0 ? void 0 : _b.original;
+    return (original === null || original === void 0 ? void 0 : original.every(({ id }) => current.some((team) => team.id === id))) ? original : undefined;
+}
+/** Switches the building off as well, or the next fight would swap the girls again. */
+function restoreOriginalTeams() {
+    const original = readOriginalTeams();
+    if (!original)
+        return;
+    logHHAuto("PentaDrill : bringing back the player's own teams.");
+    autoLoopEnabled.write(false);
+    saveTeams(original, () => {
+        var _a;
+        buildTeamsEnabled.write(false);
+        lastSwap.clear();
+        const _b = (_a = teamKeeps.read()) !== null && _a !== void 0 ? _a : {}, _c = readKey(original), _restored = _b[_c], others = teamSaving_rest(_b, [typeof _c === "symbol" ? _c : _c + ""]);
+        teamKeeps.write(others);
+        safeReload();
+    }, () => safeReload(REFUSAL_SHOWN_MS));
+}
+
 ;// ./src/features/pentaDrill/ui.ts
 // ui.ts -- what the script shows for the penta drill: the mark on the chosen
 // opponent, the reward recap, the status row.
+
 
 
 
@@ -28929,6 +29370,28 @@ function pentaDrill_ui_showRewardsBox(getText) {
         logHHAuto(`ERROR in display PentaDrill rewards: ${message}`);
     }
 }
+const RESTORE_ID = "hhPentaDrillRestore";
+/**
+ * In the arena, while the player's own teams are kept. Below "Change team",
+ * where the column is free; placed from that button's box, so nothing moves.
+ */
+function showRestoreButton(getText, getTooltip) {
+    const changeTeam = findChangeTeamButton();
+    if (!changeTeam || findById(RESTORE_ID).length > 0 || !readOriginalTeams())
+        return;
+    const button = $(`<label class="myButton" id="${RESTORE_ID}"></label>`).text(getText("pentaDrillRestore"));
+    button.one("click", restoreOriginalTeams);
+    $(`<div class="tooltipHH"><span class="tooltipHHtext">${getTooltip("pentaDrillRestore")}</span></div>`)
+        .css({
+        position: "absolute",
+        top: changeTeam.offsetTop + changeTeam.offsetHeight + 12,
+        left: changeTeam.offsetLeft,
+        width: changeTeam.offsetWidth,
+        textAlign: "center",
+    })
+        .append(button)
+        .insertAfter(changeTeam);
+}
 function pentaDrill_ui_renderStatusRow(getText) {
     if (!ConfigHelper.getHHScriptVars("isEnabledPentaDrill", false) || !pentaDrillEnabled.read())
         return "";
@@ -28986,12 +29449,13 @@ function renderXpRow(getText) {
 
 
 
+
 // Once per page load: after the page handler has read the end, a collect
 // run does not read it again.
 let isEndRemembered = false;
 const act_nextRunDelay = () => ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60, 180);
 const goHome = () => gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
-const goToArena = () => gotoPage(ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+const act_goToArena = () => gotoPage(ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
 function act_waitHalfAnHour() {
     setTimer("nextPentaDrillTime", randomInterval(30 * 60, 35 * 60));
 }
@@ -29030,7 +29494,7 @@ function pentaDrill_act_startFight() {
 }
 /**
  * Whether to fight with these girls. False while the script is on its way to
- * awaken some of them, and when the player wants no fight without experience.
+ * awaken or replace some of them, and when the player wants no fight without experience.
  */
 function isTeamReady() {
     const girls = readPentaDrillGirls();
@@ -29046,6 +29510,10 @@ function isTeamReady() {
     const toAwaken = awakenGirlsEnabled.read() ? sorted.atCap.filter((girl) => !readRefusal(girl)) : [];
     if (toAwaken.length > 0) {
         goOnAwakening(toAwaken, ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+        return false;
+    }
+    if (countWithoutXp(sorted) > 0 && isBuildDue()) {
+        goToTeamBuild();
         return false;
     }
     if (isStoppedWithoutXp()) {
@@ -29068,10 +29536,13 @@ function pentaDrill_act_fight() {
         if (!xpTrainingEnabled.read() || isTeamReady())
             pentaDrill_act_startFight();
     }
+    else if (page === ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam") && isBuildRequested()) {
+        buildAndSave();
+    }
     else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));
         logHHAuto("Switching to PentaDrill Arena screen.");
-        goToArena();
+        act_goToArena();
     }
 }
 /** Returns whether the script is busy: it is on its way to a fight. */
@@ -29231,6 +29702,7 @@ const pentaDrill = defineFeature({
         if (findChosenMark().length === 0)
             chooseAndMarkOpponent();
     },
+    showRestoreButton: showRestoreButton,
     leaveBattlePage: returnToArena,
     showOpenRewards: pentaDrill_ui_showRewardsBox,
     onPage: rememberEndOnce,
@@ -35566,13 +36038,16 @@ function awaken(girl, onConfirm) {
         const { isConfirmed, refusal } = yield tryAwakening(readGirlOnPage(), onConfirm);
         if (isConfirmed)
             return undefined;
-        noteRefusal(girl, refusal);
+        noteRefusal(girl, refusal, refusal !== "");
         return refusal;
     });
 }
 /** The page of any girl tells the gems of every element, so the others need no visit. */
 function refuseWithoutGems(girls) {
     const gems = readGemsAmount();
+    if (gems) {
+        rememberGems(Object.fromEntries(Object.entries(gems).map(([element, gem]) => { var _a; return [element, Number((_a = gem === null || gem === void 0 ? void 0 : gem.amount) !== null && _a !== void 0 ? _a : 0)]; })));
+    }
     return girls.filter((girl) => {
         var _a, _b;
         const amount = (_b = (_a = gems === null || gems === void 0 ? void 0 : gems[girl.element]) === null || _a === void 0 ? void 0 : _a.amount) !== null && _b !== void 0 ? _b : 0;
@@ -35588,7 +36063,7 @@ function refuseSameCap(cap, text, girls) {
     return girls.filter((girl) => {
         if (girl.cap !== cap)
             return true;
-        noteRefusal(girl, text);
+        noteRefusal(girl, text, true);
         return false;
     });
 }
@@ -42270,6 +42745,7 @@ function handlePageSpecific(ctx) {
             case ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"):
                 if (powerCalcEnabled.read())
                     pentaDrill.showChosenOpponent();
+                pentaDrill.showRestoreButton(getText, getTooltip);
                 break;
             case ConfigHelper.getHHScriptVars("pagesIDPentaDrill"):
                 pentaDrill.onPage();
