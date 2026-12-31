@@ -255,6 +255,15 @@ describe("Marks for the events", () => {
             expect(readMarked()).toEqual(["/event.html?tab=event_307"]);
         });
 
+        it("leaves an event alone whose id only contains the id of a completed one", async () => {
+            showHome(["event_307", "event_30", "mythic_event_30"]);
+            storeEvents({ event_30: true });
+
+            await runHome(loadScript().handlePage);
+
+            expect(readMarked()).toEqual(["/event.html?tab=event_30"]);
+        });
+
         it("explains the mark", async () => {
             showHome(["event_307"]);
             storeEvents({ event_307: true });
