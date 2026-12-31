@@ -54,13 +54,13 @@ The first of these that applies:
 4. the troll of the event girl
 5. the first or last troll with girls left, when the player chose that; without
    one the raid the player chose
-6. with any raid at a troll, the raid the player chose
+6. the raid the player chose
 7. the troll the player chose, else the last open one
 
 - Only 5 to 7 look at the chosen troll and raid; 5 and 7 need the switch for
   troll battles. All of them ask whether the troll is open.
-- While there is a raid at a troll, 7 is never reached. Without a chosen raid
-  the last open troll is fought then, not the chosen one.
+- A raid that is not chosen, or a chosen one that is over, does not keep the
+  script from the chosen troll.
 - A troll that is not open is replaced by the last open one, but only with the
   switch on and without the choice of 5. Otherwise nothing is fought.
 - While the game is being asked whether a side troll is open, nothing is

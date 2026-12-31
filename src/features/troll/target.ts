@@ -129,7 +129,8 @@ function chooseWantedTroll(choice: Choice): number | undefined {
         if (raid) log(`Love raid fallback: fighting troll ${raid.trollId} for raid girl ${raid.id_girl}.`);
         return raid?.trollId ?? NO_TROLL;
     }
-    if (raids.length > 0) return chooseRaid(!isPreview)?.trollId ?? NO_TROLL;
+    const raid = raids.length > 0 ? chooseRaid(!isPreview) : undefined;
+    if (raid) return raid.trollId;
     if (!isBattleOn) return NO_TROLL;
 
     const selected = selectedTroll.read();

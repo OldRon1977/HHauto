@@ -231,6 +231,24 @@ describe("The troll to fight", () => {
         });
     });
 
+    // Raids come before the chosen troll, they do not replace it.
+    describe("with a raid at troll 3 and troll 2 chosen", () => {
+        it.each([
+            { title: "that of the raid the player chose", isOn: "true", raid: "3_33", troll: 3 },
+            { title: "that of the first raid when the player wants that", isOn: "true", raid: "first", troll: 3 },
+            { title: "the chosen troll without a chosen raid", isOn: "true", raid: "0", troll: 2 },
+            { title: "the chosen troll when the chosen raid is over", isOn: "true", raid: "4_44", troll: 2 },
+            { title: "none without a chosen raid and with troll battles off", isOn: "false", raid: "0", troll: 0 },
+        ])("is $title", ({ isOn, raid, troll }) => {
+            fightTrolls("2");
+            setSetting("autoTrollBattle", isOn);
+            setSetting("plusLoveRaid", "true");
+            setSetting("autoLoveRaidSelectedIndex", raid);
+            setTemp("loveRaids", JSON.stringify([{ trollId: 3, id_girl: 33, girl_shards: 50, girlGrade: 3 }]));
+            expect(loadPage().chooseTroll()).toBe(troll);
+        });
+    });
+
     describe("with girls left to win", () => {
         it.each([
             { title: "the first one", selected: FIRST_WITH_GIRLS, left: [2, 3], troll: 2 },
