@@ -43,6 +43,7 @@ export async function startGirlRun(tab: string, enteredLevel: number, getText: G
     if (levelAfterNextStep(girl) >= limit) {
         await maxOut(tab, girl);
         hideToolMessage();
+        endHaremToolRun();
     } else {
         afterRandomPause(() => raiseToNextAwakening(tab, girl), 500, 1000);
     }

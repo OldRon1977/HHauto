@@ -380,7 +380,8 @@ describe("giving books from the menu of the girl", () => {
         await giveBooksUpTo("350");
         expect(clicks).toEqual(["max out experience", "yes"]);
         expect(readMessages()).toEqual([]);
-        expect(readTemp("haremGirlMode")).toBe("girl");
+        for (const name of ["haremGirlActions", "haremGirlMode", "haremGirlLimit"]) expect(readTemp(name)).toBeNull();
+        expect(readTemp("autoLoop")).toBe("true");
     });
 
     it("does nothing when the next awakening is over the limit", async () => {
