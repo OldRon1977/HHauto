@@ -115,7 +115,6 @@ key from the prefix `HHAuto_` to another one. It returns at once while
 | `Temp_Debug` | No code writes it; it is set by hand in the console, into **sessionStorage**. A value in localStorage is not read. |
 | `Temp_Logging` | A name in the export only. The log lives in the ring below; the key itself is read once at the start and deleted. |
 | `Temp_heroMaxLevel` | `<hero id>:<level>`, the highest level seen for that hero. `HeroHelper.getLevel` never falls below it, because the game delivers a stale `Hero.infos.level` on some page loads. A value for another hero id is not used, since the key is shared by every account in the browser. |
-| `Temp_freshStart`, `Temp_teamInfoCollapsed`, `Temp_raidGirls`, `Temp_TrollInvalid` | No code reads or writes them by name. They are registered so that the export, the defaults and "delete temp vars" cover them. |
 
 Before a key is removed as dead: commented-out code does not count as access,
 the declarations hold callbacks with real writes, and the menu, the export, the

@@ -81,11 +81,10 @@ import "../core/log/debugMode";
 import { configureStorage } from "../core/storage/storage";
 import { defineState } from "../core/state/defineState";
 import { STATE_KEY_PREFIX } from "../core/state/stateRegistry";
-import { booleanType, isRecord, jsonType, textType } from "../core/state/stateTypes";
+import { isRecord, jsonType } from "../core/state/stateTypes";
 import { setCollectChoicePopup } from "../mechanics/collectChoice";
 
 const objectType = jsonType(isRecord);
-const listOfUnknownType = jsonType((value): value is unknown[] => Array.isArray(value));
 
 configureStorage({
     spendingSwitchKey: STATE_KEY_PREFIX + "Setting_spendKobans0",
@@ -96,9 +95,3 @@ setCollectChoicePopup(showCollectChoice);
 
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: "Temp_Logging", kind: "session", type: objectType });
-// Nothing in src/ reads or writes these four by name. They stay registered so
-// that the debug export, the defaults and "delete temp vars" still cover them.
-defineState({ key: "Temp_freshStart", kind: "session", type: textType, default: "no", storage: "Storage()" });
-defineState({ key: "Temp_teamInfoCollapsed", kind: "persistent", type: booleanType, default: false });
-defineState({ key: "Temp_raidGirls", kind: "cache", type: listOfUnknownType });
-defineState({ key: "Temp_TrollInvalid", kind: "session", type: booleanType, default: false });

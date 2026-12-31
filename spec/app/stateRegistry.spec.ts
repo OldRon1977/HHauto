@@ -365,7 +365,6 @@ Temp_SideAdventureWorldID | Temp | localStorage | "0"
 Temp_Timers | Temp | sessionStorage | no default
 Temp_Totalpops | Temp | sessionStorage | no default
 Temp_TrollHumanLikeRun | Temp | sessionStorage | no default
-Temp_TrollInvalid | Temp | sessionStorage | "false"
 Temp_activeBlockRun | Temp | sessionStorage | no default
 Temp_autoChampsEventGirls | Temp | sessionStorage | no default
 Temp_autoLoop | Temp | sessionStorage | "true"
@@ -397,7 +396,6 @@ Temp_featurePopupShown | Temp | localStorage | "0"
 Temp_filteredGirlsList | Temp | sessionStorage | no default
 Temp_forbiddenCount | Temp | sessionStorage | no default
 Temp_forbiddenLastAt | Temp | localStorage | no default
-Temp_freshStart | Temp | Storage() | "no"
 Temp_gearKeepKeys | Setting | localStorage | "[]"
 Temp_gearReopenArmorTab | Temp | sessionStorage | no default
 Temp_gearSwapLog | Temp | localStorage | "[]"
@@ -442,7 +440,6 @@ Temp_poaManualCollectAll | Temp | localStorage | "false"
 Temp_questEndSeen | Temp | sessionStorage | no default
 Temp_questNextWorld | Temp | sessionStorage | no default
 Temp_questRequirement | Temp | sessionStorage | "none"
-Temp_raidGirls | Temp | sessionStorage | no default
 Temp_sandalwoodFailure | Temp | sessionStorage | "0"
 Temp_sandalwoodMaxUsages | Temp | sessionStorage | "11"
 Temp_scriptversion | Temp | localStorage | "0"
@@ -453,7 +450,6 @@ Temp_storeContents | Temp | sessionStorage | no default
 Temp_surveyDismissCount | Temp | localStorage | "0"
 Temp_surveyLastHash | Temp | localStorage | no default
 Temp_surveyShown | Temp | localStorage | "0"
-Temp_teamInfoCollapsed | Temp | localStorage | "false"
 Temp_teamTheme | Temp | localStorage | ""
 Temp_trollPoints | Temp | sessionStorage | no default
 Temp_trollWaitForEnergy | Temp | sessionStorage | no default

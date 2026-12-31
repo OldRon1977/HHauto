@@ -49,8 +49,11 @@ const FIRST_TICK_MS = 1000;
 const LONG_PAUSE_MS = 60_000;
 const FIRST_TICK_AFTER_PAUSE_MS = 4000;
 
-/** Without the prefix. May hold a side world, so it is not carried over (see mainWorld, #1964). */
-const OLD_MAIN_WORLD_KEY = "Temp_MainAdventureWorldID";
+/**
+ * Without the prefix. The first may hold a side world, so it is not carried
+ * over (see mainWorld, #1964); nothing reads the other two.
+ */
+const RETIRED_KEYS = ["Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed"];
 
 /** The order matters: see scriptUpdate.ts and settingsMigration.ts. */
 export function prepareStart(deleteTempValues: () => void): void {
@@ -62,7 +65,7 @@ export function prepareStart(deleteTempValues: () => void): void {
     importLegacyLog();
     rememberWorld();
     // A one-time cleanup: remove this line once the release has gone out.
-    deleteRetiredValue(OLD_MAIN_WORLD_KEY);
+    RETIRED_KEYS.forEach(deleteRetiredValue);
     league.onStart();
     hideOffers();
     restoreTimers();
