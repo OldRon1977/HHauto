@@ -25,10 +25,10 @@ import { fakeGameServer, GameServer } from "../../testHelpers/GameServer";
  *    items before end ... configured with Collect all timer"), and both Path
  *    of Valor and Path of Attraction implement that reading.
  *
- * The observable for the collect-all branch is its timer rather than a click:
- * `selectorClaimAllRewards` carries `:visible`, which jsdom cannot evaluate,
- * so the branch takes its else-path and re-arms the timer. Whether the timer
- * moved says exactly whether the branch was entered.
+ * The observable for the collect-all sweep is the click on the claim-all
+ * button. `selectorClaimAllRewards` carries `:visible`, so the cases give the
+ * elements a client rect. The collect-all timer alone does not tell whether
+ * the sweep was open: an unknown end re-arms it too.
  */
 type PathUnderTest = {
     label: string;
@@ -203,24 +203,55 @@ describe.each(PATHS)("$label -- collecting", (path) => {
     };
 
     describe("the collect-all sweep", () => {
-        it("stays shut while the remaining time is unknown (#1846)", () => {
+        const savedRects = HTMLElement.prototype.getClientRects;
+        let claimAll: jest.Mock;
+
+        beforeEach(() => {
+            // jsdom lays nothing out; jQuery's :visible needs a client rect.
+            HTMLElement.prototype.getClientRects = () => [{}] as unknown as DOMRectList;
+            showPageWith('<button id="claim-all"></button>');
+            claimAll = jest.fn();
+            document.getElementById('claim-all')!.addEventListener('click', claimAll);
+        });
+
+        afterEach(() => { HTMLElement.prototype.getClientRects = savedRects; });
+
+        const runAndWait = async () => {
+            path.run();
+            await jest.advanceTimersByTimeAsync(15_000);
+        };
+
+        it("stays shut while the remaining time is unknown (#1846)", async () => {
             enableCollectAllOnly();
-            // No PoXRemainingTime at all: getSecondsLeft answers 0, which used
-            // to satisfy `0 < limitBeforeEnd`.
+            // No PoXRemainingTime at all: getSecondsLeft answers 0.
             expect(Timers[path.remainingTimer]).toBeUndefined();
+
+            await runAndWait();
+
+            expect(claimAll).not.toHaveBeenCalled();
+        });
+
+        it("is not due again before the next look when the end is unknown", () => {
+            const feature = path.run === PATHS[0].run ? pathOfGlory : pathOfValor;
+            MockHelper.mockHeroLevel(321);
+            enableCollectAllOnly();
+            expect(feature.block.isReady()).toBe(true);
 
             path.run();
 
-            expect(Timers[path.collectAllTimer]).toBeUndefined();
+            expect(feature.block.isReady()).toBe(false);
+            // 6 h of maxCollectionDelay, at most 180 s on top, and one second.
+            jest.advanceTimersByTime(21_781_000);
+            expect(feature.block.isReady()).toBe(true);
         });
 
-        it("opens inside the final window", () => {
+        it("opens inside the final window", async () => {
             enableCollectAllOnly();
             setTimer(path.remainingTimer, (HOURS_BEFORE_END - 1) * 3600);
 
-            path.run();
+            await runAndWait();
 
-            expect(Timers[path.collectAllTimer]).toBeDefined();
+            expect(claimAll).toHaveBeenCalledTimes(1);
         });
 
         it("stays shut outside the final window", () => {
@@ -232,15 +263,15 @@ describe.each(PATHS)("$label -- collecting", (path) => {
             expect(Timers[path.collectAllTimer]).toBeUndefined();
         });
 
-        it("stays shut on an expired event, as it did before", () => {
+        it("stays shut on an expired event", async () => {
             // getSecondsLeft answers 0 for an expired timer too. Failing
             // closed on 0 covers both readings of it.
             enableCollectAllOnly();
             setTimer(path.remainingTimer, -60);
 
-            path.run();
+            await runAndWait();
 
-            expect(Timers[path.collectAllTimer]).toBeUndefined();
+            expect(claimAll).not.toHaveBeenCalled();
         });
     });
 

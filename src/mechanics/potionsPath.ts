@@ -128,6 +128,11 @@ export function createPotionsPath(options: PotionsPathOptions) {
             const secondsToEnd = getSecondsLeft(timers.remaining);
             logHHAuto(`${shortLabel} end in ` + debugDate(secondsToEnd));
 
+            if (secondsToEnd <= 0 && collectAllEnabled.read() && checkTimer(timers.collectAll)) {
+                logHHAuto(`${label} end unknown, not collecting all.`);
+                // Left run out, this timer would start the block again on every tick.
+                setTimer(timers.collectAll, nextRunDelay());
+            }
             // No check of the collect-all timer here: that timer only
             // schedules the script's own visit. Once on the page inside the
             // final window, the sweep runs whatever brought the script here --

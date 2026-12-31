@@ -14,7 +14,8 @@ of Glory. The selectors are in `game/potionsPathPage.ts`.
 - Collecting waits for the next contest, "Collect all" does not.
 - "Collect all" is the sweep in the final window only, not a second switch for
   the routine round. It ignores the collect list, so it stays shut while the end
-  of the path is unknown.
+  of the path is unknown. Its timer is set again even then, so that the block is
+  not ready on every tick.
 - The end is read from the page. Once the page handler has read it, it is not
   read again on this page load.
 - The end is stored in seconds, for the badge on the home page.
