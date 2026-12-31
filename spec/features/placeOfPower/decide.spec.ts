@@ -105,13 +105,15 @@ describe("isStayTooLong", () => {
         ["10h 0m", true],
         ["1d 2h", true],
         ["45m", false],
-        // Only the two characters before the unit count.
         ["9h31m", true],
-        // A unit at position 0 counts as 9 h or 59 min.
-        ["h 31m", true],
-        ["h 0m", false],
-        ["m 9h", true],
-    ])("%s -> %s", (text, tooLong) => {
+        ["9h", false],
+        ["10h", true],
+        ["30s", false],
+        // Without a time in it nothing says that the stay is short enough.
+        ["", true],
+        ["-", true],
+        ["h m", true],
+    ])("%j -> %s", (text, tooLong) => {
         expect(isStayTooLong(text)).toBe(tooLong);
     });
 });

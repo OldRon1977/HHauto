@@ -24,7 +24,7 @@ The selectors of the list and of the page of a place are in
   `1 / sqrt(girls) + 0.28`, at most 1: of two teams with the same
   power the one with fewer girls wins.
 - With precision on, a place whose stay would be longer than 9 h 30 min with the
-  chosen girls is not started.
+  chosen girls is not started. A stay that cannot be read counts as longer.
 - The list is read only while there is no start list; an empty one means that
   everything is started, and the run goes home and gives the slot up.
 - One reward is claimed per visit of the list, under the POST mutex, followed by

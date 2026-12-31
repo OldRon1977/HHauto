@@ -53,12 +53,15 @@ export function parsePowerNeeded(text: string): number {
     return parseInt(needed);
 }
 
-/** More than 9 h 30 min remaining, or any days. */
+const LONGEST_STAY_MINUTES = 9 * 60 + 30;
+const MINUTES_PER_UNIT = new Map([["d", 24 * 60], ["h", 60], ["m", 1], ["s", 0]]);
+
+/** More than 9 h 30 min remaining; a text without a time counts as too long. */
 export function isStayTooLong(remainingText: string): boolean {
-    const hoursAt = remainingText.indexOf("h");
-    const minutesAt = remainingText.indexOf("m");
-    // A unit at position 0 counts as 9 h or 59 min; a missing one reads as NaN.
-    const hours = hoursAt ? parseInt(remainingText.substring(hoursAt - 2, hoursAt)) : 9;
-    const minutes = minutesAt ? parseInt(remainingText.substring(minutesAt - 2, minutesAt)) : 59;
-    return remainingText.includes("d") || hours > 9 || (hours === 9 && minutes > 30);
+    let minutes: number | undefined;
+    for (const [, amount, unit] of remainingText.matchAll(/(\d+)\s*([^\d\s]+)/g)) {
+        const unitMinutes = MINUTES_PER_UNIT.get(unit);
+        if (unitMinutes !== undefined) minutes = (minutes ?? 0) + Number(amount) * unitMinutes;
+    }
+    return minutes === undefined || minutes > LONGEST_STAY_MINUTES;
 }
