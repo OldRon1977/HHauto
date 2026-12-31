@@ -51,6 +51,8 @@ import "../mechanics/eventGirls";
 import "../mechanics/eventRegistry";
 // Declares when and how many fights are bought, and x50 fights.
 import "../mechanics/fightPurchase";
+// Declares the run that awakens girls and what came of it.
+import "../mechanics/girlAwakening";
 // Declares the stored number of owned girls.
 import "../mechanics/haremSize";
 // Declares what a run of the harem tools keeps between the pages.

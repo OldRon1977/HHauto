@@ -1,6 +1,7 @@
 // feature.ts -- manifest of the tools for a single girl. The rules are in README.md.
 
 import { defineFeature } from "../../core/feature/defineFeature";
+import { continueAwakeningRun } from "./awakeningRun";
 import { payGradeQuest } from "./grades";
 import { continueRun } from "./run";
 import { showMenu, showSkillButtons } from "./ui";
@@ -14,6 +15,8 @@ export const girlPage = defineFeature({
     showSkillButtons,
     /** Once per load of the girl's page: goes on with a run of the harem tools. */
     continueRun,
+    /** Once per load of the girl's page: goes on with awakening the girls of a team. */
+    continueAwakeningRun,
     /** On the page of the quest of a grade. */
     payGradeQuest,
 });

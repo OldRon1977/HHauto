@@ -15,6 +15,7 @@ the player starts them there.
 | `maxOut.ts` | gives gifts or books: up to the next grade or awakening, or all of them |
 | `levels.ts` | raises her level |
 | `awakening.ts` | awakens her at her level cap |
+| `awakeningRun.ts` | awakens the girls of a team, one page per girl |
 | `grades.ts` | fills her affection, goes to the quest of the grade and pays there |
 | `skills.ts` | buys skill levels: all of them, or those of one skill |
 | `ui.ts` | the menu of the girl, the question for the level, the button beside each skill |
@@ -22,7 +23,8 @@ the player starts them there.
 
 The selectors are in `game/girlPage.ts` and, for the quest of a grade, in
 `game/questPage.ts`; what a run stores is in `mechanics/haremToolRun.ts`, its
-message on the page in `mechanics/haremToolMessage.ts`.
+message on the page in `mechanics/haremToolMessage.ts`. The awakening of a team is
+in `mechanics/girlAwakening.ts`.
 
 ## Runs
 
@@ -33,6 +35,21 @@ message on the page in `mechanics/haremToolMessage.ts`.
 - The message counts 5 seconds for each girl that is left. Closing it ends the run.
 - The run for one girl gives books only if the next 50 levels stay within the level
   the player has entered, 750 at most.
+
+## Awakening a team
+
+Started by the penta drill for girls at their level cap.
+
+- The loop is off on the page of the next girl only. A run that is cut off, or
+  has had no step for 2 minutes, holds up nothing.
+- The page of any girl has the gems of every element, so girls without enough
+  gems are sorted out without a visit.
+- The game refuses an awakening until the player has a number of girls at that
+  level. That holds for every girl at the same cap, so they are not visited either.
+- Awakening costs gems only and leaves the level as it is. The game loads the page
+  anew after it.
+- Before a girl's page is opened she counts as refused; the page takes that back
+  once she is below her cap.
 
 ## Menu
 

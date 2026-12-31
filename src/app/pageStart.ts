@@ -35,6 +35,7 @@ import { noteArrival, readLastPageCalled } from "../game/PageNavigationService";
 import { afterPageDrawn } from "../mechanics/afterPageDrawn";
 import { checkNavigationAnswer } from "../mechanics/eventCleanup";
 import { listenToGameAnswers } from "../mechanics/gameAnswers";
+import { readRunOnGirlPage } from "../mechanics/girlAwakening";
 import { toolMode } from "../mechanics/haremToolRun";
 import { reportToNutakuFrame } from "../mechanics/nutakuFrame";
 import { rememberWorld } from "../mechanics/trolls";
@@ -90,8 +91,9 @@ export function beginPage(): boolean {
     // Before the features act below: their requests are answered to it as well.
     listenToGameAnswers();
     // A run of the harem tools goes over several pages and must not be
-    // interrupted: the loop stays off until the run ends.
-    if (!toolMode.read()) autoLoopEnabled.write(true);
+    // interrupted: the loop stays off until the run ends. So does the run that
+    // awakens girls, on the pages of these girls.
+    if (!toolMode.read() && !readRunOnGirlPage()) autoLoopEnabled.write(true);
     if (isNaN(readStoredIntervalMs())) setDefaults(true);
 
     if (isBurstActive()) {

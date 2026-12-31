@@ -5,16 +5,18 @@ import type { GetText } from "../../core/feature/defineFeature";
 import { POWER_CALC_IMAGES } from "../../core/images";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
+import { pInfoRow } from "../../core/pInfoRow";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import { readPentaDrillOpponents } from "../../game/pageData";
 import { findOpenTiers, findOpponentCard, findOverviewSlot, PENTA_DRILL_HALVES } from "../../game/pentaDrillPage";
 import type { KKPentaDrillOpponents } from "../../game/types/KKPentaDrillOpponents";
 import { renderEnergyRow } from "../../mechanics/energyRow";
+import { LAST_LEVEL, readRefusal } from "../../mechanics/girlAwakening";
 import { countOpenRewards, showRewardsRecap } from "../../mechanics/rewardsRecap";
-import { chooseWeakestOpponent } from "./decide";
+import { chooseWeakestOpponent, countWithoutXp } from "./decide";
 import { isBoosterMissing, isPassOwned } from "./read";
-import { drillRunThreshold, drillThreshold, pentaDrillEnabled } from "./state";
+import { drillRunThreshold, drillThreshold, pentaDrillEnabled, teamXp, xpTrainingEnabled } from "./state";
 
 const RECAP_ID = 'HHPentaDrillRewards';
 
@@ -67,7 +69,7 @@ export function showRewardsBox(getText: GetText): void {
 export function renderStatusRow(getText: GetText): string {
     if (!ConfigHelper.getHHScriptVars("isEnabledPentaDrill", false) || !pentaDrillEnabled.read()) return "";
 
-    return renderEnergyRow({
+    const energyRow = renderEnergyRow({
         titleId: "autoPentaDrillTitle",
         energy: "drill",
         timer: "nextPentaDrillTime",
@@ -75,4 +77,24 @@ export function renderStatusRow(getText: GetText): string {
         runThreshold: drillRunThreshold.read(),
         isBoosterMissing: isBoosterMissing(),
     }, getText);
+    return energyRow + renderXpRow(getText);
+}
+
+/** Who gains experience, as of the last visit of the pre-battle page. */
+function renderXpRow(getText: GetText): string {
+    const girls = teamXp.read();
+    if (!xpTrainingEnabled.read() || !girls) return "";
+    const { gaining, atCap, finished } = girls;
+
+    let value = `${gaining}/${gaining + countWithoutXp(girls)} ${getText("pentaDrillXpGaining")}`;
+    if (atCap.length > 0) value += `, ${atCap.length} ${getText("pentaDrillXpBlocked")}`;
+    if (finished.length > 0) value += `, ${finished.length} ${getText("pentaDrillXpFinished")}`;
+    const reasons = [
+        ...atCap.map((girl) => `${girl.name}: ${readRefusal(girl)?.text || `${getText("pentaDrillXpCap")} ${girl.cap}`}`),
+        ...finished.map((name) => `${name}: ${getText("pentaDrillXpFinished")} (${LAST_LEVEL})`),
+    ];
+    return pInfoRow(getText("pentaDrillXpRow"), value, {
+        style: atCap.length > 0 ? "color:orange!important;" : "",
+        title: reasons.join("\n"),
+    });
 }

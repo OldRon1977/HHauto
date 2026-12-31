@@ -351,9 +351,12 @@ export const MENU_AREAS: readonly MenuArea[] = [
                 + hhMenuSwitch('autoPentaDrillCollectAll')
                 + hhMenuSwitch('autoPentaDrillBoostedOnly')
                 + hhMenuInputWithImg('autoPentaDrillThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
-                + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric'),
+                + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
+                + hhMenuSwitch('autoPentaDrillXp')
+                + hhMenuSwitch('autoPentaDrillXpAwaken')
+                + hhMenuSwitch('autoPentaDrillXpStop'),
                 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [],
-                    ['autoPentaDrillBoostedOnly']))
+                    ['autoPentaDrillBoostedOnly', 'autoPentaDrillXp', 'autoPentaDrillXpAwaken', 'autoPentaDrillXpStop']))
             + group('seasonalEventTitle',
                 hhMenuSwitch('autoSeasonalEventCollect')
                 + hhMenuSwitch('autoSeasonalEventCollectAll')

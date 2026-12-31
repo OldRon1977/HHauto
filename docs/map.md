@@ -158,7 +158,7 @@ Files: `act.ts`, `bestGear.ts`, `decide.ts`, `describe.ts`, `feature.ts`, `keep.
 
 Works on a girl on her own page: raises her levels, grades and skills, for one girl, a list of girls or a team.
 
-Files: `awakening.ts`, `feature.ts`, `girlRun.ts`, `grades.ts`, `levels.ts`, `listRun.ts`, `maxOut.ts`, `run.ts`, `runStep.ts`, `skills.ts`, `state.ts`, `tabs.ts`, `teamRun.ts`, `ui.ts`
+Files: `awakening.ts`, `awakeningRun.ts`, `feature.ts`, `girlRun.ts`, `grades.ts`, `levels.ts`, `listRun.ts`, `maxOut.ts`, `run.ts`, `runStep.ts`, `skills.ts`, `state.ts`, `tabs.ts`, `teamRun.ts`, `ui.ts`
 
 | Stored value | Kind |
 | --- | --- |
@@ -385,6 +385,10 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `ui.ts`
 | `Setting_autoPentaDrillRunThreshold` | setting |
 | `Setting_autoPentaDrillDelay` | setting |
 | `Setting_autoPentaDrillBoostedOnly` | setting |
+| `Setting_autoPentaDrillXp` | setting |
+| `Setting_autoPentaDrillXpAwaken` | setting |
+| `Setting_autoPentaDrillXpStop` | setting |
+| `Temp_pentaDrillTeamXp` | session |
 | `Temp_PentaDrillHumanLikeRun` | session |
 
 ## placeOfPower

@@ -3,7 +3,7 @@
 import { logHHAuto } from "../../core/log/log";
 import { afterRandomPause } from "../../core/randomPause";
 import { AJAX_IDLE_TIMEOUT_MS, waitForGameAnswer } from "../../game/ajaxTracker";
-import { closeAwakeningPopup, findAwakenButton, findConfirmAwakening, readAwakeningText } from "../../game/girlPage";
+import { closeAwakeningPopup, findAwakenButton, findConfirmAwakening, readAwakeningRefusal, readAwakeningText } from "../../game/girlPage";
 import { readGemsAmount } from "../../game/pageData";
 import type { KKHaremGirl } from "../../game/types/KKHaremGirl";
 import { endHaremToolRun } from "../../mechanics/haremToolRun";
@@ -52,7 +52,14 @@ export function awakenOrEndRun(girl: KKHaremGirl): void {
 
 /** For a run that goes on without the awakening. True once it is confirmed. */
 export async function awakenAndWait(girl: KKHaremGirl): Promise<boolean> {
-    if (!openAwakening(girl)) return false;
+    return (await tryAwakening(girl)).isConfirmed;
+}
+
+/** `refusal` is what the game says when it does not allow it, "" when it says nothing. */
+export async function tryAwakening(
+    girl: KKHaremGirl, onConfirm?: () => void,
+): Promise<{ isConfirmed: boolean; refusal: string }> {
+    if (!openAwakening(girl)) return { isConfirmed: false, refusal: "" };
     const label = `${girl.name} (${girl.id_girl})`;
     const button = await waitFor(() => {
         const shown = findConfirmAwakening();
@@ -60,14 +67,16 @@ export async function awakenAndWait(girl: KKHaremGirl): Promise<boolean> {
     }, AJAX_IDLE_TIMEOUT_MS);
     if (!button) {
         logHHAuto(`Awakening popup for girl ${label} did not appear`);
-        return false;
+        return { isConfirmed: false, refusal: "" };
     }
     if (button.is('[disabled]')) {
         logHHAuto(`Awakening of girl ${label} refused by the game: ${readAwakeningText().slice(0, 160)}`);
+        const refusal = readAwakeningRefusal();
         closeAwakeningPopup();
-        return false;
+        return { isConfirmed: false, refusal };
     }
+    onConfirm?.();
     button.first().trigger('click');
     await waitForGameAnswer();
-    return true;
+    return { isConfirmed: true, refusal: "" };
 }

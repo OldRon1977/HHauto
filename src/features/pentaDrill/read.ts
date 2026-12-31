@@ -8,12 +8,20 @@ import type { EnergyFightConditions } from "../../mechanics/energyFight";
 import { isAnyNormalBoosterActive } from "../../mechanics/equippedBoosters";
 import { readPlannedSpending } from "../../mechanics/paranoiaSpendings";
 import { ownsPass } from "../../mechanics/rewardTrack";
+import { countWithoutXp } from "./decide";
 import {
     boostedOnlyEnabled, drillRunThreshold, drillThreshold, isRunOngoing, returnDelaySeconds,
+    stopWithoutXpEnabled, teamXp, xpTrainingEnabled,
 } from "./state";
 
 export function isBoosterMissing(): boolean {
     return boostedOnlyEnabled.read() && !isAnyNormalBoosterActive();
+}
+
+/** Whether the player wants no fight with the girls the pre-battle page last showed. */
+export function isStoppedWithoutXp(): boolean {
+    const girls = teamXp.read();
+    return xpTrainingEnabled.read() && stopWithoutXpEnabled.read() && girls !== undefined && countWithoutXp(girls) > 0;
 }
 
 export function readFightConditions(): EnergyFightConditions {
@@ -23,7 +31,8 @@ export function readFightConditions(): EnergyFightConditions {
         runThreshold: drillRunThreshold.read(),
         isRunOngoing: isRunOngoing.read() === true,
         isTimerExpired: checkTimer("nextPentaDrillTime"),
-        plannedSpending: readPlannedSpending("drill"),
+        // Stopped, the drills are kept even when they overflow.
+        plannedSpending: isStoppedWithoutXp() ? 0 : readPlannedSpending("drill"),
         isBoosterMissing: isBoosterMissing(),
     };
 }

@@ -7,6 +7,12 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.32.0 - Experience for the girls in the Penta Drill
+
+- **Penta Drill**: new option "XP training": before each fight the script checks which girls of the teams gain experience, and the info panel shows how many do
+- **Penta Drill**: "Awaken girls" awakens the girls at their level cap before the fight, for gems; a girl who cannot be awakened is tried again after 6 hours
+- **Penta Drill**: "Stop if a girl gains no XP" keeps the drills while a girl at her level cap or at the last level is in the teams
+
 ### v8.31.1 - Sort button of the league, old settings removed
 
 - **League**: "Sort by score" stands below "Refresh Opponent list"
