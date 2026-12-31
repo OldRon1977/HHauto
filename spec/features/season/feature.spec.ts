@@ -348,6 +348,26 @@ describe("season rewards", () => {
             await jest.advanceTimersByTimeAsync(500);
             expect($("a[rel=season] #HHAutoSeasonTimer").text()).toBe("05:00");
         });
+
+        // The timers live in the session storage of a tab.
+        it.each([
+            { title: "is shown in a new tab too", secondsToEnd: 9000, badges: 1 },
+            { title: "is not shown in a new tab once the season is over", secondsToEnd: 1, badges: 0 },
+        ])("$title", async ({ secondsToEnd, badges }) => {
+            showRewards([], { secondsToEnd });
+            await loadPage().handlePage("season");
+            sessionStorage.clear();
+            await jest.advanceTimersByTimeAsync(2000);
+            const { handlePage } = loadPage();
+            MockHelper.mockPage("home",
+                `<div id="homepage"><a rel="season"><div class="notif-position"><span>Season</span></div></a></div>`);
+            // The first look restores the timer, the second one shows it.
+            for (let look = 1; look <= 2; look++) {
+                await handlePage("home");
+                await jest.advanceTimersByTimeAsync(500);
+            }
+            expect($("a[rel=season] #HHAutoSeasonTimer")).toHaveLength(badges);
+        });
     });
 
     describe("hiding what is claimed", () => {

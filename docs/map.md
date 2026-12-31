@@ -461,6 +461,7 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `fight.ts`, `read.ts`, `state.ts`, `
 | `Setting_autoSeasonSkipLowMojo` | setting |
 | `Setting_autoSeasonPreferLowMojo` | setting |
 | `Temp_SeasonHumanLikeRun` | session |
+| `Temp_SeasonEndDate` | cache |
 | `Setting_autoSeasonCollect` | setting |
 | `Setting_autoSeasonCollectAll` | setting |
 | `Setting_autoSeasonCollectablesList` | setting |

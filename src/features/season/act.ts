@@ -1,5 +1,6 @@
 // act.ts -- claims the season rewards. The fight is in fight.ts.
 
+import { nowMs } from "../../core/clock";
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { afterRandomPause } from "../../core/randomPause";
@@ -19,7 +20,7 @@ import { afterRedraw } from "../../mechanics/afterRedraw";
 import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
 import { collectAllDelay, getLimitTimeBeforeEnd } from "../../mechanics/collectAllWindow";
 import { isPassOwned } from "./read";
-import { seasonCollectables, seasonCollectAllEnabled, seasonCollectEnabled } from "./state";
+import { seasonCollectables, seasonCollectAllEnabled, seasonCollectEnabled, seasonEndAtSeconds } from "./state";
 
 interface RewardToCollect {
     reward: string;
@@ -38,6 +39,7 @@ function readEnd(): void {
     const secondsToEnd = readSeasonSecondsLeft();
     if (secondsToEnd !== undefined && secondsToEnd !== null) {
         setTimer("SeasonRemainingTime", secondsToEnd);
+        seasonEndAtSeconds.write(Math.ceil(nowMs() / 1000) + Number(secondsToEnd));
     }
 }
 

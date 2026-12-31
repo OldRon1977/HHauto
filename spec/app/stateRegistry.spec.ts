@@ -359,6 +359,7 @@ Temp_PoVEndDate | Temp | localStorage | no default
 Temp_PopTargeted | Temp | sessionStorage | no default
 Temp_PopToStart | Temp | sessionStorage | no default
 Temp_PopUnableToStart | Temp | sessionStorage | no default
+Temp_SeasonEndDate | Temp | localStorage | no default
 Temp_SeasonHumanLikeRun | Temp | sessionStorage | no default
 Temp_SideAdventureWorldID | Temp | localStorage | "0"
 Temp_Timers | Temp | sessionStorage | no default

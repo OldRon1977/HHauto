@@ -2,6 +2,7 @@
 // status row, the hidden claimed tiers, the reward recap, the time left on the
 // home tile.
 
+import { nowMs } from "../../core/clock";
 import type { GetText } from "../../core/feature/defineFeature";
 import { debugEnabled } from "../../core/log/debugMode";
 import { logHHAuto } from "../../core/log/log";
@@ -19,7 +20,7 @@ import { addArenaStyle, chooseArenaOpponent } from "../../mechanics/seasonArena"
 import { chooseOpponent } from "./decide";
 import { isBoosterMissing, isPassOwned, readOpponentChoice } from "./read";
 import {
-    displayPowerCalc, kissRunThreshold, kissThreshold, maxTierEnabled, maxTierNumber, seasonEnabled,
+    displayPowerCalc, kissRunThreshold, kissThreshold, maxTierEnabled, maxTierNumber, seasonEnabled, seasonEndAtSeconds,
 } from "./state";
 
 const RECAP_ID = 'HHSeasonRewards';
@@ -121,5 +122,10 @@ export function showTimeLeftOnTile(): void {
         badgeId: "HHAutoSeasonTimer",
         otherBadgeId: "scriptSeasonTime",
         timer: "SeasonRemainingTime",
+        // Not an end that is over: the next season has its own, read on its page.
+        readEndAtSeconds: () => {
+            const endAtSeconds = seasonEndAtSeconds.read();
+            return endAtSeconds !== undefined && endAtSeconds > nowMs() / 1000 ? endAtSeconds : undefined;
+        },
     });
 }

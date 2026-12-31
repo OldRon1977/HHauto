@@ -106,6 +106,14 @@ export const isRunOngoing = defineState({
     type: booleanType,
 });
 
+/** The end of the season, in SECONDS since 1970, for a new tab: the timers are those of one tab. */
+export const seasonEndAtSeconds = defineState({
+    key: "Temp_SeasonEndDate",
+    kind: "cache",
+    type: numberType,
+    storage: "localStorage",
+});
+
 export const seasonCollectEnabled = defineState({
     key: "Setting_autoSeasonCollect",
     kind: "setting",
