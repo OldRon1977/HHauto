@@ -55,7 +55,11 @@ export async function takeStep(): Promise<StepResult> {
 
     autoLoopEnabled.write(false);
     logDebug("setting autoloop to false");
-    return isSweeping ? sweepFloor(sweepButton) : enterChosenHex();
+    const result = await (isSweeping ? sweepFloor(sweepButton) : enterChosenHex());
+    // The page stays: the next step holds the loop again if it clicks, and a
+    // run that ends without a click must not leave it off.
+    if (result === "again") autoLoopEnabled.write(true);
+    return result;
 }
 
 function logDebug(message: string): void {
@@ -87,20 +91,22 @@ async function sweepFloor(sweepButton: JQuery<HTMLElement>): Promise<StepResult>
     logHHAuto("Auto laby sweep enabled, triggering sweep.");
     sweepButton.trigger('click');
     const confirmButton = await waitFor(findSweepConfirmButton, AJAX_IDLE_TIMEOUT_MS);
-    if (!confirmButton) {
-        logHHAuto("Sweep preview did not open, retry in 60secs.");
-        setTimer('nextLabyrinthTime', randomInterval(60, 70));
-        autoLoopEnabled.write(true);
-        return true;
-    }
+    if (!confirmButton) return retrySweepLater("Sweep preview did not open");
     logDebug("Confirm sweep.");
     await randomPause(300, 600);
     confirmButton.trigger('click');
     await waitForGameAnswer();
     logDebug("Close sweep reward popup.");
-    if (!await waitFor(closeRewards, AJAX_IDLE_TIMEOUT_MS, 300)) return true;
+    if (!await waitFor(closeRewards, AJAX_IDLE_TIMEOUT_MS, 300)) return retrySweepLater("Sweep brought no reward");
     await randomPause(800, 1300);
     return "again";
+}
+
+function retrySweepLater(reason: string): true {
+    logHHAuto(`${reason}, retry in 60secs.`);
+    setTimer('nextLabyrinthTime', randomInterval(60, 70));
+    autoLoopEnabled.write(true);
+    return true;
 }
 
 /** A fight or a shrine leaves the page, a treasure opens a reward popup. */

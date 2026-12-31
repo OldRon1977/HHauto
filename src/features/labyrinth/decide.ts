@@ -30,20 +30,23 @@ export interface NextHexState {
 }
 
 /**
- * The hex to enter next. Filter cascade:
+ * The hex to enter next, undefined when none can be entered. Only selectable
+ * hexes count: a treasure out of reach must not push out the fights beside it.
+ * Filter cascade:
  *
  *   1. shrines: drop unless (hasWoundedGirl AND floor >= 3)
  *      else if any shrine present: keep only shrines
  *   2. treasures: if any treasure present, keep only treasures
  *   3. easy bias: floor < 3 AND any difficulty 1 present: keep only those
  *
- * Of the selectable hexes left, the first one is the seed; then a non-opponent
- * beats an opponent, and of two opponents the lower power wins.
+ * Of the hexes left, the first one is the seed; then a non-opponent beats an
+ * opponent, and of two opponents the lower power wins.
  *
- * If no selectable hex survives, the FIRST of the unfiltered options is taken.
+ * If no hex survives, the FIRST selectable one is taken.
  */
 export function chooseNextHex({ options, hasWoundedGirl, floor }: NextHexState): LabyBoardHex | undefined {
-    let candidates = options;
+    const selectable = options.filter((hex) => hex.selectable);
+    let candidates = selectable;
     const keepIfAny = (wanted: (hex: LabyBoardHex) => boolean) => {
         const matching = candidates.filter(wanted);
         if (matching.length > 0) candidates = matching;
@@ -56,13 +59,12 @@ export function chooseNextHex({ options, hasWoundedGirl, floor }: NextHexState):
 
     let chosen: LabyBoardHex | undefined;
     for (const hex of candidates) {
-        if (!hex.selectable) continue;
         if (chosen === undefined
             || (isOpponent(chosen) && (!isOpponent(hex) || chosen.power > hex.power))) {
             chosen = hex;
         }
     }
-    return chosen ?? options[0];
+    return chosen ?? selectable[0];
 }
 
 /**

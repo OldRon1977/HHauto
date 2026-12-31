@@ -146,6 +146,12 @@ describe("the labyrinth board", () => {
         expect(readArrows()).toEqual(["2/2"]);
     });
 
+    it("takes a fight when the treasure of the row cannot be entered", async () => {
+        showFloor(withRow(1, ["treasure", "o:super_easy/300", "o:super_easy/200"]));
+        await loadPage().showPage();
+        expect(readArrows()).toEqual(["2/3"]);
+    });
+
     it.each([
         { floor: 3, ego: 60, marked: "2/2" },
         { floor: 3, ego: 100, marked: "2/1" },

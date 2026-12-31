@@ -105,16 +105,25 @@ describe("chooseNextHex", () => {
         expect(chooseNextHex(state())).toBeUndefined();
     });
 
-    it("falls back to the FIRST original option when no eligible option survives the filter", () => {
-        // Only shrines on floor 1 -> all filtered out.
-        const a = hex("shrine", { selectable: false });
-        const b = hex("shrine", { selectable: false });
-        expect(chooseNextHex(state({ options: [a, b] }))).toBe(a);
+    it("takes the first shrine that can be entered when there is nothing else", () => {
+        // Shrines are dropped on floor 1.
+        const closed = hex("shrine", { selectable: false });
+        const first = hex("shrine");
+        expect(chooseNextHex(state({ options: [closed, first, hex("shrine")] }))).toBe(first);
     });
 
-    it("ignores an option that is not selectable and falls back to the first one", () => {
-        const a = enemy({ selectable: false });
-        expect(chooseNextHex(state({ options: [a] }))).toBe(a);
+    it("chooses nothing when no option can be entered", () => {
+        expect(chooseNextHex(state({ options: [enemy({ selectable: false })] }))).toBeUndefined();
+    });
+
+    it.each([
+        { type: "treasure", floor: 5, hasWoundedGirl: false },
+        { type: "shrine", floor: 5, hasWoundedGirl: true },
+        { type: "opponent_easy", floor: 1, hasWoundedGirl: false },
+    ])("is not kept from the weaker opponent by a closed $type", ({ type, floor, hasWoundedGirl }) => {
+        const weaker = enemy({ power: 50 });
+        const options = [hex(type, { selectable: false }), enemy({ power: 200 }), weaker];
+        expect(chooseNextHex(state({ options, floor, hasWoundedGirl }))).toBe(weaker);
     });
 
     it("drops shrines on floor < 3 even with wounded girls", () => {

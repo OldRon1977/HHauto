@@ -75,7 +75,11 @@ function markNextHex(board: LabyBoardHex[][]): void {
             logHHAuto("Options " + JSON.stringify(options));
             logHHAuto("haveGirlWounded " + hasWoundedGirl);
         }
-        const chosen = chooseNextHex({ options, hasWoundedGirl, floor: readFloorNumber() })!;
+        const chosen = chooseNextHex({ options, hasWoundedGirl, floor: readFloorNumber() });
+        if (!chosen) {
+            logHHAuto("Row " + options[0].row + ": no hex can be entered.");
+            return;
+        }
         logHHAuto("Row " + chosen.row + ". chosen " + JSON.stringify(chosen));
         putArrow(chosen);
         return;

@@ -248,6 +248,25 @@ describe("the block of the labyrinth", () => {
             expect(await page.runBlock()).toBe(false);
             expect(clicks.filter((name) => name === "hex")).toHaveLength(11);
             expectSeconds(page.readTimer(), 60, 120);
+            expect(readAutoLoop()).toBe("true");
+        });
+
+        // The step after a treasure is still in the run that has held the loop.
+        it.each([
+            { title: "the labyrinth is cleared", next: BOSS + CLEARED, isBusy: false },
+            { title: "there is no next hex", next: "", isBusy: true },
+            { title: "the next hex cannot be entered", next: BOSS.replace("clickable-hex", ""), isBusy: true },
+        ])("lets the loop go on when $title after a treasure", async ({ next, isBusy }) => {
+            showLabyrinth(hex("treasure"));
+            $(".clickable-hex").on("click", () => {
+                $("#hh_hentai").append(popup("labyrinth_reward_popup"));
+                $("#labyrinth_reward_popup button").on("click", () => { setTimeout(() => { showLabyrinth(next); }); });
+            });
+            const page = loadPage();
+            expect(await page.runBlock()).toBe(isBusy);
+            expect(clicks).toEqual(["hex", "close labyrinth_reward_popup"]);
+            expect(page.canStart()).toBe(false);
+            expect(readAutoLoop()).toBe("true");
         });
 
         it("tries again in a minute without a next hex", async () => {
@@ -296,6 +315,16 @@ describe("the block of the labyrinth", () => {
             answerSweep();
             expect(await loadPage().runBlock()).toBe(false);
             expect(clicks).toEqual(["sweeping-floor", "popup_confirm", "close labyrinth_reward_popup"]);
+            expect(readAutoLoop()).toBe("true");
+        });
+
+        it("tries again in a minute when the sweep brings no reward", async () => {
+            showLabyrinth(BOSS + SWEEP + `<div id="labyrinth_sweeping_preview_popup"><button id="popup_confirm" class="blue_button_L"></button></div>`);
+            const page = loadPage();
+            expect(await page.runBlock()).toBe(true);
+            expect(clicks).toEqual(["sweeping-floor", "popup_confirm"]);
+            expectSeconds(page.readTimer(), 60, 70);
+            expect(readAutoLoop()).toBe("true");
         });
 
         it("tries again in a minute when the preview does not open", async () => {
@@ -392,6 +421,20 @@ describe("the block of the labyrinth", () => {
             const row = loadPage().readRow()!;
             expect(row[0]).toMatch(/^(01:00:00|59:5\d) \(paused: draw\)$/);
             expect(row[1]).toBe("color:yellow!important;");
+        });
+
+        it("pause it after a sweep as well, and the loop goes on", async () => {
+            await fightTimes(3);
+            setSetting("autoLabySweep", "true");
+            clicks = [];
+            showLabyrinth(BOSS + SWEEP + `<div id="labyrinth_sweeping_preview_popup"><button id="popup_confirm" class="blue_button_L"></button></div>`);
+            $("#popup_confirm").on("click", () => {
+                $("#hh_hentai").append(popup("labyrinth_reward_popup"));
+                $("#labyrinth_reward_popup button").on("click", () => { setTimeout(() => { showLabyrinth(BOSS); }); });
+            });
+            expect(await loadPage().runBlock()).toBe(false);
+            expect(clicks).toEqual(["sweeping-floor", "popup_confirm", "close labyrinth_reward_popup"]);
+            expect(readAutoLoop()).toBe("true");
         });
 
         it("count anew after the pause", async () => {
