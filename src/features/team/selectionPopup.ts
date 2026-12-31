@@ -25,6 +25,8 @@ export interface TeamGearActions {
     /** Plan and equip the hexagon girls' gear. */
     bestGear: () => void;
     possibleGear: () => void;
+    /** Plan the gear of every owned girl, the best items to the girls with most stars. */
+    starGear: () => void;
     /** Level the hexagon girls' worn mythics. */
     levelUpGear: () => void;
     /** Every girl item not worn by anyone; null when unreadable. */
@@ -68,6 +70,7 @@ function bindTools(ports: TeamSelectionPorts): void {
     });
     onClick("hhTsBestGear", gearActions.bestGear);
     onClick("hhTsPossibleGear", gearActions.possibleGear);
+    onClick("hhTsStarGear", gearActions.starGear);
     onClick("hhTsLevelUpGear", gearActions.levelUpGear);
 }
 

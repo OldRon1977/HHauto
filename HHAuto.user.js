@@ -9288,6 +9288,13 @@ HHAuto_ToolTips.en['autoBuyLoveRaidTrollNumber'] = { version: "7.25.6", elementT
 HHAuto_ToolTips.en['plusEventLoveRaidSandalWood'] = { version: "7.25.8", elementText: "Equip Sandalwood", tooltip: "Will equip sandalwood before LoveRaid fight if enough in inventory<br>Do not equip if less than 10 shards to win<br>Will not buy any." };
 HHAuto_ToolTips.en['chooseARaid'] = { version: "7.32.5", elementText: "Choose a girl" };
 HHAuto_ToolTips.en['firstEndingRaid'] = { version: "7.25.6", elementText: "First ending raid" };
+HHAuto_ToolTips.en['orderedRaid'] = { version: "8.33.1", elementText: "Ordered by criterion" };
+HHAuto_ToolTips.en['raidOrderSelector'] = { version: "8.33.1", elementText: "Raid order", tooltip: "How the raids are ordered when the raid selector is set to 'Ordered by criterion'. The first raid in that order is fought first, and the next one follows once its girl is won." };
+HHAuto_ToolTips.en['raidOrderEndsSoonest'] = { version: "8.33.1", elementText: "Ends soonest" };
+HHAuto_ToolTips.en['raidOrderFewestShards'] = { version: "8.33.1", elementText: "Fewest shards left" };
+HHAuto_ToolTips.en['raidOrderMostStars'] = { version: "8.33.1", elementText: "Most stars" };
+HHAuto_ToolTips.en['raidOrderMostAwakenings'] = { version: "8.33.1", elementText: "Most awakenings" };
+HHAuto_ToolTips.en['activeRaidsTitle'] = { version: "8.33.1", elementText: "Active raids" };
 HHAuto_ToolTips.en['loveRaidTitle'] = { version: "7.25.5", elementText: "Love Raid" };
 HHAuto_ToolTips.en['plusEvent'] = { version: "8.10.42", elementText: "Enabled", tooltip: "Fight regular event trolls independently from Auto Troll.<br>Respects energy threshold." };
 HHAuto_ToolTips.en['plusEventMythic'] = { version: "8.10.42", elementText: "Enabled", tooltip: "Fight mythic event trolls independently from Auto Troll.<br>Bypasses energy threshold. Prioritized over regular events." };
@@ -9551,6 +9558,8 @@ HHAuto_ToolTips.en['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Ma
 HHAuto_ToolTips.en['HHGirlGearStart'] = { version: "8.16.0", elementText: "Level up", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGear'] = { version: "8.16.0", elementText: "Team gear", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearBest'] = { version: "8.29.0", elementText: "Best gear", tooltip: "Plans the gear of the girls in the hexagons as a whole team, from the inventory and what every girl wears: the strongest items go down the team in order (L10 mythics to the first girls), and among equal items the team gets the most resonance. Shows the plan; nothing is equipped before you press Equip." };
+HHAuto_ToolTips.en['HHStarGear'] = { version: "8.33.1", elementText: "Star gear", tooltip: "Plans the gear of every owned girl, not only the hexagons. The strongest items go first to the girls with most stars (then to the higher level), until the items run out. Shows the plan; nothing is equipped before you press Equip." };
+HHAuto_ToolTips.en['HHStarGearIntro'] = { version: "8.33.1", elementText: "Every owned girl, most stars first. The strongest items go to the first girls of this list; a girl keeps her own item when nothing better is left for her.", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Possibly best gear", tooltip: "Like Best gear, but mythics count with their stats at level 10, where Level-up gear takes them. Every other rarity counts as it is." };
 HHAuto_ToolTips.en['HHTeamGearApply'] = { version: "8.16.0", elementText: "Equip", tooltip: "" };
 HHAuto_ToolTips.en['HHTeamGearReading'] = { version: "8.16.0", elementText: "Reading the girl equipment inventory...", tooltip: "" };
@@ -10067,6 +10076,13 @@ HHAuto_ToolTips.fr['autoBuyLoveRaidTrollNumber'] = { version: "7.25.6", elementT
 HHAuto_ToolTips.fr['plusEventLoveRaidSandalWood'] = { version: "7.25.8", elementText: "Équiper le santal", tooltip: "Équipe le santal avant un combat de Raid amoureux s'il y en a assez dans l'inventaire.<br>N'équipe pas s'il reste moins de 10 fragments à gagner.<br>N'en achète aucun." };
 HHAuto_ToolTips.fr['chooseARaid'] = { version: "7.32.5", elementText: "Choisir une fille", tooltip: "" };
 HHAuto_ToolTips.fr['firstEndingRaid'] = { version: "7.25.6", elementText: "Premier raid qui se termine", tooltip: "" };
+HHAuto_ToolTips.fr['orderedRaid'] = { version: "8.33.1", elementText: "Trié par critère", tooltip: "" };
+HHAuto_ToolTips.fr['raidOrderSelector'] = { version: "8.33.1", elementText: "Ordre des raids", tooltip: "Ordre des raids amoureux quand le sélecteur est sur « Trié par critère ». Le premier raid de cet ordre est combattu en premier ; le suivant commence quand la fille est gagnée." };
+HHAuto_ToolTips.fr['raidOrderEndsSoonest'] = { version: "8.33.1", elementText: "Se termine en premier", tooltip: "" };
+HHAuto_ToolTips.fr['raidOrderFewestShards'] = { version: "8.33.1", elementText: "Moins de fragments restants", tooltip: "" };
+HHAuto_ToolTips.fr['raidOrderMostStars'] = { version: "8.33.1", elementText: "Plus d'étoiles", tooltip: "" };
+HHAuto_ToolTips.fr['raidOrderMostAwakenings'] = { version: "8.33.1", elementText: "Plus d'éveils", tooltip: "" };
+HHAuto_ToolTips.fr['activeRaidsTitle'] = { version: "8.33.1", elementText: "Raids actifs", tooltip: "" };
 HHAuto_ToolTips.fr['loveRaidTitle'] = { version: "7.25.5", elementText: "Raid amoureux", tooltip: "" };
 HHAuto_ToolTips.fr['plusEventSandalWood'] = { version: "7.32.1", elementText: "Équiper le santal", tooltip: "Équipe le santal avant un combat d'événement s'il y en a assez dans l'inventaire.<br>N'équipe pas s'il reste moins de 10 fragments à gagner.<br>N'en achète aucun." };
 HHAuto_ToolTips.fr['plusEventMythicSandalWood'] = { version: "7.2.0", elementText: "Équiper le santal", tooltip: "Équipe le santal avant un combat mythique s'il y en a assez dans l'inventaire.<br>N'équipe pas s'il reste moins de 10 fragments à gagner.<br>N'en achète aucun." };
@@ -10215,6 +10231,8 @@ HHAuto_ToolTips.fr['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Ma
 HHAuto_ToolTips.fr['HHGirlGearStart'] = { version: "8.16.0", elementText: "Monter", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGear'] = { version: "8.16.0", elementText: "Équipement de l'équipe", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearBest'] = { version: "8.29.0", elementText: "Meilleur équipement", tooltip: "Planifie l'équipement des filles des hexagones pour toute l'équipe, à partir de l'inventaire et de ce que portent toutes les filles : les objets les plus forts suivent l'ordre de l'équipe (les mythiques niveau 10 aux premières filles), et entre objets égaux l'équipe reçoit le plus de résonance. Affiche le plan ; rien n'est équipé avant « Équiper »." };
+HHAuto_ToolTips.fr['HHStarGear'] = { version: "8.33.1", elementText: "Équipement par étoiles", tooltip: "Planifie l'équipement de toutes vos filles, pas seulement celles des hexagones. Les objets les plus forts vont d'abord aux filles avec le plus d'étoiles (puis au niveau le plus élevé), jusqu'à épuisement des objets. Affiche le plan ; rien n'est équipé avant « Équiper »." };
+HHAuto_ToolTips.fr['HHStarGearIntro'] = { version: "8.33.1", elementText: "Toutes vos filles, par nombre d'étoiles décroissant. Les objets les plus forts vont aux premières de la liste ; une fille garde le sien quand rien de mieux ne reste pour elle.", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Meilleur équipement possible", tooltip: "Comme « Meilleur équipement », mais les mythiques comptent avec leurs stats au niveau 10, où « Monter l'équipement » les amène. Les autres raretés comptent telles quelles." };
 HHAuto_ToolTips.fr['HHTeamGearApply'] = { version: "8.16.0", elementText: "Équiper", tooltip: "" };
 HHAuto_ToolTips.fr['HHTeamGearReading'] = { version: "8.16.0", elementText: "Lecture de l'inventaire d'équipement des filles...", tooltip: "" };
@@ -10612,6 +10630,13 @@ HHAuto_ToolTips.de['autoBuyLoveRaidTrollNumber'] = { version: "8.10.0", elementT
 HHAuto_ToolTips.de['plusEventLoveRaidSandalWood'] = { version: "8.10.0", elementText: "Sandelholz anlegen", tooltip: "Legt vor dem Liebesüberfall-Kampf Sandelholz an, wenn genug im Inventar ist.<br>Legt nichts an, wenn weniger als 10 Splitter zum Sieg fehlen.<br>Kauft nichts nach." };
 HHAuto_ToolTips.de['chooseARaid'] = { version: "7.32.5", elementText: "Mädel wählen" };
 HHAuto_ToolTips.de['firstEndingRaid'] = { version: "8.10.0", elementText: "Zuerst endender Liebesüberfall" };
+HHAuto_ToolTips.de['orderedRaid'] = { version: "8.33.1", elementText: "Nach Kriterium sortiert" };
+HHAuto_ToolTips.de['raidOrderSelector'] = { version: "8.33.1", elementText: "Reihenfolge der Überfälle", tooltip: "Die Reihenfolge der Liebesüberfälle, wenn der Auswahl-Schalter auf 'Nach Kriterium sortiert' steht. Der erste Überfall dieser Reihenfolge wird zuerst bekämpft; der nächste folgt, sobald das Mädel gewonnen ist." };
+HHAuto_ToolTips.de['raidOrderEndsSoonest'] = { version: "8.33.1", elementText: "Endet zuerst" };
+HHAuto_ToolTips.de['raidOrderFewestShards'] = { version: "8.33.1", elementText: "Wenigste Fragmente übrig" };
+HHAuto_ToolTips.de['raidOrderMostStars'] = { version: "8.33.1", elementText: "Meiste Sterne" };
+HHAuto_ToolTips.de['raidOrderMostAwakenings'] = { version: "8.33.1", elementText: "Meiste Erweckungen" };
+HHAuto_ToolTips.de['activeRaidsTitle'] = { version: "8.33.1", elementText: "Aktive Überfälle" };
 HHAuto_ToolTips.de['loveRaidTitle'] = { version: "8.10.0", elementText: "Liebesüberfall" };
 HHAuto_ToolTips.de['plusEventSandalWood'] = { version: "8.10.0", elementText: "Sandelholz anlegen", tooltip: "Legt vor dem Event-Kampf Sandelholz an, wenn genug im Inventar ist.<br>Legt nichts an, wenn weniger als 10 Splitter zum Sieg fehlen.<br>Kauft nichts nach." };
 HHAuto_ToolTips.de['plusEventMythicSandalWood'] = { version: "8.10.0", elementText: "Sandelholz anlegen", tooltip: "Legt vor dem Mythic-Kampf Sandelholz an, wenn genug im Inventar ist.<br>Legt nichts an, wenn weniger als 10 Splitter zum Sieg fehlen.<br>Kauft nichts nach." };
@@ -10835,6 +10860,8 @@ HHAuto_ToolTips.de['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Ma
 HHAuto_ToolTips.de['HHGirlGearStart'] = { version: "8.16.0", elementText: "Leveln", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGear'] = { version: "8.16.0", elementText: "Team-Ausrüstung", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearBest'] = { version: "8.29.0", elementText: "Beste Ausrüstung", tooltip: "Plant die Ausrüstung der Mädels in den Hexagons als ganzes Team, aus dem Inventar und dem, was alle Mädels tragen: Die stärksten Teile gehen in Teamreihenfolge (L10-Mythics an die ersten Mädels), und unter gleichen Teilen bekommt das Team die meiste Resonanz. Zeigt den Plan; angelegt wird erst mit „Anlegen“." };
+HHAuto_ToolTips.de['HHStarGear'] = { version: "8.33.1", elementText: "Ausrüstung nach Sternen", tooltip: "Plant die Ausrüstung aller deiner Mädels, nicht nur der Hexagons. Die stärksten Teile gehen zuerst an die Mädels mit den meisten Sternen (dann an höheres Level), bis die Teile aufgebraucht sind. Zeigt den Plan; angelegt wird erst mit „Anlegen“." };
+HHAuto_ToolTips.de['HHStarGearIntro'] = { version: "8.33.1", elementText: "Alle deine Mädels, nach Sternen absteigend. Die stärksten Teile gehen an die ersten der Liste; ein Mädel behält ihr Teil, wenn für sie nichts Besseres übrig ist.", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Mögliche beste Ausrüstung", tooltip: "Wie „Beste Ausrüstung“, aber Mythics zählen mit ihren Werten auf Level 10, wohin „Ausrüstung leveln“ sie bringt. Alle anderen Seltenheiten zählen, wie sie sind." };
 HHAuto_ToolTips.de['HHTeamGearApply'] = { version: "8.16.0", elementText: "Anlegen", tooltip: "" };
 HHAuto_ToolTips.de['HHTeamGearReading'] = { version: "8.16.0", elementText: "Lese das Inventar der Mädchen-Ausrüstung ...", tooltip: "" };
@@ -11261,6 +11288,13 @@ HHAuto_ToolTips.es['autoBuyLoveRaidTrollNumber'] = { version: "7.25.6", elementT
 HHAuto_ToolTips.es['plusEventLoveRaidSandalWood'] = { version: "7.25.8", elementText: "Equipar sándalo", tooltip: "Equipa el sándalo antes de un combate de Incursión de Amor si hay suficiente en el inventario.<br>No lo equipa si faltan menos de 10 fragmentos.<br>No compra ninguno." };
 HHAuto_ToolTips.es['chooseARaid'] = { version: "7.32.5", elementText: "Elige una chica", tooltip: "" };
 HHAuto_ToolTips.es['firstEndingRaid'] = { version: "7.25.6", elementText: "Primera incursión en terminar", tooltip: "" };
+HHAuto_ToolTips.es['orderedRaid'] = { version: "8.33.1", elementText: "Según criterio", tooltip: "" };
+HHAuto_ToolTips.es['raidOrderSelector'] = { version: "8.33.1", elementText: "Orden de incursiones", tooltip: "Orden de las Incursiones de Amor cuando el selector está en «Según criterio». Se combate primero la incursión que queda la primera en ese orden; la siguiente empieza cuando la chica se ha conseguido." };
+HHAuto_ToolTips.es['raidOrderEndsSoonest'] = { version: "8.33.1", elementText: "Termina antes", tooltip: "" };
+HHAuto_ToolTips.es['raidOrderFewestShards'] = { version: "8.33.1", elementText: "Menos fragmentos que faltan", tooltip: "" };
+HHAuto_ToolTips.es['raidOrderMostStars'] = { version: "8.33.1", elementText: "Más estrellas", tooltip: "" };
+HHAuto_ToolTips.es['raidOrderMostAwakenings'] = { version: "8.33.1", elementText: "Más despertares", tooltip: "" };
+HHAuto_ToolTips.es['activeRaidsTitle'] = { version: "8.33.1", elementText: "Incursiones activas", tooltip: "" };
 HHAuto_ToolTips.es['loveRaidTitle'] = { version: "7.25.5", elementText: "Incursión de Amor", tooltip: "" };
 HHAuto_ToolTips.es['plusEventSandalWood'] = { version: "7.32.1", elementText: "Equipar sándalo", tooltip: "Equipa el sándalo antes de un combate de evento si hay suficiente en el inventario.<br>No lo equipa si faltan menos de 10 fragmentos.<br>No compra ninguno." };
 HHAuto_ToolTips.es['plusEventMythicSandalWood'] = { version: "7.2.0", elementText: "Equipar sándalo", tooltip: "Equipa el sándalo antes de un combate mítico si hay suficiente en el inventario.<br>No lo equipa si faltan menos de 10 fragmentos.<br>No compra ninguno." };
@@ -11349,6 +11383,8 @@ HHAuto_ToolTips.es['HHGirlGearFootnote'] = { version: "8.16.0", elementText: "Ma
 HHAuto_ToolTips.es['HHGirlGearStart'] = { version: "8.16.0", elementText: "Subir", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGear'] = { version: "8.16.0", elementText: "Equipo de las chicas", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearBest'] = { version: "8.29.0", elementText: "Mejor equipo", tooltip: "Planifica el equipo de las chicas de los hexágonos para todo el equipo, a partir del inventario y de lo que llevan todas las chicas: los objetos más fuertes siguen el orden del equipo (los míticos de nivel 10 para las primeras chicas), y entre objetos iguales el equipo recibe la mayor resonancia. Muestra el plan; no se equipa nada antes de pulsar «Equipar»." };
+HHAuto_ToolTips.es['HHStarGear'] = { version: "8.33.1", elementText: "Equipo por estrellas", tooltip: "Planifica el equipo de todas las chicas que tienes, no sólo las de los hexágonos. Los objetos más fuertes van primero a las chicas con más estrellas (y después a las de más nivel), hasta acabar los objetos. Muestra el plan; no se equipa nada antes de pulsar «Equipar»." };
+HHAuto_ToolTips.es['HHStarGearIntro'] = { version: "8.33.1", elementText: "Todas tus chicas, de más a menos estrellas. Los objetos más fuertes van a las primeras de la lista; una chica conserva el suyo cuando no queda nada mejor para ella.", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearPossible'] = { version: "8.16.0", elementText: "Mejor equipo posible", tooltip: "Como «Mejor equipo», pero los míticos cuentan con sus estadísticas a nivel 10, adonde los lleva «Subir equipo». Las demás rarezas cuentan tal como están." };
 HHAuto_ToolTips.es['HHTeamGearApply'] = { version: "8.16.0", elementText: "Equipar", tooltip: "" };
 HHAuto_ToolTips.es['HHTeamGearReading'] = { version: "8.16.0", elementText: "Leyendo el inventario de equipo de las chicas...", tooltip: "" };
@@ -14223,6 +14259,7 @@ const MENU_AREAS = [
                 + hhMenuSwitch('plusEventMythicSandalWood'), '', true, block(['plusEventMythic'], [], ['autoTrollMythicByPassParanoia', 'buyMythicCombat', 'plusEventMythicSandalWood']))
             + group('loveRaidTitle', hhMenuSwitch('plusLoveRaid')
                 + hhMenuSelect('loveRaidSelector', 'max-width:170px;')
+                + hhMenuSelect('raidOrderSelector', 'max-width:150px;')
                 + hhMenuSwitch('autoTrollLoveRaidByPassThreshold')
                 + hhMenuSelect('raidStarsSelector', 'max-width:90px;')
                 + hhMenuSwitch('buyLoveRaidCombat')
@@ -14762,6 +14799,7 @@ function menuOrderPopup_bindEvents() {
 
 const NO_RAID = "0";
 const FIRST_ENDING_RAID = "first";
+const ORDERED_RAID = "ordered";
 // Declared before raidChoice: the menu saves in the order of the declarations,
 // and switching this one deletes the choice.
 const loveRaidEnabled = defineState({
@@ -14777,13 +14815,13 @@ const loveRaidEnabled = defineState({
         },
     },
 });
-/** NO_RAID, FIRST_ENDING_RAID, or "<troll id>_<girl id>". */
+/** NO_RAID, FIRST_ENDING_RAID, ORDERED_RAID, or "<troll id>_<girl id>". */
 const raidChoice = defineState({
     key: "Setting_autoLoveRaidSelectedIndex",
     kind: "setting",
     type: textType,
     default: NO_RAID,
-    isValid: /^(0|first|\d+_\d+)$/,
+    isValid: /^(0|first|ordered|\d+_\d+)$/,
     menu: { elementId: "loveRaidSelector" },
 });
 /**
@@ -14797,6 +14835,25 @@ const wantedStars = defineState({
     default: "off",
     menu: { elementId: "raidStarsSelector" },
 });
+const raidOrder = defineState({
+    key: "Setting_autoLoveRaidOrder",
+    kind: "setting",
+    type: oneOfType("endsSoonest", "fewestShards", "mostStars", "mostAwakenings"),
+    default: "endsSoonest",
+    menu: { elementId: "raidOrderSelector" },
+});
+/** The value to sort by, lowest first: the best raid is the first one. */
+const SORT_KEYS = {
+    endsSoonest: (raid) => raid.seconds_until_event_end,
+    fewestShards: (raid) => -raid.girl_shards,
+    mostStars: (raid) => -raid.girlGrade,
+    mostAwakenings: (raid) => { var _a; return -((_a = raid.girlAwakenings) !== null && _a !== void 0 ? _a : 0); },
+};
+/** A copy in the given order; the stored list keeps the page order. */
+function sortRaids(raids, order) {
+    const key = SORT_KEYS[order];
+    return [...raids].sort((a, b) => key(a) - key(b));
+}
 const storedRaids = defineState({
     key: "Temp_loveRaids",
     kind: "cache",
@@ -14828,6 +14885,10 @@ function readStoredRaids() {
 }
 function storeRaids(raids) {
     storedRaids.write(raids);
+}
+/** The stored raids in the order the player chose, for the info panel. */
+function readRaidsInOrder() {
+    return sortRaids(readStoredRaids(), raidOrder.read());
 }
 function readTrollRaids() {
     return readStoredRaids().filter((raid) => raid.trollId !== undefined);
@@ -14875,6 +14936,13 @@ function chooseRaid(logging = false) {
         if (logging && first)
             logHHAuto(`LoveRaid first ending raid: troll ${first.trollId} with girl ${first.id_girl}`);
         return first;
+    }
+    if (choice === ORDERED_RAID) {
+        // Picked anew at every fight, so the next raid follows once a girl is won.
+        const ordered = findFirstToWin(sortRaids(raids, raidOrder.read()));
+        if (logging && ordered)
+            logHHAuto(`LoveRaid ordered by ${raidOrder.read()}: troll ${ordered.trollId} with girl ${ordered.id_girl}`);
+        return ordered;
     }
     const raid = raids.find((candidate) => toChoice(candidate) === choice);
     if (!raid) {
@@ -14958,6 +15026,7 @@ function fillLoveRaidSelect() {
     try {
         select.add(createOption("0", getLabel("chooseARaid")));
         select.add(createOption("first", getLabel("firstEndingRaid")));
+        select.add(createOption("ordered", getLabel("orderedRaid")));
         const lastTroll = findLastTroll();
         for (const raid of readTrollRaids()) {
             if (!isTrollAvailable(raid.trollId, lastTroll))
@@ -14969,6 +15038,14 @@ function fillLoveRaidSelect() {
         select.add(createSeparator("Error!"));
         logHHAuto(`Error filling love raids: ${error}`);
     }
+}
+/** The criterion of the "ordered" choice; the values are the ones mechanics/loveRaids.ts reads. */
+function fillRaidOrderSelect() {
+    const select = getSelect("raidOrderSelector");
+    select.add(createOption("endsSoonest", getLabel("raidOrderEndsSoonest")));
+    select.add(createOption("fewestShards", getLabel("raidOrderFewestShards")));
+    select.add(createOption("mostStars", getLabel("raidOrderMostStars")));
+    select.add(createOption("mostAwakenings", getLabel("raidOrderMostAwakenings")));
 }
 function fillRaidStarsSelect() {
     const select = getSelect("raidStarsSelector");
@@ -15124,6 +15201,7 @@ function fillMenu(labyrinthChoices, pentaDrillChoices) {
     initMenuTabs();
     fillTrollSelect(findLastListedTroll());
     fillLoveRaidSelect();
+    fillRaidOrderSelect();
     fillRaidStarsSelect();
     fillSeasonFocusSelect();
     fillLeagueSelect();
@@ -27331,6 +27409,7 @@ function readRaid(pageRaid, raidIndex) {
         girl_shards: Number(girl === null || girl === void 0 ? void 0 : girl.shards),
         girl_to_win: (girl === null || girl === void 0 ? void 0 : girl.shards) < 100,
         girlGrade: stars || (isMythic ? 6 : 0),
+        girlAwakenings: Number(girl === null || girl === void 0 ? void 0 : girl.graded) || 0,
         isMythic,
         event_name: `${(girl === null || girl === void 0 ? void 0 : girl.name) || pageRaid.event_name || pageRaid.id_girl} ${stars}★`,
         raid_module_type: pageRaid.raid_module_type,
@@ -32461,6 +32540,7 @@ const troll = defineFeature({
 
 
 
+
 function refreshInfoPanel() {
     recheckMenuFields();
     updateInfoPanel(renderContent);
@@ -32484,6 +32564,14 @@ function renderParanoiaRow() {
 function renderTimerRow(row) {
     return row.isShown() ? pInfoRow(getLabelText(row.labelId), getTimeLeft(row.timer)) : "";
 }
+/** The stored raids in the order the player chose: a title with the count, then one row per raid. */
+function renderRaidRows() {
+    const raids = readRaidsInOrder();
+    if (raids.length === 0)
+        return "";
+    const rows = raids.map((raid) => pInfoRow(`&nbsp;&nbsp;${raid.event_name}`, `${raid.girl_shards}/100 · ${raid.end_datetime}`)).join("");
+    return pInfoRow(getLabelText("activeRaidsTitle"), String(raids.length)) + rows;
+}
 /** In the order the player sees. */
 function renderFeatureRows() {
     return [
@@ -32502,6 +32590,7 @@ function renderFeatureRows() {
         pantheon.renderStatusRows(getLabelText),
         labyrinth.renderStatusRows(getLabelText),
         renderTimerRow(loveRaids.timerRow),
+        renderRaidRows(),
         renderTimerRow(market.timerRow),
         renderTimerRow(boosters.timerRow),
         renderTimerRow(missions.timerRow),
@@ -34942,7 +35031,12 @@ function slotRowHtml({ slot, current, chosen, change, source, currentScore, chos
         + `<td>${now}</td><td class="num">${formatScore(currentScore)}</td>`
         + `<td>${next}</td><td class="num">${change ? formatScore(chosenScore) : ''}</td></tr>`;
 }
-function planHtml(mode, plan, names, label) {
+function defaultKeys(mode) {
+    return mode === 'possible'
+        ? { title: 'HHTeamGearPossible', intro: 'HHTeamGearIntroPossible' }
+        : { title: 'HHTeamGearBest', intro: 'HHTeamGearIntroBest' };
+}
+function planHtml(introId, plan, names, label) {
     const rows = plan.map(({ position, name, slots }) => `<tr class="tgGirl"><td colspan="5">${position + 1}. ${escapeHtml(name)}</td></tr>`
         + slots.map((slot) => slotRowHtml(slot, names, label)).join('')).join('');
     const changeCount = countChanges(plan);
@@ -34951,7 +35045,7 @@ function planHtml(mode, plan, names, label) {
         : `<label class="myButton" id="HHTeamGearApply" style="font-size:14px;width:100%;text-align:center;">`
             + `${label('HHTeamGearApply')} (${changeCount})</label>`;
     return `
-            <p>${label(mode === 'possible' ? 'HHTeamGearIntroPossible' : 'HHTeamGearIntroBest')}</p>
+            <p>${label(introId)}</p>
             <table>
                 <tr><th>${label('HHGearColSlot')}</th><th>${label('HHTeamGearColNow')}</th><th class="num">${label('HHTeamGearColScore')}</th>`
         + `<th>${label('HHTeamGearColNew')}</th><th class="num">${label('HHTeamGearColScore')}</th></tr>
@@ -34973,10 +35067,11 @@ function teamGearPreview_logPlan(mode, plan, inventory, others) {
 /**
  * Reads the inventory, plans, and shows the plan with an Equip button.
  * `girls` in team order, leader first, with what they wear now; `others` the
- * rest of the harem with what they wear.
+ * rest of the harem with what they wear. `keys` names the texts of the popup;
+ * the default ones are those of the mode.
  */
-function previewTeamGear(mode, girls, others, getText, popup, workPause) {
-    const title = getText(mode === 'possible' ? 'HHTeamGearPossible' : 'HHTeamGearBest');
+function previewTeamGear(mode, girls, others, getText, popup, workPause, keys = defaultKeys(mode)) {
+    const title = getText(keys.title);
     const label = (labelId) => escapeHtml(getText(labelId));
     return runAlone(() => teamGearPreview_awaiter(this, void 0, void 0, function* () {
         if (girls.length === 0) {
@@ -35001,7 +35096,7 @@ function previewTeamGear(mode, girls, others, getText, popup, workPause) {
         const names = new Map(others.map(({ id_girl, name }) => [id_girl, name]));
         for (const { id_girl, position, name } of plan)
             names.set(id_girl, `${position + 1}. ${name}`);
-        teamGearPreview_showPopup(popup, title, planHtml(mode, plan, names, label));
+        teamGearPreview_showPopup(popup, title, planHtml(keys.intro, plan, names, label));
         findById('HHTeamGearApply').on('click', function () {
             void runAlone(() => teamGearPreview_awaiter(this, void 0, void 0, function* () {
                 $(this).addClass('tgDisabled');
@@ -41638,6 +41733,7 @@ function renderSelection(getText, getTooltip) {
                     <div class="tsGearHead">${getText("HHTeamGear")}</div>
                     <label class="myButton" id="hhTsBestGear" title="${getTooltip("HHTeamGearBest")}">${getText("HHTeamGearBest")}</label>
                     <label class="myButton" id="hhTsPossibleGear" title="${getTooltip("HHTeamGearPossible")}">${getText("HHTeamGearPossible")}</label>
+                    <label class="myButton" id="hhTsStarGear" title="${getTooltip("HHStarGear")}">${getText("HHStarGear")}</label>
                     <label class="myButton" id="hhTsLevelUpGear" title="${getTooltip("HHGirlGearLevelUp")}">${getText("HHGirlGearLevelUp")}</label>
                 </div>
             </div>
@@ -42001,6 +42097,7 @@ function bindTools(ports) {
     });
     onClick("hhTsBestGear", gearActions.bestGear);
     onClick("hhTsPossibleGear", gearActions.possibleGear);
+    onClick("hhTsStarGear", gearActions.starGear);
     onClick("hhTsLevelUpGear", gearActions.levelUpGear);
 }
 function isHexagonTeamSaved() {
@@ -42151,6 +42248,35 @@ function readTeamGirlsWithGear() {
         };
     });
 }
+function sortByStars(girls) {
+    return [...girls].sort((a, b) => b.stars - a.stars || b.level - a.level || a.id_girl - b.id_girl);
+}
+/**
+ * Every owned girl with what she wears, best girl first: the planner gives the
+ * strongest items to the first girls of the list, so this is "best items to
+ * the best girls".
+ */
+function readAllGirlsWithGear() {
+    const available = readAvailableGirls();
+    if (!available) {
+        logHHAuto('Error: availableGirls not found on the edit team page, cancel action');
+        return [];
+    }
+    const ordered = sortByStars(available.map((g) => ({
+        id_girl: Number(g.id_girl),
+        stars: Number(g.nb_grades) || 0,
+        level: Number(g.level) || 0,
+        girl: g,
+    })));
+    return ordered.map(({ id_girl, girl: g }) => {
+        var _a;
+        return ({
+            id_girl, name: String((_a = g.name) !== null && _a !== void 0 ? _a : id_girl),
+            class: g.class, element: g.element, figure: g.figure,
+            armor: Array.isArray(g.armor) ? g.armor : [],
+        });
+    });
+}
 /** Every girl outside the hexagons who wears gear, with what she wears. */
 function readOtherGirlsWithGear() {
     const available = readAvailableGirls();
@@ -42195,6 +42321,11 @@ function buildGearActions({ getText, getTooltip, popup, workPause }) {
     return {
         bestGear: () => { previewGear("best"); },
         possibleGear: () => { previewGear("possible"); },
+        starGear: () => {
+            // Every owned girl, most stars first: the planner gives the best items to the first ones.
+            const keys = { title: "HHStarGear", intro: "HHStarGearIntro" };
+            void gear.previewTeamGear("best", readAllGirlsWithGear(), [], getText, popup, workPause, keys);
+        },
         levelUpGear: () => { gear.previewGirlUpgrade(readTeamGirlsWithGear(), getText, getTooltip, popup, workPause); },
         readGearInventory: () => teamSelection_awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c;

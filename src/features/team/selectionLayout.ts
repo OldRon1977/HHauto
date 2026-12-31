@@ -75,6 +75,7 @@ export function renderSelection(getText: GetText, getTooltip: GetText): string {
                     <div class="tsGearHead">${getText("HHTeamGear")}</div>
                     <label class="myButton" id="hhTsBestGear" title="${getTooltip("HHTeamGearBest")}">${getText("HHTeamGearBest")}</label>
                     <label class="myButton" id="hhTsPossibleGear" title="${getTooltip("HHTeamGearPossible")}">${getText("HHTeamGearPossible")}</label>
+                    <label class="myButton" id="hhTsStarGear" title="${getTooltip("HHStarGear")}">${getText("HHStarGear")}</label>
                     <label class="myButton" id="hhTsLevelUpGear" title="${getTooltip("HHGirlGearLevelUp")}">${getText("HHGirlGearLevelUp")}</label>
                 </div>
             </div>

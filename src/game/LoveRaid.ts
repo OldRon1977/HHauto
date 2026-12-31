@@ -24,6 +24,8 @@ export interface LoveRaid {
     isMythic: boolean;
     /** Number of star slots of the girl, 6 only on mythics. */
     girlGrade: number;
+    /** Awakenings completed by the girl, 0 when not owned. The raid page has no level. */
+    girlAwakenings?: number;
 }
 
 export type TrollRaid = LoveRaid & { trollId: number };

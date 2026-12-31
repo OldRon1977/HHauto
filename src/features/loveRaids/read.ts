@@ -20,6 +20,7 @@ function readRaid(pageRaid: KKLoveRaid, raidIndex: number): LoveRaid | undefined
         girl_shards: Number(girl?.shards),
         girl_to_win: girl?.shards < 100,
         girlGrade: stars || (isMythic ? 6 : 0),
+        girlAwakenings: Number(girl?.graded) || 0,
         isMythic,
         event_name: `${girl?.name || pageRaid.event_name || pageRaid.id_girl} ${stars}★`,
         raid_module_type: pageRaid.raid_module_type,

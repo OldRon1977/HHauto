@@ -189,6 +189,7 @@ describe("Love raids", () => {
                 girl_shards: 40,
                 girl_to_win: true,
                 girlGrade: 3,
+                girlAwakenings: 0,
                 isMythic: false,
                 seconds_until_event_start: -500,
                 event_duration_seconds: 1500,

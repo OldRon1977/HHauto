@@ -66,6 +66,11 @@ const CONTROL_IDS_ADDED_IN_8_10 = [
     'autoLabyPath',             // #1581
 ];
 
+/** Controls added after 8.10.0: the raid order selector of 8.33.1. */
+const CONTROL_IDS_ADDED_IN_8_33 = [
+    'raidOrderSelector',
+];
+
 /** Buttons wired by buildMenu.ts via their id. */
 const BUTTON_IDS = [
     'saveConfig', 'loadConfig', 'saveDefaults', 'blockOrder', 'menuOrder',
@@ -110,7 +115,7 @@ describe('MenuTemplate', () => {
 
         it('adds only the controls 8.10.0 introduced', () => {
             const ids = Array.from(fullMenu().querySelectorAll('input, select')).map((el) => el.id);
-            const added = ids.filter((id) => !CONTROL_IDS_BEFORE_8_10.includes(id));
+            const added = ids.filter((id) => !CONTROL_IDS_BEFORE_8_10.includes(id) && !CONTROL_IDS_ADDED_IN_8_33.includes(id));
             expect(added.sort()).toEqual([...CONTROL_IDS_ADDED_IN_8_10].sort());
         });
 
