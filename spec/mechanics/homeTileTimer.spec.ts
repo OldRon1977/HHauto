@@ -67,4 +67,22 @@ describe("homeTileTimer", () => {
         expect(getTimer('PoVRemainingTime')).toBe(-1);
         expect(badge()).toBeNull();
     });
+
+    it("adds one style per badge, also while the tile is missing", () => {
+        const savedAddStyle = window.GM_addStyle;
+        const styles: string[] = [];
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        setTimer('PoVRemainingTime', 300);
+        const show = (badgeId: string) => showTimeLeftOnHomeTile({
+            tile: "no-such-tile", badgeId, otherBadgeId: "otherScriptTime", timer: "PoVRemainingTime",
+        });
+
+        show("styledOnceA");
+        show("styledOnceA");
+        show("styledOnceB");
+        show("styledOnceB");
+
+        window.GM_addStyle = savedAddStyle;
+        expect(styles.map((css) => css.split("{")[0])).toEqual(["#styledOnceA", "#styledOnceB"]);
+    });
 });

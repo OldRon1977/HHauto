@@ -8,6 +8,9 @@ import { findById } from "../game/elementById";
 import { findTileLabel } from "../game/homePage";
 import { getTimeLeft } from "./timeLeft";
 
+/** The badges whose style is on the page. */
+const styledBadges = new Set<string>();
+
 export interface HomeTileTimer {
     /** The rel attribute of the tile. */
     tile: string;
@@ -37,7 +40,10 @@ export function showTimeLeftOnHomeTile({ tile, badgeId, otherBadgeId, timer, rea
     }
     if (findById(badgeId).length === 0) {
         findTileLabel(tile).prepend(`<span id="${badgeId}"></span>`);
-        GM_addStyle(`#${badgeId}{position: absolute;top: 26px;left: 30px;width: 100px;font-size: .6rem ;z-index: 1;}`);
+        if (!styledBadges.has(badgeId)) {
+            styledBadges.add(badgeId);
+            GM_addStyle(`#${badgeId}{position: absolute;top: 26px;left: 30px;width: 100px;font-size: .6rem ;z-index: 1;}`);
+        }
     }
     // Still missing when the home page has no such tile, because the event is
     // not running or the game has removed it.
