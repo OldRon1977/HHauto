@@ -124,6 +124,11 @@ export function addChangeTeamLink(): void {
     $('.league_buttons_block').append(CHANGE_TEAM_LINK);
 }
 
+/** Puts an element to the left of "Change team", in the row below the list. */
+export function addBeforeChangeTeam(html: string): void {
+    $('.change_team_container').first().before(html);
+}
+
 /** The row the script adds above the list for its buttons; empty when there is none. */
 export function findHeaderRow(): JQuery<HTMLElement> {
     return $(".leagues_middle_header_script");

@@ -58,6 +58,8 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   after the last opponent.
 - "Refresh" forgets the stored list and simulates everything anew with the data
   of the loaded page. It takes the place of a simulation still going on.
+  The button stands left of "Change team" below the list; above the list the
+  info box unfolds over it.
 - "Sort by score" orders by the chance to win, then by the expected points.
 - The button for the beaten opponents is left out next to the filter of another
   script.

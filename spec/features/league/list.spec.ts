@@ -245,6 +245,13 @@ describe("the opponent list of the league", () => {
             expect($("#RefreshOppoList")).toHaveLength(1);
         });
 
+        it("puts the refresh left of the change of the team", async () => {
+            showLeague([{ ego: GREEN }]);
+            await loadPage().show();
+
+            expect($(".change_team_container").prev().find("#RefreshOppoList")).toHaveLength(1);
+        });
+
         describe("a refresh", () => {
             const summarize = () => readList().opponentsList
                 .map((o: { opponent_id: number, simuPoints: number }) => [o.opponent_id, o.simuPoints]);

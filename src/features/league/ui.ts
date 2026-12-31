@@ -13,7 +13,7 @@ import { findById } from "../../game/elementById";
 import { getHHVars } from "../../game/gameVars";
 import { getHero, HeroHelper } from "../../game/HeroHelper";
 import {
-    addChangeTeamLink, addHeaderRow, findBeatenRows, findFightButtonOf, findFightButtons, findHeadColumns,
+    addBeforeChangeTeam, addChangeTeamLink, addHeaderRow, findBeatenRows, findFightButtonOf, findFightButtons, findHeadColumns,
     findHeaderRow, findOpponentLinks, findOpponentList, findVisibleRows, hasChangeTeamLink, hasScoreIconOfScript,
     isRatedByAnotherScript, readRowNumber, scrollListToTop,
 } from "../../game/leaguePage";
@@ -177,7 +177,8 @@ function addTeamButton(): void {
 
 function addRefreshButton(getText: GetText, getTooltip: GetText): void {
     if (findById("HHListUpdate").length <= 0) {
-        findHeaderRow().append('<div style="position: absolute;left: 720px;top: 0px;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
+        // Not above the list: there the info box unfolds over it.
+        addBeforeChangeTeam('<div style="position: relative;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
     }
     if (findById("RefreshOppoList").length > 0) return;
 

@@ -17061,6 +17061,10 @@ function hasChangeTeamLink() {
 function addChangeTeamLink() {
     $('.league_buttons_block').append(CHANGE_TEAM_LINK);
 }
+/** Puts an element to the left of "Change team", in the row below the list. */
+function addBeforeChangeTeam(html) {
+    $('.change_team_container').first().before(html);
+}
 /** The row the script adds above the list for its buttons; empty when there is none. */
 function findHeaderRow() {
     return $(".leagues_middle_header_script");
@@ -18585,7 +18589,8 @@ function addTeamButton() {
 }
 function addRefreshButton(getText, getTooltip) {
     if (findById("HHListUpdate").length <= 0) {
-        findHeaderRow().append('<div style="position: absolute;left: 720px;top: 0px;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
+        // Not above the list: there the info box unfolds over it.
+        addBeforeChangeTeam('<div style="position: relative;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
     }
     if (findById("RefreshOppoList").length > 0)
         return;
