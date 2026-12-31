@@ -15,6 +15,7 @@ import type { KKDailyGoal } from "./types/KKDailyGoal";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
 import type { KKHero } from "./types/KKHero";
 import type { KKLoveRaid } from "./types/KKLoveRaid";
+import type { KKPentaDrillGirl } from "./types/KKPentaDrillGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
 import type { KKTeamGirl } from "./types/KKTeamGirl";
 
@@ -104,6 +105,8 @@ declare global {
             cycle_data?: { seconds_until_event_end?: number; [key: string]: unknown };
             [key: string]: unknown;
         };
+        // Penta drill pre-battle page: the teams of the player.
+        hero_fighter?: { team?: { girls?: KKPentaDrillGirl[] }[] };
         opponents_list: KKPentaDrillOpponents[] | undefined;
         mega_event_active: boolean;
         mega_event_time_remaining: number;

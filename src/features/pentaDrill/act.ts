@@ -13,15 +13,18 @@ import {
     findClaimAllButtons, findFightButton, findOpponentLink, findTierClaimButton, findTiersToClaim,
     PENTA_DRILL_HALVES, readSecondsToEnd,
 } from "../../game/pentaDrillPage";
+import { readPentaDrillGirls } from "../../game/pageData";
 import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
 import { collectAllDelay, isFinalWindowOpen } from "../../mechanics/collectAllWindow";
 import { isFightDue } from "../../mechanics/energyFight";
 import { waitForEnergy } from "../../mechanics/energyTimer";
+import { goOnAwakening, readRefusal } from "../../mechanics/girlAwakening";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
-import { getActionDelayMs, isPassOwned, readFightConditions } from "./read";
+import { sortByXp } from "./decide";
+import { getActionDelayMs, isPassOwned, isStoppedWithoutXp, readFightConditions } from "./read";
 import {
-    drillRunThreshold, isRunOngoing, pentaDrillCollectables, pentaDrillCollectAllEnabled, pentaDrillCollectEnabled,
-    pentaDrillEnabled,
+    awakenGirlsEnabled, drillRunThreshold, isRunOngoing, pentaDrillCollectables, pentaDrillCollectAllEnabled, pentaDrillCollectEnabled,
+    pentaDrillEnabled, teamXp, xpTrainingEnabled,
 } from "./state";
 import { chooseAndMarkOpponent } from "./ui";
 
@@ -71,6 +74,35 @@ function startFight(): void {
     logHHAuto("setting autoloop to false");
 }
 
+/**
+ * Whether to fight with these girls. False while the script is on its way to
+ * awaken some of them, and when the player wants no fight without experience.
+ */
+function isTeamReady(): boolean {
+    const girls = readPentaDrillGirls();
+    if (girls.length === 0) {
+        logHHAuto("PentaDrill : no girls found on the page, fighting without a look at their experience.");
+        teamXp.clear();
+        return true;
+    }
+    const sorted = sortByXp(girls);
+    teamXp.write(sorted);
+    logHHAuto(`PentaDrill : ${sorted.gaining}/${girls.length} girls gain experience, `
+        + `${sorted.atCap.length} at their level cap, ${sorted.finished.length} at the last level.`);
+
+    const toAwaken = awakenGirlsEnabled.read() ? sorted.atCap.filter((girl) => !readRefusal(girl)) : [];
+    if (toAwaken.length > 0) {
+        goOnAwakening(toAwaken, ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+        return false;
+    }
+    if (isStoppedWithoutXp()) {
+        logHHAuto("PentaDrill : no fight while a girl gains no experience.");
+        waitHalfAnHour();
+        return false;
+    }
+    return true;
+}
+
 /** One step towards the fight per page. */
 function fight(): void {
     logHHAuto("Performing auto PentaDrill.");
@@ -80,7 +112,7 @@ function fight(): void {
         goToChosenOpponent();
     } else if (page === ConfigHelper.getHHScriptVars("pagesIDPentaDrillPreBattle")) {
         logHHAuto("On PentaDrill pre battle page.");
-        startFight();
+        if (!xpTrainingEnabled.read() || isTeamReady()) startFight();
     } else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));
         logHHAuto("Switching to PentaDrill Arena screen.");

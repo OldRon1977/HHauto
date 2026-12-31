@@ -85,6 +85,11 @@ export function readAwakeningText(): string {
     return $('#awakening_popup').text().replace(/\s+/g, ' ').trim();
 }
 
+/** The sentence after the price ("80/2144"): which other girls the game still wants. */
+export function readAwakeningRefusal(): string {
+    return readAwakeningText().replace(/^.*\d\s*\/\s*\d[\d.,]*\s*/, '').slice(0, 160);
+}
+
 export function closeAwakeningPopup(): void {
     $('#awakening_popup').closest('.popup_wrapper').find('close, .close_cross').first().trigger('click');
 }

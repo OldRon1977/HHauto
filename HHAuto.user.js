@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.31.1
+// @version      8.32.0
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -4134,6 +4134,11 @@ function readPentaDrillData() {
 }
 function readPentaDrillOpponents() {
     return unsafeWindow.opponents_list;
+}
+/** The player's teams on the pre-battle page, one after the other. */
+function readPentaDrillGirls() {
+    var _a, _b, _c;
+    return (_c = (_b = (_a = unsafeWindow.hero_fighter) === null || _a === void 0 ? void 0 : _a.team) === null || _b === void 0 ? void 0 : _b.flatMap(({ girls }) => girls !== null && girls !== void 0 ? girls : [])) !== null && _c !== void 0 ? _c : [];
 }
 // League
 function readLeagueTier() {
@@ -9086,6 +9091,14 @@ HHAuto_ToolTips.en['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.en['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Threshold", tooltip: "Minimum drill to keep" };
 HHAuto_ToolTips.en['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Run Threshold", tooltip: "Minimum drill fights before script start spending<br> 0 to spend as soon as energy above threshold" };
 HHAuto_ToolTips.en['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Boosted only", tooltip: "If enabled : Need booster to fight in Penta Drill" };
+HHAuto_ToolTips.en['autoPentaDrillXp'] = { version: "8.32.0", elementText: "XP training", tooltip: "Before each Penta Drill fight the script checks which girls of your teams gain experience, and shows it in the info panel.<br>The two options below only work while this is on; each works without the other." };
+HHAuto_ToolTips.en['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Awaken girls", tooltip: "Needs \"XP training\". Awakens the girls of your teams who are at their level cap before the fight, so that they gain experience again. Costs gems of their element. A girl who cannot be awakened is tried again after 6 hours." };
+HHAuto_ToolTips.en['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Stop if a girl gains no XP", tooltip: "Needs \"XP training\". No Penta Drill fight while a girl who gains no experience is in your teams: one at her level cap (after \"Awaken girls\", if that is on) or one at level 750. Drills can overflow meanwhile." };
+HHAuto_ToolTips.en['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Penta girls" };
+HHAuto_ToolTips.en['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "gain XP" };
+HHAuto_ToolTips.en['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "blocked" };
+HHAuto_ToolTips.en['pentaDrillXpFinished'] = { version: "8.32.0", elementText: "finished" };
+HHAuto_ToolTips.en['pentaDrillXpCap'] = { version: "8.32.0", elementText: "level cap" };
 HHAuto_ToolTips.en['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD Delay", tooltip: "Delay in seconds before going back to the arena after a Penta Drill fight (actual wait is a random value between X and X+3 seconds).<br>Increase this if you see blank screens on a slow connection.<br>Allowed: 3-20, default 6." };
 HHAuto_ToolTips.en['autoQuest'] = { version: "8.10.42", elementText: "Main quests", tooltip: "if enabled : Automatically do main quest" };
 HHAuto_ToolTips.en['autoSideQuest'] = { version: "8.10.42", elementText: "Side quests", tooltip: "if enabled : Automatically do next available side quest (Enabled main quest has higher priority than side quests)" };
@@ -9655,6 +9668,14 @@ HHAuto_ToolTips.fr['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.fr['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Réserve", tooltip: "Points de combat de Penta Péné minimum à conserve" };
 HHAuto_ToolTips.fr['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Seuil de réserve", tooltip: "Nombre minimum de combats de foreuse avant que le script commence à dépenser.<br> 0 pour dépenser dès que l'énergie dépasse le seuil." };
 HHAuto_ToolTips.fr['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Booster obligatoire", tooltip: "Si activé : un booster est nécessaire pour combattre au Penta Drill." };
+HHAuto_ToolTips.fr['autoPentaDrillXp'] = { version: "8.32.0", elementText: "Entraînement XP", tooltip: "Avant chaque combat du Penta Drill, le script vérifie quelles filles de vos équipes gagnent de l'expérience et l'affiche dans le panneau d'information.<br>Les deux options ci-dessous ne fonctionnent que si celle-ci est activée ; chacune fonctionne sans l'autre." };
+HHAuto_ToolTips.fr['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Éveiller les filles", tooltip: "Nécessite « Entraînement XP ». Éveille avant le combat les filles de vos équipes qui sont à leur limite de niveau, pour qu'elles gagnent de nouveau de l'expérience. Coûte des gemmes de leur élément. Une fille qui ne peut pas être éveillée est réessayée après 6 heures." };
+HHAuto_ToolTips.fr['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Arrêter si une fille ne gagne pas d'XP", tooltip: "Nécessite « Entraînement XP ». Aucun combat du Penta Drill tant qu'une fille qui ne gagne pas d'expérience est dans vos équipes : à sa limite de niveau (après « Éveiller les filles », si activé) ou au niveau 750. Des drills peuvent être perdus entre-temps." };
+HHAuto_ToolTips.fr['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Filles Penta" };
+HHAuto_ToolTips.fr['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "gagnent de l'XP" };
+HHAuto_ToolTips.fr['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "bloquées" };
+HHAuto_ToolTips.fr['pentaDrillXpFinished'] = { version: "8.32.0", elementText: "terminées" };
+HHAuto_ToolTips.fr['pentaDrillXpCap'] = { version: "8.32.0", elementText: "limite de niveau" };
 HHAuto_ToolTips.fr['autoQuest'] = { version: "8.10.42", elementText: "Quêtes principales", tooltip: "Si activé : effectue automatiquement la quête principale." };
 HHAuto_ToolTips.fr['autoQuestThreshold'] = { version: "5.6.24", elementText: "Réserve", tooltip: "Energie de quête minimum à conserver" };
 HHAuto_ToolTips.fr['autoContest'] = { version: "8.10.42", elementText: "Collecter", tooltip: "Si activé : récolter les récompenses de la compét' terminée" };
@@ -10350,6 +10371,14 @@ HHAuto_ToolTips.de['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.de['autoPentaDrillThreshold'] = { version: "8.10.0", elementText: "Schwellwert", tooltip: "Mindestanzahl Drills, die behalten werden." };
 HHAuto_ToolTips.de['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Lauf-Schwelle", tooltip: "Mindestanzahl Drill-Kämpfe, bevor das Skript zu verbrauchen beginnt.<br>0, um sofort zu verbrauchen, sobald die Energie über der Schwelle liegt." };
 HHAuto_ToolTips.de['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Nur mit Booster", tooltip: "Wenn aktiv: Es wird nur mit Booster im Penta Drill gekämpft." };
+HHAuto_ToolTips.de['autoPentaDrillXp'] = { version: "8.32.0", elementText: "XP-Training", tooltip: "Vor jedem Kampf im Penta Drill prüft das Skript, welche Mädchen deiner Teams Erfahrung bekommen, und zeigt es im Infofeld an.<br>Die beiden Optionen darunter wirken nur, solange dies aktiv ist; jede wirkt auch ohne die andere." };
+HHAuto_ToolTips.de['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Mädchen erwecken", tooltip: "Braucht „XP-Training“. Erweckt vor dem Kampf die Mädchen deiner Teams, die an ihrer Levelgrenze stehen, damit sie wieder Erfahrung bekommen. Kostet Edelsteine ihres Elements. Ein Mädchen, das nicht erweckt werden kann, wird nach 6 Stunden erneut versucht." };
+HHAuto_ToolTips.de['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Stopp, wenn ein Mädchen keine XP bekommt", tooltip: "Braucht „XP-Training“. Kein Kampf im Penta Drill, solange ein Mädchen ohne Erfahrungsgewinn in deinen Teams ist: an der Levelgrenze (nach „Mädchen erwecken“, falls aktiv) oder auf Level 750. Drills können dabei überlaufen." };
+HHAuto_ToolTips.de['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Penta-Mädchen" };
+HHAuto_ToolTips.de['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "bekommen XP" };
+HHAuto_ToolTips.de['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "blockiert" };
+HHAuto_ToolTips.de['pentaDrillXpFinished'] = { version: "8.32.0", elementText: "fertig" };
+HHAuto_ToolTips.de['pentaDrillXpCap'] = { version: "8.32.0", elementText: "Levelgrenze" };
 HHAuto_ToolTips.de['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD-Verzögerung", tooltip: "Verzögerung in Sekunden vor der Rückkehr zur Arena nach einem Penta-Drill-Kampf (tatsächlich gewartet wird ein Zufallswert zwischen X und X+3 Sekunden).<br>Erhöhe den Wert, wenn bei langsamer Verbindung leere Seiten erscheinen.<br>Erlaubt: 3 bis 20, Standard 6." };
 HHAuto_ToolTips.de['autoSideQuest'] = { version: "8.10.42", elementText: "Nebenquests", tooltip: "Wenn aktiv: Erledigt automatisch die nächste verfügbare Nebenquest (eine aktivierte Hauptquest hat Vorrang)." };
 HHAuto_ToolTips.de['compactEndedContests'] = { version: "5.24.0", elementText: "Kompakt", tooltip: "Stellt die Anzeige beendeter Contests kompakter dar." };
@@ -11214,6 +11243,14 @@ HHAuto_ToolTips.es['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.es['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Umbral", tooltip: "Número mínimo de taladros a conservar." };
 HHAuto_ToolTips.es['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Umbral de reserva", tooltip: "Número mínimo de combates de taladro antes de que el script empiece a gastar.<br> 0 para gastar en cuanto la energía supere el umbral." };
 HHAuto_ToolTips.es['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Sólo con potenciador", tooltip: "Si habilitado: hace falta un potenciador para combatir en el Penta Drill." };
+HHAuto_ToolTips.es['autoPentaDrillXp'] = { version: "8.32.0", elementText: "Entrenamiento de XP", tooltip: "Antes de cada combate del Penta Drill, el script comprueba qué chicas de tus equipos ganan experiencia y lo muestra en el panel de información.<br>Las dos opciones siguientes solo funcionan mientras esta está activada; cada una funciona sin la otra." };
+HHAuto_ToolTips.es['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Despertar chicas", tooltip: "Requiere «Entrenamiento de XP». Antes del combate despierta a las chicas de tus equipos que están en su límite de nivel, para que vuelvan a ganar experiencia. Cuesta gemas de su elemento. Si no se puede despertar a una chica, se vuelve a intentar a las 6 horas." };
+HHAuto_ToolTips.es['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Parar si una chica no gana XP", tooltip: "Requiere «Entrenamiento de XP». Ningún combate del Penta Drill mientras haya en tus equipos una chica que no gana experiencia: en su límite de nivel (después de «Despertar chicas», si está activada) o en el nivel 750. Mientras tanto se pueden desperdiciar drills." };
+HHAuto_ToolTips.es['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Chicas Penta" };
+HHAuto_ToolTips.es['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "ganan XP" };
+HHAuto_ToolTips.es['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "bloqueadas" };
+HHAuto_ToolTips.es['pentaDrillXpFinished'] = { version: "8.32.0", elementText: "terminadas" };
+HHAuto_ToolTips.es['pentaDrillXpCap'] = { version: "8.32.0", elementText: "límite de nivel" };
 HHAuto_ToolTips.es['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "Retardo PD", tooltip: "Retardo en segundos antes de volver a la arena tras un combate del Penta Drill (la espera real es un valor aleatorio entre X y X+3 segundos).<br>Súbelo si ves pantallas en blanco con una conexión lenta.<br>Permitido: de 3 a 20, por defecto 6." };
 HHAuto_ToolTips.es['autoSideQuest'] = { version: "8.10.42", elementText: "Misiones secundarias", tooltip: "Si habilitado: hace automáticamente la siguiente misión secundaria disponible (la misión principal activada tiene más prioridad que las secundarias)." };
 HHAuto_ToolTips.es['compactEndedContests'] = { version: "5.24.0", elementText: "Compacto", tooltip: "Compacta la presentación de los concursos terminados." };
@@ -13992,7 +14029,10 @@ const MENU_AREAS = [
                 + hhMenuSwitch('autoPentaDrillCollectAll')
                 + hhMenuSwitch('autoPentaDrillBoostedOnly')
                 + hhMenuInputWithImg('autoPentaDrillThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
-                + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric'), 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [], ['autoPentaDrillBoostedOnly']))
+                + hhMenuInputWithImg('autoPentaDrillRunThreshold', 'text-align:center; width:34px', 'images/penta_drill/penta_drill.png', 'numeric')
+                + hhMenuSwitch('autoPentaDrillXp')
+                + hhMenuSwitch('autoPentaDrillXpAwaken')
+                + hhMenuSwitch('autoPentaDrillXpStop'), 'isEnabledPentaDrill', true, block(['autoPentaDrill', 'autoPentaDrillCollect', 'autoPentaDrillCollectAll'], [], ['autoPentaDrillBoostedOnly', 'autoPentaDrillXp', 'autoPentaDrillXpAwaken', 'autoPentaDrillXpStop']))
             + group('seasonalEventTitle', hhMenuSwitch('autoSeasonalEventCollect')
                 + hhMenuSwitch('autoSeasonalEventCollectAll')
                 + hhMenuSwitch('autoSeasonalBuyFreeCard'), 'isEnabledSeasonalEvent', false, block(['autoSeasonalEventCollect', 'autoSeasonalEventCollectAll', 'autoSeasonalBuyFreeCard']))
@@ -22020,6 +22060,100 @@ function storeSpentUses(action, trollDrops) {
     return isPerfumeSpent;
 }
 
+;// ./src/mechanics/girlAwakening.ts
+var __rest = (undefined && undefined.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+// girlAwakening.ts -- the run that awakens the girls of a team on their pages, and
+// what came of the attempts.
+//
+// The feature that wants the awakenings starts the run (startAwakeningRun), the
+// page of each girl goes on with it (features/girlPage/awakeningRun.ts) and leads
+// back to the page the feature has named. The loop is off on the pages of the run
+// (app/pageStart.ts) and nowhere else, so a run that is cut off holds up nothing.
+//
+// Declares the values. app/stateSetup.ts loads this file, so that they are
+// registered whoever else imports them.
+//
+// Used by: app/pageStart.ts, features/girlPage, features/pentaDrill
+
+
+
+
+
+
+/** No girl goes higher, whatever the level of the player. */
+const LAST_LEVEL = 750;
+/** The game loads one page per girl; without a sign of life for this long the run was cut off. */
+const RUN_EXPIRES_MS = 2 * 60000;
+/** A girl who was not awakened is tried again after this time. */
+const girlAwakening_RETRY_MS = 6 * 3600000;
+const awakeningRun = defineState({
+    key: "Temp_awakeningRun",
+    kind: "session",
+    type: jsonType((value) => isRecord(value) && Array.isArray(value.girls)),
+});
+// For this tab only: another account in the same browser has other gems.
+const refusals = defineState({
+    key: "Temp_awakeningRefusals",
+    kind: "session",
+    type: jsonType((value) => isRecord(value)),
+});
+/** Why the girl was not awakened; undefined when she may be tried (again). */
+function readRefusal(girl) {
+    var _a;
+    const refusal = (_a = refusals.read()) === null || _a === void 0 ? void 0 : _a[girl.id];
+    return refusal && refusal.cap === girl.cap && nowMs() - refusal.atMs < girlAwakening_RETRY_MS ? refusal : undefined;
+}
+function noteRefusal(girl, text) {
+    refusals.write(Object.assign(Object.assign({}, refusals.read()), { [girl.id]: { atMs: nowMs(), cap: girl.cap, text } }));
+}
+function forgetRefusal(girl) {
+    var _a;
+    const _b = (_a = refusals.read()) !== null && _a !== void 0 ? _a : {}, _c = girl.id, _forgotten = _b[_c], others = __rest(_b, [typeof _c === "symbol" ? _c : _c + ""]);
+    refusals.write(others);
+}
+/** Goes to the page of the first girl; without girls to the page the run ends on. */
+function goOnAwakening(girls, returnPage, delayMs) {
+    if (girls.length === 0) {
+        logHHAuto("Awakening: no more girls, going back.");
+        awakeningRun.clear();
+        gotoPage(returnPage, {}, delayMs);
+        return;
+    }
+    // Counts as refused until her page says otherwise. So a page that does not
+    // load costs one attempt and not an endless row of them.
+    if (!girls[0].isTried)
+        noteRefusal(girls[0], "");
+    awakeningRun.write({ girls, returnPage, lastStepAtMs: nowMs() });
+    logHHAuto(`Awakening: going to ${girls[0].name} (${girls[0].id}), ${girls.length} left.`);
+    gotoPage(`/girl/${girls[0].id}`, { resource: "experience" }, delayMs);
+}
+function clearAwakeningRun() {
+    awakeningRun.clear();
+}
+/** The run while the page of its next girl is open, undefined on any other page. */
+function readRunOnGirlPage() {
+    var _a;
+    const run = awakeningRun.read();
+    if (!run || run.girls.length === 0 || nowMs() - run.lastStepAtMs > RUN_EXPIRES_MS)
+        return undefined;
+    return Number((_a = readGirlOnPage()) === null || _a === void 0 ? void 0 : _a.id_girl) === run.girls[0].id ? run : undefined;
+}
+/** Before the click that awakens her: the game loads her page anew after it. */
+function markTried(run) {
+    const [girl, ...others] = run.girls;
+    awakeningRun.write(Object.assign(Object.assign({}, run), { girls: [Object.assign(Object.assign({}, girl), { isTried: true }), ...others], lastStepAtMs: nowMs() }));
+}
+
 ;// ./src/core/scheduler/lastAction.ts
 // lastAction.ts -- Temp_lastActionPerformed: the block that acted last, "none"
 // after an idle tick. A block may only go on while no other one is in between.
@@ -22466,6 +22600,7 @@ function migrateOldSettings() {
 
 
 
+
 const FIRST_TICK_MS = 1000;
 // After a long pause (hibernation, a tab in the background) the first request
 // can meet a server that limits the rate, so the page gets more time (#1598).
@@ -22510,8 +22645,9 @@ function beginPage() {
     // Before the features act below: their requests are answered to it as well.
     listenToGameAnswers();
     // A run of the harem tools goes over several pages and must not be
-    // interrupted: the loop stays off until the run ends.
-    if (!toolMode.read())
+    // interrupted: the loop stays off until the run ends. So does the run that
+    // awakens girls, on the pages of these girls.
+    if (!toolMode.read() && !readRunOnGirlPage())
         autoLoopEnabled.write(true);
     if (isNaN(readStoredIntervalMs()))
         setDefaults(true);
@@ -28558,6 +28694,31 @@ function pentaDrillPage_findOverviewSlot() {
     return $('#rewards_tab_container .pd-controls');
 }
 
+;// ./src/features/pentaDrill/decide.ts
+// decide.ts -- which opponent to fight, and which girls gain experience from it.
+
+function sortByXp(girls) {
+    const sorted = { gaining: 0, atCap: [], finished: [] };
+    for (const member of girls) {
+        const { name, element } = member.girl;
+        const cap = Number(member.level_cap);
+        if (Number(member.level) >= (/* inlined export .LAST_LEVEL */750))
+            sorted.finished.push(name);
+        else if (Number(member.level) < cap)
+            sorted.gaining++;
+        else
+            sorted.atCap.push({ id: Number(member.id_girl), name, element, cap, cost: Number(member.awakening_costs) });
+    }
+    return sorted;
+}
+function countWithoutXp({ atCap, finished }) {
+    return atCap.length + finished.length;
+}
+/** The weakest one, the first of equals; undefined without any. */
+function chooseWeakestOpponent(opponents) {
+    return [...opponents].sort((a, b) => a.player.total_power - b.player.total_power)[0];
+}
+
 ;// ./src/features/pentaDrill/state.ts
 // state.ts -- the stored values of the penta drill.
 
@@ -28622,6 +28783,35 @@ const pentaDrill_state_boostedOnlyEnabled = defineState({
     default: false,
     menu: {},
 });
+/** Whether the script looks before each fight which girls gain experience. */
+const xpTrainingEnabled = defineState({
+    key: "Setting_autoPentaDrillXp",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+});
+/** Needs xpTrainingEnabled, as does the next one. */
+const awakenGirlsEnabled = defineState({
+    key: "Setting_autoPentaDrillXpAwaken",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+});
+const stopWithoutXpEnabled = defineState({
+    key: "Setting_autoPentaDrillXpStop",
+    kind: "setting",
+    type: booleanType,
+    default: false,
+    menu: { onNewValue: () => clearTimer("nextPentaDrillTime") },
+});
+/** The girls of the teams as the pre-battle page last showed them. */
+const teamXp = defineState({
+    key: "Temp_pentaDrillTeamXp",
+    kind: "session",
+    type: jsonType((value) => isRecord(value) && Array.isArray(value.atCap)),
+});
 /** True from the first fight at the run threshold until the drills are down to the threshold. */
 const pentaDrill_state_isRunOngoing = defineState({
     key: "Temp_PentaDrillHumanLikeRun",
@@ -28639,8 +28829,14 @@ const pentaDrill_state_isRunOngoing = defineState({
 
 
 
+
 function pentaDrill_read_isBoosterMissing() {
     return pentaDrill_state_boostedOnlyEnabled.read() && !isAnyNormalBoosterActive();
+}
+/** Whether the player wants no fight with the girls the pre-battle page last showed. */
+function isStoppedWithoutXp() {
+    const girls = teamXp.read();
+    return xpTrainingEnabled.read() && stopWithoutXpEnabled.read() && girls !== undefined && countWithoutXp(girls) > 0;
 }
 function pentaDrill_read_readFightConditions() {
     return {
@@ -28649,7 +28845,8 @@ function pentaDrill_read_readFightConditions() {
         runThreshold: drillRunThreshold.read(),
         isRunOngoing: pentaDrill_state_isRunOngoing.read() === true,
         isTimerExpired: checkTimer("nextPentaDrillTime"),
-        plannedSpending: readPlannedSpending("drill"),
+        // Stopped, the drills are kept even when they overflow.
+        plannedSpending: isStoppedWithoutXp() ? 0 : readPlannedSpending("drill"),
         isBoosterMissing: pentaDrill_read_isBoosterMissing(),
     };
 }
@@ -28669,16 +28866,11 @@ function getActionDelayMs() {
     return randomInterval(delayS * 1000, (delayS + 3) * 1000);
 }
 
-;// ./src/features/pentaDrill/decide.ts
-// decide.ts -- which opponent to fight.
-/** The weakest one, the first of equals; undefined without any. */
-function chooseWeakestOpponent(opponents) {
-    return [...opponents].sort((a, b) => a.player.total_power - b.player.total_power)[0];
-}
-
 ;// ./src/features/pentaDrill/ui.ts
 // ui.ts -- what the script shows for the penta drill: the mark on the chosen
 // opponent, the reward recap, the status row.
+
+
 
 
 
@@ -28740,7 +28932,7 @@ function pentaDrill_ui_showRewardsBox(getText) {
 function pentaDrill_ui_renderStatusRow(getText) {
     if (!ConfigHelper.getHHScriptVars("isEnabledPentaDrill", false) || !pentaDrillEnabled.read())
         return "";
-    return renderEnergyRow({
+    const energyRow = renderEnergyRow({
         titleId: "autoPentaDrillTitle",
         energy: "drill",
         timer: "nextPentaDrillTime",
@@ -28748,10 +28940,34 @@ function pentaDrill_ui_renderStatusRow(getText) {
         runThreshold: drillRunThreshold.read(),
         isBoosterMissing: pentaDrill_read_isBoosterMissing(),
     }, getText);
+    return energyRow + renderXpRow(getText);
+}
+/** Who gains experience, as of the last visit of the pre-battle page. */
+function renderXpRow(getText) {
+    const girls = teamXp.read();
+    if (!xpTrainingEnabled.read() || !girls)
+        return "";
+    const { gaining, atCap, finished } = girls;
+    let value = `${gaining}/${gaining + countWithoutXp(girls)} ${getText("pentaDrillXpGaining")}`;
+    if (atCap.length > 0)
+        value += `, ${atCap.length} ${getText("pentaDrillXpBlocked")}`;
+    if (finished.length > 0)
+        value += `, ${finished.length} ${getText("pentaDrillXpFinished")}`;
+    const reasons = [
+        ...atCap.map((girl) => { var _a; return `${girl.name}: ${((_a = readRefusal(girl)) === null || _a === void 0 ? void 0 : _a.text) || `${getText("pentaDrillXpCap")} ${girl.cap}`}`; }),
+        ...finished.map((name) => `${name}: ${getText("pentaDrillXpFinished")} (${(/* inlined export .LAST_LEVEL */750)})`),
+    ];
+    return pInfoRow(getText("pentaDrillXpRow"), value, {
+        style: atCap.length > 0 ? "color:orange!important;" : "",
+        title: reasons.join("\n"),
+    });
 }
 
 ;// ./src/features/pentaDrill/act.ts
 // act.ts -- walks to the fight, claims the tiers and leads back to the arena.
+
+
+
 
 
 
@@ -28812,6 +29028,33 @@ function pentaDrill_act_startFight() {
     autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
 }
+/**
+ * Whether to fight with these girls. False while the script is on its way to
+ * awaken some of them, and when the player wants no fight without experience.
+ */
+function isTeamReady() {
+    const girls = readPentaDrillGirls();
+    if (girls.length === 0) {
+        logHHAuto("PentaDrill : no girls found on the page, fighting without a look at their experience.");
+        teamXp.clear();
+        return true;
+    }
+    const sorted = sortByXp(girls);
+    teamXp.write(sorted);
+    logHHAuto(`PentaDrill : ${sorted.gaining}/${girls.length} girls gain experience, `
+        + `${sorted.atCap.length} at their level cap, ${sorted.finished.length} at the last level.`);
+    const toAwaken = awakenGirlsEnabled.read() ? sorted.atCap.filter((girl) => !readRefusal(girl)) : [];
+    if (toAwaken.length > 0) {
+        goOnAwakening(toAwaken, ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+        return false;
+    }
+    if (isStoppedWithoutXp()) {
+        logHHAuto("PentaDrill : no fight while a girl gains no experience.");
+        act_waitHalfAnHour();
+        return false;
+    }
+    return true;
+}
 /** One step towards the fight per page. */
 function pentaDrill_act_fight() {
     logHHAuto("Performing auto PentaDrill.");
@@ -28822,7 +29065,8 @@ function pentaDrill_act_fight() {
     }
     else if (page === ConfigHelper.getHHScriptVars("pagesIDPentaDrillPreBattle")) {
         logHHAuto("On PentaDrill pre battle page.");
-        pentaDrill_act_startFight();
+        if (!xpTrainingEnabled.read() || isTeamReady())
+            pentaDrill_act_startFight();
     }
     else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));
@@ -35053,6 +35297,10 @@ function findConfirmAwakening() {
 function readAwakeningText() {
     return $('#awakening_popup').text().replace(/\s+/g, ' ').trim();
 }
+/** The sentence after the price ("80/2144"): which other girls the game still wants. */
+function readAwakeningRefusal() {
+    return readAwakeningText().replace(/^.*\d\s*\/\s*\d[\d.,]*\s*/, '').slice(0, 160);
+}
 function closeAwakeningPopup() {
     $('#awakening_popup').closest('.popup_wrapper').find('close, .close_cross').first().trigger('click');
 }
@@ -35088,6 +35336,261 @@ function addToRaisableSkills(html) {
 /** The script's own buttons in the rows of the skills. */
 function findOwnSkillButtons() {
     return $('.hhsingleskill');
+}
+
+;// ./src/features/girlPage/awakening.ts
+// awakening.ts -- awakens a girl at her level cap. The game loads the page anew after it.
+var awakening_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+
+
+
+
+
+
+
+function countGems(girl) {
+    var _a, _b, _c;
+    return (_c = (_b = (_a = readGemsAmount()) === null || _a === void 0 ? void 0 : _a[girl.element]) === null || _b === void 0 ? void 0 : _b.amount) !== null && _c !== void 0 ? _c : 0;
+}
+function hasGemsToAwaken(girl) {
+    return countGems(girl) >= girl.awakening_costs;
+}
+/** For the log. */
+function describeGems(girl) {
+    return `Number of gem needed in next awakening : ${girl.awakening_costs} / Gem in stock : ${countGems(girl)}`;
+}
+/** Opens the popup when the button is there and the gems suffice. */
+function openAwakening(girl) {
+    const button = findAwakenButton();
+    if (button.length > 0 && hasGemsToAwaken(girl)) {
+        logHHAuto('Awake for girl ' + girl.id_girl);
+        button.trigger('click');
+        return true;
+    }
+    logHHAuto(`Awake button for girl ${girl.id_girl}`
+        + (button.length === 0 ? ' not found or not enabled' : ' shown, not enough gems')
+        + ` (${countGems(girl)}/${girl.awakening_costs})`);
+    return false;
+}
+/** For the run of a single girl, which ends when the game refuses. */
+function awakenOrEndRun(girl) {
+    if (!openAwakening(girl))
+        return;
+    afterRandomPause(() => {
+        const button = findConfirmAwakening().filter(':not([disabled])');
+        if (button.length > 0) {
+            button.trigger('click');
+            return;
+        }
+        logHHAuto('Confirmation awake button is not enabled');
+        endHaremToolRun();
+    }, 500, 1000);
+}
+/** For a run that goes on without the awakening. True once it is confirmed. */
+function awakenAndWait(girl) {
+    return awakening_awaiter(this, void 0, void 0, function* () {
+        return (yield tryAwakening(girl)).isConfirmed;
+    });
+}
+/** `refusal` is what the game says when it does not allow it, "" when it says nothing. */
+function tryAwakening(girl, onConfirm) {
+    return awakening_awaiter(this, void 0, void 0, function* () {
+        if (!openAwakening(girl))
+            return { isConfirmed: false, refusal: "" };
+        const label = `${girl.name} (${girl.id_girl})`;
+        const button = yield waitFor(() => {
+            const shown = findConfirmAwakening();
+            return shown.length > 0 ? shown : null;
+        }, (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000));
+        if (!button) {
+            logHHAuto(`Awakening popup for girl ${label} did not appear`);
+            return { isConfirmed: false, refusal: "" };
+        }
+        if (button.is('[disabled]')) {
+            logHHAuto(`Awakening of girl ${label} refused by the game: ${readAwakeningText().slice(0, 160)}`);
+            const refusal = readAwakeningRefusal();
+            closeAwakeningPopup();
+            return { isConfirmed: false, refusal };
+        }
+        onConfirm === null || onConfirm === void 0 ? void 0 : onConfirm();
+        button.first().trigger('click');
+        yield waitForGameAnswer();
+        return { isConfirmed: true, refusal: "" };
+    });
+}
+
+;// ./src/mechanics/openTab.ts
+// openTab.ts
+//
+// Opening a tab of the game and waiting for its data.
+//
+// Used by: features/girlPage
+var openTab_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+
+
+/**
+ * Open a tab of the game and wait until it shows its data: click it unless it
+ * is shown, then wait up to `timeoutMs` for `isLoaded`. False, with a log
+ * line, when the data does not arrive.
+ *
+ * The game loads a tab's content with a request of its own on activation and
+ * asks again on every activation until the first answer is in. Measured on
+ * the girl page (#1915): a click on a tab that is shown but still loading
+ * made the game render its data twice. So a shown tab is not clicked again,
+ * and the wait is for the rendered data, not for a pause. What follows once
+ * the data is there stays with the caller. Places that open tabs differently,
+ * and why: docs/reference/mechanics-catalogue.md, section 4.
+ */
+function openTab(label, isShown, click, isLoaded, timeoutMs) {
+    return openTab_awaiter(this, void 0, void 0, function* () {
+        if (!isShown())
+            click();
+        const loaded = yield waitFor(isLoaded, timeoutMs);
+        if (!loaded) {
+            logHHAuto(`Tab ${label} still loading after ${timeoutMs}ms`);
+            return false;
+        }
+        return true;
+    });
+}
+
+;// ./src/features/girlPage/tabs.ts
+// tabs.ts -- opens a tab of the girl's page and waits for what the game loads into it.
+var tabs_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+
+
+
+/** False when the data of the tab does not arrive. */
+function tabs_openTab(tab) {
+    return tabs_awaiter(this, void 0, void 0, function* () {
+        const isLoaded = yield openTab(tab, () => isTabShown(tab), () => clickTab(tab), () => isTabFilled(tab), (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000));
+        if (!isLoaded)
+            return false;
+        // Drawing also enables the buttons; let follow-up requests settle.
+        yield waitForGameAnswer();
+        return true;
+    });
+}
+
+;// ./src/features/girlPage/awakeningRun.ts
+// awakeningRun.ts -- the run that awakens the girls of a team at their level cap, one
+// page per girl. Who is awakened is up to the feature that starts it.
+var awakeningRun_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+
+
+
+
+
+
+
+
+/** The game loads the page anew by itself; this is for the case that it does not. */
+const RELOAD_FALLBACK_MS = 15000;
+/** True while the run goes on; false on any page that is not one of its own. */
+function continueAwakeningRun() {
+    return awakeningRun_awaiter(this, void 0, void 0, function* () {
+        const run = readRunOnGirlPage();
+        if (!run)
+            return false;
+        // The player has switched the script off, or started a run of the harem tools.
+        if (!masterEnabled.read() || toolAction.read()) {
+            clearAwakeningRun();
+            if (!toolAction.read())
+                autoLoopEnabled.write(true);
+            return false;
+        }
+        autoLoopEnabled.write(false);
+        const [girl, ...others] = run.girls;
+        let left = others;
+        try {
+            const { level, level_cap } = readGirlOnPage();
+            if (Number(level) < Number(level_cap)) {
+                logHHAuto(`Awakening: ${girl.name} (${girl.id}) can gain experience, level ${level}/${level_cap}.`);
+                forgetRefusal(girl);
+            }
+            else if (!girl.isTried) {
+                const refusal = yield awaken(girl, () => markTried(run));
+                if (refusal === undefined) {
+                    goOnAwakening([Object.assign(Object.assign({}, girl), { isTried: true }), ...others], run.returnPage, RELOAD_FALLBACK_MS);
+                    return true;
+                }
+                if (refusal !== "")
+                    left = refuseSameCap(girl.cap, refusal, others);
+            }
+        }
+        catch (err) {
+            logHHAuto(`ERROR: Can't awaken ${girl.name} (${girl.id}): ${err instanceof Error ? err.message : String(err)}`);
+        }
+        goOnAwakening(refuseWithoutGems(left), run.returnPage, randomInterval(1500, 2500));
+        return true;
+    });
+}
+/** Undefined once it is confirmed; the game's words when it refuses, "" when it fails otherwise. */
+function awaken(girl, onConfirm) {
+    return awakeningRun_awaiter(this, void 0, void 0, function* () {
+        if (refuseWithoutGems([girl]).length === 0)
+            return "";
+        yield tabs_openTab("experience");
+        const { isConfirmed, refusal } = yield tryAwakening(readGirlOnPage(), onConfirm);
+        if (isConfirmed)
+            return undefined;
+        noteRefusal(girl, refusal);
+        return refusal;
+    });
+}
+/** The page of any girl tells the gems of every element, so the others need no visit. */
+function refuseWithoutGems(girls) {
+    const gems = readGemsAmount();
+    return girls.filter((girl) => {
+        var _a, _b;
+        const amount = (_b = (_a = gems === null || gems === void 0 ? void 0 : gems[girl.element]) === null || _a === void 0 ? void 0 : _a.amount) !== null && _b !== void 0 ? _b : 0;
+        if (amount >= girl.cost)
+            return true;
+        logHHAuto(`Awakening: not enough gems for ${girl.name} (${girl.id}), ${amount}/${girl.cost} ${girl.element}.`);
+        noteRefusal(girl, `${amount}/${girl.cost} ${girl.element}`);
+        return false;
+    });
+}
+/** What the game wants, a number of girls at a level, is the same for everyone at this cap. */
+function refuseSameCap(cap, text, girls) {
+    return girls.filter((girl) => {
+        if (girl.cap !== cap)
+            return true;
+        noteRefusal(girl, text);
+        return false;
+    });
 }
 
 ;// ./src/game/questPage.ts
@@ -35344,75 +35847,6 @@ function payWithGems(payButton, label) {
     });
 }
 
-;// ./src/mechanics/openTab.ts
-// openTab.ts
-//
-// Opening a tab of the game and waiting for its data.
-//
-// Used by: features/girlPage
-var openTab_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
-
-/**
- * Open a tab of the game and wait until it shows its data: click it unless it
- * is shown, then wait up to `timeoutMs` for `isLoaded`. False, with a log
- * line, when the data does not arrive.
- *
- * The game loads a tab's content with a request of its own on activation and
- * asks again on every activation until the first answer is in. Measured on
- * the girl page (#1915): a click on a tab that is shown but still loading
- * made the game render its data twice. So a shown tab is not clicked again,
- * and the wait is for the rendered data, not for a pause. What follows once
- * the data is there stays with the caller. Places that open tabs differently,
- * and why: docs/reference/mechanics-catalogue.md, section 4.
- */
-function openTab(label, isShown, click, isLoaded, timeoutMs) {
-    return openTab_awaiter(this, void 0, void 0, function* () {
-        if (!isShown())
-            click();
-        const loaded = yield waitFor(isLoaded, timeoutMs);
-        if (!loaded) {
-            logHHAuto(`Tab ${label} still loading after ${timeoutMs}ms`);
-            return false;
-        }
-        return true;
-    });
-}
-
-;// ./src/features/girlPage/tabs.ts
-// tabs.ts -- opens a tab of the girl's page and waits for what the game loads into it.
-var tabs_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
-
-
-/** False when the data of the tab does not arrive. */
-function tabs_openTab(tab) {
-    return tabs_awaiter(this, void 0, void 0, function* () {
-        const isLoaded = yield openTab(tab, () => isTabShown(tab), () => clickTab(tab), () => isTabFilled(tab), (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000));
-        if (!isLoaded)
-            return false;
-        // Drawing also enables the buttons; let follow-up requests settle.
-        yield waitForGameAnswer();
-        return true;
-    });
-}
-
 ;// ./src/features/girlPage/grades.ts
 // grades.ts -- fills the affection of the girl on the page and pays for the grade
 // on the page of its quest.
@@ -35567,87 +36001,6 @@ function removeNewest() {
     }
 }
 
-;// ./src/features/girlPage/awakening.ts
-// awakening.ts -- awakens a girl at her level cap. The game loads the page anew after it.
-var awakening_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
-
-
-
-
-
-
-function countGems(girl) {
-    var _a, _b, _c;
-    return (_c = (_b = (_a = readGemsAmount()) === null || _a === void 0 ? void 0 : _a[girl.element]) === null || _b === void 0 ? void 0 : _b.amount) !== null && _c !== void 0 ? _c : 0;
-}
-function hasGemsToAwaken(girl) {
-    return countGems(girl) >= girl.awakening_costs;
-}
-/** For the log. */
-function describeGems(girl) {
-    return `Number of gem needed in next awakening : ${girl.awakening_costs} / Gem in stock : ${countGems(girl)}`;
-}
-/** Opens the popup when the button is there and the gems suffice. */
-function openAwakening(girl) {
-    const button = findAwakenButton();
-    if (button.length > 0 && hasGemsToAwaken(girl)) {
-        logHHAuto('Awake for girl ' + girl.id_girl);
-        button.trigger('click');
-        return true;
-    }
-    logHHAuto(`Awake button for girl ${girl.id_girl}`
-        + (button.length === 0 ? ' not found or not enabled' : ' shown, not enough gems')
-        + ` (${countGems(girl)}/${girl.awakening_costs})`);
-    return false;
-}
-/** For the run of a single girl, which ends when the game refuses. */
-function awakenOrEndRun(girl) {
-    if (!openAwakening(girl))
-        return;
-    afterRandomPause(() => {
-        const button = findConfirmAwakening().filter(':not([disabled])');
-        if (button.length > 0) {
-            button.trigger('click');
-            return;
-        }
-        logHHAuto('Confirmation awake button is not enabled');
-        endHaremToolRun();
-    }, 500, 1000);
-}
-/** For a run that goes on without the awakening. True once it is confirmed. */
-function awakenAndWait(girl) {
-    return awakening_awaiter(this, void 0, void 0, function* () {
-        if (!openAwakening(girl))
-            return false;
-        const label = `${girl.name} (${girl.id_girl})`;
-        const button = yield waitFor(() => {
-            const shown = findConfirmAwakening();
-            return shown.length > 0 ? shown : null;
-        }, (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000));
-        if (!button) {
-            logHHAuto(`Awakening popup for girl ${label} did not appear`);
-            return false;
-        }
-        if (button.is('[disabled]')) {
-            logHHAuto(`Awakening of girl ${label} refused by the game: ${readAwakeningText().slice(0, 160)}`);
-            closeAwakeningPopup();
-            return false;
-        }
-        button.first().trigger('click');
-        yield waitForGameAnswer();
-        return true;
-    });
-}
-
 ;// ./src/features/girlPage/levels.ts
 // levels.ts -- raises the level of the girl on the page.
 var levels_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
@@ -35666,8 +36019,6 @@ var levels_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _a
 
 
 
-/** No girl goes higher, whatever the level of the player. */
-const LAST_LEVEL = 750;
 /** To the last level the books and gems allow. */
 function raiseAllLevels() {
     return levels_awaiter(this, void 0, void 0, function* () {
@@ -35702,6 +36053,7 @@ var girlRun_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+
 
 
 
@@ -35972,6 +36324,7 @@ var teamRun_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+
 
 
 
@@ -36294,6 +36647,7 @@ function showSkillButtons(getText, getTooltip) {
 
 
 
+
 const girlPage = defineFeature({
     id: "girlPage",
     summary: "Works on a girl on her own page: raises her levels, grades and skills, for one girl, a list of girls or a team.",
@@ -36303,6 +36657,8 @@ const girlPage = defineFeature({
     showSkillButtons: showSkillButtons,
     /** Once per load of the girl's page: goes on with a run of the harem tools. */
     continueRun: run_continueRun,
+    /** Once per load of the girl's page: goes on with awakening the girls of a team. */
+    continueAwakeningRun: continueAwakeningRun,
     /** On the page of the quest of a grade. */
     payGradeQuest: payGradeQuest,
 });
@@ -41790,6 +42146,8 @@ let haremToolRunEnded = false;
 const continueTeamRunOnce = callItOnce(() => haremList.continueTeamRun(getText));
 // Same lifetime: a run of the harem tools takes one step per load of a girl's page.
 const continueRunOnce = callItOnce(() => girlPage.continueRun(getText, workPauseControl));
+// Same lifetime: awakening the girls of a team takes one step per load of a girl's page.
+const continueAwakeningRunOnce = callItOnce(girlPage.continueAwakeningRun);
 // Same lifetime: the grade of a girl is paid for once per page load.
 const payGradeQuestOnce = callItOnce(girlPage.payGradeQuest);
 // Same lifetime: the menu of a girl is added once per page load.
@@ -41980,7 +42338,7 @@ function handlePageSpecific(ctx) {
                 gear.continueGirlUpgrade(workPauseControl);
                 showGirlMenuOnce();
                 girlPage.showSkillButtons(getText, getTooltip);
-                ctx.busy = yield continueRunOnce();
+                ctx.busy = (yield continueAwakeningRunOnce()) || (yield continueRunOnce());
                 break;
             case ConfigHelper.getHHScriptVars("pagesIDPachinko"):
                 pachinko.showStartButton(getText, getTooltip, scriptPopup);
@@ -44229,6 +44587,8 @@ function renderBoxes(rewardNames, ticked) {
 // Declares the list of the running events and the ids the game refused.
 
 // Declares when and how many fights are bought, and x50 fights.
+
+// Declares the run that awakens girls and what came of it.
 
 // Declares the stored number of owned girls.
 

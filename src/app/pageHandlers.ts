@@ -100,6 +100,8 @@ let haremToolRunEnded = false;
 const continueTeamRunOnce = callItOnce(() => haremList.continueTeamRun(getText));
 // Same lifetime: a run of the harem tools takes one step per load of a girl's page.
 const continueRunOnce = callItOnce(() => girlPage.continueRun(getText, workPauseControl));
+// Same lifetime: awakening the girls of a team takes one step per load of a girl's page.
+const continueAwakeningRunOnce = callItOnce(girlPage.continueAwakeningRun);
 // Same lifetime: the grade of a girl is paid for once per page load.
 const payGradeQuestOnce = callItOnce(girlPage.payGradeQuest);
 // Same lifetime: the menu of a girl is added once per page load.
@@ -296,7 +298,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             gear.continueGirlUpgrade(workPauseControl);
             showGirlMenuOnce();
             girlPage.showSkillButtons(getText, getTooltip);
-            ctx.busy = await continueRunOnce();
+            ctx.busy = await continueAwakeningRunOnce() || await continueRunOnce();
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPachinko"):
             pachinko.showStartButton(getText, getTooltip, scriptPopup);

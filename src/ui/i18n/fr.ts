@@ -45,6 +45,14 @@ HHAuto_ToolTips.fr['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.fr['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Réserve", tooltip: "Points de combat de Penta Péné minimum à conserve" };
 HHAuto_ToolTips.fr['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Seuil de réserve", tooltip: "Nombre minimum de combats de foreuse avant que le script commence à dépenser.<br> 0 pour dépenser dès que l'énergie dépasse le seuil."};
 HHAuto_ToolTips.fr['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Booster obligatoire", tooltip: "Si activé : un booster est nécessaire pour combattre au Penta Drill."};
+HHAuto_ToolTips.fr['autoPentaDrillXp'] = { version: "8.32.0", elementText: "Entraînement XP", tooltip: "Avant chaque combat du Penta Drill, le script vérifie quelles filles de vos équipes gagnent de l'expérience et l'affiche dans le panneau d'information.<br>Les deux options ci-dessous ne fonctionnent que si celle-ci est activée ; chacune fonctionne sans l'autre."};
+HHAuto_ToolTips.fr['autoPentaDrillXpAwaken'] = { version: "8.32.0", elementText: "Éveiller les filles", tooltip: "Nécessite « Entraînement XP ». Éveille avant le combat les filles de vos équipes qui sont à leur limite de niveau, pour qu'elles gagnent de nouveau de l'expérience. Coûte des gemmes de leur élément. Une fille qui ne peut pas être éveillée est réessayée après 6 heures."};
+HHAuto_ToolTips.fr['autoPentaDrillXpStop'] = { version: "8.32.0", elementText: "Arrêter si une fille ne gagne pas d'XP", tooltip: "Nécessite « Entraînement XP ». Aucun combat du Penta Drill tant qu'une fille qui ne gagne pas d'expérience est dans vos équipes : à sa limite de niveau (après « Éveiller les filles », si activé) ou au niveau 750. Des drills peuvent être perdus entre-temps."};
+HHAuto_ToolTips.fr['pentaDrillXpRow'] = { version: "8.32.0", elementText: "Filles Penta"};
+HHAuto_ToolTips.fr['pentaDrillXpGaining'] = { version: "8.32.0", elementText: "gagnent de l'XP"};
+HHAuto_ToolTips.fr['pentaDrillXpBlocked'] = { version: "8.32.0", elementText: "bloquées"};
+HHAuto_ToolTips.fr['pentaDrillXpFinished'] = { version: "8.32.0", elementText: "terminées"};
+HHAuto_ToolTips.fr['pentaDrillXpCap'] = { version: "8.32.0", elementText: "limite de niveau"};
 
 HHAuto_ToolTips.fr['autoQuest'] = { version: "8.10.42", elementText: "Quêtes principales", tooltip: "Si activé : effectue automatiquement la quête principale."};
 HHAuto_ToolTips.fr['autoQuestThreshold'] = { version: "5.6.24", elementText: "Réserve", tooltip: "Energie de quête minimum à conserver"};
