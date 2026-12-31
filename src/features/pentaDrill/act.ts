@@ -20,12 +20,13 @@ import { isFightDue } from "../../mechanics/energyFight";
 import { waitForEnergy } from "../../mechanics/energyTimer";
 import { goOnAwakening, readRefusal } from "../../mechanics/girlAwakening";
 import { claimInTurn, pickTier } from "../../mechanics/rewardTrack";
-import { sortByXp } from "./decide";
+import { countWithoutXp, sortByXp } from "./decide";
 import { getActionDelayMs, isPassOwned, isStoppedWithoutXp, readFightConditions } from "./read";
 import {
     awakenGirlsEnabled, drillRunThreshold, isRunOngoing, pentaDrillCollectables, pentaDrillCollectAllEnabled, pentaDrillCollectEnabled,
     pentaDrillEnabled, teamXp, xpTrainingEnabled,
 } from "./state";
+import { buildAndSave, goToTeamBuild, isBuildDue, isBuildRequested } from "./teamSaving";
 import { chooseAndMarkOpponent } from "./ui";
 
 // Once per page load: after the page handler has read the end, a collect
@@ -76,7 +77,7 @@ function startFight(): void {
 
 /**
  * Whether to fight with these girls. False while the script is on its way to
- * awaken some of them, and when the player wants no fight without experience.
+ * awaken or replace some of them, and when the player wants no fight without experience.
  */
 function isTeamReady(): boolean {
     const girls = readPentaDrillGirls();
@@ -93,6 +94,10 @@ function isTeamReady(): boolean {
     const toAwaken = awakenGirlsEnabled.read() ? sorted.atCap.filter((girl) => !readRefusal(girl)) : [];
     if (toAwaken.length > 0) {
         goOnAwakening(toAwaken, ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"));
+        return false;
+    }
+    if (countWithoutXp(sorted) > 0 && isBuildDue()) {
+        goToTeamBuild();
         return false;
     }
     if (isStoppedWithoutXp()) {
@@ -113,6 +118,8 @@ function fight(): void {
     } else if (page === ConfigHelper.getHHScriptVars("pagesIDPentaDrillPreBattle")) {
         logHHAuto("On PentaDrill pre battle page.");
         if (!xpTrainingEnabled.read() || isTeamReady()) startFight();
+    } else if (page === ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam") && isBuildRequested()) {
+        buildAndSave();
     } else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));
         logHHAuto("Switching to PentaDrill Arena screen.");

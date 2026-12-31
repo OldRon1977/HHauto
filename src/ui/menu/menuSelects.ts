@@ -3,7 +3,7 @@
 // Several settings store the index of the chosen entry, not its value, so the
 // order of the entries is part of what the player has saved.
 //
-// The choices of the labyrinth come from the caller, because ui/ does not
+// The choices of the labyrinth and the penta drill come from the caller, because ui/ does not
 // import the features.
 
 import { logHHAuto } from "../../core/log/log";
@@ -15,6 +15,11 @@ import { getTextForUI } from "../i18n/getTextForUI";
 export interface LabyrinthChoices {
     difficulties: { EASY: string, NORMAL: string, HARD: string };
     pathStrategies: readonly string[];
+}
+
+export interface PentaDrillChoices {
+    rarities: readonly string[];
+    levels: readonly string[];
 }
 
 const getSelect = (id: string) => document.getElementById(id) as HTMLSelectElement;
@@ -123,8 +128,18 @@ export function fillLabyrinthSelects({ difficulties, pathStrategies }: Labyrinth
     difficulty.add(createOption(difficulties.NORMAL, getLabel("autoLabyDifficultyNormal")));
     difficulty.add(createOption(difficulties.HARD, getLabel("autoLabyDifficultyHard")));
 
-    const path = getSelect("autoLabyPath");
-    for (const strategy of pathStrategies) {
-        path.add(createOption(strategy, getLabel("autoLabyPath" + strategy.charAt(0).toUpperCase() + strategy.slice(1))));
+    fillByName("autoLabyPath", pathStrategies);
+}
+
+export function fillPentaDrillSelects({ rarities, levels }: PentaDrillChoices): void {
+    fillByName("autoPentaDrillXpRarity", rarities);
+    fillByName("autoPentaDrillXpLevel", levels);
+}
+
+/** The label of a choice has the id of the dropdown with the choice behind it. */
+function fillByName(id: string, choices: readonly string[]): void {
+    const select = getSelect(id);
+    for (const choice of choices) {
+        select.add(createOption(choice, getLabel(id + choice.charAt(0).toUpperCase() + choice.slice(1))));
     }
 }

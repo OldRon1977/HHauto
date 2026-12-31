@@ -66,6 +66,7 @@ interface Entry {
     default?: string;
     storage: string;
     HHType: string;
+    survivesReset?: boolean;
     valueType?: string;
     getMenu?: boolean;
     setMenu?: boolean;
@@ -133,6 +134,7 @@ function describeEntry(key: string): string {
         if (entry.valueType === undefined) parts.push("unbound");
     }
     if (entry.kobanUsing) parts.push("koban");
+    if (entry.survivesReset) parts.push("survives reset");
     if (entry.newValueFunction) parts.push(`new value: ${effectsOf(() => entry.newValueFunction!.apply(undefined)).join(", ")}`);
     for (const [event, listener] of Object.entries(entry.events ?? {})) {
         parts.push(`${event} on: ${effectsOf(() => listener.call({ checked: true })).join(", ")}`);
@@ -225,9 +227,12 @@ Setting_autoPentaDrillCollectablesList | Setting | Storage() | "[]"
 Setting_autoPentaDrillDelay | Setting | Storage() | "6" | valid /^(1[0-9]|20|[3-9])$/ | menu getset value #autoPentaDrillDelay
 Setting_autoPentaDrillRunThreshold | Setting | Storage() | "0" | menu getset value #autoPentaDrillRunThreshold
 Setting_autoPentaDrillThreshold | Setting | Storage() | "0" | menu getset value #autoPentaDrillThreshold
-Setting_autoPentaDrillXp | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXp | new value: clears timer nextPentaDrillTime
-Setting_autoPentaDrillXpAwaken | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXpAwaken | new value: clears timer nextPentaDrillTime
-Setting_autoPentaDrillXpStop | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXpStop | new value: clears timer nextPentaDrillTime
+Setting_autoPentaDrillXp | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXp | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
+Setting_autoPentaDrillXpAwaken | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXpAwaken | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
+Setting_autoPentaDrillXpBuild | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXpBuild | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
+Setting_autoPentaDrillXpLevel | Setting | Storage() | "high" | valid /^(low|high|almostFinished)$/ | menu getset value #autoPentaDrillXpLevel | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
+Setting_autoPentaDrillXpRarity | Setting | Storage() | "mythicToCommon" | valid /^(any|mythicFirst|legendaryFirst|mythicToCommon|commonToMythic|onlyMythic|onlyLegendary|onlyEpic|onlyRare|onlyCommon)$/ | menu getset value #autoPentaDrillXpRarity | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
+Setting_autoPentaDrillXpStop | Setting | Storage() | "false" | Boolean | menu getset checked #autoPentaDrillXpStop | new value: clears timer nextPentaDrillTime, clears timer nextPentaDrillBuildTime, deletes Temp_pentaDrillLastSwap
 Setting_autoPoACollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoACollect | change on: asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autoPoACollectablesList
 Setting_autoPoACollectAll | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoACollectAll
 Setting_autoPoACollectablesList | Setting | Storage() | "[]"
@@ -370,6 +375,7 @@ Temp_autoChampsEventGirls | Temp | sessionStorage | no default
 Temp_autoLoop | Temp | sessionStorage | "true"
 Temp_autoLoopTimeMili | Temp | Storage() | "1000"
 Temp_autoTrollBattleSaveQuest | Temp | sessionStorage | no default
+Temp_awakeningGems | Temp | sessionStorage | no default
 Temp_awakeningRefusals | Temp | sessionStorage | no default
 Temp_awakeningRun | Temp | sessionStorage | no default
 Temp_battlePowerRequired | Temp | sessionStorage | "0"
@@ -434,6 +440,9 @@ Temp_paranoiaLeagueBlocked | Temp | sessionStorage | no default
 Temp_paranoiaPantheonBlocked | Temp | sessionStorage | no default
 Temp_paranoiaQuestBlocked | Temp | sessionStorage | no default
 Temp_paranoiaSpendings | Temp | sessionStorage | no default
+Temp_pentaDrillBuildRequestedAt | Temp | sessionStorage | no default
+Temp_pentaDrillLastSwap | Temp | sessionStorage | no default
+Temp_pentaDrillTeamKeeps | Temp | localStorage | no default | survives reset
 Temp_pentaDrillTeamXp | Temp | sessionStorage | no default
 Temp_pinfo | Temp | sessionStorage | no default
 Temp_pipelineLastRunAt | Temp | sessionStorage | no default

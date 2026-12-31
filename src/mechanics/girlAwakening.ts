@@ -20,6 +20,22 @@ import { gotoPage } from "../game/PageNavigationService";
 /** No girl goes higher, whatever the level of the player. */
 export const LAST_LEVEL = 750;
 
+const FIRST_CAP = 250;
+const CAP_STEP = 50;
+/** Measured for a common girl, by how often she has been awakened; the others pay a multiple. */
+const COMMON_COSTS = [40, 60, 80, 100, 125, 150, 200, 275, 350, 500];
+const COST_FACTORS: Record<string, number> = { starting: 1, common: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+
+/** Measured: every awakening raises the cap by the same step. For the pages that do not name the cap. */
+export function getLevelCap(awakeningLevel: number): number {
+    return FIRST_CAP + CAP_STEP * awakeningLevel;
+}
+
+/** The gems of her next awakening, for the pages that do not name them. */
+export function getAwakeningCost(rarity: string, awakeningLevel: number): number {
+    return (COMMON_COSTS[awakeningLevel] ?? 0) * (COST_FACTORS[rarity] ?? 1);
+}
+
 /** The game loads one page per girl; without a sign of life for this long the run was cut off. */
 const RUN_EXPIRES_MS = 2 * 60_000;
 /** A girl who was not awakened is tried again after this time. */
@@ -51,6 +67,8 @@ export interface AwakeningRefusal {
     cap: number;
     /** What the player reads: the gems, or the game's own words. Empty when unknown. */
     text: string;
+    /** The game refuses everybody at this cap: it wants more girls at that level. */
+    isForCap?: boolean;
 }
 
 const awakeningRun = defineState({
@@ -66,14 +84,39 @@ const refusals = defineState({
     type: jsonType((value): value is Record<string, AwakeningRefusal> => isRecord(value)),
 });
 
+/** The gems by element, as the last page of a girl showed them. */
+const knownGems = defineState({
+    key: "Temp_awakeningGems",
+    kind: "session",
+    type: jsonType((value): value is { atMs: number; amounts: Record<string, number> } =>
+        isRecord(value) && isRecord(value.amounts)),
+});
+
+export function rememberGems(amounts: Record<string, number>): void {
+    knownGems.write({ atMs: nowMs(), amounts });
+}
+
+/** Empty when no page has shown them for a while. */
+export function readKnownGems(): Record<string, number> {
+    const gems = knownGems.read();
+    return gems && nowMs() - gems.atMs < RETRY_MS ? gems.amounts : {};
+}
+
+/** Whether an attempt is known to fail: her own refusal, or one that holds for everybody at her cap. */
+export function isAwakeningHopeless(girl: { id: number; cap: number }): boolean {
+    if (readRefusal(girl)) return true;
+    return Object.values(refusals.read() ?? {})
+        .some(({ isForCap, cap, atMs }) => isForCap && cap === girl.cap && nowMs() - atMs < RETRY_MS);
+}
+
 /** Why the girl was not awakened; undefined when she may be tried (again). */
 export function readRefusal(girl: { id: number; cap: number }): AwakeningRefusal | undefined {
     const refusal = refusals.read()?.[girl.id];
     return refusal && refusal.cap === girl.cap && nowMs() - refusal.atMs < RETRY_MS ? refusal : undefined;
 }
 
-export function noteRefusal(girl: GirlToAwaken, text: string): void {
-    refusals.write({ ...refusals.read(), [girl.id]: { atMs: nowMs(), cap: girl.cap, text } });
+export function noteRefusal(girl: GirlToAwaken, text: string, isForCap = false): void {
+    refusals.write({ ...refusals.read(), [girl.id]: { atMs: nowMs(), cap: girl.cap, text, ...(isForCap && { isForCap }) } });
 }
 
 export function forgetRefusal(girl: { id: number }): void {

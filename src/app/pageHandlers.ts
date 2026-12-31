@@ -227,6 +227,7 @@ export async function handlePageSpecific(ctx: AutoLoopContext): Promise<void> {
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPentaDrillArena"):
             if (powerCalcEnabled.read()) pentaDrill.showChosenOpponent();
+            pentaDrill.showRestoreButton(getText, getTooltip);
             break;
         case ConfigHelper.getHHScriptVars("pagesIDPentaDrill"):
             pentaDrill.onPage();

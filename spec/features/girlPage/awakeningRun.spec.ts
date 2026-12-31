@@ -127,6 +127,11 @@ describe("awakening the girls of a team", () => {
         expect(readTarget()).toBe("/girl/13");
         expect(readRefusals()[11].text).toBe(sentence);
         expect(readRefusals()[12].text).toBe(sentence);
+        const { isAwakeningHopeless } = require("../../../src/mechanics/girlAwakening") as typeof import("../../../src/mechanics/girlAwakening");
+        expect(isAwakeningHopeless({ id: 14, cap: 350 })).toBe(true);
+        expect(isAwakeningHopeless({ id: 14, cap: 400 })).toBe(false);
+        jest.setSystemTime(NOW + 6 * 3_600_000 + 60_000);
+        expect(isAwakeningHopeless({ id: 14, cap: 350 })).toBe(false);
     });
 
     it("sorts out the girls without enough gems, the one on the page included", async () => {
@@ -137,6 +142,7 @@ describe("awakening the girls of a team", () => {
         expect(readTarget()).toBe("/girl/13");
         expect(readRefusals()[11].text).toBe("100/200 sun");
         expect(readRefusals()[12].text).toBe("10/40 water");
+        expect(JSON.parse(readTemp("awakeningGems")!).amounts).toEqual({ sun: 100, water: 10 });
     });
 
     it.each([

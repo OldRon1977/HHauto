@@ -7,6 +7,12 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.33.0 - Automatic teams in the Penta Drill
+
+- **Penta Drill**: "Build team automatically" replaces the girls of the teams who gain no experience; all others keep their place
+- **Penta Drill**: "Rarity" and "Level" say who comes in: one rarity first, an order or only one rarity, and low, high or almost finished girls first
+- **Penta Drill**: "Restore my teams" in the arena brings back the teams from before the first replacement
+
 ### v8.32.0 - Experience for the girls in the Penta Drill
 
 - **Penta Drill**: new option "XP training": before each fight the script checks which girls of the teams gain experience, and the info panel shows how many do

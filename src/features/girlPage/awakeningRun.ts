@@ -6,7 +6,7 @@ import { randomInterval } from "../../core/random";
 import { autoLoopEnabled, masterEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { readGemsAmount, readGirlOnPage } from "../../game/pageData";
 import {
-    clearAwakeningRun, forgetRefusal, goOnAwakening, markTried, noteRefusal, readRunOnGirlPage,
+    clearAwakeningRun, forgetRefusal, goOnAwakening, markTried, noteRefusal, readRunOnGirlPage, rememberGems,
     type GirlToAwaken,
 } from "../../mechanics/girlAwakening";
 import { toolAction } from "../../mechanics/haremToolRun";
@@ -56,13 +56,16 @@ async function awaken(girl: GirlToAwaken, onConfirm: () => void): Promise<string
     await openTab("experience");
     const { isConfirmed, refusal } = await tryAwakening(readGirlOnPage()!, onConfirm);
     if (isConfirmed) return undefined;
-    noteRefusal(girl, refusal);
+    noteRefusal(girl, refusal, refusal !== "");
     return refusal;
 }
 
 /** The page of any girl tells the gems of every element, so the others need no visit. */
 function refuseWithoutGems(girls: GirlToAwaken[]): GirlToAwaken[] {
     const gems = readGemsAmount();
+    if (gems) {
+        rememberGems(Object.fromEntries(Object.entries(gems).map(([element, gem]) => [element, Number(gem?.amount ?? 0)])));
+    }
     return girls.filter((girl) => {
         const amount = gems?.[girl.element]?.amount ?? 0;
         if (amount >= girl.cost) return true;
@@ -76,7 +79,7 @@ function refuseWithoutGems(girls: GirlToAwaken[]): GirlToAwaken[] {
 function refuseSameCap(cap: number, text: string, girls: GirlToAwaken[]): GirlToAwaken[] {
     return girls.filter((girl) => {
         if (girl.cap !== cap) return true;
-        noteRefusal(girl, text);
+        noteRefusal(girl, text, true);
         return false;
     });
 }

@@ -19,8 +19,9 @@ export type StateStorage = "localStorage" | "sessionStorage" | "Storage()";
 /** One stored value, in the form the menu binding and the storage layer read. */
 export interface StateEntry {
     storage: StateStorage;
-    /** "Setting" is exported and survives "delete temp vars", "Temp" does not. */
+    /** "Setting" is exported and survives "delete temp vars"; "Temp" does only with survivesReset. */
     HHType: "Setting" | "Temp";
+    survivesReset?: boolean;
     default?: string;
     isValid?: RegExp;
     valueType?: string;

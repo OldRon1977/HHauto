@@ -17,6 +17,7 @@ import type { KKDailyGoal } from "./types/KKDailyGoal";
 import type { KKHaremGirl } from "./types/KKHaremGirl";
 import type { KKPentaDrillGirl } from "./types/KKPentaDrillGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
+import type { KKPentaDrillCandidate, KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
 
 // The page itself. The start reads these before it knows that the game has
 // loaded, so they must not throw on a page without any of its globals.
@@ -76,6 +77,16 @@ export function readPentaDrillOpponents(): KKPentaDrillOpponents[] | undefined {
 /** The player's teams on the pre-battle page, one after the other. */
 export function readPentaDrillGirls(): KKPentaDrillGirl[] {
     return unsafeWindow.hero_fighter?.team?.flatMap(({ girls }) => girls ?? []) ?? [];
+}
+
+/** The player's teams in the arena. */
+export function readPentaDrillArenaTeams(): KKPentaDrillTeam[] | undefined {
+    return unsafeWindow.player_datas?.team;
+}
+
+/** The teams and all girls on the edit page. */
+export function readPentaDrillEditPage(): { teams?: KKPentaDrillTeam[]; girls: KKPentaDrillCandidate[] } {
+    return { teams: unsafeWindow.all_teams, girls: Object.values(unsafeWindow.availableGirls ?? {}) };
 }
 
 // League

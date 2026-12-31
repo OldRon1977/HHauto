@@ -6,6 +6,7 @@ import { addMenu, bindMenuPopups, bindMenuTools, fillMenu } from "../../../src/u
 import { MockHelper } from "../../testHelpers/MockHelpers";
 
 const LABYRINTH = { difficulties: { EASY: "0", NORMAL: "1", HARD: "2" }, pathStrategies: ["off"] };
+const PENTA_DRILL = { rarities: ["any"], levels: ["low"] };
 
 const page = window as unknown as Record<string, unknown>;
 const gm = GM as unknown as { info?: unknown };
@@ -22,7 +23,7 @@ function setWorld(world: number, choices: number): void {
 
 function buildMenu(): void {
     addMenu({ autoTrollThreshold: "[0-7]" });
-    fillMenu(LABYRINTH);
+    fillMenu(LABYRINTH, PENTA_DRILL);
     bindMenuTools();
     bindMenuPopups();
 }

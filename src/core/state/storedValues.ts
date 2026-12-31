@@ -70,13 +70,14 @@ export function deleteAllValues(): void {
 }
 
 /**
- * Deletes the temporary values and puts the defaults in their place. The
+ * Deletes the temporary values, except those declared to survive it, and puts
+ * the defaults in their place. The
  * settings are not touched: read and written back they would lose what a read
  * does not show, the ones outside this tab (settPerTab) and the spending ones
  * while spending is off. The log of an older version stays for importLegacyLog.
  */
 export function deleteTempValues(): void {
     setDefaults(true, Object.entries(stateRegistry)
-        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp"));
+        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp" && !entry.survivesReset));
     logHHAuto("Deleted the temporary script vars.");
 }

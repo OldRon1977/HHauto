@@ -75,6 +75,8 @@ export interface StateDeclaration<T> {
     isValid?: RegExp;
     /** Reads as "false" while the player has not allowed spending. */
     isSpending?: boolean;
+    /** Kept when the temporary values are deleted, as after every update: for what cannot be found again. */
+    survivesReset?: boolean;
     /** Only for values that have an input in the settings menu. */
     menu?: StateMenu;
 }
@@ -115,6 +117,7 @@ export function defineState<T>(declaration: StateDeclaration<T>): State<T | unde
         kobanUsing: declaration.isSpending ?? false,
         ...(defaultText !== undefined && { default: defaultText }),
         ...(isValid && { isValid }),
+        ...(declaration.survivesReset && { survivesReset: true }),
         ...(menu && {
             getMenu: true,
             setMenu: true,
