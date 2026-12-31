@@ -734,7 +734,8 @@ function logHHAuto(...args) {
         beforeLogHook();
     const stackTrace = (new Error()).stack || '';
     let match;
-    const regExps = [/at Object\.([\w_.]+) \((\S+)\)/, /\n([\w_.]+)@(\S+)/, /\)\n    at ([\w_.]+) \((\S+)\)/];
+    // Chrome: the first named frame above logHHAuto. Then Firefox.
+    const regExps = [/\n\s+at (?!(?:Object\.)?logHHAuto )(?:Object\.)?([\w_.]+) \((\S+)\)/, /\n([\w_.]+)@(\S+)/];
     regExps.forEach(element => {
         if (!(match && match.length >= 2))
             match = stackTrace.match(element);
@@ -1396,7 +1397,6 @@ class ComixHarem {
         ];
     }
 }
-ComixHarem.spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // zoopokemon
 ComixHarem.trollIdMapping = {};
 
 ;// ./src/game/variants/GayHaremVars.ts
@@ -1460,7 +1460,6 @@ class GayHarem {
         ];
     }
 }
-GayHarem.spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // Bella
 GayHarem.trollIdMapping = {};
 
 ;// ./src/game/variants/GayPornstarHaremVars.ts
@@ -1500,7 +1499,6 @@ class GayPornstarHarem {
         ];
     }
 }
-GayPornstarHarem.spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // Cuervos & Sandor
 // The world of each troll, read from the world of its girls on the
 // pre-battle pages. Worlds 3, 4, 5, 8, 9, 12, 14 and 15 belong to side
 // adventures (adventures_data on /adventures.html), which have no troll.
@@ -1744,9 +1742,6 @@ class PornstarHarem {
             [['409136518', '330443174', '958834753'], [0], [0]], // Marie McCray (world 28)
             [['884634139', '236708223', '460654593'], [0], [0]], // Isabella Pacino (world 29)
         ];
-    }
-    static updateFeatures(envVariables) {
-        envVariables.isEnabledSpreadsheets = false;
     }
 }
 // Under 10 id_world - 1 as usual. The worlds come from the world of each
@@ -2143,7 +2138,7 @@ HHEnvVariables["global"].isEnabledLivelySceneEvent = true;
 HHEnvVariables["global"].isEnabledSultryMysteriesEvent = true;
 HHEnvVariables["global"].isEnabledDailyGoals = true;
 HHEnvVariables["global"].isEnabledSpreadsheets = true;
-HHEnvVariables["global"].spreadsheet = ''; // zoopokemon, Bella, Cuervos & Sandor. spreadsheets
+HHEnvVariables["global"].spreadsheet = ''; // The community's sheet covers Hentai Heroes only.
 HHEnvVariables["HH_test"].isEnabledDailyRewards = false; // to remove if daily rewards arrives in test
 HHEnvVariables["HH_test"].isEnabledFreeBundles = false; // to remove if bundles arrives in test
 for (const element of entryNames(HentaiHeroes.getEnv())) {
@@ -2647,6 +2642,78 @@ function randomInterval(min, max) {
     return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
+;// ./src/core/scheduler/autoLoopKick.ts
+// autoLoopKick.ts -- The one place where a tick of the auto-loop is scheduled:
+// the first one, the next one after each tick, and the restart after a module
+// has switched the loop off for an action.
+//
+// A module that sets `Temp_autoLoop` to "false" for the length of an action
+// has to start the loop again afterwards, and the obvious way to do that --
+// importing autoLoop -- closes an import cycle: the loop imports the pipeline,
+// and the pipeline every feature (ADR-008 / ARCH-001).
+//
+// So the reference comes from the boot path instead.
+//
+// This file imports nothing on purpose. A leaf cannot join a cycle, so the
+// seam can never become the problem it was written to solve -- not even for
+// the storage read that supplies the delay, which is why the delay is the
+// caller's to pass.
+//
+// Used by: app/autoLoop.ts, app/pageStart.ts, autoLoopResume.ts, features/league,
+//   features/pachinko, features/quest, withAutoLoopHeld.ts,
+//   features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
+//   wired in index.ts
+var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+let kick = () => { };
+/** The ticks that are scheduled or still at work. */
+let openTicks = 0;
+let isTickScheduled = false;
+/** Wired once from the boot path with the real autoLoop. */
+function setAutoLoopKick(fn) {
+    kick = fn;
+}
+/**
+ * Whether a tick is scheduled or at work. It reads `Temp_autoLoop` at its end
+ * and goes on by itself; a kick beside it would start a second chain.
+ */
+function isTickOpen() {
+    return openTicks > 0;
+}
+function runTick() {
+    return __awaiter(this, void 0, void 0, function* () {
+        isTickScheduled = false;
+        try {
+            yield kick();
+        }
+        finally {
+            openTicks--;
+        }
+    });
+}
+/**
+ * Restart the auto-loop after `delayMs`. With a tick already scheduled that
+ * one stands: every tick schedules the next, so a second one would go on as a
+ * second chain beside the first until the page changes.
+ *
+ * The reference is read when the timer fires, not when it is scheduled, so a
+ * kick scheduled before the boot path wired one still runs the real loop.
+ */
+function kickAutoLoop(delayMs) {
+    if (isTickScheduled)
+        return;
+    isTickScheduled = true;
+    openTicks++;
+    setTimeout(() => { void runTick(); }, delayMs);
+}
+
 ;// ./src/core/scheduler/autoLoopSwitch.ts
 // autoLoopSwitch.ts
 //
@@ -2694,6 +2761,40 @@ function readStoredIntervalMs() {
     return Number(getStoredValue(autoLoopIntervalMs.key));
 }
 
+;// ./src/core/scheduler/autoLoopResume.ts
+// autoLoopResume.ts -- Switch the auto-loop back on after an action and start it.
+//
+// Setting Temp_autoLoop to "false" stops autoLoop() from scheduling its next
+// tick; it reads the flag only at its end (autoLoopHold.ts). Setting it back
+// to "true" therefore restarts nothing once that tick has ended -- the loop
+// stays dead until a reload (#1908). Switching it on and kicking it belong
+// together, which is what this does, with the player's loop interval.
+//
+// Not every place that switches the loop back on uses this. Some kick with a
+// delay of their own, some rely on the navigation that follows:
+// docs/reference/mechanics-catalogue.md, section 8.
+//
+// Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
+//   features/doublePenetration/act.ts, features/livelyScene/act.ts,
+//   features/seasonal/act.ts, features/dailyGoals/act.ts,
+//   features/pachinko/act.ts, features/pachinko/orbRun.ts, features/market/sale.ts,
+//   features/placeOfPower/collect.ts, rewardPopup.ts,
+//   game/PageNavigationService.ts
+
+
+/**
+ * Temp_autoLoop on, and a tick after the player's loop interval. A tick that
+ * is still open -- the one the action runs in, or one that was scheduled when
+ * it began -- finds the switch on and goes on by itself.
+ */
+function resumeAutoLoop() {
+    autoLoopEnabled.write(true);
+    // Without a stored interval the kick comes at once instead of after the
+    // default, and autoLoop() then restores the defaults.
+    if (!isTickOpen())
+        kickAutoLoop(readStoredIntervalMs());
+}
+
 ;// ./src/core/sleep.ts
 // sleep.ts
 //
@@ -2709,7 +2810,7 @@ function sleep(durationMs) {
 }
 
 ;// ./src/game/ajaxTracker.ts
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+var ajaxTracker_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
         function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
@@ -2915,7 +3016,7 @@ function pendingAjaxCount() {
  * the signature, that wait hung its caller (#1782).
  */
 function waitForAjaxIdle() {
-    return __awaiter(this, arguments, void 0, function* (timeoutMs = 8000, settleMs = 250) {
+    return ajaxTracker_awaiter(this, arguments, void 0, function* (timeoutMs = 8000, settleMs = 250) {
         if (!installed) {
             // Tracker not installed -> behave like immediate idle, just settle.
             yield sleep(settleMs);
@@ -2946,7 +3047,7 @@ function waitForAjaxIdle() {
  * section 2). `timeoutMs` exists for mechanics/gamePopup.ts, whose callers name theirs.
  */
 function waitForGameAnswer() {
-    return __awaiter(this, arguments, void 0, function* (timeoutMs = AJAX_IDLE_TIMEOUT_MS) {
+    return ajaxTracker_awaiter(this, arguments, void 0, function* (timeoutMs = AJAX_IDLE_TIMEOUT_MS) {
         yield sleep(150);
         return waitForAjaxIdle(timeoutMs, 250);
     });
@@ -3017,7 +3118,7 @@ function isPostInFlight() {
  * does not have one, pass 0 to get the minimum pause.
  */
 function awaitServerSettleAfterPost(claimXhrDurationMs) {
-    return __awaiter(this, void 0, void 0, function* () {
+    return ajaxTracker_awaiter(this, void 0, void 0, function* () {
         const durationMs = Number.isFinite(claimXhrDurationMs) && claimXhrDurationMs > 0
             ? claimXhrDurationMs
             : 0;
@@ -3072,6 +3173,7 @@ function _resetAjaxTrackerForTests() {
 // or when waitForAjaxIdle times out and the navigation is aborted.
 //
 // Used by: Every module that needs to navigate to a page.
+
 
 
 
@@ -3217,16 +3319,17 @@ function resolveByRegexPassthrough(page) {
 // is quiet. Centralises the navInFlight + waitForAjaxIdle + setTimeout
 // boilerplate that gotoPage / safeReload / safeNavigateHref share.
 //
-// On AJAX-idle timeout the action is dropped and AutoLoop is re-enabled
-// so the next tick can retry. navInFlight is reset in both branches.
+// On AJAX-idle timeout the action is dropped, navInFlight is reset and the
+// AutoLoop goes on, so that a tick can retry. The last tick has usually ended
+// by then: it read the switch as off, which is why switching on is not enough.
 function scheduleAfterIdle(delay, logContext, action) {
     navInFlight = true;
     setTimeout(() => {
         waitForAjaxIdle((/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000), (/* inlined export .AJAX_IDLE_SETTLE_MS */250)).then((idle) => {
             if (!idle) {
                 logHHAuto(`${logContext}: AJAX still busy after ${(/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000)}ms, deferring`);
-                autoLoopEnabled.write(true);
                 navInFlight = false;
+                resumeAutoLoop();
                 return;
             }
             action();
@@ -3306,7 +3409,7 @@ function gotoPage(page, inArgs = {}, delay = -1) {
  *
  * Honors the navInFlight mutex so concurrent callers cannot fire two
  * reloads within the same tick. On AJAX-idle timeout, the reload is
- * deferred and AutoLoop is re-enabled so the next tick can retry.
+ * dropped and the AutoLoop goes on, so that a tick can retry.
  */
 function safeReload(delay = -1) {
     if (navInFlight) {
@@ -3395,7 +3498,7 @@ function _resetPageNavigationServiceForTests() {
 // read once, while the script loads. Imports nothing, so that no other file
 // can come first.
 //
-// Used by: timerText.ts (convertTimeToInt)
+// Used by: timerText.ts (convertTimeToInt), features/placeOfPower (the stay)
 /** The labels of the page; the English ones on a page without Phoenix. */
 function readTimeUnitLabels() {
     const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
@@ -3451,13 +3554,12 @@ function convertTimeToInt(remainingTimer, failSafe = true) {
             }
         }
         catch (error) {
-            const { errName, message } = error;
             if (failSafe) {
-                logHHAuto(`ERROR: occured, reset to 15min: ${errName}, ${message}`);
+                logHHAuto(`ERROR: occured, reset to 15min: ${String(error)}`);
                 newTimer = randomInterval(15 * 60, 17 * 60);
             }
             else {
-                logHHAuto(`ERROR: occured, return -1: ${errName}, ${message}`);
+                logHHAuto(`ERROR: occured, return -1: ${String(error)}`);
                 newTimer = -1;
             }
         }
@@ -4171,12 +4273,18 @@ function findTileLabel(tile) {
 }
 /** The countdown on the widget of an event, empty while the page shows no widget for it. */
 function findEventCountdown(eventId) {
-    return $(`#contains_all #homepage .event-widget a[href*="${eventId}"] .timer p`);
+    // The whole id: "event_30" is also a part of "event_307" and "mythic_event_30".
+    return $('#contains_all #homepage .event-widget a[href*="tab="]')
+        .filter((_i, link) => readEventIdOfLink(link) === eventId).find('.timer p');
+}
+/** The id of the event a widget leads to, "" without one. */
+function readEventIdOfLink(link) {
+    return queryStringGetParam(new URL(link.getAttribute("href") || '', window.location.origin).search, 'tab') || '';
 }
 /** The widgets of one kind of event, by the rel attribute of their links. A name can be missing. */
 function readEventWidgets(kind) {
     return $(`#contains_all #homepage .event-widget a[rel="${kind}"]:not([href="#"])`).toArray().map((link) => ({
-        eventId: queryStringGetParam(new URL(link.getAttribute("href") || '', window.location.origin).search, 'tab') || '',
+        eventId: readEventIdOfLink(link),
         name: $(link).children().first().text(),
     }));
 }
@@ -4186,8 +4294,7 @@ function readShownEventIds() {
         return undefined;
     const ids = [];
     $('#contains_all #homepage .event-widget a[href*="tab="]').each((_i, a) => {
-        const href = a.getAttribute('href') || '';
-        const id = queryStringGetParam(new URL(href, window.location.origin).search, 'tab');
+        const id = readEventIdOfLink(a);
         if (id)
             ids.push(id);
     });
@@ -4994,13 +5101,15 @@ const bossBang = defineFeature({
 // Used by: features/cumbackContests, features/kinkyCumpetition
 
 
-/** Also sets the end timer of the event. Throws on event data without girls. */
-function readGirlContestEntry(event, eventData, endTimer) {
-    const refreshTimer = randomInterval(3600, 4000);
-    const secondsLeft = startEventEndTimer(endTimer, refreshTimer);
+
+
+/** Throws on event data without girls. */
+function readGirlContestEntry(event, eventData) {
+    const secondsToRefresh = randomInterval(3600, 4000);
+    const secondsLeft = convertTimeToInt(readEventEndText());
     const girls = eventData ? eventData.girls : [];
     const isCompleted = !girls.some((girl) => girl.shards < 100);
-    return createEventEntry(event, secondsLeft, refreshTimer, isCompleted);
+    return createEventEntry(event, secondsLeft, secondsToRefresh, isCompleted);
 }
 
 ;// ./src/features/cumbackContests/feature.ts
@@ -5010,7 +5119,7 @@ function readGirlContestEntry(event, eventData, endTimer) {
 const cumbackContests_feature_event = {
     type: "cumback",
     idPrefix: "cumback_contest_",
-    readEntry: (ref, eventData) => readGirlContestEntry(ref, eventData, "eventCumbackGoing"),
+    readEntry: readGirlContestEntry,
 };
 const cumbackContests = defineFeature({
     id: "cumbackContests",
@@ -5074,68 +5183,6 @@ function findChampionObjectiveButtons(level) {
     return $(`.${level}-objective .redirect-buttons:has(button[data-href="/champions-map.html"])`);
 }
 
-;// ./src/core/scheduler/autoLoopKick.ts
-// autoLoopKick.ts -- The one place where a tick of the auto-loop is scheduled:
-// the first one, the next one after each tick, and the restart after a module
-// has switched the loop off for an action.
-//
-// A module that sets `Temp_autoLoop` to "false" for the length of an action
-// has to start the loop again afterwards, and the obvious way to do that --
-// importing autoLoop -- closes an import cycle: the loop imports the pipeline,
-// and the pipeline every feature (ADR-008 / ARCH-001).
-//
-// So the reference comes from the boot path instead.
-//
-// This file imports nothing on purpose. A leaf cannot join a cycle, so the
-// seam can never become the problem it was written to solve -- not even for
-// the storage read that supplies the delay, which is why the delay is the
-// caller's to pass.
-//
-// Used by: app/autoLoop.ts, app/pageStart.ts, autoLoopResume.ts, features/league,
-//   features/pachinko, features/quest, withAutoLoopHeld.ts,
-//   features/seasonTarget, app/workPause.ts, mechanics/equipBooster.ts;
-//   wired in index.ts
-let kick = () => { };
-/** Wired once from the boot path with the real autoLoop. */
-function setAutoLoopKick(fn) {
-    kick = fn;
-}
-/**
- * Restart the auto-loop after `delayMs`.
- *
- * The reference is read when the timer fires, not when it is scheduled, so a
- * kick scheduled before the boot path wired one still runs the real loop.
- */
-function kickAutoLoop(delayMs) {
-    setTimeout(() => kick(), delayMs);
-}
-
-;// ./src/core/scheduler/autoLoopResume.ts
-// autoLoopResume.ts -- Switch the auto-loop back on after an action and start it.
-//
-// Setting Temp_autoLoop to "false" stops autoLoop() from scheduling its next
-// tick; it reads the flag only at its end (autoLoopHold.ts). Setting it back
-// to "true" therefore restarts nothing once that tick has ended -- the loop
-// stays dead until a reload (#1908). Switching it on and kicking it belong
-// together, which is what this does, with the player's loop interval.
-//
-// Not every place that switches the loop back on uses this. Some kick with a
-// delay of their own, some only when no tick is scheduled, some rely on the
-// navigation that follows: docs/reference/mechanics-catalogue.md, section 8.
-//
-// Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
-//   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
-//   rewardPopup.ts, features/placeOfPower/collect.ts
-
-
-/** Temp_autoLoop on, and a tick after the player's loop interval. */
-function resumeAutoLoop() {
-    autoLoopEnabled.write(true);
-    // Without a stored interval the kick comes at once instead of after the
-    // default, and autoLoop() then restores the defaults.
-    kickAutoLoop(readStoredIntervalMs());
-}
-
 ;// ./src/mechanics/collectAllWindow.ts
 // collectAllWindow.ts
 //
@@ -5162,6 +5209,14 @@ const collectAllHours = defineState({
 /** Seconds before the end of an event at which the final window opens. */
 function getLimitTimeBeforeEnd() {
     return collectAllHours.read() * 3600;
+}
+/**
+ * Whether the final window is open. getSecondsLeft answers 0 for an unknown end
+ * as well as for one that is over; both keep it shut, because the sweep takes
+ * what the player has not ticked in the collect list (#1846).
+ */
+function isFinalWindowOpen(secondsToEnd) {
+    return secondsToEnd > 0 && secondsToEnd < getLimitTimeBeforeEnd();
 }
 /**
  * Delay for re-arming a collect-all timer. Rewards keep arriving inside the
@@ -5653,6 +5708,10 @@ function pickTier(tier, halves, isPassOwned, rewardsToCollect, collectAnyway, ti
  * opens, and only then claims the next tier. A popup looked for at a
  * fixed time after the click was missed on a slow server and stayed over
  * the page after the last claim (#1931).
+ *
+ * The callers hold the auto-loop until onDone and do not wait for the
+ * promise, so a click handler of the game that fails on closing the popup
+ * is caught here: the next tier follows, and onDone runs in any case.
  */
 function claimInTurn(buttons, onDone) {
     return rewardTrack_awaiter(this, void 0, void 0, function* () {
@@ -5661,7 +5720,12 @@ function claimInTurn(buttons, onDone) {
             buttons[0].click();
             buttons.shift();
             yield waitForGameAnswer();
-            yield waitFor(() => closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
+            try {
+                yield waitFor(() => closeRewardPopupIfAny(false), CLAIM_POPUP_WAIT_MS);
+            }
+            catch (error) {
+                logHHAuto("Could not close the reward popup: " + error);
+            }
             setTimeout(() => { claimInTurn(buttons, onDone); }, randomInterval(300, 500));
         }
         else {
@@ -5746,8 +5810,7 @@ const doublePenetrationCollectEnabled = defineState({
     menu: {
         onSwitchedOn: () => {
             askWhatToCollect(doublePenetrationCollectables, "menuCollectableText");
-            // Not the name of the collect timer, nextDpEventCollectTime.
-            clearTimer("nextdpEventCollectTime");
+            clearTimer("nextDpEventCollectTime");
         },
     },
 });
@@ -5774,6 +5837,8 @@ const doublePenetrationCollectAllEnabled = defineState({
 
 
 const nextRunDelay = () => ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60, 180);
+/** One run at a time: "Collect all" can be clicked while the claims go on. */
+let collecting = false;
 /** Claims on the open tab, when a switch calls for it. */
 function collectAfterEntry() {
     const secondsToEnd = readSecondsToEnd();
@@ -5790,6 +5855,10 @@ function collectRewards(secondsToEnd, manualCollectAll = false) {
         const isPassPaid = ownsPass(DOUBLE_PENETRATION_PASS);
         if (!needToCollect && !needToCollectAll && !manualCollectAll)
             return;
+        if (collecting) {
+            logHHAuto("Double penetration collect already running on this page.");
+            return;
+        }
         logHHAuto("Checking double penetration event for collectable rewards.");
         logHHAuto("setting autoloop to false");
         autoLoopEnabled.write(false);
@@ -5801,7 +5870,9 @@ function collectRewards(secondsToEnd, manualCollectAll = false) {
             }
         }
         if (buttonsToCollect.length > 0) {
+            collecting = true;
             claimInTurn(buttonsToCollect, () => {
+                collecting = false;
                 logHHAuto("Double penetration collection finished.");
                 setTimer('nextDpEventCollectTime', nextRunDelay());
                 resumeAutoLoop();
@@ -5815,7 +5886,10 @@ function collectRewards(secondsToEnd, manualCollectAll = false) {
     }
     catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        logHHAuto(`ERROR during collect DP rewards: ${message}`);
+        logHHAuto(`ERROR during collect DP rewards: ${message}, retry in 1h`);
+        // Left run out, the timer would make the page due again on every tick.
+        setTimer('nextDpEventCollectTime', randomInterval(3600, 4000));
+        resumeAutoLoop();
     }
 }
 
@@ -5980,7 +6054,8 @@ function showCollectAllButton(getText, getTooltip, onClick) {
     const divTooltip = $(`<div class="tooltipHH" style="position: absolute;top: 135px;width: 80px;font-size: small; z-index:5"><span class="tooltipHHtext">${getTooltip("collectAllButton")}</span></div>`);
     divTooltip.append(button);
     findPotionsBar().append(divTooltip);
-    button.one('click', () => {
+    // On every click: a run can leave a tier open.
+    button.on('click', () => {
         onClick();
     });
 }
@@ -6028,7 +6103,7 @@ const doublePenetration = defineFeature({
 const kinkyCumpetition_feature_event = {
     type: "kinky",
     idPrefix: "kinky_event_",
-    readEntry: (ref, eventData) => readGirlContestEntry(ref, eventData, "eventKinkyCumpetitionGoing"),
+    readEntry: readGirlContestEntry,
 };
 const kinkyCumpetition = defineFeature({
     id: "kinkyCumpetition",
@@ -6219,15 +6294,18 @@ var livelyScene_act_awaiter = (undefined && undefined.__awaiter) || function (th
 
 
 
+
 /** One sweep at a time per page load. */
-let collecting = false;
+let act_collecting = false;
+const isAutoCollectDue = () => livelySceneCollectEnabled.read() && checkTimer('nextLivelySceneEventCollectTime');
 /** Collects on the open tab, when a switch or a waiting manual sweep calls for it. */
 function collectOnPage() {
     return livelyScene_act_awaiter(this, void 0, void 0, function* () {
         const manualCollectAll = livelySceneManualCollectAll.read();
         const secondsToEnd = read_readSecondsToEnd();
         const shouldTrigger = decideCollectTrigger({
-            autoCollect: livelySceneCollectEnabled.read(),
+            // A sweep before the timer has run out would find nothing and set it anew.
+            autoCollect: isAutoCollectDue(),
             manualCollectAll,
             autoCollectAll: livelySceneCollectAllEnabled.read(),
             remainingTime: secondsToEnd,
@@ -6242,7 +6320,7 @@ function findPiecesToClaim(secondsToEnd, manualCollectAll) {
     const puzzlePieces = readPuzzlePieces();
     const rewardsToCollect = livelySceneCollectables.read();
     const needToCollectAll = secondsToEnd < getLimitTimeBeforeEnd() && livelySceneCollectAllEnabled.read();
-    const needToCollect = checkTimer('nextLivelySceneEventCollectTime') && livelySceneCollectEnabled.read();
+    const needToCollect = isAutoCollectDue();
     const projected = puzzlePieces.map((piece) => ({
         reward_unlocked: piece.reward_unlocked,
         reward_claimed: piece.reward_claimed,
@@ -6258,17 +6336,24 @@ function findPiecesToClaim(secondsToEnd, manualCollectAll) {
     logHHAuto('claimablePieces', claimablePieces);
     return claimablePieces;
 }
+/** Ends a sweep that claimed nothing, so no reload follows that would go on. */
+function retryLater() {
+    // Left run out, the timer would make the page due again on every tick.
+    setTimer('nextLivelySceneEventCollectTime', randomInterval(3600, 4000));
+    livelySceneManualCollectAll.write(false);
+    resumeAutoLoop();
+}
 function act_collectRewards(secondsToEnd_1) {
     return livelyScene_act_awaiter(this, arguments, void 0, function* (secondsToEnd, manualCollectAll = false) {
         // The event parser and the page handler can both get here on the same page
         // load -- the pipeline parses the event page the handler has just drawn --
         // and two sweeps would click the same puzzle pieces. The reload after a
         // claim clears the flag.
-        if (collecting) {
+        if (act_collecting) {
             logHHAuto("LivelyScene collect already running on this page.");
             return;
         }
-        collecting = true;
+        act_collecting = true;
         let claimed = false;
         try {
             const rewards = findPiecesToClaim(secondsToEnd, manualCollectAll);
@@ -6301,6 +6386,8 @@ function act_collectRewards(secondsToEnd_1) {
                         }
                     }
                 }
+                logHHAuto("No LivelyScene reward could be claimed on the page, retry in 1h.");
+                retryLater();
             }
             else {
                 logHHAuto("No (more) LivelyScene reward to collect .");
@@ -6310,14 +6397,14 @@ function act_collectRewards(secondsToEnd_1) {
         }
         catch (err) {
             const message = err instanceof Error ? err.message : String(err);
-            logHHAuto(`ERROR during collect LivelyScene rewards: ${message}`);
-            livelySceneManualCollectAll.write(false);
+            logHHAuto(`ERROR during collect LivelyScene rewards: ${message}, retry in 1h`);
+            retryLater();
         }
         finally {
             // After a claim the flag stays set: this DOM is spent, and the reload
             // that the popup close starts clears it.
             if (!claimed)
-                collecting = false;
+                act_collecting = false;
         }
     });
 }
@@ -6345,8 +6432,17 @@ function createIcon(piece, iconPath) {
     }
     return icon;
 }
-/** Puts the icon of its reward on every unclaimed piece. */
+/** Puts the icon of its reward on every unclaimed piece. A failure must not keep the sweep from going on. */
 function showRewardIcons() {
+    try {
+        addRewardIcons();
+    }
+    catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        logHHAuto(`ERROR in display LivelyScene rewards: ${message}`);
+    }
+}
+function addRewardIcons() {
     for (const piece of readPuzzlePieces()) {
         if (piece.reward_unlocked && !piece.reward_claimed) {
             const rewardType = readPieceRewardType(piece);
@@ -7137,6 +7233,8 @@ function chooseReward(free, paid, numberTiers, isWanted) {
 
 
 
+/** The type of its entries in the event list. */
+const PATH_OF_ATTRACTION_TYPE = "poa";
 const pathOfAttractionCollectEnabled = defineState({
     key: "Setting_autoPoACollect",
     kind: "setting",
@@ -7145,7 +7243,10 @@ const pathOfAttractionCollectEnabled = defineState({
     menu: {
         onSwitchedOn: () => {
             askWhatToCollect(pathOfAttractionCollectables, "menuCollectableText");
-            clearTimer('nextPoACollectTime');
+            // The event has no collect timer: the page collects on every visit,
+            // and the next one can be hours away.
+            for (const id of readRunningEventIds(PATH_OF_ATTRACTION_TYPE))
+                markEventStale(id);
         },
     },
 });
@@ -7268,12 +7369,15 @@ var pathOfAttraction_act_awaiter = (undefined && undefined.__awaiter) || functio
 
 
 
+/** One sweep at a time: "Collect all" can be clicked while the automatic one waits. */
+let pathOfAttraction_act_collecting = false;
 /** Collects on the open tab, when a switch or a waiting manual sweep calls for it. */
 function resumeCollecting() {
     return pathOfAttraction_act_awaiter(this, void 0, void 0, function* () {
         const manual = pathOfAttractionManualCollectAll.read();
-        // Read here too: the event parser, the other reader of the countdown, only
-        // runs behind the plusEvent switches.
+        // Read here too: on an open tab the page handler calls the event parser, the
+        // other reader of the countdown, only with the regular or the mythic event
+        // switched on. The block handleEventParsing does not ask these switches.
         const secondsToEnd = pathOfAttraction_read_readSecondsToEnd();
         const collectAllDue = isCollectAllDue({
             isCollectAllEnabled: pathOfAttractionCollectAllEnabled.read(),
@@ -7303,6 +7407,10 @@ function pathOfAttraction_act_collectRewards(_a) {
             pathOfAttractionManualCollectAll.write(true);
         if (!needToCollect && !collectAllDue && !manual)
             return;
+        if (pathOfAttraction_act_collecting) {
+            logHHAuto("Path of Attraction collect already running on this page.");
+            return;
+        }
         const rewardsToCollect = pathOfAttractionCollectables.read();
         logHHAuto("Checking Path of Attraction for collectable rewards.");
         const numberTiers = readNumberOfTiers();
@@ -7318,18 +7426,32 @@ function pathOfAttraction_act_collectRewards(_a) {
             return;
         }
         logHHAuto(`Collecting rewards, ${free.length + paid.length} rewards to collect , setting autoloop to false`);
+        pathOfAttraction_act_collecting = true;
         autoLoopEnabled.write(false);
-        findTierTape().animate({ scrollLeft: 0 });
-        yield randomPause(300, 800);
-        // Both kinds of "collect all" come first: they must not depend on the
-        // list being readable.
-        const reward = chooseReward(free, paid, numberTiers, ({ type }) => collectAllDue || manual || rewardsToCollect.includes(type));
-        if (reward) {
-            yield claim(reward);
-            return;
+        try {
+            findTierTape().animate({ scrollLeft: 0 });
+            yield randomPause(300, 800);
+            // Read again: the player can have clicked "Collect all" meanwhile.
+            const isManual = manual || pathOfAttractionManualCollectAll.read();
+            // Both kinds of "collect all" come first: they must not depend on the
+            // list being readable.
+            const reward = chooseReward(free, paid, numberTiers, ({ type }) => collectAllDue || isManual || rewardsToCollect.includes(type));
+            if (reward) {
+                yield claim(reward);
+                return;
+            }
+            logHHAuto("Path of Attraction collection finished.");
+            resumeAutoLoop();
         }
-        logHHAuto("Path of Attraction collection finished.");
-        resumeAutoLoop();
+        catch (err) {
+            // The next page load tries again; until then nothing is due here.
+            const message = err instanceof Error ? err.message : String(err);
+            logHHAuto(`ERROR during collect Path of Attraction rewards: ${message}`);
+            resumeAutoLoop();
+        }
+        finally {
+            pathOfAttraction_act_collecting = false;
+        }
     });
 }
 
@@ -7416,7 +7538,7 @@ function ui_showClubChampionButtons(getText) {
 
 
 const pathOfAttraction_feature_event = {
-    type: "poa",
+    type: (/* inlined export .PATH_OF_ATTRACTION_TYPE */"poa"),
     idPrefix: PATH_OF_ATTRACTION_ID_PREFIX,
     isVisitWanted: () => pathOfAttractionCollectEnabled.read() || pathOfAttractionCollectAllEnabled.read()
         || pathOfAttractionManualCollectAll.read(),
@@ -8002,7 +8124,11 @@ function workGrid(eventId) {
         return false;
     }
     // Not awaited: the first step runs at once, the rest between pauses.
-    void runGrid();
+    // A failed run must end as well, or it holds the slot until the page is loaded again.
+    runGrid().catch((error) => {
+        logHHAuto(`Sultry Mysteries: the grid run failed: ${error}`);
+        stopRun("error");
+    });
     return true;
 }
 
@@ -8252,13 +8378,16 @@ const playerDefaults = defineState({
 
 
 
-/** Checks every value; with `force` all of them are reset, the settings of the player too. */
-function setDefaults(force = false) {
+/**
+ * Checks the given values, every value when none are given; with `force` they
+ * are reset, among all of them the settings of the player too.
+ */
+function setDefaults(force = false, entries = Object.entries(stateRegistry)) {
     var _a;
     // Read before the loop: a reset by force deletes them on the way, and which
     // values come after them depends on the import order.
     const ownDefaults = (_a = playerDefaults.read()) !== null && _a !== void 0 ? _a : {};
-    for (const [key, entry] of Object.entries(stateRegistry)) {
+    for (const [key, entry] of entries) {
         // Asked for each value: settPerTab is the first entry, and where the
         // others are stored depends on what it has just been set to.
         const storage = getStorageItem(entry.storage);
@@ -8344,20 +8473,16 @@ function deleteAllValues() {
     Object.keys(stateRegistry).filter(key => key !== LOG_KEY).forEach(deleteStoredValue);
     logHHAuto("Deleted all script vars.");
 }
-/** Deletes the temporary values and puts the defaults in their place. The settings stay. */
+/**
+ * Deletes the temporary values and puts the defaults in their place. The
+ * settings are not touched: read and written back they would lose what a read
+ * does not show, the ones outside this tab (settPerTab) and the spending ones
+ * while spending is off. The log of an older version stays for importLegacyLog.
+ */
 function deleteTempValues() {
-    const settings = readStoredTexts("settings");
-    deleteAllValues();
-    setDefaults(true);
-    for (const { key, exportName, text } of settings) {
-        // Web storage would turn null into the text "null" (#1846). The value
-        // keeps the default it has just been given.
-        if (text === null)
-            continue;
-        logHHAuto(`${exportName}:${text}`);
-        // By key and not into the storage it came from: settPerTab was reset too.
-        setStoredValue(key, text);
-    }
+    setDefaults(true, Object.entries(stateRegistry)
+        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp"));
+    logHHAuto("Deleted the temporary script vars.");
 }
 
 ;// ./src/features/labyrinth/plannedPath.ts
@@ -8785,27 +8910,30 @@ function isLoginMissing() {
 ;// ./src/ui/browserName.ts
 // browserName.ts -- the browser's name and version, read from its user agent,
 // for the debug log.
+/** What Chrome and Firefox call themselves on iOS, without a "Version/". */
+const IOS_NAMES = new Map([["crios", "chrome"], ["fxios", "firefox"]]);
 /**
  * "<browser> <version>", e.g. "chrome 120.0.6099.130". Knows Chrome, Firefox,
  * Safari, Opera (OPR), Edge and IE/Trident.
  */
 function readBrowserName(nav) {
-    var _a;
+    var _a, _b, _c;
     const ua = nav.userAgent;
-    const match = ua.match(/(opera|chrome|safari|firefox|Edg|msie|trident(?=\/))\/?\s*([\d\.]+)/i);
+    const match = ua.match(/(opera|chrome|crios|safari|firefox|fxios|Edg|msie|trident(?=\/))\/?\s*([\d\.]+)/i);
     let name = match === null || match === void 0 ? void 0 : match[1].toLowerCase();
+    name = (_a = IOS_NAMES.get(name)) !== null && _a !== void 0 ? _a : name;
     let version = match === null || match === void 0 ? void 0 : match[2];
     const opera = name === "chrome" ? ua.match(/\bOPR\/([\d\.]+)/) : null;
     if (name === "trident") {
         name = "msie";
-        version = (_a = /\brv[ :]+([\d\.]+)/.exec(ua)) === null || _a === void 0 ? void 0 : _a[1];
+        version = (_b = /\brv[ :]+([\d\.]+)/.exec(ua)) === null || _b === void 0 ? void 0 : _b[1];
     }
     else if (opera) {
         name = "opera";
         version = opera[1];
     }
     else if (name === "safari") {
-        version = ua.match(/version\/([\d\.]+)/i)[1];
+        version = (_c = ua.match(/version\/([\d\.]+)/i)) === null || _c === void 0 ? void 0 : _c[1];
     }
     return `${name || "(unknown browser name)"} ${version || "(unknown full browser version)"}`;
 }
@@ -8963,7 +9091,7 @@ HHAuto_ToolTips.en['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.en['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Threshold", tooltip: "Minimum drill to keep" };
 HHAuto_ToolTips.en['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Run Threshold", tooltip: "Minimum drill fights before script start spending<br> 0 to spend as soon as energy above threshold" };
 HHAuto_ToolTips.en['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Boosted only", tooltip: "If enabled : Need booster to fight in Penta Drill" };
-HHAuto_ToolTips.en['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD Delay", tooltip: "Delay in seconds between Penta Drill actions (actual wait is a random value between X and X+3 seconds).<br>Increase this if you see blank screens on a slow connection.<br>Allowed: 3-20, default 6." };
+HHAuto_ToolTips.en['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD Delay", tooltip: "Delay in seconds before going back to the arena after a Penta Drill fight (actual wait is a random value between X and X+3 seconds).<br>Increase this if you see blank screens on a slow connection.<br>Allowed: 3-20, default 6." };
 HHAuto_ToolTips.en['autoQuest'] = { version: "8.10.42", elementText: "Main quests", tooltip: "if enabled : Automatically do main quest" };
 HHAuto_ToolTips.en['autoSideQuest'] = { version: "8.10.42", elementText: "Side quests", tooltip: "if enabled : Automatically do next available side quest (Enabled main quest has higher priority than side quests)" };
 HHAuto_ToolTips.en['autoQuestThreshold'] = { version: "5.6.24", elementText: "Threshold", tooltip: "(Integer between 0 and 99)<br>Minimum quest energy to keep" };
@@ -9390,6 +9518,7 @@ HHAuto_ToolTips.en['costaffection'] = { version: "7.18.0", elementText: "For a t
 HHAuto_ToolTips.en['giveequipment'] = { version: "7.30.0", elementText: "Give equipment", tooltip: "Automatically give all equipment to selected girl." };
 HHAuto_ToolTips.en['giveskills'] = { version: "7.30.0", elementText: "Give skills", tooltip: "Automatically give all skills to selected girl." };
 HHAuto_ToolTips.en['costexperience'] = { version: "7.18.0", elementText: "For a total cost of ", tooltip: "" };
+HHAuto_ToolTips.en['costskills'] = { version: "8.30.1", elementText: "For a total cost of ", tooltip: "" };
 // Team optimization popup (features/team)
 HHAuto_ToolTips.en['teamSelOpen'] = { version: "8.16.0", elementText: "Team optimization", tooltip: "Open the team optimization: this week by stats, this week against the open league opponents, next week preview, and the team's gear." };
 HHAuto_ToolTips.en['teamSelTitle'] = { version: "8.16.0", elementText: "Team optimization", tooltip: "" };
@@ -9677,7 +9806,7 @@ HHAuto_ToolTips.fr['autoSeasonRunThreshold'] = { version: "6.8.0", elementText: 
 HHAuto_ToolTips.fr['autoSeasonPreferLowMojo'] = { version: "8.12.0", elementText: "Peu de points", tooltip: "Si activé : parmi les adversaires que le script combattrait de toute façon, il prend celui qui rapporte le <b>moins</b> de mojo au lieu du plus. <p>L'évaluation des adversaires ne change pas : il ne combat toujours que ce qu'il peut gagner &mdash; seul le départage entre eux s'inverse. Pour enchaîner le plus de combats gagnables possible sans monter au classement.</p><p>« Ignorer mojo faible » attendrait justement les adversaires recherchés ici, il est donc désactivé tant que ceci est activé.</p>" };
 HHAuto_ToolTips.fr['autoSeasonSkipLowMojo'] = { version: "8.12.0", elementText: "Ignorer mojo faible", tooltip: "<span class=\"tipHint\">Sans effet tant que « Peu de points » est activé.</span>Si activé : ne combat pas quand la récompense de mojo est inférieure à 8 et que le niveau de saison est inférieur à 63. Combattra tout de même pour ne pas perdre de baisers." };
 HHAuto_ToolTips.fr['seasonDisplayPowerCalc'] = { version: "7.29.12", elementText: "Afficher PowerCalc", tooltip: "Affiche PowerCalc en saison.<br/>Reste affiché avec la saison automatique." };
-HHAuto_ToolTips.fr['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "Délai PD", tooltip: "Délai en secondes entre les actions du Penta Drill (l'attente réelle est une valeur aléatoire entre X et X+3 secondes).<br>Augmentez-le si vous voyez des écrans blancs sur une connexion lente.<br>Autorisé : 3 à 20, par défaut 6." };
+HHAuto_ToolTips.fr['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "Délai PD", tooltip: "Délai en secondes avant le retour à l'arène après un combat du Penta Drill (l'attente réelle est une valeur aléatoire entre X et X+3 secondes).<br>Augmentez-le si vous voyez des écrans blancs sur une connexion lente.<br>Autorisé : 3 à 20, par défaut 6." };
 HHAuto_ToolTips.fr['autoSideQuest'] = { version: "8.10.42", elementText: "Quêtes secondaires", tooltip: "Si activé : effectue automatiquement la prochaine quête secondaire disponible (la quête principale activée est prioritaire sur les quêtes secondaires)." };
 HHAuto_ToolTips.fr['leagueListDisplayPowerCalc'] = { version: "5.34.18", elementText: "Afficher PowerCalc", tooltip: "Affiche PowerCalc dans la liste des ligues (encore en développement)." };
 HHAuto_ToolTips.fr['autoLeaguesRunThreshold'] = { version: "6.8.0", elementText: "Seuil de réserve", tooltip: "Nombre minimum de combats de ligue avant que le script commence à dépenser.<br> 0 pour dépenser dès que l'énergie dépasse le seuil." };
@@ -10006,6 +10135,7 @@ HHAuto_ToolTips.fr['costaffection'] = { version: "7.18.0", elementText: "Pour un
 HHAuto_ToolTips.fr['giveequipment'] = { version: "7.30.0", elementText: "Donner l'équipement", tooltip: "Donne automatiquement tout l'équipement à la fille sélectionnée." };
 HHAuto_ToolTips.fr['giveskills'] = { version: "7.30.0", elementText: "Donner les compétences", tooltip: "Donne automatiquement toutes les compétences à la fille sélectionnée." };
 HHAuto_ToolTips.fr['costexperience'] = { version: "7.18.0", elementText: "Pour un coût total de ", tooltip: "" };
+HHAuto_ToolTips.fr['costskills'] = { version: "8.30.1", elementText: "Pour un coût total de ", tooltip: "" };
 // Team optimization popup (features/team)
 HHAuto_ToolTips.fr['teamSelOpen'] = { version: "8.16.0", elementText: "Optimisation d'équipe", tooltip: "Ouvre l'optimisation d'équipe : cette semaine selon les stats, cette semaine contre les adversaires de ligue restants, aperçu de la semaine prochaine, et l'équipement de l'équipe." };
 HHAuto_ToolTips.fr['teamSelTitle'] = { version: "8.16.0", elementText: "Optimisation d'équipe", tooltip: "" };
@@ -10227,7 +10357,7 @@ HHAuto_ToolTips.de['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.de['autoPentaDrillThreshold'] = { version: "8.10.0", elementText: "Schwellwert", tooltip: "Mindestanzahl Drills, die behalten werden." };
 HHAuto_ToolTips.de['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Lauf-Schwelle", tooltip: "Mindestanzahl Drill-Kämpfe, bevor das Skript zu verbrauchen beginnt.<br>0, um sofort zu verbrauchen, sobald die Energie über der Schwelle liegt." };
 HHAuto_ToolTips.de['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Nur mit Booster", tooltip: "Wenn aktiv: Es wird nur mit Booster im Penta Drill gekämpft." };
-HHAuto_ToolTips.de['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD-Verzögerung", tooltip: "Verzögerung in Sekunden zwischen Penta-Drill-Aktionen (tatsächlich gewartet wird ein Zufallswert zwischen X und X+3 Sekunden).<br>Erhöhe den Wert, wenn Aktionen zu früh ausgeführt werden." };
+HHAuto_ToolTips.de['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "PD-Verzögerung", tooltip: "Verzögerung in Sekunden vor der Rückkehr zur Arena nach einem Penta-Drill-Kampf (tatsächlich gewartet wird ein Zufallswert zwischen X und X+3 Sekunden).<br>Erhöhe den Wert, wenn bei langsamer Verbindung leere Seiten erscheinen.<br>Erlaubt: 3 bis 20, Standard 6." };
 HHAuto_ToolTips.de['autoSideQuest'] = { version: "8.10.42", elementText: "Nebenquests", tooltip: "Wenn aktiv: Erledigt automatisch die nächste verfügbare Nebenquest (eine aktivierte Hauptquest hat Vorrang)." };
 HHAuto_ToolTips.de['compactEndedContests'] = { version: "5.24.0", elementText: "Kompakt", tooltip: "Stellt die Anzeige beendeter Contests kompakter dar." };
 HHAuto_ToolTips.de['autoMythicPachinko'] = { version: "5.6.24", elementText: "Mythic Pachinko" };
@@ -10623,6 +10753,7 @@ HHAuto_ToolTips.de['costaffection'] = { version: "7.18.0", elementText: "Für Ge
 HHAuto_ToolTips.de['giveequipment'] = { version: "7.30.0", elementText: "Ausrüstung geben", tooltip: "Gibt dem gewählten Mädel automatisch die komplette Ausrüstung." };
 HHAuto_ToolTips.de['giveskills'] = { version: "7.30.0", elementText: "Skills geben", tooltip: "Gibt dem gewählten Mädel automatisch alle Skills." };
 HHAuto_ToolTips.de['costexperience'] = { version: "7.18.0", elementText: "Für Gesamtkosten von ", tooltip: "" };
+HHAuto_ToolTips.de['costskills'] = { version: "8.30.1", elementText: "Für Gesamtkosten von ", tooltip: "" };
 // Team optimization popup (features/team)
 HHAuto_ToolTips.de['teamSelOpen'] = { version: "8.16.0", elementText: "Team-Optimierung", tooltip: "Öffnet die Team-Optimierung: diese Woche nach Werten, diese Woche gegen die offenen Liga-Gegner, Vorschau nächste Woche, und die Ausrüstung des Teams." };
 HHAuto_ToolTips.de['teamSelTitle'] = { version: "8.16.0", elementText: "Team-Optimierung", tooltip: "" };
@@ -11092,7 +11223,7 @@ HHAuto_ToolTips.es['autoPentaDrillCollectAll'] = { version: "7.26.0", elementTex
 HHAuto_ToolTips.es['autoPentaDrillThreshold'] = { version: "7.26.0", elementText: "Umbral", tooltip: "Número mínimo de taladros a conservar." };
 HHAuto_ToolTips.es['autoPentaDrillRunThreshold'] = { version: "7.26.0", elementText: "Umbral de reserva", tooltip: "Número mínimo de combates de taladro antes de que el script empiece a gastar.<br> 0 para gastar en cuanto la energía supere el umbral." };
 HHAuto_ToolTips.es['autoPentaDrillBoostedOnly'] = { version: "7.26.0", elementText: "Sólo con potenciador", tooltip: "Si habilitado: hace falta un potenciador para combatir en el Penta Drill." };
-HHAuto_ToolTips.es['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "Retardo PD", tooltip: "Retardo en segundos entre acciones del Penta Drill (la espera real es un valor aleatorio entre X y X+3 segundos).<br>Súbelo si ves pantallas en blanco con una conexión lenta.<br>Permitido: de 3 a 20, por defecto 6." };
+HHAuto_ToolTips.es['autoPentaDrillDelay'] = { version: "8.4.0", elementText: "Retardo PD", tooltip: "Retardo en segundos antes de volver a la arena tras un combate del Penta Drill (la espera real es un valor aleatorio entre X y X+3 segundos).<br>Súbelo si ves pantallas en blanco con una conexión lenta.<br>Permitido: de 3 a 20, por defecto 6." };
 HHAuto_ToolTips.es['autoSideQuest'] = { version: "8.10.42", elementText: "Misiones secundarias", tooltip: "Si habilitado: hace automáticamente la siguiente misión secundaria disponible (la misión principal activada tiene más prioridad que las secundarias)." };
 HHAuto_ToolTips.es['compactEndedContests'] = { version: "5.24.0", elementText: "Compacto", tooltip: "Compacta la presentación de los concursos terminados." };
 HHAuto_ToolTips.es['autoMythicPachinko'] = { version: "5.6.24", elementText: "Pachinko mítico", tooltip: "" };
@@ -11239,6 +11370,7 @@ HHAuto_ToolTips.es['costaffection'] = { version: "7.18.0", elementText: "Por un 
 HHAuto_ToolTips.es['giveequipment'] = { version: "7.30.0", elementText: "Dar equipo", tooltip: "Da automáticamente todo el equipo a la chica seleccionada." };
 HHAuto_ToolTips.es['giveskills'] = { version: "7.30.0", elementText: "Dar habilidades", tooltip: "Da automáticamente todas las habilidades a la chica seleccionada." };
 HHAuto_ToolTips.es['costexperience'] = { version: "7.18.0", elementText: "Por un coste total de", tooltip: "" };
+HHAuto_ToolTips.es['costskills'] = { version: "8.30.1", elementText: "Por un coste total de ", tooltip: "" };
 // Team optimization popup (features/team)
 HHAuto_ToolTips.es['teamSelOpen'] = { version: "8.16.0", elementText: "Optimización del equipo", tooltip: "Abre la optimización del equipo: esta semana según estadísticas, esta semana contra los rivales de liga pendientes, vista previa de la próxima semana, y el equipo de las chicas." };
 HHAuto_ToolTips.es['teamSelTitle'] = { version: "8.16.0", elementText: "Optimización del equipo", tooltip: "" };
@@ -11609,10 +11741,9 @@ function fetchTrollOpen(trollId) {
         }
     });
 }
-/** Compares the start of the id only: the page of troll 12 also counts as that of troll 1. */
 function isOnTrollPage(trollId) {
     return getPage() === ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle")
-        && window.location.search.includes(`id_opponent=${trollId}`);
+        && readShownTrollId() === Number(trollId);
 }
 function readShownTrollId() {
     return Number(queryStringGetParam(window.location.search, "id_opponent"));
@@ -11624,10 +11755,10 @@ function findGirlReward() {
 function hasGirlReward() {
     return findGirlReward().length > 0;
 }
-/** Whether the troll still gives this girl. Compares the start of the id only. */
+/** Whether the troll still gives this girl. */
 function isGirlInReward(girlId) {
     var _a;
-    return ((_a = findGirlReward().attr("data-rewards")) !== null && _a !== void 0 ? _a : "").includes(`"id_girl":${girlId}`);
+    return new RegExp(`"id_girl":${girlId}(?!\\d)`).test((_a = findGirlReward().attr("data-rewards")) !== null && _a !== void 0 ? _a : "");
 }
 /**
  * The button for a single fight. The selector below has it as a link, so click
@@ -12301,6 +12432,21 @@ function readMovableSeq() {
     });
     return out;
 }
+/**
+ * After a move, put the rows in the order that Save would store, so fixed rows
+ * stay at their places. Rows already in that order are not touched, to leave a
+ * running drag alone.
+ */
+function alignRows(effective, registry) {
+    const list = $('#pipelineOrderList');
+    const rows = list.children('.pipeOrderRow').toArray();
+    const byId = new Map(rows.map((row) => [row.getAttribute("data-block-id"), row]));
+    const order = rebuildOrder(effective, registry, readMovableSeq());
+    if (order.every((id, i) => byId.get(id) === rows[i]))
+        return;
+    for (const id of order)
+        list.append(byId.get(id));
+}
 function bindEvents(effective, registry, defaultOrder) {
     const list = $('#pipelineOrderList');
     // Up/down arrows: swap with the nearest movable neighbour (skip pinned).
@@ -12309,12 +12455,14 @@ function bindEvents(effective, registry, defaultOrder) {
         const prev = row.prevAll('.pipeOrderRow[data-movable="1"]').first();
         if (prev.length)
             row.insertBefore(prev);
+        alignRows(effective, registry);
     });
     list.off('click', '.pipeDown').on('click', '.pipeDown', function () {
         const row = $(this).closest('.pipeOrderRow');
         const next = row.nextAll('.pipeOrderRow[data-movable="1"]').first();
         if (next.length)
             row.insertAfter(next);
+        alignRows(effective, registry);
     });
     // HTML5 drag-and-drop among movable rows.
     let dragged = null;
@@ -12335,6 +12483,7 @@ function bindEvents(effective, registry, defaultOrder) {
             $(target).after(dragged);
         else
             $(target).before(dragged);
+        alignRows(effective, registry);
     });
     list.off('drop', '.pipeOrderRow[data-movable="1"]').on('drop', '.pipeOrderRow[data-movable="1"]', function (e) {
         e.preventDefault();
@@ -12630,7 +12779,7 @@ function buildAnswers() {
     ].join('\n');
 }
 function describeSetting({ key, text, defaultText, isSwitch }) {
-    const name = key.slice((STATE_KEY_PREFIX + "Setting_").length);
+    const name = key.slice(STATE_KEY_PREFIX.length).replace(/^(Setting_|Temp_)/, "");
     const isDefault = text === defaultText;
     if (!isSwitch)
         return `${name}: ${isDefault ? "DEFAULT" : "CHANGED"}`;
@@ -13193,6 +13342,7 @@ const GROUP_IDS = [
     "isEnabledTrollBattle", "isEnabledPowerPlaces", "isEnabledSalary", "isEnabledPachinko",
     "isEnabledQuest", "isEnabledSideQuest", "isEnabledSeason", "isEnabledLeagues",
     "isEnabledAllChamps", "isEnabledChamps", "isEnabledClubChamp", "isEnabledPantheon", "isEnabledShop",
+    "isEnabledLabyrinth", "isEnabledEvents", "isEnabledDPEvent", "isEnabledLivelySceneEvent", "isEnabledPoa",
 ];
 function maskInactiveMenus() {
     for (const id of GROUP_IDS) {
@@ -14864,16 +15014,16 @@ function buildCells(language, item, type) {
     return '   <td>' + english + '</td>'
         + '   <td><div type="' + type + '" class="tEditableDiv' + reworkedClass + '" contenteditable>' + stored + '</div></td>';
 }
-/** The text of the language's own table, or "" when it has none. */
+/** The text of the language's own table, or "" when it has none. Japanese has no table at all. */
 function readStoredText(language, item, type) {
-    const entry = HHAuto_ToolTips[language][item];
-    const text = entry ? entry[type] : "";
-    return text === undefined ? "" : text;
+    var _a, _b, _c;
+    const table = (_a = HHAuto_ToolTips[language]) !== null && _a !== void 0 ? _a : {};
+    return (_c = (_b = table[item]) === null || _b === void 0 ? void 0 : _b[type]) !== null && _c !== void 0 ? _c : "";
 }
 /** Offers the changed texts as a download, if there are any. */
 function saveTranslation(language) {
     let translation = `Translated to : ${language}\n`;
-    translation += `From version : ${GM_info.version}\n`;
+    translation += `From version : ${GM_info.script.version}\n`;
     let hasTranslation = false;
     for (const item of Object.keys(HHAuto_ToolTips.en)) {
         const elementText = $(`#${ROW_ID_PREFIX + item} [type="elementText"]`)[0].innerHTML;
@@ -14885,8 +15035,9 @@ function saveTranslation(language) {
                 translation += `, elementText: "${elementText}"`;
             }
             if (tooltip !== "") {
-                translation += `, tooltip: "${tooltip}"};\n`;
+                translation += `, tooltip: "${tooltip}"`;
             }
+            translation += `};\n`;
             hasTranslation = true;
         }
     }
@@ -15194,12 +15345,12 @@ function forgetHeroGiveupReloads() {
 
 /** Called once per page load. */
 function bootScript(ports) {
-    boot(ports, { misses: 0, sinceMs: 0 });
-}
-function boot(ports, wait) {
     // The handle GM_registerMenuCommand returns is only good for
     // GM_unregisterMenuCommand, and nothing here unregisters it.
     GM_registerMenuCommand(getTextForUI("saveDebug", "elementText"), ports.saveDebugLog);
+    boot(ports, { misses: 0, sinceMs: 0 });
+}
+function boot(ports, wait) {
     trackRequests();
     if (readJQuery() == null) {
         console.log("HHAUTO WARNING: No jQuery found.");
@@ -15901,7 +16052,7 @@ function updateContestTimers() {
 let isUpdateUsedUp = false;
 /**
  * The update that runs without a reward to claim: once per page load. From
- * then on claimContestRewards does not update the timers on this page either.
+ * then on claimContestRewards only updates the timers after a claim.
  *
  * Undefined when it does nothing for that reason, which is not the same as
  * false: the loop goes to paranoia rest only on a tick that is false, and a
@@ -15934,6 +16085,8 @@ function claimContestRewards() {
         // Forbidden race the POST mutex exists for (ADR-003).
         if (claimButtons.length > 1)
             return true;
+        // An update before the claim has left nextContestCollectTime at 0.
+        return updateContestTimers();
     }
     return isUpdateUsedUp ? undefined : updateContestTimers();
 }
@@ -16217,6 +16370,7 @@ const compactDailyGoalsEnabled = defineState({
 
 
 
+
 function selectButtons(chests, secondsUntilNewGoals) {
     const wanted = dailyGoalsCollectables.read();
     const maxRemaining = ConfigHelper.getHHScriptVars("dailyRewardMaxRemainingTime");
@@ -16279,20 +16433,22 @@ function collectDailyGoals() {
         const errMessage = err instanceof Error ? err.message : String(err);
         logHHAuto(`ERROR during daily goals run: ${errMessage}, retry in 1h`);
         setTimer('nextDailyGoalsCollectTime', randomInterval(3600, 4000));
+        // Every other way out leaves the page, which starts the loop again.
+        resumeAutoLoop();
         return false;
     }
 }
-let isRememberingUsedUp = false;
-/** Once per page load, whatever the page it is first called on. */
+let areGoalsRemembered = false;
+/** Once per page load, on whatever tab of the activities it is first called: each has the list. */
 function rememberOpenGoalsOnce() {
-    if (isRememberingUsedUp)
+    if (areGoalsRemembered)
         return;
-    isRememberingUsedUp = true;
     // Without the game's list nothing is written: an empty list in place of the
     // remembered goals would hide a pantheon goal until the next visit.
     const goals = readDailyGoals();
-    if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDDailyGoals") || !goals)
+    if (!goals)
         return;
+    areGoalsRemembered = true;
     const supported = selectSupportedGoals(goals, [
         ConfigHelper.getHHScriptVars("pagesURLChampionsMap"),
         ConfigHelper.getHHScriptVars("pagesURLPantheon"),
@@ -16405,6 +16561,7 @@ const dailyGoals = defineFeature({
 //
 // Used by: every module that sends an action to the game;
 //          mechanics/gameAnswers.ts and blessingsPopup.ts for listening.
+
 function getHHAjax() {
     var _a, _b;
     return (_b = (_a = unsafeWindow.shared) === null || _a === void 0 ? void 0 : _a.general) === null || _b === void 0 ? void 0 : _b.hh_ajax;
@@ -16473,6 +16630,32 @@ function watchForRefusal(onRefused) {
         onRefused();
     }, REFUSAL_CHECK_MS);
     return () => clearInterval(timer);
+}
+const ACTION_TIMEOUT_MS = 20000;
+/**
+ * Sends an action whose caller has to go on whatever the game does: exactly
+ * one of the two callbacks runs. `onRefused` comes at the game's error popup
+ * or 20 s without an answer; an answer after that is dropped. Nobody closes
+ * that popup while the script plays, and closing it reloads the page, so a
+ * caller that depends on the page reloads it itself.
+ */
+function sendGameAction(params, onAnswer, onRefused) {
+    let isSettled = false;
+    const settle = (goOn) => {
+        if (isSettled)
+            return;
+        isSettled = true;
+        clearTimeout(timeout);
+        stopRefusalWatch();
+        goOn();
+    };
+    const refuse = (reason) => settle(() => {
+        logHHAuto(`Request ${String(params.action)}: ${reason}.`);
+        onRefused();
+    });
+    const timeout = setTimeout(() => refuse(`no answer after ${ACTION_TIMEOUT_MS / 1000} s`), ACTION_TIMEOUT_MS);
+    const stopRefusalWatch = watchForRefusal(() => refuse("refused by the game (error popup)"));
+    getHHAjax()(params, (answer) => settle(() => onAnswer(answer)));
 }
 /** Calls back for every answered request whose data matches `pattern`; refused ones are dropped. */
 function onAjaxResponse(pattern, callback) {
@@ -16753,7 +16936,13 @@ function calculateExpectedPoints(simu) {
     }
     return expectedValue;
 }
-/** A new list: most points first, power next to 26 first, or as the page has them. */
+/**
+ * A new list: most points first, by power, or as the page has them.
+ *
+ * By power: the script HH++ BDSM puts its points, 25 at most, in the column of
+ * the power. Next to 26 first is then most points first, and without it, with
+ * powers of four digits and more, weakest first.
+ */
 function orderOpponents(opponents, by) {
     const ordered = [...opponents];
     if (by === "points")
@@ -16844,14 +17033,14 @@ function showPreBattleAddress(opponentId) {
 function showLeaderboardAddress() {
     window.history.replaceState(null, '', addNutakuSession(ConfigHelper.getHHScriptVars("pagesURLLeaderboard")));
 }
-/** Fights the opponent several times in one request. */
-function sendFights(opponentId, count, onDone) {
+/** Fights the opponent several times in one request. One of the two callbacks runs. */
+function sendFights(opponentId, count, onDone, onRefused) {
     const params = addNutakuSession({
         action: "do_battles_leagues",
         id_opponent: opponentId,
         number_of_battles: count,
     });
-    getHHAjax()(params, onDone);
+    sendGameAction(params, onDone, onRefused);
 }
 /**
  * Link to the team page for the league team.
@@ -16958,11 +17147,11 @@ function waitForEnergy(timer, energy) {
 // their own threshold if need be, and the rest starts once nothing is left.
 //
 // A feature that cannot act (league at its rank limit, quest waiting for
-// something) blocks its energy. That energy then no longer counts, so the rest
-// starts although the points were never spent. A block lasts until the plan is
-// cleared.
+// something, pantheon without a fight button) blocks its energy. That energy
+// then no longer counts, so the rest starts although the points were never
+// spent. A block lasts until the plan is cleared.
 //
-// Declares the plan and the two blocks. app/stateSetup.ts loads this file,
+// Declares the plan and the three blocks. app/stateSetup.ts loads this file,
 // so that they are registered whoever else imports it.
 
 
@@ -16982,6 +17171,7 @@ const spendingPlan = defineState({ key: "Temp_paranoiaSpendings", kind: "session
 const spendingBlocks = {
     challenge: defineState({ key: "Temp_paranoiaLeagueBlocked", kind: "session", type: booleanType }),
     quest: defineState({ key: "Temp_paranoiaQuestBlocked", kind: "session", type: booleanType }),
+    worship: defineState({ key: "Temp_paranoiaPantheonBlocked", kind: "session", type: booleanType }),
 };
 function readUnblockedPlan() {
     const plan = spendingPlan.read();
@@ -16989,6 +17179,8 @@ function readUnblockedPlan() {
         plan === null || plan === void 0 ? void 0 : plan.delete("quest");
     if (isSpendingBlocked("challenge"))
         plan === null || plan === void 0 ? void 0 : plan.delete("challenge");
+    if (isSpendingBlocked("worship"))
+        plan === null || plan === void 0 ? void 0 : plan.delete("worship");
     return plan;
 }
 /** Points of this energy still to be spent before the rest; 0 without a plan. */
@@ -17041,6 +17233,7 @@ function clearPlannedSpendings() {
     spendingPlan.clear();
     spendingBlocks.quest.clear();
     spendingBlocks.challenge.clear();
+    spendingBlocks.worship.clear();
 }
 
 ;// ./src/mechanics/BDSMPlayer.ts
@@ -17503,21 +17696,25 @@ function getSkillPercentage(team, id) {
 
 /**
  * The request goes out as if from the market, whatever the page is. The
- * address then stays the market's until the answer is there.
+ * address then stays the market's until the answer or the refusal is there.
  */
-function sendPurchase(params, onAnswer) {
+function sendPurchase(params, onBought, onRefused) {
+    const leaveMarketAddress = () => window.history.replaceState(null, '', addNutakuSession('/home.html'));
     window.history.replaceState(null, '', addNutakuSession('/shop.html'));
-    getHHAjax()(params, (answer) => {
-        onAnswer(answer);
-        window.history.replaceState(null, '', addNutakuSession('/home.html'));
+    sendGameAction(params, (answer) => {
+        onBought(answer.changes);
+        leaveMarketAddress();
+    }, () => {
+        onRefused();
+        leaveMarketAddress();
     });
 }
-function buyMarketItem(shelf, { index, id_item }, onAnswer) {
-    sendPurchase({ index, action: "market_buy", id_item, type: shelf }, onAnswer);
+function buyMarketItem(shelf, { index, id_item }, onBought, onRefused) {
+    sendPurchase({ index, action: "market_buy", id_item, type: shelf }, onBought, onRefused);
 }
 /** Buys everything on the shelf that costs money. */
-function buyWholeShelf(shelf, onAnswer) {
-    sendPurchase({ action: "market_auto_buy", type: shelf }, onAnswer);
+function buyWholeShelf(shelf, onBought, onRefused) {
+    sendPurchase({ action: "market_auto_buy", type: shelf }, onBought, onRefused);
 }
 /**
  * The slots of the equipped boosters on the market page.
@@ -17689,15 +17886,22 @@ function areEquippedBoostersTrusted() {
 }
 let isLimitedToOneReading = false;
 let isReadFromMarket = false;
-/**
- * From now on the slots are read once at most on this page. The game does not
- * redraw them after an equip: read again, they would drop the new booster.
- */
+let areSlotsOutdated = false;
+/** From now on the slots are read once at most on this page: its handler asks at every tick. */
 function limitToOneReading() {
     isLimitedToOneReading = true;
 }
+/**
+ * The script has equipped a booster, and the game does not redraw the slots for
+ * it: read again on this page, they would drop the new booster from the list.
+ */
+function stopReadingSlots() {
+    areSlotsOutdated = true;
+}
 /** Stores what the slots of the market page show. */
 function readBoostersFromMarket() {
+    if (areSlotsOutdated)
+        return;
     if (isLimitedToOneReading) {
         if (isReadFromMarket)
             return;
@@ -17803,7 +18007,7 @@ const maxPointsPerFight = defineState({
     default: 40,
     menu: { pattern: "[0-9]+" },
 });
-/** True from the first fight at the run threshold on. */
+/** True from the first fight at the run threshold on, until only the energy to keep is left. */
 const isRunOngoing = defineState({
     key: "Temp_LeagueHumanLikeRun",
     kind: "session",
@@ -17919,16 +18123,16 @@ function readOpponents() {
     }
     return ordered;
 }
+/** The open fights against the opponent, at most one when the player wants one at a time. */
 function countAvailableFights(opponent) {
     if (!opponent)
         return 0;
-    if (oneFightEnabled.read())
-        return 1;
     // The JSON still carries match_history (a record keyed by id_fighter);
     // match_history_sorting is the sort value, a number. Only the DOM column
     // was renamed.
     const matchs = opponent.match_history[opponent.player.id_fighter];
-    return matchs ? matchs.filter((match) => match == null).length : 0;
+    const open = matchs ? matchs.filter((match) => match == null).length : 0;
+    return oneFightEnabled.read() ? Math.min(open, 1) : open;
 }
 function simulateOpponent(heroFighter, opponent) {
     const leaguePlayers = createBattlePlayers(heroFighter, opponent.player, true);
@@ -17941,19 +18145,18 @@ function simulateOpponent(heroFighter, opponent) {
     simu.expectedValue = calculateExpectedPoints(simu);
     return simu;
 }
+/** The stored list, or a new empty one when it has expired. */
 function readOpponentList() {
-    var _a;
-    const list = (_a = storedOpponents.read()) !== null && _a !== void 0 ? _a : { expirationDate: 0, opponentsList: [] };
-    if (list.opponentsList.length === 0 || list.expirationDate < nowMs()) {
-        // Only the storage is cleared: the caller still gets the opponents of
-        // an expired list, so they are shown one more time.
-        storedOpponents.clear();
-        list.expirationDate = nowMs() + Number(ConfigHelper.getHHScriptVars("LeagueListExpirationSecs")) * 1000;
-    }
-    else {
+    const list = storedOpponents.read();
+    if (list && list.opponentsList.length > 0 && list.expirationDate >= nowMs()) {
         logHHAuto('Found valid opponent list in storage, reuse it');
+        return list;
     }
-    return list;
+    storedOpponents.clear();
+    return {
+        expirationDate: nowMs() + Number(ConfigHelper.getHHScriptVars("LeagueListExpirationSecs")) * 1000,
+        opponentsList: [],
+    };
 }
 function saveOpponentList(list) {
     storedOpponents.write(list);
@@ -17996,14 +18199,15 @@ function collectReward() {
 function waitWithoutOpponent() {
     logHHAuto('No valid targets!');
     blockPlannedSpending("challenge");
-    // The league is over: its reward is shown.
-    if (hasForcedInfo()) {
+    const leagueEnd = readSecondsToLeagueEnd();
+    // The league is over and its reward is shown, or the page names no end.
+    if (hasForcedInfo() || leagueEnd <= 0) {
         waitHalfAnHour();
     }
     else {
         logHHAuto('Set timer to league ends.');
-        const leagueEnd = readSecondsToLeagueEnd();
-        setTimer("nextLeaguesTime", randomInterval(leagueEnd - 5 * 60, leagueEnd));
+        const earliest = leagueEnd > 5 * 60 ? leagueEnd - 5 * 60 : leagueEnd;
+        setTimer("nextLeaguesTime", randomInterval(earliest, leagueEnd));
     }
 }
 /** Whether a fight could take the player past the last place that goes down. Waits and goes home then. */
@@ -18043,6 +18247,13 @@ function fightAtOnce(opponentId, count) {
         // settle before the page goes (#1598).
         safeReload();
         hero.updates(data.hero_changes);
+    }, () => {
+        // The timer set before the fight would ask again within seconds.
+        logHHAuto("The fights did not take place, waiting before the next try.");
+        blockPlannedSpending("challenge");
+        waitHalfAnHour();
+        showLeaderboardAddress();
+        safeReload();
     });
 }
 /** maxStay is the score not to reach with several fights, -1 without a limit. */
@@ -18051,8 +18262,6 @@ function fight(opponents, score, maxStay) {
     logHHAuto(opponents.length + ' valid targets!');
     autoLoopEnabled.write(false);
     logHHAuto("setting autoloop to false");
-    if (runThreshold.read() > 0)
-        isRunOngoing.write(true);
     const opponent = opponents[0];
     const data = (_a = readPageOpponents()) === null || _a === void 0 ? void 0 : _a.find(entry => String(entry.player.id_fighter) === String(opponent.opponent_id));
     if (debugEnabled.read() && data)
@@ -18072,6 +18281,10 @@ function fight(opponents, score, maxStay) {
         logHHAuto(`Can't do ${available} fights in league as could go above stay`);
     }
     logHHAuto(`Going to fight ${count} times (Number fights available from opponent:${available})`);
+    // Ended here and not only at the next look: after the last point that comes
+    // when the next one is there, and the run would go on with it.
+    if (runThreshold.read() > 0)
+        isRunOngoing.write(energy - count > threshold.read());
     // The timer is set before the fight: it survives the reload after several
     // fights and the status panel never reads "No timer". With energy left the
     // next opponent follows after 2 to 5 s, so a run empties the energy in one
@@ -18161,6 +18374,9 @@ function fightOrWait(context) {
         return checkTimer("nextLeaguesTime") && context.currentPage !== page("pagesIDLeagueBattle")
             ? "keepSlot" : false;
     }
+    // The player has spent the points. A missing booster only interrupts a run.
+    if (conditions.isRunOngoing && conditions.energy <= conditions.threshold)
+        isRunOngoing.write(false);
     if (conditions.isTimerExpired && isFightDue(Object.assign(Object.assign({}, conditions), { isBoosterMissing: false }))) {
         logHHAuto('Time for league but no booster equipped');
     }
@@ -18276,8 +18492,12 @@ function showChances(getText, getTooltip) {
     addRefreshButton(getText, getTooltip);
     addSortButton(getText, getTooltip);
 }
+// The simulation started last. "Refresh" can start one while another goes on,
+// which would write its old list over the new one.
+let currentSimulation = 0;
 function simulateList(heroFighter, opponents) {
     return ui_awaiter(this, void 0, void 0, function* () {
+        const simulation = ++currentSimulation;
         if (debugEnabled.read())
             logHHAuto('Simulating league opponents, remaining to simulate: ' + opponents.length);
         const list = readOpponentList();
@@ -18306,6 +18526,8 @@ function simulateList(heroFighter, opponents) {
             }
             showChanceOnButton(opponent.player.id_fighter, simu);
             yield randomPause(10, 30); // Allow browser to render
+            if (simulation !== currentSimulation)
+                return;
         }
         if (newlySimulated > 0) {
             logHHAuto(`Saved opponent list for later (${newlySimulated} newly simulated).`);
@@ -18369,8 +18591,9 @@ function addRefreshButton(getText, getTooltip) {
         return;
     findById("HHListUpdate").html('').append('<span class="tooltipHHtext">' + getTooltip("RefreshOppoList") + '</span><label style="width:100%;" class="myButton" id="RefreshOppoList">' + getText("RefreshOppoList") + '</label>');
     findById("RefreshOppoList").on("click", () => {
-        findById("RefreshOppoList").remove();
         findOpponentLinks().html('Go'); // TODO translate
+        storedOpponents.clear();
+        showChances(getText, getTooltip);
     });
 }
 function readScore(row) {
@@ -18762,10 +18985,10 @@ const costsMoney = (entry) => entry.item.currency === "sc";
  */
 function chooseShelfPurchase(shelf, money, reserve) {
     const price = shelf.filter(costsMoney).reduce((sum, entry) => sum + Number(entry.price_buy), 0);
-    if (price > 0 && money >= reserve.forAll + price)
+    if (price > 0 && money >= reserve + price)
         return { kind: "all", price };
     const position = shelf.findLastIndex((entry) => costsMoney(entry)
-        && money >= reserve.forOne + Number(entry.price_buy));
+        && money >= reserve + Number(entry.price_buy));
     return position === -1 ? undefined : { kind: "one", position };
 }
 
@@ -18885,13 +19108,19 @@ const levelAtVisit = defineState({ key: "Temp_charLevel", kind: "cache", type: n
 
 
 
-/** Takes the answer over into the game's hero; a refusal means the offer is out of date. */
-function takeAnswer(hero, answer) {
-    hero.updates(answer.changes, false);
-    if (answer.success !== false)
-        return true;
-    clearTimer('nextShopTime');
-    return false;
+
+const REFUSAL_PAUSE_MINUTES = 30;
+/**
+ * A refusal means the stored offer is out of date, so nothing more is bought
+ * from it. The next visit is not made at once: if the game refuses again after
+ * it, the script would go back and forth between the market and the purchase.
+ */
+function dropOffer() {
+    logHHAuto("The purchase did not take place, buying nothing until the next visit of the market.");
+    shopOffer.write([[], [], [], []]);
+    if (getSecondsLeft('nextShopTime') > REFUSAL_PAUSE_MINUTES * 60) {
+        setTimer('nextShopTime', randomInterval(REFUSAL_PAUSE_MINUTES * 60, (REFUSAL_PAUSE_MINUTES + 5) * 60));
+    }
 }
 /**
  * An unreadable list buys nothing. A default in its place would spend kobans on
@@ -18922,10 +19151,10 @@ function buyBooster(hero, offer) {
     const identifier = booster.item.identifier;
     const ownedBefore = Number((_b = owned[identifier]) !== null && _b !== void 0 ? _b : 0);
     logHHAuto({ log: 'Buying : ', object: booster, owning: ownedBefore });
-    buyMarketItem("booster", booster, (answer) => {
-        if (takeAnswer(hero, answer))
-            ownedCounts.write(Object.assign(Object.assign({}, owned), { [identifier]: ownedBefore + 1 }));
-    });
+    buyMarketItem("booster", booster, (changes) => {
+        hero.updates(changes, false);
+        ownedCounts.write(Object.assign(Object.assign({}, owned), { [identifier]: ownedBefore + 1 }));
+    }, dropOffer);
     shelf.splice(position, 1);
     shopOffer.write(offer);
     return true;
@@ -18938,18 +19167,21 @@ function buyFromShelf(hero, offer, { type, name, items, reserve }, money) {
     if (purchase.kind === "one") {
         const item = items[purchase.position];
         logHHAuto({ log: 'Buying : ', Object: item });
-        buyMarketItem(type, item, (answer) => { takeAnswer(hero, answer); });
+        buyMarketItem(type, item, (changes) => hero.updates(changes, false), dropOffer);
         items.splice(purchase.position, 1);
         shopOffer.write(offer);
         return "one";
     }
     logHHAuto(`Buy all ${name} for price:${purchase.price}`);
-    buyWholeShelf(type, (answer) => { takeAnswer(hero, answer); });
     const left = items.filter((item) => !costsMoney(item));
+    buyWholeShelf(type, (changes) => {
+        hero.updates(changes, false);
+        // Only now: a refused purchase has to wait for the next visit.
+        if (left.length === 0)
+            levelAtVisit.write(0);
+    }, dropOffer);
     items.splice(0, items.length, ...left);
     shopOffer.write(offer);
-    if (left.length === 0)
-        levelAtVisit.write(0);
     return purchase.price;
 }
 /** True after a single purchase: there may be more to buy. */
@@ -18958,17 +19190,15 @@ function buyOnce(hero, offer, affection, experience) {
     if (buyBooster(hero, offer))
         return true;
     if (giftBuyingEnabled.read() && affection < limitOf(maxAffection.read())) {
-        // All gifts at once keep the reserve of the books, a single one its own.
-        const reserve = { forAll: bookMoneyReserve.read(), forOne: giftMoneyReserve.read() };
-        const spent = buyFromShelf(hero, offer, { type: "gift", name: "gifts", items: offer[2], reserve }, money);
+        const shelf = { type: "gift", name: "gifts", items: offer[2], reserve: giftMoneyReserve.read() };
+        const spent = buyFromShelf(hero, offer, shelf, money);
         if (spent === "one")
             return true;
         money -= spent;
     }
     if (bookBuyingEnabled.read() && experience < limitOf(maxExperience.read())) {
-        const reserve = { forAll: bookMoneyReserve.read(), forOne: bookMoneyReserve.read() };
-        const spent = buyFromShelf(hero, offer, { type: "potion", name: "books", items: offer[3], reserve }, money);
-        if (spent === "one")
+        const shelf = { type: "potion", name: "books", items: offer[3], reserve: bookMoneyReserve.read() };
+        if (buyFromShelf(hero, offer, shelf, money) === "one")
             return true;
     }
     return false;
@@ -18991,6 +19221,18 @@ function buyFromOffer() {
         logHHAuto("Catched error : Could not buy : " + error);
         levelAtVisit.write(0);
     }
+}
+
+;// ./src/core/callItOnce.ts
+/** Wraps `fn` so that only the first call runs it. Every later call returns undefined. */
+function callItOnce(fn) {
+    let isCalled = false;
+    return () => {
+        if (isCalled)
+            return undefined;
+        isCalled = true;
+        return fn();
+    };
 }
 
 ;// ./src/game/marketPage.ts
@@ -19453,15 +19695,15 @@ function findSparePieces(pieces, playerClass) {
         var _a;
         if (!piece)
             return;
-        const set = sets.indexOf(piece.id_equip);
+        const set = sets.indexOf(piece.item.id_equip);
         if (set === -1) {
             spare.push(index);
             return;
         }
-        const slotType = set + ':' + piece.subtype;
+        const slotType = set + ':' + piece.skin.subtype;
         const kept = best.get(slotType);
         // A piece without the value is NaN and never the best; of equal ones the first stays.
-        const value = Number(piece[caracs[set]]);
+        const value = Number(piece.caracs[caracs[set]]);
         if (((_a = kept === null || kept === void 0 ? void 0 : kept.value) !== null && _a !== void 0 ? _a : -1) < value) {
             if (kept)
                 spare.push(kept.index);
@@ -19487,11 +19729,12 @@ function findSparePieces(pieces, playerClass) {
 
 
 
-// Only the switch is turned on again: autoLoop() schedules its next tick
-// itself, so it is not restarted from here.
+
+// A short sale may end before the tick that was scheduled at its start, a
+// longer one ends after the last tick: only then the loop needs a new one.
 function endSale() {
     findById("menuSellHide").css("display", "block");
-    autoLoopEnabled.write(true);
+    resumeAutoLoop();
 }
 function endSaleWithMessage(sale, messageId) {
     findById("menuSoldMessage").html(sale.getText(messageId));
@@ -19575,9 +19818,9 @@ function sellStep(sale) {
         scheduleNextStep(sale);
         return;
     }
-    if (available.filter(':not(.selected)').length > 0 && !releaseSetPieces(sale, available)) {
+    if (!releaseSetPieces(sale, available)) {
         logHHAuto('no more items for sale');
-        endSaleWithMessage(sale, "menuSoldMessageReachNB");
+        endSaleWithMessage(sale, "menuSoldMessageNoMore");
         return;
     }
     scheduleNextStep(sale);
@@ -19644,7 +19887,8 @@ function captureLoadingAnimation() {
 //
 // The state belongs to the dialog on the page: a new dialog gets a new loading.
 // A run ends at the amount, with the whole inventory, on Stop, when the dialog
-// is closed, or when the market answers no more.
+// is closed, or when the market answers no more. It is abandoned when the
+// dialog is removed from the page.
 
 
 
@@ -19739,8 +19983,18 @@ function createInventoryLoading(getText) {
             logHHAuto('Sell Dialog closed, stopping');
         }
     }
+    /** Ends a running loading without touching the list or the dialog. */
+    function abandon() {
+        if (!isLoading)
+            return;
+        isLoading = false;
+        loadingAnimation.restore();
+    }
     function loadNextPage() {
         var _a;
+        // A step that was scheduled before the loading ended.
+        if (!isLoading)
+            return;
         try {
             const oldCount = countPagedArmorSlots();
             findById("menuSellCurrentCount").html(findSellableSlots().length + '');
@@ -19783,12 +20037,13 @@ function createInventoryLoading(getText) {
             findById("menuSellStop").css("display", "none");
         }
     }
-    return { start, stop, onInventoryAnswer };
+    return { start, stop, abandon, onInventoryAnswer };
 }
 
 ;// ./src/features/market/sellDialog.ts
 // sellDialog.ts -- The sell tools on the armor tab of the market: the buttons
 // Sell, Lock and Mask, their menu commands, and the sell dialog.
+
 
 
 
@@ -19805,6 +20060,9 @@ const DIALOG_STYLE = '#SellDialog .close {   position: absolute;   top: 0;   rig
     + '#SellDialog p.intro { margin: 0; }'
     + '#SellDialog .myButton { font-size: 12px; min-width: 100px; text-align: center; }'
     + '#SellDialog td.type { text-align: center; }';
+const addDialogStyleOnce = callItOnce(() => { GM_addStyle(DIALOG_STYLE); });
+/** What the tools on the page have bound outside their own elements. */
+let boundTools = null;
 function toolButtonHtml(id, right, getText, getTooltip) {
     return '<div style="position: absolute;right: ' + right + 'px;top: 70px" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip(id)
         + '</span><label style="width:70px" class="myButton" id="' + id + '">' + getText(id) + '</label></div>';
@@ -19936,7 +20194,7 @@ function bindSale(getText) {
     });
 }
 function addSellTools(getText, getTooltip) {
-    GM_addStyle(DIALOG_STYLE);
+    addDialogStyleOnce();
     const sellButton = toolButtonHtml("menuSell", 300, getText, getTooltip) + dialogHtml(getText, getTooltip);
     const lockButton = toolButtonHtml("menuSellLock", 220, getText, getTooltip);
     const maskButton = toolButtonHtml("menuSellMaskLocked", 140, getText, getTooltip);
@@ -19954,20 +20212,27 @@ function addSellTools(getText, getTooltip) {
     findArmorList().append(maskButton);
     findById("menuSellMaskLocked").on("click", toggleLockedVisibility);
     applyStoredLocks();
-    GM_registerMenuCommand(getText("menuSell"), display);
-    GM_registerMenuCommand(getText("menuSellLock"), toggleSelectedLock);
-    GM_registerMenuCommand(getText("menuSellMaskLocked"), toggleLockedVisibility);
+    boundTools = {
+        commandIds: [
+            GM_registerMenuCommand(getText("menuSell"), display),
+            GM_registerMenuCommand(getText("menuSellLock"), toggleSelectedLock),
+            GM_registerMenuCommand(getText("menuSellMaskLocked"), toggleLockedVisibility),
+        ],
+        loading,
+    };
     $(document).on('ajaxComplete', loading.onInventoryAnswer);
 }
-function removeSellTools(getText) {
+function removeSellTools() {
     try {
-        // The ajaxComplete listener of the removed dialog stays
-        // bound: it ends a loading that is still running.
-        for (const menu of MENU_IDS) {
-            const commandId = GM_registerMenuCommand(getText(menu), function () { });
-            findById(menu).remove();
-            GM_unregisterMenuCommand(commandId);
+        if (boundTools !== null) {
+            boundTools.loading.abandon();
+            $(document).off('ajaxComplete', boundTools.loading.onInventoryAnswer);
+            for (const commandId of boundTools.commandIds)
+                GM_unregisterMenuCommand(commandId);
+            boundTools = null;
         }
+        for (const menu of MENU_IDS)
+            findById(menu).remove();
         findById(DIALOG_ID).remove();
     }
     catch (e) {
@@ -19978,8 +20243,8 @@ function removeSellTools(getText) {
 function showSellTools(getText, getTooltip) {
     const isThere = findById(DIALOG_ID).length > 0;
     if (readOpenTab() !== "armor") {
-        if (isThere)
-            removeSellTools(getText);
+        if (isThere || boundTools !== null)
+            removeSellTools();
         return;
     }
     if (isThere) {
@@ -19987,6 +20252,9 @@ function showSellTools(getText, getTooltip) {
         showSellableCount();
         return;
     }
+    // A redraw of the tab drops the dialog, not what the tools have bound.
+    if (boundTools !== null)
+        removeSellTools();
     addSellTools(getText, getTooltip);
 }
 
@@ -20830,6 +21098,8 @@ function buildStartList(order) {
     }
     logHHAuto("build popToStart : " + toStart);
     placesToStart.write(toStart);
+    // A request from before this list says nothing about its places.
+    targetedPlace.clear();
 }
 /** Goes to the list and works it. True: busy, the page changes or the claim waits. */
 function collectPlaces() {
@@ -20905,14 +21175,17 @@ function parsePowerNeeded(text) {
         return Math.round(parseFloat(needed) * 1000000);
     return parseInt(needed);
 }
-/** More than 9 h 30 min remaining, or any days. */
-function isStayTooLong(remainingText) {
-    const hoursAt = remainingText.indexOf("h");
-    const minutesAt = remainingText.indexOf("m");
-    // A unit at position 0 counts as 9 h or 59 min; a missing one reads as NaN.
-    const hours = hoursAt ? parseInt(remainingText.substring(hoursAt - 2, hoursAt)) : 9;
-    const minutes = minutesAt ? parseInt(remainingText.substring(minutesAt - 2, minutesAt)) : 59;
-    return remainingText.includes("d") || hours > 9 || (hours === 9 && minutes > 30);
+const LONGEST_STAY_MINUTES = 9 * 60 + 30;
+/** More than 9 h 30 min remaining; a text without a time counts as too long. */
+function isStayTooLong(remainingText, labels) {
+    const minutesPerUnit = new Map([[labels.days, 24 * 60], [labels.hours, 60], [labels.minutes, 1], [labels.seconds, 0]]);
+    let minutes;
+    for (const [, amount, unit] of remainingText.matchAll(/(\d+)\s*([^\d\s]+)/g)) {
+        const unitMinutes = minutesPerUnit.get(unit);
+        if (unitMinutes !== undefined)
+            minutes = (minutes !== null && minutes !== void 0 ? minutes : 0) + Number(amount) * unitMinutes;
+    }
+    return minutes === undefined || minutes > LONGEST_STAY_MINUTES;
 }
 
 ;// ./src/features/placeOfPower/start.ts
@@ -20936,23 +21209,27 @@ var start_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _ar
 
 
 
+
+/** The place this page load has asked for; the request can be dropped, then it is made again. */
+let requestedPlace;
+/** Goes to the page of the place. False when an earlier page load has tried that in vain. */
 function openPlace(index) {
-    var _a;
-    // Self-heal for a failed navigation (#1598: a locked place kept the bot in
-    // an endless "Navigating to powerplaceN page" loop). The caller passes the
-    // index as text and the stored one is a number, so this branch is not reached.
-    const storedPopTargetNum = (_a = targetedPlace.read()) !== null && _a !== void 0 ? _a : NaN;
-    if (!isNaN(storedPopTargetNum) && index === storedPopTargetNum) {
-        rememberUnableToStart(index, "Navigation to powerplace" + index + " page failed back to home page.");
-        removeFromStartList(index);
+    // The caller passes the index as text, the stored one is a number.
+    const place = Number(index);
+    // A locked place would otherwise keep the bot in an endless
+    // "Navigating to powerplaceN page" loop (#1598).
+    if (targetedPlace.read() === place && requestedPlace !== place) {
         targetedPlace.clear();
-        return;
+        return false;
     }
     logHHAuto("Navigating to powerplace" + index + " page.");
     // The query parameter is `pop_id`, not `index` (#1782): with `index` the
     // targeted place does not load, and it is never started.
-    gotoPage(ConfigHelper.getHHScriptVars("pagesIDActivities"), { tab: "pop", pop_id: index });
-    targetedPlace.write(Number(index));
+    if (gotoPage(ConfigHelper.getHHScriptVars("pagesIDActivities"), { tab: "pop", pop_id: index })) {
+        requestedPlace = place;
+        targetedPlace.write(place);
+    }
+    return true;
 }
 /** Claims a reward the list has left behind. True when the list has to be read anew. */
 function claimLeftoverReward(index) {
@@ -21020,7 +21297,7 @@ function startWithOwnChoice(index) {
         if (debugEnabled.read())
             logHHAuto("PoP acting-power-text: " + readAllPowerText());
         // The choice does not get the stay below 9.5 hours.
-        if (isStayTooLong(remainText))
+        if (isStayTooLong(remainText, timeUnitLabels))
             return "too much time remaining.";
         const startButton = findStartButton();
         if (startButton.length > 0) {
@@ -21078,8 +21355,10 @@ function skipPlace(index, reason) {
 function startPlace(index) {
     return start_awaiter(this, void 0, void 0, function* () {
         if (getPage() !== "powerplace" + index) {
-            openPlace(index);
-            return true;
+            if (openPlace(index))
+                return true;
+            skipPlace(index, "its page does not open.");
+            return false;
         }
         logHHAuto("On powerplace" + index + " page.");
         targetedPlace.clear();
@@ -21446,8 +21725,8 @@ const ANSWER_TIMEOUT_MS = 15000;
 const COOLDOWN_TIMER = "nextBoosterEquipTime";
 const COOLDOWN_SECONDS = 5 * 60;
 /**
- * Failed equips of Sandalwood since the last one that worked. Of Sandalwood
- * alone: three of them switch its setting off (sandalwood.ts), which a refusal
+ * Failed equips of Sandalwood since the last one that worked or that switched
+ * a setting off. Of Sandalwood alone: three of them switch its setting off (sandalwood.ts), which a refusal
  * of another booster must not do (#1874).
  */
 const sandalwoodFailures = defineState({
@@ -21481,7 +21760,10 @@ function equipBooster(booster) {
                 clearTimeout(timeout);
                 stopRefusalWatch();
                 logHHAuto(`Equip ${name}: ${reason}`);
-                if (!isEquipped) {
+                if (isEquipped) {
+                    stopReadingSlots();
+                }
+                else {
                     distrustEquippedBoosters();
                     if (identifier === (/* inlined export .SANDALWOOD */"MB1"))
                         sandalwoodFailures.write(sandalwoodFailures.read() + 1);
@@ -21554,26 +21836,25 @@ const GIRL_KINDS = [
     {
         perfumeEnabled: perfumeForMythic,
         isFoughtFor: () => mythicEventEnabled.read(),
-        readGirl: () => {
+        readGirls: () => {
             const girl = readMythicEventGirl();
-            return girl.is_mythic ? { trollId: Number(girl.troll_id), shards: Number(girl.shards) } : undefined;
+            return girl.is_mythic ? [{ trollId: Number(girl.troll_id), shards: Number(girl.shards) }] : [];
         },
     },
     {
         perfumeEnabled: perfumeForEvent,
         isFoughtFor: () => plusEventEnabled.read(),
-        readGirl: () => {
+        readGirls: () => {
             const girl = readEventGirl();
-            return girl.girl_id && !girl.is_mythic ? { trollId: Number(girl.troll_id), shards: Number(girl.shards) } : undefined;
+            return girl.girl_id && !girl.is_mythic ? [{ trollId: Number(girl.troll_id), shards: Number(girl.shards) }] : [];
         },
     },
     {
         perfumeEnabled: perfumeForRaid,
         isFoughtFor: isAnyLoveRaidEnabled,
-        readGirl: () => {
-            const raid = chooseRaid();
-            return (raid === null || raid === void 0 ? void 0 : raid.girl_to_win) ? { trollId: raid.trollId, shards: raid.girl_shards } : undefined;
-        },
+        readGirls: () => [chooseStarRaid(), isLoveRaidEnabled() ? chooseRaid() : undefined]
+            .filter((raid) => raid !== undefined)
+            .map((raid) => ({ trollId: raid.trollId, shards: raid.girl_shards })),
     },
 ];
 const readActiveKinds = () => GIRL_KINDS.filter((kind) => kind.isFoughtFor() && kind.perfumeEnabled.read());
@@ -21587,7 +21868,7 @@ function isSandalwoodAutomationActive() {
 }
 /** Whether there is a girl now for whom the perfume is wanted. */
 function hasSandalwoodGirl() {
-    return readActiveKinds().some((kind) => kind.readGirl() !== undefined);
+    return readActiveKinds().some((kind) => kind.readGirls().some((girl) => isWorthPerfume(girl.shards)));
 }
 /** Whether to go to the market before the fight: to put a perfume on, or to find out whether there is one. */
 function isSandalwoodNeeded(trollId) {
@@ -21635,6 +21916,8 @@ function equipSandalwoodIfNeeded(trollId) {
         if (failures >= MAX_FAILURES) {
             logHHAuto(`Sandalwood: failure ${failures}, switching ${kind.perfumeEnabled.key} off`);
             kind.perfumeEnabled.write(false);
+            // The next kind, or this one switched on again, has three tries of its own.
+            sandalwoodFailures.write(0);
         }
         else {
             logHHAuto(`Sandalwood: failure ${failures}`);
@@ -21644,10 +21927,7 @@ function equipSandalwoodIfNeeded(trollId) {
     });
 }
 function findKindAt(trollId) {
-    return readActiveKinds().find((kind) => {
-        const girl = kind.readGirl();
-        return girl !== undefined && girl.trollId === trollId && isWorthPerfume(girl.shards);
-    });
+    return readActiveKinds().find((kind) => kind.readGirls().some((girl) => girl.trollId === trollId && isWorthPerfume(girl.shards)));
 }
 function isWorthPerfume(shards) {
     // The minimum counts missing shards, and a girl already won misses none (#1894).
@@ -21965,9 +22245,13 @@ function isSettingsMenuOpen() {
 
 
 
+/** Whether the player has the menu of the script or of the game open. */
+function isAnyMenuOpen() {
+    return isSettingsMenuOpen() || isGameMenuOpen();
+}
 /** Switched on, not in a paranoia rest, and the player has neither menu open. */
 function isBurstActive() {
-    if (isSettingsMenuOpen() || isGameMenuOpen())
+    if (isAnyMenuOpen())
         return false;
     return masterEnabled.read() && (!paranoiaEnabled.read() || isBurstOngoing.read() === true);
 }
@@ -22111,6 +22395,13 @@ const state_isRunOngoing = defineState({
     kind: "session",
     type: booleanType,
 });
+/** The end of the season, in SECONDS since 1970, for a new tab: the timers are those of one tab. */
+const seasonEndAtSeconds = defineState({
+    key: "Temp_SeasonEndDate",
+    kind: "cache",
+    type: numberType,
+    storage: "localStorage",
+});
 const seasonCollectEnabled = defineState({
     key: "Setting_autoSeasonCollect",
     kind: "setting",
@@ -22207,10 +22498,14 @@ function migrateBoosterAmounts() {
         return;
     const max = oldMax !== null && oldMax !== void 0 ? oldMax : savedMax;
     const oldList = boosterBuyList.readText();
-    const list = migrateBuyList(oldList, max);
-    if (list !== oldList) {
-        boosterBuyList.write(list);
-        logHHAuto(`Migrated boosters to buy: '${oldList}' + max ${max} -> '${list}'`);
+    // A missing list stays missing: setDefaults fills it from the player's
+    // defaults, which an empty one written here would keep out.
+    if (oldList !== undefined) {
+        const list = migrateBuyList(oldList, max);
+        if (list !== oldList) {
+            boosterBuyList.write(list);
+            logHHAuto(`Migrated boosters to buy: '${oldList}' + max ${max} -> '${list}'`);
+        }
     }
     const newDefaults = migrateSavedDefaults(defaults, boosterBuyList.key, retiredMaxBooster.key);
     if (newDefaults !== null) {
@@ -22287,8 +22582,13 @@ const FIRST_TICK_MS = 1000;
 // can meet a server that limits the rate, so the page gets more time (#1598).
 const LONG_PAUSE_MS = 60000;
 const FIRST_TICK_AFTER_PAUSE_MS = 4000;
-/** Without the prefix. May hold a side world, so it is not carried over (see mainWorld, #1964). */
-const OLD_MAIN_WORLD_KEY = "Temp_MainAdventureWorldID";
+/**
+ * Without the prefix. The first may hold a side world, so it is not carried
+ * over (see mainWorld, #1964); nothing reads the others.
+ */
+const RETIRED_KEYS = [
+    "Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
+];
 /** The order matters: see scriptUpdate.ts and settingsMigration.ts. */
 function prepareStart(deleteTempValues) {
     resetAfterUpdate(deleteTempValues);
@@ -22299,7 +22599,7 @@ function prepareStart(deleteTempValues) {
     importLegacyLog();
     rememberWorld();
     // A one-time cleanup: remove this line once the release has gone out.
-    deleteRetiredValue(OLD_MAIN_WORLD_KEY);
+    RETIRED_KEYS.forEach(deleteRetiredValue);
     league.onStart();
     hideOffers();
     restoreTimers();
@@ -22693,8 +22993,11 @@ function readRefreshPrice() {
     const price = Number($("div.opponents_arena button#refresh_villains").attr('price'));
     return isNaN(price) ? DEFAULT_REFRESH_PRICE : price;
 }
-/** Pays kobans for three new opponents and reloads. The caller checks whether that is allowed. */
-function buyNewOpponents() {
+/**
+ * Pays kobans for three new opponents and reloads. The caller checks whether
+ * that is allowed. `onRefused` runs before the reload when none came.
+ */
+function buyNewOpponents(onRefused) {
     const Hero = getHero();
     const params = {
         namespace: 'h\\Season',
@@ -22702,10 +23005,13 @@ function buyNewOpponents() {
         action: 'arena_reload'
     };
     logHHAuto("Three red opponents, paying for refresh.");
-    getHHAjax()(params, function (data) {
+    // Through safeReload, so that a request in flight can settle before
+    // the page goes.
+    sendGameAction(params, (data) => {
         Hero.update("hard_currency", data.hard_currency, false);
-        // Through safeReload, so that a request in flight can settle before
-        // the page goes.
+        safeReload();
+    }, () => {
+        onRefused();
         safeReload();
     });
 }
@@ -22765,7 +23071,8 @@ function markChosen(opponentId) {
 }
 /**
  * Simulates the three fights, shows the chances on the page and lets `choose`
- * pick: it returns the index of an opponent, or -1 for none of them.
+ * pick: it returns the index of an opponent, or -1 for none of them. The ids
+ * are in the order of the opponents.
  */
 function chooseArenaOpponent(choose) {
     return seasonArena_awaiter(this, void 0, void 0, function* () {
@@ -22790,7 +23097,7 @@ function chooseArenaOpponent(choose) {
                 // Lets the page draw between two simulations.
                 yield randomPause(10, 30);
             }
-            const chosenIndex = choose(opponents);
+            const chosenIndex = choose(opponents, fighters.map(({ player }) => player.id_fighter));
             const isAnyBeatable = opponents.some(({ simu }) => simu.scoreClass !== 'minus');
             const isPaying = !isAnyBeatable && passRedsEnabled.read() && canPayAboveReserve(readRefreshPrice());
             findScores().append(`<img id="powerLevelScouterNonChosen">`);
@@ -22809,10 +23116,14 @@ function chooseArenaOpponent(choose) {
         }
     });
 }
-/** Holds the loop and pays for new opponents a moment later; the page reloads then. */
-function payForNewOpponents() {
+/**
+ * Holds the loop and pays for new opponents a moment later; the page reloads
+ * then, also when the game refuses. `onRefused` has to keep the next page from
+ * asking again right away.
+ */
+function payForNewOpponents(onRefused) {
     autoLoopEnabled.write(false);
-    setTimeout(buyNewOpponents, randomInterval(800, 1600));
+    setTimeout(() => { buyNewOpponents(onRefused); }, randomInterval(800, 1600));
 }
 function addArenaStyle() {
     if (isStyleAdded)
@@ -22901,6 +23212,10 @@ const SEASON_HALVES = {
 function findRewardsToClaim(isPassOwned) {
     const limitClassPass = isPassOwned ? "" : ".free_reward";
     return $("#seasons_tab_container .rewards_pair .reward_wrapper.reward_is_claimable" + limitClassPass).toArray();
+}
+/** Whether a reward belongs to the half of the pass. */
+function isPassReward(reward) {
+    return reward.classList.contains("pass_reward");
 }
 /** The slot inside a reward. */
 function findRewardSlot(reward) {
@@ -23251,7 +23566,7 @@ function onArena(context, state, getText) {
         const choice = yield chooseArenaOpponent(opponents => chooseTargetOpponent(opponents.map(({ simu, mojo }) => ({ win: simu.win, mojo }))));
         if (choice.kind === 'payForNew') {
             leaveFor(context, () => {
-                payForNewOpponents();
+                payForNewOpponents(() => { endTarget('noOpponent', getText); });
                 return true;
             });
             return;
@@ -24203,8 +24518,7 @@ function readExpirySeconds() {
 }
 
 ;// ./src/features/bundles/state.ts
-// state.ts -- the settings of the free bundles.
-
+// state.ts -- the setting of the free bundles.
 
 
 
@@ -24214,13 +24528,9 @@ const freeBundlesCollectEnabled = defineState({
     type: booleanType,
     default: false,
     menu: {
-        onSwitchedOn: () => {
-            askWhatToCollect(collectables, "menuDailyCollectableText");
-            clearTimer("nextFreeBundlesCollectTime");
-        },
+        onSwitchedOn: () => clearTimer("nextFreeBundlesCollectTime"),
     },
 });
-const collectables = defineCollectList("Setting_autoFreeBundlesCollectablesList");
 
 ;// ./src/features/bundles/act.ts
 // act.ts -- claims the free bundles in the shop popup: open it with the "+" on
@@ -24331,6 +24641,13 @@ function walkShopPopup() {
         }
     });
 }
+/** Ends a run that failed; it is tried again in an hour. */
+function giveUp(err) {
+    const message = err instanceof Error ? err.message : String(err);
+    collectionStartedAt = 0;
+    logHHAuto(`ERROR during free bundles run: ${message}, retry in 1h`);
+    setTimer('nextFreeBundlesCollectTime', randomInterval(3600, 4000));
+}
 function collectFreeBundles() {
     if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDHome")) {
         logHHAuto("Navigating to home page.");
@@ -24359,13 +24676,15 @@ function collectFreeBundles() {
         collectionStartedAt = nowMs();
         logHHAuto("setting autoloop to false");
         autoLoopEnabled.write(false);
-        void walkShopPopup();
+        // The walk goes on after this function has returned, so the catch below
+        // does not see its errors.
+        walkShopPopup().catch((err) => {
+            giveUp(err);
+            resumeAutoLoop();
+        });
     }
     catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        collectionStartedAt = 0;
-        logHHAuto(`ERROR during free bundles run: ${message}, retry in 1h`);
-        setTimer('nextFreeBundlesCollectTime', randomInterval(3600, 4000));
+        giveUp(err);
     }
 }
 
@@ -24469,7 +24788,6 @@ function waitForTickets(noticedBy) {
 
 
 
-
 const GIRL = ".girl-box__draggable";
 const GIRL_SELECTION = ".champions-middle__girl-selection.champions-animation";
 const FOOTER_BUTTON = ".champions-bottom__footer button";
@@ -24501,7 +24819,7 @@ function isFightActive() {
 }
 /** The club members in the fight against the club champion. */
 function readFightParticipants() {
-    return (getHHVars("championData.fight.participants") || {});
+    return (getHHVars("championData.fight.participants") || []);
 }
 /** What is done of the current stage, as the page writes it: "0", "1,123,123". */
 function readImpression() {
@@ -24573,7 +24891,8 @@ function onDraftButtonClick(callback) {
 /** Calls back with the team and the free drafts left, whoever asked for the draft. */
 function onTeamDrafted(callback) {
     $(document).on("ajaxComplete", (_event, request, settings) => {
-        if (settings.data.match(/action=champion_team_draft/) === null)
+        // A GET has no data, an upload has FormData.
+        if (typeof settings.data !== "string" || settings.data.match(/action=champion_team_draft/) === null)
             return;
         callback(request.responseJSON.teamArray, request.responseJSON.freeDrafts);
     });
@@ -24589,11 +24908,7 @@ function buyTicketWithEnergy(hero, onBought) {
         onBought();
     });
 }
-/**
- * Asks the game to put the team in this order. False on the error callback.
- * The game calls neither callback when it refuses (see callGame in ajax.ts);
- * the promise then stays open.
- */
+/** Asks the game to put the team in this order. False when it refuses or does not answer, see sendGameAction. */
 function sendTeamOrder(girlIds) {
     const isClub = getPage() === ConfigHelper.getHHScriptVars("pagesIDClubChampion");
     const params = {
@@ -24603,14 +24918,7 @@ function sendTeamOrder(girlIds) {
         champion_type: isClub ? "club_champion" : "champion",
     };
     return new Promise((resolve) => {
-        getHHAjax()(params, (answer) => {
-            if (answer.success === false)
-                logHHAuto('Error occured during champion team reorder', answer);
-            resolve(true);
-        }, (error) => {
-            logHHAuto('Error occured during champion team reorder', error);
-            resolve(false);
-        });
+        sendGameAction(params, () => resolve(true), () => resolve(false));
     });
 }
 
@@ -24648,9 +24956,9 @@ function chooseGirlsToKeep(girls, requiredPoses, options) {
     const isStrongEnough = (girl) => girl.damage + options.heroDamage >= options.minDamage;
     const order = chooseFightOrder(girls, requiredPoses);
     if (options.keepSecondLine) {
-        return order.filter((girl) => girl !== null).filter(isStrongEnough).slice(0, KEPT_GIRLS).map((girl) => girl.id_girl);
+        return order.filter((girl) => girl !== null).filter(isStrongEnough).slice(0, KEPT_GIRLS).map((girl) => String(girl.id_girl));
     }
-    return order.slice(0, KEPT_GIRLS).map((girl) => girl !== null && isStrongEnough(girl) ? girl.id_girl : NO_GIRL);
+    return order.slice(0, KEPT_GIRLS).map((girl) => girl !== null && isStrongEnough(girl) ? String(girl.id_girl) : NO_GIRL);
 }
 
 ;// ./src/mechanics/championTeam.ts
@@ -24826,19 +25134,19 @@ function confirmDraft() {
 function orderTeam(girls) {
     return championTeam_awaiter(this, void 0, void 0, function* () {
         findById(ORDER_BUTTON_ID).attr('disabled', 'disabled');
-        let order = girls.map((girl) => girl.id_girl);
+        let order = girls.map((girl) => String(girl.id_girl));
         logHHAuto('Ordering champion team', order);
         const requestOrder = (newOrder) => championTeam_awaiter(this, void 0, void 0, function* () {
             if (!acquirePostMutex('champion:reorder')) {
                 logHHAuto('Champion: another POST in flight, deferring reorder request');
-                return false;
+                return "skipped";
             }
             const startedAtMs = nowMs();
             const isDone = yield sendTeamOrder(newOrder);
             const durationMs = nowMs() - startedAtMs;
             releasePostMutex();
             yield awaitServerSettleAfterPost(durationMs);
-            return isDone;
+            return isDone ? "done" : "refused";
         });
         for (let turn = 1; turn <= 10; turn++) {
             const girlId = readMarkedGirlId(turn);
@@ -24859,11 +25167,17 @@ function orderTeam(girls) {
             const newOrder = [...order];
             [newOrder[place], newOrder[oldPlace]] = [newOrder[oldPlace], newOrder[place]];
             logHHAuto('Ordering champion targettedTeam', newOrder);
-            if (yield requestOrder(newOrder))
+            const result = yield requestOrder(newOrder);
+            findGirls().removeClass('switching');
+            if (result === "refused") {
+                // The team on the page is not the one the game has; the reload shows it.
+                logHHAuto('ERROR: Switch refused, the rest stays as it is');
+                break;
+            }
+            if (result === "done")
                 order = newOrder;
             else
                 logHHAuto('ERROR: Switch failed, try to continue');
-            findGirls().removeClass('switching');
             yield randomPause(800, 1200);
         }
         logHHAuto('Finished ordering champion team');
@@ -26108,20 +26422,23 @@ const isOpponent = (hex) => hex.type.startsWith('opponent_');
 const isTreasure = (hex) => hex.type === 'treasure';
 const isShrine = (hex) => hex.type === 'shrine';
 /**
- * The hex to enter next. Filter cascade:
+ * The hex to enter next, undefined when none can be entered. Only selectable
+ * hexes count: a treasure out of reach must not push out the fights beside it.
+ * Filter cascade:
  *
  *   1. shrines: drop unless (hasWoundedGirl AND floor >= 3)
  *      else if any shrine present: keep only shrines
  *   2. treasures: if any treasure present, keep only treasures
  *   3. easy bias: floor < 3 AND any difficulty 1 present: keep only those
  *
- * Of the selectable hexes left, the first one is the seed; then a non-opponent
- * beats an opponent, and of two opponents the lower power wins.
+ * Of the hexes left, the first one is the seed; then a non-opponent beats an
+ * opponent, and of two opponents the lower power wins.
  *
- * If no selectable hex survives, the FIRST of the unfiltered options is taken.
+ * If no hex survives, the FIRST selectable one is taken.
  */
 function chooseNextHex({ options, hasWoundedGirl, floor }) {
-    let candidates = options;
+    const selectable = options.filter((hex) => hex.selectable);
+    let candidates = selectable;
     const keepIfAny = (wanted) => {
         const matching = candidates.filter(wanted);
         if (matching.length > 0)
@@ -26136,14 +26453,12 @@ function chooseNextHex({ options, hasWoundedGirl, floor }) {
         keepIfAny((hex) => getDifficulty(hex.type) === 1);
     let chosen;
     for (const hex of candidates) {
-        if (!hex.selectable)
-            continue;
         if (chosen === undefined
             || (isOpponent(chosen) && (!isOpponent(hex) || chosen.power > hex.power))) {
             chosen = hex;
         }
     }
-    return chosen !== null && chosen !== void 0 ? chosen : options[0];
+    return chosen !== null && chosen !== void 0 ? chosen : selectable[0];
 }
 /**
  * Every path across the floor: DFS over a row-of-cells matrix using the
@@ -26358,6 +26673,10 @@ function markNextHex(board) {
             logHHAuto("haveGirlWounded " + hasWoundedGirl);
         }
         const chosen = chooseNextHex({ options, hasWoundedGirl, floor: readFloorNumber() });
+        if (!chosen) {
+            logHHAuto("Row " + options[0].row + ": no hex can be entered.");
+            return;
+        }
         logHHAuto("Row " + chosen.row + ". chosen " + JSON.stringify(chosen));
         putArrow(chosen);
         return;
@@ -26424,7 +26743,18 @@ function walk_takeStep() {
             return false;
         autoLoopEnabled.write(false);
         logDebug("setting autoloop to false");
-        return isSweeping ? sweepFloor(sweepButton) : enterChosenHex();
+        try {
+            const result = yield (isSweeping ? sweepFloor(sweepButton) : enterChosenHex());
+            // The page stays: the next step holds the loop again if it clicks, and a
+            // run that ends without a click must not leave it off.
+            if (result === "again")
+                autoLoopEnabled.write(true);
+            return result;
+        }
+        catch (error) {
+            // jQuery passes on what a click handler of the game throws.
+            return walk_retryLater(`The step failed: ${error}`);
+        }
     });
 }
 function logDebug(message) {
@@ -26459,22 +26789,24 @@ function sweepFloor(sweepButton) {
         logHHAuto("Auto laby sweep enabled, triggering sweep.");
         sweepButton.trigger('click');
         const confirmButton = yield waitFor(findSweepConfirmButton, (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000));
-        if (!confirmButton) {
-            logHHAuto("Sweep preview did not open, retry in 60secs.");
-            setTimer('nextLabyrinthTime', randomInterval(60, 70));
-            autoLoopEnabled.write(true);
-            return true;
-        }
+        if (!confirmButton)
+            return walk_retryLater("Sweep preview did not open");
         logDebug("Confirm sweep.");
         yield randomPause(300, 600);
         confirmButton.trigger('click');
         yield waitForGameAnswer();
         logDebug("Close sweep reward popup.");
         if (!(yield waitFor(closeRewards, (/* inlined export .AJAX_IDLE_TIMEOUT_MS */15000), 300)))
-            return true;
+            return walk_retryLater("Sweep brought no reward");
         yield randomPause(800, 1300);
         return "again";
     });
+}
+function walk_retryLater(reason) {
+    logHHAuto(`${reason}, retry in 60secs.`);
+    setTimer('nextLabyrinthTime', randomInterval(60, 70));
+    autoLoopEnabled.write(true);
+    return true;
 }
 /** A fight or a shrine leaves the page, a treasure opens a reward popup. */
 function enterChosenHex() {
@@ -26828,8 +27160,8 @@ function readRaids(status) {
 
 
 
-// Once per page load. From then on the block does not read the raids on this
-// page either.
+// The page is read once per page load. When a visit is due after that, the block
+// loads it again.
 let isReadUsedUp = false;
 let isAdHeightRemoved = false;
 const waitAnHour = () => setTimer("nextLoveRaidTime", randomInterval(3600, 4000));
@@ -26859,17 +27191,16 @@ function updateRaids() {
 }
 /**
  * False after reading: that takes no action, and the blocks after this one get
- * their turn. Undefined when the page handler has read the page already; a
- * block that returns undefined counts as busy.
+ * their turn. A page that has been read is loaded again: its times are
+ * those of the page load, so a raid that has ended since still counts as running.
  */
 function visitRaidPage() {
-    if (isReadUsedUp)
-        return undefined;
-    if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDLoveRaid")) {
+    if (isReadUsedUp || getPage() !== ConfigHelper.getHHScriptVars("pagesIDLoveRaid")) {
         logHHAuto("Switching to Love raid screen.");
         gotoPage(ConfigHelper.getHHScriptVars("pagesIDLoveRaid"));
         return true;
     }
+    isReadUsedUp = true;
     updateRaids();
     return false;
 }
@@ -27083,6 +27414,7 @@ var pachinko_act_awaiter = (undefined && undefined.__awaiter) || function (thisA
 
 
 
+
 function clickTile(type) {
     return pachinko_act_awaiter(this, void 0, void 0, function* () {
         findPachinkoTile(type).trigger("click");
@@ -27105,7 +27437,12 @@ function setTimerToNextPull(pull) {
 /** Closes the reward and starts the loop again, without keeping the block waiting for it. */
 function finishPullLater() {
     afterRandomPause(() => {
-        closeRewardPopupIfAny();
+        try {
+            closeRewardPopupIfAny();
+        }
+        catch (error) {
+            logHHAuto(`Could not close the Pachinko reward: ${error}`);
+        }
         autoLoopEnabled.write(true);
         logHHAuto("setting autoloop to true");
         kickAutoLoop(randomInterval(500, 800));
@@ -27142,6 +27479,7 @@ function takeFreePull(pull) {
         catch (error) {
             logHHAuto(`Catched error : Could not collect ${pull.type} Pachinko... ${error}`);
             setLongTimer(pull);
+            resumeAutoLoop();
             return false;
         }
     });
@@ -27315,10 +27653,20 @@ function endRun() {
     run.isRunning = false;
     (_a = run.stopAnswerDeadline) === null || _a === void 0 ? void 0 : _a.call(run);
 }
-/** Opens the popup where the player chooses, which ends a run. */
+/** Opens the popup where the player chooses, which ends a run. The loop is left to the caller. */
 function openChoice(tools, orbsSpent) {
     endRun();
     orbPopup_showChoice(tools, () => { launch(tools); }, orbsSpent);
+}
+/**
+ * The button of the player. A run whose popup was closed can still wait for its
+ * next round, and with the run ended no round comes that would start the loop.
+ */
+function openChoiceByButton(tools) {
+    const holdsLoop = (run === null || run === void 0 ? void 0 : run.isRunning) === true;
+    openChoice(tools);
+    if (holdsLoop)
+        resumeAutoLoop();
 }
 function mustStopForNoGirls({ goesOnWithoutGirls }) {
     return !goesOnWithoutGirls && isWithoutGirls({
@@ -27328,8 +27676,6 @@ function mustStopForNoGirls({ goesOnWithoutGirls }) {
     });
 }
 function launch(tools) {
-    autoLoopEnabled.write(false);
-    logHHAuto("setting autoloop to false");
     const choice = readChoice();
     const { label, orbName, orbsToSpend } = choice;
     // Checked in every round as well: here a run on an emptied pachinko does not even start.
@@ -27349,14 +27695,17 @@ function launch(tools) {
         orbPopup_showError(`${tools.getText("PachinkoInvalidOrbsNb")} : ${orbsToSpend}`);
         return;
     }
+    // Only now: a run that does not start has nothing that would start the loop again.
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false");
     orbPopup_showProgress(tools, choice, cancel);
     if (!isListening) {
         isListening = true;
-        onPullAnswered(orbRun_takeAnswer);
+        onPullAnswered(takeAnswer);
     }
     logHHAuto(`Pachinko run starting: ${label}, target ${orbsToSpend}, available ${orbsAtStart}.`);
     run = Object.assign(Object.assign({}, choice), { tools, isRunning: true, orbsAtStart, retries: 0 });
-    playRoundLater(500, 1500);
+    playRoundLater(run, 500, 1500);
 }
 /** The loop is started here: with the run ended, no round comes that would do it. */
 function cancel() {
@@ -27369,50 +27718,76 @@ function cancel() {
     logHHAuto("setting autoloop to true");
     kickAutoLoop(randomInterval(500, 800));
 }
-function playRoundLater(minMs, maxMs) {
-    afterRandomPause(() => { if (run)
-        playRound(run); }, minMs, maxMs);
+/** The round belongs to `current`: when that run ends in the pause, no other run takes it over. */
+function playRoundLater(current, minMs, maxMs) {
+    afterRandomPause(() => {
+        if (!current.isRunning)
+            return;
+        playRound(current).catch((error) => { stopAfterFailure(current, error); });
+    }, minMs, maxMs);
 }
-function stopWithError(current, textId) {
+function stopWithError(current, text) {
     openChoice(current.tools);
-    orbPopup_showError(current.tools.getText(textId));
+    orbPopup_showError(text);
+}
+/**
+ * A click handler of the game can throw. No further try: the pull may have been
+ * sent before, and its answer would then start a second row of rounds.
+ */
+function stopAfterFailure(current, error) {
+    logHHAuto("ERROR: Pachinko round failed, stopping.", error);
+    // A run started since holds the loop.
+    if (run !== current)
+        return;
+    // Cancel may have ended the run in the meantime, its popup stays closed.
+    if (current.isRunning)
+        stopWithError(current, String(error));
+    resumeAutoLoop();
 }
 function stopForNoGirls(current) {
     logHHAuto("No more girl on Pachinko, cancelling.");
-    stopWithError(current, "PachinkoNoGirls");
+    stopWithError(current, current.tools.getText("PachinkoNoGirls"));
 }
 function retryOrStop(current) {
     if (current.retries < MAX_RETRIES) {
         logHHAuto("Pachinko failure, retry once.");
         current.retries++;
-        playRoundLater(100, 300);
+        playRoundLater(current, 100, 300);
     }
     else {
         logHHAuto("Pachinko failure, cancelling.");
-        stopWithError(current, "PachinkoFailure");
+        stopWithError(current, current.tools.getText("PachinkoFailure"));
+        resumeAutoLoop();
     }
 }
 /**
  * After a full run the page still offers games that have been played, until it
  * is loaded again (#1799). safeReload lets the last request end first: a reload
- * that cancels it brings the Forbidden page (#1598).
+ * that cancels it brings the Forbidden page (#1598). It starts the loop again
+ * as well, so without it that is done here.
  */
 function reloadStalePage() {
     if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPachinko"))
         safeReload();
+    else
+        resumeAutoLoop();
+}
+function endWithClosedPopup(current) {
+    current.isRunning = false;
+    logHHAuto("PopUp closed, cancelling interval, restart autoloop.");
+    resumeAutoLoop();
 }
 function playRound(current) {
     return orbRun_awaiter(this, void 0, void 0, function* () {
         if (!current.tools.popup.isOpen()) {
-            current.isRunning = false;
-            logHHAuto("PopUp closed, cancelling interval, restart autoloop.");
-            resumeAutoLoop();
+            endWithClosedPopup(current);
             return;
         }
         if (findNoGirlsWarning().length > 0) {
             const confirm = findWarningConfirmButton().get(0);
             if (!current.goesOnWithoutGirls || !confirm) {
                 stopForNoGirls(current);
+                resumeAutoLoop();
                 return;
             }
             confirm.click();
@@ -27428,6 +27803,7 @@ function playRound(current) {
         if (current.stopsAtFirstGirl && pachinkoPage_isGirlInReward()) {
             logHHAuto("Girl in reward, stopping...");
             openChoice(current.tools, orbsSpent);
+            resumeAutoLoop();
             return;
         }
         updateProgress(orbsSpent, orbsToSpend);
@@ -27458,20 +27834,49 @@ function pull(current) {
         const playAgain = findPlayAgainButton();
         if (playAgain.length > 0) {
             playAgain.trigger("click");
+            awaitAnswer(current);
             return;
         }
         yield closeReward();
+        // That takes up to 4 s, and the player can end the run meanwhile. A run
+        // started since holds the loop, so the old one must not start it again.
+        if (run !== current)
+            return;
+        if (!current.isRunning || !current.tools.popup.isOpen()) {
+            endWithClosedPopup(current);
+            return;
+        }
+        if (!button) {
+            logHHAuto(`No button for ${current.orbName} on the page, stopping.`);
+            stopWithError(current, current.tools.getText("PachinkoSelectorNoButtons"));
+            resumeAutoLoop();
+            return;
+        }
         button.click();
-        current.stopAnswerDeadline = startAnswerDeadline(() => {
-            logHHAuto("ERROR: No reply from server after more than 5s.");
-            retryOrStop(current);
-        }, randomInterval(5000, 8000));
+        awaitAnswer(current);
     });
 }
-function orbRun_takeAnswer({ isRefused, orbs }) {
-    var _a;
+function awaitAnswer(current) {
+    current.stopAnswerDeadline = startAnswerDeadline(() => {
+        logHHAuto("ERROR: No reply from server after more than 5s.");
+        retryOrStop(current);
+    }, randomInterval(5000, 8000));
+}
+function takeAnswer({ isRefused, orbs }) {
     if (!run)
         return;
+    // The loop runs again by then and takes free pulls of its own.
+    if (!run.isRunning) {
+        if (debugEnabled.read())
+            logHHAuto("Ajax catched, do nothing");
+        return;
+    }
+    // Before its first pull a run has nothing to be answered: this belongs to a
+    // pull of the run before, and would start a second row of rounds.
+    if (!run.stopAnswerDeadline)
+        return;
+    // Also for a refusal: the next pull has a deadline of its own, and a second one would take a pull too many.
+    run.stopAnswerDeadline();
     if (isRefused || !orbs) {
         if (isRefused && debugEnabled.read())
             logHHAuto("Not response success");
@@ -27481,11 +27886,7 @@ function orbRun_takeAnswer({ isRefused, orbs }) {
     const orbsLeft = orbs[run.orbName];
     if (typeof orbsLeft === "number")
         run.answeredOrbsLeft = orbsLeft;
-    (_a = run.stopAnswerDeadline) === null || _a === void 0 ? void 0 : _a.call(run);
-    if (run.isRunning)
-        playRoundLater(200, 500);
-    else if (debugEnabled.read())
-        logHHAuto("Ajax catched, do nothing");
+    playRoundLater(run, 200, 500);
 }
 /**
  * Closes the reward of the last pull. The popup of a won girl opens with the
@@ -27569,7 +27970,7 @@ const pachinko = defineFeature({
     },
     showStartButton: (getText, getTooltip, popup) => {
         const tools = { getText, getTooltip, popup };
-        addStartButton(tools, () => { openChoice(tools); });
+        addStartButton(tools, () => { openChoiceByButton(tools); });
     },
     renderStatusRows: ui_renderTimerRows,
 });
@@ -27578,14 +27979,10 @@ const pachinko = defineFeature({
 // pantheonPage.ts -- the elements of the pantheon (pantheon.html) and of a
 // temple's pre-battle page (pantheon-pre-battle.html?id_opponent=...).
 
-/**
- * The temple the pantheon's fight button leads to, null when its link names
- * none. Throws when the page has no such button; the block then counts the run
- * as failed.
- */
+/** The temple the pantheon's fight button leads to, null without a button or when its link names none. */
 function readNextTempleId() {
     const button = $("#pantheon_tab_container .bottom-container .blue_button_L.pantheon-pre-battle-btn");
-    const url = new URL(button[0].getAttribute("href") || "", window.location.origin);
+    const url = new URL(button.attr("href") || "", window.location.origin);
     return queryStringGetParam(url.search, "id_opponent");
 }
 /** The temple of the pre-battle page. */
@@ -27686,8 +28083,11 @@ function read_readFightConditions() {
 
 
 
-function goHomeForAMinute() {
-    setTimer("nextPantheonTime", randomInterval(60, 70));
+
+/** For a page without a fight. Worship planned before the rest would ignore the timer, so it is blocked. */
+function goHomeForHalfAnHour() {
+    setTimer("nextPantheonTime", randomInterval(30 * 60, 35 * 60));
+    blockPlannedSpending("worship");
     gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome"));
 }
 function goToNextTemple() {
@@ -27695,8 +28095,8 @@ function goToNextTemple() {
         pantheon_state_isRunOngoing.write(true);
     const templeId = readNextTempleId();
     if (templeId === null) {
-        logHHAuto("Issue to find templeID retry in 60secs.");
-        goHomeForAMinute();
+        logHHAuto("Issue to find templeID, retry in half an hour.");
+        goHomeForHalfAnHour();
         return;
     }
     logHHAuto("Going to fight Temple : " + templeId);
@@ -27709,9 +28109,8 @@ function act_startFight() {
     logHHAuto("Go and fight temple :" + templeId);
     const fightButton = pantheonPage_findFightButton(templeId);
     if (fightButton.length === 0) {
-        logHHAuto("Issue to find temple battle button retry in 60secs. Disabling pantheon battle.");
-        pantheonEnabled.write(false);
-        goHomeForAMinute();
+        logHHAuto("Issue to find temple battle button, retry in half an hour.");
+        goHomeForHalfAnHour();
         return;
     }
     autoLoopEnabled.write(false);
@@ -27884,6 +28283,8 @@ function claimAllAtOnce(findButtons, onClicked, leave) {
 
 
 
+/** The badges whose style is on the page. */
+const styledBadges = new Set();
 /** Shows the time left on the tile. Without a timer, sets it from the stored end; the next call shows it. */
 function showTimeLeftOnHomeTile({ tile, badgeId, otherBadgeId, timer, readEndAtSeconds }) {
     if (getTimer(timer) === -1) {
@@ -27898,7 +28299,10 @@ function showTimeLeftOnHomeTile({ tile, badgeId, otherBadgeId, timer, readEndAtS
     }
     if (findById(badgeId).length === 0) {
         findTileLabel(tile).prepend(`<span id="${badgeId}"></span>`);
-        GM_addStyle(`#${badgeId}{position: absolute;top: 26px;left: 30px;width: 100px;font-size: .6rem ;z-index: 1;}`);
+        if (!styledBadges.has(badgeId)) {
+            styledBadges.add(badgeId);
+            GM_addStyle(`#${badgeId}{position: absolute;top: 26px;left: 30px;width: 100px;font-size: .6rem ;z-index: 1;}`);
+        }
     }
     // Still missing when the home page has no such tile, because the event is
     // not running or the game has removed it.
@@ -28004,18 +28408,17 @@ function createPotionsPath(options) {
                 readEnd();
             const secondsToEnd = getSecondsLeft(timers.remaining);
             logHHAuto(`${shortLabel} end in ` + debugDate(secondsToEnd));
-            // `secondsToEnd > 0` is the guard from #1846: getSecondsLeft
-            // returns 0 both for "no such timer" and for "already expired", so
-            // without it an unknown remaining time opened the collect-all gate
-            // at any distance from the event end -- and collect-all bypasses
-            // the player's own tier filter.
-            //
+            if (secondsToEnd <= 0 && collectAllEnabled.read() && checkTimer(timers.collectAll)) {
+                logHHAuto(`${label} end unknown, not collecting all.`);
+                // Left run out, this timer would start the block again on every tick.
+                setTimer(timers.collectAll, nextRunDelay());
+            }
             // No check of the collect-all timer here: that timer only
             // schedules the script's own visit. Once on the page inside the
             // final window, the sweep runs whatever brought the script here --
             // the collect round may arrive seconds before that timer runs out
             // and would push it back 6 h.
-            if (secondsToEnd > 0 && secondsToEnd < getLimitTimeBeforeEnd() && collectAllEnabled.read()) {
+            if (isFinalWindowOpen(secondsToEnd) && collectAllEnabled.read()) {
                 if (potionsPathPage_findClaimAllButtons().length > 0) {
                     logHHAuto(`Going to collect all ${shortLabel.toUpperCase()} item at once.`);
                     claimAllAtOnce(potionsPathPage_findClaimAllButtons, () => {
@@ -28603,13 +29006,15 @@ function pentaDrill_act_collectRewards() {
         readEnd();
     const secondsToEnd = getSecondsLeft("pentaDrillRemainingTime");
     logHHAuto("PentaDrill end in " + debugDate(secondsToEnd));
-    // With a known remaining time inside the final window the sweep runs
-    // on every visit; the collect-all timer only schedules the script's own
-    // visit. The collect round used to arrive seconds before that timer ran
-    // out and push it back 6 h. An unknown or expired end (0) keeps the
-    // timer, as before.
-    if ((secondsToEnd > 0 || checkTimer('nextPentaDrillCollectAllTime'))
-        && secondsToEnd < getLimitTimeBeforeEnd() && pentaDrillCollectAllEnabled.read()) {
+    // Inside the final window the sweep runs on every visit; the collect-all
+    // timer only schedules the script's own visit. The collect round may arrive
+    // seconds before that timer runs out and would push it back 6 h.
+    if (secondsToEnd <= 0 && pentaDrillCollectAllEnabled.read() && checkTimer('nextPentaDrillCollectAllTime')) {
+        logHHAuto("PentaDrill end unknown, not collecting all.");
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextPentaDrillCollectAllTime', act_nextRunDelay());
+    }
+    if (isFinalWindowOpen(secondsToEnd) && pentaDrillCollectAllEnabled.read()) {
         if (pentaDrillPage_findClaimAllButtons().length > 0) {
             logHHAuto("Going to collect all PentaDrill item at once.");
             claimAllAtOnce(pentaDrillPage_findClaimAllButtons, () => {
@@ -28691,6 +29096,7 @@ const pentaDrill = defineFeature({
             execute: pentaDrill_act_collectRewards,
         },
     },
+    isBoosterStatusNeeded: () => pentaDrill_state_boostedOnlyEnabled.read(),
     showChosenOpponent: () => {
         if (findChosenMark().length === 0)
             chooseAndMarkOpponent();
@@ -28823,39 +29229,30 @@ const RANK = { plus: 1, close: 0, minus: -1 };
  */
 function chooseOpponent(opponents, choice) {
     let chosen;
-    // Kept as it is: these are the gains of the first or higher ranked
-    // opponent, renewed only when the gains decided (after the last tier also
-    // when the mojo did), so not always those of the chosen one.
-    let keptGains = 0;
     opponents.forEach((opponent, index) => {
         const candidate = {
             index,
             rank: RANK[opponent.simu.scoreClass],
             win: Number(opponent.simu.win),
             mojo: Number(opponent.mojo),
+            gains: Number(opponent.aff) + Number(opponent.exp),
         };
-        const gains = Number(opponent.aff) + Number(opponent.exp);
         if (!chosen || chosen.rank < candidate.rank) {
             chosen = candidate;
-            keptGains = gains;
             return;
         }
         if (chosen.rank !== candidate.rank)
             return;
         const win = candidate.win - chosen.win;
         const mojo = choice.isLowMojoPreferred ? chosen.mojo - candidate.mojo : candidate.mojo - chosen.mojo;
-        const gain = gains - keptGains;
-        const isGreenAfterLastTier = candidate.rank === RANK.plus && choice.isLastTierPassed;
-        const order = candidate.rank === RANK.minus ? [["mojo", mojo], ["win", win]]
-            : candidate.rank === RANK.close ? [["win", win]]
-                : isGreenAfterLastTier ? [["win", win], ["mojo", mojo], ["gains", gain]]
-                    : [["mojo", mojo], ["gains", gain], ["win", win]];
-        const decisive = order.find(([, difference]) => difference !== 0);
-        if (!decisive || !(decisive[1] > 0))
-            return;
-        if (decisive[0] === "gains" || (decisive[0] === "mojo" && isGreenAfterLastTier))
-            keptGains = gains;
-        chosen = candidate;
+        const gains = candidate.gains - chosen.gains;
+        const order = candidate.rank === RANK.minus ? [mojo, win]
+            : candidate.rank === RANK.close ? [win]
+                : choice.isLastTierPassed ? [win, mojo, gains]
+                    : [mojo, gains, win];
+        const decisive = order.find(difference => difference !== 0);
+        if (decisive !== undefined && decisive > 0)
+            chosen = candidate;
     });
     if (!chosen)
         return -1;
@@ -28868,6 +29265,21 @@ function chooseOpponent(opponents, choice) {
         return -1;
     }
     return chosen.index;
+}
+/**
+ * The choice among the opponents with a wanted reward only. A red one is no
+ * choice while any of the three can be beaten: the script fights what it can beat.
+ * "noReward" when nobody is left, else as chooseOpponent.
+ */
+function chooseWantedOpponent(opponents, isWanted, choice) {
+    const isAnyBeatable = opponents.some(({ simu }) => simu.scoreClass !== "minus");
+    const wanted = opponents
+        .map((opponent, index) => ({ opponent, index }))
+        .filter(({ opponent, index }) => isWanted[index] && !(isAnyBeatable && opponent.simu.scoreClass === "minus"));
+    if (wanted.length === 0)
+        return "noReward";
+    const chosen = chooseOpponent(wanted.map(({ opponent }) => opponent), choice);
+    return chosen < 0 ? -1 : wanted[chosen].index;
 }
 /**
  * The girl slot of an opponent, from its `rewards` in the page's `opponents`
@@ -28976,6 +29388,7 @@ function read_isPassOwned() {
 
 
 
+
 // Once per page load: after the page handler has read the end, a collect
 // run does not read it again.
 let act_isEndRemembered = false;
@@ -28985,6 +29398,7 @@ function act_readEnd() {
     const secondsToEnd = readSeasonSecondsLeft();
     if (secondsToEnd !== undefined && secondsToEnd !== null) {
         setTimer("SeasonRemainingTime", secondsToEnd);
+        seasonEndAtSeconds.write(Math.ceil(nowMs() / 1000) + Number(secondsToEnd));
     }
 }
 /** Reads the end of the season from its page, once per page load. */
@@ -29007,7 +29421,7 @@ function findListedRewards(rewardsToCollect) {
         const tier = readTierOfReward(button);
         if (!rewardsToCollect.includes(reward))
             continue;
-        if (button.className.indexOf('pass-reward') > 0) {
+        if (isPassReward(button)) {
             logHHAuto("Adding for collection tier n°" + tier + " reward (paid) : " + reward);
         }
         else {
@@ -29069,13 +29483,15 @@ function season_act_collectRewards() {
         act_readEnd();
     const secondsToEnd = getSecondsLeft("SeasonRemainingTime");
     logHHAuto("Season end in " + debugDate(secondsToEnd));
-    // With a known remaining time inside the final window the sweep runs
-    // on every visit; the collect-all timer only schedules the script's own
-    // visit. The collect round used to arrive seconds before that timer ran
-    // out and push it back 6 h. An unknown or expired end (0) keeps the
-    // timer, as before.
-    if ((secondsToEnd > 0 || checkTimer('nextSeasonCollectAllTime'))
-        && secondsToEnd < getLimitTimeBeforeEnd() && seasonCollectAllEnabled.read()) {
+    // Inside the final window the sweep runs on every visit; the collect-all
+    // timer only schedules the script's own visit. The collect round may arrive
+    // seconds before that timer runs out and would push it back 6 h.
+    if (secondsToEnd <= 0 && seasonCollectAllEnabled.read() && checkTimer('nextSeasonCollectAllTime')) {
+        logHHAuto("Season end unknown, not collecting all.");
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextSeasonCollectAllTime', season_act_nextRunDelay());
+    }
+    if (isFinalWindowOpen(secondsToEnd) && seasonCollectAllEnabled.read()) {
         if (findClaimAllButtons().length > 0) {
             logHHAuto("Going to collect all Season item at once.");
             claimAllAtOnce(findClaimAllButtons, () => {
@@ -29135,11 +29551,11 @@ function fight_waitHalfAnHour() {
     setTimer("nextSeasonTime", randomInterval(30 * 60, 35 * 60));
 }
 /** Whether the opponent has the girl reward the focus asks for. */
-function hasWantedGirlReward(card, opponentId) {
-    const girlRewards = readGirlRewards(card);
+function hasWantedGirlReward(opponentId) {
+    const girlRewards = readGirlRewards(findOpponentCard(opponentId));
     if (girlRewards.length === 0)
         return false;
-    logHHAuto("Girl shard reward found for chosen opponent");
+    logHHAuto(`Girl shard reward found for opponent ${opponentId}`);
     if (girlFocus.read() !== "girl")
         return true;
     const pageReward = readOpponentGirlReward(opponentId);
@@ -29173,28 +29589,35 @@ function fightOnArena() {
             }
             logHHAuto(`Max tier reached (${readTier()} >= ${maxTier}) but Season focus "${focus}" enabled and MT hard off, will check for event girls.`);
         }
-        const choice = yield chooseArenaOpponent(opponents => chooseOpponent(opponents, readOpponentChoice()));
+        const isGirlNeeded = isFocusOnGirls && (isHard || !isCapSet || isMaxTierReached);
+        if (isFocusOnGirls && !isGirlNeeded) {
+            logHHAuto("Below max tier (MT hard off), fighting regardless of event girls.");
+        }
+        let isGirlMissing = false;
+        const choice = yield chooseArenaOpponent((opponents, opponentIds) => {
+            if (!isGirlNeeded)
+                return chooseOpponent(opponents, readOpponentChoice());
+            const chosen = chooseWantedOpponent(opponents, opponentIds.map(hasWantedGirlReward), readOpponentChoice());
+            isGirlMissing = chosen === "noReward";
+            return chosen === "noReward" ? -1 : chosen;
+        });
         if (choice.kind === "payForNew") {
-            payForNewOpponents();
+            payForNewOpponents(fight_waitHalfAnHour);
             logHHAuto("setting autoloop to false");
             setTimer("nextSeasonTime", 5);
             return true;
         }
         if (choice.kind === "none") {
+            if (isGirlMissing) {
+                logHHAuto("Ignoring season fights as no girl to win on fight reward");
+                fight_waitHalfAnHour();
+                return false;
+            }
             logHHAuto("Season : was not able to choose opponent.");
             fight_waitHalfAnHour();
             return "releaseSlot";
         }
         const card = findOpponentCard(choice.opponentId);
-        const isGirlWanted = hasWantedGirlReward(card, choice.opponentId);
-        if (isFocusOnGirls && !isGirlWanted) {
-            if (isHard || !isCapSet || isMaxTierReached) {
-                logHHAuto("Ignoring season fights as no girl to win on fight reward");
-                fight_waitHalfAnHour();
-                return false;
-            }
-            logHHAuto("Below max tier (MT hard off), fighting regardless of event girls.");
-        }
         if (kissRunThreshold.read() > 0)
             state_isRunOngoing.write(true);
         const address = readFightAddress(card);
@@ -29262,6 +29685,7 @@ function fight_returnToArena() {
 // ui.ts -- what the script shows for the season: the chances in the arena, the
 // status row, the hidden claimed tiers, the reward recap, the time left on the
 // home tile.
+
 
 
 
@@ -29365,6 +29789,11 @@ function showTimeLeftOnTile() {
         badgeId: "HHAutoSeasonTimer",
         otherBadgeId: "scriptSeasonTime",
         timer: "SeasonRemainingTime",
+        // Not an end that is over: the next season has its own, read on its page.
+        readEndAtSeconds: () => {
+            const endAtSeconds = seasonEndAtSeconds.read();
+            return endAtSeconds !== undefined && endAtSeconds > nowMs() / 1000 ? endAtSeconds : undefined;
+        },
     });
 }
 
@@ -29638,6 +30067,7 @@ const seasonalFreeCardEnabled = defineState({
 
 
 
+
 const seasonal_ui_RECAP_ID = 'HHSeasonalRewards';
 const seasonal_ui_COLLECT_ALL_ID = 'SeasonalCollectAll';
 const HOME_TAB = '.mega-event-panel .mega-event-container .tabs-section #home_tab_container';
@@ -29710,13 +30140,14 @@ function removeCollectAllButtonIfNeeded() {
         findById(seasonal_ui_COLLECT_ALL_ID).remove();
     }
 }
-function addPageStyles() {
+/** The styles stay, so only the first call of a page load adds them. */
+const addPageStyles = callItOnce(() => {
     const tiers = `${HOME_TAB} .bottom-container .right-part-container .mega-tiers-section .mega-progress-bar-section .mega-progress-bar-tiers`;
     GM_addStyle(`${tiers}.double-mega-event .mega-tier-container {
                 width: 77px;}`);
     GM_addStyle(`${tiers} .double-tier .mega-tier {
                 margin: 1rem 0 0;}`);
-}
+});
 // Not called: the markup of the milestones does not fit the current event
 // page.
 function showGirlMileStones() {
@@ -29757,6 +30188,7 @@ var seasonal_act_awaiter = (undefined && undefined.__awaiter) || function (thisA
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+
 
 
 
@@ -29817,13 +30249,15 @@ function seasonal_act_collectRewards(manualCollectAll = false) {
         const isTwoRow = isTwoRowTrack();
         const secondsToEnd = getSecondsLeft("SeasonalEventRemainingTime");
         const needToCollect = checkTimer('nextSeasonalEventCollectTime') && seasonalCollectEnabled.read();
-        // With a known remaining time inside the final window the sweep runs
-        // on every visit; the collect-all timer only schedules the script's own
-        // visit. The collect round used to arrive seconds before that timer ran
-        // out and push it back 6 h. An unknown or expired end (0) keeps the
-        // timer, as before.
-        const needToCollectAllBeforeEnd = (secondsToEnd > 0 || checkTimer('nextSeasonalEventCollectAllTime'))
-            && secondsToEnd < getLimitTimeBeforeEnd() && seasonalCollectAllEnabled.read();
+        // Inside the final window the sweep runs on every visit; the collect-all
+        // timer only schedules the script's own visit. The collect round may
+        // arrive seconds before that timer runs out and would push it back 6 h.
+        const needToCollectAllBeforeEnd = isFinalWindowOpen(secondsToEnd) && seasonalCollectAllEnabled.read();
+        if (secondsToEnd <= 0 && seasonalCollectAllEnabled.read() && checkTimer('nextSeasonalEventCollectAllTime')) {
+            logHHAuto("SeasonalEvent end unknown, not collecting all.");
+            // Left run out, this timer would start the block again on every tick.
+            setTimer('nextSeasonalEventCollectAllTime', seasonal_act_nextRunDelay());
+        }
         if (!needToCollect && !needToCollectAllBeforeEnd && !manualCollectAll)
             return false;
         if (needToCollect)
@@ -29836,7 +30270,11 @@ function seasonal_act_collectRewards(manualCollectAll = false) {
         autoLoopEnabled.write(false);
         const buttonsToCollect = act_findButtonsToCollect(isTwoRow, needToCollectAllBeforeEnd || manualCollectAll);
         const finish = () => {
-            if (!manualCollectAll)
+            // The player stays on the page after the button; no page change
+            // starts the loop again there.
+            if (manualCollectAll)
+                resumeAutoLoop();
+            else
                 seasonal_act_goHome();
             removeCollectAllButtonIfNeeded();
         };
@@ -29858,6 +30296,9 @@ function seasonal_act_collectRewards(manualCollectAll = false) {
         const errName = err instanceof Error ? err.name : 'Error';
         logHHAuto(`ERROR: Can't collect rewards retry later: ${errName}, ${message}`);
         setTimer('nextSeasonalEventCollectTime', seasonal_act_nextRunDelay());
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextSeasonalEventCollectAllTime', collectAllDelay(seasonal_act_nextRunDelay(), getSecondsLeft("SeasonalEventRemainingTime")));
+        resumeAutoLoop();
     }
     return false;
 }
@@ -30056,20 +30497,17 @@ const SKIP_BUTTON = '.new-battle-buttons-container #new-battle-skip-btn.blue_tex
 function readFoughtTrollId() {
     return Number(queryStringGetParam(window.location.search, "id_opponent"));
 }
-function findRewardPopup() {
-    return $('#rewards_popup')[0];
-}
-function isRewardPopupOpen(popup) {
-    return ["block", ""].includes(popup.style.display);
+/** The page of a single fight has the popup hidden from the start; after ten fights at once it is added. */
+function isRewardPopupOpen() {
+    const popup = $('#rewards_popup')[0];
+    return popup !== undefined && ["block", ""].includes(popup.style.display);
 }
 /** Whether the popup names a girl who dropped shards. */
 function hasShardReward() {
     return $('#rewards_popup #reward_holder .shards_wrapper').length > 0;
 }
 function readShardRewards() {
-    // The whole page counts as one more slot, with its first picture and all the
-    // numbers on it. A page without slots gives only this one.
-    return [...$('.shards_wrapper .slot_girl_shards').toArray(), document].map(readShardReward);
+    return $('#rewards_popup .shards_wrapper .slot_girl_shards').toArray().map(readShardReward);
 }
 function readShardReward(slot) {
     var _a;
@@ -30085,17 +30523,16 @@ function readShardReward(slot) {
     return { girlId: Number(pictureUrl.split('/')[5]), shards: Math.min(before + won, 100), won };
 }
 /**
- * Calls back for every change of the element's attributes. The game draws the
- * popup and the button at the start and shows them after the animation of the
- * fight by changing their style. Throws without an element.
+ * Clicks the button that skips the animation of the fight, once the game shows
+ * it. The game draws it hidden and shows it by changing its style; the page of
+ * ten fights at once has none.
  */
-function onAttributeChange(element, onChange) {
-    new MutationObserver((mutations) => mutations.forEach(() => onChange())).observe(element, { attributes: true });
-}
-/** Clicks the button that skips the animation of the fight, once the game shows it. */
 function skipFightWhenOffered() {
+    const button = $(`#contains_all ${SKIP_BUTTON}`)[0];
+    if (!button)
+        return;
     const findOffered = () => $(`#contains_all #new_battle ${SKIP_BUTTON}[style]`)[0];
-    onAttributeChange($(`#contains_all ${SKIP_BUTTON}`)[0], () => {
+    const onChange = () => {
         var _a;
         if (((_a = findOffered()) === null || _a === void 0 ? void 0 : _a.style.display) !== "block")
             return;
@@ -30103,7 +30540,8 @@ function skipFightWhenOffered() {
             findOffered().click();
             logHHAuto("Clicking on pass battle.");
         }, randomInterval(800, 1200));
-    });
+    };
+    new MutationObserver((mutations) => mutations.forEach(onChange)).observe(button, { attributes: true });
 }
 
 ;// ./src/mechanics/questNeeds.ts
@@ -30166,25 +30604,27 @@ function isAnyQuestEnabled() {
 
 
 
+
 const GIVE_UP_MS = 60000;
 /** Waits for the reward popup, stores the shards and leaves the page; home when that takes a minute. */
 function takeTrollRewards() {
     const homeTimer = setTimeout(() => gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome")), GIVE_UP_MS);
-    const popup = findRewardPopup();
-    if (popup && isRewardPopupOpen(popup)) {
+    if (isRewardPopupOpen()) {
         storeAndLeave(homeTimer);
+        return;
     }
-    else if (popup) {
-        autoLoopEnabled.write(false);
-        logHHAuto("setting autoloop to false to wait for troll rewards");
-        onAttributeChange(popup, () => storeAndLeave(homeTimer));
-    }
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false to wait for troll rewards");
+    void waitFor(isRewardPopupOpen, GIVE_UP_MS).then((isShown) => {
+        if (isShown)
+            storeAndLeave(homeTimer);
+    });
     skipFightWhenOffered();
 }
 function storeAndLeave(homeTimer) {
     var _a;
     const girls = { listed: readEventTrollGirls(), aimedAt: [readMythicEventGirl(), readEventGirl()] };
-    if (girls.listed.length === 0)
+    if (girls.listed.length === 0 && !hasRaidAt(readFoughtTrollId()))
         return;
     logUnexpectedTroll(girls);
     const isGirlInReward = hasShardReward();
@@ -30242,10 +30682,11 @@ function storeShards({ listed, aimedAt }) {
     }
     return { eventId, isRaidGirlWon };
 }
+const hasRaidAt = (trollId) => readStoredRaids().some((raid) => raid.trollId === trollId);
 function logUnexpectedTroll({ aimedAt }) {
     const fought = readFoughtTrollId();
     const isExpected = aimedAt.some((girl) => !girl.troll_id || Number(girl.troll_id) === fought)
-        || readStoredRaids().some((raid) => raid.trollId === fought);
+        || hasRaidAt(fought);
     if (isExpected)
         return;
     const [mythicGirl, eventGirl] = aimedAt;
@@ -30286,11 +30727,10 @@ function leaveBattlePage() {
         return;
     }
     // For a raid girl the way back below does not wait until the reward shows:
-    // it is read only when it does so within the delay.
-    for (const raid of readTrollRaids()) {
-        if (raid.trollId === trollId)
-            takeRewards();
-    }
+    // it is read only when it does so within the delay. The shards are stored
+    // from the game's answer as well (mechanics/fightShards.ts).
+    if (readTrollRaids().some((raid) => raid.trollId === trollId))
+        takeRewards();
     if (trollId > 0) {
         logHHAuto("Go back to Troll after Troll fight.");
         gotoPage(ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle"), { id_opponent: trollId }, randomInterval(2000, 4000));
@@ -30474,7 +30914,7 @@ function decide_isFightDue(conditions) {
 function isOnlyEnergyMissing(conditions) {
     return conditions.energy === 0
         && !decide_isFightDue(conditions)
-        && (conditions.isBattleOn || conditions.girls.some((girl) => girl.isWaitedFor));
+        && (conditions.isBattleOn || conditions.girls.length > 0);
 }
 /** A run begins at the run threshold itself, but goes on only above the threshold. */
 function isAboveKeptEnergy({ energy, threshold, runThreshold, isRunOngoing }) {
@@ -30793,7 +31233,7 @@ function chooseTroll({ isPreview = false } = {}) {
 }
 /** By the first reason there is, open or not; undefined while the girl list is missing. */
 function chooseWantedTroll(choice) {
-    var _a, _b, _c, _d, _e;
+    var _a;
     const { lastTroll, isPreview, log } = choice;
     const eventGirl = readEventGirl();
     const mythicGirl = readMythicEventGirl();
@@ -30803,17 +31243,20 @@ function chooseWantedTroll(choice) {
         log("eventMythicGirl", mythicGirl);
         log("loveRaids", raids);
     }
-    if (mythicEventEnabled.read() && !checkTimer("eventMythicGoing") && mythicGirl.girl_id && mythicGirl.is_mythic) {
+    if (mythicEventEnabled.read() && !checkTimer("eventMythicGoing") && mythicGirl.girl_id && mythicGirl.is_mythic
+        && isEventGoing(mythicGirl, choice)) {
         log("Mythic Event troll fight");
-        return chooseEventTroll(mythicGirl);
+        return mythicGirl.troll_id;
     }
-    if (readStarRaids().length > 0) {
+    const starRaid = chooseStarRaid(!isPreview);
+    if (starRaid) {
         log("Raid Stars troll fight (selection " + readWantedStars() + ")");
-        return (_b = (_a = chooseStarRaid(!isPreview)) === null || _a === void 0 ? void 0 : _a.trollId) !== null && _b !== void 0 ? _b : NO_TROLL;
+        return starRaid.trollId;
     }
-    if (plusEventEnabled.read() && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic) {
+    if (plusEventEnabled.read() && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic
+        && isEventGoing(eventGirl, choice)) {
         log("Event troll fight");
-        return chooseEventTroll(eventGirl);
+        return eventGirl.troll_id;
     }
     const isBattleOn = trollBattleEnabled.read();
     if (isBattleOn && isTrollWithGirlsWanted()) {
@@ -30824,10 +31267,11 @@ function chooseWantedTroll(choice) {
         const raid = chooseRaid(!isPreview);
         if (raid)
             log(`Love raid fallback: fighting troll ${raid.trollId} for raid girl ${raid.id_girl}.`);
-        return (_c = raid === null || raid === void 0 ? void 0 : raid.trollId) !== null && _c !== void 0 ? _c : NO_TROLL;
+        return (_a = raid === null || raid === void 0 ? void 0 : raid.trollId) !== null && _a !== void 0 ? _a : NO_TROLL;
     }
-    if (raids.length > 0)
-        return (_e = (_d = chooseRaid(!isPreview)) === null || _d === void 0 ? void 0 : _d.trollId) !== null && _e !== void 0 ? _e : NO_TROLL;
+    const raid = raids.length > 0 ? chooseRaid(!isPreview) : undefined;
+    if (raid)
+        return raid.trollId;
     if (!isBattleOn)
         return NO_TROLL;
     const selected = selectedTroll.read();
@@ -30838,12 +31282,14 @@ function chooseWantedTroll(choice) {
     log("Last troll fight: " + lastTroll);
     return lastTroll;
 }
-function chooseEventTroll(girl) {
+/** Forgets the girl of an event that is over; the next reason counts then. */
+function isEventGoing(girl, { isPreview, log }) {
     if (isEventActive(girl.event_id))
-        return girl.troll_id;
-    clearEventData(girl.event_id);
-    logHHAuto("Event troll completed, clear event and get new troll ID");
-    return chooseTroll();
+        return true;
+    if (!isPreview)
+        clearEventData(girl.event_id);
+    log("Event troll completed, clear event and get new troll ID");
+    return false;
 }
 /** undefined when neither the page nor the storage has the counts. */
 function chooseTrollWithGirls({ lastTroll, isPreview, log }) {
@@ -30960,8 +31406,7 @@ function fight_takeFightStep() {
                 return true;
             }
             readBoostersFromMarket();
-            if (yield equipSandalwoodIfNeeded(trollId))
-                readBoostersFromMarket();
+            yield equipSandalwoodIfNeeded(trollId);
         }
         logHHAuto(`Fighting troll N°${trollId}, ${getTrollName(trollId)}`);
         if (isOnTrollPage(trollId)) {
@@ -31190,7 +31635,13 @@ function isActivated() {
  * 9,000 times in twelve hours.
  */
 function isFightReady() {
-    if (!isActivated() || nowMs() < idleUntilMs)
+    if (!isActivated()) {
+        // Nobody else takes the mark back, and no event is visited while it is set.
+        if (isWaitingForEnergy.read())
+            isWaitingForEnergy.write(false);
+        return false;
+    }
+    if (nowMs() < idleUntilMs)
         return false;
     const girls = readGirls();
     const conditions = readConditions(girls);
@@ -31246,10 +31697,10 @@ function readConditions(girls) {
 function findWantedGirls({ mythicGirl, eventGirl, starRaid, raid }) {
     const wanted = [];
     if (mythicEventEnabled.read() && mythicGirl.girl_id && mythicGirl.is_mythic) {
-        wanted.push({ mayUseKeptEnergy: true, canBuyFights: canBuyForEvent(mythicGirl), isWaitedFor: true });
+        wanted.push({ mayUseKeptEnergy: true, canBuyFights: canBuyForEvent(mythicGirl) });
     }
     if (plusEventEnabled.read() && eventGirl.girl_id && !eventGirl.is_mythic) {
-        wanted.push({ mayUseKeptEnergy: false, canBuyFights: canBuyForEvent(eventGirl), isWaitedFor: true });
+        wanted.push({ mayUseKeptEnergy: false, canBuyFights: canBuyForEvent(eventGirl) });
     }
     for (const candidate of [starRaid, raid]) {
         if (!(candidate === null || candidate === void 0 ? void 0 : candidate.id_girl))
@@ -31257,7 +31708,6 @@ function findWantedGirls({ mythicGirl, eventGirl, starRaid, raid }) {
         wanted.push({
             mayUseKeptEnergy: raidIgnoresThreshold.read(),
             canBuyFights: chooseRaidFightPurchase(candidate, false) !== undefined,
-            isWaitedFor: isLoveRaidEnabled(),
         });
     }
     return wanted;
@@ -31438,18 +31888,6 @@ function renderFeatureRows() {
     ].join("");
 }
 
-;// ./src/core/callItOnce.ts
-/** Wraps `fn` so that only the first call runs it. Every later call returns undefined. */
-function callItOnce(fn) {
-    let isCalled = false;
-    return () => {
-        if (isCalled)
-            return undefined;
-        isCalled = true;
-        return fn();
-    };
-}
-
 ;// ./src/game/blessingsPopup.ts
 // blessingsPopup.ts -- the popup of the home page that names the blessings of
 // the week.
@@ -31621,10 +32059,11 @@ const eventMarks = defineFeature({
  *    inventory item : ?id_member_item=<id_member_armor>
  *    worn item      : ?id_member_item_equipped=<id_member_armor_equipped>
  *
- *  The two id spaces are disjoint, so passing an equipped id under the
- *  inventory parameter does not fail loudly -- the page just bounces back to
- *  the market and the run looks like it did nothing. Upgrade Gear only ever
- *  targets worn items, so it always uses the second form. */
+ *  The two id spaces overlap (measured), so an id alone does not tell where
+ *  the item sits. An equipped id under the inventory parameter does not fail
+ *  loudly -- the page just bounces back to the market and the run looks like
+ *  it did nothing. Upgrade Gear only ever targets worn items, so it always
+ *  uses the second form. */
 const UPGRADE_PATH = '/mythic-equipment-upgrade.html';
 function upgradePageUrl(target) {
     return `${UPGRADE_PATH}?id_member_item_equipped=${target.id_member_armor}`;
@@ -31931,32 +32370,27 @@ function fetchArmorInventory() {
             return null;
         }
         let lastId = collect(firstPage);
-        let requestCount = 0;
-        while (requestCount < MAX_INVENTORY_PAGES) {
-            requestCount++;
-            const answer = yield send({ action: 'market_get_armor', id_member_armor: lastId });
+        for (let requestCount = 1; requestCount <= MAX_INVENTORY_PAGES; requestCount++) {
+            const answer = yield send({ action: 'market_get_armor', id_member_armor: lastId }, (error) => logHHAuto('Gear: market_get_armor could not be sent, aborting after ' + items.length + ' items: ' + error));
             if (!answer)
-                break;
+                return null;
             if (!Array.isArray(answer.items)) {
                 logHHAuto('Gear: unexpected market_get_armor response, aborting after '
                     + items.length + ' items. Keys: ' + Object.keys(answer).join(','));
                 return null;
             }
-            if (answer.items.length === 0)
-                break;
             const nextId = collect(answer.items);
-            // The game answers the same page when the cursor stops moving;
-            // without this the loop would only end at the request cap.
-            if (nextId === 0 || nextId === lastId)
-                break;
+            // The end is an empty page (id 0) or the same page once more: the
+            // game repeats it when the cursor stops moving.
+            if (nextId === 0 || nextId === lastId) {
+                logHHAuto('Gear: read ' + items.length + ' armors from the inventory in ' + requestCount + ' request(s).');
+                return items;
+            }
             lastId = nextId;
         }
-        if (requestCount >= MAX_INVENTORY_PAGES) {
-            logHHAuto('Gear: stopped paging the inventory at the ' + MAX_INVENTORY_PAGES
-                + '-request cap; the plan below only covers ' + items.length + ' items.');
-        }
-        logHHAuto('Gear: read ' + items.length + ' armors from the inventory in ' + requestCount + ' request(s).');
-        return items;
+        logHHAuto('Gear: the inventory has no end at the ' + MAX_INVENTORY_PAGES
+            + '-request cap, aborting after ' + items.length + ' items.');
+        return null;
     });
 }
 /** Puts a piece of the inventory on; null when sending the request throws. */
@@ -32255,6 +32689,7 @@ var keepMarks_awaiter = (undefined && undefined.__awaiter) || function (thisArg,
 
 
 
+
 // Per page load; a reload starts this file anew.
 let isObservingMaterial = false;
 let hasLoggedUpgradeMarks = false;
@@ -32265,6 +32700,7 @@ function addKeepMarkStyles(slotSelector) {
         + '.HHKeepMark{position:absolute;top:0;right:0;width:22px;height:22px;z-index:5;'
         + 'pointer-events:none;background-repeat:no-repeat;background-size:22px 22px;}');
 }
+const addMaterialStylesOnce = callItOnce(() => addKeepMarkStyles('.slot'));
 function addStar(slot) {
     const star = document.createElement('div');
     star.className = 'HHKeepMark';
@@ -32356,7 +32792,7 @@ function showKeepMarks() {
                 addStar(slot);
         }
     };
-    addKeepMarkStyles('.slot');
+    addMaterialStylesOnce();
     paint();
     // The page handler runs on every AutoLoop tick, so this says its piece
     // once. It deliberately reports no count: the material list arrives
@@ -32451,48 +32887,23 @@ function projectedResonance(item, playerClass, theme) {
 function isUpgradable(item) {
     return item.rarity === 'mythic' && item.level < (/* inlined export .MYTHIC_MAX_LEVEL */20);
 }
-function withinTolerance(measured, expected) {
-    if (expected === 0)
-        return measured === 0;
+function isWithinTolerance(measured, expected) {
     return Math.abs(measured - expected) / expected <= PROJECTION_TOLERANCE;
 }
 /**
- * Caracs this item would have at max level.
+ * Does the item carry the caracs a mythic of its level is known to have?
  *
- * Non-mythics and already-maxed mythics return their measured caracs
- * unchanged. For everything else the curve is applied -- but only after
- * checking it against the item's *current* caracs. If the game ever
- * rebalances the curve, the check fails and the measured values are
- * returned instead, with `unreliable` set, so the caller can say so rather
- * than rank on invented numbers.
+ * "Possible Best" takes every mythic for equal at max level. If the game ever
+ * rebalances the curve, that no longer holds, and the preview says so. Only
+ * asked of mythics below max level: nothing else is projected.
  */
-function projectCaracs(item) {
-    if (!isUpgradable(item)) {
-        return { caracs: item.caracs, unreliable: false };
-    }
-    const lvl = item.level;
-    const expectedCaracSum = MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * lvl;
-    const expectedEndurance = MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * lvl;
-    const expectedChance = MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * lvl;
-    const measuredCaracSum = item.caracs.carac1 + item.caracs.carac2 + item.caracs.carac3;
-    const curveHolds = withinTolerance(measuredCaracSum, expectedCaracSum)
-        && withinTolerance(item.caracs.endurance, expectedEndurance)
-        && withinTolerance(item.caracs.chance, expectedChance);
-    if (!curveHolds) {
-        return { caracs: item.caracs, unreliable: true };
-    }
-    const maxCaracSum = MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * (/* inlined export .MYTHIC_MAX_LEVEL */20);
-    const perCarac = maxCaracSum / 3;
-    return {
-        caracs: {
-            carac1: perCarac,
-            carac2: perCarac,
-            carac3: perCarac,
-            endurance: MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * (/* inlined export .MYTHIC_MAX_LEVEL */20),
-            chance: MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * (/* inlined export .MYTHIC_MAX_LEVEL */20),
-        },
-        unreliable: false,
-    };
+function followsKnownCurve(item) {
+    if (!isUpgradable(item))
+        return true;
+    const { level, caracs } = item;
+    return isWithinTolerance(caracs.carac1 + caracs.carac2 + caracs.carac3, MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * level)
+        && isWithinTolerance(caracs.endurance, MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * level)
+        && isWithinTolerance(caracs.chance, MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * level);
 }
 /** Sum of all five caracs. Reported as the cost of a swap, never used to
  *  rank -- see the head of decide.ts. */
@@ -32647,6 +33058,7 @@ function buildPick(slot, chosen, current, playerClass, theme, mode) {
     if (mode === 'possible' && chosen) {
         pick.projectedResonanceDelta = projectedResonance(chosen, playerClass, theme)
             - (current ? projectedResonance(current, playerClass, theme) : 0);
+        pick.projectionUnreliable = !followsKnownCurve(chosen);
     }
     return pick;
 }
@@ -33202,19 +33614,20 @@ function loadMaterial() {
  * Two idle passes before stopping, not one: a batch that is still in flight
  * when the first pass is counted would otherwise end the loading early, and
  * stopping early is exactly the failure this exists to remove.
+ *
+ * The pieces that arrived after the last Auto Select get one more at the end.
  */
 function scrollUntilEnough() {
     return levelItem_awaiter(this, void 0, void 0, function* () {
         let count = countMaterialSlots();
+        let countAtLastSelect = count;
         let idlePasses = 0;
-        for (let pass = 1; pass <= MAX_MATERIAL_SCROLLS; pass++) {
+        for (let pass = 1; pass <= MAX_MATERIAL_SCROLLS && idlePasses < 2; pass++) {
             scrollMaterialToEnd();
             yield randomPause(600, 900);
             const newCount = countMaterialSlots();
             if (newCount === count) {
                 idlePasses++;
-                if (idlePasses >= 2)
-                    return;
                 continue;
             }
             idlePasses = 0;
@@ -33223,10 +33636,15 @@ function scrollUntilEnough() {
                 yield selectMaterial();
                 if (isLevelUpEnabled())
                     return;
+                countAtLastSelect = count;
             }
         }
-        logHHAuto(`Gear: stopped scrolling the material list at ${count} piece(s) after`
-            + ` ${MAX_MATERIAL_SCROLLS} passes; it was still growing.`);
+        if (idlePasses < 2) {
+            logHHAuto(`Gear: stopped scrolling the material list at ${count} piece(s) after`
+                + ` ${MAX_MATERIAL_SCROLLS} passes; it was still growing.`);
+        }
+        if (count !== countAtLastSelect)
+            yield selectMaterial();
     });
 }
 
@@ -33299,8 +33717,9 @@ const GIRL_GEAR_SLOTS = [1, 2, 3, 4, 5, 6];
 const MAX_PAGES_PER_SLOT = 200;
 const girlArmor_TIMEOUT_MS = 20000;
 const SORTING = { sort_by: 'rarity', sorting_order: 'desc' };
-/** Every item not worn by anyone, all six slots. Null when an answer does not
- *  have the expected shape. `showProgress` hears how many a slot has so far. */
+/** Every item not worn by anyone, all six slots. Null when it cannot be read as
+ *  a whole: an answer does not have the expected shape, or a slot has no end.
+ *  `showProgress` hears how many a slot has so far. */
 function fetchGirlInventory(idGirl, showProgress) {
     return girlArmor_awaiter(this, void 0, void 0, function* () {
         const byId = new Map();
@@ -33315,9 +33734,13 @@ function fetchGirlInventory(idGirl, showProgress) {
                 for (const item of answer.items)
                     byId.set(Number(item.id_girl_armor), item);
                 count += answer.items.length;
-                showProgress(slot, count);
+                showProgress === null || showProgress === void 0 ? void 0 : showProgress(slot, count);
                 if (answer.items.length === 0 || count >= Number(answer.items_count || 0))
                     break;
+                if (page === MAX_PAGES_PER_SLOT) {
+                    logHHAuto(`Team gear: slot ${slot} has no end after ${page} pages, ${count} item(s).`);
+                    return null;
+                }
                 yield randomPause(250, 450);
             }
         }
@@ -33377,47 +33800,6 @@ function scoreItem(item, girl) {
             resonanceMatches++;
     }
     return { caracSum, resonanceMatches };
-}
-/**
- * Pick the highest-scoring item from a list. Tiebreakers, in order:
- *   1. caracSum
- *   2. resonanceMatches
- *   3. carac1+carac2+carac3 (excluding damage/defense/ego)
- *
- * Returns null on an empty list.
- */
-function findBestItem(items, girl) {
-    if (items.length === 0)
-        return null;
-    return items.slice().sort((a, b) => {
-        const sa = scoreItem(a, girl);
-        const sb = scoreItem(b, girl);
-        if (sb.caracSum !== sa.caracSum)
-            return sb.caracSum - sa.caracSum;
-        if (sb.resonanceMatches !== sa.resonanceMatches)
-            return sb.resonanceMatches - sa.resonanceMatches;
-        const ca = a.caracs;
-        const cb = b.caracs;
-        return (((cb.carac1 || 0) + (cb.carac2 || 0) + (cb.carac3 || 0)) -
-            ((ca.carac1 || 0) + (ca.carac2 || 0) + (ca.carac3 || 0)));
-    })[0];
-}
-/**
- * Decide whether `candidate` should replace `current`. Always true if no
- * current item is equipped (or current.caracs is missing). Otherwise the
- * candidate must beat the current on caracSum, or tie on caracSum and beat
- * on resonanceMatches.
- */
-function isBetter(candidate, current, girl) {
-    if (!current || !current.caracs)
-        return true;
-    const sc = scoreItem(candidate, girl);
-    const se = scoreItem(current, girl);
-    if (sc.caracSum > se.caracSum)
-        return true;
-    if (sc.caracSum === se.caracSum && sc.resonanceMatches > se.resonanceMatches)
-        return true;
-    return false;
 }
 
 ;// ./src/mechanics/teamGearPlan.ts
@@ -33908,8 +34290,8 @@ function teamGearPreview_showPopup(popup, title, html) {
     }
     popup.open('HHTeamGearPopup', title, `<div id="HHTeamGear">${html}</div>`);
 }
-/** Every girl item not worn by anyone; null when it cannot be read. Also read
- *  by the team selection for its gear tie-break. */
+/** Every girl item not worn by anyone, with the progress in the status line;
+ *  null when it cannot be read. */
 function readGirlInventory(idGirl, getText) {
     return fetchGirlInventory(idGirl, (slot, count) => showStatus(`${getText(SLOT_LABEL_IDS[slot])}: ${count}`));
 }
@@ -34710,7 +35092,6 @@ const gear = defineFeature({
     showKeepMarks: showKeepMarks,
     // On the team page, for the team's popup.
     previewTeamGear: previewTeamGear,
-    readGirlInventory: readGirlInventory,
     previewGirlUpgrade: previewGirlUpgrade,
     isUpgradePageOpen: isUpgradePageOpen,
     workOnUpgradePage: workOnUpgradePage,
@@ -34720,9 +35101,7 @@ const gear = defineFeature({
 
 ;// ./src/game/girlPage.ts
 // girlPage.ts -- the page of a girl (/girl/<id>): its tabs, the popups for her
-// levels, grades and awakening, her skills, her gear slots and the inventory
-// beside them. The slots are only there on the equipment tab.
-
+// levels, grades and awakening, and her skills.
 function clickTab(tab) {
     $(`#girl-leveler-tabs .switch-tab[data-tab="${tab}"]`).trigger('click');
 }
@@ -34823,65 +35202,6 @@ function addToRaisableSkills(html) {
 /** The script's own buttons in the rows of the skills. */
 function findOwnSkillButtons() {
     return $('.hhsingleskill');
-}
-/** The data-d of a slot; null without a readable one. */
-function readPiece(slot) {
-    return (slot === null || slot === void 0 ? void 0 : slot.dataset.d) ? safeJsonParse(slot.dataset.d, null) : null;
-}
-/** On the equipment tab, from her worn pieces to the inventory. */
-function openGearInventory() {
-    $('#girl-equip').trigger('click');
-}
-/** The six slots of the girl, by their place on the page. */
-function findGearSlots() {
-    return $('.equipment_slot').toArray();
-}
-/** What the girl wears in the slot; null for an empty one. */
-function readWornPiece(slot) {
-    return readPiece($(slot).find('.slot[data-d]')[0]);
-}
-function girlPage_findInventorySlots() {
-    return $('.right-section .slot[data-d]').toArray();
-}
-function countInventoryPieces() {
-    return girlPage_findInventorySlots().length;
-}
-/** The pieces in the list that have stats, each with its element. */
-function readInventoryPieces() {
-    return girlPage_findInventorySlots().flatMap((element) => {
-        const piece = readPiece(element);
-        return (piece === null || piece === void 0 ? void 0 : piece.caracs) ? [{ element, piece }] : [];
-    });
-}
-function findInventoryPiece(idGirlArmor) {
-    return girlPage_findInventorySlots().find((element) => { var _a; return ((_a = readPiece(element)) === null || _a === void 0 ? void 0 : _a.id_girl_armor) === idGirlArmor; });
-}
-/** Everything around the inventory that can be scrolled, and the page itself:
- *  which of them makes the game load more is not known. */
-function findInventoryScrollers() {
-    const scrollers = $('.right-section, .right-section *').toArray()
-        .filter((element) => element.scrollHeight > element.clientHeight + 5);
-    return [...scrollers, document.scrollingElement || document.body];
-}
-function scrollToEnd(scrollers) {
-    for (const scroller of scrollers) {
-        scroller.scrollTop = scroller.scrollHeight;
-        scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
-    }
-}
-function scrollToTop(scrollers) {
-    for (const scroller of scrollers)
-        scroller.scrollTop = 0;
-}
-/** The button that puts the selected piece on. The game hides it until a piece
- *  is selected; it is shown here in any case. Null when the page has none. */
-function revealEquipButton() {
-    var _a;
-    const button = $('#girl-equipment-equip').removeClass('hidden').removeAttr('hidden');
-    return (_a = button[0]) !== null && _a !== void 0 ? _a : null;
-}
-function isEquipButtonDisabled(button) {
-    return button.disabled || button.classList.contains('disabled');
 }
 
 ;// ./src/game/questPage.ts
@@ -35530,6 +35850,7 @@ function startGirlRun(tab, enteredLevel, getText) {
         if (levelAfterNextStep(girl) >= limit) {
             yield maxOut(tab, girl);
             hideToolMessage();
+            endHaremToolRun();
         }
         else {
             afterRandomPause(() => raiseToNextAwakening(tab, girl), 500, 1000);
@@ -35753,158 +36074,6 @@ function giveToGirl(step, place) {
     });
 }
 
-;// ./src/features/girlPage/gear.ts
-// gear.ts -- puts the best piece of the inventory on in each slot of the girl
-// whose page is open, by the clicks a player would make.
-var gear_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
-
-
-
-
-const MAX_EQUIP_ATTEMPTS = 3;
-const MAX_SCROLL_PASSES = 20;
-/** One pass without a new piece can be a slow answer, not the end (#1573). */
-const IDLE_PASSES_AT_END = 3;
-const BUTTON_ENABLED_TIMEOUT_MS = 500;
-/** On the gear view of the girl's page. */
-function equipBestGear(girl) {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        const slots = findGearSlots();
-        logHHAuto(`Optimize equipment: checking ${slots.length} slots for ${girl.name}`);
-        for (const [index, slot] of slots.entries())
-            yield fillSlot(slot, index, girl);
-        logHHAuto('Equipment optimization complete');
-    });
-}
-function fillSlot(slot, index, girl) {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        var _a;
-        $(slot).trigger('click');
-        // The game asks for the inventory of the slot.
-        yield randomPause(500, 700);
-        yield loadInventory();
-        const worn = readWornPiece(slot);
-        const slotIndex = (_a = worn === null || worn === void 0 ? void 0 : worn.slot_index) !== null && _a !== void 0 ? _a : (index + 1);
-        const candidates = readInventoryPieces().filter(({ piece }) => Number(piece.slot_index) === Number(slotIndex));
-        logHHAuto(`Slot ${index}: ${candidates.length} candidates, equipped=${worn ? describe(worn) : 'none'}`);
-        const best = findBestItem(candidates.map(({ piece }) => piece), girl);
-        const chosen = candidates.find(({ piece }) => piece === best);
-        if (!chosen) {
-            logHHAuto(`Slot ${index}: no inventory items for slot_index=${slotIndex}, skipping`);
-            return;
-        }
-        if (!isBetter(chosen.piece, worn, girl)) {
-            logHHAuto(`Slot ${index}: current item is optimal (${worn ? `${describe(worn)}, score=${scoreItem(worn, girl).caracSum}` : 'none'})`);
-            return;
-        }
-        const { caracSum, resonanceMatches } = scoreItem(chosen.piece, girl);
-        logHHAuto(`Slot ${index}: replacing with better item (${describe(chosen.piece)}, score=${caracSum}, resonance=${resonanceMatches})`);
-        if (!(yield equipPiece(slot, index, chosen))) {
-            logHHAuto(`Slot ${index}: equip failed after ${MAX_EQUIP_ATTEMPTS} attempts, skipping`);
-        }
-    });
-}
-function describe(piece) {
-    return `L${piece.level} ${piece.rarity}`;
-}
-/** The game renders the inventory only while it is scrolled. */
-function loadInventory() {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        const scrollers = findInventoryScrollers();
-        let count = countInventoryPieces();
-        logHHAuto(`Inventory of the slot: ${scrollers.length} scrollable elements, ${count} pieces at first`);
-        let idlePasses = 0;
-        for (let pass = 0; pass < MAX_SCROLL_PASSES && idlePasses < IDLE_PASSES_AT_END; pass++) {
-            scrollToEnd(scrollers);
-            yield randomPause(500, 800);
-            const newCount = countInventoryPieces();
-            idlePasses = newCount === count ? idlePasses + 1 : 0;
-            count = newCount;
-        }
-        scrollToTop(scrollers);
-    });
-}
-/** What tells whether the slot holds another piece than before. */
-function identify(piece) {
-    var _a, _b;
-    return piece ? ((_b = (_a = piece.id_item) !== null && _a !== void 0 ? _a : piece.id_equipement) !== null && _b !== void 0 ? _b : JSON.stringify(piece)) : null;
-}
-function equipPiece(slot, index, chosen) {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        const wornBefore = identify(readWornPiece(slot));
-        let { element } = chosen;
-        for (let attempt = 1; attempt <= MAX_EQUIP_ATTEMPTS; attempt++) {
-            const attemptText = `(attempt ${attempt}/${MAX_EQUIP_ATTEMPTS})`;
-            yield bringIntoView(element);
-            // Scrolling can make the game draw the list anew (#1573).
-            if (!element.isConnected) {
-                const id = chosen.piece.id_girl_armor;
-                if (id == null) {
-                    logHHAuto(`Slot ${index}: detached and no id_girl_armor to re-query, aborting attempts`);
-                    return false;
-                }
-                const redrawn = findInventoryPiece(id);
-                if (!redrawn) {
-                    logHHAuto(`Slot ${index}: no connected candidate after re-query, aborting attempts`);
-                    return false;
-                }
-                logHHAuto(`Slot ${index}: item was detached, re-queried fresh node`);
-                element = redrawn;
-                yield bringIntoView(element);
-            }
-            element.click();
-            yield randomPause(500, 700);
-            if (yield pressEquip())
-                logHHAuto(`Slot ${index}: equip button clicked ${attemptText}`);
-            else
-                logHHAuto(`Slot ${index}: equip button not found ${attemptText}`);
-            yield randomPause(100, 200);
-            const wornNow = readWornPiece(slot);
-            if (identify(wornNow) !== wornBefore) {
-                logHHAuto(`Slot ${index}: equip verified (${wornNow ? describe(wornNow) : 'none'})`);
-                return true;
-            }
-            logHHAuto(`Slot ${index}: equip NOT verified, previous item still equipped ${attemptText}`);
-            if (attempt < MAX_EQUIP_ATTEMPTS)
-                yield randomPause(200, 300);
-        }
-        return false;
-    });
-}
-function bringIntoView(element) {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        // jsdom has no scrollIntoView.
-        if (typeof element.scrollIntoView !== 'function')
-            return;
-        element.scrollIntoView({ block: 'center' });
-        yield randomPause(50, 100);
-    });
-}
-/** False when the page has no button. One that stays disabled is clicked all the same. */
-function pressEquip() {
-    return gear_awaiter(this, void 0, void 0, function* () {
-        let button = null;
-        yield waitFor(() => {
-            button = revealEquipButton();
-            return !button || !isEquipButtonDisabled(button);
-        }, BUTTON_ENABLED_TIMEOUT_MS);
-        if (!button)
-            return false;
-        button.click();
-        yield randomPause(500, 700);
-        return true;
-    });
-}
-
 ;// ./src/features/girlPage/teamRun.ts
 // teamRun.ts -- the run over the girls of a team, from the team page: "Stuff Team"
 // (skills) and "Level-up team" (grades, then levels).
@@ -35927,7 +36096,6 @@ var teamRun_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _
 
 
 
-
 const pauseAfterStep = () => randomPause(400, 700);
 /** False after the last girl: the run has ended. */
 function continueTeamRun(step, workPause) {
@@ -35940,8 +36108,6 @@ function continueTeamRun(step, workPause) {
             logHHAuto('Main girl from the team');
         if (action === 'levelup' && (yield levelUp(step, place, team)))
             return true;
-        if (action.includes('equipment'))
-            yield putOnBestGear(step, place);
         if (action.includes('skills'))
             yield raiseSkills(step, place);
         if (goToNextGirl(place, 'experience'))
@@ -35997,16 +36163,6 @@ function levelUp(step, place, team) {
         yield raiseAllLevels();
         yield pauseAfterStep();
         return false;
-    });
-}
-function putOnBestGear(step, place) {
-    return teamRun_awaiter(this, void 0, void 0, function* () {
-        clickTab('equipment');
-        yield pauseAfterStep();
-        showMaxingOut(step, 'equipment', place);
-        openGearInventory();
-        yield pauseAfterStep();
-        yield equipBestGear(step.girl);
     });
 }
 function raiseSkills(step, place) {
@@ -36122,7 +36278,8 @@ var girlPage_ui_awaiter = (undefined && undefined.__awaiter) || function (thisAr
 const EXPERIENCE = "experience";
 const AFFECTION = "affection";
 const SKILLS = "skills";
-const LEVEL_PATTERN = "[1-4]?[0-9]?[0-9]";
+/** Up to LAST_LEVEL. */
+const LEVEL_PATTERN = "[1-6]?[0-9]?[0-9]|7[0-4][0-9]|750";
 /** Once per load of the girl's page. */
 function showMenu(getText, getTooltip, popup) {
     const girl = readGirlOnPage();
@@ -36211,20 +36368,21 @@ function askForLevel(getText, getTooltip, popup) {
         + '<label style="width:80px" class="myButton" id="' + buttonId + '">' + getText("menuExpButton") + '</label></div>'
         + '</div></div></div>'
         + '<div id="menuExp-moveRight"></div></div>');
+    const input = findById(inputId);
     const giveBooks = () => {
         popup.close();
-        const enteredLevel = findById(inputId).val();
-        // Another popup has taken the place of this one.
-        if (enteredLevel === undefined)
-            return;
-        void startGirlRun(EXPERIENCE, Number(enteredLevel), getText);
+        void startGirlRun(EXPERIENCE, Number(input.val()), getText);
     };
     findById(buttonId).on("click", giveBooks);
-    // Stays for the life of the page, also once the popup is closed.
-    document.addEventListener("keyup", (event) => {
-        if (event.key === "Enter")
+    const onKeyUp = (event) => {
+        if (event.key !== "Enter")
+            return;
+        document.removeEventListener("keyup", onKeyUp);
+        // Closing hides the popup, another content takes the input off the page.
+        if (popup.isOpen() && input[0].isConnected)
             giveBooks();
-    });
+    };
+    document.addEventListener("keyup", onKeyUp);
 }
 /** On every tick on the girl's page; the game draws the skills anew after an upgrade. */
 function showSkillButtons(getText, getTooltip) {
@@ -36252,7 +36410,7 @@ function showSkillButtons(getText, getTooltip) {
 
 const girlPage = defineFeature({
     id: "girlPage",
-    summary: "Works on a girl on her own page: raises her levels, grades and skills and puts the best gear of the inventory on her, for one girl, a list of girls or a team.",
+    summary: "Works on a girl on her own page: raises her levels, grades and skills, for one girl, a list of girls or a team.",
     /** Once per load of the girl's page: the menu with which the player starts the tools for her. */
     showMenu: showMenu,
     /** On every tick on the girl's page. */
@@ -36285,9 +36443,6 @@ function findOpenedGirlAvatar() {
 /** The side of the page with the list of the girls. */
 function findGirlListSide() {
     return $('#harem_left');
-}
-function findHaremSection() {
-    return $("#contains_all section");
 }
 /** Whether the script has put the images of a missing girl on the page. */
 function hasMissingGirlImages() {
@@ -36337,17 +36492,19 @@ function readFilteredGirlIds() {
 
 
 function startListRun(action, { goesToEnd = false, paysLastGrade = false } = {}) {
+    const girlIds = readFilteredGirlIds();
+    // A run noted without a girl would keep the loop off from the next page on.
+    if (girlIds.length === 0) {
+        logHHAuto("No owned girl in the list, the run does not start");
+        return;
+    }
+    logHHAuto("Go to " + girlIds[0]);
+    gotoPage('/girl/' + girlIds[0], { resource: action });
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false");
     // Only ever written as true: without the choice nothing is stored.
     if (goesToEnd)
         toolGoesToEnd.write(true);
-    const girlIds = readFilteredGirlIds();
-    // Without a girl the script stays on the page, but the run is noted all the same.
-    if (girlIds.length > 0) {
-        logHHAuto("Go to " + girlIds[0]);
-        gotoPage('/girl/' + girlIds[0], { resource: action });
-        autoLoopEnabled.write(false);
-        logHHAuto("setting autoloop to false");
-    }
     toolAction.write(action);
     toolMode.write('list');
     if (!(toolMoneyAtStart.read() > 0)) {
@@ -36390,6 +36547,10 @@ const COLUMNS = [
     ["Own", () => true],
     ["Element", (girl) => girl.element],
 ];
+/** Quotes a text that would otherwise break its column or its line (RFC 4180). */
+function quoteField(text) {
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
 /** A girl with missing data ends the export: the text up to that field is kept. */
 function buildCsv() {
     let csv = COLUMNS.map(([header]) => header).join(",") + "\r\n";
@@ -36402,7 +36563,7 @@ function buildCsv() {
         for (const key in girls) {
             const girl = girls[key];
             COLUMNS.forEach(([, read], index) => {
-                csv += read(girl) + (index < COLUMNS.length - 1 ? "," : "\r\n");
+                csv += quoteField(String(read(girl))) + (index < COLUMNS.length - 1 ? "," : "\r\n");
             });
         }
     }
@@ -36418,9 +36579,14 @@ function saveGirlsAsCsv() {
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/plain' }));
     link.click();
 }
-/** Once per page load, behind the filter of the girls. */
+let isMenuCommandAdded = false;
+/** On every tick: the button behind the filter of the girls, the menu command also without the filter. */
 function addExportButton(getText, getTooltip) {
     const menuID = "ExportGirlsData";
+    if (!isMenuCommandAdded) {
+        isMenuCommandAdded = true;
+        GM_registerMenuCommand(getText(menuID), saveGirlsAsCsv);
+    }
     if (findById(menuID).length > 0)
         return;
     const styles = isWaifuPage()
@@ -36428,7 +36594,6 @@ function addExportButton(getText, getTooltip) {
         : 'position: absolute;left: 870px;top: 80px;width:24px;z-index:10';
     findGirlFilter().after(`<div style="${styles}" class="tooltipHH" id="${menuID}"><span class="tooltipHHtext">${getTooltip("ExportGirlsData")}</span><label style="font-size:small" class="myButton" id="ExportGirlsDataButton">${getText("ExportGirlsData")}</label></div>`);
     findById("ExportGirlsDataButton").on("click", saveGirlsAsCsv);
-    GM_registerMenuCommand(getText(menuID), saveGirlsAsCsv);
 }
 
 ;// ./src/features/haremList/girlImages.ts
@@ -36436,8 +36601,14 @@ function addExportButton(getText, getTooltip) {
 // of her silhouette.
 
 
+
+/** The game draws the panel anew for every girl, the styles stay. */
+const addStylesOnce = callItOnce(() => {
+    GM_addStyle('.hhava {height: 14.6rem;}');
+    GM_addStyle('#harem_right > div[girl] .middle_part {flex: 0 0 282px;}');
+});
 function showMissingGirlImages() {
-    var _a, _b, _c, _d;
+    var _a, _b;
     if (hasMissingGirlImages())
         return;
     try {
@@ -36445,12 +36616,13 @@ function showMissingGirlImages() {
         const girlOwned = isOpenedGirlOwned();
         const girl = readKnownGirl(Number(openedGirl));
         console.log('Girl : ' + (girl === null || girl === void 0 ? void 0 : girl.name));
-        if (!girlOwned) {
-            GM_addStyle('.hhava {height: 14.6rem;}');
-            GM_addStyle('#harem_right > div[girl] .middle_part {flex: 0 0 282px;}');
+        const images = (_b = (_a = girl === null || girl === void 0 ? void 0 : girl.images) === null || _a === void 0 ? void 0 : _a.ava) !== null && _b !== void 0 ? _b : [];
+        // Without an image the silhouette is all there is to show.
+        if (!girlOwned && images.length > 0) {
+            addStylesOnce();
             findOpenedGirlAvatar().hide();
-            for (let index = 0; index < ((_c = (_b = (_a = girl === null || girl === void 0 ? void 0 : girl.images) === null || _a === void 0 ? void 0 : _a.ava) === null || _b === void 0 ? void 0 : _b.length) !== null && _c !== void 0 ? _c : 0); index++) {
-                const avatar = $(`<img src="${(_d = girl === null || girl === void 0 ? void 0 : girl.images) === null || _d === void 0 ? void 0 : _d.ava[index]}" class="avatar hhava" />`);
+            for (const image of images) {
+                const avatar = $(`<img src="${image}" class="avatar hhava" />`);
                 findOpenedGirlMiddle().append(avatar);
             }
         }
@@ -36475,16 +36647,6 @@ const missingGirlImagesEnabled = defineState({
 
 ;// ./src/game/girlSkills.ts
 // girlSkills.ts -- the skills of the girls: what the waifu page knows about them, and the game's call that resets them.
-var girlSkills_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-
 
 
 
@@ -36501,32 +36663,20 @@ function readWaifuPageGirlSkills() {
     });
 }
 /**
- * Like resetGirlSkills, for a run over many girls: false also when no answer
- * comes within `timeoutMs`, and the page's address is back in every case.
+ * False when the game refuses or does not answer, see sendGameAction. Any
+ * answer counts as done, whatever is in it. The page's address is back in
+ * every case.
  */
-function resetGirlSkillsInTime(girlId, timeoutMs) {
-    return girlSkills_awaiter(this, void 0, void 0, function* () {
-        const currentPage = window.location.pathname + window.location.search;
-        window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
-        const answer = yield callGame({ action: "girl_skills_reset", id_girl: girlId }, timeoutMs, (err) => { logHHAuto('girl_skills_reset failed: ' + String(err)); });
-        window.history.replaceState(null, '', addNutakuSession(currentPage));
-        return Boolean(answer);
-    });
-}
-/** False when the call fails. Any answer counts as done, whatever is in it. */
 function resetGirlSkills(girlId) {
     return new Promise((resolve) => {
         const currentPage = window.location.pathname + window.location.search;
-        // The game checks the referer: the call has to come from the girl's page.
-        // After a failed call the address stays the girl's.
-        window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
-        getHHAjax()({ action: "girl_skills_reset", id_girl: girlId }, () => {
+        const finish = (isReset) => {
             window.history.replaceState(null, '', addNutakuSession(currentPage));
-            resolve(true);
-        }, (err) => {
-            logHHAuto('Error occured during girl skills reset', err);
-            resolve(false);
-        });
+            resolve(isReset);
+        };
+        // The game checks the referer: the call has to come from the girl's page.
+        window.history.replaceState(null, '', addNutakuSession('/girl/' + girlId + '?resource=skills'));
+        sendGameAction({ action: "girl_skills_reset", id_girl: girlId }, () => finish(true), () => finish(false));
     });
 }
 
@@ -36631,6 +36781,9 @@ function resetSetting(rarity) {
 function resetGirls(rarity, girls, team, moneyToKeep, money) {
     return teamScrolls_awaiter(this, void 0, void 0, function* () {
         const needed = team[`scrolls_${rarity}`];
+        // The player may write the number with spaces. An empty field keeps nothing back.
+        const reserveText = (moneyToKeep !== null && moneyToKeep !== void 0 ? moneyToKeep : '').replace(/\s/g, '');
+        const reserve = reserveText === '' ? -Infinity : Number(reserveText);
         logHHAuto('Get ' + rarity + ' scrolls needed: ' + needed);
         let scrollsGot = 0;
         for (const girlId in girls) {
@@ -36641,9 +36794,9 @@ function resetGirls(rarity, girls, team, moneyToKeep, money) {
             const scrolls = girls[girlId];
             const cost = scrolls * COST_PER_SCROLL;
             const details = `for ${rarity} girl (${girlId}) for ${scrolls} scrolls for a cost of ${cost / 1000000}M. Player money: ${money}`;
-            // An empty field keeps nothing back.
-            if (moneyToKeep && money - cost < Number(moneyToKeep)) {
-                logHHAuto(`Not enough money to reset skills ${details}`);
+            // A text that is no number is a limit nobody knows: nothing is spent.
+            if (Number.isNaN(reserve) || money - cost < reserve) {
+                logHHAuto(`Not enough money to reset skills ${details}. Money to keep: ${moneyToKeep}`);
                 continue;
             }
             logHHAuto(`Reset skills ${details}`);
@@ -36666,6 +36819,7 @@ function resetGirls(rarity, girls, team, moneyToKeep, money) {
 
 
 
+
 /** The buttons of the menu; each label has the id of its text plus "Button". */
 const RUN_BUTTONS = [
     ["haremGiveXP", "experience", {}],
@@ -36675,15 +36829,20 @@ const RUN_BUTTONS = [
     ["haremUpgradeMax", "affection", { goesToEnd: true, paysLastGrade: true }],
     ["haremGiveSkill", "skills", { goesToEnd: true, paysLastGrade: true }],
 ];
-/** Once per page load; a hidden element on the page tells that it is done. */
+// Per page load; a reload starts this file anew.
+let areFillCommandsAdded = false;
+let isGirlPageCommandAdded = false;
+let isRunMenuCommandAdded = false;
+const addGirlPageStyleOnce = callItOnce(() => {
+    GM_addStyle('.goToGirlPage {position: relative; bottom: 12px; left: 250px; font-size: small; width: fit-content; z-index:30;}');
+});
+/** Once per page load. */
 function addFillCommands(getText, startRun) {
-    const menuIDXp = "haremGiveXP";
-    const menuIDGifts = "haremGiveGifts";
-    if (findById(menuIDXp).length > 0)
+    if (areFillCommandsAdded)
         return;
-    findHaremSection().prepend(`<div style="visibility:hidden" id="${menuIDXp}"></div>`);
-    GM_registerMenuCommand(getText(menuIDXp), () => { startRun("experience"); });
-    GM_registerMenuCommand(getText(menuIDGifts), () => { startRun("affection"); });
+    areFillCommandsAdded = true;
+    GM_registerMenuCommand(getText("haremGiveXP"), () => { startRun("experience"); });
+    GM_registerMenuCommand(getText("haremGiveGifts"), () => { startRun("affection"); });
 }
 function addGirlPageLink(getText, getTooltip, onClick) {
     const linkId = 'goToGirlPage';
@@ -36691,16 +36850,17 @@ function addGirlPageLink(getText, getTooltip, onClick) {
         return;
     const openedGirl = readOpenedGirlId() || '';
     const girlOwned = isOpenedGirlOwned();
-    GM_addStyle('.goToGirlPage {position: relative; bottom: 12px; left: 250px; font-size: small; width: fit-content; z-index:30;}');
+    addGirlPageStyleOnce();
     // A link, so that the page can be opened in a new tab.
     findGirlPanelMiddle().append('<div class="tooltipHH goToGirlPage"><span class="tooltipHHtext">' + getTooltip("goToGirlPage")
         + '</span><a href="/girl/' + openedGirl + '?resource=experience" class="myButton" id="' + linkId + '">'
         + getText("goToGirlPage") + '</a></div>');
-    if (girlOwned) {
-        GM_registerMenuCommand(getText('goToGirlPage'), onClick);
-    }
-    else {
+    if (!girlOwned) {
         findById(linkId).hide();
+    }
+    else if (!isGirlPageCommandAdded) {
+        isGirlPageCommandAdded = true;
+        GM_registerMenuCommand(getText('goToGirlPage'), onClick);
     }
 }
 function addRunMenu(getText, getTooltip, popup, startRun) {
@@ -36731,7 +36891,10 @@ function addRunMenu(getText, getTooltip, popup, startRun) {
     findGirlListSide().append('<div style="position: absolute;left: 250px;top: 35px; font-size: small; z-index:30;" class="tooltipHH">'
         + '<span class="tooltipHHtext">' + getTooltip("girlListMenu") + '</span>'
         + '<label class="myButton" id="' + menuButtonId + '">+</label></div>');
-    GM_registerMenuCommand(getText('girlListMenu'), openMenu);
+    if (!isRunMenuCommandAdded) {
+        isRunMenuCommandAdded = true;
+        GM_registerMenuCommand(getText('girlListMenu'), openMenu);
+    }
     findById(menuButtonId).on("click", openMenu);
 }
 
@@ -36910,6 +37073,7 @@ const girlDefinitions = defineState({
 
 
 const CACHE_DURATION_MS = 12 * 60 * 60 * 1000; // 12 hours
+const act_RETRY_MS = 10 * 60 * 1000;
 function keepAnswer(response) {
     if (!response || !response.success) {
         logHHAuto('Blessings: fetch failed: ' + JSON.stringify(response));
@@ -36927,13 +37091,21 @@ function keepAnswer(response) {
     blessingsCache.write(blessingData);
     logHHAuto('Blessings: cached. Traits: ' + blessingData.blessedTraits.join(', ') + ', Element: ' + (blessingData.blessedElement || 'unknown'));
 }
-/** Asks again when the kept answer is 12 hours old or there is none. */
+/** When this page load last asked; a refused request leaves nothing else behind. */
+let lastAskedAtMs = -Infinity;
+/**
+ * Asks again when the kept answer is 12 hours old or there is none, on one
+ * page load at most every 10 minutes.
+ */
 function refreshBlessings() {
     const cached = blessingsCache.read();
     if (cached && (nowMs() - cached.timestamp) < CACHE_DURATION_MS) {
         return;
     }
+    if (nowMs() - lastAskedAtMs < act_RETRY_MS)
+        return;
     if (requestGirlBlessings(keepAnswer)) {
+        lastAskedAtMs = nowMs();
         logHHAuto('Blessings: fetching blessings...');
     }
     else {
@@ -37101,24 +37273,28 @@ function saveTeam(girlIds, onDone) {
 }
 /**
  * Takes the gear off every girl, and then off `girlId`. Both requests are sent
- * from that girl's address; the page's own address is back before `onDone`.
+ * from that girl's address; the page's own address is back at the end. False
+ * when the game refuses one of them, see sendGameAction.
  */
-function unequipAllGirls(girlId, onDone) {
-    const currentPage = window.location.pathname + window.location.search;
-    // change referer
-    window.history.replaceState(null, '', addNutakuSession('/characters/' + girlId));
-    getHHAjax()({ action: "girl_equipment_unequip_all_girls" }, function () {
-        // Measured: the server answers {success:true} and takes the gear off,
-        // but keeps serving the old girl data -- armor and caracs of before --
-        // through reloads and get_girl, so the next build still ranks the
-        // gear. The per-girl unequip of one team girl finds nothing left to
-        // take off (unequipped_armor: []) and after it every girl reads fresh.
-        // Hence the second call; its girl needs no gear to be removed.
-        getHHAjax()({ action: "girl_equipment_unequip_all", id_girl: girlId }, function () {
+function unequipAllGirls(girlId) {
+    return new Promise((resolve) => {
+        const currentPage = window.location.pathname + window.location.search;
+        const finish = (isGearOff) => {
             // change referer
             window.history.replaceState(null, '', addNutakuSession(currentPage));
-            onDone();
-        });
+            resolve(isGearOff);
+        };
+        // change referer
+        window.history.replaceState(null, '', addNutakuSession('/characters/' + girlId));
+        sendGameAction({ action: "girl_equipment_unequip_all_girls" }, () => {
+            // Measured: the server answers {success:true} and takes the gear off,
+            // but keeps serving the old girl data -- armor and caracs of before --
+            // through reloads and get_girl, so the next build still ranks the
+            // gear. The per-girl unequip of one team girl finds nothing left to
+            // take off (unequipped_armor: []) and after it every girl reads fresh.
+            // Hence the second call; its girl needs no gear to be removed.
+            sendGameAction({ action: "girl_equipment_unequip_all", id_girl: girlId }, () => finish(true), () => finish(false));
+        }, () => finish(false));
     });
 }
 
@@ -37263,30 +37439,33 @@ function calculateBlessingMultiplier(girl, context = 'league') {
     return mult;
 }
 /**
- * Read a girl's value for a blessing trait kind, accepting both
+ * A girl's values for a blessing trait kind, accepting both
  * raw API girls (snake_case: eye_color1, hair_color1, position_img)
- * and GirlData (camelCase: eyeColor, hairColor, position). Single
- * source of truth shared by detectActiveBlessings and the team
- * builder's blessing matcher, so a future game field rename is a
- * one-place change.
+ * and GirlData (camelCase: eyeColor, hairColor, position). Two for a
+ * girl with two colours: a colour blessing counts either of them
+ * (measured, see the header of blessingForecast.ts).
  * position is normalised (the '.png' suffix is stripped).
  */
-function readTraitField(g, kind) {
-    var _a, _b, _c;
-    switch (kind) {
-        case 'eyeColor': return (_a = g.eye_color1) !== null && _a !== void 0 ? _a : g.eyeColor;
-        case 'hairColor': return (_b = g.hair_color1) !== null && _b !== void 0 ? _b : g.hairColor;
-        case 'zodiac': return g.zodiac;
-        case 'position': {
-            const raw = (_c = g.position_img) !== null && _c !== void 0 ? _c : g.position;
-            if (raw === undefined || raw === null)
-                return undefined;
-            return String(raw).replace(/\.png$/i, '');
+function readTraitValues(g, kind) {
+    const read = () => {
+        var _a, _b, _c, _d, _e, _f;
+        switch (kind) {
+            case 'eyeColor': return [(_a = g.eye_color1) !== null && _a !== void 0 ? _a : g.eyeColor, (_b = g.eye_color2) !== null && _b !== void 0 ? _b : g.eyeColor2];
+            case 'hairColor': return [(_c = g.hair_color1) !== null && _c !== void 0 ? _c : g.hairColor, (_d = g.hair_color2) !== null && _d !== void 0 ? _d : g.hairColor2];
+            case 'zodiac': return [g.zodiac];
+            case 'position': return [String((_f = (_e = g.position_img) !== null && _e !== void 0 ? _e : g.position) !== null && _f !== void 0 ? _f : '').replace(/\.png$/i, '')];
+            case 'element': return [g.element];
+            case 'rarity': return [g.rarity];
         }
-        case 'element': return g.element;
-        case 'rarity': return g.rarity;
-        default: return undefined;
-    }
+    };
+    return [...new Set(read().map(value => String(value !== null && value !== void 0 ? value : '')))].filter(value => value !== '');
+}
+/**
+ * Does the girl have what the blessing asks for? Shared by
+ * detectActiveBlessings and the team builder's blessing matcher.
+ */
+function hasBlessedTrait(girl, { kind, value }) {
+    return readTraitValues(girl, kind).includes(value);
 }
 /**
  * Detect active blessings DIRECTLY from the girls in the pool, without
@@ -37297,7 +37476,7 @@ function readTraitField(g, kind) {
  * source. The `context` picks the blessing set (league -> pvp_v3,
  * labyrinth -> pvp_v4 incl. the weekly Role blessing; see
  * BlessingContext). By cross-referencing the blessed girls with their
- * fields (element, rarity, eye_color1, hair_color1, zodiac,
+ * fields (element, rarity, eye and hair colours, zodiac,
  * position_img), we identify what each blessing targets WITHOUT
  * reading any localized description.
  *
@@ -37363,11 +37542,9 @@ function detectActiveBlessings(girls, context = 'league') {
         for (const kind of kinds) {
             const valueCounts = new Map();
             for (const g of carrying) {
-                const raw = readTraitField(g, kind);
-                if (raw === undefined || raw === null || raw === '')
-                    continue;
-                const key = String(raw);
-                valueCounts.set(key, (valueCounts.get(key) || 0) + 1);
+                for (const value of readTraitValues(g, kind)) {
+                    valueCounts.set(value, (valueCounts.get(value) || 0) + 1);
+                }
             }
             if (valueCounts.size === 0)
                 continue;
@@ -37380,7 +37557,7 @@ function detectActiveBlessings(girls, context = 'league') {
             if (ratio < 0.8 && lead < 3)
                 continue;
             // Specificity check.
-            const samevalAll = girls.filter(g => { var _a; return String((_a = readTraitField(g, kind)) !== null && _a !== void 0 ? _a : '') === topVal; });
+            const samevalAll = girls.filter(g => hasBlessedTrait(g, { kind, value: topVal }));
             const samevalBlessed = samevalAll.filter(g => isBlessed(g));
             const specificity = samevalAll.length === 0 ? 0 : samevalBlessed.length / samevalAll.length;
             if (specificity < 0.8)
@@ -37405,7 +37582,7 @@ function detectActiveBlessings(girls, context = 'league') {
             continue;
         const rest = carrying.filter(g => {
             const times = getContextPercentList(g, context).filter(n => n === percent).length;
-            const explained = found.filter(c => { var _a; return String((_a = readTraitField(g, c.kind)) !== null && _a !== void 0 ? _a : '') === c.value; }).length;
+            const explained = found.filter(c => hasBlessedTrait(g, c)).length;
             return times > explained;
         });
         if (rest.length === 0)
@@ -37502,15 +37679,18 @@ const ELEMENT_TO_TIER3_CATEGORY = {
 // Used as a tiebreaker in the leader rule (key 7), in the sub-group ordering
 // and score comparison of the positions 2-7 rule, and in step 2 of the cluster
 // choice rule when no trait category resolves.
+// The names are the game's (element_data.flavor). The table the values come
+// from names the elements in French: "Soumise" (1.025) is `light`, "Voyeuse"
+// (1.00) is `psychic`. The values themselves are not measured.
 const ELEMENT_POWER_COEFF = {
-    darkness: 1.20, // Dominatrice
-    fire: 1.12, // Excentrique
-    stone: 1.12, // Physique
-    nature: 1.10, // Exhibitionniste
-    water: 1.08, // Sensuelle
-    psychic: 1.025, // Soumise
-    light: 1.00, // Voyeuse
-    sun: 1.00, // Joueuse
+    darkness: 1.20, // Dominatrix
+    fire: 1.12, // Eccentric
+    stone: 1.12, // Physical
+    nature: 1.10, // Exhibitionist
+    water: 1.08, // Sensual
+    light: 1.025, // Submissive
+    psychic: 1.00, // Voyeur
+    sun: 1.00, // Playful
 };
 /**
  * Sum of all three carac fields. Game-authoritative: the caracs
@@ -38775,7 +38955,7 @@ function toGirlData(g) {
             carac3: Number(g.caracs.carac3 || 0),
         } : undefined, skill_tiers_info: g.skill_tiers_info, 
         // Keep raw zodiac glyph; traitLine strips it for display
-        zodiac: g.zodiac || undefined, hairColor: g.hair_color1 || undefined, eyeColor: g.eye_color1 || undefined, position: g.position_img ? String(g.position_img).replace('.png', '') : undefined, blessingBonuses: g.blessing_bonuses || undefined }, (typeof g.can_be_blessed === 'boolean' ? { can_be_blessed_league: g.can_be_blessed } : {})), (typeof g.can_be_blessed_pvp4 === 'boolean' ? { can_be_blessed_labyrinth: g.can_be_blessed_pvp4 } : {})));
+        zodiac: g.zodiac || undefined, hairColor: g.hair_color1 || undefined, eyeColor: g.eye_color1 || undefined, hairColor2: g.hair_color2 || undefined, eyeColor2: g.eye_color2 || undefined, position: g.position_img ? String(g.position_img).replace('.png', '') : undefined, blessingBonuses: g.blessing_bonuses || undefined }, (typeof g.can_be_blessed === 'boolean' ? { can_be_blessed_league: g.can_be_blessed } : {})), (typeof g.can_be_blessed_pvp4 === 'boolean' ? { can_be_blessed_labyrinth: g.can_be_blessed_pvp4 } : {})));
 }
 
 ;// ./src/features/team/rubricPool.ts
@@ -39455,17 +39635,11 @@ function buildThemeCandidates(eligible) {
 /**
  * Does the girl satisfy a single blessing's condition?
  *
- * Match is by (kind, value): the girl's relevant field equals the
- * blessing's value AND her current effective multiplier is greater
- * than 1 (so she is actually blessed by something).
+ * She has the trait the blessing asks for AND her current effective
+ * multiplier is greater than 1 (so she is actually blessed by something).
  */
 function matchesBlessing(girl, bless) {
-    if (calculateBlessingMultiplier(girl) <= 1)
-        return false;
-    // Field resolution is shared with detectActiveBlessings
-    // via readTraitField (single source of truth).
-    const value = readTraitField(girl, bless.kind);
-    return String(value !== null && value !== void 0 ? value : '') === bless.value;
+    return calculateBlessingMultiplier(girl) > 1 && hasBlessedTrait(girl, bless);
 }
 // ---- One pool + one cluster -> one team ----------------------------
 /**
@@ -40861,22 +41035,56 @@ function stuffTeam_startRun(team, workPause) {
 
 ;// ./src/features/team/unequipAll.ts
 // unequipAll.ts -- "Unequip All": takes the gear off every girl.
+var unequipAll_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 
 
 
 
-/** Without a girl on position 0 nothing is sent and `onDone` is never called. */
-function takeOffAllGear(onDone) {
-    logHHAuto("Unequip from edit team");
-    const girlId = readFirstTeamGirlId();
-    if (isNaN(girlId) || girlId < 0) {
-        logHHAuto("Error: can't get mandatory girl id, cancel action");
-        return;
-    }
-    unequipAllGirls(girlId, onDone);
+/** False when the game refuses, and without a girl on position 0: then nothing is sent. */
+function takeOffAllGear() {
+    return unequipAll_awaiter(this, void 0, void 0, function* () {
+        logHHAuto("Unequip from edit team");
+        const girlId = readFirstTeamGirlId();
+        if (isNaN(girlId) || girlId < 0) {
+            logHHAuto("Error: can't get mandatory girl id, cancel action");
+            return false;
+        }
+        return unequipAllGirls(girlId);
+    });
 }
-function unequipAll() {
-    takeOffAllGear(() => { safeReload(randomInterval(200, 500)); });
+/** Not only the lock of the button: the popup may be opened again meanwhile. */
+let unequipAll_isRunning = false;
+/**
+ * One run at a time, locked until the reload. After a refusal the page stays,
+ * with the game's popup that names the reason, and the lock ends.
+ */
+function unequipAll(setLocked) {
+    return unequipAll_awaiter(this, void 0, void 0, function* () {
+        if (unequipAll_isRunning)
+            return;
+        unequipAll_isRunning = true;
+        setLocked(true);
+        let isGearOff = false;
+        try {
+            isGearOff = yield takeOffAllGear();
+            if (isGearOff)
+                safeReload(randomInterval(200, 500));
+        }
+        finally {
+            if (!isGearOff) {
+                unequipAll_isRunning = false;
+                setLocked(false);
+            }
+        }
+    });
 }
 
 ;// ./src/features/team/unequipAndUnskill.ts
@@ -40908,7 +41116,6 @@ var unequipAndUnskill_awaiter = (undefined && undefined.__awaiter) || function (
 
 
 
-const unequipAndUnskill_ANSWER_TIMEOUT_MS = 20000;
 function openUnequipAndUnskill(ports) {
     var _a;
     const summary = prepareSummary((_a = readAvailableGirls()) !== null && _a !== void 0 ? _a : []);
@@ -40964,11 +41171,13 @@ function unequipAndUnskill_run(skilled, moneyToKeep, getText) {
         holdAutoLoop("prepare for calculation");
         logHHAuto(`Prepare for calculation: ${skilled.length} girls with skills, money to keep ${moneyToKeep}`);
         unequipAndUnskill_showProgress(getText("prepareCalcUnequip"));
-        yield new Promise((resolve) => { takeOffAllGear(resolve); });
+        const isGearOff = yield takeOffAllGear();
+        if (!isGearOff)
+            logHHAuto("Prepare for calculation: the gear is not off, no skills are reset.");
         let money = Number(HeroHelper.getMoney()) || 0;
         let resetCount = 0;
         let keptCount = 0;
-        for (const girl of skilled) {
+        for (const girl of isGearOff ? skilled : []) {
             const cost = girl.points * RESET_COST_PER_POINT;
             if (money - cost < moneyToKeep) {
                 keptCount++;
@@ -40976,8 +41185,8 @@ function unequipAndUnskill_run(skilled, moneyToKeep, getText) {
             }
             unequipAndUnskill_showProgress(getText("prepareCalcResetting")
                 .replace("{done}", String(resetCount)).replace("{total}", String(skilled.length)));
-            if (!(yield resetGirlSkillsInTime(girl.id, unequipAndUnskill_ANSWER_TIMEOUT_MS))) {
-                logHHAuto(`Prepare for calculation: no answer to the reset of girl ${girl.id}, stopping.`);
+            if (!(yield resetGirlSkills(girl.id))) {
+                logHHAuto(`Prepare for calculation: girl ${girl.id} was not reset, stopping.`);
                 break;
             }
             money -= cost;
@@ -41026,7 +41235,9 @@ function bindTools(ports) {
     const { getText, gearActions, workPause } = ports;
     const onClick = (id, action) => { findById(id).on("click", () => { action(); }); };
     onClick("hhTsSlowInfoToggle", () => { findById("hhTsSlowInfo").toggle(); });
-    onClick("hhTsUnequip", unequipAll);
+    onClick("hhTsUnequip", () => {
+        void unequipAll((isLocked) => { findById("hhTsUnequip").toggleClass("tsDisabled", isLocked); });
+    });
     onClick("hhTsPrepare", () => {
         openUnequipAndUnskill(Object.assign(Object.assign({}, ports), { onBack: () => { openTeamSelection(ports); } }));
     });
@@ -41112,8 +41323,9 @@ const team = defineFeature({
 
 
 
+
 function isBoosterStatusNeeded() {
-    return [league, season, pantheon, boosters].some((feature) => feature.isBoosterStatusNeeded())
+    return [league, season, pantheon, pentaDrill, boosters].some((feature) => feature.isBoosterStatusNeeded())
         || isSandalwoodWanted();
 }
 
@@ -41225,6 +41437,7 @@ var teamSelection_awaiter = (undefined && undefined.__awaiter) || function (this
 
 
 
+
 function showTeamSelectionButton(ports) {
     team.showSelectionButton(Object.assign(Object.assign({}, ports), { gearActions: buildGearActions(ports) }));
 }
@@ -41240,7 +41453,8 @@ function buildGearActions({ getText, getTooltip, popup, workPause }) {
             var _a, _b, _c;
             // The list does not depend on the girl asked for (game/girlArmor.ts).
             const id = Number((_c = (_b = (_a = readAvailableGirls()) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.id_girl) !== null && _c !== void 0 ? _c : 0);
-            return id > 0 ? gear.readGirlInventory(id, getText) : null;
+            // Without progress: the status line belongs to "Best gear", which may be open.
+            return id > 0 ? fetchGirlInventory(id) : null;
         }),
     };
 }
@@ -41994,7 +42208,7 @@ function handlePageSpecific(ctx) {
 
 
 
-/** So many calls wait for one plan to be spent, and so many plans are dropped unspent. */
+/** So many calls wait for one plan to be spent, and after so many dropped plans the rest starts unspent. */
 const paranoia_MAX_ROUNDS = 10;
 /** How long a mythic event holds the rest off before it is asked again. */
 const BYPASS_SECONDS = 60;
@@ -42026,7 +42240,10 @@ const SPENDERS = [
             return false;
         },
     },
-    { energy: "worship", name: "Pantheon", canSpend: () => paranoia_isInGame("isEnabledPantheon") && pantheonEnabled.read() },
+    {
+        energy: "worship", name: "Pantheon",
+        canSpend: () => paranoia_isInGame("isEnabledPantheon") && pantheonEnabled.read() && !isSpendingBlocked("worship"),
+    },
 ];
 /** Forgets what was to be spent before the rest, and when that was to end. */
 function forgetRestPlan() {
@@ -42125,8 +42342,8 @@ function endBurst(drawRest) {
         if (droppedPlans < paranoia_MAX_ROUNDS)
             return undefined;
         logHHAuto(`${paranoia_MAX_ROUNDS} times clearParanoiaSpending and update, let flip continue`);
-        return seconds;
     }
+    droppedPlans = 0;
     forgetRestPlan();
     placeOfPower.beforeRest();
     isBurstOngoing.write(false);
@@ -43976,14 +44193,17 @@ function autoLoop() {
             yield act(context);
         yield handlePageSpecific(context);
         // A pause or a hold may have begun during the tick, so both are asked again.
-        if (context.busy === false && !isUserPauseActive() && !autoLoopHolder() && !isWorkPaused
+        // An open menu puts the change off: it leaves the page, and without a burst
+        // because of the menu the end of a burst would pass for the end of a rest.
+        if (context.busy === false && !isUserPauseActive() && !autoLoopHolder() && !isWorkPaused && !isAnyMenuOpen()
             && paranoiaEnabled.read() && masterEnabled.read() && autoLoopEnabled.read() && checkTimer("paranoiaSwitch")) {
             // Going to rest sends the script home; a season target must not read
             // that as the player leaving the season.
-            if (isBurst)
+            // Asked again: the menu may have been closed since the tick began.
+            const isBurstOver = isBurstActive();
+            if (isBurstOver)
                 seasonTarget.takeover.suspendForRest();
-            // Asked again: the menu may have been opened since the tick began.
-            flipParanoia(isBurstActive());
+            flipParanoia(isBurstOver);
         }
         if (context.busy === false && isBurst && !isUserPauseActive())
             context.lastActionPerformed = "none";
@@ -44157,7 +44377,6 @@ function renderBoxes(rewardNames, ticked) {
 
 
 const objectType = jsonType(isRecord);
-const listOfUnknownType = jsonType((value) => Array.isArray(value));
 configureStorage({
     spendingSwitchKey: STATE_KEY_PREFIX + "Setting_spendKobans0",
     // Usually the largest temp value after the log, and rebuilt on the league page.
@@ -44166,12 +44385,6 @@ configureStorage({
 setCollectChoicePopup(showCollectChoice);
 // The log of an older version, one object of lines (logStore.importLegacyLog).
 defineState({ key: "Temp_Logging", kind: "session", type: objectType });
-// Nothing in src/ reads or writes these four by name. They stay registered so
-// that the debug export, the defaults and "delete temp vars" still cover them.
-defineState({ key: "Temp_freshStart", kind: "session", type: textType, default: "no", storage: "Storage()" });
-defineState({ key: "Temp_teamInfoCollapsed", kind: "persistent", type: booleanType, default: false });
-defineState({ key: "Temp_raidGirls", kind: "cache", type: listOfUnknownType });
-defineState({ key: "Temp_TrollInvalid", kind: "session", type: booleanType, default: false });
 
 ;// ./src/index.ts
 // index.ts - HHAuto entry point
