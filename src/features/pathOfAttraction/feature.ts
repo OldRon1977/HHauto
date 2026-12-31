@@ -7,12 +7,12 @@ import { isFeatureUnlocked } from "../../mechanics/featureGate";
 import { collectRewards, resumeCollecting } from "./act";
 import { readEventEntry } from "./read";
 import {
-    pathOfAttractionCollectAllEnabled, pathOfAttractionCollectEnabled, pathOfAttractionManualCollectAll,
+    PATH_OF_ATTRACTION_TYPE, pathOfAttractionCollectAllEnabled, pathOfAttractionCollectEnabled, pathOfAttractionManualCollectAll,
 } from "./state";
 import { hideClaimedRewards, showClubChampionButtons, showCollectAllButton, showRewardsBox } from "./ui";
 
 const event: EventKind = {
-    type: "poa",
+    type: PATH_OF_ATTRACTION_TYPE,
     idPrefix: PATH_OF_ATTRACTION_ID_PREFIX,
     isVisitWanted: () => pathOfAttractionCollectEnabled.read() || pathOfAttractionCollectAllEnabled.read()
         || pathOfAttractionManualCollectAll.read(),

@@ -23,6 +23,8 @@ The selectors are in `game/pathOfAttractionPage.ts`.
 - Reading the entry starts no collecting. On an open tab the page handler reads it
   only with the regular or the mythic event switched on, but it collects whatever
   they and the display switches say.
+- There is no collect timer. Switching "Collect" on makes the next visit of a
+  listed event due at once, unless the event is completed.
 - 0 seconds to the end also means unknown. The entry then books an hour, and
   the final window of "collect all" stays shut.
 - "Collect all" in the final window and the button ignore the collect list.

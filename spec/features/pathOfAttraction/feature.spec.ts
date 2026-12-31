@@ -107,9 +107,12 @@ function loadScript() {
     const timers = require("../../../src/core/timers/timers") as typeof import("../../../src/core/timers/timers");
     const { isEventReadable, isEventVisitDue, isEventVisitWanted, visitEvent } = loadEventScript();
     const { handlePageSpecific } = require("../../../src/app/pageHandlers") as typeof import("../../../src/app/pageHandlers");
+    const { stateRegistry } = require("../../../src/core/state/stateRegistry") as typeof import("../../../src/core/state/stateRegistry");
     timers.setTimers({});
     return {
         timers,
+        /** What the menu does after the player has switched the setting on. */
+        switchedOn: (key: string) => stateRegistry[key].events!.change.call({ checked: true } as HTMLInputElement),
         parse: () => visitEvent(),
         isEventReadable,
         isEventVisitWanted,
@@ -319,6 +322,21 @@ describe("Path of Attraction", () => {
 
             expect(isEventReadable(EVENT_ID)).toBe(isOpen);
             expect(isEventVisitWanted(EVENT_ID)).toBe(isOpen);
+        });
+
+        it.each([
+            { state: "with rewards left", tiers: TIERS, isDue: true },
+            { state: "with every tier claimed", tiers: ALL_CLAIMED, isDue: false },
+        ])("at once after switching on, $state: $isDue", async ({ tiers, isDue }) => {
+            showPage({ tiers, hasPass: true });
+            const { parse, isEventVisitDue, switchedOn } = loadScript();
+            await parse();
+            switchOn(COLLECT);
+            expect(isEventVisitDue(EVENT_ID)).toBe(false);
+
+            switchedOn(COLLECT);
+
+            expect(isEventVisitDue(EVENT_ID)).toBe(isDue);
         });
     });
 

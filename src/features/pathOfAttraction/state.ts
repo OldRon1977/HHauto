@@ -2,8 +2,11 @@
 
 import { defineState } from "../../core/state/defineState";
 import { booleanType, numberType } from "../../core/state/stateTypes";
-import { clearTimer } from "../../core/timers/timers";
 import { askWhatToCollect, defineCollectList } from "../../mechanics/collectChoice";
+import { markEventStale, readRunningEventIds } from "../../mechanics/eventRegistry";
+
+/** The type of its entries in the event list. */
+export const PATH_OF_ATTRACTION_TYPE = "poa";
 
 export const pathOfAttractionCollectEnabled = defineState({
     key: "Setting_autoPoACollect",
@@ -13,7 +16,9 @@ export const pathOfAttractionCollectEnabled = defineState({
     menu: {
         onSwitchedOn: () => {
             askWhatToCollect(pathOfAttractionCollectables, "menuCollectableText");
-            clearTimer('nextPoACollectTime');
+            // The event has no collect timer: the page collects on every visit,
+            // and the next one can be hours away.
+            for (const id of readRunningEventIds(PATH_OF_ATTRACTION_TYPE)) markEventStale(id);
         },
     },
 });

@@ -227,7 +227,7 @@ Setting_autoPentaDrillCollectablesList | Setting | Storage() | "[]"
 Setting_autoPentaDrillDelay | Setting | Storage() | "6" | valid /^(1[0-9]|20|[3-9])$/ | menu getset value #autoPentaDrillDelay
 Setting_autoPentaDrillRunThreshold | Setting | Storage() | "0" | menu getset value #autoPentaDrillRunThreshold
 Setting_autoPentaDrillThreshold | Setting | Storage() | "0" | menu getset value #autoPentaDrillThreshold
-Setting_autoPoACollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoACollect | change on: clears timer nextPoACollectTime, asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autoPoACollectablesList
+Setting_autoPoACollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoACollect | change on: asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autoPoACollectablesList
 Setting_autoPoACollectAll | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoACollectAll
 Setting_autoPoACollectablesList | Setting | Storage() | "[]"
 Setting_autoPoGCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoPoGCollect | change on: clears timer nextPoGCollectTime, asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autoPoGCollectablesList
