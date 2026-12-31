@@ -27,7 +27,8 @@ const EXPERIENCE: ToolAction = "experience";
 const AFFECTION: ToolAction = "affection";
 const SKILLS: ToolAction = "skills";
 
-const LEVEL_PATTERN = "[1-4]?[0-9]?[0-9]";
+/** Up to LAST_LEVEL. */
+const LEVEL_PATTERN = "[1-6]?[0-9]?[0-9]|7[0-4][0-9]|750";
 
 /** Once per load of the girl's page. */
 export function showMenu(getText: GetText, getTooltip: GetText, popup: ScriptPopup): void {

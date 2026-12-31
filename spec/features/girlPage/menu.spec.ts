@@ -153,8 +153,17 @@ describe("the command for giving books", () => {
         expect($("#HHAutoPopupGlobalTitle").text()).toBe("Give Exp");
         expect($("#menuExpText").html()).toBe("Player_1 7xp, level 300<br>Max out button will be used until requested level is reached<br>");
         expect($("#menuExpLevel").val()).toBe("100");
-        expect($("#menuExpLevel").attr("pattern")).toBe("[1-4]?[0-9]?[0-9]");
         expect(clicks).toEqual([]);
+    });
+
+    it.each([
+        ["1", true], ["99", true], ["499", true], ["500", true], ["699", true], ["749", true], ["750", true],
+        ["751", false], ["760", false], ["800", false], ["1000", false], ["abc", false],
+    ])("takes levels up to 750: %s", async (level, isValid) => {
+        await openGirl();
+        runCommand("Give XP to girl");
+        const input = $<HTMLInputElement>("#menuExpLevel").val(level)[0];
+        expect(input.validity.valid).toBe(isValid);
     });
 });
 
