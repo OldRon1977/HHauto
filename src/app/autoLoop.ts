@@ -37,7 +37,7 @@ import { trackEnergies } from "../mechanics/energyChanges";
 import { scanForDueEvents } from "../mechanics/eventScan";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { showActivity } from "../ui/menu/menuButton";
-import { isBurstActive } from "./burst";
+import { isAnyMenuOpen, isBurstActive } from "./burst";
 import { refreshInfoPanel } from "./infoPanel";
 import { handlePageSpecific } from "./pageHandlers";
 import { flipParanoia, forgetRestPlan } from "./paranoia";
@@ -111,13 +111,16 @@ export async function autoLoop(): Promise<void> {
     await handlePageSpecific(context);
 
     // A pause or a hold may have begun during the tick, so both are asked again.
-    if (context.busy === false && !isUserPauseActive() && !autoLoopHolder() && !isWorkPaused
+    // An open menu puts the change off: it leaves the page, and without a burst
+    // because of the menu the end of a burst would pass for the end of a rest.
+    if (context.busy === false && !isUserPauseActive() && !autoLoopHolder() && !isWorkPaused && !isAnyMenuOpen()
         && paranoiaEnabled.read() && masterEnabled.read() && autoLoopEnabled.read() && checkTimer("paranoiaSwitch")) {
         // Going to rest sends the script home; a season target must not read
         // that as the player leaving the season.
-        if (isBurst) seasonTarget.takeover.suspendForRest();
-        // Asked again: the menu may have been opened since the tick began.
-        flipParanoia(isBurstActive());
+        // Asked again: the menu may have been closed since the tick began.
+        const isBurstOver = isBurstActive();
+        if (isBurstOver) seasonTarget.takeover.suspendForRest();
+        flipParanoia(isBurstOver);
     }
 
     if (context.busy === false && isBurst && !isUserPauseActive()) context.lastActionPerformed = "none";

@@ -201,6 +201,21 @@ describe("autoLoop", () => {
             await page.tick();
             expect(readTemp("burst")).toBe("true");
         });
+
+        it.each([
+            { burst: "true", then: "false", change: "a burst into the rest" },
+            { burst: "false", then: "true", change: "a rest into the next burst" },
+        ])("waits for the player to close the menu, and then turns $change", async ({ burst, then }) => {
+            setTemp("burst", burst);
+            const menu = document.getElementById("sMenu")!;
+            menu.style.display = "flex";
+            const { tick } = loadPage();
+            await tick();
+            expect([readTemp("burst"), readTemp("pinfo"), readTemp("autoLoop")]).toEqual([burst, null, "true"]);
+            menu.style.display = "none";
+            await tick();
+            expect(readTemp("burst")).toBe(then);
+        });
     });
 
     describe("the next tick", () => {
