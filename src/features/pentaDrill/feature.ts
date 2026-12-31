@@ -9,7 +9,7 @@ import { canCollectCompetitionActive } from "../../mechanics/contestWait";
 import { isFightDue } from "../../mechanics/energyFight";
 import { collectRewards, fightOrWait, rememberEndOnce, returnToArena } from "./act";
 import { readFightConditions } from "./read";
-import { pentaDrillCollectAllEnabled, pentaDrillCollectEnabled, pentaDrillEnabled } from "./state";
+import { boostedOnlyEnabled, pentaDrillCollectAllEnabled, pentaDrillCollectEnabled, pentaDrillEnabled } from "./state";
 import { chooseAndMarkOpponent, renderStatusRow, showRewardsBox } from "./ui";
 
 const hasPentaDrill = () => ConfigHelper.getHHScriptVars("isEnabledPentaDrill", false) === true;
@@ -50,6 +50,7 @@ export const pentaDrill = defineFeature({
             execute: collectRewards,
         },
     },
+    isBoosterStatusNeeded: () => boostedOnlyEnabled.read(),
     showChosenOpponent: () => {
         if (findChosenMark().length === 0) chooseAndMarkOpponent();
     },

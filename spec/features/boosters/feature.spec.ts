@@ -503,6 +503,7 @@ describe("The market page is read for the equipped boosters", () => {
         { title: "the league waits for them", settings: { autoLeaguesBoostedOnly: "true" }, expected: ["MB4"] },
         { title: "the season waits for them", settings: { autoSeasonBoostedOnly: "true" }, expected: ["MB4"] },
         { title: "the pantheon waits for them", settings: { autoPantheonBoostedOnly: "true" }, expected: ["MB4"] },
+        { title: "the penta drill waits for them", settings: { autoPentaDrillBoostedOnly: "true" }, expected: ["MB4"] },
         { title: "a perfume is wanted", settings: { plusEventMythicSandalWood: "true" }, expected: ["MB4"] },
         { title: "the normal slots are filled", settings: { autoEquipBoosters: "true" }, expected: ["MB4"] },
         { title: "a mythic booster is wanted", settings: { autoEquipMythicBooster: "MB9" }, expected: ["MB4"] },

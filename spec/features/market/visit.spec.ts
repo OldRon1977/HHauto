@@ -137,6 +137,7 @@ describe("The script goes to the market", () => {
     it.each<{ title: string; settings: Record<string, string>; expected: boolean }>([
         { title: "nobody needs it", settings: {}, expected: false },
         { title: "a fight waits for boosters", settings: { autoLeaguesBoostedOnly: "true" }, expected: true },
+        { title: "the penta drill waits for boosters", settings: { autoPentaDrillBoostedOnly: "true" }, expected: true },
         { title: "boosters are equipped automatically", settings: { autoEquipBoosters: "true" }, expected: true },
         { title: "boosters are bought", settings: BUYING, expected: true },
         { title: "boosters are bought, but no kobans may be spent", settings: { ...BUYING, spendKobans0: "false" }, expected: false },
