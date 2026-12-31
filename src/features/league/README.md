@@ -20,8 +20,10 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   it (#1708).
 - Order on the leaderboard: collect the reward of a finished league, read the
   opponents, check the limits, fight the first opponent.
-- "Sort by" sets which one is first: the order of the page, the power next to
-  26, or the most expected points. When a simulation for the points
+- "Sort by" sets which one is first: the order of the page, the power, or
+  the most expected points. By power the one next to 26 is first: with the
+  script HH++ BDSM the column holds its points (25 at most), so that is the most
+  points; without it the weakest opponent. When a simulation for the points
   fails, the order of the page counts.
 - Without an open fight it waits until the last 5 minutes of the league, within
   them until its end, or half an hour while the page shows the end of the last

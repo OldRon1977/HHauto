@@ -86,7 +86,13 @@ export function calculateExpectedPoints(simu: BDSMSimu): number {
     return expectedValue;
 }
 
-/** A new list: most points first, power next to 26 first, or as the page has them. */
+/**
+ * A new list: most points first, by power, or as the page has them.
+ *
+ * By power: the script HH++ BDSM puts its points, 25 at most, in the column of
+ * the power. Next to 26 first is then most points first, and without it, with
+ * powers of four digits and more, weakest first.
+ */
 export function orderOpponents(opponents: LeagueOpponent[], by: "points" | "power" | "page"): LeagueOpponent[] {
     const ordered = [...opponents];
     if (by === "points") ordered.sort((a, b) => b.simuPoints - a.simuPoints);
