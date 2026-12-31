@@ -1,5 +1,6 @@
 // ui.ts -- what the script changes on the seasonal event page.
 
+import { callItOnce } from "../../core/callItOnce";
 import type { GetText } from "../../core/feature/defineFeature";
 import { logHHAuto } from "../../core/log/log";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -88,7 +89,8 @@ export function removeCollectAllButtonIfNeeded(): void {
     }
 }
 
-export function addPageStyles(): void {
+/** The styles stay, so only the first call of a page load adds them. */
+export const addPageStyles = callItOnce(() => {
     const tiers = `${HOME_TAB} .bottom-container .right-part-container .mega-tiers-section .mega-progress-bar-section .mega-progress-bar-tiers`;
     GM_addStyle(`${tiers}.double-mega-event .mega-tier-container {
                 width: 77px;}`
@@ -97,7 +99,7 @@ export function addPageStyles(): void {
     GM_addStyle(`${tiers} .double-tier .mega-tier {
                 margin: 1rem 0 0;}`
     );
-}
+});
 
 // Not called: the markup of the milestones does not fit the current event
 // page.

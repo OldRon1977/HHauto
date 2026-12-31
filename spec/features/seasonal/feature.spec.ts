@@ -454,6 +454,21 @@ describe("Seasonal event", function () {
             expect($('.tooltipHH').length).toBe(0);
         });
 
+        it("adds its page styles once per page load", function () {
+            const savedAddStyle = window.GM_addStyle;
+            const styles: string[] = [];
+            window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+            jest.resetModules();
+            require("../../../src/app/stateSetup");
+            const feature = require("../../../src/features/seasonal/feature").seasonal as typeof seasonal;
+
+            feature.onPage!();
+            feature.onPage!();
+
+            window.GM_addStyle = savedAddStyle;
+            expect(styles).toHaveLength(2);
+        });
+
         it("reads the end once per page load, and a collect run does not read it again", function () {
             const showEnd = (timeToEnd: string) => {
                 document.body.innerHTML = `<div id="hh_hentai" page="${ConfigHelper.getHHScriptVars("pagesIDSeasonalEvent")}">
