@@ -131,16 +131,19 @@ function retryOrStop(current: OrbRun): void {
     } else {
         logHHAuto("Pachinko failure, cancelling.");
         stopWithError(current, "PachinkoFailure");
+        resumeAutoLoop();
     }
 }
 
 /**
  * After a full run the page still offers games that have been played, until it
  * is loaded again (#1799). safeReload lets the last request end first: a reload
- * that cancels it brings the Forbidden page (#1598).
+ * that cancels it brings the Forbidden page (#1598). It starts the loop again
+ * as well, so without it that is done here.
  */
 function reloadStalePage(): void {
     if (getPage() === ConfigHelper.getHHScriptVars("pagesIDPachinko")) safeReload();
+    else resumeAutoLoop();
 }
 
 async function playRound(current: OrbRun): Promise<void> {
@@ -154,6 +157,7 @@ async function playRound(current: OrbRun): Promise<void> {
         const confirm = findWarningConfirmButton().get(0);
         if (!current.goesOnWithoutGirls || !confirm) {
             stopForNoGirls(current);
+            resumeAutoLoop();
             return;
         }
         confirm.click();
@@ -170,6 +174,7 @@ async function playRound(current: OrbRun): Promise<void> {
     if (current.stopsAtFirstGirl && isGirlInReward()) {
         logHHAuto("Girl in reward, stopping...");
         openChoice(current.tools, orbsSpent);
+        resumeAutoLoop();
         return;
     }
     updateProgress(orbsSpent, orbsToSpend);
@@ -212,6 +217,11 @@ async function pull(current: OrbRun): Promise<void> {
 
 function takeAnswer({ isRefused, orbs }: PullAnswer): void {
     if (!run) return;
+    // The loop runs again by then and takes free pulls of its own.
+    if (!run.isRunning) {
+        if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
+        return;
+    }
     if (isRefused || !orbs) {
         if (isRefused && debugEnabled.read()) logHHAuto("Not response success");
         retryOrStop(run);
@@ -220,8 +230,7 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
     const orbsLeft = orbs[run.orbName];
     if (typeof orbsLeft === "number") run.answeredOrbsLeft = orbsLeft;
     run.stopAnswerDeadline?.();
-    if (run.isRunning) playRoundLater(200, 500);
-    else if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
+    playRoundLater(200, 500);
 }
 
 /**

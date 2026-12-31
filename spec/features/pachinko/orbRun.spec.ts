@@ -493,6 +493,66 @@ describe("the run of several pulls", () => {
         });
     });
 
+    // The popup stays open for the next choice, and the player may not be there to close it.
+    describe("starts the loop again when it ends without a reload", () => {
+        const expectLoopStarts = async (kick: jest.Mock) => {
+            expect(readPopupClass()).toBe("PachinkoMenu");
+            expect(countReloads()).toBe(0);
+            expect(readTemp("autoLoop")).toBe("true");
+            await wait(1700);
+            expect(kick).toHaveBeenCalledTimes(1);
+        };
+
+        it("after three tries without an answer", async () => {
+            showPanel();
+            const { kick } = await launch();
+            await wait(500 + 3 * 5100 + 5000);
+            await expectLoopStarts(kick);
+        });
+
+        it("at the warning of the game", async () => {
+            showPanel();
+            const { kick } = await launch();
+            $("body").append(`<div id="confirm_pachinko"><button id="popup_confirm" class="blue_button_L"></button></div>`);
+            await wait(500);
+            await expectLoopStarts(kick);
+        });
+
+        it("at the first girl", async () => {
+            showPanel();
+            const { kick } = await launch({ switches: ["PachinkoStopFirstGirl"] });
+            await wait(500);
+            $("body").append(`<div id="rewards_popup"><div id="reward_holder"><div class="shards_wrapper"></div></div></div>`);
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            await expectLoopStarts(kick);
+        });
+
+        it("with the orbs spent on another page", async () => {
+            showPanel();
+            const { kick } = await launch({ orbs: "1" });
+            await wait(500);
+            $("#hh_hentai").attr("page", "home");
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            await expectLoopStarts(kick);
+        });
+
+        // The loop can take a free pull while the popup is still open.
+        it("and takes no refused pull after its end for its own", async () => {
+            const pulls = showPanel();
+            await launch({ switches: ["PachinkoStopFirstGirl"] });
+            await wait(500);
+            $("body").append(`<div id="rewards_popup"><div id="reward_holder"><div class="shards_wrapper"></div></div></div>`);
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            $("#rewards_popup").remove();
+            answer({ success: false });
+            await wait(1000);
+            expect(pulls).toHaveLength(1);
+        });
+    });
+
     describe("ends by the player", () => {
         it("with Cancel, and starts the loop again half a second later", async () => {
             const pulls = showPanel();

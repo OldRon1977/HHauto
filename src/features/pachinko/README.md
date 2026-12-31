@@ -38,5 +38,8 @@ The selectors are in `game/pachinkoPage.ts`.
   has girls and is left out.
 - No answer in 5 to 8 s, a refusal or an answer without orbs: three more tries.
 - `Temp_autoLoop` is off while it runs, not for a run that does not start.
-  Cancel and a closed popup start the loop again; a finished run reloads the
-  page, which does the same and clears the stale games (#1799).
+  Every end of a run starts the loop again, also while the popup stays open for
+  the next choice. A finished run reloads the page, which does the same and
+  clears the stale games (#1799).
+- An answer that comes after the end of a run starts nothing: it can belong to a
+  free pull.
