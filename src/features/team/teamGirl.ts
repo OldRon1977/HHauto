@@ -35,6 +35,9 @@ export interface GirlData {
     hairColor?: string;
     eyeColor?: string;
     position?: string;
+    // The second colours count for a colour blessing only.
+    hairColor2?: string;
+    eyeColor2?: string;
     // Blessing data (game API). The team builder reads it via features/team/blessings.ts.
     blessingBonuses?: unknown;
     // Per-context blessed flags, mapped from the game fields
@@ -94,6 +97,8 @@ export function toGirlData(g: AvailableGirl): GirlData {
         zodiac: g.zodiac || undefined,
         hairColor: g.hair_color1 || undefined,
         eyeColor: g.eye_color1 || undefined,
+        hairColor2: g.hair_color2 || undefined,
+        eyeColor2: g.eye_color2 || undefined,
         position: g.position_img ? String(g.position_img).replace('.png', '') : undefined,
         blessingBonuses: g.blessing_bonuses || undefined,
         ...(typeof g.can_be_blessed === 'boolean' ? { can_be_blessed_league: g.can_be_blessed } : {}),

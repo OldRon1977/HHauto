@@ -16,7 +16,7 @@
 //   5. If the pool cannot fill 7 slots, emergency fallback (all of them by
 //      caracs_sum).
 
-import { ActiveBlessing, calculateBlessingMultiplier, detectActiveBlessings, readTraitField } from './blessings';
+import { ActiveBlessing, calculateBlessingMultiplier, detectActiveBlessings, hasBlessedTrait } from './blessings';
 import { elementPower, filterEligible, leaderPriority, sumCaracs, tier3Category, tier3Trait } from './girlRating';
 import type { GirlData, TraitCategory } from './teamGirl';
 import type { ElementType } from '../../game/types/FighterTypes';
@@ -186,16 +186,11 @@ function buildThemeCandidates(eligible: GirlData[]): GirlData[][] {
 /**
  * Does the girl satisfy a single blessing's condition?
  *
- * Match is by (kind, value): the girl's relevant field equals the
- * blessing's value AND her current effective multiplier is greater
- * than 1 (so she is actually blessed by something).
+ * She has the trait the blessing asks for AND her current effective
+ * multiplier is greater than 1 (so she is actually blessed by something).
  */
 function matchesBlessing(girl: GirlData, bless: ActiveBlessing): boolean {
-    if (calculateBlessingMultiplier(girl) <= 1) return false;
-    // Field resolution is shared with detectActiveBlessings
-    // via readTraitField (single source of truth).
-    const value = readTraitField(girl, bless.kind);
-    return String(value ?? '') === bless.value;
+    return calculateBlessingMultiplier(girl) > 1 && hasBlessedTrait(girl, bless);
 }
 
 // ---- One pool + one cluster -> one team ----------------------------

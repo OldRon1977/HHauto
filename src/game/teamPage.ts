@@ -33,7 +33,9 @@ export interface AvailableGirl {
     skill_tiers_info?: unknown;
     zodiac?: unknown;
     hair_color1?: unknown;
+    hair_color2?: unknown;
     eye_color1?: unknown;
+    eye_color2?: unknown;
     position_img?: unknown;
     blessing_bonuses?: unknown;
     can_be_blessed?: unknown;

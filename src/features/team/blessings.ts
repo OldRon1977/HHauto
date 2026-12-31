@@ -38,9 +38,13 @@ interface GirlWithBonuses {
 /** The fields a blessing can target and the game's blessed flags, in both spellings. */
 export interface TraitGirl extends GirlWithBonuses {
     eye_color1?: string;
+    eye_color2?: string;
     eyeColor?: string;
+    eyeColor2?: string;
     hair_color1?: string;
+    hair_color2?: string;
     hairColor?: string;
+    hairColor2?: string;
     zodiac?: string;
     position_img?: string;
     position?: string;
@@ -94,28 +98,33 @@ export function calculateBlessingMultiplier(girl: GirlWithBonuses, context: Bles
 }
 
 /**
- * Read a girl's value for a blessing trait kind, accepting both
+ * A girl's values for a blessing trait kind, accepting both
  * raw API girls (snake_case: eye_color1, hair_color1, position_img)
- * and GirlData (camelCase: eyeColor, hairColor, position). Single
- * source of truth shared by detectActiveBlessings and the team
- * builder's blessing matcher, so a future game field rename is a
- * one-place change.
+ * and GirlData (camelCase: eyeColor, hairColor, position). Two for a
+ * girl with two colours: a colour blessing counts either of them
+ * (measured, see the header of blessingForecast.ts).
  * position is normalised (the '.png' suffix is stripped).
  */
-export function readTraitField(g: TraitGirl, kind: TraitKind): string | undefined {
-    switch (kind) {
-        case 'eyeColor':  return g.eye_color1 ?? g.eyeColor;
-        case 'hairColor': return g.hair_color1 ?? g.hairColor;
-        case 'zodiac':    return g.zodiac;
-        case 'position': {
-            const raw = g.position_img ?? g.position;
-            if (raw === undefined || raw === null) return undefined;
-            return String(raw).replace(/\.png$/i, '');
+function readTraitValues(g: TraitGirl, kind: TraitKind): string[] {
+    const read = (): unknown[] => {
+        switch (kind) {
+            case 'eyeColor':  return [g.eye_color1 ?? g.eyeColor, g.eye_color2 ?? g.eyeColor2];
+            case 'hairColor': return [g.hair_color1 ?? g.hairColor, g.hair_color2 ?? g.hairColor2];
+            case 'zodiac':    return [g.zodiac];
+            case 'position':  return [String(g.position_img ?? g.position ?? '').replace(/\.png$/i, '')];
+            case 'element':   return [g.element];
+            case 'rarity':    return [g.rarity];
         }
-        case 'element':   return g.element;
-        case 'rarity':    return g.rarity;
-        default:          return undefined;
-    }
+    };
+    return [...new Set(read().map(value => String(value ?? '')))].filter(value => value !== '');
+}
+
+/**
+ * Does the girl have what the blessing asks for? Shared by
+ * detectActiveBlessings and the team builder's blessing matcher.
+ */
+export function hasBlessedTrait(girl: TraitGirl, { kind, value }: Pick<ActiveBlessing, 'kind' | 'value'>): boolean {
+    return readTraitValues(girl, kind).includes(value);
 }
 
 /**
@@ -127,7 +136,7 @@ export function readTraitField(g: TraitGirl, kind: TraitKind): string | undefine
  * source. The `context` picks the blessing set (league -> pvp_v3,
  * labyrinth -> pvp_v4 incl. the weekly Role blessing; see
  * BlessingContext). By cross-referencing the blessed girls with their
- * fields (element, rarity, eye_color1, hair_color1, zodiac,
+ * fields (element, rarity, eye and hair colours, zodiac,
  * position_img), we identify what each blessing targets WITHOUT
  * reading any localized description.
  *
@@ -195,10 +204,9 @@ export function detectActiveBlessings(girls: Array<TraitGirl>, context: Blessing
         for (const kind of kinds) {
             const valueCounts = new Map<string, number>();
             for (const g of carrying) {
-                const raw = readTraitField(g, kind);
-                if (raw === undefined || raw === null || raw === '') continue;
-                const key = String(raw);
-                valueCounts.set(key, (valueCounts.get(key) || 0) + 1);
+                for (const value of readTraitValues(g, kind)) {
+                    valueCounts.set(value, (valueCounts.get(value) || 0) + 1);
+                }
             }
             if (valueCounts.size === 0) continue;
             const sorted = [...valueCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -210,7 +218,7 @@ export function detectActiveBlessings(girls: Array<TraitGirl>, context: Blessing
             if (ratio < 0.8 && lead < 3) continue;
 
             // Specificity check.
-            const samevalAll = girls.filter(g => String(readTraitField(g, kind) ?? '') === topVal);
+            const samevalAll = girls.filter(g => hasBlessedTrait(g, { kind, value: topVal }));
             const samevalBlessed = samevalAll.filter(g => isBlessed(g));
             const specificity = samevalAll.length === 0 ? 0 : samevalBlessed.length / samevalAll.length;
             if (specificity < 0.8) continue;
@@ -236,7 +244,7 @@ export function detectActiveBlessings(girls: Array<TraitGirl>, context: Blessing
         if (found.length === 0) continue;
         const rest = carrying.filter(g => {
             const times = getContextPercentList(g, context).filter(n => n === percent).length;
-            const explained = found.filter(c => String(readTraitField(g, c.kind) ?? '') === c.value).length;
+            const explained = found.filter(c => hasBlessedTrait(g, c)).length;
             return times > explained;
         });
         if (rest.length === 0) continue;

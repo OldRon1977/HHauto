@@ -75,9 +75,9 @@ takes the gear off every girl. The gear block of the popup belongs to
   out from the blessed girls. The coming week is read from the text.
 - The Role blessing applies in the Love Labyrinth only (`pvp_v4`), the league
   set (`pvp_v3`) does not contain it.
-- In the game a colour blessing counts colour 1 or colour 2. The coming week
-  looks at both, the trait of a running blessing (`readTraitField`) only at
-  colour 1.
+- In the game a colour blessing counts colour 1 or colour 2, and so do the
+  running and the coming week here. For the Tier-3 trait and the line of traits
+  only colour 1 is read.
 - Only mythic girls and 5-star legendary girls are eligible for a team.
 - The Tier-3 trait category follows from the element pair: eye colour
   (darkness, fire), hair colour (light, nature), zodiac (stone, psychic),
