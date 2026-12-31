@@ -22,7 +22,7 @@ const showMythicGirl = (shards: number, troll_id = TROLL) =>
 const showRaidGirl = (girl_shards: number) => {
     setSettings({ autoLoveRaidSelectedIndex: `${TROLL}_33` });
     setTemp("loveRaids", [{
-        id_girl: 33, trollId: TROLL, girl_shards, girl_to_win: true, skin_to_win: true, girlGrade: 3, raid_module_type: "troll",
+        id_girl: 33, trollId: TROLL, girl_shards, girl_to_win: girl_shards < 100, skin_to_win: true, girlGrade: 3, raid_module_type: "troll",
     }]);
 };
 

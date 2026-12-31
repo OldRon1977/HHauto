@@ -210,6 +210,24 @@ describe("The game's answers", () => {
                 fightTrolls(battles, drop(6));
                 expect(await readTarget()).toBe(target);
             });
+
+            it.each([
+                { title: "for the skin of a raid girl the fights have won", plusSkinSandalWood: "true", target: "/shop.html" },
+                { title: "not for her skin without the player's wish", plusSkinSandalWood: "false", target: null },
+            ])("$title", async ({ plusSkinSandalWood, target }) => {
+                MockHelper.mockGameGlobals({ settings: {
+                    plusLoveRaid: "true", autoLoveRaidSelectedIndex: `${TROLL}_1`, plusEventLoveRaidSandalWood: "true",
+                    plusGirlSkins: "true", plusSkinSandalWood,
+                } });
+                setTemp("loveRaids", [{
+                    id_girl: 1, trollId: TROLL, girl_shards: 94, girl_to_win: true, skin_to_win: true, girlGrade: 3, raid_module_type: "troll",
+                }]);
+                setTemp("boosterStatus", { normal: [], mythic: [makeMythic(PERFUME, 3)] });
+                loadPage();
+                fightTrolls(10, { id_girl: 1, previous_value: 94, value: 100 });
+                expect(readTemp("loveRaids")[0].girl_shards).toBe(100);
+                expect(await readTarget()).toBe(target);
+            });
         });
     });
 

@@ -77,7 +77,8 @@ const GIRL_KINDS: GirlKind[] = [
         isFoughtFor: isAnyLoveRaidEnabled,
         readGirls: () => [chooseStarRaid(), isLoveRaidEnabled() ? chooseRaid() : undefined]
             .filter((raid) => raid !== undefined)
-            .filter((raid) => raid.girl_to_win)
+            // A raid chosen with its girl won is one for her skin.
+            .filter((raid) => raid.girl_to_win || perfumeForSkins.read())
             .map((raid) => ({ trollId: raid.trollId, shards: raid.girl_shards })),
     },
 ];
