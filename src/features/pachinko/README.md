@@ -37,6 +37,9 @@ The selectors are in `game/pachinkoPage.ts`.
   game's own warning does not come on every pachinko (#1863). Equipment never
   has girls and is left out.
 - No answer in 5 to 8 s, a refusal or an answer without orbs: three more tries.
+- A page without the orb button, or a click handler of the game that throws, ends
+  the run with the error in the popup. There is no further try, because the pull
+  may have been sent before the error.
 - `Temp_autoLoop` is off while it runs, not for a run that does not start.
   Every end of a run starts the loop again, also while the popup stays open for
   the next choice. A finished run reloads the page, which does the same and

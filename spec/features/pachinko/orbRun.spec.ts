@@ -491,6 +491,38 @@ describe("the run of several pulls", () => {
             await wait(1);
             expect(pulls).toHaveLength(2);
         });
+
+        it("waits for the answer to the last pull, not for one to a refused pull", async () => {
+            const pulls = showPanel();
+            await launch();
+            await wait(500);
+            answer({ success: false });
+            await wait(100);
+            expect(pulls).toHaveLength(2);
+            // 5 s for the answer to the second pull and 100 ms until the third.
+            await wait(5099);
+            expect(pulls).toHaveLength(2);
+            await wait(1);
+            expect(pulls).toHaveLength(3);
+        });
+
+        it("takes no pull after the end of a run that had a refused one", async () => {
+            const pulls = showPanel();
+            await launch({ switches: ["PachinkoStopFirstGirl"] });
+            await wait(500);
+            answer({ success: false });
+            await wait(100);
+            $("body").append(`<div id="rewards_popup"><div id="reward_holder"><div class="shards_wrapper"></div></div></div>`);
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            expect(readSpent()).toBe("Orbs spent: 1");
+            // The player closes the reward.
+            $("#rewards_popup").remove();
+            await wait(20_000);
+            expect(pulls).toHaveLength(2);
+            expect(readSpent()).toBe("Orbs spent: 1");
+            expect(readError()).toBe("");
+        });
     });
 
     // The popup stays open for the next choice, and the player may not be there to close it.
@@ -536,6 +568,36 @@ describe("the run of several pulls", () => {
             answerOrbs({ o_m1: 4 });
             await wait(200);
             await expectLoopStarts(kick);
+        });
+
+        it("without the orb button", async () => {
+            const pulls = showPanel();
+            const { kick } = await launch();
+            await wait(500);
+            $("[orb_name=o_m1]").remove();
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            expect(readError()).toBe("No Orbs available.");
+            await expectLoopStarts(kick);
+            await wait(20_000);
+            expect(pulls).toHaveLength(1);
+        });
+
+        it.each([
+            ["play again", `<div class="popup_buttons"><button id="play_again"></button></div>`, "#play_again"],
+            ["closing the reward", `<div id="rewards_popup"><button class="blue_button_L">OK</button></div>`, "#rewards_popup button"],
+        ])("when the game fails on %s", async (_name, html, button) => {
+            const pulls = showPanel();
+            const { kick } = await launch();
+            await wait(500);
+            $("body").append(html);
+            $(button).on("click", () => { throw new Error("broken game"); });
+            answerOrbs({ o_m1: 4 });
+            await wait(200);
+            expect(readError()).toBe("Error: broken game");
+            await expectLoopStarts(kick);
+            await wait(20_000);
+            expect(pulls).toHaveLength(1);
         });
 
         // The loop can take a free pull while the popup is still open.

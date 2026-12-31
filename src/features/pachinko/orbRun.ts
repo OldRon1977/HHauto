@@ -110,17 +110,31 @@ function cancel(): void {
 }
 
 function playRoundLater(minMs: number, maxMs: number): void {
-    afterRandomPause(() => { if (run) playRound(run); }, minMs, maxMs);
+    afterRandomPause(() => {
+        const current = run;
+        if (current) playRound(current).catch((error: unknown) => { stopAfterFailure(current, error); });
+    }, minMs, maxMs);
 }
 
-function stopWithError(current: OrbRun, textId: string): void {
+function stopWithError(current: OrbRun, text: string): void {
     openChoice(current.tools);
-    showError(current.tools.getText(textId));
+    showError(text);
+}
+
+/**
+ * A click handler of the game can throw. No further try: the pull may have been
+ * sent before, and its answer would then start a second row of rounds.
+ */
+function stopAfterFailure(current: OrbRun, error: unknown): void {
+    logHHAuto("ERROR: Pachinko round failed, stopping.", error);
+    // Cancel may have ended the run in the meantime, its popup stays closed.
+    if (current.isRunning) stopWithError(current, String(error));
+    resumeAutoLoop();
 }
 
 function stopForNoGirls(current: OrbRun): void {
     logHHAuto("No more girl on Pachinko, cancelling.");
-    stopWithError(current, "PachinkoNoGirls");
+    stopWithError(current, current.tools.getText("PachinkoNoGirls"));
 }
 
 function retryOrStop(current: OrbRun): void {
@@ -130,7 +144,7 @@ function retryOrStop(current: OrbRun): void {
         playRoundLater(100, 300);
     } else {
         logHHAuto("Pachinko failure, cancelling.");
-        stopWithError(current, "PachinkoFailure");
+        stopWithError(current, current.tools.getText("PachinkoFailure"));
         resumeAutoLoop();
     }
 }
@@ -208,7 +222,13 @@ async function pull(current: OrbRun): Promise<void> {
         return;
     }
     await closeReward();
-    button!.click();
+    if (!button) {
+        logHHAuto(`No button for ${current.orbName} on the page, stopping.`);
+        stopWithError(current, current.tools.getText("PachinkoSelectorNoButtons"));
+        resumeAutoLoop();
+        return;
+    }
+    button.click();
     current.stopAnswerDeadline = startAnswerDeadline(() => {
         logHHAuto("ERROR: No reply from server after more than 5s.");
         retryOrStop(current);
@@ -222,6 +242,8 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
         if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
         return;
     }
+    // Also for a refusal: the next pull has a deadline of its own, and a second one would take a pull too many.
+    run.stopAnswerDeadline?.();
     if (isRefused || !orbs) {
         if (isRefused && debugEnabled.read()) logHHAuto("Not response success");
         retryOrStop(run);
@@ -229,7 +251,6 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
     }
     const orbsLeft = orbs[run.orbName];
     if (typeof orbsLeft === "number") run.answeredOrbsLeft = orbsLeft;
-    run.stopAnswerDeadline?.();
     playRoundLater(200, 500);
 }
 
