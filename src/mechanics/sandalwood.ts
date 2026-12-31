@@ -16,7 +16,7 @@ import { findBoosterItem, isBoosterInventoryKnown, isBoosterOwned, SANDALWOOD } 
 import { equipBooster, isEquipOnCooldown, sandalwoodFailures, startEquipCooldown } from "./equipBooster";
 import { distrustEquippedBoosters, isBoosterEquipped, readEquippedBoosters, storeEquippedBoosters } from "./equippedBoosters";
 import { girlSkinsEnabled, mythicEventEnabled, plusEventEnabled, readEventGirl, readMythicEventGirl } from "./eventGirls";
-import { chooseRaid, isAnyLoveRaidEnabled } from "./loveRaids";
+import { chooseRaid, chooseStarRaid, isAnyLoveRaidEnabled, isLoveRaidEnabled } from "./loveRaids";
 
 const MAX_FAILURES = 3;
 
@@ -50,8 +50,8 @@ interface Girl {
 interface GirlKind {
     perfumeEnabled: State<boolean>;
     isFoughtFor(): boolean;
-    /** The girl to fight for now. */
-    readGirl(): Girl | undefined;
+    /** The girls to fight for now; raids can have two, at different trolls. */
+    readGirls(): Girl[];
 }
 
 /** In the order in which a perfume counts as put on for them. */
@@ -59,26 +59,26 @@ const GIRL_KINDS: GirlKind[] = [
     {
         perfumeEnabled: perfumeForMythic,
         isFoughtFor: () => mythicEventEnabled.read(),
-        readGirl: () => {
+        readGirls: () => {
             const girl = readMythicEventGirl();
-            return girl.is_mythic ? { trollId: Number(girl.troll_id), shards: Number(girl.shards) } : undefined;
+            return girl.is_mythic ? [{ trollId: Number(girl.troll_id), shards: Number(girl.shards) }] : [];
         },
     },
     {
         perfumeEnabled: perfumeForEvent,
         isFoughtFor: () => plusEventEnabled.read(),
-        readGirl: () => {
+        readGirls: () => {
             const girl = readEventGirl();
-            return girl.girl_id && !girl.is_mythic ? { trollId: Number(girl.troll_id), shards: Number(girl.shards) } : undefined;
+            return girl.girl_id && !girl.is_mythic ? [{ trollId: Number(girl.troll_id), shards: Number(girl.shards) }] : [];
         },
     },
     {
         perfumeEnabled: perfumeForRaid,
         isFoughtFor: isAnyLoveRaidEnabled,
-        readGirl: () => {
-            const raid = chooseRaid();
-            return raid?.girl_to_win ? { trollId: raid.trollId, shards: raid.girl_shards } : undefined;
-        },
+        readGirls: () => [chooseStarRaid(), isLoveRaidEnabled() ? chooseRaid() : undefined]
+            .filter((raid) => raid !== undefined)
+            .filter((raid) => raid.girl_to_win)
+            .map((raid) => ({ trollId: raid.trollId, shards: raid.girl_shards })),
     },
 ];
 
@@ -96,7 +96,7 @@ export function isSandalwoodAutomationActive(): boolean {
 
 /** Whether there is a girl now for whom the perfume is wanted. */
 export function hasSandalwoodGirl(): boolean {
-    return readActiveKinds().some((kind) => kind.readGirl() !== undefined);
+    return readActiveKinds().some((kind) => kind.readGirls().length > 0);
 }
 
 /** Whether to go to the market before the fight: to put a perfume on, or to find out whether there is one. */
@@ -151,10 +151,8 @@ export async function equipSandalwoodIfNeeded(trollId: number): Promise<boolean>
 }
 
 function findKindAt(trollId: number): GirlKind | undefined {
-    return readActiveKinds().find((kind) => {
-        const girl = kind.readGirl();
-        return girl !== undefined && girl.trollId === trollId && isWorthPerfume(girl.shards);
-    });
+    return readActiveKinds().find((kind) =>
+        kind.readGirls().some((girl) => girl.trollId === trollId && isWorthPerfume(girl.shards)));
 }
 
 function isWorthPerfume(shards: number): boolean {

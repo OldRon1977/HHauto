@@ -214,6 +214,31 @@ describe("The Sandalwood perfume before a troll fight", () => {
         expect(KINDS.map((kind) => kind.perfumeSwitch).filter((name) => readSetting(name) === "false")).toEqual([givenUp]);
     });
 
+    // "Will equip sandalwood before LoveRaid fight", says the menu, whichever
+    // of the two settings picks the raid. The troll of the stars goes first.
+    describe("for a raid girl with the wanted stars", () => {
+        const raid = (id_girl: number, trollId: number, girlGrade: number, girl_shards: number) =>
+            ({ id_girl, trollId, girlGrade, girl_shards, girl_to_win: true, skin_to_win: false, raid_module_type: "troll" });
+        const STARS = { autoLoveRaidMythicOnly: "exact3", plusEventLoveRaidSandalWood: "true" };
+        const CHOICE = { plusLoveRaid: "true", autoLoveRaidSelectedIndex: "3_44" };
+
+        it.each<{ title: string; settings: Record<string, string>; raids: object[]; target: string }>([
+            { title: "is fetched without a chosen raid", settings: STARS, raids: [raid(33, TROLL, 3, 50)], target: MARKET },
+            { title: "is fetched while another raid is chosen", settings: { ...STARS, ...CHOICE },
+                raids: [raid(44, 3, 1, 50), raid(33, TROLL, 3, 50)], target: MARKET },
+            { title: "is not when too few shards are missing, for the chosen raid elsewhere either",
+                settings: { ...STARS, ...CHOICE, sandalwoodMinShardsThreshold: "10" },
+                raids: [raid(44, 3, 1, 50), raid(33, TROLL, 3, 95)], target: TROLL_PAGE },
+            { title: "is not without the player's wish", settings: { ...STARS, plusEventLoveRaidSandalWood: "false" },
+                raids: [raid(33, TROLL, 3, 50)], target: TROLL_PAGE },
+        ])("$title", async ({ settings, raids, target }) => {
+            setSettings(settings);
+            setTemp("loveRaids", raids);
+            await loadPage("home").startFight();
+            expect(await readTarget()).toBe(target);
+        });
+    });
+
     describe("what the market shows as equipped", () => {
         beforeEach(() => {
             setSettings({ plusEventMythic: "true", plusEventMythicSandalWood: "true" });
