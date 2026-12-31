@@ -450,6 +450,25 @@ describe("Leaving the armor tab", () => {
         expect(styles.filter((css) => css.includes("#SellDialog"))).toHaveLength(1);
     });
 
+    const dropTools = () => { $("#SellDialog, #menuSell, #menuSellLock, #menuSellMaskLocked").remove(); };
+
+    it("keeps one menu entry each when a redrawn armor tab has lost the dialog", () => {
+        tick();
+        const sellNames = liveNames();
+        dropTools();
+        tick();
+        expect(liveNames()).toHaveLength(3);
+        expect(liveNames()).toEqual(sellNames);
+    });
+
+    it("takes its menu entries along when the dialog is already gone", () => {
+        tick();
+        expect(liveNames()).toHaveLength(3);
+        dropTools();
+        showTab("booster");
+        expect(liveNames()).toEqual([]);
+    });
+
     it("ends a running loading and leaves other listeners bound", () => {
         pages = [[7, 6], [5, 4], [3, 2], [1]];
         // Every pause is 1.2 s, so one page takes 1.3 s.

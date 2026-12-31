@@ -223,7 +223,7 @@ function removeSellTools(): void {
 export function showSellTools(getText: GetText, getTooltip: GetText): void {
     const isThere = findById(DIALOG_ID).length > 0;
     if (readOpenTab() !== "armor") {
-        if (isThere) removeSellTools();
+        if (isThere || boundTools !== null) removeSellTools();
         return;
     }
     if (isThere) {
@@ -231,5 +231,7 @@ export function showSellTools(getText: GetText, getTooltip: GetText): void {
         showSellableCount();
         return;
     }
+    // A redraw of the tab drops the dialog, not what the tools have bound.
+    if (boundTools !== null) removeSellTools();
     addSellTools(getText, getTooltip);
 }
