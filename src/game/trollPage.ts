@@ -25,10 +25,9 @@ export async function fetchTrollOpen(trollId: number): Promise<boolean | undefin
     }
 }
 
-/** Compares the start of the id only: the page of troll 12 also counts as that of troll 1. */
 export function isOnTrollPage(trollId: number): boolean {
     return getPage() === ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle")
-        && window.location.search.includes(`id_opponent=${trollId}`);
+        && readShownTrollId() === Number(trollId);
 }
 
 export function readShownTrollId(): number {
@@ -44,9 +43,9 @@ export function hasGirlReward(): boolean {
     return findGirlReward().length > 0;
 }
 
-/** Whether the troll still gives this girl. Compares the start of the id only. */
+/** Whether the troll still gives this girl. */
 export function isGirlInReward(girlId: number): boolean {
-    return (findGirlReward().attr("data-rewards") ?? "").includes(`"id_girl":${girlId}`);
+    return new RegExp(`"id_girl":${girlId}(?!\\d)`).test(findGirlReward().attr("data-rewards") ?? "");
 }
 
 /**

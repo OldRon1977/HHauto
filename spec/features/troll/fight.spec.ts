@@ -149,6 +149,14 @@ describe("The troll fight", () => {
             expect(clicks).toEqual([]);
         });
 
+        it("goes to troll 1 from the page of troll 12", async () => {
+            setSettings({ autoTrollSelectedIndex: "1" });
+            showTrollPage({ trollId: 12 });
+            await expect(loadPage().fight()).resolves.toBe(true);
+            expect(await readTarget()).toBe(trollPage(1));
+            expect(clicks).toEqual([]);
+        });
+
         it("stays without energy and without fights to buy", async () => {
             MockHelper.mockEnergiesFight(0, 20);
             showHome();
@@ -194,6 +202,14 @@ describe("The troll fight", () => {
         it("to the event of a mythic girl", async () => {
             showMythicGirl();
             showTrollPage({ girls: [11] });
+            await loadPage().fight();
+            expect(await readTarget()).toBe(eventPage("mythic_event_1"));
+            expect(clicks).toEqual([]);
+        });
+
+        it("to the event of girl 22 when only girl 221 is there", async () => {
+            showMythicGirl();
+            showTrollPage({ girls: [221] });
             await loadPage().fight();
             expect(await readTarget()).toBe(eventPage("mythic_event_1"));
             expect(clicks).toEqual([]);
