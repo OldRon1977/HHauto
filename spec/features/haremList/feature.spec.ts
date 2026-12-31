@@ -361,6 +361,20 @@ describe("the export of the girls", () => {
         expect(menuCommands.map(([name]) => name)).toEqual(["⤓"]);
     });
 
+    it("is offered once in the menu of the script manager while the page has no filter", async () => {
+        pageData.availableGirls = [exported("Girl A")];
+        MockHelper.mockPage("edit-team", `<div id="late"></div>`);
+        const { showPage } = loadPage("edit-team");
+        await showPage();
+        await showPage();
+        expect(menuCommands.map(([name]) => name)).toEqual(["⤓"]);
+
+        $("#late").html(`<div id="filter_girls"></div>`);
+        await showPage();
+        expect($("#filter_girls + #ExportGirlsData")).toHaveLength(1);
+        expect(menuCommands.map(([name]) => name)).toEqual(["⤓"]);
+    });
+
     it.each(["edit-team", "teams"])("has its own place on the page %p", async (pageName) => {
         pageData.availableGirls = [exported("Girl A")];
         MockHelper.mockPage(pageName, `<div id="filter_girls"></div>`);

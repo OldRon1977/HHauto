@@ -56,9 +56,15 @@ function saveGirlsAsCsv(): void {
     link.click();
 }
 
-/** Once per page load, behind the filter of the girls. */
+let isMenuCommandAdded = false;
+
+/** On every tick: the button behind the filter of the girls, the menu command also without the filter. */
 export function addExportButton(getText: GetText, getTooltip: GetText): void {
     const menuID = "ExportGirlsData";
+    if (!isMenuCommandAdded) {
+        isMenuCommandAdded = true;
+        GM_registerMenuCommand(getText(menuID), saveGirlsAsCsv);
+    }
     if (findById(menuID).length > 0) return;
 
     const styles = isWaifuPage()
@@ -66,5 +72,4 @@ export function addExportButton(getText: GetText, getTooltip: GetText): void {
         : 'position: absolute;left: 870px;top: 80px;width:24px;z-index:10';
     findGirlFilter().after(`<div style="${styles}" class="tooltipHH" id="${menuID}"><span class="tooltipHHtext">${getTooltip("ExportGirlsData")}</span><label style="font-size:small" class="myButton" id="ExportGirlsDataButton">${getText("ExportGirlsData")}</label></div>`);
     findById("ExportGirlsDataButton").on("click", saveGirlsAsCsv);
-    GM_registerMenuCommand(getText(menuID), saveGirlsAsCsv);
 }
