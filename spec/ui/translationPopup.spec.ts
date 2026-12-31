@@ -77,6 +77,20 @@ describe("the translation popup", () => {
         expect(cell("bare", "tooltip").hasAttribute("contenteditable")).toBe(false);
     });
 
+    it("opens with empty cells in a language without any translation", async () => {
+        document.body.innerHTML = "";
+        document.documentElement.lang = "ja_JP";
+        showTranslationPopup();
+        expect(isDisplayedHHPopUp()).toBe("translationPopUp");
+        expect(cell("sample", "elementText").innerHTML).toBe("");
+        cell("sample", "elementText").innerHTML = "Berta";
+        save();
+        expect(await readContent()).toBe(
+            'Translated to : ja\n'
+            + 'From version : 1.2.3\n'
+            + 'HHAuto_ToolTips.sample = { version: "2.0.0", elementText: "Berta"');
+    });
+
     it("offers no file when nothing was changed", () => {
         save();
         expect(content).toBeUndefined();

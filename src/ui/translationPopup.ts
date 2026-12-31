@@ -5,6 +5,7 @@ import { getLanguageCode } from "../game/language";
 import { downloadFile } from "./downloadFile";
 import { fillHHPopUp } from "./HHPopup";
 import { HHAuto_ToolTips } from "./i18n/empty";
+import type { ToolTipEntry } from "./i18n/empty";
 import { getTextForUI } from "./i18n/getTextForUI";
 
 type TextType = "elementText" | "tooltip";
@@ -73,11 +74,10 @@ function buildCells(language: string, item: string, type: TextType): string {
         + '   <td><div type="'+type+'" class="tEditableDiv'+reworkedClass+'" contenteditable>'+stored+'</div></td>';
 }
 
-/** The text of the language's own table, or "" when it has none. */
+/** The text of the language's own table, or "" when it has none. Japanese has no table at all. */
 function readStoredText(language: string, item: string, type: TextType): string {
-    const entry = HHAuto_ToolTips[language][item];
-    const text = entry ? entry[type] : "";
-    return text === undefined ? "" : text;
+    const table: Record<string, ToolTipEntry | undefined> = HHAuto_ToolTips[language] ?? {};
+    return table[item]?.[type] ?? "";
 }
 
 /** Offers the changed texts as a download, if there are any. */
