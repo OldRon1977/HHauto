@@ -508,6 +508,16 @@ describe("the league fight", () => {
             expect(readTarget()).toBeUndefined();
         });
 
+        it.each([
+            { name: "waits for the end in the last 5 minutes", timeLeft: "2m", wait: 120 },
+            { name: "waits half an hour when the page names no end", timeLeft: "", wait: HALF_AN_HOUR },
+        ])("$name", async ({ timeLeft, wait }) => {
+            showLeague(BEATEN, { tier: 3, timeLeft });
+            const { run, readWait } = loadPage();
+            expect(await run()).toEqual(DONE);
+            expect(readWait()).toBe(wait);
+        });
+
         // The reward button of a league that is over.
         const FINISHED = `<div class="forced_info"><button rel="claim">Claim</button></div>`;
 

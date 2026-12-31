@@ -49,13 +49,14 @@ function collectReward(): void {
 function waitWithoutOpponent(): void {
     logHHAuto('No valid targets!');
     blockPlannedSpending("challenge");
-    // The league is over: its reward is shown.
-    if (hasForcedInfo()) {
+    const leagueEnd = readSecondsToLeagueEnd();
+    // The league is over and its reward is shown, or the page names no end.
+    if (hasForcedInfo() || leagueEnd <= 0) {
         waitHalfAnHour();
     } else {
         logHHAuto('Set timer to league ends.');
-        const leagueEnd = readSecondsToLeagueEnd();
-        setTimer("nextLeaguesTime", randomInterval(leagueEnd - 5 * 60, leagueEnd));
+        const earliest = leagueEnd > 5 * 60 ? leagueEnd - 5 * 60 : leagueEnd;
+        setTimer("nextLeaguesTime", randomInterval(earliest, leagueEnd));
     }
 }
 

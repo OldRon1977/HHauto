@@ -23,8 +23,9 @@ The selectors and the fight request are in `game/leaguePage.ts`.
 - "Sort by" sets which one is first: the order of the page, the power next to
   26, or the most expected points. When a simulation for the points
   fails, the order of the page counts.
-- Without an open fight it waits until 5 minutes before the end of the league,
-  or half an hour while the page shows the end of the last one.
+- Without an open fight it waits until the last 5 minutes of the league, within
+  them until its end, or half an hour while the page shows the end of the last
+  one or names no end.
 - Above the target league it stops while one fight could reach the points of
   the first place that goes down. In the target league (not
   the highest one) it stops while one fight could reach the points of the
