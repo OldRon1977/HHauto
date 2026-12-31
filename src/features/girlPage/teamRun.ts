@@ -4,11 +4,10 @@
 import type { WorkPauseControl } from "../../core/feature/WorkPauseControl";
 import { logHHAuto } from "../../core/log/log";
 import { randomPause } from "../../core/randomPause";
-import { clickTab, openGearInventory, readAvailableScrolls } from "../../game/girlPage";
+import { readAvailableScrolls } from "../../game/girlPage";
 import { endHaremToolRun, toolTeam } from "../../mechanics/haremToolRun";
 import type { TeamData } from "../../mechanics/TeamData";
 import { awakenAndWait } from "./awakening";
-import { equipBestGear } from "./gear";
 import { fillAffection } from "./grades";
 import { LAST_LEVEL, raiseAllLevels } from "./levels";
 import { estimateSeconds, findPlace, goBackToHarem, goToNextGirl, showMaxingOut, type GirlPlace, type RunStep } from "./runStep";
@@ -25,7 +24,6 @@ export async function continueTeamRun(step: RunStep, workPause: WorkPauseControl
     if (place.index === 0) logHHAuto('Main girl from the team');
 
     if (action === 'levelup' && await levelUp(step, place, team)) return true;
-    if (action.includes('equipment')) await putOnBestGear(step, place);
     if (action.includes('skills')) await raiseSkills(step, place);
 
     if (goToNextGirl(place, 'experience')) return true;
@@ -76,15 +74,6 @@ async function levelUp(step: RunStep, place: GirlPlace, team: TeamData): Promise
     await raiseAllLevels();
     await pauseAfterStep();
     return false;
-}
-
-async function putOnBestGear(step: RunStep, place: GirlPlace): Promise<void> {
-    clickTab('equipment');
-    await pauseAfterStep();
-    showMaxingOut(step, 'equipment', place);
-    openGearInventory();
-    await pauseAfterStep();
-    await equipBestGear(step.girl);
 }
 
 async function raiseSkills(step: RunStep, place: GirlPlace): Promise<void> {

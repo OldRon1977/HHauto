@@ -17,14 +17,12 @@ the player starts them there.
 | `awakening.ts` | awakens her at her level cap |
 | `grades.ts` | fills her affection, goes to the quest of the grade and pays there |
 | `skills.ts` | buys skill levels: all of them, or those of one skill |
-| `gear.ts` | the best piece for each gear slot |
 | `ui.ts` | the menu of the girl, the question for the level, the button beside each skill |
 | `feature.ts` | the manifest |
 
 The selectors are in `game/girlPage.ts` and, for the quest of a grade, in
-`game/questPage.ts`; the comparison of two pieces is in `mechanics/girlItemScore.ts`,
-what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
-`mechanics/haremToolMessage.ts`.
+`game/questPage.ts`; what a run stores is in `mechanics/haremToolRun.ts`, its
+message on the page in `mechanics/haremToolMessage.ts`.
 
 ## Runs
 
@@ -79,16 +77,3 @@ what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
   For the others the buying ends as soon as such a skill is the next one.
 - The button of a skill stays enabled until the game has answered. The next click
   waits for the answer, or it buys a level the skill does not have left.
-
-## Gear
-
-- The gear slots exist only on the equipment tab (`/girl/<id>?resource=equipment`).
-- A piece replaces the worn one only with more stats in all, or with as many and
-  more matches with the girl (class, element, figure). Between two such pieces
-  the higher main stats decide.
-- The game renders the inventory while it is scrolled, so it is scrolled until
-  three passes in a row bring nothing new, at most 20 times.
-- The list can be drawn anew while a piece is scrolled to. The piece is then
-  looked up again by `id_girl_armor`.
-- Whether a piece went on is read from the slot, not from an answer of the game.
-  After three attempts the next slot follows.

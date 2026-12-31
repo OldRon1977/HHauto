@@ -7,7 +7,7 @@ import { showMenu, showSkillButtons } from "./ui";
 
 export const girlPage = defineFeature({
     id: "girlPage",
-    summary: "Works on a girl on her own page: raises her levels, grades and skills and puts the best gear of the inventory on her, for one girl, a list of girls or a team.",
+    summary: "Works on a girl on her own page: raises her levels, grades and skills, for one girl, a list of girls or a team.",
     /** Once per load of the girl's page: the menu with which the player starts the tools for her. */
     showMenu,
     /** On every tick on the girl's page. */

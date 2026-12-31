@@ -28,7 +28,7 @@ export const haremToolsEnabled = defineState({
 });
 
 /** What a run gives; "levelup" is every grade and every level, for a team. */
-export type ToolAction = "affection" | "experience" | "equipment" | "skills" | "levelup";
+export type ToolAction = "affection" | "experience" | "skills" | "levelup";
 
 /** What the girls get: a ToolAction. */
 export const toolAction = defineState({ key: "Temp_haremGirlActions", kind: "session", type: textType });

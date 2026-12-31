@@ -1,5 +1,5 @@
 import type { EquipmentItem } from "../../src/game/girlArmor";
-import { findBestItem, isBetter, scoreItem } from "../../src/mechanics/girlItemScore";
+import { scoreItem } from "../../src/mechanics/girlItemScore";
 import type { EquipmentWearer } from "../../src/mechanics/girlItemScore";
 
 describe("girlItemScore", () => {
@@ -70,85 +70,6 @@ describe("girlItemScore", () => {
                 girl(),
             );
             expect(result.resonanceMatches).toBe(1);
-        });
-    });
-
-    describe("findBestItem", () => {
-        it("returns null on an empty list", () => {
-            expect(findBestItem([], girl())).toBeNull();
-        });
-
-        it("picks the highest caracSum first", () => {
-            const a = item({ carac1: 100 });
-            const b = item({ carac1: 200 });
-            const c = item({ carac1: 50 });
-            expect(findBestItem([a, b, c], girl())).toBe(b);
-        });
-
-        it("breaks caracSum ties with resonance matches", () => {
-            const noResonance = item({ carac1: 100 }, { resonance_bonuses: [] });
-            const withResonance = item(
-                { carac1: 100 },
-                {
-                    resonance_bonuses: {
-                        class: { identifier: 1 },
-                    },
-                },
-            );
-            expect(findBestItem([noResonance, withResonance], girl())).toBe(withResonance);
-        });
-
-        it("breaks resonance ties with carac1+carac2+carac3 (excluding damage/defense/ego)", () => {
-            // Same caracSum, no resonance, but different carac1/2/3 split.
-            const heavyArmor = item({ carac1: 10, carac2: 10, carac3: 10, damage: 70 }); // 30 carac, sum 100
-            const balancedItem = item({ carac1: 30, carac2: 35, carac3: 35 }); // 100 carac, sum 100
-            expect(findBestItem([heavyArmor, balancedItem], girl())).toBe(balancedItem);
-        });
-
-        it("does not mutate the input list", () => {
-            const a = item({ carac1: 50 });
-            const b = item({ carac1: 100 });
-            const list = [a, b];
-            findBestItem(list, girl());
-            expect(list).toEqual([a, b]);
-        });
-    });
-
-    describe("isBetter", () => {
-        it("returns true when nothing is currently equipped", () => {
-            expect(isBetter(item({ carac1: 1 }), null, girl())).toBe(true);
-            expect(isBetter(item({ carac1: 1 }), undefined, girl())).toBe(true);
-        });
-
-        it("returns true when the current item has no caracs", () => {
-            expect(isBetter(item({ carac1: 1 }), { caracs: undefined as unknown as EquipmentItem["caracs"] }, girl())).toBe(true);
-        });
-
-        it("returns true when caracSum strictly improves", () => {
-            const equipped = item({ carac1: 10 });
-            const candidate = item({ carac1: 11 });
-            expect(isBetter(candidate, equipped, girl())).toBe(true);
-        });
-
-        it("returns false when caracSum strictly worsens", () => {
-            const equipped = item({ carac1: 100 });
-            const candidate = item({ carac1: 99 });
-            expect(isBetter(candidate, equipped, girl())).toBe(false);
-        });
-
-        it("returns true on caracSum tie when resonance improves", () => {
-            const equipped = item({ carac1: 50 }, { resonance_bonuses: [] });
-            const candidate = item(
-                { carac1: 50 },
-                { resonance_bonuses: { class: { identifier: 1 } } },
-            );
-            expect(isBetter(candidate, equipped, girl())).toBe(true);
-        });
-
-        it("returns false on full tie (caracSum and resonance)", () => {
-            const equipped = item({ carac1: 50 }, { resonance_bonuses: [] });
-            const candidate = item({ carac1: 50 }, { resonance_bonuses: [] });
-            expect(isBetter(candidate, equipped, girl())).toBe(false);
         });
     });
 });
