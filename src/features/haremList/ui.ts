@@ -1,12 +1,13 @@
 // ui.ts -- the link to the girl's page, the menu of the list runs and their
 // commands in the menu of the userscript manager.
 
+import { callItOnce } from "../../core/callItOnce";
 import type { GetText } from "../../core/feature/GetText";
 import type { ScriptPopup } from "../../core/feature/ScriptPopup";
 import { ConfigHelper } from "../../game/ConfigHelper";
 import { findById } from "../../game/elementById";
 import {
-    findGirlListSide, findGirlPanelMiddle, findHaremSection, isOpenedGirlOwned, readOpenedGirlId,
+    findGirlListSide, findGirlPanelMiddle, isOpenedGirlOwned, readOpenedGirlId,
 } from "../../game/haremPage";
 import type { ToolAction } from "../../mechanics/haremToolRun";
 import type { RunOptions } from "./state";
@@ -23,15 +24,21 @@ const RUN_BUTTONS: [textId: string, action: ToolAction, options: RunOptions][] =
     ["haremGiveSkill", "skills", { goesToEnd: true, paysLastGrade: true }],
 ];
 
-/** Once per page load; a hidden element on the page tells that it is done. */
-export function addFillCommands(getText: GetText, startRun: StartRun): void {
-    const menuIDXp = "haremGiveXP";
-    const menuIDGifts = "haremGiveGifts";
-    if (findById(menuIDXp).length > 0) return;
-    findHaremSection().prepend(`<div style="visibility:hidden" id="${menuIDXp}"></div>`);
+// Per page load; a reload starts this file anew.
+let areFillCommandsAdded = false;
+let isGirlPageCommandAdded = false;
+let isRunMenuCommandAdded = false;
 
-    GM_registerMenuCommand(getText(menuIDXp), () => { startRun("experience"); });
-    GM_registerMenuCommand(getText(menuIDGifts), () => { startRun("affection"); });
+const addGirlPageStyleOnce = callItOnce(() => {
+    GM_addStyle('.goToGirlPage {position: relative; bottom: 12px; left: 250px; font-size: small; width: fit-content; z-index:30;}');
+});
+
+/** Once per page load. */
+export function addFillCommands(getText: GetText, startRun: StartRun): void {
+    if (areFillCommandsAdded) return;
+    areFillCommandsAdded = true;
+    GM_registerMenuCommand(getText("haremGiveXP"), () => { startRun("experience"); });
+    GM_registerMenuCommand(getText("haremGiveGifts"), () => { startRun("affection"); });
 }
 
 export function addGirlPageLink(getText: GetText, getTooltip: GetText, onClick: () => void): void {
@@ -41,17 +48,18 @@ export function addGirlPageLink(getText: GetText, getTooltip: GetText, onClick: 
     const openedGirl = readOpenedGirlId() || '';
     const girlOwned = isOpenedGirlOwned();
 
-    GM_addStyle('.goToGirlPage {position: relative; bottom: 12px; left: 250px; font-size: small; width: fit-content; z-index:30;}');
+    addGirlPageStyleOnce();
 
     // A link, so that the page can be opened in a new tab.
     findGirlPanelMiddle().append('<div class="tooltipHH goToGirlPage"><span class="tooltipHHtext">' + getTooltip("goToGirlPage")
         + '</span><a href="/girl/' + openedGirl + '?resource=experience" class="myButton" id="' + linkId + '">'
         + getText("goToGirlPage") + '</a></div>');
 
-    if (girlOwned) {
-        GM_registerMenuCommand(getText('goToGirlPage'), onClick);
-    } else {
+    if (!girlOwned) {
         findById(linkId).hide();
+    } else if (!isGirlPageCommandAdded) {
+        isGirlPageCommandAdded = true;
+        GM_registerMenuCommand(getText('goToGirlPage'), onClick);
     }
 }
 
@@ -89,6 +97,9 @@ export function addRunMenu(getText: GetText, getTooltip: GetText, popup: ScriptP
         + '<span class="tooltipHHtext">' + getTooltip("girlListMenu") + '</span>'
         + '<label class="myButton" id="' + menuButtonId + '">+</label></div>');
 
-    GM_registerMenuCommand(getText('girlListMenu'), openMenu);
+    if (!isRunMenuCommandAdded) {
+        isRunMenuCommandAdded = true;
+        GM_registerMenuCommand(getText('girlListMenu'), openMenu);
+    }
     findById(menuButtonId).on("click", openMenu);
 }

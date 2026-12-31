@@ -35,10 +35,6 @@ export function findGirlListSide(): JQuery<HTMLElement> {
     return $('#harem_left');
 }
 
-export function findHaremSection(): JQuery<HTMLElement> {
-    return $("#contains_all section");
-}
-
 /** Whether the script has put the images of a missing girl on the page. */
 export function hasMissingGirlImages(): boolean {
     return $('.hhava').length > 0;

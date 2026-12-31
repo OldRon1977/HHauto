@@ -134,6 +134,52 @@ describe("the tools on the harem page", () => {
         expect($("[id=girlListMenu]")).toHaveLength(1);
     });
 
+    const countEntries = (name: string) => menuCommands.filter(([known]) => known === name).length;
+
+    it("add the style and the menu entry of the girl page once, for one girl after the other", async () => {
+        const styles: string[] = [];
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        showHarem({ girl: "11" });
+        const { showPage } = loadPage("harem");
+        await showPage();
+        $("#harem_right").html(`<div class="opened" girl="12"><div class="avatar-box"></div><div class="middle_part"></div></div>`);
+        await showPage();
+
+        expect($("#goToGirlPage").attr("href")).toBe("/girl/12?resource=experience");
+        expect(styles.filter((css) => css.includes(".goToGirlPage"))).toHaveLength(1);
+        expect(countEntries("Girl page")).toBe(1);
+    });
+
+    it("add the fill commands once on a page without the section of the harem", async () => {
+        setSetting("showHaremTools", "false");
+        MockHelper.mockPage("harem", `<div id="harem_right"></div>`);
+        const { showPage } = loadPage("harem");
+        await showPage();
+        await showPage();
+        expect(menuCommands.map(([name]) => name)).toEqual([
+            "Fill current XP of filtered girls", "Fill current affection of filtered girls",
+        ]);
+    });
+
+    it("add the menu entry of the run menu once, when the button is drawn again", async () => {
+        showHarem();
+        const { showPage } = loadPage("harem");
+        await showPage();
+        $("#harem_left").empty();
+        await showPage();
+        expect($("[id=girlListMenu]")).toHaveLength(1);
+        expect(countEntries("Girl list menu")).toBe(1);
+    });
+
+    it("add the menu entry of the run menu once on a page without the list side", async () => {
+        showHarem();
+        $("#harem_left").remove();
+        const { showPage } = loadPage("harem");
+        await showPage();
+        await showPage();
+        expect(countEntries("Girl list menu")).toBe(1);
+    });
+
     it("stay away while switched off, but not the commands in the menu of the script manager", async () => {
         setSetting("showHaremTools", "false");
         showHarem();
