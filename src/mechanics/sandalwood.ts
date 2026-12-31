@@ -77,8 +77,6 @@ const GIRL_KINDS: GirlKind[] = [
         isFoughtFor: isAnyLoveRaidEnabled,
         readGirls: () => [chooseStarRaid(), isLoveRaidEnabled() ? chooseRaid() : undefined]
             .filter((raid) => raid !== undefined)
-            // A raid chosen with its girl won is one for her skin.
-            .filter((raid) => raid.girl_to_win || perfumeForSkins.read())
             .map((raid) => ({ trollId: raid.trollId, shards: raid.girl_shards })),
     },
 ];
@@ -97,7 +95,7 @@ export function isSandalwoodAutomationActive(): boolean {
 
 /** Whether there is a girl now for whom the perfume is wanted. */
 export function hasSandalwoodGirl(): boolean {
-    return readActiveKinds().some((kind) => kind.readGirls().length > 0);
+    return readActiveKinds().some((kind) => kind.readGirls().some((girl) => isWorthPerfume(girl.shards)));
 }
 
 /** Whether to go to the market before the fight: to put a perfume on, or to find out whether there is one. */

@@ -228,6 +228,28 @@ describe("The game's answers", () => {
                 expect(readTemp("loveRaids")[0].girl_shards).toBe(100);
                 expect(await readTarget()).toBe(target);
             });
+
+            const EVENT = { plusEvent: "true", plusEventSandalWood: "true" };
+            const MYTHIC = { plusEventMythic: "true", plusEventMythicSandalWood: "true" };
+            const SKINS = { plusGirlSkins: "true" };
+            it.each([
+                { title: "for the skin of an event girl the fights have won", slot: "eventGirl", value: 100,
+                    settings: { ...EVENT, ...SKINS, plusSkinSandalWood: "true" }, target: "/shop.html" },
+                { title: "not for the skin of an event girl without the player's wish", slot: "eventGirl", value: 100,
+                    settings: { ...EVENT, ...SKINS, plusSkinSandalWood: "false" }, target: null },
+                { title: "not for the skin of a mythic girl without the player's wish", slot: "eventMythicGirl", value: 100,
+                    settings: { ...MYTHIC, ...SKINS, plusSkinSandalWood: "false" }, target: null },
+                { title: "not when only the player's minimum of shards is missing", slot: "eventGirl", value: 95,
+                    settings: { ...EVENT, sandalwoodMinShardsThreshold: "5" }, target: null },
+            ])("$title", async ({ slot, value, settings, target }) => {
+                MockHelper.mockGameGlobals({ settings });
+                setTemp(slot, { ...GIRL, shards: value - 6, is_mythic: slot === "eventMythicGirl" });
+                setTemp("boosterStatus", { normal: [], mythic: [makeMythic(PERFUME, 3)] });
+                loadPage();
+                fightTrolls(10, { id_girl: 1, previous_value: value - 6, value });
+                expect(readTemp(slot).shards).toBe(value);
+                expect(await readTarget()).toBe(target);
+            });
         });
     });
 
