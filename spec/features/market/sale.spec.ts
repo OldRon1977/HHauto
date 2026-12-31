@@ -33,9 +33,11 @@ const slot = ({ id, rarity, data }: Piece) => {
     return `<div class="slot-container"><div class="slot ${rarity}" id="piece${id}" data-d='${json}'></div></div>`;
 };
 const rare = (id: number): Piece => ({ id, rarity: "rare" });
-/** A piece of a legendary set in the form the script reads it. */
-const setPiece = (id: number, id_equip: string, subtype: number, stats: object): Piece =>
-    ({ id, rarity: "legendary", data: { id_equip, subtype, ...stats } });
+/** A piece of a legendary set: the market keeps the set, the slot type and the stats in objects of their own. */
+const setPiece = (id: number, id_equip: string, subtype: number, caracs: object): Piece => ({
+    id, rarity: "legendary",
+    data: { item: { id_equip, name_add: 8, rarity: "legendary", type: "armor" }, skin: { subtype, wearer: "hero" }, caracs },
+});
 
 function showArmorTab(pieces: Piece[]) {
     MockHelper.mockDomain("www.hentaiheroes.com", "shop.html");
@@ -369,19 +371,6 @@ describe("Legendary pieces", () => {
         sell("50");
         pass(10 * STEP_MS);
         expect(soldIds).toEqual([1, 3]);
-    });
-
-    // BEFUNDE: the market was measured with id_equip inside item and subtype inside skin.
-    it("are all sold when their set stands inside item", () => {
-        const nested = (id: number, carac3: number): Piece => ({ id, rarity: "legendary", data: {
-            carac3, item: { id_equip: "EQ-LE-06", rarity: "legendary", name_add: 8 }, skin: { subtype: 1 },
-        } });
-        showArmorTab([nested(1, 10), nested(2, 20)]);
-        openDialog();
-        sell("50");
-        pass(10 * STEP_MS);
-        expect(soldIds).toEqual([1, 2]);
-        expect(message()).toBe(NO_MORE);
     });
 
     it("without readable data stay", () => {

@@ -1,8 +1,13 @@
 // setPieces.ts -- Which legendary pieces the sale may take: all that belong to
 // no set to keep, and of those sets all but the best of each slot type.
 
-/** The data-d of an armor slot; only the fields read here, the values to compare by their name. */
-export type ArmorPiece = { id_equip: string; subtype: number } & Record<string, unknown>;
+/** The data-d of an armor slot; only the fields read here. */
+export interface ArmorPiece {
+    item: { id_equip: string };
+    skin: { subtype: number };
+    /** The stats by name: carac1 to carac3, endurance, chance, ego. */
+    caracs: Record<string, number>;
+}
 
 /** The indices of the pieces that may be sold; a piece that is null stays. */
 export function findSparePieces(pieces: (ArmorPiece | null)[], playerClass: number | string | undefined): number[] {
@@ -13,15 +18,15 @@ export function findSparePieces(pieces: (ArmorPiece | null)[], playerClass: numb
     const spare: number[] = [];
     pieces.forEach((piece, index) => {
         if (!piece) return;
-        const set = sets.indexOf(piece.id_equip);
+        const set = sets.indexOf(piece.item.id_equip);
         if (set === -1) {
             spare.push(index);
             return;
         }
-        const slotType = set + ':' + piece.subtype;
+        const slotType = set + ':' + piece.skin.subtype;
         const kept = best.get(slotType);
         // A piece without the value is NaN and never the best; of equal ones the first stays.
-        const value = Number(piece[caracs[set]]);
+        const value = Number(piece.caracs[caracs[set]]);
         if ((kept?.value ?? -1) < value) {
             if (kept) spare.push(kept.index);
             best.set(slotType, { value, index });
