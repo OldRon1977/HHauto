@@ -32,7 +32,8 @@ export function showCollectAllButton(getText: GetText, getTooltip: GetText, onCl
     const divTooltip = $(`<div class="tooltipHH" style="position: absolute;top: 135px;width: 80px;font-size: small; z-index:5"><span class="tooltipHHtext">${getTooltip("collectAllButton")}</span></div>`);
     divTooltip.append(button);
     findPotionsBar().append(divTooltip);
-    button.one('click', () => {
+    // On every click: a run can leave a tier open.
+    button.on('click', () => {
         onClick();
     });
 }

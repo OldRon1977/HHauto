@@ -18,6 +18,9 @@ import {
 
 const nextRunDelay = () => ConfigHelper.getHHScriptVars("maxCollectionDelay") + randomInterval(60, 180);
 
+/** One run at a time: "Collect all" can be clicked while the claims go on. */
+let collecting = false;
+
 /** Claims on the open tab, when a switch calls for it. */
 export function collectAfterEntry(): void {
     const secondsToEnd = readSecondsToEnd();
@@ -37,6 +40,10 @@ export function collectRewards(secondsToEnd: number, manualCollectAll = false): 
         const isPassPaid = ownsPass(DOUBLE_PENETRATION_PASS);
 
         if (!needToCollect && !needToCollectAll && !manualCollectAll) return;
+        if (collecting) {
+            logHHAuto("Double penetration collect already running on this page.");
+            return;
+        }
 
         logHHAuto("Checking double penetration event for collectable rewards.");
         logHHAuto("setting autoloop to false");
@@ -51,7 +58,9 @@ export function collectRewards(secondsToEnd: number, manualCollectAll = false): 
         }
 
         if (buttonsToCollect.length > 0) {
+            collecting = true;
             claimInTurn(buttonsToCollect, () => {
+                collecting = false;
                 logHHAuto("Double penetration collection finished.");
                 setTimer('nextDpEventCollectTime', nextRunDelay());
                 resumeAutoLoop();

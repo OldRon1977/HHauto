@@ -319,6 +319,36 @@ describe("Double Penetration", () => {
             expect(autoLoop()).toBe("true");
         });
 
+        it("claims what a first run left open on a second click", async () => {
+            switchOn(SHOW_RECAP);
+            const { handlePage } = loadScript();
+            await handlePage();
+            collectAllButton().trigger("click");
+            await finishClaims();
+            $(`button[tier="1"], button[tier="2"]`).remove();
+            clicked = [];
+
+            collectAllButton().trigger("click");
+            await finishClaims();
+
+            expect(clicked).toEqual(["3"]);
+            expect(autoLoop()).toBe("true");
+        });
+
+        it("claims every tier once when the button is clicked again meanwhile", async () => {
+            switchOn(SHOW_RECAP);
+            const { handlePage } = loadScript();
+            await handlePage();
+
+            collectAllButton().trigger("click");
+            await jest.advanceTimersByTimeAsync(100);
+            collectAllButton().trigger("click");
+            await finishClaims();
+            await jest.advanceTimersByTimeAsync(20000);
+
+            expect(clicked).toEqual(["1", "2", "3"]);
+        });
+
         it("shows neither without the recap switch", async () => {
             const { handlePage } = loadScript();
 
