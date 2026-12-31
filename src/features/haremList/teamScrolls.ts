@@ -104,6 +104,9 @@ async function resetGirls(
     money: number,
 ): Promise<{ ok: boolean, money: number }> {
     const needed = team[`scrolls_${rarity}`];
+    // The player may write the number with spaces. An empty field keeps nothing back.
+    const reserveText = (moneyToKeep ?? '').replace(/\s/g, '');
+    const reserve = reserveText === '' ? -Infinity : Number(reserveText);
     logHHAuto('Get ' + rarity + ' scrolls needed: ' + needed);
     let scrollsGot = 0;
     for (const girlId in girls) {
@@ -114,9 +117,9 @@ async function resetGirls(
         const scrolls = girls[girlId];
         const cost = scrolls * COST_PER_SCROLL;
         const details = `for ${rarity} girl (${girlId}) for ${scrolls} scrolls for a cost of ${cost / 1000000}M. Player money: ${money}`;
-        // An empty field keeps nothing back.
-        if (moneyToKeep && money - cost < Number(moneyToKeep)) {
-            logHHAuto(`Not enough money to reset skills ${details}`);
+        // A text that is no number is a limit nobody knows: nothing is spent.
+        if (Number.isNaN(reserve) || money - cost < reserve) {
+            logHHAuto(`Not enough money to reset skills ${details}. Money to keep: ${moneyToKeep}`);
             continue;
         }
 

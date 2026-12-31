@@ -240,6 +240,22 @@ describe("a team run on the harem page", () => {
         expect(readGirls()).toEqual([21, 23]);
     });
 
+    it.each(["80 000 000", "80\u202f000\u202f000", " 80000000 "])("reads the money to keep with spaces: %j", async (moneyToKeep) => {
+        // 100M - 2*5M = 90M; then 90M - 5*5M = 65M is under 80M.
+        setMoney(100 * MILLION);
+        setRun({ team: { scrolls_epic: 99 }, settings: { moneyToKeep }, spent: { epic: { 21: 2, 22: 5 } } });
+        await showHarem();
+        expect(readGirls()).toEqual([21]);
+    });
+
+    it.each(["80.000.000", "80M"])("resets nobody when the money to keep is no number: %j", async (moneyToKeep) => {
+        setMoney(100 * MILLION);
+        setRun({ team: { scrolls_epic: 99 }, settings: { moneyToKeep }, spent: { epic: { 21: 1 } } });
+        await showHarem();
+        expect(readGirls()).toEqual([]);
+        expect(readTarget()).toBe("/girl/1?resource=equipment");
+    });
+
     it("counts the money over all rarities", async () => {
         // 100M - 4*5M = 80M; 80M - 1*5M is under the 80M to keep.
         setMoney(100 * MILLION);

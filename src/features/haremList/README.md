@@ -31,7 +31,8 @@ on on the girl page, in `features/girlPage/listRun.ts`.
   resets girls on the harem page until the team has the scrolls it needs, from
   mythic to common and only in the rarities the player chose. Girls of the team
   keep their skills. A reset that would go below the money to keep is left out,
-  a cheaper girl may still follow.
+  a cheaper girl may still follow. The money to keep may be written with spaces;
+  an empty field sets no limit, any other text that is no number resets nobody.
 - A reset the game refuses or does not answer within 20 s ends the resets, not
   the run: it goes on to the first girl of the team.
 - The export ends at the first girl without stats or zodiac: the file keeps what
