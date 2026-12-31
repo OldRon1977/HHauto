@@ -111,6 +111,15 @@ describe("the start of the script", () => {
             expect(onHeroLoaded).toHaveBeenCalledTimes(1);
         });
 
+        it("offers the debug log once, however often it looks for the data", async () => {
+            const commands: unknown[][] = [];
+            page.GM_registerMenuCommand = (...command: unknown[]) => { commands.push(command); };
+            const { boot, saveDebugLog } = loadPage();
+            boot();
+            await jest.advanceTimersByTimeAsync(ALL_RETRIES_MS - 1);
+            expect(commands).toEqual([["Save Debug", saveDebugLog]]);
+        });
+
         it("reloads after 15 retries, and counts the reload", async () => {
             loadPage().boot();
             await jest.advanceTimersByTimeAsync(ALL_RETRIES_MS - 1);

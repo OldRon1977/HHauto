@@ -38,13 +38,13 @@ interface HeroWait {
 
 /** Called once per page load. */
 export function bootScript(ports: BootPorts): void {
+    // The handle GM_registerMenuCommand returns is only good for
+    // GM_unregisterMenuCommand, and nothing here unregisters it.
+    GM_registerMenuCommand(getTextForUI("saveDebug", "elementText"), ports.saveDebugLog);
     boot(ports, { misses: 0, sinceMs: 0 });
 }
 
 function boot(ports: BootPorts, wait: HeroWait): void {
-    // The handle GM_registerMenuCommand returns is only good for
-    // GM_unregisterMenuCommand, and nothing here unregisters it.
-    GM_registerMenuCommand(getTextForUI("saveDebug", "elementText"), ports.saveDebugLog);
     trackRequests();
 
     if (readJQuery() == null) {
