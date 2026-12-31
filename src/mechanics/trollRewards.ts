@@ -10,14 +10,14 @@ import { ConfigHelper } from "../game/ConfigHelper";
 import type { StoredEventGirl } from "../game/EventGirl";
 import { gotoPage } from "../game/PageNavigationService";
 import {
-    findRewardPopup, hasShardReward, isRewardPopupOpen, onAttributeChange, readFoughtTrollId, readShardRewards,
-    skipFightWhenOffered,
+    hasShardReward, isRewardPopupOpen, readFoughtTrollId, readShardRewards, skipFightWhenOffered,
 } from "../game/trollBattlePage";
 import { readEventGirl, readEventTrollGirls, readMythicEventGirl, storeEventGirl, storeEventTrollGirls } from "./eventGirls";
 import { isEventVisitDue } from "./eventKinds";
 import { isEventActive } from "./eventRegistry";
 import { visitEvent } from "./eventVisit";
 import { readStoredRaids, storeRaids } from "./loveRaids";
+import { waitFor } from "./waitFor";
 
 const GIVE_UP_MS = 60_000;
 
@@ -33,14 +33,15 @@ interface Girls {
 /** Waits for the reward popup, stores the shards and leaves the page; home when that takes a minute. */
 export function takeTrollRewards(): void {
     const homeTimer = setTimeout(() => gotoPage(ConfigHelper.getHHScriptVars("pagesIDHome")), GIVE_UP_MS);
-    const popup = findRewardPopup();
-    if (popup && isRewardPopupOpen(popup)) {
+    if (isRewardPopupOpen()) {
         storeAndLeave(homeTimer);
-    } else if (popup) {
-        autoLoopEnabled.write(false);
-        logHHAuto("setting autoloop to false to wait for troll rewards");
-        onAttributeChange(popup, () => storeAndLeave(homeTimer));
+        return;
     }
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false to wait for troll rewards");
+    void waitFor(isRewardPopupOpen, GIVE_UP_MS).then((isShown) => {
+        if (isShown) storeAndLeave(homeTimer);
+    });
     skipFightWhenOffered();
 }
 

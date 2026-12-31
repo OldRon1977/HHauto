@@ -96,8 +96,9 @@ On the page of the troll, the first of these that applies:
   goes on from there (`mechanics/trollRewards.ts`).
 - With a raid at this troll the reward is read too, but the script goes back to
   the troll after 2 to 4 seconds, whether the reward has shown by then or not.
-- After 10 or 50 fights at once it waits for the reward on the page of the troll:
-  then back to the troll, or to the event or the raids when the girl is won.
+- After 10 or 50 fights at once it waits for the reward on the page of the troll,
+  a minute at most, with the auto-loop off. The game adds the popup there once it
+  has the answer, and there is no button to skip the fight. Then back to the troll, or to the event or the raids when the girl is won.
 - Otherwise it goes back to the troll, or home when the address names none.
 
 ## Girls left

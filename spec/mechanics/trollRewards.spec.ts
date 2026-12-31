@@ -55,20 +55,21 @@ function loadPage() {
 
 interface Drop { girlId: number; had: number; text: string }
 
+const SKIP_BUTTON = `<div class="new-battle-buttons-container"><div class="new-battle-buttons-container">
+    <button id="new-battle-skip-btn" class="blue_text_button" style="display: none"></button></div></div>`;
+
 const renderPopup = (drops: Drop[], display: string) => `
-    <div class="new-battle-buttons-container"><div class="new-battle-buttons-container">
-        <button id="new-battle-skip-btn" class="blue_text_button" style="display: none"></button></div></div>
     <div id="rewards_popup" style="display: ${display}"><div id="reward_holder">
         ${drops.length === 0 ? "" : `<div class="shards_wrapper">${drops.map(({ girlId, had, text }) => `
             <div class="slot_girl_shards"><img src="https://host/pictures/girls/${girlId}/ico.png">
                 <div class="shards" shards="${had}">${text}</div></div>`).join("")}</div>`}
     </div></div>`;
 
-/** The battle page. The picture before the popup is the fighter's, as every page has one. */
-function showBattle(drops: Drop[], display = "block") {
+/** The battle page; `picture` is the first one on it. */
+function showBattle(drops: Drop[], display = "block", picture = "backgrounds/1.jpg") {
     MockHelper.mockDomain("www.hentaiheroes.com", "troll-battle.html", `id_opponent=${TROLL}`);
     MockHelper.mockPage("troll-battle",
-        `<div id="contains_all"><div id="new_battle"><img src="https://host/pictures/hero.png">${renderPopup(drops, display)}</div></div>`);
+        `<div id="contains_all"><div id="new_battle"><img src="https://host/pictures/${picture}">${SKIP_BUTTON}${renderPopup(drops, display)}</div></div>`);
 }
 
 /** The address the script went to; null while it stays. */
@@ -118,6 +119,13 @@ describe("After a troll fight", () => {
             expect(readTemp("eventGirl").shards).toBe(event);
             expect(readTemp("eventMythicGirl").shards).toBe(mythic);
             expect(readTemp("eventsGirlz").map((girl: { shards: number }) => girl.shards)).toEqual([mythic, event]);
+        });
+
+        it("are read in the reward only, not beside it", () => {
+            showBattle([{ girlId: 9, had: 10, text: "+3" }], "block", "girls/1/ico.png");
+            loadPage().leaveBattle();
+
+            expect(readTemp("eventGirl").shards).toBe(74);
         });
 
         it("are added for every girl that dropped", () => {
@@ -231,7 +239,7 @@ describe("After a troll fight", () => {
         });
     });
 
-    describe("ten at once hold back the next request", () => {
+    describe("ten at once", () => {
         /** The game's answer to the fight. */
         const answer = () => $(document).trigger("ajaxComplete", [
             { responseText: JSON.stringify({ success: true, rewards: { data: { shards: [] } } }) },
@@ -257,7 +265,7 @@ describe("After a troll fight", () => {
                 <div class="battle-buttons">
                     <button class="autofight" data-battles="10" price="0"></button>
                     <button class="autofight" data-battles="50" price="0"></button></div>
-                </div>${renderPopup([], "none")}</div>`);
+                </div></div>`);
             $('[data-battles="10"]').on("click", onFight);
             const page = loadPage();
             page.listen();
@@ -265,7 +273,7 @@ describe("After a troll fight", () => {
             return page;
         }
 
-        it("until the game has answered", async () => {
+        it("hold back the next request until the game has answered", async () => {
             const onFight = jest.fn();
             const page = startTenFights(onFight);
             await jest.advanceTimersByTimeAsync(5000);
@@ -277,18 +285,38 @@ describe("After a troll fight", () => {
             expect(page.isPostInFlight()).toBe(false);
         });
 
-        it("not longer when the answer is there at once", async () => {
+        it("hold it back no longer when the answer is there at once", async () => {
             const page = startTenFights(answer);
             await jest.advanceTimersByTimeAsync(300);
             expect(page.isPostInFlight()).toBe(false);
         });
 
-        it("for ten seconds without an answer", async () => {
+        it("hold it back for ten seconds without an answer", async () => {
             const page = startTenFights(() => {});
             await jest.advanceTimersByTimeAsync(9900);
             expect(page.isPostInFlight()).toBe(true);
             await jest.advanceTimersByTimeAsync(500);
             expect(page.isPostInFlight()).toBe(false);
+        });
+
+        // The game adds the popup to the page once it has the answer; there is no skip button.
+        it("wait for the reward on the page of the troll and store it", async () => {
+            startTenFights(() => setTimeout(() => {
+                answer();
+                $("body").append(renderPopup([{ girlId: 1, had: 74, text: "x3" }], ""));
+            }, 3000));
+
+            expect(await readTarget(2900)).toBeNull();
+            expect(readTemp("autoLoop")).toBe(false);
+            expect(await readTarget()).toBe(TROLL_PAGE);
+            expect(readTemp("eventGirl").shards).toBe(77);
+        });
+
+        it("go home after a minute without a reward", async () => {
+            startTenFights(answer);
+
+            expect(await readTarget(59_000)).toBeNull();
+            expect(await readTarget(3000)).toBe(HOME);
         });
     });
 });

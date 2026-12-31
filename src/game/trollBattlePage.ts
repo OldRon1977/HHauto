@@ -12,12 +12,10 @@ export function readFoughtTrollId(): number {
     return Number(queryStringGetParam(window.location.search, "id_opponent"));
 }
 
-export function findRewardPopup(): HTMLElement | undefined {
-    return $('#rewards_popup')[0];
-}
-
-export function isRewardPopupOpen(popup: HTMLElement): boolean {
-    return ["block", ""].includes(popup.style.display);
+/** The page of a single fight has the popup hidden from the start; after ten fights at once it is added. */
+export function isRewardPopupOpen(): boolean {
+    const popup = $('#rewards_popup')[0];
+    return popup !== undefined && ["block", ""].includes(popup.style.display);
 }
 
 /** Whether the popup names a girl who dropped shards. */
@@ -34,12 +32,10 @@ export interface ShardReward {
 }
 
 export function readShardRewards(): ShardReward[] {
-    // The whole page counts as one more slot, with its first picture and all the
-    // numbers on it. A page without slots gives only this one.
-    return [...$('.shards_wrapper .slot_girl_shards').toArray(), document].map(readShardReward);
+    return $('#rewards_popup .shards_wrapper .slot_girl_shards').toArray().map(readShardReward);
 }
 
-function readShardReward(slot: HTMLElement | Document): ShardReward {
+function readShardReward(slot: HTMLElement): ShardReward {
     const pictureUrl = $("img", slot).attr("src") ?? "";
     const count = $('.shards[shards]', slot);
     let won = Number(count.text().replace(/^\D+/, ''));
@@ -53,22 +49,20 @@ function readShardReward(slot: HTMLElement | Document): ShardReward {
 }
 
 /**
- * Calls back for every change of the element's attributes. The game draws the
- * popup and the button at the start and shows them after the animation of the
- * fight by changing their style. Throws without an element.
+ * Clicks the button that skips the animation of the fight, once the game shows
+ * it. The game draws it hidden and shows it by changing its style; the page of
+ * ten fights at once has none.
  */
-export function onAttributeChange(element: HTMLElement, onChange: () => void): void {
-    new MutationObserver((mutations) => mutations.forEach(() => onChange())).observe(element, { attributes: true });
-}
-
-/** Clicks the button that skips the animation of the fight, once the game shows it. */
 export function skipFightWhenOffered(): void {
+    const button = $(`#contains_all ${SKIP_BUTTON}`)[0];
+    if (!button) return;
     const findOffered = () => $(`#contains_all #new_battle ${SKIP_BUTTON}[style]`)[0];
-    onAttributeChange($(`#contains_all ${SKIP_BUTTON}`)[0], () => {
+    const onChange = () => {
         if (findOffered()?.style.display !== "block") return;
         setTimeout(() => {
             findOffered().click();
             logHHAuto("Clicking on pass battle.");
         }, randomInterval(800, 1200));
-    });
+    };
+    new MutationObserver((mutations) => mutations.forEach(onChange)).observe(button, { attributes: true });
 }
