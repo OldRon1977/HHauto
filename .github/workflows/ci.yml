@@ -29,6 +29,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Every spec can be green while the bundle throws on load (import order).
+      - name: The built script starts
+        run: node scripts/check-boot.mjs
+
       - name: Run tests
         run: npm test
 
@@ -97,20 +101,22 @@ jobs:
       - name: Circular dependency baseline (blocking)
         run: npm run deps:circular:check
 
-      - name: Top-level storage-key TDZ guard (blocking)
-        run: npm run deps:toplevel-key
+      - name: Layers and direct ways to the game against the baseline (blocking)
+        run: npm run check:layers
 
       - name: GM grant list matches GM API usage (blocking)
         run: npm run check:gm-grants
 
-      # Both gates exist because both drifted unnoticed: storage-keys.md stood
-      # nine keys behind the code, and 17 file headers named modules that no
-      # longer import the file.
+      # Documents and file headers that name keys or modules of the code go
+      # stale unnoticed otherwise.
       - name: Documents that mirror the code still match it (blocking)
         run: npm run check:docs
 
       - name: Used by / Depends on headers match the imports (blocking)
         run: npm run check:headers
+
+      - name: Feature map matches the feature folders (blocking)
+        run: npm run check:map
 
       # Net under the pre-commit hook: it only guards the machine it is
       # installed on, and --no-verify walks past it.

@@ -1,18 +1,17 @@
 {
   "name": "hhauto",
-  "version": "8.30.1",
+  "version": "8.31.0",
   "description": "Tampermonkey userscript automating the Harem Heroes game family",
   "main": "HHAuto.user.js",
   "scripts": {
     "test": "jest",
     "build": "webpack --config webpack.config.js",
     "lint": "eslint \"src/**/*.ts\" \"spec/**/*.ts\"",
-    "lint:ci": "eslint \"src/**/*.ts\" \"spec/**/*.ts\" --max-warnings 906",
-    "typecheck": "tsc --noEmit",
+    "lint:ci": "eslint \"src/**/*.ts\" \"spec/**/*.ts\" --max-warnings 0 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo",
     "deps:graph": "madge --extensions ts src",
     "deps:circular": "madge --circular --extensions ts src",
     "deps:circular:check": "node scripts/check-circular-deps.mjs",
-    "deps:toplevel-key": "node scripts/check-toplevel-storage-key.mjs",
     "check:gm-grants": "node scripts/check-gm-grants.mjs",
     "deps:dead": "knip",
     "deps:unused": "knip --include dependencies,devDependencies,unlisted,unresolved",
@@ -21,7 +20,11 @@
     "bundle:analyze": "webpack-bundle-analyzer stats.json",
     "check:docs": "node scripts/check-doc-drift.mjs",
     "check:headers": "node scripts/check-module-headers.mjs",
+    "check:layers": "node scripts/check-layers.mjs",
+    "check:map": "node scripts/check-map.mjs",
     "check:player-data": "node scripts/check-player-data.mjs",
+    "test:mutation": "node scripts/mutation.mjs",
+    "gates": "node scripts/gates.mjs",
     "hooks:install": "git config core.hooksPath .githooks"
   },
   "repository": {

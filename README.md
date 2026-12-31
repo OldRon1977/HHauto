@@ -73,24 +73,30 @@ says what a useful report contains.
 
 ## Contributing
 
-Every commit passes the same gates CI runs:
+[`docs/map.md`](docs/map.md) shows where each feature lives; every folder in
+`src/features/` has a README with its files and rules.
+
+Every commit passes the same gates CI runs. `npm run gates` runs them all at
+once, `npm run gates -- --quick` leaves out the tests and the build:
 
 ```
 npm run typecheck
 npm run lint:ci
 npm test
 npm run deps:circular:check
-npm run deps:toplevel-key
+npm run check:layers
 npm run check:gm-grants
 npm run check:docs
 npm run check:headers
+npm run check:map
 npm run check:player-data
 npm run build            # HHAuto.user.js belongs in the same commit
 ```
 
-Test fixtures carry no real players: your own account is `1`, other players
-start at `1000`, names are `Player_N`. `npm run hooks:install` sets up the
-pre-commit hook that checks this.
+Test data is made up in the spec, never recorded from the game, not even
+anonymised: your own account is `1`, other players start at `1000`, names are
+`Player_N`. `npm run hooks:install` sets up the hooks that check for player
+data.
 
 ---
 

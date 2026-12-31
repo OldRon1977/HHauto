@@ -19,7 +19,7 @@ local/
 _logs_*/
 
 # Local working documents and measuring tools -- kept on disk, not shared.
-# The gates read three files under docs/reference, and the README links the
+# The gates read four files under docs/reference, and the README links the
 # inspector's share-mode reference; those stay tracked.
 CLAUDE.md
 CONTRIBUTING.md
@@ -28,6 +28,7 @@ docs/reference/*
 !docs/reference/storage-keys.md
 !docs/reference/page-mapping.md
 !docs/reference/circular-baseline.json
+!docs/reference/layer-baseline.json
 !docs/reference/inspector-pii-share-mode.md
 scripts/live-check/
 scripts/catalogue/

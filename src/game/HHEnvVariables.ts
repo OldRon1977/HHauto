@@ -1,0 +1,485 @@
+// Per-environment (game variant) configuration for HHAuto.
+// Detects the current game domain and loads the matching set of page IDs, URLs,
+// CSS selectors, feature flags, and troll/quest data for that variant.
+
+import { GameVariables, KnownEnvironnement, SiteVariables } from "./gameVariableTypes";
+import { getLanguageCode } from "./language";
+import { AmourAgent } from "./variants/AmourAgentVars";
+import { ComixHarem } from "./variants/ComixHaremVars";
+import { GayHarem } from "./variants/GayHaremVars";
+import { GayPornstarHarem } from "./variants/GayPornstarHaremVars";
+import { HentaiHeroes } from "./variants/HentaiHeroesVars";
+import { MangaRpg } from "./variants/MangaRpgVars";
+import { PornstarHarem } from "./variants/PornstarHaremVars";
+import { TransPornstarHarem } from "./variants/TransPornstarHaremVars";
+
+const supportedGames = [
+    HentaiHeroes,
+    ComixHarem,
+    GayHarem,
+    GayPornstarHarem,
+    MangaRpg,
+    AmourAgent,
+    PornstarHarem,
+    TransPornstarHarem
+];
+
+export const HHKnownEnvironnements: Record<string, KnownEnvironnement> = {};
+supportedGames.forEach(game => {
+    if (game.hasOwnProperty('getEnv')) {
+        Object.assign(HHKnownEnvironnements, game.getEnv());
+    }
+});
+HHKnownEnvironnements["www.hornyheroes.com"] = {name:"SH_prod",id:"hh_sexy"};
+
+/** The entry names of the hosts of one game. */
+function entryNames(environnements: Record<string, KnownEnvironnement>): string[] {
+    return Object.values(environnements).map(({ name }) => name);
+}
+
+type VariantVariables = Partial<GameVariables & SiteVariables>;
+
+export const HHEnvVariables: { global: GameVariables; [game: string]: VariantVariables } = {
+    global: {} as GameVariables, // the lines below fill it
+};
+for (const i in HHKnownEnvironnements)
+{
+    HHEnvVariables[HHKnownEnvironnements[i].name] = {};
+    HHEnvVariables[HHKnownEnvironnements[i].name].gameID = HHKnownEnvironnements[i].id;
+    HHEnvVariables[HHKnownEnvironnements[i].name].HHGameName = HHKnownEnvironnements[i].name;
+    const baseImgPath =  HHKnownEnvironnements[i].baseImgPath ? HHKnownEnvironnements[i].baseImgPath : 'https://hh2.hh-content.com';
+    HHEnvVariables[HHKnownEnvironnements[i].name].baseImgPath = baseImgPath;
+}
+
+HHEnvVariables["global"].girlToolTipData = "data-new-girl-tooltip";
+HHEnvVariables["global"].dailyRewardNotifRequest = "#contains_all header .currency .daily-reward-notif";
+HHEnvVariables["global"].selectorFilterNotDisplayNone = ':not([style*="display:none"]):not([style*="display: none"])';
+HHEnvVariables["global"].selectorClaimAllRewards = "#claim-all:not([disabled]):visible:not([style*='visibility: hidden;'])"; // KK use visibility: hidden or visibility: visible to display this button
+HHEnvVariables["global"].HaremMaxSizeExpirationSecs = 7*24*60*60;//7 days
+HHEnvVariables["global"].HaremMinSizeExpirationSecs = 24*60*60;//1 days
+// The girl count the script actually decides on: PlaceOfPower.isEnabled and the
+// Path of Attraction gate (featureGate.ts) both open at ten. Below that the number is a
+// decision and a young account crosses it in hours, so the refresh that walks
+// to the waifu page runs hourly instead of weekly until the gate is passed.
+HHEnvVariables["global"].HaremSizeGate = 10;
+HHEnvVariables["global"].HaremSizeGateExpirationSecs = 60*60;//1 hour
+HHEnvVariables["global"].LeagueListExpirationSecs = 2*60;//2 min
+HHEnvVariables["global"].minSecsBeforeGoHomeAfterActions = 10;
+HHEnvVariables["global"].dailyRewardMaxRemainingTime = 2*60*60;
+HHEnvVariables["global"].maxCollectionDelay = 6*60*60;
+HHEnvVariables["global"].STOCHASTIC_SIM_RUNS = 10000;
+HHEnvVariables["global"].PoVPoGTimestampAttributeName = "data-time-stamp";
+HHEnvVariables["global"].CHAMP_TICKET_PRICE = 30;
+HHEnvVariables["global"].LEVEL_MIN_POV = 30;
+HHEnvVariables["global"].LEVEL_MIN_POG = 30;
+HHEnvVariables["global"].LEVEL_MIN_LEAGUE = 20;
+HHEnvVariables["global"].LEVEL_MIN_PANTHEON = 15;
+HHEnvVariables["global"].LEVEL_MIN_EVENT_SM = 15;
+HHEnvVariables["global"].LEVEL_MIN_EVENT_DP = 40;
+HHEnvVariables["global"].boosterId_MB1 = 632;
+
+HHEnvVariables["global"].possibleRewardsList = {'energy_kiss' : "Kisses",
+                                                'energy_quest' : "Quest energy",
+                                                'energy_fight' : "Fights",
+                                                'energy_drill' : "Penta drill",
+                                                'xp' : "Exp",
+                                                'girl_shards' : "Girl shards",
+                                                'random_girl_shards' : "Random girl shards",
+                                                'soft_currency' : "Ymens",
+                                                'hard_currency' : "Kobans",
+                                                'gift':"Gifts",
+                                                'potion' : "Potions",
+                                                'booster' : "Boosters",
+                                                'orbs': "Orbs",
+                                                'gems' : "Gems",
+                                                'scrolls' : "Light Bulbs",
+                                                'mythic' : "Mythic Equipment",
+                                                'equipment' : "Equipment",
+                                                'avatar': "Avatar",
+                                                'ticket' : "Champions' tickets",
+                                                'event_cash' : "Event cash",
+                                                'rejuvenation_stone': "Rejuvenation Stones",
+                                                'progressions' : "Event resource",
+                                                'lively_scene' : "Lively scene"};
+
+// Reward types a Sultry Mysteries grid square can hide. The keys are the
+// literal `type` values of sm_event_data.event_data.rewards_list entries,
+// so the auto-open goal check can compare against them directly. This is a
+// separate list from possibleRewardsList because the grid uses its own
+// currency (sultry_coins) and its own key progression, and never drops most
+// of the generic reward types.
+HHEnvVariables["global"].sultryMysteriesRewardsList = {'hard_currency' : "Kobans",
+                                                      'gems' : "Gems",
+                                                      'energy_fight' : "Fists",
+                                                      'energy_kiss' : "Kisses",
+                                                      'orbs' : "Orbs",
+                                                      'item' : "Items",
+                                                      'sultry_coins' : "Coins",
+                                                      'progressions' : "Keys"};
+
+HHEnvVariables["global"].trollzList = HentaiHeroes.getTrolls(getLanguageCode());
+HHEnvVariables["global"].sideTrollzList = [];
+
+HHEnvVariables["global"].trollIdMapping =  []; // Empty means no specific mapping
+HHEnvVariables["global"].sideTrollIdMapping =  []; // Empty means no specific mapping
+HHEnvVariables["global"].sideAdventureWorlds = [];
+
+HHEnvVariables["global"].trollGirlsID = HentaiHeroes.getTrollGirlsId();
+HHEnvVariables["global"].sideTrollGirlsID = [];
+
+HHEnvVariables["global"].leaguesList = ["Wanker I",
+                                        "Wanker II",
+                                        "Wanker III",
+                                        "Sexpert I",
+                                        "Sexpert II",
+                                        "Sexpert III",
+                                        "Dicktator I",
+                                        "Dicktator II",
+                                        "Dicktator III"];
+
+switch (getLanguageCode())
+{
+    case "fr":
+        HHEnvVariables["global"].leaguesList = ["Branleur I",
+                                                "Branleur II",
+                                                "Branleur III",
+                                                "Sexpert I",
+                                                "Sexpert II",
+                                                "Sexpert III",
+                                                "Dicktateur I",
+                                                "Dicktateur II",
+                                                "Dicktateur III"];
+        break;
+    default:
+
+        break;
+}
+
+HHEnvVariables["global"].pagesKnownList = [];
+
+HHEnvVariables["global"].pagesIDHome = "home";
+HHEnvVariables["global"].pagesURLHome = "/home.html";
+HHEnvVariables["global"].pagesKnownList.push("Home");
+
+HHEnvVariables["global"].pagesIDMissions = "missions";
+HHEnvVariables["global"].pagesKnownList.push("Missions");
+
+HHEnvVariables["global"].pagesIDContests = "contests";
+HHEnvVariables["global"].pagesKnownList.push("Contests");
+
+HHEnvVariables["global"].pagesIDDailyGoals = "daily_goals";
+HHEnvVariables["global"].pagesKnownList.push("DailyGoals");
+
+HHEnvVariables["global"].pagesIDQuest = "quest";
+HHEnvVariables["global"].pagesKnownList.push("Quest");
+
+HHEnvVariables["global"].pagesIDActivities = "activities";
+HHEnvVariables["global"].pagesURLActivities = "/activities.html";
+HHEnvVariables["global"].pagesKnownList.push("Activities");
+
+HHEnvVariables["global"].pagesIDHarem = "harem";
+HHEnvVariables["global"].pagesURLHarem = "/characters.html";
+HHEnvVariables["global"].pagesKnownList.push("Harem");
+
+HHEnvVariables["global"].pagesIDGirlPage = "girl";
+HHEnvVariables["global"].pagesKnownList.push("GirlPage");
+
+HHEnvVariables["global"].pagesIDMap = "map";
+HHEnvVariables["global"].pagesURLMap = "/map.html";
+HHEnvVariables["global"].pagesKnownList.push("Map");
+
+HHEnvVariables["global"].pagesIDPachinko = "pachinko";
+HHEnvVariables["global"].pagesURLPachinko = "/pachinko.html";
+HHEnvVariables["global"].pagesKnownList.push("Pachinko");
+
+HHEnvVariables["global"].pagesIDLeaderboard = "leaderboard";
+HHEnvVariables["global"].pagesURLLeaderboard = "/leagues.html";
+HHEnvVariables["global"].pagesKnownList.push("Leaderboard");
+
+HHEnvVariables["global"].pagesIDShop = "shop";
+HHEnvVariables["global"].pagesURLShop = "/shop.html";
+HHEnvVariables["global"].pagesKnownList.push("Shop");
+
+HHEnvVariables["global"].pagesIDClub = "clubs";
+HHEnvVariables["global"].pagesURLClub = "/clubs.html";
+HHEnvVariables["global"].pagesKnownList.push("Club");
+
+HHEnvVariables["global"].pagesIDPantheon = "pantheon";
+HHEnvVariables["global"].pagesURLPantheon = "/pantheon.html";
+HHEnvVariables["global"].pagesKnownList.push("Pantheon");
+
+HHEnvVariables["global"].pagesIDPantheonPreBattle = "pantheon-pre-battle";
+HHEnvVariables["global"].pagesURLPantheonPreBattle = "/pantheon-pre-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("PantheonPreBattle");
+
+HHEnvVariables["global"].pagesIDLabyrinthEntrance = "labyrinth-entrance";
+HHEnvVariables["global"].pagesURLLabyrinthEntrance = "/labyrinth-entrance.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthEntrance");
+
+HHEnvVariables["global"].pagesIDLabyrinthPoolSelect = "labyrinth-pool-select";
+HHEnvVariables["global"].pagesURLLabyrinthPoolSelect = "/labyrinth-pool-select.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthPoolSelect");
+
+HHEnvVariables["global"].pagesIDLabyrinth = "labyrinth";
+HHEnvVariables["global"].pagesURLLabyrinth = "/labyrinth.html";
+HHEnvVariables["global"].pagesKnownList.push("Labyrinth");
+
+HHEnvVariables["global"].pagesIDLabyrinthPreBattle = "labyrinth-pre-battle";
+HHEnvVariables["global"].pagesURLLabyrinthPreBattle = "/labyrinth-pre-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthPreBattle");
+
+HHEnvVariables["global"].pagesIDLabyrinthBattle = "labyrinth-battle";
+HHEnvVariables["global"].pagesURLLabyrinthBattle = "/labyrinth-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthBattle");
+
+HHEnvVariables["global"].pagesIDChampionsPage = "champions";
+HHEnvVariables["global"].pagesKnownList.push("ChampionsPage");
+
+HHEnvVariables["global"].pagesIDChampionsMap = "champions_map";
+HHEnvVariables["global"].pagesURLChampionsMap = "/champions-map.html";
+HHEnvVariables["global"].pagesKnownList.push("ChampionsMap");
+
+HHEnvVariables["global"].pagesIDSeason = "season";
+HHEnvVariables["global"].pagesURLSeason = "/season.html";
+HHEnvVariables["global"].pagesKnownList.push("Season");
+
+HHEnvVariables["global"].pagesIDSeasonArena = "season_arena";
+HHEnvVariables["global"].pagesURLSeasonArena = "/season-arena.html";
+HHEnvVariables["global"].pagesKnownList.push("SeasonArena");
+
+HHEnvVariables["global"].pagesIDClubChampion = "club_champion";
+HHEnvVariables["global"].pagesURLClubChampion = "/club-champion.html";
+HHEnvVariables["global"].pagesKnownList.push("ClubChampion");
+
+HHEnvVariables["global"].pagesIDLeagueBattle = "league-battle";
+HHEnvVariables["global"].pagesURLLeagueBattle = "/league-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("LeagueBattle");
+
+HHEnvVariables["global"].pagesIDLeaguePreBattle = "leagues-pre-battle";
+HHEnvVariables["global"].pagesURLLeaguPreBattle = "/leagues-pre-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("LeaguePreBattle");
+
+HHEnvVariables["global"].pagesIDTrollBattle = "troll-battle";
+HHEnvVariables["global"].pagesURLTrollBattle = "/troll-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("TrollBattle");
+
+HHEnvVariables["global"].pagesIDSeasonBattle = "season-battle";
+HHEnvVariables["global"].pagesURLSeasonBattle = "/season-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("SeasonBattle");
+
+// The game moved season/PvP fights to a new page (July 2026); without this
+// registration the script treats the fight result page as unknown and never
+// takes over after a season fight.
+HHEnvVariables["global"].pagesIDPvpArena = "pvp-arena";
+HHEnvVariables["global"].pagesURLPvpArena = "/pvp-arena.html";
+HHEnvVariables["global"].pagesKnownList.push("PvpArena");
+
+HHEnvVariables["global"].pagesIDPantheonBattle = "pantheon-battle";
+HHEnvVariables["global"].pagesURLPantheonBattle = "/pantheon-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("PantheonBattle");
+
+HHEnvVariables["global"].pagesIDTrollPreBattle = "troll-pre-battle";
+HHEnvVariables["global"].pagesURLTrollPreBattle = "/troll-pre-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("TrollPreBattle");
+
+HHEnvVariables["global"].pagesIDPentaDrill = "penta_drill";
+HHEnvVariables["global"].pagesURLPentaDrill = "/penta-drill.html";
+HHEnvVariables["global"].pagesKnownList.push("PentaDrill");
+
+HHEnvVariables["global"].pagesIDPentaDrillArena = "penta_drill_arena";
+HHEnvVariables["global"].pagesURLPentaDrillArena = "/penta-drill-arena.html";
+HHEnvVariables["global"].pagesKnownList.push("PentaDrillArena");
+
+HHEnvVariables["global"].pagesIDEditPentaDrillTeam = "edit-penta-drill-team";
+HHEnvVariables["global"].pagesURLEditPentaDrillTeam = "/edit-penta-drill-team";
+HHEnvVariables["global"].pagesKnownList.push("EditPentaDrillTeam");
+
+HHEnvVariables["global"].pagesIDPentaDrillPreBattle = "penta_drill_pre_battle";
+HHEnvVariables["global"].pagesURLPentaDrillPreBattle = "/penta-drill-pre-battle";
+HHEnvVariables["global"].pagesKnownList.push("PentaDrillPreBattle");
+
+HHEnvVariables["global"].pagesIDPentaDrillBattle = "penta-drill-battle";
+HHEnvVariables["global"].pagesURLPentaDrillBattle = "/penta-drill-battle.html";
+HHEnvVariables["global"].pagesKnownList.push("PentaDrillBattle");
+
+HHEnvVariables["global"].pagesIDEvent = "event";
+HHEnvVariables["global"].pagesURLEvent = "/event.html";
+HHEnvVariables["global"].pagesKnownList.push("Event");
+
+HHEnvVariables["global"].pagesIDPoV = "path-of-valor";
+HHEnvVariables["global"].pagesURLPoV = "/path-of-valor.html";
+HHEnvVariables["global"].pagesKnownList.push("PoV");
+
+HHEnvVariables["global"].pagesIDPoG = "path-of-glory";
+HHEnvVariables["global"].pagesURLPoG = "/path-of-glory.html";
+HHEnvVariables["global"].pagesKnownList.push("PoG");
+
+HHEnvVariables["global"].pagesIDSeasonalEvent = "seasonal";
+HHEnvVariables["global"].pagesURLSeasonalEvent = "/seasonal.html";
+HHEnvVariables["global"].pagesKnownList.push("SeasonalEvent");
+
+HHEnvVariables["global"].pagesIDPowerplacemain = "powerplacemain";
+HHEnvVariables["global"].pagesKnownList.push("Powerplacemain");
+
+HHEnvVariables["global"].pagesIDWaifu = "waifu";
+HHEnvVariables["global"].pagesURLWaifu = "/waifu.html";
+HHEnvVariables["global"].pagesKnownList.push("Waifu");
+
+HHEnvVariables["global"].pagesIDBattleTeams = "teams";
+HHEnvVariables["global"].pagesURLBattleTeams = "/teams.html";
+HHEnvVariables["global"].pagesKnownList.push("BattleTeams");
+
+HHEnvVariables["global"].pagesIDEditTeam = "edit-team";
+HHEnvVariables["global"].pagesURLEditTeam = "/edit-team.html";
+HHEnvVariables["global"].pagesKnownList.push("EditTeam");
+
+HHEnvVariables["global"].pagesIDPoA = "path_of_attraction";
+HHEnvVariables["global"].pagesKnownList.push("PoA");
+
+HHEnvVariables["global"].pagesIDBossBang = "boss-bang-battle";
+HHEnvVariables["global"].pagesKnownList.push("BossBang");
+
+HHEnvVariables["global"].pagesIDAddBossBangTeam = "add-boss-bang-team";
+HHEnvVariables["global"].pagesKnownList.push("AddBossBangTeam");
+
+HHEnvVariables["global"].pagesIDSexGodPath = "god-path";
+HHEnvVariables["global"].pagesURLSexGodPath = "/god-path.html";
+HHEnvVariables["global"].pagesKnownList.push("SexGodPath");
+
+HHEnvVariables["global"].pagesIDLabyrinthEntrance = "labyrinth-entrance";
+HHEnvVariables["global"].pagesURLLabyrinthEntrance = "/labyrinth-entrance.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthEntrance");
+
+HHEnvVariables["global"].pagesIDLabyrinthPoolSelect = "labyrinth-pool-select";
+HHEnvVariables["global"].pagesURLLabyrinthPoolSelect = "/labyrinth-pool-select.html";
+HHEnvVariables["global"].pagesKnownList.push("LabyrinthPoolSelect");
+
+HHEnvVariables["global"].pagesIDEditLabyrinthTeam = "edit-labyrinth-team";
+HHEnvVariables["global"].pagesURLEditLabyrinthTeam = "/edit-labyrinth-team.html";
+HHEnvVariables["global"].pagesKnownList.push("EditLabyrinthTeam");
+
+HHEnvVariables["global"].pagesIDMemberProgression = "member-progression";
+HHEnvVariables["global"].pagesURLMemberProgression = "/member-progression.html"; 
+HHEnvVariables["global"].pagesKnownList.push("MemberProgression");
+
+HHEnvVariables["global"].pagesIDHeroPage = "hero_pages";
+HHEnvVariables["global"].pagesURLHeroPage = "/hero/profile.html"; 
+HHEnvVariables["global"].pagesKnownList.push("HeroPage");
+
+HHEnvVariables["global"].pagesIDGirlEquipmentUpgrade = "girl-equipment-upgrade";
+HHEnvVariables["global"].pagesURLGirlEquipmentUpgrade = "/girl-equipment-upgrade.html"; 
+HHEnvVariables["global"].pagesKnownList.push("GirlEquipmentUpgrade");
+
+HHEnvVariables["global"].pagesIDLoveRaid = "love_raids";
+HHEnvVariables["global"].pagesURLLoveRaid = "/love-raids.html"; 
+HHEnvVariables["global"].pagesKnownList.push("LoveRaid");
+
+HHEnvVariables["global"].isEnabledEvents = true;
+HHEnvVariables["global"].isEnabledTrollBattle = true;
+HHEnvVariables["global"].isEnabledPachinko = true;
+HHEnvVariables["global"].isEnabledGreatPachinko = true;
+HHEnvVariables["global"].isEnabledMythicPachinko = true;
+HHEnvVariables["global"].isEnabledEquipmentPachinko = true;
+HHEnvVariables["global"].isEnabledContest = true;
+HHEnvVariables["global"].isEnabledPowerPlaces = true;
+HHEnvVariables["global"].isEnabledMission = true;
+HHEnvVariables["global"].isEnabledQuest = true;
+HHEnvVariables["global"].isEnabledSideQuest = true;
+HHEnvVariables["global"].isEnabledSeason = true;
+HHEnvVariables["global"].isEnabledPentaDrill = true;
+HHEnvVariables["global"].isEnabledPantheon = true;
+HHEnvVariables["global"].isEnabledLabyrinth = true;
+HHEnvVariables["global"].isEnabledAllChamps = true;
+HHEnvVariables["global"].isEnabledChamps = true;
+HHEnvVariables["global"].isEnabledClubChamp = true;
+HHEnvVariables["global"].isEnabledLeagues = true;
+HHEnvVariables["global"].isEnabledDailyRewards = true;
+HHEnvVariables["global"].isEnabledFreeBundles = true;
+HHEnvVariables["global"].isEnabledShop = true;
+HHEnvVariables["global"].isEnabledSalary = true;
+HHEnvVariables["global"].isEnabledPoV = true;
+HHEnvVariables["global"].isEnabledPoG = true;
+HHEnvVariables["global"].isEnabledRaidOfLive = true;
+HHEnvVariables["global"].isEnabledSeasonalEvent = true;
+HHEnvVariables["global"].isEnabledBossBangEvent = true;
+HHEnvVariables["global"].isEnabledDPEvent = true;
+HHEnvVariables["global"].isEnabledLivelySceneEvent = true;
+HHEnvVariables["global"].isEnabledSultryMysteriesEvent = true;
+HHEnvVariables["global"].isEnabledDailyGoals = true;
+HHEnvVariables["global"].isEnabledSpreadsheets = true;
+HHEnvVariables["global"].spreadsheet = ''; // The community's sheet covers Hentai Heroes only.
+HHEnvVariables["HH_test"].isEnabledDailyRewards = false;// to remove if daily rewards arrives in test
+HHEnvVariables["HH_test"].isEnabledFreeBundles = false;// to remove if bundles arrives in test
+
+
+for (const element of entryNames(HentaiHeroes.getEnv())) {
+    HHEnvVariables[element].spreadsheet = HentaiHeroes.spreadsheet;
+    HHEnvVariables[element].trollIdMapping = HentaiHeroes.trollIdMapping;
+    HHEnvVariables[element].sideTrollIdMapping = HentaiHeroes.sideTrollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = HentaiHeroes.sideAdventureWorlds;
+    HHEnvVariables[element].sideTrollzList = HentaiHeroes.getSideTrolls(getLanguageCode());
+    HHEnvVariables[element].sideTrollGirlsID = HentaiHeroes.getSideTrollGirlsId();
+}
+
+for (const element of entryNames(GayHarem.getEnv())) {
+    HHEnvVariables[element].trollzList = GayHarem.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollGirlsID = GayHarem.getTrollGirlsId();
+    HHEnvVariables[element].trollIdMapping = GayHarem.trollIdMapping;
+};
+
+for (const element of entryNames(ComixHarem.getEnv())) {
+    HHEnvVariables[element].trollzList = ComixHarem.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollGirlsID = ComixHarem.getTrollGirlsId();
+    HHEnvVariables[element].trollIdMapping = ComixHarem.trollIdMapping;
+    HHEnvVariables[element].boosterId_MB1 = 2619;
+};
+
+HHEnvVariables["SH_prod"].isEnabledSideQuest = false;// to remove when SideQuest arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledPowerPlaces = false;// to remove when PoP arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledMythicPachinko = false;// to remove when Mythic Pachinko arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledEquipmentPachinko = false;// to remove when Equipment Pachinko arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledAllChamps = false;// to remove when Champs arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledChamps = false;// to remove when Champs arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledClubChamp = false;// to remove when Club Champs arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledPantheon = false;// to remove when Pantheon arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledLabyrinth = false;// to remove when Pantheon arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledPoV = false;// to remove when PoV arrives in hornyheroes
+HHEnvVariables["SH_prod"].isEnabledPoG = false;// to remove when PoG arrives in hornyheroes
+
+for (const element of entryNames(MangaRpg.getEnv())) {
+    HHEnvVariables[element].trollzList = MangaRpg.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollGirlsID = MangaRpg.getTrollGirlsId();
+    HHEnvVariables[element].trollIdMapping = MangaRpg.trollIdMapping;
+    MangaRpg.updateFeatures(HHEnvVariables[element]);
+};
+
+for (const element of entryNames(AmourAgent.getEnv())) {
+    HHEnvVariables[element].trollzList = AmourAgent.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollIdMapping = AmourAgent.trollIdMapping;
+    AmourAgent.updateFeatures(HHEnvVariables[element]);
+};
+
+for (const element of entryNames(PornstarHarem.getEnv())) {
+    HHEnvVariables[element].trollzList = PornstarHarem.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollIdMapping = PornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = PornstarHarem.sideAdventureWorlds;
+    HHEnvVariables[element].boosterId_MB1 = 2619;
+    HHEnvVariables[element].trollGirlsID = PornstarHarem.getTrollGirlsId();
+};
+
+for (const element of entryNames(TransPornstarHarem.getEnv())) {
+    HHEnvVariables[element].trollzList = TransPornstarHarem.getTrolls(getLanguageCode());
+    TransPornstarHarem.updateFeatures(HHEnvVariables[element]);
+    HHEnvVariables[element].trollGirlsID = TransPornstarHarem.getTrollGirlsId();
+    HHEnvVariables[element].trollIdMapping = TransPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = TransPornstarHarem.sideAdventureWorlds;
+    HHEnvVariables[element].boosterId_MB1 = 2619;
+};
+
+for (const element of entryNames(GayPornstarHarem.getEnv())) {
+    HHEnvVariables[element].trollzList = GayPornstarHarem.getTrolls(getLanguageCode());
+    HHEnvVariables[element].trollGirlsID = GayPornstarHarem.getTrollGirlsId();
+    HHEnvVariables[element].trollIdMapping = GayPornstarHarem.trollIdMapping;
+    HHEnvVariables[element].sideAdventureWorlds = GayPornstarHarem.sideAdventureWorlds;
+    HHEnvVariables[element].boosterId_MB1 = 2619;
+};

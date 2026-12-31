@@ -6,7 +6,7 @@
  * lines in build/HHAuto.template.js. A GM API that is used but not granted
  * throws a ReferenceError at runtime in Tampermonkey's sandbox -- typically
  * discovered only in the field when the affected feature is triggered
- * (e.g. SurveyService buttons, see BUG-001 in the 2026-07 review).
+ * (e.g. survey popup buttons, see BUG-001 in the 2026-07 review).
  *
  * Fails when
  *   - src/ references a GM_* identifier that is missing from the grant list
