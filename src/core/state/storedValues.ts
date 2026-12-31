@@ -6,7 +6,7 @@
 // and written through its handle (defineState.ts).
 import { logHHAuto } from "../log/log";
 import { readLogAsObject } from "../log/logStore";
-import { deleteStoredValue, getStoredValue, setStoredValue } from "../storage/storage";
+import { deleteStoredValue, getStoredValue } from "../storage/storage";
 import { setDefaults } from "./defaults";
 import { playerDefaults } from "./playerDefaults";
 import { SETT_PER_TAB_KEY, STATE_KEY_PREFIX, stateRegistry } from "./stateRegistry";
@@ -69,17 +69,14 @@ export function deleteAllValues(): void {
     logHHAuto("Deleted all script vars.");
 }
 
-/** Deletes the temporary values and puts the defaults in their place. The settings stay. */
+/**
+ * Deletes the temporary values and puts the defaults in their place. The
+ * settings are not touched: read and written back they would lose what a read
+ * does not show, the ones outside this tab (settPerTab) and the spending ones
+ * while spending is off. The log of an older version stays for importLegacyLog.
+ */
 export function deleteTempValues(): void {
-    const settings = readStoredTexts("settings");
-    deleteAllValues();
-    setDefaults(true);
-    for (const { key, exportName, text } of settings) {
-        // Web storage would turn null into the text "null" (#1846). The value
-        // keeps the default it has just been given.
-        if (text === null) continue;
-        logHHAuto(`${exportName}:${text}`);
-        // By key and not into the storage it came from: settPerTab was reset too.
-        setStoredValue(key, text);
-    }
+    setDefaults(true, Object.entries(stateRegistry)
+        .filter(([key, entry]) => key !== LOG_KEY && entry.HHType === "Temp"));
+    logHHAuto("Deleted the temporary script vars.");
 }

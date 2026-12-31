@@ -11,6 +11,7 @@ import {
 const COLOR = "HHAuto_Setting_storedValuesSpecColor";
 const SIZE = "HHAuto_Setting_storedValuesSpecSize";
 const COUNT = "HHAuto_Temp_storedValuesSpecCount";
+const SPENDING = "HHAuto_Setting_storedValuesSpecSpending";
 const LOG = "HHAuto_Temp_Logging";
 const PER_TAB = "HHAuto_Setting_settPerTab";
 
@@ -18,11 +19,12 @@ beforeAll(() => {
     defineState({ key: "Setting_storedValuesSpecColor", kind: "setting", type: textType, default: "red" });
     defineState({ key: "Setting_storedValuesSpecSize", kind: "setting", type: textType });
     defineState({ key: "Temp_storedValuesSpecCount", kind: "persistent", type: textType, default: "0" });
+    defineState({ key: "Setting_storedValuesSpecSpending", kind: "setting", type: textType, default: "false", isSpending: true });
     defineState({ key: "Temp_Logging", kind: "session", type: textType });
 });
 
 afterAll(() => {
-    [COLOR, SIZE, COUNT, LOG].forEach(key => { delete stateRegistry[key]; });
+    [COLOR, SIZE, COUNT, SPENDING, LOG].forEach(key => { delete stateRegistry[key]; });
 });
 
 beforeEach(() => {
@@ -114,5 +116,23 @@ describe("deleting", () => {
         deleteTempValues();
         expect(localStorage.getItem(PER_TAB)).toBe("true");
         expect(sessionStorage.getItem(COLOR)).toBe("green");
+    });
+
+    it("the temporary ones keeps the settings outside this tab for the day the switch goes off", () => {
+        localStorage.setItem(PER_TAB, "true");
+        sessionStorage.setItem(COLOR, "green");
+        deleteTempValues();
+        expect(localStorage.getItem(COLOR)).toBe("blue");
+    });
+
+    it("the temporary ones keeps a spending setting that reads as off while spending is off", () => {
+        localStorage.setItem(SPENDING, "true");
+        deleteTempValues();
+        expect(localStorage.getItem(SPENDING)).toBe("true");
+    });
+
+    it("the temporary ones spares the log of an older version", () => {
+        deleteTempValues();
+        expect(sessionStorage.getItem(LOG)).toBe("old log");
     });
 });

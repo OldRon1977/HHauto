@@ -91,8 +91,7 @@ list is the only field that does, because kobans are spent there.
 straight into web storage, such a null turns into the string `"null"`, and
 `setDefaults` does not repair that where a setting has no `isValid`.
 
-The importer (`loadSettings`) and `deleteTempValues` therefore skip null values,
-and lists are read with a type that checks the shape (`defineState`) or through
+The importer (`loadSettings`) therefore skips null values, and lists are read with a type that checks the shape (`defineState`) or through
 `getStoredArray`, not with `getStoredJSON<T[]>(key, [])`.
 
 ## Migration

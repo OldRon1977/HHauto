@@ -9,12 +9,15 @@ import { getStorageItem } from "../storage/storage";
 import { playerDefaults } from "./playerDefaults";
 import { stateRegistry } from "./stateRegistry";
 
-/** Checks every value; with `force` all of them are reset, the settings of the player too. */
-export function setDefaults(force = false): void {
+/**
+ * Checks the given values, every value when none are given; with `force` they
+ * are reset, among all of them the settings of the player too.
+ */
+export function setDefaults(force = false, entries = Object.entries(stateRegistry)): void {
     // Read before the loop: a reset by force deletes them on the way, and which
     // values come after them depends on the import order.
     const ownDefaults = playerDefaults.read() ?? {};
-    for (const [key, entry] of Object.entries(stateRegistry)) {
+    for (const [key, entry] of entries) {
         // Asked for each value: settPerTab is the first entry, and where the
         // others are stored depends on what it has just been set to.
         const storage = getStorageItem(entry.storage);
