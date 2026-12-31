@@ -48,7 +48,12 @@ function isActivated(): boolean {
  * 9,000 times in twelve hours.
  */
 export function isFightReady(): boolean {
-    if (!isActivated() || nowMs() < idleUntilMs) return false;
+    if (!isActivated()) {
+        // Nobody else takes the mark back, and no event is visited while it is set.
+        if (isWaitingForEnergy.read()) isWaitingForEnergy.write(false);
+        return false;
+    }
+    if (nowMs() < idleUntilMs) return false;
     const girls = readGirls();
     const conditions = readConditions(girls);
     if (isFightDue(conditions)) return true;

@@ -42,7 +42,7 @@ Rules around it:
 - Without a fight the block does not start. It ends a run and marks whether only
   the energy is missing (`isWaitingForEnergy`), and asks again after 4 seconds.
   Every wanted girl is waited for, one with the wanted stars too when the chosen
-  raid is switched off.
+  raid is switched off. With every reason to fight switched off the mark goes.
 
 ## Which troll
 

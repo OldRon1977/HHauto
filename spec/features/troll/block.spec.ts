@@ -190,6 +190,7 @@ describe("The block of the troll fights", () => {
 
         it.each([
             { title: "the energy is only kept", energy: 5, prepare: () => {} },
+            { title: "every reason to fight is switched off", energy: 0, prepare: () => setSettings({ autoTrollBattle: "false" }) },
             { title: "there is no girl", energy: 0, prepare: () => setSettings({ autoTrollBattle: "false", plusEventMythic: "true" }) },
             { title: "the raid is not fought", energy: 0, prepare: () => {
                 wantRaid();
