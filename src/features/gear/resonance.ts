@@ -92,51 +92,24 @@ function isUpgradable(item: ArmorItem): boolean {
     return item.rarity === 'mythic' && item.level < MYTHIC_MAX_LEVEL;
 }
 
-function withinTolerance(measured: number, expected: number): boolean {
-    if (expected === 0) return measured === 0;
+function isWithinTolerance(measured: number, expected: number): boolean {
     return Math.abs(measured - expected) / expected <= PROJECTION_TOLERANCE;
 }
 
 /**
- * Caracs this item would have at max level.
+ * Does the item carry the caracs a mythic of its level is known to have?
  *
- * Non-mythics and already-maxed mythics return their measured caracs
- * unchanged. For everything else the curve is applied -- but only after
- * checking it against the item's *current* caracs. If the game ever
- * rebalances the curve, the check fails and the measured values are
- * returned instead, with `unreliable` set, so the caller can say so rather
- * than rank on invented numbers.
+ * "Possible Best" takes every mythic for equal at max level. If the game ever
+ * rebalances the curve, that no longer holds, and the preview says so. Only
+ * asked of mythics below max level: nothing else is projected.
  */
-export function projectCaracs(item: ArmorItem): { caracs: ArmorCaracs; unreliable: boolean } {
-    if (!isUpgradable(item)) {
-        return { caracs: item.caracs, unreliable: false };
-    }
-    const lvl = item.level;
-    const expectedCaracSum = MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * lvl;
-    const expectedEndurance = MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * lvl;
-    const expectedChance = MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * lvl;
-    const measuredCaracSum = item.caracs.carac1 + item.caracs.carac2 + item.caracs.carac3;
-
-    const curveHolds = withinTolerance(measuredCaracSum, expectedCaracSum)
-        && withinTolerance(item.caracs.endurance, expectedEndurance)
-        && withinTolerance(item.caracs.chance, expectedChance);
-
-    if (!curveHolds) {
-        return { caracs: item.caracs, unreliable: true };
-    }
-
-    const maxCaracSum = MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * MYTHIC_MAX_LEVEL;
-    const perCarac = maxCaracSum / 3;
-    return {
-        caracs: {
-            carac1: perCarac,
-            carac2: perCarac,
-            carac3: perCarac,
-            endurance: MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * MYTHIC_MAX_LEVEL,
-            chance: MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * MYTHIC_MAX_LEVEL,
-        },
-        unreliable: false,
-    };
+export function followsKnownCurve(item: ArmorItem): boolean {
+    if (!isUpgradable(item)) return true;
+    const { level, caracs } = item;
+    return isWithinTolerance(caracs.carac1 + caracs.carac2 + caracs.carac3,
+        MYTHIC_CARAC_SUM_BASE + MYTHIC_CARAC_SUM_PER_LEVEL * level)
+        && isWithinTolerance(caracs.endurance, MYTHIC_ENDURANCE_BASE + MYTHIC_ENDURANCE_PER_LEVEL * level)
+        && isWithinTolerance(caracs.chance, MYTHIC_CHANCE_BASE + MYTHIC_CHANCE_PER_LEVEL * level);
 }
 
 /** Sum of all five caracs. Reported as the cost of a swap, never used to

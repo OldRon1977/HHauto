@@ -3,7 +3,7 @@ import {
     activeResonance,
     caracSum,
     classMatches,
-    projectCaracs,
+    followsKnownCurve,
     projectedResonance,
     themeMatches,
 } from '../../../src/features/gear/resonance';
@@ -374,17 +374,34 @@ describe('planPossibleBest', () => {
 });
 
 describe('projection to max level', () => {
-    it('leaves non-mythics and maxed mythics untouched', () => {
-        const leg = legendary({ slot: 1 });
-        expect(projectCaracs(leg).caracs).toBe(leg.caracs);
-        const maxed = mythic({ slot: 1, level: MYTHIC_MAX_LEVEL, classId: '3' });
-        expect(projectCaracs(maxed).caracs).toBe(maxed.caracs);
+    it('holds only mythics below the cap against the curve', () => {
+        expect(followsKnownCurve(legendary({ slot: 1 }))).toBe(true);
+        const maxed = mythic({ slot: 1, level: MYTHIC_MAX_LEVEL });
+        maxed.caracs.endurance = 99999;
+        expect(followsKnownCurve(maxed)).toBe(true);
     });
 
-    it('flags itself when the curve no longer holds', () => {
-        const odd = mythic({ slot: 1, level: 5, classId: '3' });
-        odd.caracs.endurance = 99999;
-        expect(projectCaracs(odd).unreliable).toBe(true);
+    // Level 1: 3 * 2100, 2100 and 3100, with 5 % to either side.
+    it.each([
+        ['the known values', {}, true],
+        ['5 % more endurance', { endurance: 2205 }, true],
+        ['6 % more endurance', { endurance: 2226 }, false],
+        ['6 % less chance', { chance: 2914 }, false],
+        ['6 % more of the three class stats', { carac1: 2226, carac2: 2226, carac3: 2226 }, false],
+        ['the three class stats spread differently', { carac1: 6300, carac2: 0, carac3: 0 }, true],
+    ])('compares a level 1 mythic with the curve: %s', (_, caracs, expected) => {
+        const young = mythic({ slot: 1, level: 1 });
+        young.caracs = { carac1: 2100, carac2: 2100, carac3: 2100, endurance: 2100, chance: 3100, ...caracs };
+        expect(followsKnownCurve(young)).toBe(expected);
+    });
+
+    it('marks only the pick off the curve, and only for Possible Best', () => {
+        const odd = mythic({ slot: 1, level: 1 });
+        odd.caracs.endurance = 4200;
+        const items = [odd, mythic({ slot: 2, level: 1 })];
+        const isMarked = (picks: { projectionUnreliable?: boolean }[]) => picks.slice(0, 2).map((pick) => pick.projectionUnreliable);
+        expect(isMarked(planPossibleBest(items, KNOW_HOW, 'sun').picks)).toEqual([true, false]);
+        expect(isMarked(planCurrentBest(items, KNOW_HOW, 'sun').picks)).toEqual([undefined, undefined]);
     });
 
     it('scales resonance to the cap', () => {
@@ -403,15 +420,6 @@ describe('a capped mythic through the parser and the projection', () => {
         expect(item.caracs).toEqual(capped);
         // 3 * 4000 + 4000 + 5000, the figure every tier comparison is scaled against.
         expect(caracSum(item.caracs)).toBe(21000);
-    });
-
-    it('projects a level 1 mythic onto the level 20 caracs', () => {
-        const young = {
-            ...parseArmorItem(wornMythic, true)!,
-            level: 1,
-            caracs: { carac1: 2100, carac2: 2100, carac3: 2100, endurance: 2100, chance: 3100 },
-        };
-        expect(projectCaracs(young)).toEqual({ caracs: capped, unreliable: false });
     });
 
     // Resonance grows 0.1 per level. The theme axis pays double where it lands

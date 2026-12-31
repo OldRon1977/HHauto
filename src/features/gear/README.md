@@ -41,7 +41,8 @@ from `state.ts`.
   Only inside the last tier (other rarities, for "Current" also mythics below
   level 20) a mean of the stats decides.
 - "Current Best Gear" judges an item as it is, "Possible Best Gear" as it will
-  be at level 20. The second may make the hero weaker for now.
+  be at level 20. The second may make the hero weaker for now, and it warns of a
+  mythic whose stats do not fit the known curve of its level.
 - Without a known team theme the hero's tools equip nothing. The upgrade still
   runs, the theme only sharpens its order. The girls' gear needs no theme.
 - An inventory that cannot be read as a whole ends the action: a choice from a

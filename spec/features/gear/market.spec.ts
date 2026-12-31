@@ -276,6 +276,21 @@ describe("The plan", () => {
         expect(equipButton().text()).toBe("Equip the planned items (2)");
     });
 
+    it("of Possible Best Gear warns of a mythic whose stats do not fit its level", async () => {
+        const warnings = () => $("#HHAutoPopupGlobalContent table [title]").toArray()
+            .map((mark) => [$(mark).closest("tr").find("td").first().text(), $(mark).attr("title")]);
+        await choose("possible");
+        expect(warnings()).toEqual([]);
+
+        // At level 1 a mythic has 2100 endurance.
+        const odd = mythic(4, 1, 104, "Odd flag");
+        showMarket({ inventory: [mythic(2, 20, 102), { ...odd, caracs: { ...odd.caracs, endurance: 4200 } }] });
+        loadPage();
+        await choose("possible");
+        expect(warnings()).toEqual([["4 Flag", "This item does not follow the known mythic curve"]]);
+        expect(readLog()).toContain("(this item does not follow the known mythic curve)");
+    });
+
     it("offers nothing to equip when the best is worn", async () => {
         showMarket({ inventory: [] });
         await choose("current");

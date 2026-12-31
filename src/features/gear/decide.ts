@@ -21,7 +21,7 @@ import { MYTHIC_MAX_LEVEL } from "../../game/armor";
 import type { ArmorCaracs, ArmorItem } from "../../game/armor";
 import type { PlayerClass } from "../../game/types/FighterTypes";
 import type { TeamTheme } from "../../mechanics/teamTheme";
-import { activeResonance, caracSum, classMatches, projectedResonance, themeMatches } from "./resonance";
+import { activeResonance, caracSum, classMatches, followsKnownCurve, projectedResonance, themeMatches } from "./resonance";
 
 const GEAR_SLOTS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -46,8 +46,8 @@ interface SlotPick {
     /** Possible Best only: resonance percentage points once the chosen item
      *  is at max level. */
     projectedResonanceDelta?: number;
-    /** Set when the item's own caracs contradict the mythic curve, so the
-     *  projection fell back to the measured values. */
+    /** Possible Best only: the chosen item's own caracs contradict the mythic
+     *  curve, so what it will be at max level is not certain. */
     projectionUnreliable?: boolean;
 }
 
@@ -204,6 +204,7 @@ function buildPick(
     if (mode === 'possible' && chosen) {
         pick.projectedResonanceDelta = projectedResonance(chosen, playerClass, theme)
             - (current ? projectedResonance(current, playerClass, theme) : 0);
+        pick.projectionUnreliable = !followsKnownCurve(chosen);
     }
     return pick;
 }
