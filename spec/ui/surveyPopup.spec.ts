@@ -88,10 +88,8 @@ describe("the settings survey", () => {
 
         it("are sorted by key, whatever order the settings are declared in", () => {
             const names = copyAnswers().slice(5, -1).map((line) => line.split(":")[0]);
-            // Two settings are stored under "Temp_menuOrder" and
-            // "Temp_pipelineOrder": last by key, and cut as if they
-            // began with "Setting_".
-            expect(names.slice(-2)).toEqual(["uOrder", "elineOrder"]);
+            // Two settings are stored under "Temp_": last by key.
+            expect(names.slice(-2)).toEqual(["menuOrder", "pipelineOrder"]);
             const others = names.slice(0, -2);
             expect(others).toEqual([...others].sort());
         });

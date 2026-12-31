@@ -72,7 +72,7 @@ function buildAnswers(): string {
 }
 
 function describeSetting({ key, text, defaultText, isSwitch }: SettingText): string {
-    const name = key.slice((STATE_KEY_PREFIX + "Setting_").length);
+    const name = key.slice(STATE_KEY_PREFIX.length).replace(/^(Setting_|Temp_)/, "");
     const isDefault = text === defaultText;
     if (!isSwitch) return `${name}: ${isDefault ? "DEFAULT" : "CHANGED"}`;
     const position = text === "true" ? "ON" : "OFF";
