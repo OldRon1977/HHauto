@@ -48,12 +48,21 @@ describe('logHHAuto', () => {
     });
 
     it('puts the name of the caller into the key', () => {
-        // Called as a method: the stack then says "at Object.namedCaller", which
-        // is looked for first. A bare function loses to any "at Object.x" frame
-        // further down, and which of those there are depends on how jest runs.
+        // Called as a method, the stack says "at Object.namedCaller".
         const caller = { namedCaller() { logHHAuto('from a named method'); } };
 
         caller.namedCaller();
+
+        const keys = Object.keys(readLogAsObject());
+        expect(keys).toHaveLength(1);
+        expect(keys[0]).toMatch(/:namedCaller$/);
+    });
+
+    it('names the nearest caller, not a method further up', () => {
+        function namedCaller() { logHHAuto('from a function'); }
+        const object = { outer() { namedCaller(); } };
+
+        object.outer();
 
         const keys = Object.keys(readLogAsObject());
         expect(keys).toHaveLength(1);

@@ -36,7 +36,8 @@ export function logHHAuto(...args: unknown[])
 
     const stackTrace = (new Error()).stack || '';
     let match: string[] | null | undefined
-    const regExps = [/at Object\.([\w_.]+) \((\S+)\)/, /\n([\w_.]+)@(\S+)/, /\)\n    at ([\w_.]+) \((\S+)\)/];
+    // Chrome: the first named frame above logHHAuto. Then Firefox.
+    const regExps = [/\n\s+at (?!(?:Object\.)?logHHAuto )(?:Object\.)?([\w_.]+) \((\S+)\)/, /\n([\w_.]+)@(\S+)/];
     regExps.forEach(element => {
         if(!(match && match.length >= 2)) match = stackTrace.match(element);
     });
