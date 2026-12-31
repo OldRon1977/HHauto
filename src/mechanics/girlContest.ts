@@ -7,16 +7,18 @@
 // Used by: features/cumbackContests, features/kinkyCumpetition
 
 import { randomInterval } from "../core/random";
+import { readEventEndText } from "../game/eventPage";
+import { convertTimeToInt } from "../game/timerText";
 import type { HHEventData } from "../game/types/HHEventData";
 import type { KKEventGirl } from "../game/types/KKEventGirl";
-import { createEventEntry, startEventEndTimer } from "./eventRegistry";
+import { createEventEntry } from "./eventRegistry";
 import type { EventEntry, EventRef } from "./eventRegistry";
 
-/** Also sets the end timer of the event. Throws on event data without girls. */
-export function readGirlContestEntry(event: EventRef, eventData: HHEventData | undefined, endTimer: string): EventEntry {
-    const refreshTimer = randomInterval(3600, 4000);
-    const secondsLeft = startEventEndTimer(endTimer, refreshTimer);
+/** Throws on event data without girls. */
+export function readGirlContestEntry(event: EventRef, eventData: HHEventData | undefined): EventEntry {
+    const secondsToRefresh = randomInterval(3600, 4000);
+    const secondsLeft = convertTimeToInt(readEventEndText());
     const girls = eventData ? eventData.girls as KKEventGirl[] : [];
     const isCompleted = !girls.some((girl) => girl.shards < 100);
-    return createEventEntry(event, secondsLeft, refreshTimer, isCompleted);
+    return createEventEntry(event, secondsLeft, secondsToRefresh, isCompleted);
 }

@@ -7,7 +7,7 @@ import { readGirlContestEntry } from "../../mechanics/girlContest";
 const event: EventKind = {
     type: "kinky",
     idPrefix: "kinky_event_",
-    readEntry: (ref, eventData) => readGirlContestEntry(ref, eventData, "eventKinkyCumpetitionGoing"),
+    readEntry: readGirlContestEntry,
 };
 
 export const kinkyCumpetition = defineFeature({

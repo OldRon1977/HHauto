@@ -1,14 +1,14 @@
 import "../../src/app/stateSetup";
 import { STATE_KEY_PREFIX } from "../../src/core/state/stateRegistry";
-import { getSecondsLeft, setTimers } from "../../src/core/timers/timers";
+import { setTimers } from "../../src/core/timers/timers";
 import { loadEventScript } from "../testHelpers/EventScript";
 import { MockHelper } from "../testHelpers/MockHelpers";
 
 const { visitEvent } = loadEventScript();
 
 const CONTESTS = [
-    { name: "Cumback Contest", eventId: "cumback_contest_1", type: "cumback", timer: "eventCumbackGoing" },
-    { name: "Kinky Cumpetition", eventId: "kinky_event_1", type: "kinky", timer: "eventKinkyCumpetitionGoing" },
+    { name: "Cumback Contest", eventId: "cumback_contest_1", type: "cumback" },
+    { name: "Kinky Cumpetition", eventId: "kinky_event_1", type: "kinky" },
 ] as const;
 
 describe.each(CONTESTS)("$name", (contest) => {
@@ -56,23 +56,21 @@ describe.each(CONTESTS)("$name", (contest) => {
     it("takes the end of the event from the countdown", async () => {
         await visitEvent();
 
-        // 2 * 3600 + 30 * 60 = 9000
-        expect(getSecondsLeft(contest.timer)).toBe(9000);
         expect(storedEntry()).toEqual({
             id: contest.eventId,
             type: contest.type,
+            // 2 * 3600 + 30 * 60 = 9000 s
             seconds_before_end: NOW + 9000000,
             next_refresh: NOW + 3800000,
             isCompleted: true,
         });
     });
 
-    it("runs the timer to the next visit on a tab without a countdown", async () => {
+    it("counts 15 to 17 minutes on a tab without a countdown", async () => {
         showEventTab();
 
         await visitEvent();
 
-        expect(getSecondsLeft(contest.timer)).toBe(3800);
         // 960 s, between 15 and 17 minutes
         expect(storedEntry().seconds_before_end).toBe(NOW + 960000);
         expect(storedEntry().next_refresh).toBe(NOW + 3800000);

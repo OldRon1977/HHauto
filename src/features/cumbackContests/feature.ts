@@ -7,7 +7,7 @@ import { readGirlContestEntry } from "../../mechanics/girlContest";
 const event: EventKind = {
     type: "cumback",
     idPrefix: "cumback_contest_",
-    readEntry: (ref, eventData) => readGirlContestEntry(ref, eventData, "eventCumbackGoing"),
+    readEntry: readGirlContestEntry,
 };
 
 export const cumbackContests = defineFeature({
