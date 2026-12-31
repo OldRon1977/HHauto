@@ -74,6 +74,16 @@ describe("contest", () => {
             expect(getSecondsLeft("nextContestCollectTime")).toBe(3720);
         });
 
+        it("sets the timers after the last claim also when the tick has set them before", () => {
+            showContests(ENDED);
+            const { contest, getSecondsLeft } = loadPage();
+            contest.onTick();
+            contest.block.execute();
+            // 3600 until the next contest and 120 of safety time.
+            expect(getSecondsLeft("nextContestCollectTime")).toBe(3720);
+            expect(contest.block.isReady()).toBe(false);
+        });
+
         it("goes to the contests page first", () => {
             MockHelper.mockDomain("www.hentaiheroes.com", "home.html");
             MockHelper.mockPage("home");

@@ -35,7 +35,7 @@ let isUpdateUsedUp = false;
 
 /**
  * The update that runs without a reward to claim: once per page load. From
- * then on claimContestRewards does not update the timers on this page either.
+ * then on claimContestRewards only updates the timers after a claim.
  *
  * Undefined when it does nothing for that reason, which is not the same as
  * false: the loop goes to paranoia rest only on a tick that is false, and a
@@ -67,6 +67,8 @@ export function claimContestRewards(): boolean | undefined {
         // would be several in quick succession, each one a chance for the
         // Forbidden race the POST mutex exists for (ADR-003).
         if (claimButtons.length > 1) return true;
+        // An update before the claim has left nextContestCollectTime at 0.
+        return updateContestTimers();
     }
     return isUpdateUsedUp ? undefined : updateContestTimers();
 }

@@ -23,6 +23,6 @@ script waits for the next contest; its two settings stand there.
   contest has begun, but only with "wait for contest" on.
 - One claim per run. The claimed contest is removed from the page, otherwise it
   would count as claimable again.
-- `updateContestTimersOnce` runs once per page load, and after it the block no
-  longer updates the timers on that page.
+- `updateContestTimersOnce` runs once per page load, and after it the block
+  updates the timers on that page only when it has claimed the last reward.
 - A page without contest data sets the timers to about an hour.
