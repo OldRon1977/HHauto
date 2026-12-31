@@ -150,8 +150,9 @@ export function onDraftButtonClick(callback: () => void): void {
 /** Calls back with the team and the free drafts left, whoever asked for the draft. */
 export function onTeamDrafted(callback: (team: ChampionGirl[], freeDrafts: number) => void): void {
     interface DraftAnswer { teamArray: ChampionGirl[]; freeDrafts: number }
-    $(document).on("ajaxComplete", (_event: unknown, request: { responseJSON: DraftAnswer }, settings: { data: string }) => {
-        if (settings.data.match(/action=champion_team_draft/) === null) return;
+    $(document).on("ajaxComplete", (_event: unknown, request: { responseJSON: DraftAnswer }, settings: { data?: unknown }) => {
+        // A GET has no data, an upload has FormData.
+        if (typeof settings.data !== "string" || settings.data.match(/action=champion_team_draft/) === null) return;
         callback(request.responseJSON.teamArray, request.responseJSON.freeDrafts);
     });
 }

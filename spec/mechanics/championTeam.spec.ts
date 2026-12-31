@@ -204,6 +204,20 @@ describe("Champion team", () => {
             expect(readMarks("best")).toEqual(["12:1", "13:2", "14:3", "15:4", "11:5", "17:7", "19:8", "18:10"]);
         });
 
+        it("passes over a request without data as text, and still reads the next draft", async () => {
+            showBattlePage();
+            await loadScript().handlePage();
+            await jest.advanceTimersByTimeAsync(2000);
+            const complete = (settings: object) => () => $(document).trigger("ajaxComplete", [{}, settings]);
+
+            expect(complete({})).not.toThrow();
+            expect(complete({ data: new FormData() })).not.toThrow();
+
+            answerDraft(TEAM.map((girl) => girl.id_girl === "11" ? { ...girl, figure: 5 } : girl), 0);
+            await jest.advanceTimersByTimeAsync(1000);
+            expect(readMarks("best")).toEqual(["12:1", "13:2", "14:3", "15:4", "11:5", "17:7", "19:8", "18:10"]);
+        });
+
         it.each(["champions-bottom__draft-team", "champions-bottom__make-draft", "champions-bottom__confirm-team"])(
             "draws them anew when the player clicks %s", async (button) => {
                 showBattlePage({ isDrafting: true });
