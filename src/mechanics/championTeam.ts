@@ -183,7 +183,7 @@ async function confirmDraft(): Promise<void> {
 /** Puts the girls in the order of the numbers on them, one swap per request, and reloads. */
 async function orderTeam(girls: ChampionGirl[]): Promise<void> {
     findById(ORDER_BUTTON_ID).attr('disabled', 'disabled');
-    let order = girls.map((girl) => girl.id_girl);
+    let order = girls.map((girl) => String(girl.id_girl));
     logHHAuto('Ordering champion team', order);
 
     const requestOrder = async (newOrder: string[]): Promise<"done" | "refused" | "skipped"> => {

@@ -93,7 +93,7 @@ describe("Champion team", () => {
     }
 
     /** The game's answer to a draft. */
-    const answerDraft = (team: Girl[], freeDrafts: number) => $(document).trigger("ajaxComplete", [
+    const answerDraft = (team: (Omit<Girl, "id_girl"> & { id_girl: string | number })[], freeDrafts: number) => $(document).trigger("ajaxComplete", [
         { responseJSON: { success: true, teamArray: team, freeDrafts } },
         { data: "action=champion_team_draft&id_champion=3" },
     ]);
@@ -265,6 +265,17 @@ describe("Champion team", () => {
             expect(findBuildButton().text()).toBe("Loop 1/10");
             expect($("#popup_message_champ").text()).toContain("Auto team Loops : 1/10 (50sec)");
             expect(readTemp("autoLoop")).toBe("false");
+        });
+
+        it("keeps a selected girl when the draft names the ids as numbers", async () => {
+            showBattlePage({ freeDrafts: 5, selected: ["11", "16"], isDrafting: true });
+            await loadScript().handlePage();
+            answerDraft(TEAM.map((girl) => ({ ...girl, id_girl: Number(girl.id_girl) })), 5);
+
+            findBuildButton().trigger("click");
+            await jest.advanceTimersByTimeAsync(2500);
+
+            expect(actions).toEqual(["change draft", "unselect 16", "select 13", "select 14", "select 15"]);
         });
 
         it("logs one line per draft with every girl and what happens to her", async () => {

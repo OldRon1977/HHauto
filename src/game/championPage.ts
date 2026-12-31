@@ -10,7 +10,8 @@ import type { KKHero } from "./types/KKHero";
 
 /** A girl of the team; only the fields the script reads. */
 export interface ChampionGirl {
-    id_girl: string;
+    /** Text or number; compare it as text. */
+    id_girl: string | number;
     /** The number of her pose. */
     figure: number;
     damage: number;

@@ -39,7 +39,7 @@ export function chooseGirlsToKeep(girls: ChampionGirl[], requiredPoses: (number 
     const isStrongEnough = (girl: ChampionGirl) => girl.damage + options.heroDamage >= options.minDamage;
     const order = chooseFightOrder(girls, requiredPoses);
     if (options.keepSecondLine) {
-        return order.filter((girl) => girl !== null).filter(isStrongEnough).slice(0, KEPT_GIRLS).map((girl) => girl.id_girl);
+        return order.filter((girl) => girl !== null).filter(isStrongEnough).slice(0, KEPT_GIRLS).map((girl) => String(girl.id_girl));
     }
-    return order.slice(0, KEPT_GIRLS).map((girl) => girl !== null && isStrongEnough(girl) ? girl.id_girl : NO_GIRL);
+    return order.slice(0, KEPT_GIRLS).map((girl) => girl !== null && isStrongEnough(girl) ? String(girl.id_girl) : NO_GIRL);
 }
