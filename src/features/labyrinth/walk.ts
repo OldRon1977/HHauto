@@ -55,11 +55,16 @@ export async function takeStep(): Promise<StepResult> {
 
     autoLoopEnabled.write(false);
     logDebug("setting autoloop to false");
-    const result = await (isSweeping ? sweepFloor(sweepButton) : enterChosenHex());
-    // The page stays: the next step holds the loop again if it clicks, and a
-    // run that ends without a click must not leave it off.
-    if (result === "again") autoLoopEnabled.write(true);
-    return result;
+    try {
+        const result = await (isSweeping ? sweepFloor(sweepButton) : enterChosenHex());
+        // The page stays: the next step holds the loop again if it clicks, and a
+        // run that ends without a click must not leave it off.
+        if (result === "again") autoLoopEnabled.write(true);
+        return result;
+    } catch (error) {
+        // jQuery passes on what a click handler of the game throws.
+        return retryLater(`The step failed: ${error}`);
+    }
 }
 
 function logDebug(message: string): void {
@@ -91,18 +96,18 @@ async function sweepFloor(sweepButton: JQuery<HTMLElement>): Promise<StepResult>
     logHHAuto("Auto laby sweep enabled, triggering sweep.");
     sweepButton.trigger('click');
     const confirmButton = await waitFor(findSweepConfirmButton, AJAX_IDLE_TIMEOUT_MS);
-    if (!confirmButton) return retrySweepLater("Sweep preview did not open");
+    if (!confirmButton) return retryLater("Sweep preview did not open");
     logDebug("Confirm sweep.");
     await randomPause(300, 600);
     confirmButton.trigger('click');
     await waitForGameAnswer();
     logDebug("Close sweep reward popup.");
-    if (!await waitFor(closeRewards, AJAX_IDLE_TIMEOUT_MS, 300)) return retrySweepLater("Sweep brought no reward");
+    if (!await waitFor(closeRewards, AJAX_IDLE_TIMEOUT_MS, 300)) return retryLater("Sweep brought no reward");
     await randomPause(800, 1300);
     return "again";
 }
 
-function retrySweepLater(reason: string): true {
+function retryLater(reason: string): true {
     logHHAuto(`${reason}, retry in 60secs.`);
     setTimer('nextLabyrinthTime', randomInterval(60, 70));
     autoLoopEnabled.write(true);

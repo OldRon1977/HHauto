@@ -24,7 +24,7 @@ and `game/labyrinthTeamPage.ts`.
   a treasure or a sweep, the next step follows at once, at most 11 per run.
 - `Temp_autoLoop` is off from the click on the sweep or the hex until the page
   changes, and on again when the page stays for the next step. A sweep without a
-  preview or a reward is tried again after a minute.
+  preview or a reward and a step that fails are tried again after a minute.
 - Only hexes that can be entered are chosen. Without one the block looks again
   after a minute.
 - The only open difficulty is taken whatever the menu says. When the wanted one

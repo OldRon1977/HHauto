@@ -269,6 +269,31 @@ describe("the block of the labyrinth", () => {
             expect(readAutoLoop()).toBe("true");
         });
 
+        it.each([
+            { title: "the hex", body: BOSS, target: ".clickable-hex", hasSweep: "false" },
+            { title: "the sweep", body: BOSS + SWEEP, target: "#sweeping-floor", hasSweep: "true" },
+        ])("tries again in a minute when the game fails on the click on $title", async ({ body, target, hasSweep }) => {
+            setSetting("autoLabySweep", hasSweep);
+            showLabyrinth(body);
+            $(target).on("click", () => { throw new Error("game"); });
+            const page = loadPage();
+            expect(await page.runBlock()).toBe(true);
+            expectSeconds(page.readTimer(), 60, 70);
+            expect(readAutoLoop()).toBe("true");
+        });
+
+        it("tries again in a minute when the game fails on closing the reward", async () => {
+            showLabyrinth(hex("treasure"));
+            $(".clickable-hex").on("click", () => {
+                $("#hh_hentai").append(popup("labyrinth_reward_popup"));
+                $("#labyrinth_reward_popup button").on("click", () => { throw new Error("game"); });
+            });
+            const page = loadPage();
+            expect(await page.runBlock()).toBe(true);
+            expectSeconds(page.readTimer(), 60, 70);
+            expect(readAutoLoop()).toBe("true");
+        });
+
         it("tries again in a minute without a next hex", async () => {
             showLabyrinth("");
             const page = loadPage();
