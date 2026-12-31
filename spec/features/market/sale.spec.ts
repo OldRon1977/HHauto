@@ -354,7 +354,7 @@ describe("Legendary pieces", () => {
         expect(markedIds()).toEqual([1, 5, 7, 9]);
         pass(20 * STEP_MS);
         expect(soldIds).toEqual([1, 5, 7, 9]);
-        expect(message()).toBe(REACHED);
+        expect(message()).toBe(NO_MORE);
         expect(autoLoop()).toBe("true");
     });
 
@@ -391,7 +391,7 @@ describe("Legendary pieces", () => {
         sell("50");
         pass(8 * STEP_MS);
         expect(soldIds).toEqual([2]);
-        expect(message()).toBe(REACHED);
+        expect(message()).toBe(NO_MORE);
     });
 
     it("that are kept, selected and the only ones left end the sale", () => {
@@ -401,7 +401,7 @@ describe("Legendary pieces", () => {
         sell("1");
         pass(2 * STEP_MS);
         expect(soldIds).toEqual([]);
-        expect(message()).not.toBe("");
+        expect(message()).toBe(NO_MORE);
         expect(isShown("menuSellHide")).toBe(true);
         expect(autoLoop()).toBe("true");
     });

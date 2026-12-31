@@ -116,7 +116,7 @@ function sellStep(sale: Sale): void {
     }
     if (!releaseSetPieces(sale, available)) {
         logHHAuto('no more items for sale');
-        endSaleWithMessage(sale, "menuSoldMessageReachNB");
+        endSaleWithMessage(sale, "menuSoldMessageNoMore");
         return;
     }
     scheduleNextStep(sale);
