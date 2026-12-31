@@ -210,13 +210,26 @@ describe("the images of a missing girl", () => {
     });
 
     it.each([
-        ["a girl without images", { ...missing, images: undefined }],
-        ["one girl after the other", missing],
-    ])("add their styles once for %s", async (_case, girl) => {
+        ["no images", undefined],
+        ["no list of avatars", {}],
+        ["an empty list of avatars", { ava: [] }],
+    ])("leave the silhouette of a girl with %s", async (_case, images) => {
         const styles: string[] = [];
         window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
         setSetting("showHaremTools", "false");
-        pageData.girlsDataList = { 11: girl };
+        pageData.girlsDataList = { 11: { ...missing, images } };
+        showHarem({ isOwned: false });
+        await loadPage("harem").showPage();
+        expect(readImages()).toEqual([]);
+        expect($("img[src='silhouette.png']").css("display")).not.toBe("none");
+        expect(styles).toEqual([]);
+    });
+
+    it("add their styles once for one girl after the other", async () => {
+        const styles: string[] = [];
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        setSetting("showHaremTools", "false");
+        pageData.girlsDataList = { 11: missing };
         showHarem({ isOwned: false });
         const { showPage } = loadPage("harem");
         await showPage();

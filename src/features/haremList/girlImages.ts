@@ -22,12 +22,14 @@ export function showMissingGirlImages(): void {
         const girl = readKnownGirl(Number(openedGirl));
         console.log('Girl : ' + girl?.name);
 
-        if (!girlOwned) {
+        const images = girl?.images?.ava ?? [];
+        // Without an image the silhouette is all there is to show.
+        if (!girlOwned && images.length > 0) {
             addStylesOnce();
             findOpenedGirlAvatar().hide();
 
-            for (let index = 0; index < (girl?.images?.ava?.length ?? 0); index++) {
-                const avatar = $(`<img src="${girl?.images?.ava[index]}" class="avatar hhava" />`);
+            for (const image of images) {
+                const avatar = $(`<img src="${image}" class="avatar hhava" />`);
                 findOpenedGirlMiddle().append(avatar);
             }
         }

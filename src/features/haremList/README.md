@@ -25,6 +25,7 @@ on on the girl page, in `features/girlPage/listRun.ts`.
   the page, `girlsListSec` of the salary manager.
 - Without a girl no run starts: nothing is stored and the loop stays on.
 - The link to the girl's page is hidden for a girl the player does not own.
+- A missing girl without images keeps her silhouette.
 - The two fill commands of the userscript manager are there also while the
   harem tools are off.
 - "Stuff Team" first notes on the waifu page the scrolls spent on each girl, then
