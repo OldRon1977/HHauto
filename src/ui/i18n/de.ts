@@ -176,7 +176,6 @@ HHAuto_ToolTips.de['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tool
 HHAuto_ToolTips.de['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Für das schlechteste Team: Mädel für diese Position"};
 HHAuto_ToolTips.de['goToClubChampions'] = { version: "8.10.0", elementText: "Zum Club-Champion"};
 HHAuto_ToolTips.de['autoStatsSwitch'] = { version: "8.10.42", elementText: "Werte kaufen", tooltip: "Schaltet autoStats an und aus."};
-HHAuto_ToolTips.de['maxBooster'] = { version: "7.29.13", elementText: "Max. Booster", tooltip: "(Ganzzahl)<br>Höchstzahl zu kaufender Booster (Grenze je Booster-Typ).<br>Bei 0 gilt keine Grenze."};
 HHAuto_ToolTips.de['DebugMenu'] = { version: "5.6.24", elementText: "Debug-Menü", tooltip: "Optionen für die Fehlersuche"};
 HHAuto_ToolTips.de['DebugOptionsText'] = { version: "5.6.24", elementText: "Die Knöpfe unten verändern den Skript-Speicher. Mit Vorsicht benutzen.", tooltip: ""};
 HHAuto_ToolTips.de['DeleteTempVars'] = { version: "5.6.24", elementText: "Temporären Speicher löschen", tooltip: "Löscht den gesamten temporären Speicher des Skripts."};

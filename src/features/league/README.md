@@ -60,7 +60,8 @@ The selectors and the fight request are in `game/leaguePage.ts`.
   of the loaded page. It takes the place of a simulation still going on.
   The button stands left of "Change team" below the list; above the list the
   info box unfolds over it.
-- "Sort by score" orders by the chance to win, then by the expected points.
+- "Sort by score" orders by the chance to win, then by the expected points. The
+  button stands below "Refresh".
 - The button for the beaten opponents is left out next to the filter of another
   script.
 - With "One fight" an opponent counts as having at most one open fight.

@@ -134,7 +134,6 @@ HHAuto_ToolTips.es['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tool
 HHAuto_ToolTips.es['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Para el peor equipo, chica a usar en la posición"};
 HHAuto_ToolTips.es['goToClubChampions'] = { version: "5.25.0", elementText: "Ir al campeón del club", tooltip: ""};
 HHAuto_ToolTips.es['autoStatsSwitch'] = { version: "8.10.42", elementText: "Comprar estadísticas", tooltip: "Permite activar o desactivar autoStats."};
-HHAuto_ToolTips.es['maxBooster'] = { version: "7.29.13", elementText: "Máx. potenciadores", tooltip: "(Entero)<br>Máximo de potenciadores a comprar (límite por cada tipo de potenciador).<br>Si es 0, no se aplica ningún límite."};
 HHAuto_ToolTips.es['OptionStop'] = { version: "5.6.24", elementText: "Parar", tooltip: ""};
 HHAuto_ToolTips.es['showClubButtonInPoa'] = { version: "8.10.42", elementText: "«Ir a» en eventos", tooltip: "Si habilitado: añade un botón «ir a» en los objetivos relacionados con eventos."};
 HHAuto_ToolTips.es['autoClubForceStart'] = { version: "5.6.24", elementText: "Forzar inicio", tooltip: "Si habilitado: combatirá contra el campeón del club aunque no se haya empezado."};

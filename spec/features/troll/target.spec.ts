@@ -472,10 +472,9 @@ describe("The troll to fight", () => {
             expect(loadPage().chooseTroll()).toBe(troll);
         });
 
-        it("is none while the game is asked, whatever the old key for the main world says", () => {
+        it("is none while the game is asked", () => {
             MockHelper.mockDomain("www.gaypornstarharem.com", "home.html");
             setWorld(15);
-            localStorage.setItem("HHAuto_Temp_MainAdventureWorldID", "15");
             fightTrolls();
             expect(loadPage().chooseTroll()).toBe(0);
             expect(trollPages.askedFor()).toEqual(["/troll-pre-battle.html?id_opponent=5"]);

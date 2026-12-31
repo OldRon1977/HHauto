@@ -178,7 +178,7 @@ function addTeamButton(): void {
 function addRefreshButton(getText: GetText, getTooltip: GetText): void {
     if (findById("HHListUpdate").length <= 0) {
         // Not above the list: there the info box unfolds over it.
-        addBeforeChangeTeam('<div style="position: relative;width:100px;" class="tooltipHH" id="HHListUpdate"></div>');
+        addBeforeChangeTeam('<div style="width:100px;" id="HHListButtons"><div style="position: relative;" class="tooltipHH" id="HHListUpdate"></div></div>');
     }
     if (findById("RefreshOppoList").length > 0) return;
 
@@ -201,7 +201,7 @@ function addSortButton(getText: GetText, getTooltip: GetText): void {
     const list = findOpponentList();
     if (findById("sortPowerCalc").length > 0 || list.find('.matchRatingNew').length <= 0) return;
 
-    findHeaderRow().append('<div style="position: absolute;left: 780px;top: 14px;width:75px;" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip("sortPowerCalc") + '</span><label style="width:100%;" class="myButton" id="sortPowerCalc">' + getText("sortPowerCalc") + '</label></div>');
+    findById("HHListButtons").append('<div style="position: relative;" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip("sortPowerCalc") + '</span><label style="width:100%;" class="myButton" id="sortPowerCalc">' + getText("sortPowerCalc") + '</label></div>');
     findById("sortPowerCalc").on("click", () => {
         const rows = findVisibleRows(list);
         rows.sort((a, b) => compareScores(readScore(a), readScore(b)));

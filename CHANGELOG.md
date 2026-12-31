@@ -7,6 +7,11 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.31.1 - Sort button of the league, old settings removed
+
+- **League**: "Sort by score" stands below "Refresh Opponent list"
+- **Internal**: the conversion of "Max Booster" (before 8.11.0) and of the labyrinth's "Hard mode" (before 8.28.0) is removed; after an update from an older version, check "Boosters to buy" and the path of the labyrinth
+
 ### v8.31.0 - Rebuilt code base, salary on an open page, fixes
 
 - **Internal**: the source is split into `core`, `game`, `mechanics`, `features` and `ui`/`app`; settings and stored values keep their names

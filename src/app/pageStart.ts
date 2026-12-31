@@ -49,12 +49,9 @@ const FIRST_TICK_MS = 1000;
 const LONG_PAUSE_MS = 60_000;
 const FIRST_TICK_AFTER_PAUSE_MS = 4000;
 
-/**
- * Without the prefix. The first may hold a side world, so it is not carried
- * over (see mainWorld, #1964); nothing reads the others.
- */
+/** Without the prefix; nothing reads them. */
 const RETIRED_KEYS = [
-    "Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
+    "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
 ];
 
 /** The order matters: see scriptUpdate.ts and settingsMigration.ts. */

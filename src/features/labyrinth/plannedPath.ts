@@ -76,18 +76,6 @@ export const LABY_PATH_VALUES: Record<Exclude<LabyPathStrategy, 'off'>, Record<s
     kisses: { opponent_super_easy: 1, opponent_easy: 1, opponent_medium: 10, opponent_hard: 12, treasure: 3, shrine: 0 },
 };
 
-/**
- * The path a user of the retired "Hard mode" switch gets: "red" when the
- * switch was on and no path was chosen yet, otherwise null (nothing to
- * change). Hard mode picked the hardest opponent of the next row; "Most red"
- * does the same over the whole floor.
- */
-export function migratedLabyPath(hardMode: unknown, path: unknown): LabyPathStrategy | null {
-    if (hardMode !== "true") return null;
-    if (path !== undefined && path !== null && path !== "off") return null;
-    return "red";
-}
-
 /** Row index and hex index of the hero: the hex of type hero that is not completed. */
 export function findHeroPosition(board: LabyBoardHex[][]): { row: number; index: number } | null {
     for (let r = board.length - 1; r >= 0; r--) {

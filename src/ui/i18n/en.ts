@@ -168,7 +168,6 @@ HHAuto_ToolTips.en['maxExp'] = { version: "7.29.13", elementText: "Max Exp.", to
 HHAuto_ToolTips.en['autoAffW'] = { version: "8.10.42", elementText: "Buy gifts", tooltip: "if enabled : allow to buy Aff in market<br>Only buy if money bank is above the value<br>Only buy if total Aff owned is below value"};
 HHAuto_ToolTips.en['autoAff'] = { version: "5.6.24", elementText: "Money to keep", tooltip: "(Integer)<br>Minimum money to keep."};
 HHAuto_ToolTips.en['maxAff'] = { version: "7.29.13", elementText: "Max Aff.", tooltip: "(Integer)<br>Maximum Aff to buy<br>If set to 0, limit will not be applied."};
-HHAuto_ToolTips.en['maxBooster'] = { version: "7.29.13", elementText: "Max Booster.", tooltip: "(Integer)<br>Maximum booster to buy (limit for each booster type)<br>If set to 0, limit will not be applied."};
 HHAuto_ToolTips.en['OpponentListBuilding'] = { version: "5.6.24", elementText: "Opponent list is building", tooltip: ""};
 HHAuto_ToolTips.en['OpponentParsed'] = { version: "5.6.24", elementText: "opponents parsed", tooltip: ""};
 HHAuto_ToolTips.en['DebugMenu'] = { version: "5.6.24", elementText: "Debug Menu", tooltip: "Options for debug"};

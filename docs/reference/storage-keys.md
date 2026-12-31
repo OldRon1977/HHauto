@@ -97,9 +97,7 @@ The importer (`loadSettings`) therefore skips null values, and lists are read wi
 ## Migration
 
 `src/app/settingsMigration.ts` turns old texts of today's settings into the
-current ones on every page load, before `setDefaults` would reset them. It also
-declares the retired settings `Setting_maxBooster` and `Setting_autoLabyHard`,
-without a default, so that their stored text can be read and deleted.
+current ones on every page load, before `setDefaults` would reset them.
 
 `src/app/scriptUpdate.ts` deletes the Temp values once when another script
 version ran last.

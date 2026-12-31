@@ -231,7 +231,6 @@ HHAuto_ToolTips.fr['orderTeam'] = { version: "7.29.10", elementText: "Ordonner l
 HHAuto_ToolTips.fr['autoBuildChampsTeam'] = { version: "7.29.10", elementText: "Construire l'équipe auto.", tooltip: "Si activé : construit automatiquement l'équipe de champion au démarrage."};
 HHAuto_ToolTips.fr['ChampGirlOrder'] = { version: "5.8.0", elementText: "", tooltip: "Fille à utiliser à la position"};
 HHAuto_ToolTips.fr['ChampGirlLowOrder'] = { version: "5.11.0", elementText: "", tooltip: "Pour la moins bonne équipe, fille à utiliser à la position"};
-HHAuto_ToolTips.fr['maxBooster'] = { version: "7.29.13", elementText: "Boosters max.", tooltip: "(Entier)<br>Nombre maximum de boosters à acheter (limite par type de booster).<br>Si la valeur est 0, aucune limite n'est appliquée."};
 HHAuto_ToolTips.fr['OptionStop'] = { version: "5.6.24", elementText: "Arrêter", tooltip: ""};
 HHAuto_ToolTips.fr['showClubButtonInPoa'] = { version: "8.10.42", elementText: "« Aller à » dans les événements", tooltip: "Si activé : ajoute un bouton « aller à » dans les objectifs liés aux événements."};
 HHAuto_ToolTips.fr['autoClubForceStart'] = { version: "5.6.24", elementText: "Forcer le démarrage", tooltip: "Si activé : combattra le champion de club même s'il n'est pas commencé."};
