@@ -180,7 +180,8 @@ describe("The block of the troll fights", () => {
             { title: "a mythic girl", want: wantMythicGirl },
             { title: "an event girl", want: wantEventGirl },
             { title: "a raid girl", want: wantRaid },
-            { title: "a girl with the wanted stars", want: () => { wantStarRaid(); setSettings({ plusLoveRaid: "true" }); } },
+            // The stars are independent of the switch for the chosen raid.
+            { title: "a girl with the wanted stars", want: wantStarRaid },
         ])("marks that only the energy is missing for $title", ({ want }) => {
             want();
             expect(canStart(0)).toBe(false);

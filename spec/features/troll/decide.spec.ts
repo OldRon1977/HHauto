@@ -17,9 +17,9 @@ function conditions(changes: Partial<FightConditions> = {}): FightConditions {
     };
 }
 
-/** A girl who only fights with spare energy and is not waited for. */
+/** A girl who only fights with spare energy. */
 function girl(changes: Partial<WantedGirl> = {}): WantedGirl {
-    return { mayUseKeptEnergy: false, canBuyFights: false, isWaitedFor: false, ...changes };
+    return { mayUseKeptEnergy: false, canBuyFights: false, ...changes };
 }
 
 describe("isFightDue for spare energy", () => {
@@ -110,13 +110,8 @@ describe("isOnlyEnergyMissing", () => {
         expect(isOnlyEnergyMissing(conditions({ energy: 0, girls: [girl({ canBuyFights: true })] }))).toBe(false);
     });
 
-    it("is true with the battles off when one of the girls is waited for", () => {
-        const girls = [girl(), girl({ isWaitedFor: true })];
-        expect(isOnlyEnergyMissing(conditions({ energy: 0, isBattleOn: false, girls }))).toBe(true);
-    });
-
-    it("is false with the battles off when no girl is waited for", () => {
+    it("is true with the battles off only when a girl is wanted", () => {
+        expect(isOnlyEnergyMissing(conditions({ energy: 0, isBattleOn: false, girls: [girl()] }))).toBe(true);
         expect(isOnlyEnergyMissing(conditions({ energy: 0, isBattleOn: false }))).toBe(false);
-        expect(isOnlyEnergyMissing(conditions({ energy: 0, isBattleOn: false, girls: [girl()] }))).toBe(false);
     });
 });

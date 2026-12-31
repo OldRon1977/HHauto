@@ -4,8 +4,6 @@
 export interface WantedGirl {
     mayUseKeptEnergy: boolean;
     canBuyFights: boolean;
-    /** Whether missing energy for her is waited for. */
-    isWaitedFor: boolean;
 }
 
 export interface FightConditions {
@@ -35,7 +33,7 @@ export function isFightDue(conditions: FightConditions): boolean {
 export function isOnlyEnergyMissing(conditions: FightConditions): boolean {
     return conditions.energy === 0
         && !isFightDue(conditions)
-        && (conditions.isBattleOn || conditions.girls.some((girl) => girl.isWaitedFor));
+        && (conditions.isBattleOn || conditions.girls.length > 0);
 }
 
 /** A run begins at the run threshold itself, but goes on only above the threshold. */

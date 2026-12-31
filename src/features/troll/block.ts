@@ -105,17 +105,16 @@ function readConditions(girls: Girls): FightConditions {
 function findWantedGirls({ mythicGirl, eventGirl, starRaid, raid }: Girls): WantedGirl[] {
     const wanted: WantedGirl[] = [];
     if (mythicEventEnabled.read() && mythicGirl.girl_id && mythicGirl.is_mythic) {
-        wanted.push({ mayUseKeptEnergy: true, canBuyFights: canBuyForEvent(mythicGirl), isWaitedFor: true });
+        wanted.push({ mayUseKeptEnergy: true, canBuyFights: canBuyForEvent(mythicGirl) });
     }
     if (plusEventEnabled.read() && eventGirl.girl_id && !eventGirl.is_mythic) {
-        wanted.push({ mayUseKeptEnergy: false, canBuyFights: canBuyForEvent(eventGirl), isWaitedFor: true });
+        wanted.push({ mayUseKeptEnergy: false, canBuyFights: canBuyForEvent(eventGirl) });
     }
     for (const candidate of [starRaid, raid]) {
         if (!candidate?.id_girl) continue;
         wanted.push({
             mayUseKeptEnergy: raidIgnoresThreshold.read(),
             canBuyFights: chooseRaidFightPurchase(candidate, false) !== undefined,
-            isWaitedFor: isLoveRaidEnabled(),
         });
     }
     return wanted;
