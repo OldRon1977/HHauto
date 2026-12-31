@@ -44,10 +44,10 @@ from `state.ts`.
   be at level 20. The second may make the hero weaker for now.
 - Without a known team theme the hero's tools equip nothing. The upgrade still
   runs, the theme only sharpens its order. The girls' gear needs no theme.
-- An inventory answer without an item list ends the action: a choice from a part
-  of it would equip the wrong items. Two cases still go on with a part: sending
-  the request for the hero's inventory throws, and the page limit (`MAX_INVENTORY_PAGES`,
-  `MAX_PAGES_PER_SLOT`).
+- An inventory that cannot be read as a whole ends the action: a choice from a
+  part of it would equip the wrong items. That is an answer without an item list,
+  a request that cannot be sent, and a list without an end at the page limit
+  (`MAX_INVENTORY_PAGES`, `MAX_PAGES_PER_SLOT`).
 - The ids of worn items and of the inventory overlap. An item is only known by
   its id together with where it is.
 - Every move gives a girl's item a new id. An item that goes from one girl to

@@ -324,31 +324,30 @@ describe("The inventory", () => {
         expect(equipButton()).toHaveLength(1);
     });
 
-    it("ends after 120 pages", async () => {
+    // A choice from a part of the inventory would equip the wrong items.
+    it("ends the action when it has no end after 120 pages", async () => {
         let id = 1000;
         answers.market_get_armor = () => ({ success: true, items: [mythic(5, 20, ++id)] });
         await choose("current");
         await pass(120 * ANSWER_MS);
         expect(requests).toHaveLength(120);
         expect(readLog()).toContain("120-request cap");
-        expect(equipButton()).toHaveLength(1);
+        expect(popupText()).toBe("Could not read the inventory. Nothing was changed -- see the log.");
+        expect(equipButton()).toHaveLength(0);
     });
 
     it.each([
         ["an answer has no items", () => { answers.market_get_armor = () => ({ success: true, armor: [] }); }],
         ["the page has none", () => { showMarket({ inventory: undefined }); game.player_inventory = undefined; }],
         ["the game's request function is missing", () => { game.shared = { Hero: { infos: { class: 3 } } }; }],
+        ["a request throws", () => {
+            (game.shared as { general: object }).general = { hh_ajax: () => { throw new Error("offline"); } };
+        }],
     ])("ends the action when %s", async (_, prepare) => {
         prepare();
         await choose("current");
         expect(popupText()).toBe("Could not read the inventory. Nothing was changed -- see the log.");
         expect(equipButton()).toHaveLength(0);
-    });
-
-    it("goes with what is there when a request throws", async () => {
-        (game.shared as { general: object }).general = { hh_ajax: () => { throw new Error("offline"); } };
-        await choose("current");
-        expect(equipButton().text()).toBe("Equip the planned items (1)");
     });
 
     it("is read once at a time", async () => {

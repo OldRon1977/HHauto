@@ -233,6 +233,21 @@ describe("Reading the girl equipment", () => {
         expect(isLoopOn()).toBe(true);
     });
 
+    it("stops when a slot has no end after 200 pages", async () => {
+        const pages: unknown[] = [];
+        (game.shared as { general: object }).general = {
+            hh_ajax: ({ page }: Record<string, unknown>, onAnswer: (data: unknown) => void) => {
+                pages.push(page);
+                onAnswer({ items: [{ ...describePiece({ slot: 1, sum: 10, name: "Head" }), id_girl_armor: page }], items_count: 1_000_000 });
+            },
+        };
+        openTeamPopup();
+        press();
+        await pass(200 * PAGE_PAUSE_MS);
+        expect(pages).toHaveLength(200);
+        expect(popupText()).toBe("The inventory could not be read. Nothing was changed.");
+    });
+
     it("asks for nothing without girls in the hexagons", async () => {
         openTeamPopup([]);
         press();

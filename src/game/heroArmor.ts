@@ -87,30 +87,27 @@ export async function fetchArmorInventory(): Promise<ArmorItem[] | null> {
         return null;
     }
     let lastId = collect(firstPage);
-    let requestCount = 0;
-    while (requestCount < MAX_INVENTORY_PAGES) {
-        requestCount++;
-        const answer = await send<{ items?: unknown }>({ action: 'market_get_armor', id_member_armor: lastId });
-        if (!answer) break;
+    for (let requestCount = 1; requestCount <= MAX_INVENTORY_PAGES; requestCount++) {
+        const answer = await send<{ items?: unknown }>({ action: 'market_get_armor', id_member_armor: lastId },
+            (error) => logHHAuto('Gear: market_get_armor could not be sent, aborting after ' + items.length + ' items: ' + error));
+        if (!answer) return null;
         if (!Array.isArray(answer.items)) {
             logHHAuto('Gear: unexpected market_get_armor response, aborting after '
                 + items.length + ' items. Keys: ' + Object.keys(answer).join(','));
             return null;
         }
-        if (answer.items.length === 0) break;
         const nextId = collect(answer.items);
-        // The game answers the same page when the cursor stops moving;
-        // without this the loop would only end at the request cap.
-        if (nextId === 0 || nextId === lastId) break;
+        // The end is an empty page (id 0) or the same page once more: the
+        // game repeats it when the cursor stops moving.
+        if (nextId === 0 || nextId === lastId) {
+            logHHAuto('Gear: read ' + items.length + ' armors from the inventory in ' + requestCount + ' request(s).');
+            return items;
+        }
         lastId = nextId;
     }
-    if (requestCount >= MAX_INVENTORY_PAGES) {
-        logHHAuto('Gear: stopped paging the inventory at the ' + MAX_INVENTORY_PAGES
-            + '-request cap; the plan below only covers ' + items.length + ' items.');
-    }
-
-    logHHAuto('Gear: read ' + items.length + ' armors from the inventory in ' + requestCount + ' request(s).');
-    return items;
+    logHHAuto('Gear: the inventory has no end at the ' + MAX_INVENTORY_PAGES
+        + '-request cap, aborting after ' + items.length + ' items.');
+    return null;
 }
 
 interface EquipAnswer {

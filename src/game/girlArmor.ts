@@ -63,8 +63,9 @@ const TIMEOUT_MS = 20_000;
 
 const SORTING = { sort_by: 'rarity', sorting_order: 'desc' };
 
-/** Every item not worn by anyone, all six slots. Null when an answer does not
- *  have the expected shape. `showProgress` hears how many a slot has so far. */
+/** Every item not worn by anyone, all six slots. Null when it cannot be read as
+ *  a whole: an answer does not have the expected shape, or a slot has no end.
+ *  `showProgress` hears how many a slot has so far. */
 export async function fetchGirlInventory(
     idGirl: number, showProgress: (slot: number, count: number) => void,
 ): Promise<GirlGearItem[] | null> {
@@ -83,6 +84,10 @@ export async function fetchGirlInventory(
             count += answer.items.length;
             showProgress(slot, count);
             if (answer.items.length === 0 || count >= Number(answer.items_count || 0)) break;
+            if (page === MAX_PAGES_PER_SLOT) {
+                logHHAuto(`Team gear: slot ${slot} has no end after ${page} pages, ${count} item(s).`);
+                return null;
+            }
             await randomPause(250, 450);
         }
     }
