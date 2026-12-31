@@ -195,6 +195,35 @@ describe("The troll to fight", () => {
             expect(readTemp("eventMythicGirl")).toBeNull();
         });
 
+        it("waits for the answer about the chosen side troll when the event is over", () => {
+            setWorld(24);
+            fightTrolls("23");
+            expect(showEvents().chooseTroll()).toBe(-1);
+            expect(trollPages.askedFor()).toEqual(["/troll-pre-battle.html?id_opponent=23"]);
+        });
+
+        it("is not looked up by the status row in a way that forgets her or leaves the page", () => {
+            setTemp("Debug", "true");
+            fightTrolls(FIRST_WITH_GIRLS);
+            const page = showEvents();
+            const events = readTemp("eventsList");
+            expect(page.renderRows()[1]).toEqual(["Next troll: Latest (0)", ""]);
+            expect(JSON.parse(readTemp("eventGirl")!)).toEqual(EVENT_GIRL);
+            expect(readTemp("eventsList")).toBe(events);
+            expect(page.checkTimer("eventGoing")).toBe(false);
+            expect(readTemp("autoLoop")).not.toBe("false");
+            expect(readTarget()).toBeUndefined();
+        });
+
+        it("is that of the other girl in the status row, too, when the mythic event is over", () => {
+            setTemp("Debug", "true");
+            fightTrolls();
+            setTemp("eventMythicGirl", JSON.stringify(MYTHIC_GIRL));
+            const [, [label]] = showEvents("event_1").renderRows();
+            expect(label).toMatch(/\(3\)$/);
+            expect(JSON.parse(readTemp("eventMythicGirl")!)).toEqual(MYTHIC_GIRL);
+        });
+
         it("is none while the timer of the event does not run", () => {
             const page = showEvents("event_1");
             page.clearTimer("eventGoing");

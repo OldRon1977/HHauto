@@ -65,8 +65,7 @@ The first of these that applies:
   switch on and without the choice of 5. Otherwise nothing is fought.
 - While the game is being asked whether a side troll is open, nothing is
   fought, not even another troll.
-- When the event of the girl is over, she is forgotten and the choice starts
-  again.
+- When the event of the girl is over, she is forgotten and the next reason counts.
 - A troll the script does not know becomes troll 1 with the switch on, otherwise
   nothing is fought.
 
@@ -108,6 +107,6 @@ On the page of the troll, the first of these that applies:
 - The girls of side trolls count only on a side adventure.
 
 The row "Next troll" shows only in debug mode. Looking for it stores nothing and
-goes nowhere, with two exceptions: when the event of the girl is over, and when
-it is unknown whether a side troll is open. Then the game is asked and the
-answer kept.
+goes nowhere, with two exceptions. When it is unknown whether a side troll is
+open, the game is asked and the answer kept. A chosen raid with nothing left to
+win is no longer chosen.

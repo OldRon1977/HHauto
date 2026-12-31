@@ -105,17 +105,19 @@ function chooseWantedTroll(choice: Choice): number | undefined {
         log("loveRaids", raids);
     }
 
-    if (mythicEventEnabled.read() && !checkTimer("eventMythicGoing") && mythicGirl.girl_id && mythicGirl.is_mythic) {
+    if (mythicEventEnabled.read() && !checkTimer("eventMythicGoing") && mythicGirl.girl_id && mythicGirl.is_mythic
+        && isEventGoing(mythicGirl, choice)) {
         log("Mythic Event troll fight");
-        return chooseEventTroll(mythicGirl);
+        return mythicGirl.troll_id!;
     }
     if (readStarRaids().length > 0) {
         log("Raid Stars troll fight (selection " + readWantedStars() + ")");
         return chooseStarRaid(!isPreview)?.trollId ?? NO_TROLL;
     }
-    if (plusEventEnabled.read() && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic) {
+    if (plusEventEnabled.read() && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic
+        && isEventGoing(eventGirl, choice)) {
         log("Event troll fight");
-        return chooseEventTroll(eventGirl);
+        return eventGirl.troll_id!;
     }
 
     const isBattleOn = trollBattleEnabled.read();
@@ -139,11 +141,12 @@ function chooseWantedTroll(choice: Choice): number | undefined {
     return lastTroll;
 }
 
-function chooseEventTroll(girl: StoredEventGirl): number {
-    if (isEventActive(girl.event_id)) return girl.troll_id!;
-    clearEventData(girl.event_id);
-    logHHAuto("Event troll completed, clear event and get new troll ID");
-    return chooseTroll();
+/** Forgets the girl of an event that is over; the next reason counts then. */
+function isEventGoing(girl: StoredEventGirl, { isPreview, log }: Choice): boolean {
+    if (isEventActive(girl.event_id)) return true;
+    if (!isPreview) clearEventData(girl.event_id);
+    log("Event troll completed, clear event and get new troll ID");
+    return false;
 }
 
 /** undefined when neither the page nor the storage has the counts. */
