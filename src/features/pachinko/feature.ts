@@ -4,7 +4,7 @@ import { defineFeature } from "../../core/feature/defineFeature";
 import { takeDuePull } from "./act";
 import { FREE_PULLS, isPullDue } from "./freePulls";
 import { addStartButton } from "./orbPopup";
-import { openChoice } from "./orbRun";
+import { openChoiceByButton } from "./orbRun";
 import { freePachinkoEnabled } from "./state";
 import { renderTimerRows } from "./ui";
 
@@ -22,7 +22,7 @@ export const pachinko = defineFeature({
     },
     showStartButton: (getText, getTooltip, popup) => {
         const tools = { getText, getTooltip, popup };
-        addStartButton(tools, () => { openChoice(tools); });
+        addStartButton(tools, () => { openChoiceByButton(tools); });
     },
     renderStatusRows: renderTimerRows,
 });

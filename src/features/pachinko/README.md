@@ -40,6 +40,9 @@ The selectors are in `game/pachinkoPage.ts`.
   That holds for a click on the orb button and on the game's "play again".
 - Closing a reward takes up to 4 s. A run the player ends in that time takes no
   further pull.
+- The button on the page ends a run that still waits for its next round. A round
+  belongs to the run that planned it, and an answer that comes before the first
+  pull of a run is not its own: neither starts a second row of rounds.
 - A page without the orb button, or a click handler of the game that throws, ends
   the run with the error in the popup. There is no further try, because the pull
   may have been sent before the error.

@@ -49,10 +49,20 @@ function endRun(): void {
     run.stopAnswerDeadline?.();
 }
 
-/** Opens the popup where the player chooses, which ends a run. */
-export function openChoice(tools: PopupTools, orbsSpent?: number): void {
+/** Opens the popup where the player chooses, which ends a run. The loop is left to the caller. */
+function openChoice(tools: PopupTools, orbsSpent?: number): void {
     endRun();
     showChoice(tools, () => { launch(tools); }, orbsSpent);
+}
+
+/**
+ * The button of the player. A run whose popup was closed can still wait for its
+ * next round, and with the run ended no round comes that would start the loop.
+ */
+export function openChoiceByButton(tools: PopupTools): void {
+    const holdsLoop = run?.isRunning === true;
+    openChoice(tools);
+    if (holdsLoop) resumeAutoLoop();
 }
 
 function mustStopForNoGirls({ goesOnWithoutGirls }: OrbChoice): boolean {
@@ -95,7 +105,7 @@ function launch(tools: PopupTools): void {
     }
     logHHAuto(`Pachinko run starting: ${label}, target ${orbsToSpend}, available ${orbsAtStart}.`);
     run = { ...choice, tools, isRunning: true, orbsAtStart, retries: 0 };
-    playRoundLater(500, 1500);
+    playRoundLater(run, 500, 1500);
 }
 
 /** The loop is started here: with the run ended, no round comes that would do it. */
@@ -109,10 +119,11 @@ function cancel(): void {
     kickAutoLoop(randomInterval(500, 800));
 }
 
-function playRoundLater(minMs: number, maxMs: number): void {
+/** The round belongs to `current`: when that run ends in the pause, no other run takes it over. */
+function playRoundLater(current: OrbRun, minMs: number, maxMs: number): void {
     afterRandomPause(() => {
-        const current = run;
-        if (current) playRound(current).catch((error: unknown) => { stopAfterFailure(current, error); });
+        if (!current.isRunning) return;
+        playRound(current).catch((error: unknown) => { stopAfterFailure(current, error); });
     }, minMs, maxMs);
 }
 
@@ -127,6 +138,8 @@ function stopWithError(current: OrbRun, text: string): void {
  */
 function stopAfterFailure(current: OrbRun, error: unknown): void {
     logHHAuto("ERROR: Pachinko round failed, stopping.", error);
+    // A run started since holds the loop.
+    if (run !== current) return;
     // Cancel may have ended the run in the meantime, its popup stays closed.
     if (current.isRunning) stopWithError(current, String(error));
     resumeAutoLoop();
@@ -141,7 +154,7 @@ function retryOrStop(current: OrbRun): void {
     if (current.retries < MAX_RETRIES) {
         logHHAuto("Pachinko failure, retry once.");
         current.retries++;
-        playRoundLater(100, 300);
+        playRoundLater(current, 100, 300);
     } else {
         logHHAuto("Pachinko failure, cancelling.");
         stopWithError(current, current.tools.getText("PachinkoFailure"));
@@ -258,8 +271,11 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
         if (debugEnabled.read()) logHHAuto("Ajax catched, do nothing");
         return;
     }
+    // Before its first pull a run has nothing to be answered: this belongs to a
+    // pull of the run before, and would start a second row of rounds.
+    if (!run.stopAnswerDeadline) return;
     // Also for a refusal: the next pull has a deadline of its own, and a second one would take a pull too many.
-    run.stopAnswerDeadline?.();
+    run.stopAnswerDeadline();
     if (isRefused || !orbs) {
         if (isRefused && debugEnabled.read()) logHHAuto("Not response success");
         retryOrStop(run);
@@ -267,7 +283,7 @@ function takeAnswer({ isRefused, orbs }: PullAnswer): void {
     }
     const orbsLeft = orbs[run.orbName];
     if (typeof orbsLeft === "number") run.answeredOrbsLeft = orbsLeft;
-    playRoundLater(200, 500);
+    playRoundLater(run, 200, 500);
 }
 
 /**

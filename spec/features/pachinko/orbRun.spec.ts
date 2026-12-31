@@ -696,6 +696,71 @@ describe("the run of several pulls", () => {
             expect(readTemp("autoLoop")).toBe("false");
         });
 
+        const restart = (orbs: string) => {
+            $("#PachinkoPlayCancel").trigger("click");
+            $("#PachinkoButton").trigger("click");
+            $("#PachinkoXTimes").val(orbs);
+            $("#PachinkoPlayX").trigger("click");
+        };
+
+        it.each([
+            ["the answer is still to come", false],
+            ["the next round is already due", true],
+        ])("by closing the popup and opening the choice again while %s", async (_name, isAnswered) => {
+            const pulls = showPanel();
+            const { kick } = await launch();
+            await wait(500);
+            if (isAnswered) answerOrbs({ o_m1: 4 });
+            $("#HHAutoPopupGlobalClose").trigger("click");
+            $("#PachinkoButton").trigger("click");
+            expect(readTemp("autoLoop")).toBe("true");
+            await wait(1700);
+            expect(kick).toHaveBeenCalledTimes(1);
+            if (!isAnswered) answerOrbs({ o_m1: 4 });
+            await wait(20_000);
+            expect(pulls).toHaveLength(1);
+            expect(readPopupClass()).toBe("PachinkoMenu");
+            expect(readError()).toBe("");
+            expect(kick).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ["the next round is due", true],
+            ["the answer is still to come", false],
+        ])("with Cancel while %s, and a run started since takes its own pulls only", async (_name, isAnsweredBefore) => {
+            const pulls = showPanel();
+            await launch();
+            await wait(500);
+            if (isAnsweredBefore) answerOrbs({ o_m1: 4 });
+            restart("3");
+            if (!isAnsweredBefore) answerOrbs({ o_m1: 4 });
+            await wait(499);
+            expect(pulls).toHaveLength(1);
+            await wait(1);
+            expect(pulls).toHaveLength(2);
+            // The next one would be the retry, 5 s after the pull.
+            await wait(4999);
+            expect(pulls).toHaveLength(2);
+        });
+
+        it("with Cancel, and an error in its last round leaves the loop off for a run started since", async () => {
+            showPanel();
+            await launch();
+            await wait(500);
+            $("body").append(`<div id="rewards_popup"><button class="blue_button_L" id="redirect-to-harem"></button>
+                <button class="purple_button_L" id="ok_button_pachinko" data-unseen></button></div>`);
+            const fail = jest.fn(() => { throw new Error("broken game"); });
+            $("#ok_button_pachinko").on("click", fail);
+            answerOrbs({ o_m1: 4 });
+            await wait(1000);
+            restart("1");
+            $("#ok_button_pachinko").removeAttr("data-unseen");
+            await wait(150);
+            expect(fail).toHaveBeenCalledTimes(1);
+            expect(readPopupClass()).toBe("PachinkoPlay");
+            expect(readTemp("autoLoop")).toBe("false");
+        });
+
         it("by closing the popup, and starts the loop again after its interval", async () => {
             const pulls = showPanel();
             const { kick } = await launch();
