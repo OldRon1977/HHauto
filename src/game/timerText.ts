@@ -36,12 +36,11 @@ export function convertTimeToInt(remainingTimer: string, failSafe=true): number 
                 }
             }
         } catch (error) {
-            const { errName, message } = error as { errName?: unknown; message?: unknown };
             if (failSafe) {
-                logHHAuto(`ERROR: occured, reset to 15min: ${errName}, ${message}`);
+                logHHAuto(`ERROR: occured, reset to 15min: ${String(error)}`);
                 newTimer = randomInterval(15 * 60, 17 * 60);
             } else {
-                logHHAuto(`ERROR: occured, return -1: ${errName}, ${message}`);
+                logHHAuto(`ERROR: occured, return -1: ${String(error)}`);
                 newTimer = -1;
             }
         }

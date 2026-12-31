@@ -26,6 +26,18 @@ describe("convertTimeToInt", function () {
         expect(newTime).toBeGreaterThanOrEqual(15 * 60);
         expect(newTime).toBeLessThanOrEqual(17 * 60);
     });
+    it("names the error in the log line", function () {
+        const logged: string[] = [];
+        const spy = jest.spyOn(console, "log").mockImplementation((line: string) => { logged.push(line); });
+        try {
+            expect(convertTimeToInt('99', false)).toBe(-1);
+        } finally {
+            spy.mockRestore();
+        }
+        const text = logged.join("\n");
+        expect(text).toContain("TypeError");
+        expect(text).not.toContain("undefined");
+    });
     it("Some times", function () {
         expect(convertTimeToInt('12s')).toBe(12);
         expect(convertTimeToInt('6m 36s')).toBe(6 * 60 + 36);
