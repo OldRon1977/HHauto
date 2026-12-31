@@ -28,6 +28,10 @@ the menu depend on them too.
   out have cards too.
 - A running season raid with shards left ends the wait of the season block.
 - On an open raid page the raids are read when a visit is due, even while raids
-  are switched off; the script does not go there then. Once the page handler has read it, it is not read again on this page load.
+  are switched off; the script does not go there then.
+- The page is read once per page load, because its times are those of the load.
+  The next visit that is due loads it again.
+- A chosen raid that is over stays chosen, and no raid is fought for the choice:
+  it can be back after the next reading.
 - The panel row shows while the raid switch (`Setting_plusLoveRaid`) is on, not for
   the wanted stars alone, although the block runs for both.

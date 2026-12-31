@@ -143,16 +143,16 @@ describe("Love raids", () => {
             expect(getTimer(TIMER)).toBe(-1);
         });
 
-        it("reads the raid page without keeping the loop busy, as often as it is asked", async () => {
+        it("reads the raid page without keeping the loop busy, and loads it again the next time", async () => {
             showRaidPage([makeRaid(1)]);
             const { run } = loadPage();
 
             expect(await run()).toEqual({ isBusy: false, isOk: true });
             expect(storedRaids()).toHaveLength(1);
+            expect(readTarget()).toBeUndefined();
 
-            showRaidPage([makeRaid(1), makeRaid(2)]);
-            expect(await run()).toEqual({ isBusy: false, isOk: true });
-            expect(storedRaids()).toHaveLength(2);
+            expect(await run()).toEqual({ isBusy: true, isOk: true });
+            expect(readTarget()).toBe("/love-raids.html");
         });
     });
 
@@ -292,31 +292,32 @@ describe("Love raids", () => {
             expect(storedRaids()).toBeNull();
         });
 
-        it("reads them once per page load, and the block does not read them after that", async () => {
+        it("reads them once per page load, and the block loads the page again when a visit is due after that", async () => {
             showRaidPage([makeRaid(1)]);
-            const { runPageHandler, run, clearTimer, getTimer } = loadPage();
+            const { runPageHandler, run, isReady } = loadPage();
             await runPageHandler();
-            clearTimer(TIMER);
             sessionStorage.removeItem("HHAuto_Temp_loveRaids");
+            // The raid has ended, but the page still has it as running for 1000 s.
+            jest.setSystemTime(NOW + 1_011_000);
 
             await runPageHandler();
-            // The block counts as busy when it does nothing for that reason.
+            expect(isReady()).toBe(true);
             expect(await run()).toEqual({ isBusy: true, isOk: true });
 
             expect(storedRaids()).toBeNull();
-            expect(getTimer(TIMER)).toBe(-1);
+            expect(readTarget()).toBe("/love-raids.html");
         });
 
-        it("reads them again after the block has", async () => {
+        it("does not read them again after the block has: a raid that has ended since would be stored as running", async () => {
             showRaidPage([makeRaid(1)]);
-            const { runPageHandler, run, clearTimer } = loadPage();
+            const { runPageHandler, run } = loadPage();
             await run();
-            clearTimer(TIMER);
             sessionStorage.removeItem("HHAuto_Temp_loveRaids");
+            jest.setSystemTime(NOW + 1_011_000);
 
             await runPageHandler();
 
-            expect(storedRaids()).toHaveLength(1);
+            expect(storedRaids()).toBeNull();
         });
 
         it("gives the list the room kept for an ad, once per page load", async () => {

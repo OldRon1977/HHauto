@@ -11,8 +11,8 @@ import { gotoPage } from "../../game/PageNavigationService";
 import { storeRaids } from "../../mechanics/loveRaids";
 import { readRaids } from "./read";
 
-// Once per page load. From then on the block does not read the raids on this
-// page either.
+// The page is read once per page load. When a visit is due after that, the block
+// loads it again.
 let isReadUsedUp = false;
 let isAdHeightRemoved = false;
 
@@ -45,16 +45,16 @@ function updateRaids(): void {
 
 /**
  * False after reading: that takes no action, and the blocks after this one get
- * their turn. Undefined when the page handler has read the page already; a
- * block that returns undefined counts as busy.
+ * their turn. A page that has been read is loaded again: its times are
+ * those of the page load, so a raid that has ended since still counts as running.
  */
-export function visitRaidPage(): boolean | undefined {
-    if (isReadUsedUp) return undefined;
-    if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDLoveRaid")) {
+export function visitRaidPage(): boolean {
+    if (isReadUsedUp || getPage() !== ConfigHelper.getHHScriptVars("pagesIDLoveRaid")) {
         logHHAuto("Switching to Love raid screen.");
         gotoPage(ConfigHelper.getHHScriptVars("pagesIDLoveRaid"));
         return true;
     }
+    isReadUsedUp = true;
     updateRaids();
     return false;
 }
