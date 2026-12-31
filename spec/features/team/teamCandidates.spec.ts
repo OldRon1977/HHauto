@@ -82,6 +82,16 @@ describe('teamCandidates -- emergency fallback (pool < 7)', () => {
         expect(buildTeamCandidates(girls).map(ids)).toEqual([[4, 2, 1, 3]]);
     });
 
+    it('puts Submissive (light) before Voyeur (psychic) and Playful (sun) on equal stats', () => {
+        // Element strength table: Submissive 1.025, Voyeur and Playful 1.00.
+        const girls = [
+            girl({ id_girl: 1, element: 'psychic' }),
+            girl({ id_girl: 2, element: 'sun' }),
+            girl({ id_girl: 3, element: 'light' }),
+        ];
+        expect(ids(strongest(girls))).toEqual([3, 1, 2]);
+    });
+
     it('keeps the eligibility filter (no epic in fallback team)', () => {
         const girls = [
             girl({ id_girl: 1, rarity: 'mythic', carac3: 5000 }),

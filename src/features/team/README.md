@@ -84,6 +84,8 @@ takes the gear off every girl. The gear block of the popup belongs to
   (darkness, fire), hair colour (light, nature), zodiac (stone, psychic),
   position (water, sun).
 - The leader pick ranks the Tier-5 skills Shield > Stun > Execute > Reflect.
+- On equal stats the stronger element goes first: darkness, then fire and stone,
+  nature, water, light, and last psychic and sun.
 - The first candidate is the one with the best leader skill among those within
   2 % of the highest carac sum. At most 8 are handed out, none more than 10 %
   below the first.
