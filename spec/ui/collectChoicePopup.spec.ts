@@ -12,7 +12,6 @@ const POV = "HHAuto_Setting_autoPoVCollectablesList";
 const SULTRY = "HHAuto_Setting_sultryMysteriesAutoOpenCollectablesList";
 const OTHER_GENERIC_LISTS = [
     "HHAuto_Setting_autoDailyGoalsCollectablesList",
-    "HHAuto_Setting_autoFreeBundlesCollectablesList",
     "HHAuto_Setting_autoLivelySceneEventCollectablesList",
     "HHAuto_Setting_autoPentaDrillCollectablesList",
     "HHAuto_Setting_autoPoACollectablesList",
@@ -73,10 +72,10 @@ describe("collect preferences popup", function() {
         click('collectApplyToAll');
         for (const key of OTHER_GENERIC_LISTS) expect([key, stored(key)]).toEqual([key, ['orbs', 'gems']]);
         expect(stored(SULTRY)).toEqual(['item']);
-        expect(document.getElementById('collectApplyToAllDone')!.textContent).toContain('9');
+        expect(document.getElementById('collectApplyToAllDone')!.textContent).toContain(String(OTHER_GENERIC_LISTS.length));
     });
 
-    it("knows the ten generic lists", function() {
+    it("knows every generic list", function() {
         expect(genericCollectLists.map(list => list.key).sort()).toEqual([...OTHER_GENERIC_LISTS, POV].sort());
     });
 

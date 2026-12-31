@@ -5,7 +5,7 @@ again.
 
 | File | Content |
 | --- | --- |
-| `state.ts` | the switch and the list of the collect popup |
+| `state.ts` | the switch |
 | `read.ts` | how long until the next look, from the countdowns of the popup |
 | `decide.ts` | shortest countdown; without one, or from a day on, the usual collection delay |
 | `act.ts` | opening the popup, walking its tabs, claiming |
@@ -22,5 +22,5 @@ The selectors are in `game/paymentPopup.ts`.
 - The auto-loop is off during a walk and is started again at its end, also when
   the walk fails. A failed run is tried again in about an hour.
 - The block returns nothing, which the pipeline takes for busy.
-- The list `Setting_autoFreeBundlesCollectablesList` is asked for and stored,
-  but no code reads it for claiming: every free bundle is claimed.
+- Every free bundle is claimed, whatever is in it: one left alone is lost at the
+  end of its offer, and in the step-up offers it locks the next step.

@@ -188,8 +188,7 @@ Setting_autoEquipBoostersSlots | Setting | Storage() | "B1;B2;B3;B4" | menu gets
 Setting_autoEquipMythicBooster | Setting | Storage() | "" | valid /^(?:\\s*MB(?:[1-9]|1[0-2])\\s*(?:;\\s*MB(?:[1-9]|1[0-2])\\s*)*)?$/ | menu getset value #autoEquipMythicBooster
 Setting_autoExp | Setting | Storage() | "500000000" | Long Integer | menu getset value #autoExp
 Setting_autoExpW | Setting | Storage() | "false" | Boolean | menu getset checked #autoExpW
-Setting_autoFreeBundlesCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoFreeBundlesCollect | change on: clears timer nextFreeBundlesCollectTime, asks "Please select the collectables you want to be immediately collected." with 23 rewards, writes Setting_autoFreeBundlesCollectablesList
-Setting_autoFreeBundlesCollectablesList | Setting | Storage() | "[]"
+Setting_autoFreeBundlesCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoFreeBundlesCollect | change on: clears timer nextFreeBundlesCollectTime
 Setting_autoFreePachinko | Setting | Storage() | "false" | Boolean | menu getset checked #autoFreePachinko | new value: clears timer nextPachinkoTime, clears timer nextPachinko2Time, clears timer nextPachinkoEquipTime
 Setting_autoLabyCustomTeamBuilder | Setting | Storage() | "false" | Boolean | menu getset checked #autoLabyCustomTeamBuilder
 Setting_autoLabyDifficultyIndex | Setting | Storage() | "0" | valid /^[0-9]$/ | menu getset selectedIndex #autoLabyDifficulty

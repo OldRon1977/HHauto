@@ -86,8 +86,10 @@ describe("the start on a page of the game", () => {
 
     });
 
-    // MainAdventureWorldID may hold a side world; nothing reads the other two.
-    it.each(["Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed"])("drops the retired key %s", (name) => {
+    // MainAdventureWorldID may hold a side world; nothing reads the others.
+    it.each([
+        "Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
+    ])("drops the retired key %s", (name) => {
         localStorage.setItem("HHAuto_" + name, "15");
         startPage();
         expect(localStorage.getItem("HHAuto_" + name)).toBeNull();

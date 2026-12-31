@@ -54,7 +54,6 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`
 | Stored value | Kind |
 | --- | --- |
 | `Setting_autoFreeBundlesCollect` | setting |
-| `Setting_autoFreeBundlesCollectablesList` | setting |
 
 ## champion
 

@@ -51,9 +51,11 @@ const FIRST_TICK_AFTER_PAUSE_MS = 4000;
 
 /**
  * Without the prefix. The first may hold a side world, so it is not carried
- * over (see mainWorld, #1964); nothing reads the other two.
+ * over (see mainWorld, #1964); nothing reads the others.
  */
-const RETIRED_KEYS = ["Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed"];
+const RETIRED_KEYS = [
+    "Temp_MainAdventureWorldID", "Temp_freshStart", "Temp_teamInfoCollapsed", "Setting_autoFreeBundlesCollectablesList",
+];
 
 /** The order matters: see scriptUpdate.ts and settingsMigration.ts. */
 export function prepareStart(deleteTempValues: () => void): void {
