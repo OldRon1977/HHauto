@@ -103,6 +103,20 @@ function readMovableSeq(): string[] {
   return out;
 }
 
+/**
+ * After a move, put the rows in the order that Save would store, so fixed rows
+ * stay at their places. Rows already in that order are not touched, to leave a
+ * running drag alone.
+ */
+function alignRows(effective: BlockOrder, registry: BlockRegistry): void {
+  const list = $('#pipelineOrderList');
+  const rows = list.children('.pipeOrderRow').toArray();
+  const byId = new Map(rows.map((row) => [row.getAttribute("data-block-id"), row]));
+  const order = rebuildOrder(effective, registry, readMovableSeq());
+  if (order.every((id, i) => byId.get(id) === rows[i])) return;
+  for (const id of order) list.append(byId.get(id)!);
+}
+
 function bindEvents(effective: BlockOrder, registry: BlockRegistry, defaultOrder: BlockOrder): void {
   const list = $('#pipelineOrderList');
 
@@ -111,11 +125,13 @@ function bindEvents(effective: BlockOrder, registry: BlockRegistry, defaultOrder
     const row = $(this).closest('.pipeOrderRow');
     const prev = row.prevAll('.pipeOrderRow[data-movable="1"]').first();
     if (prev.length) row.insertBefore(prev);
+    alignRows(effective, registry);
   });
   list.off('click', '.pipeDown').on('click', '.pipeDown', function () {
     const row = $(this).closest('.pipeOrderRow');
     const next = row.nextAll('.pipeOrderRow[data-movable="1"]').first();
     if (next.length) row.insertAfter(next);
+    alignRows(effective, registry);
   });
 
   // HTML5 drag-and-drop among movable rows.
@@ -132,6 +148,7 @@ function bindEvents(effective: BlockOrder, registry: BlockRegistry, defaultOrder
     const rect = target.getBoundingClientRect();
     const after = (e.originalEvent as DragEvent).clientY > rect.top + rect.height / 2;
     if (after) $(target).after(dragged); else $(target).before(dragged);
+    alignRows(effective, registry);
   });
   list.off('drop', '.pipeOrderRow[data-movable="1"]').on('drop', '.pipeOrderRow[data-movable="1"]', function (e) {
     e.preventDefault();

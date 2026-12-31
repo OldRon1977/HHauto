@@ -121,10 +121,9 @@ describe("the Block Order popup", () => {
         showBlockOrder();
         down("handleShop");
         expect(ids()).toEqual(
-            ["handleEventParsing", "handleBossBang", "handleSalary", "handleShop", "handleGoHome"]);
+            ["handleEventParsing", "handleSalary", "handleBossBang", "handleShop", "handleGoHome"]);
         up("handleShop");
-        expect(ids()).toEqual(
-            ["handleEventParsing", "handleBossBang", "handleShop", "handleSalary", "handleGoHome"]);
+        expect(ids()).toEqual(DEFAULT_ORDER);
     });
 
     it("leaves the outermost movable block where it is", () => {
@@ -147,16 +146,14 @@ describe("the Block Order popup", () => {
         const over = fire("handleSalary", "dragover", { clientY: 111 });
         expect(over.isDefaultPrevented()).toBe(true);
         expect(ids()).toEqual(
-            ["handleEventParsing", "handleBossBang", "handleSalary", "handleShop", "handleGoHome"]);
+            ["handleEventParsing", "handleSalary", "handleBossBang", "handleShop", "handleGoHome"]);
 
         fire("handleSalary", "dragover", { clientY: 109 });
-        expect(ids()).toEqual(
-            ["handleEventParsing", "handleBossBang", "handleShop", "handleSalary", "handleGoHome"]);
+        expect(ids()).toEqual(DEFAULT_ORDER);
 
         expect(fire("handleSalary", "drop", {}).isDefaultPrevented()).toBe(true);
         fire("handleSalary", "dragover", { clientY: 111 });
-        expect(ids()).toEqual(
-            ["handleEventParsing", "handleBossBang", "handleShop", "handleSalary", "handleGoHome"]);
+        expect(ids()).toEqual(DEFAULT_ORDER);
     });
 
     it("saves the new order, fixed blocks at their places, and reloads", () => {
