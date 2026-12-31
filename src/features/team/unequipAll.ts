@@ -16,7 +16,25 @@ export async function takeOffAllGear(): Promise<boolean> {
     return unequipAllGirls(girlId);
 }
 
-/** After a refusal the page stays, with the game's popup that names the reason. */
-export async function unequipAll(): Promise<void> {
-    if (await takeOffAllGear()) safeReload(randomInterval(200, 500));
+/** Not only the lock of the button: the popup may be opened again meanwhile. */
+let isRunning = false;
+
+/**
+ * One run at a time, locked until the reload. After a refusal the page stays,
+ * with the game's popup that names the reason, and the lock ends.
+ */
+export async function unequipAll(setLocked: (isLocked: boolean) => void): Promise<void> {
+    if (isRunning) return;
+    isRunning = true;
+    setLocked(true);
+    let isGearOff = false;
+    try {
+        isGearOff = await takeOffAllGear();
+        if (isGearOff) safeReload(randomInterval(200, 500));
+    } finally {
+        if (!isGearOff) {
+            isRunning = false;
+            setLocked(false);
+        }
+    }
 }

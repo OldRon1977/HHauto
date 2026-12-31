@@ -106,6 +106,7 @@ takes the gear off every girl. The gear block of the popup belongs to
   0 of the hexagons. The second one then ends and reloads the page, also when
   the game refuses to take the gear off: no skills are reset. After a refused
   "Unequip All" the page stays, with the game's popup that names the reason.
+  Until the reload or a refusal its button is locked.
 - "Unequip & Unskill" resets the girls with the most skill points first. A girl
   whose reset would take the money below the limit is passed over, cheaper ones
   after her are still reset. A refused reset, or no answer within 20 s,

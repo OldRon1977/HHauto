@@ -127,6 +127,34 @@ describe("Unequip All", () => {
         expect(readLog()).toContain(RELOAD_LOG);
     });
 
+    it("sends nothing more for a second click, neither while it runs nor before the reload", async () => {
+        openTeamPopup([LEADER, SECOND]);
+        pressUnequipAll();
+        pressUnequipAll();
+        expect(sent).toHaveLength(1);
+        expect($("#hhTsUnequip").hasClass("tsDisabled")).toBe(true);
+
+        sent[0].answer();
+        pressUnequipAll();
+        sent[1].answer();
+        await pass(0);
+        pressUnequipAll();
+        expect(sent).toHaveLength(2);
+        expect($("#hhTsUnequip").hasClass("tsDisabled")).toBe(true);
+    });
+
+    it("can be pressed again after the game refused", async () => {
+        openTeamPopup([LEADER, SECOND]);
+        pressUnequipAll();
+        $("body").append(`<div id="simple_text_popup"></div>`);
+        await pass(1_000);
+        expect($("#hhTsUnequip").hasClass("tsDisabled")).toBe(false);
+
+        $("#simple_text_popup").remove();
+        pressUnequipAll();
+        expect(sent).toHaveLength(2);
+    });
+
     // Closing the game's popup reloads the address of the page.
     it("restores the page's address when the game refuses", async () => {
         openTeamPopup([LEADER, SECOND]);
