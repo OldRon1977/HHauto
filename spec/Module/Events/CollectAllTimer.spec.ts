@@ -1,22 +1,14 @@
-import { PathOfGlory } from "../../../src/Module/Events/PathOfGlory";
-import { PathOfValue } from "../../../src/Module/Events/PathOfValue";
-import { Season } from "../../../src/Module/Events/Season";
-import { SeasonalEvent } from "../../../src/Module/Events/Seasonal";
-import { PentaDrill } from "../../../src/Module/PentaDrill";
-import { ConfigHelper } from "../../../src/Helper/ConfigHelper";
-import { Timers, setTimer } from "../../../src/Helper/TimerHelper";
-import { HHStoredVarPrefixKey } from "../../../src/config/HHStoredVars";
-import { SK } from "../../../src/config/StorageKeys";
+import { pathOfGlory } from "../../../src/features/pathOfGlory/feature";
+import { pathOfValor } from "../../../src/features/pathOfValor/feature";
+import { season } from "../../../src/features/season/feature";
+import { seasonal } from "../../../src/features/seasonal/feature";
+import { pentaDrill } from "../../../src/features/pentaDrill/feature";
+import { ConfigHelper } from "../../../src/game/ConfigHelper";
+import { Timers, setTimer } from "../../../src/core/timers/timers";
+import "../../../src/app/stateSetup";
+import { STATE_KEY_PREFIX } from "../../../src/core/state/stateRegistry";
 import { MockHelper } from "../../testHelpers/MockHelpers";
-import * as PageHelper from "../../../src/Helper/PageHelper";
-import * as LogUtils from "../../../src/Utils/LogUtils";
-
-jest.mock("../../../src/Service/PageNavigationService", () => ({
-    gotoPage: jest.fn().mockReturnValue(true),
-    safeReload: jest.fn(),
-    safeNavigateHref: jest.fn(),
-    addNutakuSession: jest.fn((x: unknown) => x),
-}));
+import { _resetPageNavigationServiceForTests } from "../../../src/game/PageNavigationService";
 
 /**
  * The collect timer and the collect-all timer of an event are both armed for
@@ -29,11 +21,11 @@ jest.mock("../../../src/Service/PageNavigationService", () => ({
  * moved to 6 h later.
  *
  * The claim-all selector carries `:visible`, which jsdom cannot evaluate, so
- * it is replaced by a plain id here and the sweep is read from its log line.
+ * jQuery's pseudo is replaced here and the sweep is read from its log line.
  */
 type ModuleUnderTest = {
     label: string;
-    page: string;
+    page: `pagesID${string}`;
     run: () => unknown;
     remainingTimer: string;
     collectTimer: string;
@@ -48,60 +40,60 @@ const MODULES: ModuleUnderTest[] = [
     {
         label: 'Path of Valor',
         page: 'pagesIDPoV',
-        run: () => PathOfValue.goAndCollect(),
+        run: () => pathOfValor.block.execute(),
         remainingTimer: 'PoVRemainingTime',
         collectTimer: 'nextPoVCollectTime',
         collectAllTimer: 'nextPoVCollectAllTime',
-        collectSetting: SK.autoPoVCollect,
-        collectAllSetting: SK.autoPoVCollectAll,
+        collectSetting: 'Setting_autoPoVCollect',
+        collectAllSetting: 'Setting_autoPoVCollectAll',
         nothingLog: 'No Path of Valor reward to collect.',
         sweepLog: 'Going to collect all POV item at once.',
     },
     {
         label: 'Path of Glory',
         page: 'pagesIDPoG',
-        run: () => PathOfGlory.goAndCollect(),
+        run: () => pathOfGlory.block.execute(),
         remainingTimer: 'PoGRemainingTime',
         collectTimer: 'nextPoGCollectTime',
         collectAllTimer: 'nextPoGCollectAllTime',
-        collectSetting: SK.autoPoGCollect,
-        collectAllSetting: SK.autoPoGCollectAll,
+        collectSetting: 'Setting_autoPoGCollect',
+        collectAllSetting: 'Setting_autoPoGCollectAll',
         nothingLog: 'No Path of Glory reward to collect.',
         sweepLog: 'Going to collect all POG item at once.',
     },
     {
         label: 'Season',
         page: 'pagesIDSeason',
-        run: () => Season.goAndCollect(),
+        run: () => season.blocks.collect.execute(),
         remainingTimer: 'SeasonRemainingTime',
         collectTimer: 'nextSeasonCollectTime',
         collectAllTimer: 'nextSeasonCollectAllTime',
-        collectSetting: SK.autoSeasonCollect,
-        collectAllSetting: SK.autoSeasonCollectAll,
+        collectSetting: 'Setting_autoSeasonCollect',
+        collectAllSetting: 'Setting_autoSeasonCollectAll',
         nothingLog: 'No season collection to do.',
         sweepLog: 'Going to collect all Season item at once.',
     },
     {
         label: 'Seasonal event',
         page: 'pagesIDSeasonalEvent',
-        run: () => SeasonalEvent.goAndCollect(),
+        run: () => seasonal.blocks.collect.execute(),
         remainingTimer: 'SeasonalEventRemainingTime',
         collectTimer: 'nextSeasonalEventCollectTime',
         collectAllTimer: 'nextSeasonalEventCollectAllTime',
-        collectSetting: SK.autoSeasonalEventCollect,
-        collectAllSetting: SK.autoSeasonalEventCollectAll,
+        collectSetting: 'Setting_autoSeasonalEventCollect',
+        collectAllSetting: 'Setting_autoSeasonalEventCollectAll',
         nothingLog: 'No SeasonalEvent reward to collect.',
         sweepLog: 'Going to collect all SeasonalEvent rewards.',
     },
     {
         label: 'Penta Drill',
         page: 'pagesIDPentaDrill',
-        run: () => PentaDrill.goAndCollect(),
+        run: () => pentaDrill.blocks.collect.execute(),
         remainingTimer: 'pentaDrillRemainingTime',
         collectTimer: 'nextPentaDrillCollectTime',
         collectAllTimer: 'nextPentaDrillCollectAllTime',
-        collectSetting: SK.autoPentaDrillCollect,
-        collectAllSetting: SK.autoPentaDrillCollectAll,
+        collectSetting: 'Setting_autoPentaDrillCollect',
+        collectAllSetting: 'Setting_autoPentaDrillCollectAll',
         nothingLog: 'No PentaDrill collection to do.',
         sweepLog: 'Going to collect all PentaDrill item at once.',
     },
@@ -110,29 +102,32 @@ const MODULES: ModuleUnderTest[] = [
 const HOURS_BEFORE_END = 12;
 
 describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
-    let logged: string[];
+    const readLog = () => jest.mocked(console.log).mock.calls.join("\n");
+    const showPageWith = (body: string) =>
+        MockHelper.mockPage(ConfigHelper.getHHScriptVars(mod.page), body);
+
+    // jsdom has no layout, so jQuery's :visible never matches there.
+    const pseudos = ($.expr as unknown as { pseudos: Record<string, unknown> }).pseudos;
+    const visible = pseudos.visible;
+    beforeAll(() => { pseudos.visible = () => true; });
+    afterAll(() => { pseudos.visible = visible; });
 
     beforeEach(() => {
         jest.useFakeTimers();
         MockHelper.mockDomain('www.hentaiheroes.com', '/event.html');
-        jest.spyOn(PageHelper, 'getPage')
-            .mockReturnValue(ConfigHelper.getHHScriptVars(mod.page));
-        const realVars = ConfigHelper.getHHScriptVars.bind(ConfigHelper);
-        jest.spyOn(ConfigHelper, 'getHHScriptVars').mockImplementation((id: string, logNotFound?: boolean) =>
-            id === 'selectorClaimAllRewards' ? '#claim-all' : realVars(id, logNotFound));
-        logged = [];
-        jest.spyOn(LogUtils, 'logHHAuto').mockImplementation((...args: unknown[]) => {
-            logged.push(String(args[0]));
-        });
+        jest.spyOn(console, 'log').mockImplementation(() => {});
+        // jsdom reports every navigation as not implemented.
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        _resetPageNavigationServiceForTests();
         localStorage.clear();
         sessionStorage.clear();
         for (const name of Object.keys(Timers)) delete Timers[name];
-        localStorage.setItem(HHStoredVarPrefixKey + SK.collectAllTimer, String(HOURS_BEFORE_END));
-        localStorage.setItem(HHStoredVarPrefixKey + mod.collectSetting, 'true');
-        localStorage.setItem(HHStoredVarPrefixKey + mod.collectAllSetting, 'true');
+        localStorage.setItem(STATE_KEY_PREFIX + "Setting_collectAllTimer", String(HOURS_BEFORE_END));
+        localStorage.setItem(STATE_KEY_PREFIX + mod.collectSetting, 'true');
+        localStorage.setItem(STATE_KEY_PREFIX + mod.collectAllSetting, 'true');
         // A claim-all button and no tiers. Seasonal has no claim-all button
         // and logs its sweep before looking for tiers.
-        document.body.innerHTML = '<button id="claim-all"></button>';
+        showPageWith('<button id="claim-all"></button>');
     });
 
     afterEach(() => {
@@ -151,7 +146,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).toContain(mod.sweepLog);
+        expect(readLog()).toContain(":" + mod.sweepLog);
     });
 
     it("does not run outside the final window", () => {
@@ -159,7 +154,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).not.toContain(mod.sweepLog);
+        expect(readLog()).not.toContain(mod.sweepLog);
     });
 
     it("does not run on an unknown end while the collect-all timer is pending", () => {
@@ -167,13 +162,13 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
         mod.run();
 
-        expect(logged).not.toContain(mod.sweepLog);
+        expect(readLog()).not.toContain(mod.sweepLog);
     });
 
     describe("re-arming the collect-all timer", () => {
         beforeEach(() => {
             // Nothing to claim: the collect round ends in its "nothing" branch.
-            document.body.innerHTML = '';
+            showPageWith('');
         });
 
         const dueIn = () => Number(Timers[mod.collectAllTimer]) - Date.now();
@@ -184,7 +179,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
             mod.run();
 
-            expect(logged).toContain(mod.nothingLog);
+            expect(readLog()).toContain(":" + mod.nothingLog);
             expect(dueIn()).toBeGreaterThanOrEqual(2 * 3600 * 1000);
             expect(dueIn()).toBeLessThanOrEqual((2 * 3600 + 180) * 1000);
         });
@@ -216,7 +211,7 @@ describe.each(MODULES)("$label -- the final-window sweep", (mod) => {
 
             mod.run();
 
-            expect(logged).toContain(mod.nothingLog);
+            expect(readLog()).toContain(":" + mod.nothingLog);
             expect(dueIn()).toBeGreaterThanOrEqual(6 * 3600 * 1000);
         });
     });

@@ -187,6 +187,9 @@ const config: Config = {
   transform: {
     '^.+\\.ts?$': ['ts-jest', {
       tsconfig: 'tsconfig.jest.json',
+      // Types are checked once, by `npm run typecheck` (src and spec).
+      // Checking them again in every worker doubled the run time.
+      diagnostics: false,
     }],
   },
   transformIgnorePatterns: ['<rootDir>/node_modules/'],

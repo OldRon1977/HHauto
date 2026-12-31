@@ -66,9 +66,9 @@ export default [
     rules: {
       // Start conservative. Error on real bugs, warn on style issues.
       'no-unused-vars': 'off',
-      // WART-001: surface every explicit `any` as a warning so the count can
-      // only ratchet down (see lint:ci --max-warnings). New code should use
-      // concrete types or `unknown`; do not silence with eslint-disable.
+      // WART-001: lint:ci allows no warnings, so an explicit `any` fails the
+      // gates. Use concrete types or `unknown`; do not silence with
+      // eslint-disable.
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': ['warn', {
         argsIgnorePattern: '^_',
@@ -76,7 +76,9 @@ export default [
         caughtErrorsIgnorePattern: '^_',
       }],
       'no-undef': 'error',
-      'no-redeclare': 'error',
+      // The TypeScript version of the rule: the core one takes the overloads
+      // of a function for a second declaration.
+      '@typescript-eslint/no-redeclare': 'error',
       'no-dupe-keys': 'error',
       'no-dupe-args': 'error',
       'no-unreachable': 'error',
@@ -109,11 +111,11 @@ export default [
       'no-restricted-syntax': ['error',
         {
           selector: "CallExpression[callee.object.name='location'][callee.property.name='reload']",
-          message: 'Direct location.reload() outside PageNavigationService is forbidden. Use safeReload() from "../Service/PageNavigationService" instead (issue #1598 race protection).',
+          message: 'Direct location.reload() outside PageNavigationService is forbidden. Use safeReload() from "../game/PageNavigationService" instead (issue #1598 race protection).',
         },
         {
           selector: "AssignmentExpression[left.object.name='location'][left.property.name='href']",
-          message: 'Direct location.href = ... outside PageNavigationService is forbidden. Use safeNavigateHref() from "../Service/PageNavigationService" instead (issue #1598 race protection).',
+          message: 'Direct location.href = ... outside PageNavigationService is forbidden. Use safeNavigateHref() from "../game/PageNavigationService" instead (issue #1598 race protection).',
         },
       ],
       'no-restricted-imports': ['error', {
@@ -138,9 +140,7 @@ export default [
           { name: './Helper', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './Module', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './Service', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
-          // './Utils' deliberately not restricted: src/Utils/Utils.ts is a real file, sibling
-          // imports from src/Utils/HHPopup.ts and src/Utils/LogUtils.ts use './Utils' to refer
-          // to that file. The barrel was at src/Utils/index.ts, deleted in this PR.
+          { name: './Utils', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './model', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './config', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
           { name: './i18n', message: 'Barrel imports are forbidden (ADR-001). Import the declaring file directly.' },
@@ -156,7 +156,7 @@ export default [
     // Override: PageNavigationService is the canonical place that
     // calls location.reload() and assigns location.href. The
     // no-restricted-syntax guard above must not apply here.
-    files: ['src/Service/PageNavigationService.ts'],
+    files: ['src/game/PageNavigationService.ts'],
     rules: {
       'no-restricted-syntax': 'off',
     },

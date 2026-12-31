@@ -7,7 +7,7 @@ import * as path from "path";
  * Synchronous on purpose: Jest test setup runs in Node, not in the browser,
  * and a synchronous read keeps tests easy to reason about.
  *
- * @param modulePath  Subdirectory under spec/fixtures (e.g. "league").
+ * @param modulePath  Subdirectory under spec/fixtures (e.g. "market").
  * @param name        Fixture file basename without the .json extension.
  * @returns           Parsed JSON content as `unknown`. Callers narrow the type.
  */

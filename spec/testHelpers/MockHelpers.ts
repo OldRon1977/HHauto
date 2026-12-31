@@ -1,7 +1,7 @@
-import { HHStoredVarPrefixKey } from '../../src/config/HHStoredVars';
-import { TK } from '../../src/config/StorageKeys';
-import type { KKHero } from '../../src/model/KK/KKHero';
-import type { KKEnergy } from '../../src/model/KK/KKEnergy';
+import '../../src/app/stateSetup';
+import { STATE_KEY_PREFIX } from '../../src/core/state/stateRegistry';
+import type { KKHero } from '../../src/game/types/KKHero';
+import type { KKEnergy } from '../../src/game/types/KKEnergy';
 
 // Test fixtures assign deliberately partial game objects; the casts below
 // bridge them to the strict Window/KK types (WART-001).
@@ -18,10 +18,10 @@ function jsdomInstance(): { reconfigure(settings: { url?: string }): void } {
 export class MockHelper{
 
     static mockDomain(domain: string = 'www.hentaiheroes.com', page: string = '', search:string = '') {
-        if(search != '' && search.indexOf('?') < 0) {
+        if(search !== '' && search.indexOf('?') < 0) {
             search = '?' + search;
         } 
-        if (page != '' && page.indexOf('/') < 0) {
+        if (page !== '' && page.indexOf('/') < 0) {
             page = '/' + page;
         } 
         jsdomInstance().reconfigure({ url: 'https://' + domain + page + search });
@@ -50,7 +50,7 @@ export class MockHelper{
     }
 
     static mockHeroLevel(heroLevel: number) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
         unsafeWindow.shared!.Hero = {
             name: "TOTO",
             infos: {
@@ -95,7 +95,7 @@ export class MockHelper{
      *   });
      */
     static mockBoosterInventory(boosters: { normal?: Array<{ identifier: string; secondsLeft?: number }>; mythic?: string[] } = {}) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
         const serverNow = Math.floor(Date.now() / 1000);
         unsafeWindow.server_now_ts = serverNow;
 
@@ -109,8 +109,8 @@ export class MockHelper{
 
         const status = { normal, mythic };
         // boosterStatus is registered as a sessionStorage-backed Temp var
-        // (see HHStoredVars); getBoosterFromStorage reads it from there.
-        sessionStorage.setItem(HHStoredVarPrefixKey + TK.boosterStatus, JSON.stringify(status));
+        // (see src/mechanics/equippedBoosters.ts).
+        sessionStorage.setItem("HHAuto_Temp_boosterStatus", JSON.stringify(status));
     }
 
     /**
@@ -121,7 +121,7 @@ export class MockHelper{
      *   MockHelper.mockSetting('autoLeaguesBoostedOnly', 'true');
      */
     static mockSetting(key: string, value: string) {
-        localStorage.setItem(HHStoredVarPrefixKey + 'Setting_' + key, value);
+        localStorage.setItem(STATE_KEY_PREFIX + 'Setting_' + key, value);
     }
 
     /**
@@ -135,14 +135,14 @@ export class MockHelper{
     static mockTimer(name: string, secondsLeft: number) {
         // Direct localStorage write instead of importing setTimer to avoid circular helper dependency.
         // Production setTimer stores future epoch ms in unsafeWindow Timers and persists JSON to storage.
-        const raw = localStorage.getItem(HHStoredVarPrefixKey + TK.Timers);
+        const raw = localStorage.getItem(STATE_KEY_PREFIX + 'Temp_Timers');
         const timers = raw ? JSON.parse(raw) : {};
         if (secondsLeft <= 0) {
             delete timers[name];
         } else {
             timers[name] = Date.now() + secondsLeft * 1000;
         }
-        localStorage.setItem(HHStoredVarPrefixKey + TK.Timers, JSON.stringify(timers));
+        localStorage.setItem(STATE_KEY_PREFIX + 'Temp_Timers', JSON.stringify(timers));
     }
 
     /**
@@ -152,10 +152,10 @@ export class MockHelper{
      * Example:
      *   MockHelper.mockAjaxSuccess({ success: true, league_rewards: [] });
      */
-    static mockAjaxSuccess(response: any) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
-        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {} as any;
-        unsafeWindow.shared!.general!.hh_ajax = ((_params: any, successCb: (data: any) => void) => {
+    static mockAjaxSuccess(response: unknown) {
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
+        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {};
+        unsafeWindow.shared!.general!.hh_ajax = ((_params: unknown, successCb: (data: unknown) => void) => {
             successCb(response);
         }) as (...args: unknown[]) => unknown;
     }
@@ -168,8 +168,8 @@ export class MockHelper{
      *   MockHelper.mockAjaxError(new Error('network down'));
      */
     static mockAjaxError(error: Error) {
-        if (!unsafeWindow.shared) unsafeWindow.shared = {} as any;
-        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {} as any;
+        if (!unsafeWindow.shared) unsafeWindow.shared = {};
+        if (!unsafeWindow.shared!.general) unsafeWindow.shared!.general = {};
         unsafeWindow.shared!.general!.hh_ajax = () => {
             throw error;
         };
@@ -214,7 +214,7 @@ export class MockHelper{
             drill: MockHelper.mockEnergiesDrill,
         };
         for (const [key, energy] of Object.entries(globals.energies || {})) {
-            const mocker = (energyMockers as any)[key];
+            const mocker = energyMockers[key as keyof typeof energyMockers];
             if (mocker && energy) {
                 mocker(energy.amount, energy.max);
             }
