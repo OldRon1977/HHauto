@@ -20,7 +20,7 @@ import { maskInactiveMenus } from "./inactiveMenus";
 import { addMenuButton } from "./menuButton";
 import { showMenuOrder } from "./menuOrderPopup";
 import {
-    fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillLoveRaidSelect,
+    fillLabyrinthSelects, fillLeagueSelect, fillLeagueSortSelect, fillLoveRaidSelect, fillRaidOrderSelect,
     fillPentaDrillSelects, fillRaidStarsSelect, fillSeasonFocusSelect, fillTrollSelect,
 } from "./menuSelects";
 import type { LabyrinthChoices, PentaDrillChoices } from "./menuSelects";
@@ -54,6 +54,7 @@ export function fillMenu(labyrinthChoices: LabyrinthChoices, pentaDrillChoices: 
 
     fillTrollSelect(findLastListedTroll());
     fillLoveRaidSelect();
+    fillRaidOrderSelect();
     fillRaidStarsSelect();
     fillSeasonFocusSelect();
     fillLeagueSelect();

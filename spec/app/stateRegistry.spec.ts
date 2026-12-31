@@ -211,7 +211,8 @@ Setting_autoLivelySceneEventCollect | Setting | Storage() | "false" | Boolean | 
 Setting_autoLivelySceneEventCollectAll | Setting | Storage() | "false" | Boolean | menu getset checked #autoLivelySceneEventCollectAll
 Setting_autoLivelySceneEventCollectablesList | Setting | Storage() | "[]"
 Setting_autoLoveRaidMythicOnly | Setting | Storage() | "off" | valid /^(off|exact3|min3|exact5)$/ | menu getset value #raidStarsSelector
-Setting_autoLoveRaidSelectedIndex | Setting | Storage() | "0" | valid /^(0|first|\\d+_\\d+)$/ | menu getset value #loveRaidSelector
+Setting_autoLoveRaidOrder | Setting | Storage() | "endsSoonest" | valid /^(endsSoonest|fewestShards|mostStars|mostAwakenings)$/ | menu getset value #raidOrderSelector
+Setting_autoLoveRaidSelectedIndex | Setting | Storage() | "0" | valid /^(0|first|ordered|\\d+_\\d+)$/ | menu getset value #loveRaidSelector
 Setting_autoMission | Setting | Storage() | "false" | Boolean | menu getset checked #autoMission | new value: clears timer nextMissionTime
 Setting_autoMissionCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autoMissionCollect
 Setting_autoMissionKFirst | Setting | Storage() | "false" | Boolean | menu getset checked #autoMissionKFirst

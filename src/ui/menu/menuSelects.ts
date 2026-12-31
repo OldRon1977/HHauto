@@ -74,6 +74,7 @@ export function fillLoveRaidSelect(): void {
     try {
         select.add(createOption("0", getLabel("chooseARaid")));
         select.add(createOption("first", getLabel("firstEndingRaid")));
+        select.add(createOption("ordered", getLabel("orderedRaid")));
 
         const lastTroll = findLastTroll();
         for (const raid of readTrollRaids()) {
@@ -84,6 +85,15 @@ export function fillLoveRaidSelect(): void {
         select.add(createSeparator("Error!"));
         logHHAuto(`Error filling love raids: ${error}`);
     }
+}
+
+/** The criterion of the "ordered" choice; the values are the ones mechanics/loveRaids.ts reads. */
+export function fillRaidOrderSelect(): void {
+    const select = getSelect("raidOrderSelector");
+    select.add(createOption("endsSoonest", getLabel("raidOrderEndsSoonest")));
+    select.add(createOption("fewestShards", getLabel("raidOrderFewestShards")));
+    select.add(createOption("mostStars", getLabel("raidOrderMostStars")));
+    select.add(createOption("mostAwakenings", getLabel("raidOrderMostAwakenings")));
 }
 
 export function fillRaidStarsSelect(): void {

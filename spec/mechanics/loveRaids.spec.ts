@@ -114,7 +114,7 @@ describe("Stored love raids", () => {
         fillLoveRaidSelect();
 
         const options = Array.from(document.querySelectorAll<HTMLOptionElement>("#loveRaidSelector option"));
-        expect(options.map((option) => option.value)).toEqual(["0", "first", "2_11", "3_22"]);
-        expect(options[3].text).toBe("Girl 22 3★");
+        expect(options.map((option) => option.value)).toEqual(["0", "first", "ordered", "2_11", "3_22"]);
+        expect(options[4].text).toBe("Girl 22 3★");
     });
 });

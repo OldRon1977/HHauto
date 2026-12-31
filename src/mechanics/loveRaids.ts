@@ -17,6 +17,7 @@ import { girlSkinsEnabled } from "./eventGirls";
 
 const NO_RAID = "0";
 const FIRST_ENDING_RAID = "first";
+const ORDERED_RAID = "ordered";
 
 // Declared before raidChoice: the menu saves in the order of the declarations,
 // and switching this one deletes the choice.
@@ -34,13 +35,13 @@ const loveRaidEnabled = defineState({
     },
 });
 
-/** NO_RAID, FIRST_ENDING_RAID, or "<troll id>_<girl id>". */
+/** NO_RAID, FIRST_ENDING_RAID, ORDERED_RAID, or "<troll id>_<girl id>". */
 const raidChoice = defineState({
     key: "Setting_autoLoveRaidSelectedIndex",
     kind: "setting",
     type: textType,
     default: NO_RAID,
-    isValid: /^(0|first|\d+_\d+)$/,
+    isValid: /^(0|first|ordered|\d+_\d+)$/,
     menu: { elementId: "loveRaidSelector" },
 });
 
@@ -55,6 +56,31 @@ export const wantedStars = defineState({
     default: "off",
     menu: { elementId: "raidStarsSelector" },
 });
+
+/** The criterion of the "ordered" choice and of the raid list in the info panel. */
+export type RaidOrder = "endsSoonest" | "fewestShards" | "mostStars" | "mostAwakenings";
+
+export const raidOrder = defineState({
+    key: "Setting_autoLoveRaidOrder",
+    kind: "setting",
+    type: oneOfType<RaidOrder>("endsSoonest", "fewestShards", "mostStars", "mostAwakenings"),
+    default: "endsSoonest" as RaidOrder,
+    menu: { elementId: "raidOrderSelector" },
+});
+
+/** The value to sort by, lowest first: the best raid is the first one. */
+const SORT_KEYS: Record<RaidOrder, (raid: LoveRaid) => number> = {
+    endsSoonest: (raid) => raid.seconds_until_event_end,
+    fewestShards: (raid) => -raid.girl_shards,
+    mostStars: (raid) => -raid.girlGrade,
+    mostAwakenings: (raid) => -(raid.girlAwakenings ?? 0),
+};
+
+/** A copy in the given order; the stored list keeps the page order. */
+export function sortRaids<T extends LoveRaid>(raids: T[], order: RaidOrder): T[] {
+    const key = SORT_KEYS[order];
+    return [...raids].sort((a, b) => key(a) - key(b));
+}
 
 const storedRaids = defineState({
     key: "Temp_loveRaids",
@@ -92,6 +118,11 @@ export function readStoredRaids(): LoveRaid[] {
 
 export function storeRaids(raids: LoveRaid[]): void {
     storedRaids.write(raids);
+}
+
+/** The stored raids in the order the player chose, for the info panel. */
+export function readRaidsInOrder(): LoveRaid[] {
+    return sortRaids(readStoredRaids(), raidOrder.read());
 }
 
 export function readTrollRaids(): TrollRaid[] {
@@ -145,6 +176,12 @@ export function chooseRaid(logging = false): TrollRaid | undefined {
         const first = findFirstToWin(raids);
         if (logging && first) logHHAuto(`LoveRaid first ending raid: troll ${first.trollId} with girl ${first.id_girl}`);
         return first;
+    }
+    if (choice === ORDERED_RAID) {
+        // Picked anew at every fight, so the next raid follows once a girl is won.
+        const ordered = findFirstToWin(sortRaids(raids, raidOrder.read()));
+        if (logging && ordered) logHHAuto(`LoveRaid ordered by ${raidOrder.read()}: troll ${ordered.trollId} with girl ${ordered.id_girl}`);
+        return ordered;
     }
 
     const raid = raids.find((candidate) => toChoice(candidate) === choice);

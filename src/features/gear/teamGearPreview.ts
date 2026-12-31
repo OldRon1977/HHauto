@@ -68,7 +68,19 @@ function slotRowHtml({ slot, current, chosen, change, source, currentScore, chos
         + `<td>${next}</td><td class="num">${change ? formatScore(chosenScore) : ''}</td></tr>`;
 }
 
-function planHtml(mode: TeamGearMode, plan: GirlPlan[], names: Map<number, string>, label: GetText): string {
+/** The texts of a preview: the popup title and the line above the plan. */
+export interface PreviewKeys {
+    title: string;
+    intro: string;
+}
+
+function defaultKeys(mode: TeamGearMode): PreviewKeys {
+    return mode === 'possible'
+        ? { title: 'HHTeamGearPossible', intro: 'HHTeamGearIntroPossible' }
+        : { title: 'HHTeamGearBest', intro: 'HHTeamGearIntroBest' };
+}
+
+function planHtml(introId: string, plan: GirlPlan[], names: Map<number, string>, label: GetText): string {
     const rows = plan.map(({ position, name, slots }) =>
         `<tr class="tgGirl"><td colspan="5">${position + 1}. ${escapeHtml(name)}</td></tr>`
         + slots.map((slot) => slotRowHtml(slot, names, label)).join('')).join('');
@@ -78,7 +90,7 @@ function planHtml(mode: TeamGearMode, plan: GirlPlan[], names: Map<number, strin
         : `<label class="myButton" id="HHTeamGearApply" style="font-size:14px;width:100%;text-align:center;">`
             + `${label('HHTeamGearApply')} (${changeCount})</label>`;
     return `
-            <p>${label(mode === 'possible' ? 'HHTeamGearIntroPossible' : 'HHTeamGearIntroBest')}</p>
+            <p>${label(introId)}</p>
             <table>
                 <tr><th>${label('HHGearColSlot')}</th><th>${label('HHTeamGearColNow')}</th><th class="num">${label('HHTeamGearColScore')}</th>`
         + `<th>${label('HHTeamGearColNew')}</th><th class="num">${label('HHTeamGearColScore')}</th></tr>
@@ -102,13 +114,15 @@ function logPlan(mode: TeamGearMode, plan: GirlPlan[], inventory: GirlGearItem[]
 /**
  * Reads the inventory, plans, and shows the plan with an Equip button.
  * `girls` in team order, leader first, with what they wear now; `others` the
- * rest of the harem with what they wear.
+ * rest of the harem with what they wear. `keys` names the texts of the popup;
+ * the default ones are those of the mode.
  */
 export function previewTeamGear(
     mode: TeamGearMode, girls: TeamGearGirl[], others: TeamGearGirl[],
     getText: GetText, popup: Pick<ScriptPopup, "open">, workPause: WorkPauseControl,
+    keys: PreviewKeys = defaultKeys(mode),
 ): Promise<void> {
-    const title = getText(mode === 'possible' ? 'HHTeamGearPossible' : 'HHTeamGearBest');
+    const title = getText(keys.title);
     const label: GetText = (labelId) => escapeHtml(getText(labelId));
 
     return runAlone(async () => {
@@ -133,7 +147,7 @@ export function previewTeamGear(
         logPlan(mode, plan, inventory, others);
         const names = new Map(others.map(({ id_girl, name }) => [id_girl, name]));
         for (const { id_girl, position, name } of plan) names.set(id_girl, `${position + 1}. ${name}`);
-        showPopup(popup, title, planHtml(mode, plan, names, label));
+        showPopup(popup, title, planHtml(keys.intro, plan, names, label));
         findById('HHTeamGearApply').on('click', function () {
             void runAlone(async () => {
                 $(this).addClass('tgDisabled');

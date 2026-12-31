@@ -7,7 +7,7 @@ import type { TeamGearActions } from "../features/team/selectionPopup";
 import type { TeamToolPorts } from "../features/team/stuffTeam";
 import { fetchGirlInventory } from "../game/girlArmor";
 import { readAvailableGirls } from "../game/teamPage";
-import { readOtherGirlsWithGear, readTeamGirlsWithGear } from "../mechanics/teamGearGirls";
+import { readAllGirlsWithGear, readOtherGirlsWithGear, readTeamGirlsWithGear } from "../mechanics/teamGearGirls";
 import type { TeamGearMode } from "../mechanics/teamGearPlan";
 
 export function showTeamSelectionButton(ports: TeamToolPorts): void {
@@ -21,6 +21,11 @@ function buildGearActions({ getText, getTooltip, popup, workPause }: TeamToolPor
     return {
         bestGear: () => { previewGear("best"); },
         possibleGear: () => { previewGear("possible"); },
+        starGear: () => {
+            // Every owned girl, most stars first: the planner gives the best items to the first ones.
+            const keys = { title: "HHStarGear", intro: "HHStarGearIntro" };
+            void gear.previewTeamGear("best", readAllGirlsWithGear(), [], getText, popup, workPause, keys);
+        },
         levelUpGear: () => { gear.previewGirlUpgrade(readTeamGirlsWithGear(), getText, getTooltip, popup, workPause); },
         readGearInventory: async () => {
             // The list does not depend on the girl asked for (game/girlArmor.ts).

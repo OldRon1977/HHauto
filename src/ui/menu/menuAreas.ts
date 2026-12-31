@@ -211,6 +211,7 @@ export const MENU_AREAS: readonly MenuArea[] = [
             + group('loveRaidTitle',
                 hhMenuSwitch('plusLoveRaid')
                 + hhMenuSelect('loveRaidSelector', 'max-width:170px;')
+                + hhMenuSelect('raidOrderSelector', 'max-width:150px;')
                 + hhMenuSwitch('autoTrollLoveRaidByPassThreshold')
                 + hhMenuSelect('raidStarsSelector', 'max-width:90px;')
                 + hhMenuSwitch('buyLoveRaidCombat')

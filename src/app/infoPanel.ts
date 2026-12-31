@@ -36,6 +36,7 @@ import { seasonal } from "../features/seasonal/feature";
 import { seasonTarget } from "../features/seasonTarget/feature";
 import { sultryMysteries } from "../features/sultryMysteries/feature";
 import { troll } from "../features/troll/feature";
+import { readRaidsInOrder } from "../mechanics/loveRaids";
 import { getTimeLeft } from "../mechanics/timeLeft";
 import { getTextForUI } from "../ui/i18n/getTextForUI";
 import { updateInfoPanel } from "../ui/infoPanel";
@@ -73,6 +74,17 @@ function renderTimerRow(row: TimerRow): string {
     return row.isShown() ? pInfoRow(getLabelText(row.labelId), getTimeLeft(row.timer)) : "";
 }
 
+/** The stored raids in the order the player chose: a title with the count, then one row per raid. */
+function renderRaidRows(): string {
+    const raids = readRaidsInOrder();
+    if (raids.length === 0) return "";
+    const rows = raids.map((raid) => pInfoRow(
+        `&nbsp;&nbsp;${raid.event_name}`,
+        `${raid.girl_shards}/100 · ${raid.end_datetime}`,
+    )).join("");
+    return pInfoRow(getLabelText("activeRaidsTitle"), String(raids.length)) + rows;
+}
+
 /** In the order the player sees. */
 function renderFeatureRows(): string {
     return [
@@ -91,6 +103,7 @@ function renderFeatureRows(): string {
         pantheon.renderStatusRows(getLabelText),
         labyrinth.renderStatusRows(getLabelText),
         renderTimerRow(loveRaids.timerRow),
+        renderRaidRows(),
         renderTimerRow(market.timerRow),
         renderTimerRow(boosters.timerRow),
         renderTimerRow(missions.timerRow),
