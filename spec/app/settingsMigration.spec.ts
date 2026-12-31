@@ -78,6 +78,20 @@ describe("Max Booster", () => {
         expect(readDefaults()).toEqual({ [BUY_LIST]: "B4:5" });
     });
 
+    // "Save as default" writes null for a setting that was never stored, and a
+    // new tab with settings of its own has no list yet.
+    it.each([
+        { title: "never stored", savedList: "B4:5", savedMax: null },
+        { title: "of an old version", savedList: "B4", savedMax: "5" },
+    ])("in the player's defaults, $title, does not empty the list of a new tab", ({ savedList, savedMax }) => {
+        localStorage.setItem("HHAuto_Setting_settPerTab", "true");
+        localStorage.setItem(DEFAULTS, JSON.stringify({ [BUY_LIST]: savedList, [MAX_BOOSTER]: savedMax }));
+        migrateOldSettings();
+        setDefaults();
+        expect(sessionStorage.getItem(BUY_LIST)).toBe("B4:5");
+        expect(sessionStorage.getItem(MAX_BOOSTER)).toBeNull();
+    });
+
     it("leaves a list without amounts and the player's defaults alone when there is none", () => {
         localStorage.setItem(BUY_LIST, "B1");
         localStorage.setItem(DEFAULTS, JSON.stringify({ [BUY_LIST]: "B4" }));

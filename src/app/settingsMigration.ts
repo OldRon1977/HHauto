@@ -81,10 +81,14 @@ function migrateBoosterAmounts(): void {
 
     const max = oldMax ?? savedMax;
     const oldList = boosterBuyList.readText();
-    const list = migrateBuyList(oldList, max);
-    if (list !== oldList) {
-        boosterBuyList.write(list);
-        logHHAuto(`Migrated boosters to buy: '${oldList}' + max ${max} -> '${list}'`);
+    // A missing list stays missing: setDefaults fills it from the player's
+    // defaults, which an empty one written here would keep out.
+    if (oldList !== undefined) {
+        const list = migrateBuyList(oldList, max);
+        if (list !== oldList) {
+            boosterBuyList.write(list);
+            logHHAuto(`Migrated boosters to buy: '${oldList}' + max ${max} -> '${list}'`);
+        }
     }
     const newDefaults = migrateSavedDefaults(defaults, boosterBuyList.key, retiredMaxBooster.key);
     if (newDefaults !== null) {
