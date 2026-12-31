@@ -63,6 +63,9 @@ export function collectRewards(secondsToEnd: number, manualCollectAll = false): 
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        logHHAuto(`ERROR during collect DP rewards: ${message}`);
+        logHHAuto(`ERROR during collect DP rewards: ${message}, retry in 1h`);
+        // Left run out, the timer would make the page due again on every tick.
+        setTimer('nextDpEventCollectTime', randomInterval(3600, 4000));
+        resumeAutoLoop();
     }
 }

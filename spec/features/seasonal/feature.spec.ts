@@ -21,6 +21,7 @@ const getText = (labelId: string) => labelId;
 const COLLECT = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollect";
 const COLLECT_ALL = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollectAll";
 const COLLECT_LIST = STATE_KEY_PREFIX + "Setting_autoSeasonalEventCollectablesList";
+const AUTO_LOOP = STATE_KEY_PREFIX + "Temp_autoLoop";
 const FREE_CARD = STATE_KEY_PREFIX + "Setting_autoSeasonalBuyFreeCard";
 
 function noEvent() {
@@ -230,6 +231,38 @@ describe("Seasonal event", function () {
             ], true);
             collect.execute();
             expect(added()).toEqual(["Adding for collection tier (paid) : 1 (gems)"]);
+        });
+
+        it("the collect-all button switches the loop back on after the last claim", async function () {
+            renderTrack([{ tier: 1, free: "unclaimed", paid: "available" }], false);
+            seasonal.showOpenRewards(getText, getText);
+            $('#SeasonalCollectAll').trigger('click');
+            expect(sessionStorage.getItem(AUTO_LOOP)).toBe("false");
+            // 2 s for a reward popup that does not come, up to 0.5 s to the next step.
+            await jest.advanceTimersByTimeAsync(5000);
+            expect(sessionStorage.getItem(AUTO_LOOP)).toBe("true");
+            expect(navigationTarget()).toBeUndefined();
+        });
+
+        it("the collect-all button switches the loop back on with nothing left to claim", function () {
+            renderTrack([{ tier: 1, free: "unclaimed", paid: "available" }], false);
+            seasonal.showOpenRewards(getText, getText);
+            document.querySelector('.mega-progress-bar-tiers')!.innerHTML = '';
+            $('#SeasonalCollectAll').trigger('click');
+            expect(sessionStorage.getItem(AUTO_LOOP)).toBe("true");
+            expect(navigationTarget()).toBeUndefined();
+        });
+
+        it("goes on when a tier has no claim button, and does not come back at once", function () {
+            renderTrack([{ tier: 1, free: "unclaimed", paid: "available" }], false);
+            document.querySelector('.mega-claim-reward')!.removeAttribute("rel");
+            localStorage.setItem(COLLECT_ALL, "true");
+            clearTimer('nextSeasonalEventCollectAllTime');
+            clearTimer('SeasonalEventRemainingTime');
+            expect(collect.isReady()).toBe(true);
+            expect(collect.execute()).toBe(false);
+            expect(sessionStorage.getItem(AUTO_LOOP)).toBe("true");
+            expect(collect.isReady()).toBe(false);
         });
 
         it("without the pass, the free half alone decides", function () {

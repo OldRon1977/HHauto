@@ -80,18 +80,25 @@ export async function collectRewards({ manual, collectAllDue }: CollectReason): 
 
     logHHAuto(`Collecting rewards, ${free.length + paid.length} rewards to collect , setting autoloop to false`);
     autoLoopEnabled.write(false);
-    findTierTape().animate({ scrollLeft: 0 });
-    await randomPause(300, 800);
+    try {
+        findTierTape().animate({ scrollLeft: 0 });
+        await randomPause(300, 800);
 
-    // Both kinds of "collect all" come first: they must not depend on the
-    // list being readable.
-    const reward = chooseReward(free, paid, numberTiers,
-        ({ type }) => collectAllDue || manual || rewardsToCollect.includes(type));
-    if (reward) {
-        await claim(reward);
-        return;
+        // Both kinds of "collect all" come first: they must not depend on the
+        // list being readable.
+        const reward = chooseReward(free, paid, numberTiers,
+            ({ type }) => collectAllDue || manual || rewardsToCollect.includes(type));
+        if (reward) {
+            await claim(reward);
+            return;
+        }
+
+        logHHAuto("Path of Attraction collection finished.");
+        resumeAutoLoop();
+    } catch (err) {
+        // The next page load tries again; until then nothing is due here.
+        const message = err instanceof Error ? err.message : String(err);
+        logHHAuto(`ERROR during collect Path of Attraction rewards: ${message}`);
+        resumeAutoLoop();
     }
-
-    logHHAuto("Path of Attraction collection finished.");
-    resumeAutoLoop();
 }

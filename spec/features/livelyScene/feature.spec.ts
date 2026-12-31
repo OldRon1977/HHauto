@@ -239,6 +239,31 @@ describe("Lively Scene", () => {
             expect(popupClicks).toBe(1);
         });
 
+        it.each([
+            { what: "the piece is missing on the page", breakPage: () => $(".puzzle_piece").remove() },
+            { what: "the claim button is missing", breakPage: () => $(".lse_side_panel button").remove() },
+            {
+                what: "a click handler of the game fails",
+                breakPage: () => $(".puzzle_piece").on("click", () => { throw new Error("game"); }),
+            },
+        ])("goes on and retries in an hour when $what", async ({ breakPage }) => {
+            breakPage();
+            switchOn(COLLECT, MANUAL);
+            collectList("gems");
+            const { parse, timers } = loadScript();
+
+            await parse();
+            await run();
+
+            expect(claimClicks).toBe(0);
+            expect(autoLoop()).toBe("true");
+            // 3800, less the up to 2 s of run() since the sweep ended. Left run
+            // out, the timer would make the page due again at once.
+            expect(timers.getSecondsLeft("nextLivelySceneEventCollectTime")).toBeGreaterThanOrEqual(3798);
+            expect(timers.getSecondsLeft("nextLivelySceneEventCollectTime")).toBeLessThanOrEqual(3800);
+            expect(localStorage.getItem(MANUAL)).toBe("false");
+        });
+
         it("claims nothing while the collect timer runs, and sets the timer anew", async () => {
             switchOn(COLLECT);
             collectList("gems");

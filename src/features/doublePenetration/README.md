@@ -16,6 +16,7 @@ The selectors and the pass are in `game/doublePenetrationPage.ts`.
 - Tiers are claimed right after the event parser has read the tab. The page
   handler claims nothing by itself.
 - "Collect all" in the final window and the button ignore the collect list.
+- A failed run is tried again in about an hour; the loop goes on meanwhile.
 - A tab without a countdown counts as ending in an hour.
 - The halves of a tier carry no state filter, and only the blocker tells whether
   the pass is owned.

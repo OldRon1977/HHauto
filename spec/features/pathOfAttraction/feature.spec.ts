@@ -367,6 +367,19 @@ describe("Path of Attraction", () => {
             expect(autoLoop()).toBe("true");
         });
 
+        it("switches the loop back on when a click handler of the game fails", async () => {
+            $(".nc-poa-reward-container .slot").on("click", () => { throw new Error("game"); });
+            switchOn(COLLECT);
+            collectList("orbs");
+            const { handlePage } = loadScript();
+
+            await handlePage();
+            await run();
+
+            expect(clicks).toEqual(["free 2"]);
+            expect(autoLoop()).toBe("true");
+        });
+
         it.each([
             { what: "no type of the list", list: `["energy_fight"]` },
             { what: "an empty list", list: "[]" },

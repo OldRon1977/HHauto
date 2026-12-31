@@ -3,6 +3,7 @@
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { afterRandomPause } from "../../core/randomPause";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -77,6 +78,8 @@ export function collectDailyGoals(): boolean {
         const errMessage = err instanceof Error ? err.message : String(err);
         logHHAuto(`ERROR during daily goals run: ${errMessage}, retry in 1h`);
         setTimer('nextDailyGoalsCollectTime', randomInterval(3600, 4000));
+        // Every other way out leaves the page, which starts the loop again.
+        resumeAutoLoop();
         return false;
     }
 }

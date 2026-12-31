@@ -17,7 +17,7 @@ fought for a goal; its switch and the list stand there.
 | --- | --- |
 | 30 to 35 min | after claiming, or while the potions are below 100 |
 | new goals plus about 1 h | nothing to claim and 100 potions |
-| about 1 h | an error during the run |
+| about 1 h | an error during the run; the page stays and the loop goes on |
 
 - A chest is claimed when all its rewards are on the list. Shortly before the
   goals change (`dailyRewardMaxRemainingTime`) every chest is claimed.

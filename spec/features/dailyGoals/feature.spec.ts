@@ -181,7 +181,8 @@ describe("dailyGoals", () => {
             expect(collect()).toBe(false);
             expect(clicked).toEqual([]);
             expect(getSecondsLeft("nextDailyGoalsCollectTime")).toBe(3600);
-            expect(sessionStorage.getItem("HHAuto_Temp_autoLoop")).toBe("false");
+            // No navigation follows that would start the loop again.
+            expect(sessionStorage.getItem("HHAuto_Temp_autoLoop")).toBe("true");
             expect(navigationTarget()).toBeUndefined();
         });
     });

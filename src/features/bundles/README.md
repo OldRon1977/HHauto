@@ -19,7 +19,8 @@ The selectors are in `game/paymentPopup.ts`.
   until no tab has a free button left.
 - One walk at a time, kept by a timestamp. A walk that has not finished within
   a minute counts as gone.
-- The auto-loop is off during a walk and is started again at its end.
+- The auto-loop is off during a walk and is started again at its end, also when
+  the walk fails. A failed run is tried again in about an hour.
 - The block returns nothing, which the pipeline takes for busy.
 - The list `Setting_autoFreeBundlesCollectablesList` is asked for and stored,
   but no code reads it for claiming: every free bundle is claimed.

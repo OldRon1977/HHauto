@@ -193,6 +193,20 @@ describe("Double Penetration", () => {
             expect(timers.getSecondsLeft("nextDpEventCollectTime")).toBe(21720);
         });
 
+        it("goes on and retries in an hour when a tier has no claim button", async () => {
+            document.querySelector(`button[tier="2"]`)!.removeAttribute("rel");
+            switchOn(COLLECT);
+            collectList("gems");
+            const { parse, timers } = loadScript();
+
+            await parse();
+
+            expect(clicked).toEqual([]);
+            expect(autoLoop()).toBe("true");
+            // Left run out, the timer would make the page due again at once.
+            expect(timers.getSecondsLeft("nextDpEventCollectTime")).toBe(3800);
+        });
+
         it("waits for the collect timer", async () => {
             switchOn(COLLECT);
             collectList("gems");

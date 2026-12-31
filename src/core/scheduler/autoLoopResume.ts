@@ -11,8 +11,10 @@
 // docs/reference/mechanics-catalogue.md, section 8.
 //
 // Used by: features/bundles/act.ts, features/pathOfAttraction/act.ts,
-//   features/doublePenetration/act.ts, features/pachinko/orbRun.ts,
-//   features/market/sale.ts, features/placeOfPower/collect.ts, rewardPopup.ts,
+//   features/doublePenetration/act.ts, features/livelyScene/act.ts,
+//   features/seasonal/act.ts, features/dailyGoals/act.ts,
+//   features/pachinko/orbRun.ts, features/market/sale.ts,
+//   features/placeOfPower/collect.ts, rewardPopup.ts,
 //   game/PageNavigationService.ts
 import { isTickOpen, kickAutoLoop } from "./autoLoopKick";
 import { autoLoopEnabled, readStoredIntervalMs } from "./autoLoopSwitch";

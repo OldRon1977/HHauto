@@ -240,6 +240,23 @@ describe("bundles", () => {
             expect(closed).toHaveBeenCalled();
         });
 
+        it("does not keep the loop off when a click handler of the game fails", async () => {
+            showHome(shopPopup(STEPUP_TAB, ""));
+            $(".close_cross").on("click", () => { throw new Error("game"); });
+            const opened = countClicks("header .currency .reversed_tooltip");
+            const { run, getSecondsLeft } = loadPage();
+
+            run();
+            await jest.advanceTimersByTimeAsync(2000);
+
+            expect(sessionStorage.getItem("HHAuto_Temp_autoLoop")).toBe("true");
+            // An hour, less the up to 2 s since the walk ended.
+            expect(getSecondsLeft("nextFreeBundlesCollectTime")).toBeGreaterThanOrEqual(3598);
+            expect(getSecondsLeft("nextFreeBundlesCollectTime")).toBeLessThanOrEqual(3600);
+            run();
+            expect(opened).toHaveBeenCalledTimes(2);
+        });
+
         it("gives one claim per pass, closes the reward and starts over", async () => {
             const reward = `<div id="rewards_popup" style="display: none;"><button class="blue_button_L">OK</button></div>`;
             showHome(PLUS + popupOnly(SPECIAL_TAB, `<div class="content-container"><div class="bundle"><div class="bundle-offer-price">

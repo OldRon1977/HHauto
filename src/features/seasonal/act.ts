@@ -4,6 +4,7 @@
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { randomPause } from "../../core/randomPause";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { checkTimer, getSecondsLeft, setTimer } from "../../core/timers/timers";
 import { waitForGameAnswer } from "../../game/ajaxTracker";
@@ -86,7 +87,10 @@ export function collectRewards(manualCollectAll = false): boolean {
 
         const buttonsToCollect = findButtonsToCollect(isTwoRow, needToCollectAllBeforeEnd || manualCollectAll);
         const finish = () => {
-            if (!manualCollectAll) goHome();
+            // The player stays on the page after the button; no page change
+            // starts the loop again there.
+            if (manualCollectAll) resumeAutoLoop();
+            else goHome();
             removeCollectAllButtonIfNeeded();
         };
 
@@ -107,6 +111,10 @@ export function collectRewards(manualCollectAll = false): boolean {
         const errName = err instanceof Error ? err.name : 'Error';
         logHHAuto(`ERROR: Can't collect rewards retry later: ${errName}, ${message}`);
         setTimer('nextSeasonalEventCollectTime', nextRunDelay());
+        // Left run out, this timer would start the block again on every tick.
+        setTimer('nextSeasonalEventCollectAllTime',
+            collectAllDelay(nextRunDelay(), getSecondsLeft("SeasonalEventRemainingTime")));
+        resumeAutoLoop();
     }
     return false;
 }

@@ -7,6 +7,7 @@
 import { logHHAuto } from "../../core/log/log";
 import { randomInterval } from "../../core/random";
 import { randomPause } from "../../core/randomPause";
+import { resumeAutoLoop } from "../../core/scheduler/autoLoopResume";
 import { autoLoopEnabled } from "../../core/scheduler/autoLoopSwitch";
 import { checkTimer, setTimer } from "../../core/timers/timers";
 import { ConfigHelper } from "../../game/ConfigHelper";
@@ -66,6 +67,14 @@ function findPiecesToClaim(secondsToEnd: number, manualCollectAll: boolean): KKP
     return claimablePieces;
 }
 
+/** Ends a sweep that claimed nothing, so no reload follows that would go on. */
+function retryLater(): void {
+    // Left run out, the timer would make the page due again on every tick.
+    setTimer('nextLivelySceneEventCollectTime', randomInterval(3600, 4000));
+    livelySceneManualCollectAll.write(false);
+    resumeAutoLoop();
+}
+
 export async function collectRewards(secondsToEnd: number, manualCollectAll = false): Promise<void> {
     // The event parser and the page handler can both get here on the same page
     // load -- the pipeline parses the event page the handler has just drawn --
@@ -111,6 +120,8 @@ export async function collectRewards(secondsToEnd: number, manualCollectAll = fa
                     }
                 }
             }
+            logHHAuto("No LivelyScene reward could be claimed on the page, retry in 1h.");
+            retryLater();
         }
         else {
             logHHAuto("No (more) LivelyScene reward to collect .");
@@ -119,8 +130,8 @@ export async function collectRewards(secondsToEnd: number, manualCollectAll = fa
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        logHHAuto(`ERROR during collect LivelyScene rewards: ${message}`);
-        livelySceneManualCollectAll.write(false);
+        logHHAuto(`ERROR during collect LivelyScene rewards: ${message}, retry in 1h`);
+        retryLater();
     } finally {
         // After a claim the flag stays set: this DOM is spent, and the reload
         // that the popup close starts clears it.

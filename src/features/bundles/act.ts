@@ -101,6 +101,14 @@ async function walkShopPopup(): Promise<void> {
     }
 }
 
+/** Ends a run that failed; it is tried again in an hour. */
+function giveUp(err: unknown): void {
+    const message = err instanceof Error ? err.message : String(err);
+    collectionStartedAt = 0;
+    logHHAuto(`ERROR during free bundles run: ${message}, retry in 1h`);
+    setTimer('nextFreeBundlesCollectTime', randomInterval(3600, 4000));
+}
+
 export function collectFreeBundles(): void {
     if (getPage() !== ConfigHelper.getHHScriptVars("pagesIDHome")) {
         logHHAuto("Navigating to home page.");
@@ -128,11 +136,13 @@ export function collectFreeBundles(): void {
         collectionStartedAt = nowMs();
         logHHAuto("setting autoloop to false");
         autoLoopEnabled.write(false);
-        void walkShopPopup();
+        // The walk goes on after this function has returned, so the catch below
+        // does not see its errors.
+        walkShopPopup().catch((err: unknown) => {
+            giveUp(err);
+            resumeAutoLoop();
+        });
     } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        collectionStartedAt = 0;
-        logHHAuto(`ERROR during free bundles run: ${message}, retry in 1h`);
-        setTimer('nextFreeBundlesCollectTime', randomInterval(3600, 4000));
+        giveUp(err);
     }
 }
