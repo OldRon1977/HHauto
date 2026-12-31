@@ -2,8 +2,6 @@
 // Provides domain-to-environment mapping, troll ID remapping, troll names,
 // and quest data specific to the Pornstar Harem game variant.
 
-import { GameVariables } from "../gameVariableTypes";
-
 export class PornstarHarem {
     // Under 10 id_world - 1 as usual. The worlds come from the world of each
     // troll's girls on its pre-battle page; world 24 has no troll of its own.
@@ -77,9 +75,5 @@ export class PornstarHarem {
             [['409136518', '330443174', '958834753'], [0], [0]],   // Marie McCray (world 28)
             [['884634139', '236708223', '460654593'], [0], [0]],   // Isabella Pacino (world 29)
         ];
-    }
-
-    static updateFeatures(envVariables: Partial<GameVariables>) {
-        envVariables.isEnabledSpreadsheets = false;
     }
 }
