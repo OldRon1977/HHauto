@@ -407,7 +407,7 @@ HHEnvVariables["global"].isEnabledLivelySceneEvent = true;
 HHEnvVariables["global"].isEnabledSultryMysteriesEvent = true;
 HHEnvVariables["global"].isEnabledDailyGoals = true;
 HHEnvVariables["global"].isEnabledSpreadsheets = true;
-HHEnvVariables["global"].spreadsheet = ''; // zoopokemon, Bella, Cuervos & Sandor. spreadsheets
+HHEnvVariables["global"].spreadsheet = ''; // The community's sheet covers Hentai Heroes only.
 HHEnvVariables["HH_test"].isEnabledDailyRewards = false;// to remove if daily rewards arrives in test
 HHEnvVariables["HH_test"].isEnabledFreeBundles = false;// to remove if bundles arrives in test
 

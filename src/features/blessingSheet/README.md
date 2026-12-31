@@ -17,5 +17,6 @@ The popup and the request that fills it are in `game/blessingsPopup.ts`.
 - The script BDSMPP adds the same link. If its link is there on the first tick
   of a page load, the feature stays out until the next one; if it comes later,
   the check before adding the link sees it.
-- Each game names its sheet in `spreadsheet` of its variables.
-  `isEnabledSpreadsheets` switches the feature off for games without one.
+- The sheet has the girls of Hentai Heroes only, so `spreadsheet` is set for its
+  sites (Nutaku's too) and empty for the other games, which get no link.
+  `isEnabledSpreadsheets` switches the feature off.

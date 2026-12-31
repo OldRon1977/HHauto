@@ -3,7 +3,6 @@
 // and quest data specific to the Gay Pornstar Harem game variant.
 
 export class GayPornstarHarem {
-    static spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // Cuervos & Sandor
     // The world of each troll, read from the world of its girls on the
     // pre-battle pages. Worlds 3, 4, 5, 8, 9, 12, 14 and 15 belong to side
     // adventures (adventures_data on /adventures.html), which have no troll.

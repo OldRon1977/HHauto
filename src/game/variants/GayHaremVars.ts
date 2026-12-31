@@ -3,7 +3,6 @@
 // specific to the Gay Harem game variant.
 
 export class GayHarem {
-    static spreadsheet = 'https://docs.google.com/spreadsheets/d/1kVZxcZZMa82lS4k-IpxTTTELAeaipjR_v1twlqW5vbI'; // Bella
     static trollIdMapping = {};
     static getEnv() {
         return {
