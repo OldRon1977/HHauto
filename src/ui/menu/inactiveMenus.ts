@@ -11,6 +11,7 @@ const GROUP_IDS = [
     "isEnabledTrollBattle", "isEnabledPowerPlaces", "isEnabledSalary", "isEnabledPachinko",
     "isEnabledQuest", "isEnabledSideQuest", "isEnabledSeason", "isEnabledLeagues",
     "isEnabledAllChamps", "isEnabledChamps", "isEnabledClubChamp", "isEnabledPantheon", "isEnabledShop",
+    "isEnabledLabyrinth", "isEnabledEvents", "isEnabledDPEvent", "isEnabledLivelySceneEvent", "isEnabledPoa",
 ];
 
 export function maskInactiveMenus(): void {
