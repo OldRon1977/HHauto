@@ -93,14 +93,34 @@ describe("The blessings of the week on the home page", () => {
         expect(readCache().timestamp).toBe(NOW);
     });
 
-    it("keeps nothing of a refused request and asks again on the next tick", async () => {
-        answer = { success: false };
+    // The page handler runs every few seconds as long as the page is open.
+    it.each([
+        ["refused", { success: false }],
+        ["not answered", undefined],
+    ])("keeps nothing of a request that is %s and asks again after 10 minutes", async (_name, given) => {
+        answer = given;
         const tick = openHomePage();
         await tick();
         await tick();
-
-        expect(sent).toHaveLength(2);
+        jest.setSystemTime(NOW + 10 * 60_000 - 1);
+        await tick();
+        expect(sent).toHaveLength(1);
         expect(localStorage.getItem(CACHE)).toBeNull();
+
+        jest.setSystemTime(NOW + 10 * 60_000);
+        await tick();
+        expect(sent).toHaveLength(2);
+    });
+
+    it("asks as soon as the game has its hh_ajax", async () => {
+        const ajax = unsafeWindow.shared!.general!.hh_ajax;
+        unsafeWindow.shared!.general!.hh_ajax = undefined as never;
+        const tick = openHomePage();
+        await tick();
+        unsafeWindow.shared!.general!.hh_ajax = ajax;
+        await tick();
+
+        expect(sent).toHaveLength(1);
     });
 
     it("does nothing while the game has no hh_ajax", async () => {

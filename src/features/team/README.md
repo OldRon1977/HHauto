@@ -68,7 +68,8 @@ takes the gear off every girl. The gear block of the popup belongs to
   saved team. Its theme is kept for the gear tools on the market
   (`mechanics/teamTheme.ts`). A refused team changes neither.
 - On the home page the game is asked when the kept answer is 12 hours old or
-  there is none. A refused request is not kept.
+  there is none. A refused request is not kept and repeated after 10 minutes, or
+  after the next page load.
 - Nothing reads the content of the kept answer, only its age.
 - For the running week `blessing_bonuses` of each girl says by how much she is
   blessed, not the text of the answer. Which trait a blessing is for is worked
