@@ -31,6 +31,7 @@ import {
     placesUnableToStart,
     rememberUnableToStart,
     removeFromStartList,
+    targetedPlace,
     waitForLastEnabled,
 } from "./state";
 
@@ -148,6 +149,8 @@ function buildStartList(order: string): void {
     }
     logHHAuto("build popToStart : " + toStart);
     placesToStart.write(toStart);
+    // A request from before this list says nothing about its places.
+    targetedPlace.clear();
 }
 
 /** Goes to the list and works it. True: busy, the page changes or the claim waits. */

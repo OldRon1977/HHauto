@@ -30,22 +30,27 @@ import {
     targetedPlace,
 } from "./state";
 
-function openPlace(index: string | number): void {
-    // Self-heal for a failed navigation (#1598: a locked place kept the bot in
-    // an endless "Navigating to powerplaceN page" loop). The caller passes the
-    // index as text and the stored one is a number, so this branch is not reached.
-    const storedPopTargetNum = targetedPlace.read() ?? NaN;
-    if (!isNaN(storedPopTargetNum) && index === storedPopTargetNum) {
-        rememberUnableToStart(index, "Navigation to powerplace" + index + " page failed back to home page.");
-        removeFromStartList(index);
+/** The place this page load has asked for; the request can be dropped, then it is made again. */
+let requestedPlace: number | undefined;
+
+/** Goes to the page of the place. False when an earlier page load has tried that in vain. */
+function openPlace(index: string | number): boolean {
+    // The caller passes the index as text, the stored one is a number.
+    const place = Number(index);
+    // A locked place would otherwise keep the bot in an endless
+    // "Navigating to powerplaceN page" loop (#1598).
+    if (targetedPlace.read() === place && requestedPlace !== place) {
         targetedPlace.clear();
-        return;
+        return false;
     }
     logHHAuto("Navigating to powerplace" + index + " page.");
     // The query parameter is `pop_id`, not `index` (#1782): with `index` the
     // targeted place does not load, and it is never started.
-    gotoPage(ConfigHelper.getHHScriptVars("pagesIDActivities"), { tab: "pop", pop_id: index });
-    targetedPlace.write(Number(index));
+    if (gotoPage(ConfigHelper.getHHScriptVars("pagesIDActivities"), { tab: "pop", pop_id: index })) {
+        requestedPlace = place;
+        targetedPlace.write(place);
+    }
+    return true;
 }
 
 /** Claims a reward the list has left behind. True when the list has to be read anew. */
@@ -166,8 +171,9 @@ function skipPlace(index: string | number, reason: string): void {
 /** One step for the place. True: busy, the page changes. */
 export async function startPlace(index: string | number): Promise<boolean> {
     if (getPage() !== "powerplace" + index) {
-        openPlace(index);
-        return true;
+        if (openPlace(index)) return true;
+        skipPlace(index, "its page does not open.");
+        return false;
     }
     logHHAuto("On powerplace" + index + " page.");
     targetedPlace.clear();

@@ -374,6 +374,51 @@ describe("the block of the places of power", () => {
         });
     });
 
+    describe("when the page of a place does not open", () => {
+        beforeEach(() => {
+            setTemp("PopToStart", "[2,3]");
+            setTemp("PopTargeted", "2");
+        });
+
+        it.each([
+            { back: "home", show: () => undefined },
+            { back: "the list", show: () => { showList([{ id: 2, status: "can_start" }, { id: 3, status: "can_start" }], "tab=pop&pop_id=2"); } },
+        ])("leaves it out and goes on with the next one, sent back to $back", async ({ show }) => {
+            show();
+            await loadPage().run();
+            expect(readTemp("PopUnableToStart")).toBe("2");
+            expect(readTemp("PopToStart")).toBe("[3]");
+            expect(readTemp("PopTargeted")).toBe("3");
+            expect(readTargets()).toEqual(["/activities.html?tab=pop&pop_id=3"]);
+        });
+
+        it("goes home and is done when it was the last one", async () => {
+            setTemp("PopToStart", "[2]");
+            expect(await loadPage().run()).toEqual({ isOk: true, isBusy: true, isDone: true });
+            expect(readTemp("PopUnableToStart")).toBe("2");
+            expect(readTemp("PopTargeted")).toBeNull();
+            expect(readTargets()).toEqual(["/home.html"]);
+        });
+
+        it("keeps a place that this page load has asked for itself", async () => {
+            sessionStorage.removeItem("HHAuto_Temp_PopTargeted");
+            const { run } = loadPage();
+            await run();
+            // The page has not changed: the request was dropped or still waits.
+            await run();
+            expect(readTemp("PopUnableToStart")).toBeNull();
+            expect(readTemp("PopToStart")).toBe("[2,3]");
+        });
+
+        it("does not hold an old request against a list built anew", async () => {
+            sessionStorage.removeItem("HHAuto_Temp_PopToStart");
+            showList([{ id: 2, status: "can_start" }]);
+            await loadPage().run();
+            expect(readTemp("PopUnableToStart")).toBeNull();
+            expect(readTargets()).toEqual(["/activities.html?tab=pop&pop_id=2"]);
+        });
+    });
+
     it("forgets places to start that are no longer in the filter", async () => {
         setTemp("PopToStart", "[3,8]");
         await loadPage().run();

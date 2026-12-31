@@ -30,5 +30,5 @@ The selectors of the list and of the page of a place are in
 - One reward is claimed per visit of the list, under the POST mutex, followed by
   a pause for the server and a reload of the list.
 - Places are started in the order of the filter, those outside it are dropped.
-  A place without girls, with too few girls or with too long a stay is left out
-  until the start list is dropped or comes out empty.
+  A place without girls, with too few girls, with too long a stay or whose page
+  does not open is left out until the start list is dropped or comes out empty.
