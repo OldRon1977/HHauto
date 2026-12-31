@@ -570,6 +570,37 @@ describe("Path of Attraction", () => {
         });
 
         it.each([
+            // before the tier is chosen (550 ms), and between the slot and its button
+            { moment: 100 },
+            { moment: 800 },
+        ])("claims once on a click $moment ms into the automatic sweep, and stores the manual one", async ({ moment }) => {
+            switchOn(COLLECT);
+            collectList("orbs");
+            const { handlePage } = loadScript();
+            await handlePage();
+
+            await jest.advanceTimersByTimeAsync(moment);
+            collectAllButton().trigger("click");
+            await run();
+
+            expect(clicks).toEqual(["free 2", "claim"]);
+            expect(localStorage.getItem(MANUAL)).toBe("true");
+        });
+
+        it("claims on a click during an automatic sweep that finds nothing on the list", async () => {
+            switchOn(COLLECT);
+            collectList();
+            const { handlePage } = loadScript();
+            await handlePage();
+
+            await jest.advanceTimersByTimeAsync(100);
+            collectAllButton().trigger("click");
+            await run();
+
+            expect(clicks).toEqual(["free 2", "claim"]);
+        });
+
+        it.each([
             // orbs 2, ticket 4; the types come from the last tier to the first
             { hasPass: false, amounts: [["slot slot_ticket size_xs", "4"], ["slot slot_orbs size_xs", "2"]] },
             // with the pass: ticket 4 + 3, gems 5

@@ -27,6 +27,9 @@ export interface CollectReason {
     collectAllDue: boolean;
 }
 
+/** One sweep at a time: "Collect all" can be clicked while the automatic one waits. */
+let collecting = false;
+
 /** Collects on the open tab, when a switch or a waiting manual sweep calls for it. */
 export async function resumeCollecting(): Promise<void> {
     const manual = pathOfAttractionManualCollectAll.read();
@@ -58,6 +61,10 @@ export async function collectRewards({ manual, collectAllDue }: CollectReason): 
     if (manual) pathOfAttractionManualCollectAll.write(true);
 
     if (!needToCollect && !collectAllDue && !manual) return;
+    if (collecting) {
+        logHHAuto("Path of Attraction collect already running on this page.");
+        return;
+    }
 
     const rewardsToCollect = pathOfAttractionCollectables.read();
 
@@ -79,15 +86,18 @@ export async function collectRewards({ manual, collectAllDue }: CollectReason): 
     }
 
     logHHAuto(`Collecting rewards, ${free.length + paid.length} rewards to collect , setting autoloop to false`);
+    collecting = true;
     autoLoopEnabled.write(false);
     try {
         findTierTape().animate({ scrollLeft: 0 });
         await randomPause(300, 800);
 
+        // Read again: the player can have clicked "Collect all" meanwhile.
+        const isManual = manual || pathOfAttractionManualCollectAll.read();
         // Both kinds of "collect all" come first: they must not depend on the
         // list being readable.
         const reward = chooseReward(free, paid, numberTiers,
-            ({ type }) => collectAllDue || manual || rewardsToCollect.includes(type));
+            ({ type }) => collectAllDue || isManual || rewardsToCollect.includes(type));
         if (reward) {
             await claim(reward);
             return;
@@ -100,5 +110,7 @@ export async function collectRewards({ manual, collectAllDue }: CollectReason): 
         const message = err instanceof Error ? err.message : String(err);
         logHHAuto(`ERROR during collect Path of Attraction rewards: ${message}`);
         resumeAutoLoop();
+    } finally {
+        collecting = false;
     }
 }

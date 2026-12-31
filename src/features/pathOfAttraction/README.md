@@ -17,6 +17,8 @@ The selectors are in `game/pathOfAttractionPage.ts`.
 
 - A claim ends with the reward popup, whose close reloads the page: one claim
   per page load. The page handler goes on after the reload.
+- One sweep runs at a time. "Collect all" clicked during the automatic sweep is
+  stored: the sweep takes it over if no tier is chosen yet, else the next load does.
 - After a failed claim the loop goes on; the next load of the page tries again.
 - Reading the entry starts no collecting. On an open tab the page handler reads it
   only with the regular or the mythic event switched on, but it collects whatever
