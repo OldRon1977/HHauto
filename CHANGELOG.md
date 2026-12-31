@@ -7,6 +7,46 @@ All notable changes to HHauto are documented here. Format loosely follows
 This file replaces the in-README "Latest Updates" section as of v7.35.52.
 Older entries below were migrated 1:1 from `README.md`.
 
+### v8.31.0 - Rebuilt code base, salary on an open page, fixes
+
+- **Internal**: the source is split into `core`, `game`, `mechanics`, `features` and `ui`/`app`; settings and stored values keep their names
+- **Auto-loop**: a refused request, a dropped reload or a failed collection no longer stops the script
+- **Auto-loop**: no longer splits into two chains of ticks
+- **Salary**: collected on a home page that stays open; before, only the salary due when the page loaded counted
+- **League**: a run ends when only the energy to keep is left
+- **League**: "One fight" no longer counts beaten opponents as open
+- **League**: an expired opponent list and "Refresh Opponent list" simulate the opponents anew
+- **League**: "Refresh Opponent list" stands left of "Change team", the info box covered it
+- **Season**: the girl focus looks at all three opponents; at equal mojo the gains decide; the home tile shows the time left in a new tab
+- **Pantheon**: a missing fight button is a pause of half an hour, the setting stays on
+- **Troll battle**: ten fights at once wait for their reward before the page is left
+- **Troll battle**: with several reasons to fight, the next one is taken when an event is over or a raid has nothing left to win
+- **Troll battle**: missing energy is also waited for with the raid stars alone, and the wait ends when every reason is switched off
+- **Troll battle**: the reward of a raid girl is read without any event girl; two raids at one troll are read once
+- **Sandalwood**: put on for raids of the wanted stars and for the skin of a raid girl; no market visit for a girl who gets none
+- **Penta Drill**: "Boosted only" has the equipped boosters read
+- **Boosters**: the saved list of boosters to buy reaches a new tab
+- **Place of Power**: a place whose page does not open is left out; the length of a stay is read in every language of the game
+- **Champions**: a girl to keep stays selected in a draft; a fight against the club champion without participants no longer ends the block
+- **Pachinko**: an orb run takes no extra pull, does not hang on an error and can be started again after every end
+- **Labyrinth**: a failed step no longer stops the script
+- **Market**: the sale keeps the best legendary piece of each set
+- **Market**: buying all gifts keeps the money reserve of the gifts; the sale ends when only kept pieces are left and says so
+- **Free bundles**: the question what to collect is gone, it had no effect; every free bundle is claimed as before
+- **Daily goals**: the open goals are remembered on every tab of the activities page
+- **Events**: "Collect all" stays shut while the end of the event is unknown and claims no tier twice; in Double Penetration a second click claims what a first run left open
+- **Path of Attraction, Double Penetration**: switching "Collect" on takes effect at once
+- **Lively Scene**: a visit of the event page leaves a running timer alone
+- **Team selection**: on equal stats Submissive goes before Voyeur; a colour blessing counts the second colour of a girl
+- **Team selection**: a refused request for the blessings is repeated after 10 minutes
+- **Gear**: "Auto Select" is asked once more at the end of the material list; a partly read inventory ends the action; "Possible Best Gear" warns of a mythic whose stats are off the known curve
+- **Girl page**: the level field takes values up to 750; Enter gives books only while the level is asked for
+- **Harem**: "Stuff Team" keeps the money also when it is written with spaces; a comma in a name no longer shifts the columns of the export
+- **Paranoia**: the rest begins after ten dropped spending plans; an open menu puts off the change between burst and rest
+- **Menu**: "Delete temp storage" leaves the settings alone; the Labyrinth group is hidden in games without a Labyrinth; the block order shows what "Save" stores
+- **Translation**: the popup opens on a Japanese page; the saved file is complete
+- **Debug log**: can be saved in Chrome and Firefox on iOS; a line names its nearest caller
+
 ### v8.30.1 - Sell dialog loads the inventory again
 
 - **Sell dialog**: mythic items no longer count towards the amount of inventory to load.

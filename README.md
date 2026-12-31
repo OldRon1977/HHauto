@@ -93,9 +93,10 @@ npm run check:player-data
 npm run build            # HHAuto.user.js belongs in the same commit
 ```
 
-Test fixtures carry no real players: your own account is `1`, other players
-start at `1000`, names are `Player_N`. `npm run hooks:install` sets up the
-pre-commit hook that checks this.
+Test data is made up in the spec, never recorded from the game, not even
+anonymised: your own account is `1`, other players start at `1000`, names are
+`Player_N`. `npm run hooks:install` sets up the hooks that check for player
+data.
 
 ---
 

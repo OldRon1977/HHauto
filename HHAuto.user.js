@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.30.1
+// @version      8.31.0
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -4263,9 +4263,17 @@ function setHHVars(infoSearched, newValue) {
 function findSalaryButton() {
     return $("#collect_all_container button[id='collect_all']");
 }
-/** The summed salary the game names for that button; 0 when it names none. */
+/**
+ * The salary that is due now, summed over the girls the game counts down on the
+ * page. `salary_collect` is the sum of the page load and never grows, so it
+ * serves only where the game has no list of girls; it is 0 when it is missing.
+ */
 function readCollectableSalary() {
-    return Number(getHHVars("salary_collect"));
+    var _a;
+    const girls = Object.values(((_a = getHHVars("shared.GirlSalaryManager.girlsMap", false)) !== null && _a !== void 0 ? _a : {}));
+    if (girls.length === 0)
+        return Number(getHHVars("salary_collect"));
+    return girls.filter(({ gData }) => gData.pay_in <= 0).reduce((sum, { gData }) => sum + gData.salary, 0);
 }
 /** The label of the tile that leads to an activity, by the tile's rel attribute. Empty while the game shows no such tile. */
 function findTileLabel(tile) {
@@ -9434,7 +9442,7 @@ HHAuto_ToolTips.en['saveTranslationText'] = { version: "5.6.25", elementText: "B
 HHAuto_ToolTips.en['menuCollectable'] = { version: "5.6.47", elementText: "Collectable preferences.", tooltip: "" };
 HHAuto_ToolTips.en['menuCollectableText'] = { version: "5.6.47", elementText: "Please select the collectables you want to be automatically collected.", tooltip: "" };
 HHAuto_ToolTips.en['collectAllButXp'] = { version: "8.15.0", elementText: "All but XP", tooltip: "" };
-HHAuto_ToolTips.en['collectApplyToAll'] = { version: "8.15.0", elementText: "Copy to all", tooltip: "Copies this selection to the collect lists of every other reward path and event, the daily goals and the free bundles. Sultry Mysteries keeps its own." };
+HHAuto_ToolTips.en['collectApplyToAll'] = { version: "8.31.0", elementText: "Copy to all", tooltip: "Copies this selection to the collect lists of every other reward path and event and the daily goals. Sultry Mysteries keeps its own." };
 HHAuto_ToolTips.en['collectAppliedToAll'] = { version: "8.15.0", elementText: "Copied to {n} other lists.", tooltip: "" };
 HHAuto_ToolTips.en['menuDailyCollectableText'] = { version: "5.6.49", elementText: "Please select the collectables you want to be immediately collected.", tooltip: "" };
 HHAuto_ToolTips.en['autoPoVCollect'] = { version: "6.15.8", elementText: "Collect", tooltip: "if enabled : Automatically collect Path of Valor." };
@@ -10070,7 +10078,7 @@ HHAuto_ToolTips.fr['saveTranslationText'] = { version: "5.6.25", elementText: "V
 HHAuto_ToolTips.fr['menuCollectable'] = { version: "5.6.47", elementText: "Préférences de récupération.", tooltip: "" };
 HHAuto_ToolTips.fr['menuCollectableText'] = { version: "5.6.47", elementText: "Sélectionnez les objets que vous voulez voir récupérés automatiquement.", tooltip: "" };
 HHAuto_ToolTips.fr['collectAllButXp'] = { version: "8.15.0", elementText: "Tout sauf XP", tooltip: "" };
-HHAuto_ToolTips.fr['collectApplyToAll'] = { version: "8.15.0", elementText: "Copier partout", tooltip: "Copie cette sélection dans les listes de collecte de tous les autres chemins de récompenses et événements, des objectifs quotidiens et des offres gratuites. Sultry Mysteries garde la sienne." };
+HHAuto_ToolTips.fr['collectApplyToAll'] = { version: "8.31.0", elementText: "Copier partout", tooltip: "Copie cette sélection dans les listes de collecte de tous les autres chemins de récompenses et événements et des objectifs quotidiens. Sultry Mysteries garde la sienne." };
 HHAuto_ToolTips.fr['collectAppliedToAll'] = { version: "8.15.0", elementText: "Copié dans {n} autres listes.", tooltip: "" };
 HHAuto_ToolTips.fr['menuDailyCollectableText'] = { version: "5.6.49", elementText: "Sélectionnez les objets que vous voulez voir récupérés immédiatement.", tooltip: "" };
 HHAuto_ToolTips.fr['autoSeasonalBuyFreeCard'] = { version: "7.26.0", elementText: "Acheter la carte", tooltip: "Si activé : achète automatiquement la carte gratuite de l'Événement saisonnier." };
@@ -10670,7 +10678,7 @@ HHAuto_ToolTips.de['saveTranslationText'] = { version: "8.10.0", elementText: "U
 HHAuto_ToolTips.de['menuCollectable'] = { version: "5.6.47", elementText: "Einstellungen zum Einsammeln.", tooltip: "" };
 HHAuto_ToolTips.de['menuCollectableText'] = { version: "5.6.47", elementText: "Wähle aus, was automatisch eingesammelt werden soll.", tooltip: "" };
 HHAuto_ToolTips.de['collectAllButXp'] = { version: "8.15.0", elementText: "Alles außer XP", tooltip: "" };
-HHAuto_ToolTips.de['collectApplyToAll'] = { version: "8.15.0", elementText: "Auf alle übertragen", tooltip: "Überträgt diese Auswahl auf die Sammel-Listen aller anderen Belohnungspfade und Events, der Tagesziele und der Gratis-Bundles. Sultry Mysteries behält seine eigene." };
+HHAuto_ToolTips.de['collectApplyToAll'] = { version: "8.31.0", elementText: "Auf alle übertragen", tooltip: "Überträgt diese Auswahl auf die Sammel-Listen aller anderen Belohnungspfade und Events und der Tagesziele. Sultry Mysteries behält seine eigene." };
 HHAuto_ToolTips.de['collectAppliedToAll'] = { version: "8.15.0", elementText: "In {n} weitere Listen übernommen.", tooltip: "" };
 HHAuto_ToolTips.de['menuDailyCollectableText'] = { version: "5.6.49", elementText: "Wähle aus, was sofort eingesammelt werden soll.", tooltip: "" };
 HHAuto_ToolTips.de['autoPoVCollect'] = { version: "6.15.8", elementText: "Einsammeln", tooltip: "Wenn aktiv: Sammelt den Path of Valor automatisch ein." };
@@ -11339,7 +11347,7 @@ HHAuto_ToolTips.es['saveTranslationText'] = { version: "5.6.25", elementText: "A
 HHAuto_ToolTips.es['menuCollectable'] = { version: "5.6.47", elementText: "Preferencias de recogida.", tooltip: "" };
 HHAuto_ToolTips.es['menuCollectableText'] = { version: "5.6.47", elementText: "Selecciona los objetos que quieres que se recojan automáticamente.", tooltip: "" };
 HHAuto_ToolTips.es['collectAllButXp'] = { version: "8.15.0", elementText: "Todo excepto XP", tooltip: "" };
-HHAuto_ToolTips.es['collectApplyToAll'] = { version: "8.15.0", elementText: "Copiar a todas", tooltip: "Copia esta selección a las listas de recogida de todos los demás caminos de recompensas y eventos, los objetivos diarios y los paquetes gratuitos. Sultry Mysteries conserva la suya." };
+HHAuto_ToolTips.es['collectApplyToAll'] = { version: "8.31.0", elementText: "Copiar a todas", tooltip: "Copia esta selección a las listas de recogida de todos los demás caminos de recompensas y eventos y los objetivos diarios. Sultry Mysteries conserva la suya." };
 HHAuto_ToolTips.es['collectAppliedToAll'] = { version: "8.15.0", elementText: "Copiado a {n} listas más.", tooltip: "" };
 HHAuto_ToolTips.es['menuDailyCollectableText'] = { version: "5.6.49", elementText: "Selecciona los objetos que quieres que se recojan de inmediato.", tooltip: "" };
 HHAuto_ToolTips.es['autoPoVCollect'] = { version: "6.15.8", elementText: "Recoger", tooltip: "Si habilitado: recoge automáticamente la Camino del Valor." };
