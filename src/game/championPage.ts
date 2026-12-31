@@ -60,7 +60,7 @@ export interface FightParticipant {
 
 /** The club members in the fight against the club champion. */
 export function readFightParticipants(): FightParticipant[] {
-    return (getHHVars("championData.fight.participants") || {}) as FightParticipant[];
+    return (getHHVars("championData.fight.participants") || []) as FightParticipant[];
 }
 
 /** What is done of the current stage, as the page writes it: "0", "1,123,123". */

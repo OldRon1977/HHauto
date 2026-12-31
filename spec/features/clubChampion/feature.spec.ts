@@ -103,7 +103,7 @@ interface BattlePage {
     hasFightButton?: boolean;
     /** The countdown while the girls rest. */
     rest?: string;
-    fight?: { active: boolean; participants: { id_member: number | string; challenge_count: number }[] };
+    fight?: { active: boolean; participants?: { id_member: number | string; challenge_count: number }[] };
 }
 
 /** The battle page. Returns the clicks on the fight button. */
@@ -332,6 +332,15 @@ describe("club champion", () => {
     describe("the battle page", () => {
         it("uses a ticket, waits a quarter of an hour and goes back to the club", async () => {
             const onFight = showBattlePage();
+            const { run, readWait } = loadPage();
+            expect((await run()).isBusy).toBe(true);
+            expect(onFight).toHaveBeenCalledTimes(1);
+            expect(readWait()).toBe(15 * MINUTE);
+            expect(readTarget()).toBe("/clubs.html");
+        });
+
+        it("uses a ticket when the fight names no participants", async () => {
+            const onFight = showBattlePage({ fight: { active: false } });
             const { run, readWait } = loadPage();
             expect((await run()).isBusy).toBe(true);
             expect(onFight).toHaveBeenCalledTimes(1);
