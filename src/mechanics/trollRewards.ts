@@ -46,7 +46,7 @@ export function takeTrollRewards(): void {
 
 function storeAndLeave(homeTimer: HomeTimer): void {
     const girls: Girls = { listed: readEventTrollGirls(), aimedAt: [readMythicEventGirl(), readEventGirl()] };
-    if (girls.listed.length === 0) return;
+    if (girls.listed.length === 0 && !hasRaidAt(readFoughtTrollId())) return;
     logUnexpectedTroll(girls);
 
     const isGirlInReward = hasShardReward();
@@ -101,10 +101,12 @@ function storeShards({ listed, aimedAt }: Girls): { eventId: string; isRaidGirlW
     return { eventId, isRaidGirlWon };
 }
 
+const hasRaidAt = (trollId: number): boolean => readStoredRaids().some((raid) => raid.trollId === trollId);
+
 function logUnexpectedTroll({ aimedAt }: Girls): void {
     const fought = readFoughtTrollId();
     const isExpected = aimedAt.some((girl) => !girl.troll_id || Number(girl.troll_id) === fought)
-        || readStoredRaids().some((raid) => raid.trollId === fought);
+        || hasRaidAt(fought);
     if (isExpected) return;
     const [mythicGirl, eventGirl] = aimedAt;
     logHHAuto(`Fought troll ${fought}, not that of the mythic event (${mythicGirl.troll_id}, event active: ${isEventActive(mythicGirl.event_id)}), of the event (${eventGirl.troll_id}, event active: ${isEventActive(eventGirl.event_id)}) or of a love raid.`);

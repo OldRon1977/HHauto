@@ -41,8 +41,11 @@ function loadPage() {
     const { troll } = require("../../src/features/troll/feature") as typeof import("../../src/features/troll/feature");
     const { listenToGameAnswers } = require("../../src/mechanics/gameAnswers") as typeof import("../../src/mechanics/gameAnswers");
     const { isPostInFlight } = require("../../src/game/ajaxTracker") as typeof import("../../src/game/ajaxTracker");
+    const { takeTrollRewards } = require("../../src/mechanics/trollRewards") as typeof import("../../src/mechanics/trollRewards");
     registerEventKinds();
     return {
+        /** What ten fights at once do right after the click. */
+        takeRewards: takeTrollRewards,
         leaveBattle: () => leaveBattlePage("troll-battle"),
         fight: troll.takeFightStep,
         listen: listenToGameAnswers,
@@ -155,6 +158,18 @@ describe("After a troll fight", () => {
             expect(await readTarget()).toBe(target);
         });
 
+        it.each([
+            { title: "back to the troll while the raid girl is not won", drop: { girlId: 3, had: 40, text: "+3" }, target: TROLL_PAGE },
+            { title: "to the raids once the raid girl is won", drop: { ...WON, girlId: 3 }, target: RAID_PAGE },
+        ])("$title, without any event girl", async ({ drop, target }) => {
+            for (const name of ["eventsGirlz", "eventGirl", "eventMythicGirl"]) sessionStorage.removeItem(`${PREFIX}Temp_${name}`);
+            setTemp("loveRaids", [makeRaid(3)]);
+            showBattle([drop]);
+            loadPage().takeRewards();
+
+            expect(await readTarget()).toBe(target);
+        });
+
         it("home after a minute when there are no event girls to compare with", async () => {
             sessionStorage.removeItem(`${PREFIX}Temp_eventsGirlz`);
             showBattle([DROP]);
@@ -199,6 +214,19 @@ describe("After a troll fight", () => {
             await jest.advanceTimersByTimeAsync(700);
             expect(onSkip).not.toHaveBeenCalled();
             await jest.advanceTimersByTimeAsync(600);
+            expect(onSkip).toHaveBeenCalledTimes(1);
+        });
+
+        it("the fight is skipped once with two raids at the troll", async () => {
+            for (const name of ["eventGirl", "eventMythicGirl"]) sessionStorage.removeItem(`${PREFIX}Temp_${name}`);
+            setTemp("loveRaids", [makeRaid(3), makeRaid(4)]);
+            showBattle([], "none");
+            const onSkip = jest.fn();
+            $("#new-battle-skip-btn").on("click", onSkip);
+            loadPage().leaveBattle();
+
+            $("#new-battle-skip-btn").css("display", "block");
+            await jest.advanceTimersByTimeAsync(1300);
             expect(onSkip).toHaveBeenCalledTimes(1);
         });
     });
