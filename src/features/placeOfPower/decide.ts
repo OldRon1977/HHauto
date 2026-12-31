@@ -1,5 +1,7 @@
 // decide.ts -- which girls go into a place of power, and whether the stay is too long.
 
+import type { TimeUnitLabels } from "../../game/timeUnitLabels";
+
 export interface PlaceGirl {
     id: number;
     power: number;
@@ -54,13 +56,13 @@ export function parsePowerNeeded(text: string): number {
 }
 
 const LONGEST_STAY_MINUTES = 9 * 60 + 30;
-const MINUTES_PER_UNIT = new Map([["d", 24 * 60], ["h", 60], ["m", 1], ["s", 0]]);
 
 /** More than 9 h 30 min remaining; a text without a time counts as too long. */
-export function isStayTooLong(remainingText: string): boolean {
+export function isStayTooLong(remainingText: string, labels: TimeUnitLabels): boolean {
+    const minutesPerUnit = new Map([[labels.days, 24 * 60], [labels.hours, 60], [labels.minutes, 1], [labels.seconds, 0]]);
     let minutes: number | undefined;
     for (const [, amount, unit] of remainingText.matchAll(/(\d+)\s*([^\d\s]+)/g)) {
-        const unitMinutes = MINUTES_PER_UNIT.get(unit);
+        const unitMinutes = minutesPerUnit.get(unit);
         if (unitMinutes !== undefined) minutes = (minutes ?? 0) + Number(amount) * unitMinutes;
     }
     return minutes === undefined || minutes > LONGEST_STAY_MINUTES;

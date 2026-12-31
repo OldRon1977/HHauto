@@ -114,6 +114,13 @@ describe("isStayTooLong", () => {
         ["-", true],
         ["h m", true],
     ])("%j -> %s", (text, tooLong) => {
-        expect(isStayTooLong(text)).toBe(tooLong);
+        expect(isStayTooLong(text, { days: "d", hours: "h", minutes: "m", seconds: "s" })).toBe(tooLong);
+    });
+
+    it.each([
+        ["1j 2h", true],
+        ["9h 30m", false],
+    ])("reads the letters of the page's language: %j -> %s", (text, tooLong) => {
+        expect(isStayTooLong(text, { days: "j", hours: "h", minutes: "m", seconds: "s" })).toBe(tooLong);
     });
 });

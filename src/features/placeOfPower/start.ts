@@ -20,6 +20,7 @@ import {
     readRemainingText,
     readSelectableGirls,
 } from "../../game/placeOfPowerPage";
+import { timeUnitLabels } from "../../game/timeUnitLabels";
 import { chooseGirls, isStayTooLong, parsePowerNeeded, PlaceGirl, scoreTeam } from "./decide";
 import {
     allPlacesEnabled,
@@ -115,7 +116,7 @@ async function startWithOwnChoice(index: string | number): Promise<string | unde
     logHHAuto("PoP remainText: " + remainText);
     if (debugEnabled.read()) logHHAuto("PoP acting-power-text: " + readAllPowerText());
     // The choice does not get the stay below 9.5 hours.
-    if (isStayTooLong(remainText)) return "too much time remaining.";
+    if (isStayTooLong(remainText, timeUnitLabels)) return "too much time remaining.";
 
     const startButton = findStartButton();
     if (startButton.length > 0) {

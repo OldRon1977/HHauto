@@ -5,7 +5,7 @@
 // read once, while the script loads. Imports nothing, so that no other file
 // can come first.
 //
-// Used by: timerText.ts (convertTimeToInt)
+// Used by: timerText.ts (convertTimeToInt), features/placeOfPower (the stay)
 
 export interface TimeUnitLabels {
     days: string;
