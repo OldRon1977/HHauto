@@ -36,10 +36,9 @@ export function leaveBattlePage(): void {
     }
 
     // For a raid girl the way back below does not wait until the reward shows:
-    // it is read only when it does so within the delay.
-    for (const raid of readTrollRaids()) {
-        if (raid.trollId === trollId) takeRewards();
-    }
+    // it is read only when it does so within the delay. The shards are stored
+    // from the game's answer as well (mechanics/fightShards.ts).
+    if (readTrollRaids().some((raid) => raid.trollId === trollId)) takeRewards();
     if (trollId > 0) {
         logHHAuto("Go back to Troll after Troll fight.");
         gotoPage(ConfigHelper.getHHScriptVars("pagesIDTrollPreBattle"), { id_opponent: trollId }, randomInterval(2000, 4000));
