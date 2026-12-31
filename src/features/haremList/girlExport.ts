@@ -27,6 +27,11 @@ const COLUMNS: [header: string, read: (girl: ExportableGirl) => unknown][] = [
     ["Element", (girl) => girl.element],
 ];
 
+/** Quotes a text that would otherwise break its column or its line (RFC 4180). */
+function quoteField(text: string): string {
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 /** A girl with missing data ends the export: the text up to that field is kept. */
 function buildCsv(): string {
     let csv = COLUMNS.map(([header]) => header).join(",") + "\r\n";
@@ -39,7 +44,7 @@ function buildCsv(): string {
         for (const key in girls) {
             const girl = girls[key];
             COLUMNS.forEach(([, read], index) => {
-                csv += read(girl) + (index < COLUMNS.length - 1 ? "," : "\r\n");
+                csv += quoteField(String(read(girl))) + (index < COLUMNS.length - 1 ? "," : "\r\n");
             });
         }
     } catch (exp) {

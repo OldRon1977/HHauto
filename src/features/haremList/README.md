@@ -37,3 +37,4 @@ on on the girl page, in `features/girlPage/listRun.ts`.
   the run: it goes on to the first girl of the team.
 - The export ends at the first girl without stats or zodiac: the file keeps what
   was built up to that field. Any other missing field is written as `undefined`.
+- In the export a text with a comma, a quote or a line break stands in quotes.

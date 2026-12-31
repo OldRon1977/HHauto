@@ -401,6 +401,19 @@ describe("the export of the girls", () => {
         expect(files.map(({ text }) => text)).toEqual([HEADER + rowOf("Girl A")]);
     });
 
+    // Quoting as in RFC 4180: a quote inside a quoted text is doubled.
+    it.each([
+        ["a comma", "Girl, A", `"Girl, A"`],
+        ["a quote", `Girl "A"`, `"Girl ""A"""`],
+        ["a line break", "Girl\nA", `"Girl\nA"`],
+        ["an apostrophe", "Girl'A", "Girl'A"],
+    ])("keeps a name with %s in its column", async (_case, name, written) => {
+        pageData.girls_data_list = [exported(name)];
+        await showWaifuPage();
+        $("#ExportGirlsDataButton").trigger("click");
+        expect(files[0].text).toBe(HEADER + rowOf(written));
+    });
+
     it("saves only the header without a list", async () => {
         await showWaifuPage();
         $("#ExportGirlsDataButton").trigger("click");
