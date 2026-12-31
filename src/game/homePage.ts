@@ -7,9 +7,21 @@ export function findSalaryButton(): JQuery<HTMLElement> {
     return $("#collect_all_container button[id='collect_all']");
 }
 
-/** The summed salary the game names for that button; 0 when it names none. */
+/** The part of the game's girl that the salary needs; `pay_in` are the seconds until it is due. */
+interface PaidGirl {
+    gData: { pay_in: number; salary: number };
+}
+
+/**
+ * The salary that is due now, summed over the girls the game counts down on the
+ * page. `salary_collect` is the sum of the page load and never grows, so it
+ * serves only where the game has no list of girls; it is 0 when it is missing.
+ */
 export function readCollectableSalary(): number {
-    return Number(getHHVars("salary_collect"));
+    const girls = Object.values((getHHVars("shared.GirlSalaryManager.girlsMap", false) ?? {}) as Record<string, PaidGirl>);
+    if (girls.length === 0) return Number(getHHVars("salary_collect"));
+
+    return girls.filter(({ gData }) => gData.pay_in <= 0).reduce((sum, { gData }) => sum + gData.salary, 0);
 }
 
 /** The label of the tile that leads to an activity, by the tile's rel attribute. Empty while the game shows no such tile. */

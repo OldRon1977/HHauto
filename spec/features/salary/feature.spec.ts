@@ -183,6 +183,33 @@ describe("salary", () => {
         });
     });
 
+    describe("on a page that stays open", () => {
+        const girl = (payIn: number, salary: number) => ({ gData: { pay_in: payIn, salary } });
+        const showGirls = (...girls: Array<ReturnType<typeof girl>>) => {
+            pageData.shared = { ...(pageData.shared as object), GirlSalaryManager: { girlsMap: { ...girls } } };
+        };
+
+        it("collects as soon as enough girls are due", async () => {
+            const onClick = showHome(15000);
+            const next = girl(90, 6000);
+            showGirls(girl(0, 10000), girl(-5, 5000), next, girl(900, 80000));
+            const { run } = loadPage();
+            await run();
+            expect(onClick).not.toHaveBeenCalled();
+
+            next.gData.pay_in = 0;
+            await run();
+            expect(onClick).toHaveBeenCalledTimes(1);
+        });
+
+        it("goes by the sum of the page while the game has no girls", async () => {
+            const onClick = showHome(50000);
+            showGirls();
+            await loadPage().run();
+            expect(onClick).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe("comes back in a minute without a click", () => {
         async function expectNoClick(onClick: jest.Mock) {
             const { start, getSecondsLeft } = loadPage();
