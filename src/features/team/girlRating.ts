@@ -59,15 +59,18 @@ const ELEMENT_TO_TIER3_CATEGORY: Record<ElementType, TraitCategory> = {
 // Used as a tiebreaker in the leader rule (key 7), in the sub-group ordering
 // and score comparison of the positions 2-7 rule, and in step 2 of the cluster
 // choice rule when no trait category resolves.
+// The names are the game's (element_data.flavor). The table the values come
+// from named the elements in French and gave 1.025 to "Soumise", which is
+// `light`. Whether 1.025 belongs to `light` or to `psychic` is open.
 const ELEMENT_POWER_COEFF: Record<ElementType, number> = {
-    darkness: 1.20,   // Dominatrice
-    fire:     1.12,   // Excentrique
-    stone:    1.12,   // Physique
-    nature:   1.10,   // Exhibitionniste
-    water:    1.08,   // Sensuelle
-    psychic:  1.025,  // Soumise
-    light:    1.00,   // Voyeuse
-    sun:      1.00,   // Joueuse
+    darkness: 1.20,   // Dominatrix
+    fire:     1.12,   // Eccentric
+    stone:    1.12,   // Physical
+    nature:   1.10,   // Exhibitionist
+    water:    1.08,   // Sensual
+    psychic:  1.025,  // Voyeur
+    light:    1.00,   // Submissive
+    sun:      1.00,   // Playful
 };
 
 /**
