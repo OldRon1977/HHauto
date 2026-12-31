@@ -17,7 +17,7 @@ import type { KKHero } from "./types/KKHero";
 import type { KKLoveRaid } from "./types/KKLoveRaid";
 import type { KKPentaDrillGirl } from "./types/KKPentaDrillGirl";
 import type { KKPentaDrillOpponents } from "./types/KKPentaDrillOpponents";
-import type { KKPentaDrillCandidate, KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
+import type { KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
 import type { KKTeamGirl } from "./types/KKTeamGirl";
 
 declare global {
@@ -110,9 +110,6 @@ declare global {
         hero_fighter?: { team?: { girls?: KKPentaDrillGirl[] }[] };
         // Penta drill arena: the player, and the teams.
         player_datas?: { team?: KKPentaDrillTeam[] };
-        // Edit page of the penta drill teams.
-        all_teams?: KKPentaDrillTeam[];
-        availableGirls?: KKPentaDrillCandidate[];
         opponents_list: KKPentaDrillOpponents[] | undefined;
         mega_event_active: boolean;
         mega_event_time_remaining: number;

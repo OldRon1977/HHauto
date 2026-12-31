@@ -440,7 +440,6 @@ Temp_paranoiaLeagueBlocked | Temp | sessionStorage | no default
 Temp_paranoiaPantheonBlocked | Temp | sessionStorage | no default
 Temp_paranoiaQuestBlocked | Temp | sessionStorage | no default
 Temp_paranoiaSpendings | Temp | sessionStorage | no default
-Temp_pentaDrillBuildRequestedAt | Temp | sessionStorage | no default
 Temp_pentaDrillLastSwap | Temp | sessionStorage | no default
 Temp_pentaDrillTeamKeeps | Temp | localStorage | no default | survives reset
 Temp_pentaDrillTeamXp | Temp | sessionStorage | no default

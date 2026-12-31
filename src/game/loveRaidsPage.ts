@@ -1,5 +1,6 @@
 // loveRaidsPage.ts -- the raid page (love-raids.html): the list the game
 // declares there and the cards that show it.
+import { readDeclaredArray } from "./inlineScript";
 import { readLoveRaids } from "./pageData";
 import type { KKLoveRaid } from "./types/KKLoveRaid";
 
@@ -14,41 +15,10 @@ export function readPageRaids(): KKLoveRaid[] {
     const fromWindow = readLoveRaids();
     if (Array.isArray(fromWindow)) return fromWindow as KKLoveRaid[];
     for (const script of Array.from(document.querySelectorAll('script:not([src])'))) {
-        const text = script.textContent || '';
-        const declaration = /\b(?:const|let|var)\s+love_raids\s*=\s*\[/.exec(text);
-        if (!declaration) continue;
-        const list = readArrayLiteral(text, declaration.index + declaration[0].length - 1);
+        const list = readDeclaredArray(script.textContent || '', 'love_raids');
         if (list) return list as KKLoveRaid[];
     }
     return [];
-}
-
-/** JSON array starting at `start` (a `[`), found by bracket depth outside strings. */
-function readArrayLiteral(text: string, start: number): unknown[] | null {
-    let depth = 0;
-    let inString = false;
-    for (let i = start; i < text.length; i++) {
-        const c = text[i];
-        if (inString) {
-            if (c === '\\') i++;
-            else if (c === '"') inString = false;
-        } else if (c === '"') {
-            inString = true;
-        } else if (c === '[' || c === '{') {
-            depth++;
-        } else if (c === ']' || c === '}') {
-            depth--;
-            if (depth === 0) {
-                try {
-                    const parsed: unknown = JSON.parse(text.slice(start, i + 1));
-                    return Array.isArray(parsed) ? parsed : null;
-                } catch {
-                    return null;
-                }
-            }
-        }
-    }
-    return null;
 }
 
 /**

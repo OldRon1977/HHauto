@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HaremHeroes Automatic++
 // @namespace    https://github.com/OldRon1977/HHauto
-// @version      8.33.0
+// @version      8.33.1
 // @description  Open the menu in HaremHeroes(topright) to toggle AutoControlls. Supports AutoSalary, AutoContest, AutoMission, AutoQuest, AutoTrollBattle, AutoArenaBattle and AutoPachinko(Free), AutoLeagues, AutoChampions and AutoStatUpgrades. Messages are printed in local console.
 // @author       JD and Dorten(a bit), Roukys, cossname, YotoTheOne, CLSchwab, deuxge, react31, PrimusVox, OldRon1977, tsokh, UncleBob800
 // @match        http*://*.haremheroes.com/*
@@ -3259,7 +3259,7 @@ const REGEX_PASSTHROUGH = [
     /^\/side-quests\.html$/,
 ];
 function buildResolverMap() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1, _2, _3, _4, _5, _6, _7, _8, _9;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1, _2, _3, _4, _5, _6, _7, _8;
     const cfg = (id) => ConfigHelper.getHHScriptVars(id);
     const tabbed = (urlId, tabId) => {
         const url = cfg(urlId);
@@ -3291,19 +3291,18 @@ function buildResolverMap() {
         [(_u = cfg("pagesIDPentaDrill")) !== null && _u !== void 0 ? _u : "", () => cfg("pagesURLPentaDrill")],
         [(_v = cfg("pagesIDPentaDrillArena")) !== null && _v !== void 0 ? _v : "", () => cfg("pagesURLPentaDrillArena")],
         [(_w = cfg("pagesIDPentaDrillPreBattle")) !== null && _w !== void 0 ? _w : "", () => cfg("pagesURLPentaDrillPreBattle")],
-        [(_x = cfg("pagesIDEditPentaDrillTeam")) !== null && _x !== void 0 ? _x : "", () => cfg("pagesURLEditPentaDrillTeam")],
-        [(_y = cfg("pagesIDPentaDrillBattle")) !== null && _y !== void 0 ? _y : "", () => cfg("pagesURLPentaDrillBattle")],
-        [(_z = cfg("pagesIDClubChampion")) !== null && _z !== void 0 ? _z : "", () => cfg("pagesURLClubChampion")],
-        [(_0 = cfg("pagesIDLeagueBattle")) !== null && _0 !== void 0 ? _0 : "", () => cfg("pagesURLLeagueBattle")],
-        [(_1 = cfg("pagesIDTrollPreBattle")) !== null && _1 !== void 0 ? _1 : "", () => cfg("pagesURLTrollPreBattle")],
-        [(_2 = cfg("pagesIDEvent")) !== null && _2 !== void 0 ? _2 : "", () => cfg("pagesURLEvent")],
-        [(_3 = cfg("pagesIDClub")) !== null && _3 !== void 0 ? _3 : "", () => cfg("pagesURLClub")],
-        [(_4 = cfg("pagesIDPoV")) !== null && _4 !== void 0 ? _4 : "", () => cfg("pagesURLPoV")],
-        [(_5 = cfg("pagesIDPoG")) !== null && _5 !== void 0 ? _5 : "", () => cfg("pagesURLPoG")],
-        [(_6 = cfg("pagesIDSeasonalEvent")) !== null && _6 !== void 0 ? _6 : "", () => cfg("pagesURLSeasonalEvent")],
-        [(_7 = cfg("pagesIDEditTeam")) !== null && _7 !== void 0 ? _7 : "", () => cfg("pagesURLEditTeam")],
-        [(_8 = cfg("pagesIDWaifu")) !== null && _8 !== void 0 ? _8 : "", () => cfg("pagesURLWaifu")],
-        [(_9 = cfg("pagesIDLoveRaid")) !== null && _9 !== void 0 ? _9 : "", () => cfg("pagesURLLoveRaid")],
+        [(_x = cfg("pagesIDPentaDrillBattle")) !== null && _x !== void 0 ? _x : "", () => cfg("pagesURLPentaDrillBattle")],
+        [(_y = cfg("pagesIDClubChampion")) !== null && _y !== void 0 ? _y : "", () => cfg("pagesURLClubChampion")],
+        [(_z = cfg("pagesIDLeagueBattle")) !== null && _z !== void 0 ? _z : "", () => cfg("pagesURLLeagueBattle")],
+        [(_0 = cfg("pagesIDTrollPreBattle")) !== null && _0 !== void 0 ? _0 : "", () => cfg("pagesURLTrollPreBattle")],
+        [(_1 = cfg("pagesIDEvent")) !== null && _1 !== void 0 ? _1 : "", () => cfg("pagesURLEvent")],
+        [(_2 = cfg("pagesIDClub")) !== null && _2 !== void 0 ? _2 : "", () => cfg("pagesURLClub")],
+        [(_3 = cfg("pagesIDPoV")) !== null && _3 !== void 0 ? _3 : "", () => cfg("pagesURLPoV")],
+        [(_4 = cfg("pagesIDPoG")) !== null && _4 !== void 0 ? _4 : "", () => cfg("pagesURLPoG")],
+        [(_5 = cfg("pagesIDSeasonalEvent")) !== null && _5 !== void 0 ? _5 : "", () => cfg("pagesURLSeasonalEvent")],
+        [(_6 = cfg("pagesIDEditTeam")) !== null && _6 !== void 0 ? _6 : "", () => cfg("pagesURLEditTeam")],
+        [(_7 = cfg("pagesIDWaifu")) !== null && _7 !== void 0 ? _7 : "", () => cfg("pagesURLWaifu")],
+        [(_8 = cfg("pagesIDLoveRaid")) !== null && _8 !== void 0 ? _8 : "", () => cfg("pagesURLLoveRaid")],
     ];
     const map = new Map();
     for (const [key, resolver] of entries) {
@@ -4145,11 +4144,6 @@ function readPentaDrillGirls() {
 function readPentaDrillArenaTeams() {
     var _a;
     return (_a = unsafeWindow.player_datas) === null || _a === void 0 ? void 0 : _a.team;
-}
-/** The teams and all girls on the edit page. */
-function readPentaDrillEditPage() {
-    var _a;
-    return { teams: unsafeWindow.all_teams, girls: Object.values((_a = unsafeWindow.availableGirls) !== null && _a !== void 0 ? _a : {}) };
 }
 // League
 function readLeagueTier() {
@@ -27237,31 +27231,13 @@ const labyrinth = defineFeature({
     },
 });
 
-;// ./src/game/loveRaidsPage.ts
-// loveRaidsPage.ts -- the raid page (love-raids.html): the list the game
-// declares there and the cards that show it.
-
-/**
- * The raid list of the current page. /map.html declares it as a `var`, a
- * window property. /love-raids.html declares `const love_raids = [...]`, which
- * is no window property, and window.love_raids there is the empty module object
- * of the game's love_raids.js. A userscript with @grant only reaches window
- * properties, so on that page the list is read from the inline script.
- */
-function readPageRaids() {
-    const fromWindow = readLoveRaids();
-    if (Array.isArray(fromWindow))
-        return fromWindow;
-    for (const script of Array.from(document.querySelectorAll('script:not([src])'))) {
-        const text = script.textContent || '';
-        const declaration = /\b(?:const|let|var)\s+love_raids\s*=\s*\[/.exec(text);
-        if (!declaration)
-            continue;
-        const list = readArrayLiteral(text, declaration.index + declaration[0].length - 1);
-        if (list)
-            return list;
-    }
-    return [];
+;// ./src/game/inlineScript.ts
+// inlineScript.ts -- reads a list the game declares in an inline script, from the
+// text of the script or of a whole page.
+/** The array of `var name = [...]` in the text; null without one, or when it is no JSON. */
+function readDeclaredArray(text, name) {
+    const declaration = new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\[`).exec(text);
+    return declaration ? readArrayLiteral(text, declaration.index + declaration[0].length - 1) : null;
 }
 /** JSON array starting at `start` (a `[`), found by bracket depth outside strings. */
 function readArrayLiteral(text, start) {
@@ -27295,6 +27271,30 @@ function readArrayLiteral(text, start) {
         }
     }
     return null;
+}
+
+;// ./src/game/loveRaidsPage.ts
+// loveRaidsPage.ts -- the raid page (love-raids.html): the list the game
+// declares there and the cards that show it.
+
+
+/**
+ * The raid list of the current page. /map.html declares it as a `var`, a
+ * window property. /love-raids.html declares `const love_raids = [...]`, which
+ * is no window property, and window.love_raids there is the empty module object
+ * of the game's love_raids.js. A userscript with @grant only reaches window
+ * properties, so on that page the list is read from the inline script.
+ */
+function readPageRaids() {
+    const fromWindow = readLoveRaids();
+    if (Array.isArray(fromWindow))
+        return fromWindow;
+    for (const script of Array.from(document.querySelectorAll('script:not([src])'))) {
+        const list = readDeclaredArray(script.textContent || '', 'love_raids');
+        if (list)
+            return list;
+    }
+    return [];
 }
 /**
  * The shards owned of the skin a raid offers, undefined when it offers none.
@@ -28865,6 +28865,17 @@ const pathOfValor = defineFeature({
 ;// ./src/game/pentaDrillPage.ts
 // pentaDrillPage.ts -- the elements and data of the penta drill pages: rewards
 // (penta-drill.html), arena, pre-battle and the edit page of the teams.
+var pentaDrillPage_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+
+
 
 
 
@@ -28931,12 +28942,36 @@ function toTeams(teams) {
 function readArenaTeams() {
     return toTeams(readPentaDrillArenaTeams());
 }
-function readEditedTeams() {
-    return toTeams(readPentaDrillEditPage().teams);
+const EDIT_PAGE_TIMEOUT_MS = 30000;
+/**
+ * The teams and every girl of the player, those in the teams too, from the edit
+ * page; undefined when it cannot be read. The page is fetched, never opened: it
+ * draws a card with pictures for every girl, and with 1800 girls the browser
+ * stood still for up to 10 seconds (measured without the script). Its text
+ * comes in half a second.
+ */
+function fetchEditPage() {
+    return pentaDrillPage_awaiter(this, void 0, void 0, function* () {
+        const abort = new AbortController();
+        const timeout = setTimeout(() => abort.abort(), EDIT_PAGE_TIMEOUT_MS);
+        try {
+            const address = `${ConfigHelper.getHHScriptVars("pagesURLEditPentaDrillTeam")}?team_slot=1`;
+            const response = yield fetch(addNutakuSession(address), { credentials: "same-origin", signal: abort.signal });
+            const html = response.ok ? yield response.text() : "";
+            const teams = toTeams(readDeclaredArray(html, "all_teams"));
+            const girls = readDeclaredArray(html, "availableGirls");
+            return teams && girls && girls.length > 0 ? { teams, girls: girls.map(toCandidate) } : undefined;
+        }
+        catch (_a) {
+            return undefined;
+        }
+        finally {
+            clearTimeout(timeout);
+        }
+    });
 }
-/** Every girl of the player, those in the teams too. */
-function readCandidates() {
-    return readPentaDrillEditPage().girls.map((girl) => ({
+function toCandidate(girl) {
+    return {
         id: Number(girl.id_girl),
         name: String(girl.name),
         rarity: String(girl.rarity),
@@ -28944,7 +28979,7 @@ function readCandidates() {
         level: Number(girl.level),
         xp: Number(girl.xp),
         awakeningLevel: Number(girl.awakening_level),
-    }));
+    };
 }
 /** The request of the edit page's own button. */
 function saveTeams(teams, onSaved, onRefused) {
@@ -29097,12 +29132,6 @@ const levelChoice = defineState({
     default: "high",
     menu: { onNewValue: lookAtTeamsAnew },
 });
-/** When the script set out for the edit page of the teams. */
-const buildRequestedAtMs = defineState({
-    key: "Temp_pentaDrillBuildRequestedAt",
-    kind: "session",
-    type: numberType,
-});
 /** The girls of the last automatic swap who had to go. */
 const lastSwap = defineState({
     key: "Temp_pentaDrillLastSwap",
@@ -29177,8 +29206,17 @@ function getActionDelayMs() {
 }
 
 ;// ./src/features/pentaDrill/teamSaving.ts
-// teamSaving.ts -- builds the teams on their edit page, keeps the player's own
+// teamSaving.ts -- builds and saves the teams, keeps the player's own
 // ones and brings them back.
+var teamSaving_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 var teamSaving_rest = (undefined && undefined.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -29201,10 +29239,8 @@ var teamSaving_rest = (undefined && undefined.__rest) || function (s, e) {
 
 
 
-/** While it runs, the script does not go to the edit page. */
+/** While it runs, the script does not look for other girls. */
 const BUILD_TIMER = "nextPentaDrillBuildTime";
-/** The edit page has to open within this time, or the visit is the player's own. */
-const REQUEST_EXPIRES_MS = 2 * 60000;
 /** A girl who is back in the teams so soon after her swap never left them. */
 const SWAP_TAKES_EFFECT_MS = 10 * 60000;
 /** Time to read the game's error popup before the reload removes it. */
@@ -29214,61 +29250,58 @@ const teamSaving_waitAnHour = () => setTimer(BUILD_TIMER, randomInterval(60 * 60
 function isBuildDue() {
     return xpTrainingEnabled.read() && buildTeamsEnabled.read() && checkTimer(BUILD_TIMER);
 }
-/** The timer runs from here, so an edit page that does not open costs one attempt an hour. */
-function goToTeamBuild() {
-    logHHAuto("PentaDrill : going to replace the girls who gain no experience.");
-    teamSaving_waitAnHour();
-    buildRequestedAtMs.write(nowMs());
-    gotoPage(ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam"), { team_slot: 1 });
-}
-function isBuildRequested() {
-    const atMs = buildRequestedAtMs.read();
-    return atMs !== undefined && nowMs() - atMs < REQUEST_EXPIRES_MS;
-}
-/** On the edit page: swaps, saves and goes back to the arena. */
+/**
+ * On the pre-battle page: reads the teams, swaps, saves and goes to the arena.
+ * The loop stands still meanwhile; every way out loads the arena, which starts
+ * it again. The timer runs from here, so whatever fails costs one attempt.
+ */
 function buildAndSave() {
-    buildRequestedAtMs.clear();
-    const teams = readEditedTeams();
-    const girls = readCandidates();
-    if (!teams || girls.length === 0) {
-        logHHAuto("PentaDrill : can't read the teams on their edit page, next try in an hour.");
-        goToArena();
-        return;
-    }
-    const last = lastSwap.read();
-    if (last && nowMs() - last.atMs < SWAP_TAKES_EFFECT_MS && teams.some((team) => team.girls.some((id) => last.out.includes(id)))) {
-        logHHAuto("PentaDrill : the last swap is not in the teams, next try in an hour.");
-        lastSwap.clear();
-        goToArena();
-        return;
-    }
-    const build = buildTeams(teams, girls, {
-        rarity: rarityChoice.read(),
-        level: levelChoice.read(),
-        canBeAwakened: (girl) => awakenGirlsEnabled.read() && !isAwakeningHopeless(girl),
-        gems: readKnownGems(),
+    return teamSaving_awaiter(this, void 0, void 0, function* () {
+        logHHAuto("PentaDrill : going to replace the girls who gain no experience.");
+        teamSaving_waitAnHour();
+        autoLoopEnabled.write(false);
+        const read = yield fetchEditPage();
+        if (!read) {
+            logHHAuto("PentaDrill : can't read the teams and girls, next try in ten minutes.");
+            setTimer(BUILD_TIMER, randomInterval(10 * 60, 12 * 60));
+            goToArena();
+            return;
+        }
+        const { teams, girls } = read;
+        const last = lastSwap.read();
+        if (last && nowMs() - last.atMs < SWAP_TAKES_EFFECT_MS && teams.some((team) => team.girls.some((id) => last.out.includes(id)))) {
+            logHHAuto("PentaDrill : the last swap is not in the teams, next try in an hour.");
+            lastSwap.clear();
+            goToArena();
+            return;
+        }
+        const build = buildTeams(teams, girls, {
+            rarity: rarityChoice.read(),
+            level: levelChoice.read(),
+            canBeAwakened: (girl) => awakenGirlsEnabled.read() && !isAwakeningHopeless(girl),
+            gems: readKnownGems(),
+        });
+        if (build.left > 0)
+            logHHAuto(`PentaDrill : nobody left to replace ${build.left} girl(s) without experience.`);
+        if (build.swaps.length === 0) {
+            goToArena();
+            return;
+        }
+        for (const swap of build.swaps) {
+            logHHAuto(`PentaDrill : ${swap.in.name} (${swap.in.rarity}, level ${swap.in.level}) `
+                + `replaces ${swap.out.name} (${swap.out.rarity}, level ${swap.out.level}).`);
+        }
+        // Before the request: the answer may get lost although the game has saved.
+        keepOriginal(teams, build.teams);
+        lastSwap.write({ atMs: nowMs(), out: build.swaps.map((swap) => swap.out.id) });
+        saveTeams(build.teams, () => {
+            logHHAuto(`PentaDrill : teams saved, ${build.swaps.length} girl(s) replaced.`);
+            // With somebody left over the next visit would find nobody either.
+            if (build.left === 0)
+                clearTimer(BUILD_TIMER);
+            goToArena();
+        }, goToArena);
     });
-    if (build.left > 0)
-        logHHAuto(`PentaDrill : nobody left to replace ${build.left} girl(s) without experience.`);
-    if (build.swaps.length === 0) {
-        goToArena();
-        return;
-    }
-    for (const swap of build.swaps) {
-        logHHAuto(`PentaDrill : ${swap.in.name} (${swap.in.rarity}, level ${swap.in.level}) `
-            + `replaces ${swap.out.name} (${swap.out.rarity}, level ${swap.out.level}).`);
-    }
-    // Before the request: the answer may get lost although the game has saved.
-    keepOriginal(teams, build.teams);
-    lastSwap.write({ atMs: nowMs(), out: build.swaps.map((swap) => swap.out.id) });
-    autoLoopEnabled.write(false);
-    saveTeams(build.teams, () => {
-        logHHAuto(`PentaDrill : teams saved, ${build.swaps.length} girl(s) replaced.`);
-        // With somebody left over the next visit would find nobody either.
-        if (build.left === 0)
-            clearTimer(BUILD_TIMER);
-        goToArena();
-    }, goToArena);
 }
 /** One entry per account: several may share a browser. */
 const readKey = (teams) => String(teams[0].id);
@@ -29513,7 +29546,7 @@ function isTeamReady() {
         return false;
     }
     if (countWithoutXp(sorted) > 0 && isBuildDue()) {
-        goToTeamBuild();
+        void buildAndSave();
         return false;
     }
     if (isStoppedWithoutXp()) {
@@ -29535,9 +29568,6 @@ function pentaDrill_act_fight() {
         logHHAuto("On PentaDrill pre battle page.");
         if (!xpTrainingEnabled.read() || isTeamReady())
             pentaDrill_act_startFight();
-    }
-    else if (page === ConfigHelper.getHHScriptVars("pagesIDEditPentaDrillTeam") && isBuildRequested()) {
-        buildAndSave();
     }
     else {
         logHHAuto("Remaining drill : " + readEnergy("drill"));

@@ -3,8 +3,10 @@
 
 import { sendGameAction } from "./ajax";
 import { ConfigHelper } from "./ConfigHelper";
-import { readPentaDrillArenaTeams, readPentaDrillData, readPentaDrillEditPage } from "./pageData";
-import type { KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
+import { addNutakuSession } from "./PageNavigationService";
+import { readDeclaredArray } from "./inlineScript";
+import { readPentaDrillArenaTeams, readPentaDrillData } from "./pageData";
+import type { KKPentaDrillCandidate, KKPentaDrillTeam } from "./types/KKPentaDrillTeam";
 
 /** Where the game says whether the pass is owned. */
 export const PENTA_DRILL_PASS = {
@@ -88,7 +90,7 @@ export interface PentaDrillCandidate {
 }
 
 /** Undefined when a team is missing or has an empty place: such teams are not saved. */
-function toTeams(teams: readonly KKPentaDrillTeam[] | undefined): PentaDrillTeam[] | undefined {
+function toTeams(teams: readonly KKPentaDrillTeam[] | null | undefined): PentaDrillTeam[] | undefined {
     if (!Array.isArray(teams) || teams.length === 0) return undefined;
     const read = teams.map(({ id_team, slot_index, girls_ids }) => ({
         id: Number(id_team), slot: Number(slot_index), girls: Object.values(girls_ids ?? []).map(Number),
@@ -101,13 +103,34 @@ export function readArenaTeams(): PentaDrillTeam[] | undefined {
     return toTeams(readPentaDrillArenaTeams());
 }
 
-export function readEditedTeams(): PentaDrillTeam[] | undefined {
-    return toTeams(readPentaDrillEditPage().teams);
+const EDIT_PAGE_TIMEOUT_MS = 30_000;
+
+/**
+ * The teams and every girl of the player, those in the teams too, from the edit
+ * page; undefined when it cannot be read. The page is fetched, never opened: it
+ * draws a card with pictures for every girl, and with 1800 girls the browser
+ * stood still for up to 10 seconds (measured without the script). Its text
+ * comes in half a second.
+ */
+export async function fetchEditPage(): Promise<{ teams: PentaDrillTeam[]; girls: PentaDrillCandidate[] } | undefined> {
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), EDIT_PAGE_TIMEOUT_MS);
+    try {
+        const address = `${ConfigHelper.getHHScriptVars("pagesURLEditPentaDrillTeam")}?team_slot=1`;
+        const response = await fetch(addNutakuSession(address) as string, { credentials: "same-origin", signal: abort.signal });
+        const html = response.ok ? await response.text() : "";
+        const teams = toTeams(readDeclaredArray(html, "all_teams") as KKPentaDrillTeam[] | null);
+        const girls = readDeclaredArray(html, "availableGirls") as KKPentaDrillCandidate[] | null;
+        return teams && girls && girls.length > 0 ? { teams, girls: girls.map(toCandidate) } : undefined;
+    } catch {
+        return undefined;
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 
-/** Every girl of the player, those in the teams too. */
-export function readCandidates(): PentaDrillCandidate[] {
-    return readPentaDrillEditPage().girls.map((girl) => ({
+function toCandidate(girl: KKPentaDrillCandidate): PentaDrillCandidate {
+    return {
         id: Number(girl.id_girl),
         name: String(girl.name),
         rarity: String(girl.rarity),
@@ -115,7 +138,7 @@ export function readCandidates(): PentaDrillCandidate[] {
         level: Number(girl.level),
         xp: Number(girl.xp),
         awakeningLevel: Number(girl.awakening_level),
-    }));
+    };
 }
 
 /** The request of the edit page's own button. */

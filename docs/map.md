@@ -391,7 +391,6 @@ Files: `act.ts`, `decide.ts`, `feature.ts`, `read.ts`, `state.ts`, `teamBuild.ts
 | `Setting_autoPentaDrillXpBuild` | setting |
 | `Setting_autoPentaDrillXpRarity` | setting |
 | `Setting_autoPentaDrillXpLevel` | setting |
-| `Temp_pentaDrillBuildRequestedAt` | session |
 | `Temp_pentaDrillLastSwap` | session |
 | `Temp_pentaDrillTeamKeeps` | persistent |
 | `Temp_pentaDrillTeamXp` | session |

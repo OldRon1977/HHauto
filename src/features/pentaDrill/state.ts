@@ -131,13 +131,6 @@ export const levelChoice = defineState<LevelChoice>({
     menu: { onNewValue: lookAtTeamsAnew },
 });
 
-/** When the script set out for the edit page of the teams. */
-export const buildRequestedAtMs = defineState({
-    key: "Temp_pentaDrillBuildRequestedAt",
-    kind: "session",
-    type: numberType,
-});
-
 /** The girls of the last automatic swap who had to go. */
 export const lastSwap = defineState({
     key: "Temp_pentaDrillLastSwap",
