@@ -203,6 +203,17 @@ describe("On the upgrade pages", () => {
         expect(readLog().match(/3 piece\(s\) marked to keep/g)).toHaveLength(1);
     });
 
+    it("adds its styles once per page load", () => {
+        const savedAddStyle = window.GM_addStyle;
+        const styles: string[] = [];
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        showUpgradePage();
+        tick();
+        tick();
+        window.GM_addStyle = savedAddStyle;
+        expect(styles.filter((css) => css.includes(".HHKeepMark"))).toHaveLength(1);
+    });
+
     it("marks what the list loads later, without a tick", async () => {
         showUpgradePage(undefined, [INVENTORY[1]]);
         tick();

@@ -5,6 +5,7 @@
 // Display only: nothing is equipped, sold or consumed here, and the automation
 // never feeds mythics to anything either. Which piece wins is in keep.ts.
 
+import { callItOnce } from "../../core/callItOnce";
 import { escapeHtml } from "../../core/escapeHtml";
 import type { GetText } from "../../core/feature/GetText";
 import type { ScriptPopup } from "../../core/feature/ScriptPopup";
@@ -29,6 +30,8 @@ export function addKeepMarkStyles(slotSelector: string): void {
         + '.HHKeepMark{position:absolute;top:0;right:0;width:22px;height:22px;z-index:5;'
         + 'pointer-events:none;background-repeat:no-repeat;background-size:22px 22px;}');
 }
+
+const addMaterialStylesOnce = callItOnce(() => addKeepMarkStyles('.slot'));
 
 function addStar(slot: HTMLElement): void {
     const star = document.createElement('div');
@@ -127,7 +130,7 @@ export function showKeepMarks(): void {
         }
     };
 
-    addKeepMarkStyles('.slot');
+    addMaterialStylesOnce();
 
     paint();
     // The page handler runs on every AutoLoop tick, so this says its piece
