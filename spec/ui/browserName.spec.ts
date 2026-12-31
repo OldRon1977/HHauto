@@ -38,6 +38,21 @@ describe("readBrowserName", () => {
             .toBe("safari 10.0");
     });
 
+    it("Chrome on iOS", () => {
+        expect(named('Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.6099.119 Mobile/15E148 Safari/604.1'))
+            .toBe("chrome 120.0.6099.119");
+    });
+
+    it("Firefox on iOS", () => {
+        expect(named('Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/121.0 Mobile/15E148 Safari/605.1.15'))
+            .toBe("firefox 121.0");
+    });
+
+    it("says so when Safari does not give its version", () => {
+        expect(named('Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1'))
+            .toBe("safari (unknown full browser version)");
+    });
+
     it("says so for an unknown user agent", () => {
         expect(named("SomethingElse/1.0")).toBe("(unknown browser name) (unknown full browser version)");
     });
