@@ -263,13 +263,15 @@ describe("a run over the listed girls", () => {
         expect(Number(readTemp("haremMoneyOnStart"))).toBe(9000);
     });
 
-    it("stays on the page without a girl, but is noted", async () => {
+    it("does not start without a girl", async () => {
         setSalaryManager({ girlsMap: { 12: listed(12, 99) } });
-        await choose("Fill current XP of filtered girls");
+        await choose("Full upgrade of filtered girls");
         expect(readTarget()).toBeNull();
         expect(readTemp("autoLoop")).toBe("true");
-        expect(readTemp("haremGirlMode")).toBe("list");
-        expect(readTemp("filteredGirlsList")).toBe("[]");
+        for (const name of [
+            "haremGirlActions", "haremGirlMode", "haremGirlEnd", "haremGirlPayLast", "haremMoneyOnStart", "filteredGirlsList",
+        ]) expect(readTemp(name)).toBeNull();
+        expect(readTemp("lastActionPerformed")).not.toBe("haremGirl");
     });
 
     describe("takes the owned girls", () => {
@@ -278,16 +280,16 @@ describe("a run over the listed girls", () => {
 
         it.each([
             ["the filtered list, before all others", { girlsMap: { 11: listed(11, 100) }, girlsListSec: second }, loaded, ["11"]],
-            ["the filtered list, even when it is empty", { girlsMap: {}, girlsListSec: second }, loaded, []],
+            ["the filtered list, even when it is empty", { girlsMap: {}, girlsListSec: second }, loaded, null],
             ["the list of the page", { girlsListSec: second }, loaded, ["21"]],
             ["the second list of the salary manager", { girlsListSec: second }, undefined, ["32"]],
-            ["nothing when the second list is empty", { girlsListSec: [] }, undefined, []],
-            ["nothing without any list", undefined, undefined, []],
+            ["nothing when the second list is empty", { girlsListSec: [] }, undefined, null],
+            ["nothing without any list", undefined, undefined, null],
         ])("of %s", async (_name, manager, girlsDataList, expected) => {
             setSalaryManager(manager as Record<string, unknown>);
             if (girlsDataList) pageData.girlsDataList = girlsDataList;
             await choose("Fill current XP of filtered girls");
-            expect(JSON.parse(readTemp("filteredGirlsList")!)).toEqual(expected);
+            expect(JSON.parse(readTemp("filteredGirlsList") ?? "null")).toEqual(expected);
         });
     });
 });

@@ -23,8 +23,7 @@ on on the girl page, in `features/girlPage/listRun.ts`.
 - A run takes the girls with at least 100 shards from the first of these lists:
   `girlsMap` of the salary manager (also when it is empty), `girlsDataList` of
   the page, `girlsListSec` of the salary manager.
-- Without a girl the run is stored all the same, but the script stays on the
-  page and the loop stays on.
+- Without a girl no run starts: nothing is stored and the loop stays on.
 - The link to the girl's page is hidden for a girl the player does not own.
 - The two fill commands of the userscript manager are there also while the
   harem tools are off.

@@ -12,17 +12,19 @@ import {
 import type { RunOptions } from "./state";
 
 export function startListRun(action: ToolAction, { goesToEnd = false, paysLastGrade = false }: RunOptions = {}): void {
+    const girlIds = readFilteredGirlIds();
+    // A run noted without a girl would keep the loop off from the next page on.
+    if (girlIds.length === 0) {
+        logHHAuto("No owned girl in the list, the run does not start");
+        return;
+    }
+
+    logHHAuto("Go to " + girlIds[0]);
+    gotoPage('/girl/' + girlIds[0], { resource: action });
+    autoLoopEnabled.write(false);
+    logHHAuto("setting autoloop to false");
     // Only ever written as true: without the choice nothing is stored.
     if (goesToEnd) toolGoesToEnd.write(true);
-    const girlIds = readFilteredGirlIds();
-
-    // Without a girl the script stays on the page, but the run is noted all the same.
-    if (girlIds.length > 0) {
-        logHHAuto("Go to " + girlIds[0]);
-        gotoPage('/girl/' + girlIds[0], { resource: action });
-        autoLoopEnabled.write(false);
-        logHHAuto("setting autoloop to false");
-    }
     toolAction.write(action);
     toolMode.write('list');
     if (!(toolMoneyAtStart.read() > 0)) {
