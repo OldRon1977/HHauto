@@ -83,7 +83,7 @@ function readStoredText(language: string, item: string, type: TextType): string 
 /** Offers the changed texts as a download, if there are any. */
 function saveTranslation(language: string): void {
     let translation = `Translated to : ${language}\n`;
-    translation += `From version : ${GM_info.version}\n`;
+    translation += `From version : ${GM_info.script.version}\n`;
     let hasTranslation = false;
     for (const item of Object.keys(HHAuto_ToolTips.en)) {
         const elementText = $(`#${ROW_ID_PREFIX+item} [type="elementText"]`)[0].innerHTML;
@@ -96,8 +96,9 @@ function saveTranslation(language: string): void {
                 translation += `, elementText: "${elementText}"`;
             }
             if (tooltip !== "") {
-                translation += `, tooltip: "${tooltip}"};\n`;
+                translation += `, tooltip: "${tooltip}"`;
             }
+            translation += `};\n`;
             hasTranslation = true;
         }
     }

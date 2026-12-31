@@ -30,7 +30,7 @@ beforeEach(() => {
     jest.setSystemTime(1_700_000_000_000);
     document.body.innerHTML = "";
     document.documentElement.lang = "de_DE";
-    globals.GM_info = { version: "1.2.3" };
+    globals.GM_info = { script: { version: "9.9.9" }, version: "1.2.3" };
     // A small table of invented texts in place of the real ones.
     HHAuto_ToolTips.en = {
         translate: { version: "1.0.0", elementText: "Translate" },
@@ -87,8 +87,8 @@ describe("the translation popup", () => {
         save();
         expect(await readContent()).toBe(
             'Translated to : ja\n'
-            + 'From version : 1.2.3\n'
-            + 'HHAuto_ToolTips.sample = { version: "2.0.0", elementText: "Berta"');
+            + 'From version : 9.9.9\n'
+            + 'HHAuto_ToolTips.sample = { version: "2.0.0", elementText: "Berta"};\n');
     });
 
     it("offers no file when nothing was changed", () => {
@@ -104,16 +104,27 @@ describe("the translation popup", () => {
         expect(content!.type).toBe("text/plain");
         expect(await readContent()).toBe(
             'Translated to : de\n'
-            + 'From version : 1.2.3\n'
+            + 'From version : 9.9.9\n'
             + 'HHAuto_ToolTips.sample = { version: "2.0.0", elementText: "Berta", tooltip: "Anton Hinweis"};\n');
     });
 
-    it("leaves the line of a text without tooltip open", async () => {
+    it("closes the line of a text without tooltip", async () => {
         cell("bare", "elementText").innerHTML = "Cesar";
         save();
         expect(await readContent()).toBe(
             'Translated to : de\n'
-            + 'From version : 1.2.3\n'
-            + 'HHAuto_ToolTips.bare = { version: "3.0.0", elementText: "Cesar"');
+            + 'From version : 9.9.9\n'
+            + 'HHAuto_ToolTips.bare = { version: "3.0.0", elementText: "Cesar"};\n');
+    });
+
+    it("writes one line for each changed text", async () => {
+        cell("translate", "elementText").innerHTML = "Dora";
+        cell("sample", "elementText").innerHTML = "Berta";
+        save();
+        expect(await readContent()).toBe(
+            'Translated to : de\n'
+            + 'From version : 9.9.9\n'
+            + 'HHAuto_ToolTips.translate = { version: "1.0.0", elementText: "Dora"};\n'
+            + 'HHAuto_ToolTips.sample = { version: "2.0.0", elementText: "Berta", tooltip: "Anton Hinweis"};\n');
     });
 });
