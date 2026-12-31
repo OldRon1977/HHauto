@@ -243,28 +243,40 @@ describe("Enter", () => {
         expect(clicks).toEqual(["max out experience"]);
     });
 
-    it("counts once for each time the level was asked for", async () => {
+    it("counts once, however often the level was asked for", async () => {
         await askForLevel();
         runCommand("Give XP to girl");
         $("#menuExpLevel").val("350");
         pressEnter();
-        await jest.advanceTimersByTimeAsync(20_000);
-        expect(clicks).toEqual(["max out experience", "max out experience"]);
-    });
-
-    it("still counts when the popup is closed", async () => {
-        await askForLevel();
-        $("#HHAutoPopupGlobalClose").trigger("click");
         pressEnter();
         await jest.advanceTimersByTimeAsync(20_000);
         expect(clicks).toEqual(["max out experience"]);
     });
 
-    it("gives nothing once another popup has taken the place", async () => {
+    it("gives nothing when the popup is closed", async () => {
+        await askForLevel();
+        $("#HHAutoPopupGlobalClose").trigger("click");
+        pressEnter();
+        await jest.advanceTimersByTimeAsync(20_000);
+        expect(clicks).toEqual([]);
+    });
+
+    it("counts again when the level is asked for after closing", async () => {
+        await askForLevel();
+        $("#HHAutoPopupGlobalClose").trigger("click");
+        pressEnter();
+        runCommand("Give XP to girl");
+        $("#menuExpLevel").val("350");
+        pressEnter();
+        await jest.advanceTimersByTimeAsync(20_000);
+        expect(clicks).toEqual(["max out experience"]);
+    });
+
+    it("leaves another popup alone that has taken the place", async () => {
         await askForLevel();
         runCommand("Girl menu");
         pressEnter();
-        expect(isPopupOpen()).toBe(false);
+        expect(isPopupOpen()).toBe(true);
         await jest.advanceTimersByTimeAsync(20_000);
         expect(clicks).toEqual([]);
     });

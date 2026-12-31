@@ -127,18 +127,19 @@ function askForLevel(getText: GetText, getTooltip: GetText, popup: ScriptPopup):
         + '</div></div></div>'
         + '<div id="menuExp-moveRight"></div></div>');
 
+    const input = findById(inputId);
     const giveBooks = () => {
         popup.close();
-        const enteredLevel = findById(inputId).val();
-        // Another popup has taken the place of this one.
-        if (enteredLevel === undefined) return;
-        void startGirlRun(EXPERIENCE, Number(enteredLevel), getText);
+        void startGirlRun(EXPERIENCE, Number(input.val()), getText);
     };
     findById(buttonId).on("click", giveBooks);
-    // Stays for the life of the page, also once the popup is closed.
-    document.addEventListener("keyup", (event) => {
-        if (event.key === "Enter") giveBooks();
-    });
+    const onKeyUp = (event: KeyboardEvent) => {
+        if (event.key !== "Enter") return;
+        document.removeEventListener("keyup", onKeyUp);
+        // Closing hides the popup, another content takes the input off the page.
+        if (popup.isOpen() && input[0].isConnected) giveBooks();
+    };
+    document.addEventListener("keyup", onKeyUp);
 }
 
 /** On every tick on the girl's page; the game draws the skills anew after an upgrade. */

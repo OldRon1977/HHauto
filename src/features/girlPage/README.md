@@ -40,8 +40,8 @@ what a run stores in `mechanics/haremToolRun.ts`, its message on the page in
 
 - The command for giving books is only in the userscript manager while the gems
   suffice for the next awakening. The button of the menu does not ask for that.
-- Enter starts the books like the button. Its listener stays for the life of the
-  page and is added each time the level is asked for.
+- Enter starts the books like the button, but only while the question for the level
+  is on screen.
 
 ## Tabs
 
