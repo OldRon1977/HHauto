@@ -163,6 +163,24 @@ describe("the images of a missing girl", () => {
         expect($("img[src='silhouette.png']").css("display")).toBe("none");
     });
 
+    it.each([
+        ["a girl without images", { ...missing, images: undefined }],
+        ["one girl after the other", missing],
+    ])("add their styles once for %s", async (_case, girl) => {
+        const styles: string[] = [];
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        setSetting("showHaremTools", "false");
+        pageData.girlsDataList = { 11: girl };
+        showHarem({ isOwned: false });
+        const { showPage } = loadPage("harem");
+        await showPage();
+        // The game draws the panel anew for the next girl.
+        $("#harem_right .hhava").remove();
+        await showPage();
+        expect(styles.filter((css) => css.includes(".hhava"))).toHaveLength(1);
+        expect(styles.filter((css) => css.includes(".middle_part"))).toHaveLength(1);
+    });
+
     it("are not shown for an owned girl", async () => {
         showHarem({ isOwned: true });
         await loadPage("harem").showPage();

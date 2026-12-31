@@ -1,11 +1,18 @@
 // girlImages.ts -- shows the images of a girl the player does not own in place
 // of her silhouette.
 
+import { callItOnce } from "../../core/callItOnce";
 import { logHHAuto } from "../../core/log/log";
 import {
     findOpenedGirlAvatar, findOpenedGirlMiddle, hasMissingGirlImages, isOpenedGirlOwned, readKnownGirl,
     readOpenedGirlId,
 } from "../../game/haremPage";
+
+/** The game draws the panel anew for every girl, the styles stay. */
+const addStylesOnce = callItOnce(() => {
+    GM_addStyle('.hhava {height: 14.6rem;}');
+    GM_addStyle('#harem_right > div[girl] .middle_part {flex: 0 0 282px;}');
+});
 
 export function showMissingGirlImages(): void {
     if (hasMissingGirlImages()) return;
@@ -16,8 +23,7 @@ export function showMissingGirlImages(): void {
         console.log('Girl : ' + girl?.name);
 
         if (!girlOwned) {
-            GM_addStyle('.hhava {height: 14.6rem;}');
-            GM_addStyle('#harem_right > div[girl] .middle_part {flex: 0 0 282px;}');
+            addStylesOnce();
             findOpenedGirlAvatar().hide();
 
             for (let index = 0; index < (girl?.images?.ava?.length ?? 0); index++) {
