@@ -273,7 +273,7 @@ Setting_autoTrollMythicByPassParanoia | Setting | Storage() | "false" | Boolean 
 Setting_autoTrollRunThreshold | Setting | Storage() | "0" | menu getset value #autoTrollRunThreshold
 Setting_autoTrollSelectedIndex | Setting | Storage() | "0" | valid /^([0-9]|[1-9][0-9])$/ | menu getset value #autoTrollSelector
 Setting_autoTrollThreshold | Setting | Storage() | "0" | menu getset value #autoTrollThreshold
-Setting_autodpEventCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autodpEventCollect | change on: clears timer nextdpEventCollectTime, asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autodpEventCollectablesList
+Setting_autodpEventCollect | Setting | Storage() | "false" | Boolean | menu getset checked #autodpEventCollect | change on: clears timer nextDpEventCollectTime, asks "Please select the collectables you want to be automatically collected." with 23 rewards, writes Setting_autodpEventCollectablesList
 Setting_autodpEventCollectAll | Setting | Storage() | "false" | Boolean | menu getset checked #autodpEventCollectAll
 Setting_autodpEventCollectablesList | Setting | Storage() | "[]"
 Setting_bossBangEvent | Setting | Storage() | "false" | Boolean | menu getset checked #bossBangEvent

@@ -13,8 +13,7 @@ export const doublePenetrationCollectEnabled = defineState({
     menu: {
         onSwitchedOn: () => {
             askWhatToCollect(doublePenetrationCollectables, "menuCollectableText");
-            // Not the name of the collect timer, nextDpEventCollectTime.
-            clearTimer("nextdpEventCollectTime");
+            clearTimer("nextDpEventCollectTime");
         },
     },
 });
