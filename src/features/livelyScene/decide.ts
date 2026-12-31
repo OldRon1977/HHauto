@@ -1,7 +1,7 @@
 // decide.ts -- whether Lively Scene collects, and which puzzle pieces.
 
 export type CollectTriggerState = {
-    /** The auto-collect setting. */
+    /** Auto-collect is on and its timer has run out. */
     autoCollect: boolean;
     /** A manual "Collect all" is under way. */
     manualCollectAll: boolean;

@@ -27,12 +27,15 @@ import {
 /** One sweep at a time per page load. */
 let collecting = false;
 
+const isAutoCollectDue = () => livelySceneCollectEnabled.read() && checkTimer('nextLivelySceneEventCollectTime');
+
 /** Collects on the open tab, when a switch or a waiting manual sweep calls for it. */
 export async function collectOnPage(): Promise<void> {
     const manualCollectAll = livelySceneManualCollectAll.read();
     const secondsToEnd = readSecondsToEnd();
     const shouldTrigger = decideCollectTrigger({
-        autoCollect: livelySceneCollectEnabled.read(),
+        // A sweep before the timer has run out would find nothing and set it anew.
+        autoCollect: isAutoCollectDue(),
         manualCollectAll,
         autoCollectAll: livelySceneCollectAllEnabled.read(),
         remainingTime: secondsToEnd,
@@ -47,7 +50,7 @@ function findPiecesToClaim(secondsToEnd: number, manualCollectAll: boolean): KKP
     const puzzlePieces = readPuzzlePieces();
     const rewardsToCollect = livelySceneCollectables.read();
     const needToCollectAll = secondsToEnd < getLimitTimeBeforeEnd() && livelySceneCollectAllEnabled.read();
-    const needToCollect = checkTimer('nextLivelySceneEventCollectTime') && livelySceneCollectEnabled.read();
+    const needToCollect = isAutoCollectDue();
 
     const projected: (PuzzlePieceLite & { __orig: KKPuzzlePieces })[] = puzzlePieces.map((piece) => ({
         reward_unlocked: piece.reward_unlocked,

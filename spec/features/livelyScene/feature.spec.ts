@@ -264,7 +264,7 @@ describe("Lively Scene", () => {
             expect(localStorage.getItem(MANUAL)).toBe("false");
         });
 
-        it("claims nothing while the collect timer runs, and sets the timer anew", async () => {
+        it("claims nothing while the collect timer runs, and leaves the timer as it is", async () => {
             switchOn(COLLECT);
             collectList("gems");
             const { parse, timers } = loadScript();
@@ -274,8 +274,8 @@ describe("Lively Scene", () => {
             await run();
 
             expect(pieceClicks).toEqual([]);
-            // 6 h + 120, 2 s of them gone in run()
-            expect(timers.getSecondsLeft("nextLivelySceneEventCollectTime")).toBe(21718);
+            // 600, 2 s of them gone in run()
+            expect(timers.getSecondsLeft("nextLivelySceneEventCollectTime")).toBe(598);
         });
 
         it("sets the timer and ends the manual sweep with nothing to claim", async () => {
