@@ -20,6 +20,11 @@ export function findRewardsToClaim(isPassOwned: boolean): HTMLElement[] {
     return $("#seasons_tab_container .rewards_pair .reward_wrapper.reward_is_claimable" + limitClassPass).toArray();
 }
 
+/** Whether a reward belongs to the half of the pass. */
+export function isPassReward(reward: HTMLElement): boolean {
+    return reward.classList.contains("pass_reward");
+}
+
 /** The slot inside a reward. */
 export function findRewardSlot(reward: HTMLElement | JQuery<HTMLElement>): HTMLElement | undefined {
     return $(".slot, .shards_girl_ico", reward)[0];

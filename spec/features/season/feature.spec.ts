@@ -241,6 +241,15 @@ describe("season rewards", () => {
             expect(claimed).toEqual(["1 pass", "2 free"]);
         });
 
+        it("names the half of every reward it takes in the log", async () => {
+            const log = jest.spyOn(console, "log").mockImplementation(() => undefined);
+            showRewards([{ tier: 1, free: "open", pass: "claimed" },
+                { tier: 2, free: "claimed", pass: "open", passSlot: slot("gems", 1) }], { hasPass: true });
+            await loadPage().collect.run();
+            const lines = log.mock.calls.map((line) => line.join(" ")).filter((line) => line.includes("Adding for collection"));
+            expect(lines.map((line) => /\((free|paid)\)/.exec(line)?.[1])).toEqual(["free", "paid"]);
+        });
+
         it("leaves a reward the preview does not show and goes on to the end", async () => {
             const claimed = showRewards([{ tier: 1, free: "open", pass: "open" }, { tier: 2, free: "open", pass: "open" }],
                 { isPreviewStuck: true });

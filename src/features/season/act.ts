@@ -14,7 +14,7 @@ import { gotoPage } from "../../game/PageNavigationService";
 import { readRewardType } from "../../game/rewardSlot";
 import {
     findClaimAllButtons, findPreviewClaimButton, findPreviewReward, findRewardSlot, findRewardsToClaim,
-    readPreviewTier, readTierOfReward,
+    isPassReward, readPreviewTier, readTierOfReward,
 } from "../../game/seasonPage";
 import { afterRedraw } from "../../mechanics/afterRedraw";
 import { claimAllAtOnce } from "../../mechanics/claimAllAtOnce";
@@ -63,7 +63,7 @@ function findListedRewards(rewardsToCollect: string[]): RewardToCollect[] {
         const reward = readRewardType(findRewardSlot(button));
         const tier = readTierOfReward(button);
         if (!rewardsToCollect.includes(reward)) continue;
-        if (button.className.indexOf('pass-reward') > 0) {
+        if (isPassReward(button)) {
             logHHAuto("Adding for collection tier n°" + tier + " reward (paid) : " + reward);
         } else {
             logHHAuto("Adding for collection n°" + tier + " reward (free) : " + reward);
