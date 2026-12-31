@@ -24,8 +24,8 @@ const COOLDOWN_TIMER = "nextBoosterEquipTime";
 const COOLDOWN_SECONDS = 5 * 60;
 
 /**
- * Failed equips of Sandalwood since the last one that worked. Of Sandalwood
- * alone: three of them switch its setting off (sandalwood.ts), which a refusal
+ * Failed equips of Sandalwood since the last one that worked or that switched
+ * a setting off. Of Sandalwood alone: three of them switch its setting off (sandalwood.ts), which a refusal
  * of another booster must not do (#1874).
  */
 export const sandalwoodFailures = defineState({

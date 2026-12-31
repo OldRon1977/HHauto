@@ -176,6 +176,19 @@ describe("The Sandalwood perfume before a troll fight", () => {
 
             expect(KINDS.map((other) => other.perfumeSwitch).filter((name) => readSetting(name) === "false")).toEqual([perfumeSwitch]);
         });
+
+        it("has three tries again once the player has switched it back on", async () => {
+            setTemp("sandalwoodFailure", 2);
+            show(50);
+            answerEquips(false);
+            const page = loadPage("shop");
+            await page.startFight();
+            expect(readSetting(perfumeSwitch)).toBe("false");
+
+            setSettings({ [perfumeSwitch]: "true" });
+            await page.startFight();
+            expect(readSetting(perfumeSwitch)).toBe("true");
+        });
     });
 
     it.each([

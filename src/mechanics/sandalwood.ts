@@ -141,6 +141,8 @@ export async function equipSandalwoodIfNeeded(trollId: number): Promise<boolean>
     if (failures >= MAX_FAILURES) {
         logHHAuto(`Sandalwood: failure ${failures}, switching ${kind.perfumeEnabled.key} off`);
         kind.perfumeEnabled.write(false);
+        // The next kind, or this one switched on again, has three tries of its own.
+        sandalwoodFailures.write(0);
     } else {
         logHHAuto(`Sandalwood: failure ${failures}`);
         startEquipCooldown();
