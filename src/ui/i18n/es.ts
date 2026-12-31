@@ -519,6 +519,7 @@ HHAuto_ToolTips.es['costaffection'] = { version: "7.18.0", elementText: "Por un 
 HHAuto_ToolTips.es['giveequipment'] = { version: "7.30.0", elementText: "Dar equipo", tooltip: "Da automáticamente todo el equipo a la chica seleccionada."};
 HHAuto_ToolTips.es['giveskills'] = { version: "7.30.0", elementText: "Dar habilidades", tooltip: "Da automáticamente todas las habilidades a la chica seleccionada."};
 HHAuto_ToolTips.es['costexperience'] = { version: "7.18.0", elementText: "Por un coste total de", tooltip: ""};
+HHAuto_ToolTips.es['costskills'] = { version: "8.30.1", elementText: "Por un coste total de ", tooltip: ""};
 
 // Team optimization popup (features/team)
 HHAuto_ToolTips.es['teamSelOpen'] = { version: "8.16.0", elementText: "Optimización del equipo", tooltip: "Abre la optimización del equipo: esta semana según estadísticas, esta semana contra los rivales de liga pendientes, vista previa de la próxima semana, y el equipo de las chicas."};

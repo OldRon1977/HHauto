@@ -27,6 +27,7 @@ const BUILT_AT_RUNTIME: ReadonlyArray<readonly [string, string]> = [
     // mechanics/haremToolMessage.ts: getText('cost' + action)
     ['costexperience', "showToolMessage, 'cost' + action"],
     ['costaffection', "showToolMessage, 'cost' + action"],
+    ['costskills', "showToolMessage, 'cost' + action"],
 ];
 
 describe('i18n keys built by concatenation', () => {

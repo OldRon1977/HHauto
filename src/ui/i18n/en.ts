@@ -521,6 +521,7 @@ HHAuto_ToolTips.en['costaffection'] = { version: "7.18.0", elementText: "For a t
 HHAuto_ToolTips.en['giveequipment'] = { version: "7.30.0", elementText: "Give equipment", tooltip: "Automatically give all equipment to selected girl."};
 HHAuto_ToolTips.en['giveskills'] = { version: "7.30.0", elementText: "Give skills", tooltip: "Automatically give all skills to selected girl."};
 HHAuto_ToolTips.en['costexperience'] = { version: "7.18.0", elementText: "For a total cost of ", tooltip: ""};
+HHAuto_ToolTips.en['costskills'] = { version: "8.30.1", elementText: "For a total cost of ", tooltip: ""};
 
 // Team optimization popup (features/team)
 HHAuto_ToolTips.en['teamSelOpen'] = { version: "8.16.0", elementText: "Team optimization", tooltip: "Open the team optimization: this week by stats, this week against the open league opponents, next week preview, and the team's gear."};

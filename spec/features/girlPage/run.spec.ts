@@ -260,6 +260,12 @@ describe("a run over a list of girls", () => {
         expect(readMessages()).toEqual(["Give Affection : Player_1 1/3star : Girl 1/2 (10sec) For a total cost of : 7.00M"]);
     });
 
+    it("shows the cost in a run for the skills, too", async () => {
+        startRun("list", "skills", { ...listOf(11, 12), haremGirlEnd: "true", haremMoneyOnStart: "10000000" });
+        await openGirl();
+        expect(readMessages()).toEqual(["Give skills : Maxing out Player_1 : 1/2 (10sec) For a total cost of : 7.00M"]);
+    });
+
     it("shows no cost while nothing was spent", async () => {
         startRun("list", "affection", { ...listOf(11, 12), haremGirlEnd: "true", haremMoneyOnStart: "3000000" });
         await openGirl();
