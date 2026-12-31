@@ -12,7 +12,7 @@ import { clearEventData } from "../../mechanics/eventCleanup";
 import { mythicEventEnabled, plusEventEnabled, readEventGirl, readMythicEventGirl } from "../../mechanics/eventGirls";
 import { isEventActive } from "../../mechanics/eventRegistry";
 import {
-    chooseRaid, chooseStarRaid, forgetRaidChoice, isLoveRaidEnabled, readStarRaids, readTrollRaids, readWantedStars,
+    chooseRaid, chooseStarRaid, forgetRaidChoice, isLoveRaidEnabled, readTrollRaids, readWantedStars,
 } from "../../mechanics/loveRaids";
 import { isQuestBattleWanted, questRequirement } from "../../mechanics/questNeeds";
 import {
@@ -110,9 +110,10 @@ function chooseWantedTroll(choice: Choice): number | undefined {
         log("Mythic Event troll fight");
         return mythicGirl.troll_id!;
     }
-    if (readStarRaids().length > 0) {
+    const starRaid = chooseStarRaid(!isPreview);
+    if (starRaid) {
         log("Raid Stars troll fight (selection " + readWantedStars() + ")");
-        return chooseStarRaid(!isPreview)?.trollId ?? NO_TROLL;
+        return starRaid.trollId;
     }
     if (plusEventEnabled.read() && !checkTimer("eventGoing") && eventGirl.girl_id && !eventGirl.is_mythic
         && isEventGoing(eventGirl, choice)) {

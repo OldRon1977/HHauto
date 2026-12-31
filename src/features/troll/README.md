@@ -50,7 +50,8 @@ The first of these that applies:
 
 1. the last open troll, when a quest step needs a battle
 2. the troll of the mythic event girl
-3. a raid whose girl has the wanted number of stars
+3. a raid whose girl has the wanted number of stars, while she or a wanted skin
+   is left to win
 4. the troll of the event girl
 5. the first or last troll with girls left, when the player chose that; without
    one the raid the player chose

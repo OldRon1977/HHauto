@@ -249,6 +249,25 @@ describe("The troll to fight", () => {
         });
     });
 
+    describe("with a raid of the wanted stars at troll 3, whose girl is won and has a skin left", () => {
+        it.each([
+            { title: "the chosen troll when skins are not wanted", skins: "false", raid: "0", troll: 2 },
+            { title: "that of the chosen raid when skins are not wanted", skins: "false", raid: "1_11", troll: 1 },
+            { title: "hers when skins are wanted", skins: "true", raid: "1_11", troll: 3 },
+        ])("is $title", ({ skins, raid, troll }) => {
+            fightTrolls("2");
+            setSetting("plusGirlSkins", skins);
+            setSetting("plusLoveRaid", "true");
+            setSetting("autoLoveRaidSelectedIndex", raid);
+            setSetting("autoLoveRaidMythicOnly", "min3");
+            setTemp("loveRaids", JSON.stringify([
+                { trollId: 3, id_girl: 33, girl_shards: 100, girlGrade: 3, skin_to_win: true },
+                { trollId: 1, id_girl: 11, girl_shards: 50, girlGrade: 1 },
+            ]));
+            expect(loadPage().chooseTroll()).toBe(troll);
+        });
+    });
+
     describe("with girls left to win", () => {
         it.each([
             { title: "the first one", selected: FIRST_WITH_GIRLS, left: [2, 3], troll: 2 },

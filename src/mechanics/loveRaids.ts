@@ -103,7 +103,7 @@ export function readSeasonRaids(): LoveRaid[] {
 }
 
 /** The raids at trolls whose girl has the wanted number of stars. */
-export function readStarRaids(): TrollRaid[] {
+function readStarRaids(): TrollRaid[] {
     switch (readWantedStars()) {
         case "exact3": return readTrollRaids().filter((raid) => raid.girlGrade === 3);
         case "min3": return readTrollRaids().filter((raid) => raid.girlGrade >= 3);
