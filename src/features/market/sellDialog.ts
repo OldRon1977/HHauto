@@ -1,6 +1,7 @@
 // sellDialog.ts -- The sell tools on the armor tab of the market: the buttons
 // Sell, Lock and Mask, their menu commands, and the sell dialog.
 
+import { callItOnce } from "../../core/callItOnce";
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
 import { findById } from "../../game/elementById";
@@ -20,6 +21,14 @@ const DIALOG_STYLE = '#SellDialog .close {   position: absolute;   top: 0;   rig
     + '#SellDialog p.intro { margin: 0; }'
     + '#SellDialog .myButton { font-size: 12px; min-width: 100px; text-align: center; }'
     + '#SellDialog td.type { text-align: center; }';
+
+const addDialogStyleOnce = callItOnce(() => { GM_addStyle(DIALOG_STYLE); });
+
+/** What the tools on the page have bound outside their own elements. */
+let boundTools: {
+    commandIds: ReturnType<typeof GM_registerMenuCommand>[];
+    loading: ReturnType<typeof createInventoryLoading>;
+} | null = null;
 
 function toolButtonHtml(id: string, right: number, getText: GetText, getTooltip: GetText): string {
     return '<div style="position: absolute;right: ' + right + 'px;top: 70px" class="tooltipHH"><span class="tooltipHHtext">' + getTooltip(id)
@@ -163,7 +172,7 @@ function bindSale(getText: GetText): void {
 }
 
 function addSellTools(getText: GetText, getTooltip: GetText): void {
-    GM_addStyle(DIALOG_STYLE);
+    addDialogStyleOnce();
     const sellButton = toolButtonHtml("menuSell", 300, getText, getTooltip) + dialogHtml(getText, getTooltip);
     const lockButton = toolButtonHtml("menuSellLock", 220, getText, getTooltip);
     const maskButton = toolButtonHtml("menuSellMaskLocked", 140, getText, getTooltip);
@@ -184,21 +193,26 @@ function addSellTools(getText: GetText, getTooltip: GetText): void {
     findById("menuSellMaskLocked").on("click", toggleLockedVisibility);
 
     applyStoredLocks();
-    GM_registerMenuCommand(getText("menuSell"), display);
-    GM_registerMenuCommand(getText("menuSellLock"), toggleSelectedLock);
-    GM_registerMenuCommand(getText("menuSellMaskLocked"), toggleLockedVisibility);
+    boundTools = {
+        commandIds: [
+            GM_registerMenuCommand(getText("menuSell"), display),
+            GM_registerMenuCommand(getText("menuSellLock"), toggleSelectedLock),
+            GM_registerMenuCommand(getText("menuSellMaskLocked"), toggleLockedVisibility),
+        ],
+        loading,
+    };
     $(document).on('ajaxComplete', loading.onInventoryAnswer);
 }
 
-function removeSellTools(getText: GetText): void {
+function removeSellTools(): void {
     try {
-        // The ajaxComplete listener of the removed dialog stays
-        // bound: it ends a loading that is still running.
-        for (const menu of MENU_IDS) {
-            const commandId = GM_registerMenuCommand(getText(menu), function () {});
-            findById(menu).remove();
-            GM_unregisterMenuCommand(commandId);
+        if (boundTools !== null) {
+            boundTools.loading.abandon();
+            $(document).off('ajaxComplete', boundTools.loading.onInventoryAnswer);
+            for (const commandId of boundTools.commandIds) GM_unregisterMenuCommand(commandId);
+            boundTools = null;
         }
+        for (const menu of MENU_IDS) findById(menu).remove();
         findById(DIALOG_ID).remove();
     } catch (e) {
         logHHAuto("Catched error : Couldn't remove " + DIALOG_ID + " menu : " + e);
@@ -209,7 +223,7 @@ function removeSellTools(getText: GetText): void {
 export function showSellTools(getText: GetText, getTooltip: GetText): void {
     const isThere = findById(DIALOG_ID).length > 0;
     if (readOpenTab() !== "armor") {
-        if (isThere) removeSellTools(getText);
+        if (isThere) removeSellTools();
         return;
     }
     if (isThere) {

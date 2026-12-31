@@ -402,3 +402,83 @@ describe("A market without a scroll handler", () => {
         expect(tableCount()).toBe("2/2");
     });
 });
+
+describe("Leaving the armor tab", () => {
+    const savedRegister = GM_registerMenuCommand;
+    const savedUnregister = GM_unregisterMenuCommand;
+    const savedAddStyle = GM_addStyle;
+    let live: Map<number, string>;
+    let styles: string[];
+
+    const showTab = (type: string) => {
+        $(".market-menu-switch-tab").attr("type", type);
+        tick();
+    };
+    const liveNames = () => [...live.values()].sort();
+
+    beforeEach(() => {
+        live = new Map();
+        styles = [];
+        let lastHandle = 0;
+        window.GM_registerMenuCommand = ((name: string) => {
+            live.set(++lastHandle, name);
+            return lastHandle;
+        }) as unknown as typeof GM_registerMenuCommand;
+        window.GM_unregisterMenuCommand = ((handle: number) => { live.delete(handle); }) as unknown as typeof GM_unregisterMenuCommand;
+        window.GM_addStyle = ((css: string) => { styles.push(css); }) as unknown as typeof GM_addStyle;
+        // jQuery's handlers survive a new body, and the handles above start anew.
+        loadPage();
+        letMarketLoadOnScroll();
+    });
+
+    afterEach(() => {
+        window.GM_registerMenuCommand = savedRegister;
+        window.GM_unregisterMenuCommand = savedUnregister;
+        window.GM_addStyle = savedAddStyle;
+    });
+
+    it("takes its menu entries along, and the tools come back with one each", () => {
+        tick();
+        const sellNames = liveNames();
+        expect(sellNames).toHaveLength(3);
+        for (let visit = 0; visit < 2; visit++) {
+            showTab("booster");
+            expect(liveNames()).toEqual([]);
+            showTab("armor");
+            expect(liveNames()).toEqual(sellNames);
+        }
+        expect(styles.filter((css) => css.includes("#SellDialog"))).toHaveLength(1);
+    });
+
+    it("ends a running loading and leaves other listeners bound", () => {
+        pages = [[7, 6], [5, 4], [3, 2], [1]];
+        // Every pause is 1.2 s, so one page takes 1.3 s.
+        jest.spyOn(Math, "random").mockReturnValue(0.5);
+        const onePage = ANSWER_MS + 1200;
+        const foreign = jest.fn();
+        $(document).on("ajaxComplete", foreign);
+        openDialog();
+        load("all");
+        // The answer is in, the next page is scheduled.
+        pass(ANSWER_MS);
+        showTab("booster");
+        const animation = (game.shared as { animations: { loadingAnimation: { start: unknown; stop: unknown } } })
+            .animations.loadingAnimation;
+        expect(animation.start).toBe(startAnimation);
+        expect(animation.stop).toBe(stopAnimation);
+        pass(3 * PAGE_MS);
+        expect(requests).toEqual(["8"]);
+        expect(foreign).toHaveBeenCalledTimes(1);
+        $(document).trigger("ajaxComplete", [{}, {}]);
+        expect(foreign).toHaveBeenCalledTimes(2);
+
+        showTab("armor");
+        $("#menuSell").trigger("click");
+        load("all");
+        expect(requests).toHaveLength(2);
+        pass(onePage);
+        expect(requests).toHaveLength(3);
+        pass(onePage);
+        expect(requests).toHaveLength(4);
+    });
+});

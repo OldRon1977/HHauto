@@ -3,7 +3,8 @@
 //
 // The state belongs to the dialog on the page: a new dialog gets a new loading.
 // A run ends at the amount, with the whole inventory, on Stop, when the dialog
-// is closed, or when the market answers no more.
+// is closed, or when the market answers no more. It is abandoned when the
+// dialog is removed from the page.
 
 import type { GetText } from "../../core/feature/GetText";
 import { logHHAuto } from "../../core/log/log";
@@ -113,7 +114,16 @@ export function createInventoryLoading(getText: GetText) {
         }
     }
 
+    /** Ends a running loading without touching the list or the dialog. */
+    function abandon(): void {
+        if (!isLoading) return;
+        isLoading = false;
+        loadingAnimation.restore();
+    }
+
     function loadNextPage(): void {
+        // A step that was scheduled before the loading ended.
+        if (!isLoading) return;
         try {
             const oldCount = countPagedArmorSlots();
             findById("menuSellCurrentCount").html(findSellableSlots().length +'');
@@ -157,5 +167,5 @@ export function createInventoryLoading(getText: GetText) {
         }
     }
 
-    return { start, stop, onInventoryAnswer };
+    return { start, stop, abandon, onInventoryAnswer };
 }
